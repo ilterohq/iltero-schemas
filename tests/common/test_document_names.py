@@ -21,10 +21,10 @@ from iltero_schemas.models.common.bundle import BUNDLE_KIND, BundleDescriptor
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.event import EVENTS_FILE_KIND
-from iltero_schemas.models.common.local_exceptions import LocalExceptions
 from iltero_schemas.models.common.policy_source import PolicySource
 from iltero_schemas.models.common.served_exceptions import ServedExceptions
 from iltero_schemas.models.common.verification import VerificationReport
+from iltero_schemas.models.iac.local_exceptions import LocalExceptions
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations

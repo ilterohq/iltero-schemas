@@ -16,11 +16,9 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel
-from iltero_schemas.models.common.fields import Digest, RunStage, Timestamp, plain_text
+from iltero_schemas.models.common.fields import RUN_STAGES, Digest, ReasonCode, RunStage, Timestamp, plain_text
 from iltero_schemas.models.common.run_statement import (
     ACCEPTED_LISTINGS,
-    RUN_STAGES,
-    ReasonCode,
     RecordListing,
     RunEnding,
     ServedPartDigests,
@@ -110,13 +108,15 @@ class StatementFinding(StrictModel):
 
 class ReportedRunEnd(StrictModel):
     """How the run ended, as its statement says: closed or abandoned, why, when by the server's clock, and how many
-    results it required that no accepted record answered and how many expected stages accepted no record."""
+    results it required that no accepted record answered, how many expected stages accepted no record, and how many
+    documents its stages were to send beside their records the server never accepted."""
 
     ending: RunEnding
     ending_reason: ReasonCode
     ended_at: Timestamp
     unanswered_results: Annotated[int, Field(ge=0)]
     stages_never_accepted: Annotated[int, Field(ge=0)]
+    documents_never_accepted: Annotated[int, Field(ge=0)]
 
 
 # The parts a run statement signs for a stage, by their names in ``ServedPartDigests``, in its order.

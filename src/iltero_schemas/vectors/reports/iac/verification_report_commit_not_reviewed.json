@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:bb93949a02d788d7d4e5e2431a5ad9f78ec190ad45481fead9cc7854fe9c7981"
+    "digest": "sha256:bd6c1a8a64e741d82fcbde256f3d5961920379ab363ec938c84804d80bf2bebb"
   },
   "trust_level": {
     "level": "self_attested",
@@ -19,9 +19,9 @@
   "trust_root": null,
   "run_statement": null,
   "stage_trust_data_digests": {
-    "plan": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31",
-    "post_deploy": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31",
-    "pre_deploy": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31"
+    "plan": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "post_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "pre_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "properties": {
     "integrity": {

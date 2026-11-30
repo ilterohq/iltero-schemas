@@ -13,9 +13,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from iltero_schemas.models.common.event import event_digest
-from iltero_schemas.models.common.scanner_evaluator import ScannerEvaluator
-from iltero_schemas.models.iac.exception_evidence import served_exception_problems
-from iltero_schemas.models.iac.scanner_results import scanner_evidence_problems
+from iltero_schemas.models.common.served_exception_problems import served_exception_problems
+from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
+from iltero_schemas.models.iac.scanner_result_problems import scanner_evidence_problems
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.assertion import Stage

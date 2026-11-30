@@ -25,7 +25,7 @@ def check_one_platform_per_stage(car: CAR) -> None:
             evaluators.setdefault(event.evaluation.stage.value, set()).add(evaluator.limits.platform)
     for stage, record in car.stages.items():
         reports = record.scanners.reports if record.scanners is not None else []
-        named = {report.platform for report in reports if report.platform is not None}
+        named = {report.scanner_platform for report in reports if report.scanner_platform is not None}
         if named and len(named | evaluators.get(stage.value, set())) > 1:
             raise ValueError(
                 f"every scanner report and evaluation of the {stage.value} stage that names the platform it ran on "

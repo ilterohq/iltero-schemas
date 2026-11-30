@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Final, Literal
 
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Timestamp
@@ -10,6 +10,8 @@ from iltero_schemas.models.common.fields import Timestamp
 # Where a stage took its reference time: the time the server that opened the run gave it, or the runner's own clock.
 # The record states the source; a verifier judges how far it can be trusted (the report's ``reference_time``).
 ReferenceTimeSource = Literal["server", "runner_clock"]
+# The source of a reference time the server gave the stage.
+REFERENCE_TIME_FROM_THE_SERVER: Final[ReferenceTimeSource] = "server"
 
 
 class ReferenceTime(StrictModel):

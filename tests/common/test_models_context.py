@@ -21,6 +21,8 @@ from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.models.iac.deployment import Deployment
 from iltero_schemas.models.iac.markers import ApplyLogIncomplete, StateNotRead
+from iltero_schemas.models.image.deploy import AcceptedBuild
+from iltero_schemas.models.image.vulnerability_findings_input import unscanned_build_findings
 from iltero_schemas.profiles import PROFILES
 from tests.conftest import POST_DEPLOY, VECTORS
 
@@ -538,20 +540,22 @@ def test_a_build_input_carries_its_image_its_reports_and_the_verified_commit() -
         "subject",
         "artifact",
         "tests",
-        "scans",
+        "vulnerability_findings",
         "verified_source",
         "attestation_outcome",
     }
 
 
-@pytest.mark.parametrize("name", ["artifact", "tests", "scans", "verified_source", "attestation_outcome"])
+@pytest.mark.parametrize(
+    "name", ["artifact", "tests", "vulnerability_findings", "verified_source", "attestation_outcome"]
+)
 def test_a_build_input_missing_a_part_is_refused_by_name(name: str) -> None:
     with pytest.raises(ValidationError, match=f"plan_artifact: missing {name}"):
         AssuranceContext.model_validate({**BUILD, name: None})
 
 
 def test_a_build_input_may_have_no_reports_but_says_so() -> None:
-    assert AssuranceContext.model_validate({**BUILD, "tests": [], "scans": []}).tests == []
+    assert AssuranceContext.model_validate({**BUILD, "tests": []}).tests == []
 
 
 def test_a_build_input_holds_the_marker_where_no_server_verified_the_commit() -> None:
@@ -708,15 +712,27 @@ ACCEPTED_BUILD: dict[str, Any] = {
     "verified_commit": "c84e7a1000000000000000000000000000000000",
     "build_commit": "c84e7a1000000000000000000000000000000000",
     "repository": REPOSITORY,
+    "vulnerability_scans": None,
+    "scanner_pin_digest": None,
 }
 
 
 def _image_review(build: dict[str, Any], review: dict[str, Any]) -> dict[str, Any]:
-    """The image pre-deploy vector as Iltero Platform serves it: an accepted build and a commit review."""
+    """The image pre-deploy vector as Iltero Platform serves it: an accepted build, what its scans found, and a commit
+    review."""
     scope = {**IMAGE_PRE_DEPLOY["organization_scope"], "environment": {"name": "production", "production": True}}
     served: dict[str, Any] = {part: [] for part in ("evaluations", "approvals")}
     change = {**IMAGE_PRE_DEPLOY["change"], "build": build}
-    return {**IMAGE_PRE_DEPLOY, **served, "organization_scope": scope, "change": change, "commit_review": review}
+    findings = unscanned_build_findings(change["image"]["digest"], AcceptedBuild.model_validate(build))
+    assert isinstance(findings, list)
+    return {
+        **IMAGE_PRE_DEPLOY,
+        **served,
+        "organization_scope": scope,
+        "change": change,
+        "commit_review": review,
+        "vulnerability_findings": [entry.model_dump(mode="json") for entry in findings],
+    }
 
 
 def _no_starting_point(head: str, repository: dict[str, str]) -> dict[str, Any]:

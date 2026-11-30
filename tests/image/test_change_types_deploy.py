@@ -90,6 +90,8 @@ def test_an_accepted_builds_platform_digests_never_name_the_deployed_image() -> 
         "verified_commit": "c84e7a1000000000000000000000000000000000",
         "build_commit": "c84e7a1000000000000000000000000000000000",
         "repository": {"host": "github", "instance": "github.com", "repository_id": "712400318"},
+        "vulnerability_scans": None,
+        "scanner_pin_digest": None,
     }
     with pytest.raises(ValidationError, match="never the index digest itself"):
         ImageDeploy.model_validate(change)

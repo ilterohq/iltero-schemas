@@ -220,6 +220,8 @@ def test_an_accepted_build_names_its_platform_digests_once_each_in_order() -> No
         "verified_commit": "c84e7a1000000000000000000000000000000000",
         "build_commit": None,
         "repository": {"host": "github", "instance": "github.com", "repository_id": "712400318"},
+        "vulnerability_scans": None,
+        "scanner_pin_digest": None,
     }
     AcceptedBuild.model_validate(build)
     with pytest.raises(ValidationError, match="named once each, in order"):

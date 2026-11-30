@@ -1,0 +1,1 @@
+{"apiVersion":"iltero.com/v1","configuration_digest":"sha256:f318e49668679d45c38fb810465fc163cdc920727efeca4863629218000192ea","findings":[],"kind":"ImageScannerReport","operating_system":null,"platform":{"architecture":"amd64","os":"linux","variant":null},"report_time":"2026-11-26T00:18:12.281723Z","results":[],"suppressed_findings":[],"tool":"trivy","tool_version":"0.76.2"}

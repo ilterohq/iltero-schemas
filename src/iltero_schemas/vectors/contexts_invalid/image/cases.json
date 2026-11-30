@@ -1,14 +1,5 @@
 [
   {
-    "name": "image_build_scan_of_an_index_naming_the_index",
-    "vector": "image/plan_artifact.json",
-    "set": {
-      "/scans/0/image_digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb"
-    },
-    "remove": [],
-    "message": "a scan of an image built for several platforms names the platform it scanned"
-  },
-  {
     "name": "image_deploy_input_naming_no_environment",
     "vector": "image/pre_deploy_change.json",
     "set": {
@@ -98,7 +89,9 @@
           "host": "github",
           "instance": "github.com",
           "repository_id": "712400318"
-        }
+        },
+        "vulnerability_scans": null,
+        "scanner_pin_digest": null
       },
       "/evaluations": [],
       "/approvals": [],
@@ -133,7 +126,9 @@
           "host": "github",
           "instance": "github.com",
           "repository_id": "712400318"
-        }
+        },
+        "vulnerability_scans": null,
+        "scanner_pin_digest": null
       },
       "/evaluations": [],
       "/approvals": [],
@@ -168,7 +163,9 @@
           "host": "github",
           "instance": "github.com",
           "repository_id": "712400318"
-        }
+        },
+        "vulnerability_scans": null,
+        "scanner_pin_digest": null
       },
       "/evaluations": [],
       "/approvals": [],
@@ -203,7 +200,9 @@
           "host": "github",
           "instance": "github.com",
           "repository_id": "712400318"
-        }
+        },
+        "vulnerability_scans": null,
+        "scanner_pin_digest": null
       },
       "/evaluations": [],
       "/approvals": [],
@@ -238,7 +237,9 @@
           "host": "github",
           "instance": "github.com",
           "repository_id": "712400318"
-        }
+        },
+        "vulnerability_scans": null,
+        "scanner_pin_digest": null
       },
       "/evaluations": [],
       "/approvals": [],

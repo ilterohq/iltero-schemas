@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from iltero_schemas.display import Text, render
+from iltero_schemas.display import DISPLAY_WORDS, Text, render
 from iltero_schemas.vectors.vector_display_words import rendered_case
 from tests.conftest import VECTORS
 
@@ -84,7 +84,26 @@ def test_the_vectors_cover_every_note_and_both_signers() -> None:
         "every_failure_excepted",
         "advisory_let_through",
         "incomplete_stopped",
+        "vulnerability_finding_not_excepted",
+        "vulnerability_finding_excepted",
+        "vulnerability_database_age/age",
+        "vulnerability_database_age/downloaded_from_a_mirror",
+        "scan_names_another_image/manifest",
+        "scan_names_another_image/configuration",
+        "scanner_settings_not_checked",
     ):
         assert f"/notes/{note}" in entries
     assert {"/signed_by/iltero", "/signed_by/operator", "/always_shown/compliance"} <= entries
     assert any("refused" in case for case in CASES)
+
+    limit = "/notes/vulnerability_database_age/limit/"
+    assert {limit + key for key in DISPLAY_WORDS.notes.vulnerability_database_age.limit} <= entries
+
+
+def test_the_vector_of_a_finding_with_no_version_or_platform_uses_the_placeholder_words() -> None:
+    case = next(case for case in CASES if case["name"] == "finding_with_no_version_on_an_image_with_no_platform_named")
+    words = DISPLAY_WORDS.placeholder_words
+    assert (case["values"]["installed_version"], case["values"]["platform"]) == (
+        words.version_not_stated,
+        words.platform_not_named,
+    )

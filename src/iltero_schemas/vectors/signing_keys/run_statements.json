@@ -5,8 +5,8 @@
     {
       "key_id": "dev-operator-run-statements",
       "algorithm": "ES256",
-      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQFA3jkQ3B8woWfZAAnl+QsfzilX9VDZ6dnPoPYnKZISYL7c/B9vbnqtsI2ITujcaAY4skYbnWkf8HCSK54GDeQ==",
-      "spki_sha256": "sha256:aece8a4c2f84c696de9635a1134117deb24535e875113131156c3409fb822ba3",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEl08GQCcoBM7igRMZMy9/IyuhqiWupfiA/giugYwaA9cMk/7EMpEpWJWfq/AaKQiGjOCNp6EswqllxZFqX+LMKw==",
+      "spki_sha256": "sha256:eeb3fa51f1b77b3d48d1ba7082b95f1e37a9e3d5355fa88fcbe778cf75771c98",
       "purpose": "run_statement",
       "server": "iltero.operator.example",
       "status": "active",
@@ -18,8 +18,8 @@
     {
       "key_id": "dev-run-statements",
       "algorithm": "ES256",
-      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEtKGxq6u5YrcK0AC5nzw+tJxrmCbU+hbcVYP4qkIO4yGO1eOiizQDDaHMYZ44QrU7qrRFkkGV+y875suj5M3sRA==",
-      "spki_sha256": "sha256:ae2954b9724fd8450631bc019b2eaa068cc6fe0650c847e59e91f8bc0d8c82a5",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEQGbDZk9xSR5E2z26jAx232lpYhZgeglazvAnisqWTo/eBkijKasfX1PHNErj/avJUPYanxkwGV4nt6qrsNjVmw==",
+      "spki_sha256": "sha256:dc2e91175534282efb190055b16acd6c5880d97a722ef56cef266837a0487359",
       "purpose": "run_statement",
       "server": "development",
       "status": "active",

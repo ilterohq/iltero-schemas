@@ -22,13 +22,12 @@ from iltero_schemas.assertions import ASSERTIONS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.bundle.build import member
 from iltero_schemas.canonical import canonical_bytes
-from iltero_schemas.change_types import ImageBuild, scan_coverage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import AssuranceContext
-from iltero_schemas.models.common.local_exceptions import LocalExceptions
 from iltero_schemas.models.common.served_exceptions import ServedExceptions
 from iltero_schemas.models.common.stages import integrity_problems
 from iltero_schemas.models.common.verification import VerificationReport
+from iltero_schemas.models.iac.local_exceptions import LocalExceptions
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping, check_project_mapping
 from iltero_schemas.scanner_check_mappings.iac.served import served_mapping_problems
@@ -67,7 +66,6 @@ SERVED_EXCEPTIONS_INVALID_CASES = json.loads(
 IDENTITY_INVALID_CASES = json.loads((VECTORS / "identities_invalid" / "cases.json").read_text(encoding="utf-8"))
 IDENTITY_VALID_CASES = json.loads((VECTORS / "identities_valid" / "cases.json").read_text(encoding="utf-8"))
 CONTEXT_INVALID_CASES = _split_cases("contexts_invalid")
-SCAN_COVERAGE_CASES = json.loads((VECTORS / "scan_coverage" / "cases.json").read_text(encoding="utf-8"))
 REPORT_INVALID_CASES = _split_cases("reports_invalid")
 RECORD_FILES = documents("records")
 
@@ -221,14 +219,6 @@ def test_invalid_verification_report_is_rejected(case: dict[str, Any]) -> None:
         VerificationReport.model_validate(_patched(case, "reports"))
 
 
-@pytest.mark.parametrize("case", SCAN_COVERAGE_CASES, ids=[c["name"] for c in SCAN_COVERAGE_CASES])
-def test_a_builds_scan_coverage_is_counted(case: dict[str, Any]) -> None:
-    build = ImageBuild.model_validate(_patched(case, "records")["change"])
-    coverage = scan_coverage(build)
-    assert list(coverage.platforms_scanned) == case["platforms_scanned"]
-    assert list(coverage.platforms_not_scanned) == case["platforms_not_scanned"]
-
-
 @pytest.mark.parametrize(
     "cases",
     [
@@ -238,7 +228,6 @@ def test_a_builds_scan_coverage_is_counted(case: dict[str, Any]) -> None:
         IDENTITY_INVALID_CASES,
         IDENTITY_VALID_CASES,
         CONTEXT_INVALID_CASES,
-        SCAN_COVERAGE_CASES,
         REPORT_INVALID_CASES,
     ],
     ids=[
@@ -248,7 +237,6 @@ def test_a_builds_scan_coverage_is_counted(case: dict[str, Any]) -> None:
         "identities invalid",
         "identities valid",
         "contexts invalid",
-        "scan coverage",
         "reports invalid",
     ],
 )

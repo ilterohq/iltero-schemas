@@ -43,6 +43,7 @@ from pydantic import (
 
 from iltero_schemas.canonical.common.change import change_digest
 from iltero_schemas.canonical.common.encoding import canonical_bytes
+from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.assurance import Assurance
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StrictModel
@@ -90,9 +91,14 @@ from iltero_schemas.models.iac.drift_check import NO_DRIFT_CHECK_WITHOUT_THE_STA
 from iltero_schemas.models.iac.replan_check import ReplanCheck, ReplanNotCompared, check_input_replan
 from iltero_schemas.models.iac.tool_names import ADDRESS_SCHEMES
 from iltero_schemas.models.iac.tools.variants import check_tool_data
-from iltero_schemas.models.image.build_reports import ScanReports, TestReports, check_scans_name_their_platform
+from iltero_schemas.models.image.build_reports import TestReports
 from iltero_schemas.models.image.deploy import ImageChange, ImageDeployment, ImageDriftCheck, check_compared
 from iltero_schemas.models.image.naming import ImageArtifact
+from iltero_schemas.models.image.vulnerability_findings_input import (
+    FindingsMarker,
+    VulnerabilityFindings,
+    check_input_vulnerability_findings,
+)
 from iltero_schemas.profiles import ALWAYS_REQUIRED_PARTS, profile_for
 
 KIND = "AssuranceContext"
@@ -115,7 +121,7 @@ PARTS = (
     "assurance",
     "artifact",
     "tests",
-    "scans",
+    "vulnerability_findings",
     "verified_source",
     "attestation_outcome",
     "commit_review",
@@ -154,10 +160,13 @@ class AssuranceContext(StrictModel):
     drift_check: DriftCheck | ImageDriftCheck | None = None
     # An assertion's results about one subject over time (``models.common.assurance``).
     assurance: Assurance | None = None
-    # The image a build produced, and the test and scan reports the build was given.
+    # The image a build produced, and the test reports the build was given.
     artifact: ImageArtifact | None = None
     tests: TestReports | None = None
-    scans: ScanReports | None = None
+    # What the vulnerability scans of each platform image found (``models.image.vulnerability_findings_input``): at a
+    # build, of the image it built; at a deploy, of the accepted build's image, or a marker when no server opened the
+    # run or the server accepted no build.
+    vulnerability_findings: VulnerabilityFindings | FindingsMarker | None = None
     # The commit the server verified for the run's job; a marker when it could not supply it.
     verified_source: VerifiedSource | ServerFactsUnavailable | None = None
     # What the server found when it checked the build's attestation; a marker when it could not supply it.
@@ -278,9 +287,11 @@ class AssuranceContext(StrictModel):
             self.change.digest if self.change is not None else None,
             self.plan.tool if self.plan is not None else None,
         )
-        if self.artifact is not None and self.scans is not None:
-            scanned = [scan.image_digest for scan in self.scans]
-            check_scans_name_their_platform(self.artifact.digest, self.artifact.platform_digests, scanned)
+        check_input_vulnerability_findings(
+            self.vulnerability_findings,
+            self.artifact,
+            self.change if isinstance(self.change, ImageChange) and self.evaluation.stage is Stage.PRE_DEPLOY else None,
+        )
         return self
 
 

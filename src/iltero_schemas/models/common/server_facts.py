@@ -47,7 +47,7 @@ from iltero_schemas.models.common.fields import (
     parse_timestamp,
     plain_text,
 )
-from iltero_schemas.models.common.scanners import SCANNER_TOOLS, ScannerTool
+from iltero_schemas.models.iac.scanner_tools import IAC_SCANNER_TOOLS, IacScannerTool
 from iltero_schemas.models.image.attestation import ProvenancePredicateType
 from iltero_schemas.profiles import reads_checked_content
 
@@ -123,8 +123,8 @@ class EvaluatedSubject(StrictModel):
 
 # The engines an evaluation may name: this CLI's evaluator, a scanner whose results a scanner checks entry read, or none
 # when no evaluator ran.
-Engine = Literal["opa", "none"] | ScannerTool
-ENGINES = ("opa", "none", *SCANNER_TOOLS)
+Engine = Literal["opa", "none"] | IacScannerTool
+ENGINES = ("opa", "none", *IAC_SCANNER_TOOLS)
 
 
 class Result(StrictModel):

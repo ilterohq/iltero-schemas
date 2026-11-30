@@ -35,16 +35,16 @@ from iltero_schemas.models.common.run_statement import RunStatement
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.statement import RunStatementError, compare_record, read_envelope, verify_run_statement
 from iltero_schemas.statement.reasons import PAYLOAD_NOT_A_RUN_STATEMENT
-from iltero_schemas.trust import TRUST_FILE_KIND, SigningKey, parse_signing_keys
+from iltero_schemas.trust import TRUST_FILE_KIND, SigningKey
 from iltero_schemas.vectors.vector_run_statements import (
     OPERATOR_RUN_STATEMENT_KEY_ID,
     OPERATOR_SERVER,
     RUN_STATEMENT_KEY_ID,
     case_record,
-    run_statement_trust_sets,
     tracked_records,
 )
-from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, active_key_entry, vector_signing_keys
+from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, active_key_entry
+from iltero_schemas.vectors.vector_trust_sets import RUN_STATEMENT_TRUST_SETS, vector_trust_sets
 
 ROOT = Path(__file__).resolve().parent.parent
 VECTORS = ROOT / "src" / "iltero_schemas" / "vectors"
@@ -58,11 +58,11 @@ def _write(path: Path, document: Any) -> None:
     path.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def outcome(case: Mapping[str, Any], keys: Mapping[str, SigningKey]) -> dict[str, Any]:
+def outcome(case: Mapping[str, Any], trust_sets: Mapping[str, Mapping[str, SigningKey]]) -> dict[str, Any]:
     """What reading the case gives with the package: the refusal's reason code, or what comparing it found."""
     data = json.dumps(case["envelope"]).encode("utf-8")
     try:
-        trust = run_statement_trust_sets(keys)[case["trust_set"]]
+        trust = trust_sets[case["trust_set"]]
         verified = verify_run_statement(data, trust, verify_es256)
     except RunStatementError as error:
         if error.reason != PAYLOAD_NOT_A_RUN_STATEMENT:
@@ -108,7 +108,9 @@ def main() -> int:
         )
     ]
     trust_file = {"apiVersion": API_VERSION, "kind": TRUST_FILE_KIND, "keys": entries}
-    keys = {**vector_signing_keys(), **parse_signing_keys(json.dumps(trust_file).encode("utf-8"), development=True)}
+    # The trust sets over the new keys, read before their trust file is written.
+    new_keys = {"signing_keys/run_statements.json": json.dumps(trust_file).encode("utf-8")}
+    trust_sets = vector_trust_sets(RUN_STATEMENT_TRUST_SETS, new_keys)
     statements = {name: signer.envelope(payload_of({"record": name})) for name in tracked_records()}
     listed = cases(signer, operator)
     # The package reads each statement and case as written before anything is written.
@@ -116,7 +118,7 @@ def main() -> int:
         f"{folder}: {case['name']} gives {found}"
         for folder, folder_cases in listed.items()
         for case in folder_cases
-        if (found := outcome(case, keys)) != _expected(case)
+        if (found := outcome(case, trust_sets)) != _expected(case)
     ]
     plain: dict[str, Any] = {
         "differences": [],
@@ -128,7 +130,7 @@ def main() -> int:
     wrong += [
         f"run_statements/{name} gives {found}"
         for name, statement in statements.items()
-        if (found := outcome({"envelope": statement, "trust_set": "development", "record": name}, keys)) != plain
+        if (found := outcome({"envelope": statement, "trust_set": "development", "record": name}, trust_sets)) != plain
     ]
     if wrong:
         print("\n".join(wrong), file=sys.stderr)

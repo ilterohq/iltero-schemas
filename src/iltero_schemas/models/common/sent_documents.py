@@ -63,7 +63,7 @@ def _outside_strings(data: bytes) -> bytes | None:
     return b"".join(parts)
 
 
-def _within_shape(data: bytes, max_values: int) -> bool:
+def within_json_shape(data: bytes, max_values: int) -> bool:
     """Whether the JSON in ``data`` nests at most ``MAX_JSON_DEPTH`` deep and counts at most ``max_values`` values, read
     from its bytes in time linear in their length, before any of it is parsed. Outside strings, the count is one, plus
     one for each opening bracket and each comma: at least the number of values, and exactly what every reader counts,
@@ -81,15 +81,21 @@ def _within_shape(data: bytes, max_values: int) -> bool:
     return True
 
 
-def read_sent_document(data: bytes, *, size_bytes: int, named_digest: str, limits: SentDocumentLimits) -> Any:
-    """The document in ``data``, sent as the register entry of ``size_bytes`` and ``named_digest``, read only if it is
-    exactly that entry and within ``limits``. Raises ``SentDocumentError`` otherwise."""
+def _check_entry(data: bytes, size_bytes: int, named_digest: str, limits: SentDocumentLimits) -> None:
+    """Refuse ``data`` unless it is within the byte limit, is exactly the register entry it claims to be, and nests
+    and counts within ``limits``."""
     if len(data) > limits.max_bytes:
         raise SentDocumentError("the document is larger than documents of its kind may be")
     if len(data) != size_bytes or digest(data) != named_digest:
         raise SentDocumentError("the document is not the file its register entry names")
-    if not _within_shape(data, limits.max_values):
+    if not within_json_shape(data, limits.max_values):
         raise SentDocumentError("the document nests deeper or holds more values than documents of its kind may")
+
+
+def read_sent_document(data: bytes, *, size_bytes: int, named_digest: str, limits: SentDocumentLimits) -> Any:
+    """The document in ``data``, sent as the register entry of ``size_bytes`` and ``named_digest``, read only if it is
+    exactly that entry and within ``limits``. Raises ``SentDocumentError`` otherwise."""
+    _check_entry(data, size_bytes, named_digest, limits)
     try:
         document = strict_json(data, "the document")
         canonical = canonical_bytes(document) == data
@@ -98,3 +104,28 @@ def read_sent_document(data: bytes, *, size_bytes: int, named_digest: str, limit
     if not canonical:
         raise SentDocumentError("the document is not kept as canonical JSON (RFC 8785)")
     return document
+
+
+def read_given_sent_document(data: bytes, *, size_bytes: int, named_digest: str, limits: SentDocumentLimits) -> Any:
+    """The document in ``data``, a file a stage sends byte for byte as the pipeline gave it, such as an image manifest,
+    whose digest is the image's own and so cannot be its canonical form's: read like ``read_sent_document``, but kept
+    as given rather than as canonical JSON. Raises ``SentDocumentError`` otherwise."""
+    _check_entry(data, size_bytes, named_digest, limits)
+    try:
+        return strict_json(data, "the document")
+    except ValueError:
+        raise SentDocumentError("the document is not strict JSON") from None
+
+
+def read_json_within(data: bytes, *, max_bytes: int, max_values: int) -> Any:
+    """The JSON document in ``data``, a file a stage reads but never sends, such as a scanner's own report, read only
+    if it is at most ``max_bytes``, nests and counts within ``MAX_JSON_DEPTH`` and ``max_values`` before anything is
+    parsed, and is strict JSON with nothing after its one value. Raises ``SentDocumentError`` otherwise."""
+    if len(data) > max_bytes:
+        raise SentDocumentError("the document is larger than documents of its kind may be")
+    if not within_json_shape(data, max_values):
+        raise SentDocumentError("the document nests deeper or holds more values than documents of its kind may")
+    try:
+        return strict_json(data, "the document")
+    except ValueError:
+        raise SentDocumentError("the document is not strict JSON with one value and nothing after it") from None

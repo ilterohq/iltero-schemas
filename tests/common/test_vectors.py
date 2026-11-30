@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter
 
 from iltero_schemas.ast import AssertionSyntaxError, parse, source_digest, to_json
 from iltero_schemas.ast.parse import parse_document
@@ -104,6 +104,9 @@ DOCUMENT_MODELS: dict[str, type[BaseModel]] = {
 # Folders whose digests.json refresh_vectors.py writes without a document model: the run statements, whose digests are
 # those of their payloads.
 DIGESTED_WITHOUT_A_MODEL = frozenset({"run_statements"})
+# The one file a split folder holds beside its change types' subfolders, where its cases of every change type share it:
+# the trust sets the kept-bundle cases name, and those the run statement cases name.
+SHARED_FILES = {"kept_bundles": "trust_sets.json", "run_statements_valid": "trust_sets.json"}
 SPLIT_FOLDERS = {
     folder: set(CHANGE_TYPES)
     for folder in (
@@ -116,6 +119,7 @@ SPLIT_FOLDERS = {
         "run_statements",
         "run_statements_invalid",
         "run_statements_valid",
+        "scanner_reports",
         *SPLIT_CASE_FOLDERS,
     )
 } | {
@@ -129,7 +133,6 @@ SPLIT_FOLDERS = {
         "scanner_check_mapping_descriptors",
         "scanner_check_mapping_descriptors_invalid",
         "scanner_observations",
-        "scanner_reports",
         "scanner_evidence",
     )
 }
@@ -367,6 +370,7 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "local_exceptions_invalid",
         "served_exceptions_invalid",
         "served_exceptions_kept",
+        "kept_build_metadata",
         "kept_bundles",
         "kept_identities",
         "kept_inputs",
@@ -384,12 +388,13 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "run_statements",
         "run_statements_invalid",
         "run_statements_valid",
-        "scan_coverage",
         "kept_files",
         "scanner_evidence",
         "scanner_reports",
         "scanner_verdicts",
         "subjects",
+        "vulnerability_exceptions",
+        "vulnerability_findings",
     }
     assert folders == known | set(DOCUMENT_MODELS)
 
@@ -400,6 +405,7 @@ def test_a_split_folder_holds_only_its_change_types_subfolders(folder: str) -> N
         path
         for path in visible(VECTORS / folder)
         if not ((folder in DOCUMENT_MODELS or folder in DIGESTED_WITHOUT_A_MODEL) and path.name == DIGESTS_FILE)
+        and path.name != SHARED_FILES.get(folder)
     ]
     assert {path.name for path in entries} == SPLIT_FOLDERS[folder]
     assert all(path.is_dir() for path in entries)
@@ -507,6 +513,20 @@ def _reference_times(value: Any) -> list[Any]:
 def test_an_evaluation_input_states_each_reference_time_as_a_record_does(case: dict[str, Any]) -> None:
     for time in _reference_times(case["input"]):
         ReferenceTime.model_validate(time)
+
+
+# The parts of a build's input, whose shapes no other activity shares: an evaluation case that gives one gives it whole.
+BUILD_PARTS = ("artifact", "tests", "vulnerability_findings")
+
+
+@pytest.mark.parametrize("case", EVALUATION_CASES, ids=[c["name"] for c in EVALUATION_CASES])
+def test_each_build_part_an_evaluation_case_gives_is_one_an_input_may_carry(case: dict[str, Any]) -> None:
+    # Most cases give only what their check reads, so only the parts a build's input carries whole are validated, each
+    # against its own field of the input: a field the contract no longer has is refused.
+    given = case["input"] if isinstance(case["input"], dict) else {}
+    for part in BUILD_PARTS:
+        if given.get(part) is not None:
+            TypeAdapter(AssuranceContext.model_fields[part].annotation).validate_python(given[part])
 
 
 @pytest.mark.parametrize("case", EVALUATION_CASES, ids=[c["name"] for c in EVALUATION_CASES])

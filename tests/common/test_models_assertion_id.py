@@ -43,7 +43,7 @@ def test_every_starter_id_names_a_change_type_segment_and_a_target_kind() -> Non
     [
         ("ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED", "iac_change", "resource", "aws"),
         ("ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED", None, "change", None),
-        ("ILT.IMAGE.ARTIFACT.CHECKS.SCAN_RAN", "image_release", "artifact", None),
+        ("ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED", "image_release", "artifact", None),
         ("ACME.IAC.RESOURCE.GOOGLE_BETA.COMPUTE.NO_PUBLIC_IP", "iac_change", "resource", "google-beta"),
         ("ACME.COMMON.CHANGE.WINDOW.WINDOW_RESPECTED", None, "change", None),
     ],

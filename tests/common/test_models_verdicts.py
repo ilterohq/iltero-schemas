@@ -10,7 +10,6 @@ from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.fields import Status
 from iltero_schemas.models.common.scanners import ScannerRequirements
-from iltero_schemas.models.common.served_exceptions import ExceptedFailure
 from iltero_schemas.models.common.verdicts import (
     COMBINING_ORDER,
     CombinedVerdict,
@@ -19,6 +18,7 @@ from iltero_schemas.models.common.verdicts import (
     excepted_failure_count,
     no_decision_reason_counts,
 )
+from iltero_schemas.models.iac.resource_exceptions import ExceptedResourceFailure
 from tests.conftest import VECTORS
 
 NONE: ScannerRequirements = ()
@@ -188,10 +188,11 @@ LOGS_EVENTS = [
 ]
 
 
-def _excepted(*events: AssuranceEvent) -> list[ExceptedFailure]:
+def _excepted(*events: AssuranceEvent) -> list[ExceptedResourceFailure]:
     return [
-        ExceptedFailure.model_validate(
+        ExceptedResourceFailure.model_validate(
             {
+                "kind": "resources",
                 "assertion": event.assertion,
                 "resource": event.subject.identities[0],
                 "engine": event.engine,

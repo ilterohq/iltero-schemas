@@ -158,7 +158,7 @@
   "assurance": null,
   "artifact": null,
   "tests": null,
-  "scans": null,
+  "vulnerability_findings": null,
   "verified_source": null,
   "attestation_outcome": null,
   "commit_review": null,

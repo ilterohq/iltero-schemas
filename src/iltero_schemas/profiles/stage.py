@@ -83,22 +83,24 @@ POST_VERIFY_RESOURCE = Profile(
     "post_verify_resource", ALWAYS_REQUIRED_PARTS | {"subject", "resource", "plan", "deployment"}, _SOURCE
 )
 RUNTIME = Profile("runtime", ALWAYS_REQUIRED_PARTS | {"subject"}, _SOURCE | {"deployment", "assurance"})
-# A build's input: the image it built, the test and scan reports it was given, the commit the server verified from
-# the build job's identity, and what the server found when it checked the build's attestation.
+# A build's input: the image it built, the test reports it was given, what the vulnerability scans of each of its
+# platform images found, the commit the server verified from the build job's identity, and what the server found when
+# it checked the build's attestation.
 PLAN_ARTIFACT = Profile(
     "plan_artifact",
     ALWAYS_REQUIRED_PARTS
     | _SOURCE
-    | {"subject", "artifact", "tests", "scans", "verified_source", "attestation_outcome"},
+    | {"subject", "artifact", "tests", "vulnerability_findings", "verified_source", "attestation_outcome"},
     frozenset(),
 )
 
 # A deploy of a built image: the change names the image and the build the server accepted; no plan. Before the
-# deployment it reads the server's facts about the change, after it the image the pipeline deployed, and at
-# post-verify the reading of the workload.
+# deployment it reads the server's facts about the change and what the scans of the accepted build found, or the
+# marker of why no scan can be read; after it the image the pipeline deployed, and at post-verify the reading of the
+# workload.
 IMAGE_PRE_DEPLOY = Profile(
     "image_pre_deploy_change",
-    ALWAYS_REQUIRED_PARTS | _SOURCE | {"change", "subject"} | _CHANGE_FACTS | {"run"},
+    ALWAYS_REQUIRED_PARTS | _SOURCE | {"change", "subject", "vulnerability_findings"} | _CHANGE_FACTS | {"run"},
     frozenset(),
 )
 IMAGE_POST_DEPLOY = Profile(

@@ -19,7 +19,7 @@ from iltero_schemas.models.iac.scanner_reports.readers import SCANNER_REPORT_REA
 
 if TYPE_CHECKING:
     # Only for the type: the record's model imports the module that imports this one.
-    from iltero_schemas.models.common.stage_scanners import ScannerReport
+    from iltero_schemas.models.iac.stage_scanners import ScannerReport
 
 # What reading a kept file the writer controls may raise; each is reported as a problem, never raised.
 UNREADABLE = (ValueError, TypeError, AttributeError, KeyError, RecursionError, CanonicalizationError)
@@ -69,6 +69,8 @@ def observations_problem(
     if (*held, observed.tool_parsing_errors, observed.results_not_listed) != counts:
         return None, None, "does not count what its observations hold"
     plan = files.plans.get(observed.kept_plan_digest)
+    if observed.kept_plan_digest in register and plan is None:
+        return None, None, "names observations of a plan that is not given"
     if (
         observed.kept_plan_digest not in register
         or not isinstance(plan, dict)

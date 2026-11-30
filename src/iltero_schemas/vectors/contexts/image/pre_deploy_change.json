@@ -78,7 +78,10 @@
   "assurance": null,
   "artifact": null,
   "tests": null,
-  "scans": null,
+  "vulnerability_findings": {
+    "__unknown": true,
+    "reason": "server_facts_unavailable"
+  },
   "verified_source": null,
   "attestation_outcome": null,
   "commit_review": {

@@ -54,7 +54,12 @@ def problems_of(case: dict[str, Any]) -> list[list[str]]:
         served_exceptions={},
         inputs={},
         identities=given,
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
     return [list(problem) for problem in post_verify_identities_problems(car, car.change, files)]
 

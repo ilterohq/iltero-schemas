@@ -97,6 +97,20 @@
         "text": "What was read was incomplete, or cannot be trusted.",
         "placeholders": []
       }
+    },
+    "scan_incomplete": {
+      "label": "Scan incomplete",
+      "sentence": {
+        "text": "A scanner read the image only in part, or what it found may be incomplete.",
+        "placeholders": []
+      }
+    },
+    "out_of_date": {
+      "label": "Out of date",
+      "sentence": {
+        "text": "A vulnerability database a scan used is older than the age limit allows.",
+        "placeholders": []
+      }
     }
   },
   "status_reasons": {
@@ -107,6 +121,27 @@
         "group": "input_incomplete",
         "sentence": {
           "text": "The deployment log lost lines this assertion needs.",
+          "placeholders": []
+        }
+      },
+      "findings_hidden_by_scanner_ignore_rules": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scan ran with the project's own ignore rules, ignore file or VEX document (a statement that a product is not affected), so it may have hidden findings. Scan without them; for a finding you accept, request an exception for the deployment.",
+          "placeholders": []
+        }
+      },
+      "fix_state_not_stated": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "A scanner did not say whether a fix exists for a critical or high finding. Update the affected package, or scan again once the scanner's database states whether a fix exists.",
+          "placeholders": []
+        }
+      },
+      "java_packages_not_checked": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scan may not have checked the image's Java packages: no build time was stated for the Java vulnerability database, or the scanner found no Java packages that another scanner did. Scan again with the Java database, and give the stage that database's metadata file.",
           "placeholders": []
         }
       },
@@ -124,6 +159,20 @@
           "placeholders": []
         }
       },
+      "no_build_accepted": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "The server accepted no build of the deployed image for the environment, so no scan of it can be read. Deploy an image built by a run the server recorded, from a source the environment accepts.",
+          "placeholders": []
+        }
+      },
+      "no_packages_read": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scanner read no package of a platform image, so a report with no finding does not show that image is clean. Check that the image holds a package database the scanner reads, or scan with another scanner as well.",
+          "placeholders": []
+        }
+      },
       "not_a_list": {
         "group": "not_supplied",
         "sentence": {
@@ -138,10 +187,66 @@
           "placeholders": []
         }
       },
+      "operating_system_end_of_life": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The image's operating system is past its end of life: its vendor no longer publishes fixes, so new vulnerabilities may not be listed. Rebuild the image on a supported release of its operating system.",
+          "placeholders": []
+        }
+      },
+      "operating_system_end_of_life_not_checked": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scan could not show whether the image's operating system is past its end of life: the scanner's end-of-life check was turned off, or its database holds no end-of-life data. Scan again with the end-of-life check on, against a database that holds that data; the CLI's own run does both.",
+          "placeholders": []
+        }
+      },
+      "operating_system_packages_not_read": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scanner did not read the packages of the image's operating system: it did not recognise the operating system, or its database has no data for it. Scan with a scanner that supports this operating system as well.",
+          "placeholders": []
+        }
+      },
+      "operating_system_read_as_another_distribution": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scanners read the image's operating system as different distributions, so at least one matched its packages against the wrong distribution's data. Check which distribution the image is built on; if a scanner does not support it, change the stage's required scanners to those that do, and scan again.",
+          "placeholders": []
+        }
+      },
+      "package_list_does_not_match_report": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "The package list given with a Grype report lists no package of a kind the report found a vulnerability in, so it is not the list of the packages Grype read. Its findings still count. Give the stage the package list Grype wrote in the same run as the report.",
+          "placeholders": []
+        }
+      },
+      "package_list_not_supplied": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "A Grype report was given without the package list Grype wrote in the same run (a CycloneDX file, a standard list of the image's packages), so nothing shows which packages it read. Its findings still count. Give the stage that package list beside the report.",
+          "placeholders": []
+        }
+      },
+      "package_list_refused": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "Grype's package list was given but could not be read, so nothing shows which packages Grype read. Give the stage the package list Grype wrote beside its report, unchanged.",
+          "placeholders": []
+        }
+      },
       "path_missing": {
         "group": "not_supplied",
         "sentence": {
           "text": "A value it reads is not in the input.",
+          "placeholders": []
+        }
+      },
+      "platform_image_not_scanned": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "No scanner report of one of the image's platform images was read: none was given, or the scan did not succeed. Scan each platform image by its digest and give the stage its report.",
           "placeholders": []
         }
       },
@@ -166,10 +271,31 @@
           "placeholders": []
         }
       },
+      "scan_names_another_image": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "A scanner report is of a different image from the one platform image it was given for, so its findings do not count. This usually means a tag moved between the build and the scan: scan that platform image by its digest.",
+          "placeholders": []
+        }
+      },
+      "scanned_image_not_confirmed": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "No manifest of the scanned platform image was kept, so nothing ties the report to it and its findings do not count. Give the stage each platform image's manifest with its report.",
+          "placeholders": []
+        }
+      },
       "scanner_report_incomplete": {
         "group": "input_incomplete",
         "sentence": {
           "text": "The scanner report is incomplete. It holds results the stage could not read, files the scanner could not parse, or an answer that is not a pass or a fail, or its summary counts results it does not list.",
+          "placeholders": []
+        }
+      },
+      "scanner_report_refused": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "A scanner report was given but could not be read, so it was not used. Give the stage the report the scanner wrote, unchanged.",
           "placeholders": []
         }
       },
@@ -180,10 +306,24 @@
           "placeholders": []
         }
       },
+      "scanner_run_with_other_settings": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scanner ran with settings other than the ones the CLI runs it with, which can hide findings or change what it matched. Run it through the CLI, or with exactly the CLI's arguments and settings.",
+          "placeholders": []
+        }
+      },
       "server_facts_unavailable": {
         "group": "not_supplied",
         "sentence": {
           "text": "It needs facts that only the server provides, such as the environment's class, the commit the continuous integration (CI) job ran on, the server's check of the build's attestation, or the facts about the job that applies an infrastructure change.",
+          "placeholders": []
+        }
+      },
+      "severity_not_rated": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "A scanner gave a finding no severity rating, so it may be critical or high. Update the affected package, or scan again once the scanner's database rates the vulnerability.",
           "placeholders": []
         }
       },
@@ -198,6 +338,34 @@
         "group": "not_supplied",
         "sentence": {
           "text": "The Rego policy could not decide, and gave no reason.",
+          "placeholders": []
+        }
+      },
+      "vulnerability_database_age_limit_not_set": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "No age limit was set for the vulnerability databases, so the findings cannot be shown to be current. In a local run, set the CLI's age-limit option; in a run the server opens, set the limit for the environment.",
+          "placeholders": []
+        }
+      },
+      "vulnerability_database_build_time_after_reference_time": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "A vulnerability database the scan used says it was built after the time the stage was checked at (the server's time in a run the server opens), which cannot be right. Check the clock of the machine that ran the scan and the database's metadata, then scan again.",
+          "placeholders": []
+        }
+      },
+      "vulnerability_database_build_time_not_stated": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "The build time of a vulnerability database the scan used was not stated, so its age is not known. Give the stage the scanner's database metadata file.",
+          "placeholders": []
+        }
+      },
+      "vulnerability_database_older_than_limit": {
+        "group": "out_of_date",
+        "sentence": {
+          "text": "A vulnerability database the scan used is older than the age limit allows, so recent vulnerabilities may be missing. Update the database and scan again; at a deploy, rebuild the image.",
           "placeholders": []
         }
       }
@@ -489,6 +657,12 @@
           "exception_environment"
         ]
       },
+      "for_another_repository": {
+        "text": "Not met. Exception {exception} is for the builds of another source repository, not those of the deployed build.",
+        "placeholders": [
+          "exception"
+        ]
+      },
       "run_names_no_environment": {
         "text": "Not met. Exception {exception} is for the environment {exception_environment}, and the run names no environment.",
         "placeholders": [
@@ -525,6 +699,108 @@
     "incomplete_stopped": {
       "text": "Incomplete: a required check was not made or its evaluator failed, so the gate stopped the pipeline, even in advisory mode.",
       "placeholders": []
+    },
+    "vulnerability_gap_from_the_build": {
+      "text": "At a deployment, this comes from the scans of the build: fix it there, then run the build and the deployment again.",
+      "placeholders": []
+    },
+    "vulnerability_finding_not_excepted": {
+      "text": "Vulnerability {vulnerability_id} in {package_name} {installed_version} ({platform}): not met, no exception covers it.",
+      "placeholders": [
+        "installed_version",
+        "package_name",
+        "platform",
+        "vulnerability_id"
+      ]
+    },
+    "vulnerability_finding_excepted": {
+      "text": "Vulnerability {vulnerability_id} in {package_name} {installed_version} ({platform}): not met, excepted by {exception} until {until}.",
+      "placeholders": [
+        "exception",
+        "installed_version",
+        "package_name",
+        "platform",
+        "until",
+        "vulnerability_id"
+      ]
+    },
+    "vulnerability_database_age": {
+      "age": {
+        "text": "The oldest vulnerability database, the {database}, had an age at the check, in whole days, of {age_days}.",
+        "placeholders": [
+          "age_days",
+          "database"
+        ]
+      },
+      "limit": {
+        "server_default": {
+          "text": "The age limit, in days, was {limit_days}, set by the server's default.",
+          "placeholders": [
+            "limit_days"
+          ]
+        },
+        "build_policy": {
+          "text": "The age limit, in days, was {limit_days}, set by the build policy, version {policy_version}.",
+          "placeholders": [
+            "limit_days",
+            "policy_version"
+          ]
+        },
+        "environment_policy": {
+          "text": "The age limit, in days, was {limit_days}, set by the environment's policy, version {policy_version}.",
+          "placeholders": [
+            "limit_days",
+            "policy_version"
+          ]
+        },
+        "this_run": {
+          "text": "The age limit, in days, was {limit_days}, set by this run's own setting.",
+          "placeholders": [
+            "limit_days"
+          ]
+        },
+        "source_not_shown": {
+          "text": "The age limit, in days, was {limit_days}; no verified run statement that names who set it was read.",
+          "placeholders": [
+            "limit_days"
+          ]
+        }
+      },
+      "downloaded_from_a_mirror": {
+        "text": "The {database} was downloaded from {registry}; the server states it is the database the publisher published at {published_at}.",
+        "placeholders": [
+          "database",
+          "published_at",
+          "registry"
+        ]
+      }
+    },
+    "scan_names_another_image": {
+      "manifest": {
+        "text": "The {scanner} scan of {platform} is of another image: it names the image {scanned_digest}, and this platform image is {platform_digest}.",
+        "placeholders": [
+          "platform",
+          "platform_digest",
+          "scanned_digest",
+          "scanner"
+        ]
+      },
+      "configuration": {
+        "text": "The {scanner} scan of {platform} is of another image: it names the image configuration {scanned_configuration_digest}, and this platform image's is {platform_configuration_digest}.",
+        "placeholders": [
+          "platform",
+          "platform_configuration_digest",
+          "scanned_configuration_digest",
+          "scanner"
+        ]
+      }
+    },
+    "scanner_settings_not_checked": {
+      "text": "The {scanner} report of {platform} came from a scanner the pipeline ran and does not show the settings it ran with, such as the severities or vulnerabilities it left out, so they were not checked.",
+      "placeholders": [
+        "platform",
+        "scanner"
+      ]
     }
   },
   "trust_levels": {
@@ -580,6 +856,10 @@
         "trust_data_digest"
       ]
     }
+  },
+  "placeholder_words": {
+    "platform_not_named": "platform not named",
+    "version_not_stated": "version not stated"
   },
   "verification_states": {
     "verified": {
@@ -916,8 +1196,19 @@
           "state": "verified",
           "reason": "run_statement",
           "sentence": {
-            "text": "The run statement says the run left no result it required of this unit unanswered.",
+            "text": "The run statement says the run left no result it required of this unit unanswered, and that the server accepted every document its stages were to send beside their records.",
             "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "documents_never_accepted",
+          "sentence": {
+            "text": "The run ended on {ended_at}, and the server never accepted {documents_never_accepted} of the documents its stages were to send beside their records.",
+            "placeholders": [
+              "documents_never_accepted",
+              "ended_at"
+            ]
           }
         },
         {
@@ -933,6 +1224,14 @@
           "reason": "required_assertions_differ",
           "sentence": {
             "text": "A stage's required assertions are not those the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "required_results_left_out_not_listed",
+          "sentence": {
+            "text": "A stage of the record holds no result of required assertions that the run statement does not list as unanswered.",
             "placeholders": []
           }
         },
@@ -1270,7 +1569,7 @@
           "state": "claimed_by_record",
           "reason": "served_exceptions_not_relied_on",
           "sentence": {
-            "text": "The plan stage applied the exceptions the server served, and no failed result relied on them; only the record says so.",
+            "text": "The stage that applies the exceptions the server served applied them, and no failed result relied on them; only the record says so.",
             "placeholders": []
           }
         }
@@ -1432,7 +1731,15 @@
           "state": "failed",
           "reason": "reference_time_differs",
           "sentence": {
-            "text": "A stage took its time from the server, and it is not the time the run statement says the server issued the stage its facts or its token.",
+            "text": "A stage took its time from the server, and it is not the time the run statement signs for that stage: when the server issued the stage's token, or the facts it served the stage, as the stage's activity says.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "facts_issued_before_token_issued",
+          "sentence": {
+            "text": "The run statement says the server issued a stage its facts before it issued the stage's token, which the server never does, so the time it signs for the stage cannot be relied on.",
             "placeholders": []
           }
         },
@@ -1527,6 +1834,54 @@
           }
         },
         {
+          "state": "failed",
+          "reason": "scanner_report_written_before_token_issued",
+          "sentence": {
+            "text": "A scanner report of a tracked stage was written before the run's token was issued, allowing 300 seconds for the runner's clock: run the scan again in this stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "another_build",
+          "sentence": {
+            "text": "The record names another build than the one the run statement says the server accepted, so the vulnerability scans its checks read may not be the ones the server served.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "scanner_requirements_differ",
+          "sentence": {
+            "text": "A stage names other groups of scanners than the run statement says the server required.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "vulnerability_database_differs",
+          "sentence": {
+            "text": "A vulnerability database a stage's scans matched against is not one the run statement signs as served, in its settings or, for an image deploy, in the accepted build: its registry, digest, size, schema version or build time differs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "vulnerability_database_age_limit_differs",
+          "sentence": {
+            "text": "A stage measured the age of its vulnerability databases against another limit than the one the run statement names.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "scanner_pin_differs",
+          "sentence": {
+            "text": "A stage's scans ran under another scanner pin than the one the run statement signs, in its settings or, for an image deploy, in the accepted build.",
+            "placeholders": []
+          }
+        },
+        {
           "state": "could_not_decide",
           "reason": "integrity_failed",
           "sentence": {
@@ -1559,6 +1914,22 @@
           }
         },
         {
+          "state": "not_performed",
+          "reason": "scanner_requirement_not_met_for_a_platform_image",
+          "sentence": {
+            "text": "No scanner of a group the stage requires read a platform image of the image, so the scan the run required did not happen for it.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "run_opened_locally",
+          "sentence": {
+            "text": "A local run, opened by the CLI, not by a server, so no server accepted a build whose vulnerability scans the deploy reads.",
+            "placeholders": []
+          }
+        },
+        {
           "state": "claimed_by_record",
           "reason": "ran_by_iltero_cli",
           "sentence": {
@@ -1571,6 +1942,22 @@
           "reason": "ran_by_pipeline",
           "sentence": {
             "text": "A kept report came from a scanner the pipeline ran; only the pipeline says how it ran.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "scanner_filters_stated_by_record",
+          "sentence": {
+            "text": "A kept Trivy report of the image came from a scanner the pipeline ran, and the report does not show the settings it ran with, such as the severities or vulnerabilities it left out; only the pipeline says how it ran.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "vulnerability_database_stated_by_record",
+          "sentence": {
+            "text": "No server served the vulnerability databases the image's scans matched against; only the record says which databases they were and when they were built.",
             "placeholders": []
           }
         }
@@ -2152,6 +2539,12 @@
       "sentence": {
         "text": "The stage stopped before it could judge the change: a usage, input, integrity or connection problem.",
         "placeholders": []
+      },
+      "reasons": {
+        "vulnerability_database_changed_during_scan": {
+          "text": "The vulnerability database folder changed while the scanner ran; the stage stops and writes no record. Run the stage again on a runner where no other step writes to the CLI's folders.",
+          "placeholders": []
+        }
       }
     }
   }

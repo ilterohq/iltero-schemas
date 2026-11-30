@@ -15,7 +15,8 @@ The package contains:
   supported platform, and the allowlist of OPA functions a program may call.
 - **The scanner pin.** The one Trivy release and the one Checkov release the Iltero CLI runs itself, with the
   SHA-256 digest of Trivy's program for each platform and a hash lock of Checkov's packages for each platform and
-  Python version, and the reviewed arguments and environment the Iltero CLI runs each one with.
+  Python version, the facts of the certificate that signed Trivy's release, and the reviewed arguments and environment
+  the Iltero CLI runs each scanner with over a plan or a container image.
 - **Conformance vectors.** Known inputs with their exact expected outputs.
 
 ## Install

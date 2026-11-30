@@ -11,36 +11,40 @@ nothing to approve.
 The record keeps what the pipeline reported: a tag is tied to the digest by
 the build tool's metadata file, the platform digests are read from the raw
 index the pipeline gave, and an attestation is kept as a file, not verified.
+The vulnerability scans of each platform image the plan stage kept are named
+in ``vulnerability_scans`` (``models.image.vulnerability_scans``).
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Annotated, Literal, NamedTuple
+from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import Field, model_validator
 
 from iltero_schemas.assertions.paths import BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID, SIGNED_PROVENANCE_MATCHES_RUN_ID
 from iltero_schemas.canonical import digest_of
-from iltero_schemas.change_types.common.activity import Activity, DocumentName
+from iltero_schemas.change_types.common.activity import Activity, no_project_exception_results
 from iltero_schemas.change_types.common.evidence import JSON_MEDIA_TYPE, given_file_digest
+from iltero_schemas.change_types.image.scanner_reports_results import build_scanner_reports_results
+from iltero_schemas.change_types.image.stated_scan_settings import build_stated_scan_settings
+from iltero_schemas.change_types.image.vulnerability_scan_checks import (
+    SCAN_DOCUMENTS,
+    check_vulnerability_scans,
+    named_scan_documents,
+    recorded_image_scanner_runs,
+)
+from iltero_schemas.change_types.image.vulnerability_scan_problems import image_scan_problems
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.change_type import IMAGE_BUILD_ACTIVITY, IMAGE_RELEASE_TYPE
 from iltero_schemas.models.common.checked_content import CheckedImage, checked_image
+from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.fields import Commit, Digest, Identifier
+from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
 from iltero_schemas.models.common.server_facts import AttestationNotSent, AttestationOutcome
-from iltero_schemas.models.image.build_reports import (
-    MAX_REPORTS,
-    REPORT_MEDIA_TYPES_OF,
-    SCAN_FORMATS,
-    ImageDigestSource,
-    ReportFormat,
-    ScanReport,
-    TestReport,
-    check_scans_name_their_platform,
-)
+from iltero_schemas.models.image.build_reports import MAX_REPORTS, REPORT_MEDIA_TYPES_OF, ReportFormat, TestReport
 from iltero_schemas.models.image.buildx import build_metadata_of
 from iltero_schemas.models.image.naming import (
     ATTESTATION_MEDIA_TYPES,
@@ -52,9 +56,18 @@ from iltero_schemas.models.image.naming import (
     in_one_spelling,
     repository_of,
 )
+from iltero_schemas.models.image.scanner_tools import IMAGE_SCANNER_TOOLS
+from iltero_schemas.models.image.vulnerability_scans import VulnerabilityScans
+from iltero_schemas.scanners.image.runs import IMAGE_SCANNER_RUNS
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.common.stated_scan_settings import StatedScanSettings
+    from iltero_schemas.models.common.verification_states import VerificationState
+
+# The raw index of an image built for several platforms, which the plan stage sends with its record.
+IMAGE_INDEX: DocumentName = "image_index"
 
 
 class TagResolution(StrictModel):
@@ -105,20 +118,12 @@ class BuildCommit(StrictModel):
 
 
 class ReportRef(StrictModel):
-    """One test or scan report the build was given: its file, its format, and the image it is about, and how that
-    is known."""
+    """One test report the build was given: its file, its format, and the image the pipeline says it is about."""
 
     evidence_ref: Identifier
     format: ReportFormat
     # The image's digest, or one of its platform digests.
     image_digest: Digest
-    image_digest_source: ImageDigestSource
-
-    @model_validator(mode="after")
-    def _junit_names_no_image(self) -> ReportRef:
-        if self.format == "junit" and self.image_digest_source != "pipeline":
-            raise ValueError("a JUnit report names no image, so only the pipeline ties it to one")
-        return self
 
 
 class ImageBuild(StrictModel):
@@ -131,13 +136,16 @@ class ImageBuild(StrictModel):
     platform_digests: Annotated[list[Digest], Field(max_length=MAX_PLATFORM_DIGESTS)]
     # The raw index the pipeline pushed, whose digest is the image's; null for an image pushed as a single manifest.
     index_evidence_ref: Identifier | None
-    # The test and scan reports the build was given, sorted by their names in the record's evidence register; each
-    # report an evaluation reads is one of them, by the digest of the file as the pipeline gave it.
-    reports: Annotated[list[ReportRef], Field(max_length=2 * MAX_REPORTS)]
+    # The test reports the build was given, sorted by their names in the record's evidence register; each report an
+    # evaluation reads is one of them, by the digest of the file as the pipeline gave it.
+    reports: Annotated[list[ReportRef], Field(max_length=MAX_REPORTS)]
     # Null when the build tool's provenance names no commit; the commit the run's checkout was at is the record's
     # source commit, which says nothing of the image.
     build_commit: BuildCommit | None
     attestation: AttestationRef | None
+    # The vulnerability scans the plan stage kept, one per scanner and platform image; null for a stage that kept no
+    # scan and requires none.
+    vulnerability_scans: VulnerabilityScans | None
 
     @model_validator(mode="after")
     def _platforms_come_from_the_index(self) -> ImageBuild:
@@ -146,8 +154,6 @@ class ImageBuild(StrictModel):
             raise ValueError("reports names each report once, sorted by its evidence_ref")
         if any(report.image_digest not in {self.image.digest, *self.platform_digests} for report in self.reports):
             raise ValueError("a report is about the image or one of its platform images")
-        scanned = [report.image_digest for report in self.reports if report.format in SCAN_FORMATS]
-        check_scans_name_their_platform(self.image.digest, self.platform_digests, scanned)
         if (self.index_evidence_ref is None) != (not self.platform_digests):
             raise ValueError(
                 "an image pushed as an index names both its raw index and its platform digests; "
@@ -229,7 +235,7 @@ def _check_reports(build: ImageBuild, refs: Mapping[str, EvidenceRef]) -> None:
     for report in build.reports:
         ref = refs[report.evidence_ref]
         if ref.redaction_policy is not None:
-            raise ValueError("a test or scan report is kept as the pipeline gave it, with nothing redacted")
+            raise ValueError("a test report is kept as the pipeline gave it, with nothing redacted")
         source = given_file_digest(ref, "a report")
         media_types = REPORT_MEDIA_TYPES_OF[report.format]
         if ref.media_type not in media_types:
@@ -239,20 +245,17 @@ def _check_reports(build: ImageBuild, refs: Mapping[str, EvidenceRef]) -> None:
         read.add(source)
 
 
-def reports_named_by_the_build(car: CAR, build: ImageBuild, reports: Sequence[TestReport | ScanReport]) -> bool:
+def reports_named_by_the_build(car: CAR, build: ImageBuild, reports: Sequence[TestReport]) -> bool:
     """Whether every one of ``reports``, as an evaluation input carries them, is a report ``build`` names: the same
     file as the pipeline gave it (``file_digest``, the ``source.digest`` of the report's entry), of the same format,
-    about the same image, known the same way."""
+    about the same image."""
     refs = {ref.ref_id: ref for ref in car.evidence_refs}
-    named: set[tuple[str | None, str, str, str]] = set()
+    named: set[tuple[str | None, str, str]] = set()
     for report in build.reports:
         ref = refs.get(report.evidence_ref)
         if ref is not None and ref.source is not None:
-            named.add((ref.source.digest, report.format, report.image_digest, report.image_digest_source))
-    return all(
-        (report.file_digest, report.format, report.image_digest, report.image_digest_source) in named
-        for report in reports
-    )
+            named.add((ref.source.digest, report.format, report.image_digest))
+    return all((report.file_digest, report.format, report.image_digest) in named for report in reports)
 
 
 def _check_facts_source(car: CAR, build: ImageBuild) -> None:
@@ -333,29 +336,6 @@ def check_build_metadata(build: ImageBuild, metadata: bytes) -> None:
         raise ValueError("the build commit is the one the build tool's metadata file names, and only that")
 
 
-class ScanCoverage(NamedTuple):
-    """Which of an image's platform images the build's scan reports name, and which none does."""
-
-    platforms_scanned: tuple[str, ...]
-    platforms_not_scanned: tuple[str, ...]
-
-
-def scan_coverage(build: ImageBuild) -> ScanCoverage:
-    """The platform images the build's scan reports name, counted as ``ILT.IMAGE.ARTIFACT.CHECKS.SCAN_RAN`` reads
-    them: a scanner's report that itself names the image (``image_digest_source: report``). An image pushed as a
-    single manifest is its own one platform image. Both tuples are sorted, as the build's platform digests are."""
-    platforms = build.platform_digests or [build.image.digest]
-    named = {
-        report.image_digest
-        for report in build.reports
-        if report.format in SCAN_FORMATS and report.image_digest_source == "report"
-    }
-    return ScanCoverage(
-        tuple(digest for digest in platforms if digest in named),
-        tuple(digest for digest in platforms if digest not in named),
-    )
-
-
 def check_attestation_outcome(car: CAR, outcome: AttestationOutcome) -> None:
     """Raise ``ValueError`` unless ``outcome``, the server's answer about a build's attestation in the build's
     evaluation input, is about the attestation the build's record keeps.
@@ -376,9 +356,11 @@ def check_attestation_outcome(car: CAR, outcome: AttestationOutcome) -> None:
 
 def _named_documents(car: CAR) -> Mapping[Stage, Mapping[DocumentName, tuple[str, ...]]]:
     """The raw index the build names, which its plan stage must keep: the one file a reader checks the record against
-    when it receives it (``platform_digests_of``)."""
-    index = _body(car).index_evidence_ref
-    return MappingProxyType({Stage.PLAN: MappingProxyType({"image_index": (index,)} if index else {})})
+    when it receives it (``platform_digests_of``); and, in a tracked run, the files of its vulnerability scans
+    (``named_scan_documents``)."""
+    build = _body(car)
+    index = {IMAGE_INDEX: (build.index_evidence_ref,)} if build.index_evidence_ref else {}
+    return MappingProxyType({Stage.PLAN: MappingProxyType({**index, **named_scan_documents(car, build)})})
 
 
 def _check_record(car: CAR) -> None:
@@ -391,6 +373,23 @@ def _check_record(car: CAR) -> None:
     scope = car.stages[Stage.PLAN].coverage.subjects_in_scope
     if scope.source_digest != digest_of(build.model_dump(mode="json", by_alias=True)):
         raise ValueError("the plan stage counts the one image the build describes, by its digest")
+    check_vulnerability_scans(car, build, IMAGE_BUILD)
+
+
+def _recorded_scanner_runs(car: CAR) -> tuple[RecordedScannerRun, ...]:
+    return recorded_image_scanner_runs(_body(car))
+
+
+def _kept_scanner_report_problems(car: CAR, files: KeptFiles) -> list[tuple[str, str]]:
+    return image_scan_problems(car, _body(car), files)
+
+
+def _scanner_reports_results(car: CAR, files: KeptFiles) -> Mapping[tuple[VerificationState, str], str | None]:
+    return build_scanner_reports_results(car, _body(car), files)
+
+
+def _stated_scan_settings(car: CAR, stage: Stage) -> StatedScanSettings | None:
+    return build_stated_scan_settings(_body(car), stage)
 
 
 def _no_problems(_car: CAR) -> list[tuple[str, str]]:
@@ -408,6 +407,7 @@ IMAGE_BUILD = Activity(
     not_supported=lambda _car: frozenset(),
     required_documents=MappingProxyType({Stage.PLAN: ("record",)}),
     named_documents=_named_documents,
+    documents_a_stage_may_send=MappingProxyType({Stage.PLAN: frozenset({IMAGE_INDEX, *SCAN_DOCUMENTS})}),
     carried_out_matches_checked=(BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID, Stage.PLAN),
     always_evaluated=MappingProxyType({Stage.PLAN: frozenset({BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID})}),
     # The build's commit check is held to its status by the build's own rules, not by an expected status.
@@ -419,6 +419,19 @@ IMAGE_BUILD = Activity(
     change_digest_problems=_no_problems,
     integrity_problems=_no_problems,
     reads_a_state_after_the_apply=False,
-    stages_that_read_scanner_reports=frozenset(),
+    scanner_tools=frozenset(IMAGE_SCANNER_TOOLS),
+    scanner_runs=IMAGE_SCANNER_RUNS,
+    recorded_scanner_runs=_recorded_scanner_runs,
+    # No stage keeps vulnerability scans: a record that names one is refused (``check_vulnerability_scans``).
+    stages_that_keep_scanner_reports=frozenset(),
+    kept_scanner_report_problems=_kept_scanner_report_problems,
+    scanner_reports_results=_scanner_reports_results,
+    stated_scan_settings=_stated_scan_settings,
+    vulnerability_database_settings="databases_and_age_limit",
+    stages_whose_checks_scanner_results_decide=frozenset(),
     stage_that_applies_served_exceptions=None,
+    served_exception_coverage=None,
+    project_exception_results=no_project_exception_results,
+    served_exception_scope_kind=None,
+    server_reference_times=MappingProxyType({Stage.PLAN: "token_issued_at"}),
 )

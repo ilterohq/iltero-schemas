@@ -9,11 +9,11 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from iltero_schemas.models.common.scanners import SCANNER_TOOLS
 from iltero_schemas.models.iac.scanner_observations import TOOL_INPUT_KINDS, ScannerObservations, input_kind_of
 from iltero_schemas.models.iac.scanner_reports.checkov import read_checkov
 from iltero_schemas.models.iac.scanner_reports.common import ReportError, Source
 from iltero_schemas.models.iac.scanner_reports.trivy import read_trivy
+from iltero_schemas.models.iac.scanner_tools import IAC_SCANNER_TOOLS
 from tests.conftest import VECTORS
 
 OBSERVED: dict[str, Any] = json.loads(
@@ -40,7 +40,7 @@ def _changed(path: str, value: Any) -> dict[str, Any]:
 
 
 def test_every_tool_names_what_it_read_in_its_own_words() -> None:
-    assert set(TOOL_INPUT_KINDS) == set(SCANNER_TOOLS)
+    assert set(TOOL_INPUT_KINDS) == set(IAC_SCANNER_TOOLS)
     assert input_kind_of("checkov", "terraform_plan") == "plan"
     assert input_kind_of("trivy", "terraformplan") == "plan"
     assert input_kind_of("checkov", "terraform") is None

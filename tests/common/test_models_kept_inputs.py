@@ -13,6 +13,12 @@ import pytest
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import MAX_INPUT_BYTES
+from iltero_schemas.models.common.kept_input_reader import (
+    INPUT_NOT_CANONICAL,
+    INPUT_NOT_GIVEN,
+    INPUT_TOO_LARGE,
+    NOT_AN_INPUT,
+)
 from iltero_schemas.models.common.kept_inputs import (
     ANOTHER_APPLY_JOB,
     ANOTHER_CHANGE,
@@ -20,15 +26,12 @@ from iltero_schemas.models.common.kept_inputs import (
     ANOTHER_DRIFT_CHECK,
     ANOTHER_ENVIRONMENT,
     GIVEN_FILE_DIGESTS_OF_ANOTHER_RUN,
-    INPUT_NOT_CANONICAL,
-    INPUT_NOT_GIVEN,
-    INPUT_TOO_LARGE,
-    NOT_AN_INPUT,
     REPORT_NOT_KEPT,
     kept_input_problems,
 )
+from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from tests.conftest import VECTORS
-from tests.records import keep_events_files, kept_files_by_digest
+from tests.records import keep_events_files
 
 RECORD: dict[str, Any] = json.loads((VECTORS / "records" / "iac" / "local_run.json").read_text(encoding="utf-8"))
 CONTEXT: dict[str, Any] = json.loads((VECTORS / "contexts" / "iac" / "plan_resource.json").read_text(encoding="utf-8"))
@@ -208,20 +211,9 @@ def test_an_input_naming_a_file_kept_redacted_or_not_kept_in_the_form_of_another
     ("part", "path", "value"),
     [
         ("tests", "tests.0.file_digest", "sha256:" + "0" * 64),
-        ("scans", "scans.0.file_digest", "sha256:" + "0" * 64),
-        ("scans", "scans.0.image_digest_source", "pipeline"),
-        ("scans", "scans.0.image_digest", "sha256:" + "0" * 64),
         ("tests", "tests.0.image_digest", "sha256:" + "0" * 64),
-        ("scans", "scans.0.format", "trivy_json"),
     ],
-    ids=[
-        "a test report of another file",
-        "a scan report of another file",
-        "a scan report tied to its image otherwise",
-        "a scan report of another image",
-        "a test report of another image",
-        "a scan report of another format",
-    ],
+    ids=["a test report of another file", "a test report of another image"],
 )
 def test_an_input_naming_a_report_the_records_build_does_not_name_is_listed(part: str, path: str, value: str) -> None:
     problems, expected = _listed("image/local_run_build", "plan", part, _set(path, value), REPORT_NOT_KEPT)

@@ -14,6 +14,7 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.facts import NotReadByTheStage, ServerFactsUnavailable
 from iltero_schemas.models.common.pinned_evaluator import evaluator_binary_result
 from iltero_schemas.models.common.pre_deploy_results import pre_deploy_holding
+from iltero_schemas.models.common.report_results import exception_results, scanner_reports_result
 from iltero_schemas.models.common.verification import (
     COMMIT_REVIEW_RESULTS,
     PropertyResult,
@@ -21,7 +22,7 @@ from iltero_schemas.models.common.verification import (
 )
 from iltero_schemas.models.common.verification_states import RUN_STATEMENT, Result, VerificationState
 from iltero_schemas.models.iac.apply_job_results import apply_job_results
-from iltero_schemas.models.iac.report_results import exception_results, plan_apply_match_result, scanner_reports_result
+from iltero_schemas.models.iac.report_results import plan_apply_match_result
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR

@@ -89,7 +89,12 @@ def test_a_kept_document_holding_a_credential_is_listed_by_its_register_entry() 
         served_exceptions={},
         inputs={},
         identities={},
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
     assert kept_document_redaction_problems(CAR_OF_NAME, files) == []
     plan = next(entry for name, entry in sent_documents(CAR_OF_NAME, Stage.PLAN) if name == "redacted_plan")
@@ -134,7 +139,12 @@ def test_a_kept_document_nested_deeper_than_a_check_reads_is_listed_not_raised()
         served_exceptions={},
         inputs={},
         identities={},
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
     plan = next(entry for name, entry in sent_documents(CAR_OF_NAME, Stage.PLAN) if name == "redacted_plan")
     deep: Any = "x"
@@ -157,7 +167,12 @@ def test_a_kept_plan_whose_flags_its_tools_reader_refuses_is_listed_not_raised()
         served_exceptions={},
         inputs={},
         identities={},
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
     plan = next(entry for name, entry in sent_documents(CAR_OF_NAME, Stage.PLAN) if name == "redacted_plan")
     bare = {"planned_values": {"root_module": {"resources": [{"address": "terraform_data.bare", "values": {}}]}}}
@@ -180,7 +195,12 @@ def test_a_kept_plan_whose_sensitive_values_nest_past_the_readers_limit_is_liste
         served_exceptions={},
         inputs={},
         identities={},
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
     plan = next(entry for name, entry in sent_documents(CAR_OF_NAME, Stage.PLAN) if name == "redacted_plan")
     flags: Any = True

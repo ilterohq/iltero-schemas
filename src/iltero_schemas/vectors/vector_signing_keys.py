@@ -1,18 +1,22 @@
 """The development keys the conformance vectors' served bundles are read back under, which no shipped trust set accepts.
 
-``VECTOR_SIGNING_KEYS_FILE`` is the development trust file, ``signing_keys/development.json``.
+``VECTOR_SIGNING_KEYS_FILE`` is the development trust file, ``signing_keys/development.json``, which holds the key of
+the served bundles and whose digest every vector record's stages name. ``SCANNER_CHECK_MAPPING_KEYS_FILE`` is the
+development trust file of the key that signed the sample served scanner check mapping,
+``signing_keys/scanner_check_mappings.json``: kept apart, so signing that mapping again never changes the records.
 ``DEVELOPMENT_SERVER`` is the server the development keys belong to.
-``vector_signing_keys`` reads the development keys, by key id.
+``vector_signing_keys`` reads the keys of ``signing_keys/development.json``, by key id: the keys every reader of the
+records and their served bundles trusts. ``scanner_check_mapping_keys`` reads the scanner check mapping key, which
+only the checks of the sample descriptor trust.
 ``vector_trust_data_digest`` gives the digest of the trust data a stage of a vector record checked the server's
 bundle against.
 ``active_key_entry`` writes the trust file entry of an active key.
-``development_keys_with`` writes the development trust file with one key added or replaced.
+``scanner_check_mapping_keys_file`` writes the trust file of the scanner check mapping key.
 """
 
 from __future__ import annotations
 
 import base64
-import json
 from collections.abc import Mapping
 from typing import Any
 
@@ -22,6 +26,7 @@ from iltero_schemas.trust import TRUST_FILE_KIND, KeyPurpose, SigningKey, parse_
 from iltero_schemas.vectors.paths import VECTORS
 
 VECTOR_SIGNING_KEYS_FILE = VECTORS / "signing_keys" / "development.json"
+SCANNER_CHECK_MAPPING_KEYS_FILE = VECTORS / "signing_keys" / "scanner_check_mappings.json"
 # The server the development keys belong to.
 DEVELOPMENT_SERVER = "development"
 
@@ -29,6 +34,12 @@ DEVELOPMENT_SERVER = "development"
 def vector_signing_keys() -> Mapping[str, SigningKey]:
     """The development keys of ``signing_keys/development.json``, by key id."""
     return parse_signing_keys(VECTOR_SIGNING_KEYS_FILE.read_bytes(), development=True)
+
+
+def scanner_check_mapping_keys() -> Mapping[str, SigningKey]:
+    """The development key of ``signing_keys/scanner_check_mappings.json``, which signed the sample served scanner
+    check mapping, by key id."""
+    return parse_signing_keys(SCANNER_CHECK_MAPPING_KEYS_FILE.read_bytes(), development=True)
 
 
 def vector_trust_data_digest() -> str:
@@ -56,13 +67,7 @@ def active_key_entry(
     }
 
 
-def development_keys_with(entry: dict[str, Any]) -> dict[str, Any]:
-    """The development trust file ``signing_keys/development.json`` with ``entry`` in place of the key of its id, in
-    key-id order."""
-    written: list[dict[str, Any]] = json.loads(VECTOR_SIGNING_KEYS_FILE.read_text(encoding="utf-8"))["keys"]
-    others = [kept for kept in written if kept["key_id"] != entry["key_id"]]
-    return {
-        "apiVersion": API_VERSION,
-        "kind": TRUST_FILE_KIND,
-        "keys": sorted([*others, entry], key=lambda kept: kept["key_id"]),
-    }
+def scanner_check_mapping_keys_file(entry: dict[str, Any]) -> dict[str, Any]:
+    """The trust file ``signing_keys/scanner_check_mappings.json`` holding only ``entry``, the key that signs the
+    sample served scanner check mapping."""
+    return {"apiVersion": API_VERSION, "kind": TRUST_FILE_KIND, "keys": [entry]}

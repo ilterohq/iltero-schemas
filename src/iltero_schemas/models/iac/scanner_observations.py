@@ -29,8 +29,9 @@ from pydantic import Field, model_validator
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.fields import Address, Count, Digest, Identifier
-from iltero_schemas.models.common.scanners import ILTERO_CLI, RanBy, ScannerTool
+from iltero_schemas.models.common.scanners import ILTERO_CLI, RanBy
 from iltero_schemas.models.iac.scanner_check_mapping import TOOL_DECISIONS, AcceptedStatus, InputKind, RuleId
+from iltero_schemas.models.iac.scanner_tools import IacScannerTool
 
 KIND = "ScannerObservations"
 # Far more results than one report of a plan of the largest size holds; the bound keeps a reader's work finite.
@@ -113,7 +114,10 @@ class ScannerObservations(StrictModel):
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
     kind: Literal["ScannerObservations"]
-    tool: ScannerTool
+    # The scanner, its version and who ran it are named here as well as on the report (``ScannerRunDetails``):
+    # observations are a document of their own, read and digested without the record, so they name what they were
+    # read from. The rest of the run details stay on the report alone.
+    tool: IacScannerTool
     # The version the scanner wrote in its own report; nothing checks it against the scanner that ran.
     tool_version: Identifier
     # Who ran the tool: the pipeline, which gave the stage the report, or the Iltero CLI on the runner; the record's

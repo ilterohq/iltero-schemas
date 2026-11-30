@@ -4,14 +4,23 @@ Python version."""
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 from typing import Any
 
 import pytest
 
+from iltero_schemas.change_types.common.activity import Activity
+from iltero_schemas.change_types.common.registry import ACTIVITIES
+from iltero_schemas.models.common import pinned_scanner
+from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.pinned_scanner import pinned_scanner_problems
-from iltero_schemas.scanners.common.pin import SCANNER_PIN
+from iltero_schemas.models.common.pinned_scanner import (
+    pinned_scanner_problems,
+    scanner_pin_coverage_problems,
+    unpinned_scanners,
+)
+from iltero_schemas.scanners.common.pin import SCANNER_PIN, ScannerPin
 from tests.conftest import VECTORS
 from tests.records import ran_by_the_cli
 
@@ -51,10 +60,10 @@ def _record(
             **(checkov or {}),
         }
     )
-    programs = SCANNER_PIN.trivy.programs
+    programs = SCANNER_PIN.programs["trivy"].platforms
     trivy_digest = "sha256:" + (programs[platform].program_sha256 if platform in programs else "c" * 64)
     reports["trivy"].update(
-        {"tool_version": SCANNER_PIN.trivy.version, "scanner_digest": trivy_digest, **(trivy or {})}
+        {"tool_version": SCANNER_PIN.programs["trivy"].version, "scanner_digest": trivy_digest, **(trivy or {})}
     )
     for event in document["events"]:
         evaluator = event["provenance"].get("evaluator") or {}
@@ -84,7 +93,7 @@ def test_another_release_is_listed() -> None:
 
 def test_a_python_version_the_pin_does_not_cover_is_listed() -> None:
     assert pinned_scanner_problems(_record(checkov={"python_version": "cp310"})) == [
-        (f"{CHECKOV}.platform", "is not a platform and Python version the pinned checkov release covers")
+        (f"{CHECKOV}.scanner_platform", "is not a platform and Python version the pinned checkov release covers")
     ]
 
 
@@ -94,15 +103,15 @@ def test_a_python_version_the_pin_does_not_cover_is_listed() -> None:
 def test_a_platform_the_pin_does_not_cover_is_listed(platform: str, listed: list[str]) -> None:
     targets = {CHECKOV: ("checkov", "platform and Python version"), TRIVY: ("trivy", "platform")}
     problems = pinned_scanner_problems(_record(platform))
-    assert [(where, what) for where, what in problems if where.endswith(".platform")] == [
-        (f"{where}.platform", f"is not a {targets[where][1]} the pinned {targets[where][0]} release covers")
+    assert [(where, what) for where, what in problems if where.endswith(".scanner_platform")] == [
+        (f"{where}.scanner_platform", f"is not a {targets[where][1]} the pinned {targets[where][0]} release covers")
         for where in listed
     ]
 
 
 def test_a_digest_the_pin_does_not_give_for_the_platform_is_listed() -> None:
     other_python = "sha256:" + _lock("manylinux_2_17_x86_64", "cp313")
-    other_platform = "sha256:" + SCANNER_PIN.trivy.programs["windows-x86_64"].program_sha256
+    other_platform = "sha256:" + SCANNER_PIN.programs["trivy"].platforms["windows-x86_64"].program_sha256
     assert pinned_scanner_problems(
         _record(checkov={"scanner_digest": other_python}, trivy={"scanner_digest": other_platform})
     ) == [
@@ -115,7 +124,7 @@ def test_a_digest_the_pin_does_not_give_for_the_platform_is_listed() -> None:
 
 
 def test_a_report_no_evaluation_reads_is_listed_too() -> None:
-    other_platform = "sha256:" + SCANNER_PIN.trivy.programs["windows-x86_64"].program_sha256
+    other_platform = "sha256:" + SCANNER_PIN.programs["trivy"].platforms["windows-x86_64"].program_sha256
     car = _record(trivy={"scanner_digest": other_platform})
     without_trivy = [event for event in car.events if getattr(event.provenance.evaluator, "engine", None) != "trivy"]
     assert len(without_trivy) < len(car.events)
@@ -136,3 +145,89 @@ def test_a_report_of_an_input_no_pinned_run_reads_is_listed() -> None:
     assert pinned_scanner_problems(_record(checkov={"input_kinds": ["deployed_resources"]})) == [
         (f"{CHECKOV}.input_kinds", "is not one input kind a pinned checkov run reads: ['plan']")
     ]
+
+
+def test_a_run_of_a_scanner_the_pin_holds_no_release_of_is_listed_and_nothing_else_is_compared(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    without_trivy = dataclasses.replace(SCANNER_PIN, programs={})
+    monkeypatch.setattr(pinned_scanner, "SCANNER_PIN", without_trivy)
+    assert pinned_scanner_problems(_record()) == [
+        (f"{TRIVY}.tool", "names trivy, which the scanner pin holds no release of")
+    ]
+
+
+def test_each_run_is_compared_with_the_runs_of_its_record_s_activity(monkeypatch: pytest.MonkeyPatch) -> None:
+    activity = ACTIVITIES["iac_change"]
+    other = dataclasses.replace(activity, scanner_runs={**activity.scanner_runs, "trivy": {}})
+    monkeypatch.setattr(pinned_scanner, "ACTIVITIES", {**ACTIVITIES, "iac_change": other})
+    assert pinned_scanner_problems(_record()) == [
+        (f"{TRIVY}.input_kinds", "is not one input kind a pinned trivy run reads: []")
+    ]
+
+
+def _with_grype(pin: ScannerPin) -> ScannerPin:
+    """``pin`` with a release of Grype, built from its Trivy release, as the pin holds it once Grype is pinned."""
+    return dataclasses.replace(pin, programs={**pin.programs, "grype": pin.programs["trivy"]})
+
+
+def test_a_scanner_only_activities_that_keep_no_scanner_reports_name_may_be_left_unpinned() -> None:
+    unpinned = unpinned_scanners(dataclasses.replace(SCANNER_PIN, programs={}), ACTIVITIES)
+    assert unpinned["trivy"] == ("iac_change", "image_build", "image_deploy")
+    assert unpinned_scanners(_with_grype(SCANNER_PIN), ACTIVITIES) == {}
+    assert scanner_pin_coverage_problems(SCANNER_PIN, ACTIVITIES) == []
+    assert scanner_pin_coverage_problems(_with_grype(SCANNER_PIN), ACTIVITIES) == []
+
+
+def test_the_pin_holds_every_scanner_an_activity_that_keeps_scanner_reports_may_name() -> None:
+    assert scanner_pin_coverage_problems(dataclasses.replace(SCANNER_PIN, programs={}), ACTIVITIES) == [
+        "the scanner pin holds no release of trivy, which a record of iac_change may name a run of"
+    ]
+    image_build = dataclasses.replace(
+        ACTIVITIES["image_build"], stages_that_keep_scanner_reports=frozenset({Stage.PLAN})
+    )
+    keeping = {**ACTIVITIES, "image_build": image_build}
+    without_grype = dataclasses.replace(SCANNER_PIN, programs={"trivy": SCANNER_PIN.programs["trivy"]})
+    assert scanner_pin_coverage_problems(without_grype, keeping) == [
+        "the scanner pin holds no release of grype, which a record of image_build may name a run of"
+    ]
+    assert scanner_pin_coverage_problems(_with_grype(without_grype), keeping) == []
+
+
+def test_a_run_that_reached_another_network_than_its_reviewed_run_allows_is_listed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    activity = ACTIVITIES["iac_change"]
+    trivy = activity.scanner_runs["trivy"]
+    blocked = {**activity.scanner_runs, "trivy": {"plan": dataclasses.replace(trivy["plan"], network="blocked")}}
+    monkeypatch.setattr(pinned_scanner, "ACTIVITIES", {**ACTIVITIES, "iac_change": _with_runs(activity, blocked)})
+    assert pinned_scanner_problems(_record()) == [
+        (f"{TRIVY}.outbound_network", "is not blocked, as the pinned trivy run requires")
+    ]
+    assert pinned_scanner_problems(_record(trivy={"outbound_network": "blocked"})) == []
+
+
+def _with_runs(activity: Activity, scanner_runs: Any) -> Activity:
+    return dataclasses.replace(activity, scanner_runs=scanner_runs)
+
+
+def _hook_finds_every_kept_scanner_report(activity: Activity, car: CAR) -> bool:
+    """Whether ``activity``'s hook finds each scanner report the stages of ``car`` keep, so none is left out of the
+    pin check."""
+    kept = sum(len(record.scanners.reports) for record in car.stages.values() if record.scanners is not None)
+    return len(activity.recorded_scanner_runs(car)) == kept
+
+
+def test_every_activity_that_keeps_scanner_reports_finds_each_run_its_records_name() -> None:
+    for path in sorted((VECTORS / "records").rglob("*.json")):
+        if path.name == "digests.json":
+            continue
+        record = CAR.model_validate(json.loads(path.read_text(encoding="utf-8")), context={SKIP_INTEGRITY_CHECKS: True})
+        activity = ACTIVITIES[record.change.activity]
+        if activity.stages_that_keep_scanner_reports:
+            assert _hook_finds_every_kept_scanner_report(activity, record), path.name
+    car = _record()
+    assert [run.where for run in ACTIVITIES["iac_change"].recorded_scanner_runs(car)] == [CHECKOV, TRIVY]
+    assert {run.run for run in ACTIVITIES["iac_change"].recorded_scanner_runs(car)} == {"plan"}
+    blind = dataclasses.replace(ACTIVITIES["iac_change"], recorded_scanner_runs=lambda _car: ())
+    assert not _hook_finds_every_kept_scanner_report(blind, car)

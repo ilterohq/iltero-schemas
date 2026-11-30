@@ -110,9 +110,11 @@ def test_an_assertion_is_observed_only_at_a_stage_whose_scanner_results_iltero_r
         TechnicalAssertion.model_validate(_observed(evidence={"stages": stages}))
 
 
-def test_the_stages_with_scanner_results_are_those_some_activity_reads_scanner_reports_at() -> None:
-    read = frozenset().union(*(activity.stages_that_read_scanner_reports for activity in ACTIVITIES.values()))
-    assert read == STAGES_WITH_SCANNER_RESULTS
+def test_the_stages_with_scanner_results_are_those_whose_checks_scanner_results_decide_in_some_activity() -> None:
+    decide = frozenset().union(
+        *(activity.stages_whose_checks_scanner_results_decide for activity in ACTIVITIES.values())
+    )
+    assert decide == STAGES_WITH_SCANNER_RESULTS
 
 
 def test_an_ast_observed_by_scanners_names_only_stages_whose_scanner_results_iltero_reads() -> None:

@@ -1,65 +1,124 @@
-"""Whether each scanner report the Iltero CLI ran names the scanner release and the run the contract pins.
+"""Whether each scanner run the Iltero CLI ran names the scanner release and the run the contract pins, and which
+scanners the pin must hold.
 
-When the Iltero CLI ran a scanner itself, the stage's report of it names the scanner's version, the platform it ran
-on, the Python version for a scanner installed as Python packages, the digest of what ran (the program for Trivy, the
-hash lock of its packages for Checkov), and the configuration digest of the run it ran it with. The pin
-(``scanners.SCANNER_PIN``) gives one release of each scanner and, for each platform and Python version, the digests it
-allows; the pinned runs (``scanners.SCANNER_RUNS``) give one run of each scanner for each input kind it reads. A
-verifier compares the report with both through ``pinned_scanner_problems``. A report the pipeline ran names neither,
-so it is not compared. The check compares what the record states with the pin: it cannot show which program ran or
-how, and neither digest covers the Python interpreter, the operating system or the Iltero CLI. At best the result is
-the record's own claim (``claimed_by_record``), and in a run the tool opened a report the Iltero CLI ran claims no more
-than one the pipeline ran.
+When the Iltero CLI ran a scanner itself, the record's run details of it (``ScannerRunDetails``) name the scanner's
+version, the platform it ran on, the Python version for a scanner installed as Python packages, the digest of what ran
+(the program of a signed program, the hash lock of its packages for Checkov), and the configuration digest of the run it
+ran it with. The pin (``scanners.SCANNER_PIN``) gives one release of each scanner and, for each platform and Python
+version, the digests it allows; the runs of the record's activity (``Activity.scanner_runs``) give the reviewed runs of
+each of its scanners. A verifier compares every run the record names, as its activity finds them
+(``Activity.recorded_scanner_runs``), with both through ``pinned_scanner_problems``, the network a run reached included
+where its reviewed run names one. Run details of a scanner the pipeline ran name neither, so they are not compared. The
+check compares what the record states with the pin: it cannot show which program ran or how, and neither digest covers
+the Python interpreter, the operating system or the Iltero CLI. At best the result is the record's own claim
+(``claimed_by_record``), and in a run the tool opened a report the Iltero CLI ran claims no more than one the pipeline
+ran.
+
+The pin's coverage: the pin holds a release of every scanner an activity whose stages keep scanner reports may name.
+A scanner of an activity that keeps none yet may be left unpinned (``unpinned_scanners``): no record of it names a run
+of that scanner, and the Iltero CLI runs no scanner the pin holds no release of. The check runs when this module is
+loaded, not when a record is read: a package whose activities keep scanner reports of a scanner the pin does not hold
+cannot be imported at all, so no reader meets the gap later as a record that names a run nothing can check.
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
 from iltero_schemas.canonical.common.encoding import DIGEST_PREFIX
+from iltero_schemas.change_types.common.registry import ACTIVITIES
+from iltero_schemas.models.common.change_type import ActivityName
 from iltero_schemas.models.common.scanners import INSTALLED_AS_PYTHON_PACKAGES
-from iltero_schemas.scanners.common.pin import SCANNER_PIN
-from iltero_schemas.scanners.iac.runs import SCANNER_RUNS
+from iltero_schemas.scanners.common.pin import SCANNER_PIN, ScannerPin
 
 if TYPE_CHECKING:
+    from iltero_schemas.change_types.common.activity import Activity
     from iltero_schemas.models.common.car import CAR
-    from iltero_schemas.models.common.stage_scanners import ScannerReport
+    from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
+    from iltero_schemas.scanners.common.runs import ScannerRun
 
 
-def _run_problem(report: ScannerReport) -> tuple[str, str] | None:
-    """How the report differs from the pinned run of its scanner over what it read, as (field, what)."""
-    runs = SCANNER_RUNS[report.tool]
-    if report.input_kinds[0] not in runs:
-        return "input_kinds", f"is not one input kind a pinned {report.tool} run reads: {sorted(runs)}"
-    if report.configuration_digest != runs[report.input_kinds[0]].configuration_digest:
-        return "configuration_digest", f"is not the digest of the pinned {report.tool} run over what it read"
-    return None
+def unpinned_scanners(
+    pin: ScannerPin, activities: Mapping[ActivityName, Activity]
+) -> Mapping[str, tuple[ActivityName, ...]]:
+    """Each scanner some activity of ``activities`` may name that ``pin`` holds no release of, with those activities
+    by name, sorted."""
+    unpinned: dict[str, list[ActivityName]] = {}
+    for name, activity in sorted(activities.items()):
+        for tool in sorted(activity.scanner_tools - pin.tools):
+            unpinned.setdefault(tool, []).append(name)
+    return {tool: tuple(names) for tool, names in sorted(unpinned.items())}
+
+
+def scanner_pin_coverage_problems(pin: ScannerPin, activities: Mapping[ActivityName, Activity]) -> list[str]:
+    """Each scanner that an activity of ``activities`` whose stages keep scanner reports may name and ``pin`` holds no
+    release of, as a sentence; none when the pin covers every scanner a record may name a run of."""
+    return [
+        f"the scanner pin holds no release of {tool}, which a record of {name} may name a run of"
+        for tool, names in unpinned_scanners(pin, activities).items()
+        for name in names
+        if activities[name].stages_that_keep_scanner_reports
+    ]
+
+
+def scanner_run_problems(
+    recorded: RecordedScannerRun, runs: Mapping[str, ScannerRun], pin: ScannerPin
+) -> list[tuple[str, str]]:
+    """How a recorded run of a scanner the Iltero CLI ran differs from the release ``pin`` holds and from the reviewed
+    run it names of ``runs``, that scanner's runs, as (where, what) pairs. Run details of a scanner the pipeline ran,
+    which name no platform, have none."""
+    details, where, run = recorded.details, recorded.where, recorded.run
+    tool, platform = details.tool, details.scanner_platform
+    if platform is None:
+        return []
+    if tool not in pin.tools:
+        return [(f"{where}.tool", f"names {tool}, which the scanner pin holds no release of")]
+    problems: list[tuple[str, str]] = []
+    target = "platform and Python version" if tool in INSTALLED_AS_PYTHON_PACKAGES else "platform"
+    if details.tool_version != pin.version(tool):
+        problems.append((f"{where}.tool_version", f"is not the pinned {tool} release {pin.version(tool)}"))
+    allowed = pin.digests(tool, platform, details.python_version)
+    if not allowed:
+        problems.append((f"{where}.scanner_platform", f"is not a {target} the pinned {tool} release covers"))
+    elif details.scanner_digest not in {DIGEST_PREFIX + digest for digest in allowed}:
+        problems.append(
+            (f"{where}.scanner_digest", f"is not a digest the pinned {tool} release gives for its {target}")
+        )
+    if run is None or run not in runs:
+        noun = recorded.run_field.removesuffix("s").replace("_", " ")
+        problems.append(
+            (f"{where}.{recorded.run_field}", f"is not one {noun} a pinned {tool} run reads: {sorted(runs)}")
+        )
+        return problems
+    reviewed = runs[run]
+    if details.configuration_digest != reviewed.configuration_digest:
+        problems.append(
+            (f"{where}.configuration_digest", f"is not the digest of the pinned {tool} run over what it read")
+        )
+    if reviewed.network is not None and details.outbound_network != reviewed.network:
+        problems.append((f"{where}.outbound_network", f"is not {reviewed.network}, as the pinned {tool} run requires"))
+    return problems
+
+
+def recorded_scanner_run_problems(car: CAR, activity: Activity, pin: ScannerPin) -> list[tuple[str, str]]:
+    """Each scanner run of ``car``, a record of ``activity``, the Iltero CLI ran that does not name the release ``pin``
+    holds, what it gives for its platform and Python version, or the reviewed run of ``activity`` over what it read,
+    as (where, what) pairs."""
+    problems: list[tuple[str, str]] = []
+    for recorded in activity.recorded_scanner_runs(car):
+        if recorded.details.scanner_digest is not None:
+            problems += scanner_run_problems(recorded, activity.scanner_runs[recorded.details.tool], pin)
+    return problems
 
 
 def pinned_scanner_problems(car: CAR) -> list[tuple[str, str]]:
-    """Each scanner report of ``car`` the Iltero CLI ran that does not name the pinned release, what the pin gives for
-    its platform and Python version, or the pinned run over what it read, as (where, what) pairs."""
-    problems: list[tuple[str, str]] = []
-    for stage, record in car.stages.items():
-        reports = record.scanners.reports if record.scanners is not None else []
-        for index, report in enumerate(reports):
-            if report.scanner_digest is None or report.platform is None:
-                continue
-            where = f"stages.{stage.value}.scanners.reports.{index}"
-            tool = report.tool
-            target = "platform and Python version" if tool in INSTALLED_AS_PYTHON_PACKAGES else "platform"
-            if report.tool_version != SCANNER_PIN.version(tool):
-                problems.append(
-                    (f"{where}.tool_version", f"is not the pinned {tool} release {SCANNER_PIN.version(tool)}")
-                )
-            allowed = SCANNER_PIN.digests(tool, report.platform, report.python_version)
-            if not allowed:
-                problems.append((f"{where}.platform", f"is not a {target} the pinned {tool} release covers"))
-            elif report.scanner_digest not in {DIGEST_PREFIX + digest for digest in allowed}:
-                problems.append(
-                    (f"{where}.scanner_digest", f"is not a digest the pinned {tool} release gives for its {target}")
-                )
-            run = _run_problem(report)
-            if run is not None:
-                problems.append((f"{where}.{run[0]}", run[1]))
-    return problems
+    """Each scanner run of ``car`` the Iltero CLI ran that does not name the pinned release, what the pin gives for its
+    platform and Python version, or the pinned run of its activity over what it read, as (where, what) pairs."""
+    return recorded_scanner_run_problems(car, ACTIVITIES[car.change.activity], SCANNER_PIN)
+
+
+# The shipped pin covers every scanner a record may name a run of; loading this module refuses one that does not.
+_COVERAGE_PROBLEMS = scanner_pin_coverage_problems(SCANNER_PIN, ACTIVITIES)
+if _COVERAGE_PROBLEMS:
+    raise ValueError("; ".join(_COVERAGE_PROBLEMS))

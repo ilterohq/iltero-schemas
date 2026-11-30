@@ -34,8 +34,8 @@ from iltero_schemas.models.common.checked_content import CheckedPlan, checked_pl
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.event import RENDERED_PLAN_NOT_SENT
 from iltero_schemas.models.common.facts import NotReadByTheStage, ServerFactsUnavailable
+from iltero_schemas.models.common.setting_sources import ENVIRONMENT_POLICY_SOURCE
 from iltero_schemas.models.iac.apply_job_facts import (
-    ENVIRONMENT_POLICY_SOURCE,
     LATER_JOB_FLOW,
     ONE_JOB_FLOW,
     ApplyJobFacts,

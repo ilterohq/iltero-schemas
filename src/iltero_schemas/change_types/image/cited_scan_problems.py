@@ -1,0 +1,119 @@
+"""Checking an image deploy's cited vulnerability scans against the files its pre-deploy stage kept.
+
+A reader reads every file the accepted build's scans cite (``models.image.cited_scans``) from the copy the deploy's
+evidence register names, as the build's reader does (``vulnerability_scan_problems.ScanReader``): the kept report, the
+platform image's manifest and Grype's package counts document, each within its limits and checked against the record's
+redaction policy. It then checks that each kept report is of the scan's scanner and that a Grype database's schema
+version and build time are those its report names, and works out again, for each evaluation input the pre-deploy stage
+kept, its part ``vulnerability_findings`` (``accepted_build_findings``): from the cited files, at the stage's reference
+time, against the scanner groups and age limit the environment sets (``ImageDeploy.vulnerability_scan_settings``).
+
+The deploy does not check again what the build's record alone decided: the scans' platforms against the build's index,
+the reports' own times, and what each scan showed at the build's reference time (``scan_read`` and ``reasons``).
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from iltero_schemas.change_types.image.cited_scan_checks import CITED_AT, NOT_IN_THE_REGISTER, register_entry
+from iltero_schemas.change_types.image.scan_files import (
+    OTHER_SCANNER,
+    Problems,
+    ScanReader,
+    input_problems,
+    tool_scan_of,
+)
+from iltero_schemas.models.common.assertion import Stage
+from iltero_schemas.models.image.cited_scans import cited_scans
+from iltero_schemas.models.image.scan_outcome import ToolScan
+from iltero_schemas.models.image.vulnerability_findings_input import accepted_build_findings
+
+if TYPE_CHECKING:
+    from iltero_schemas.change_types.image.deploy import ImageDeploy
+    from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.image.cited_scans import CitedFile, CitedScan
+
+OTHER_DEPLOY_FINDINGS_PART = (
+    "carries a vulnerability_findings part that is not what the files the accepted build's scans cite give at the "
+    "pre-deploy stage"
+)
+
+
+class _CitedScanReader:
+    """Reads the files of one deploy's cited scans, noting each problem it meets."""
+
+    def __init__(self, car: CAR, files: KeptFiles, problems: Problems) -> None:
+        self.car = car
+        self.reader = ScanReader(car, files, problems)
+        self.problems = problems
+
+    def _entry(self, cited: CitedFile, where: str) -> EvidenceRef | None:
+        ref = register_entry(self.car, cited)
+        if ref is None:
+            self.problems.append((where, NOT_IN_THE_REGISTER))
+        return ref
+
+    def tool_scan(self, scan: CitedScan, where: str) -> ToolScan | None:
+        """The scan as ``scan_outcome`` reads it, from the cited files; None when one of them does not hold."""
+        report_ref = self._entry(scan.report, f"{where}.report")
+        manifest_ref = self._entry(scan.platform_manifest, f"{where}.platform_manifest")
+        counts = scan.package_counts
+        counts_ref = None if counts is None else self._entry(counts, f"{where}.package_counts")
+        if report_ref is None or manifest_ref is None or (counts is not None and counts_ref is None):
+            return None
+        report = self.reader.report(report_ref, f"{where}.report")
+        manifest = self.reader.manifest(manifest_ref, f"{where}.platform_manifest")
+        package_counts = None if counts_ref is None else self.reader.counts(counts_ref, f"{where}.package_counts")
+        if report is None or manifest is None or (counts_ref is not None and package_counts is None):
+            return None
+        if report.tool != scan.tool:
+            self.problems.append((f"{where}.report", OTHER_SCANNER))
+            return None
+        self.reader.databases(scan.databases, report, where)
+        # A cited scan is one a tracked build kept every file of: no file of it was refused.
+        return tool_scan_of(scan.tool, report, manifest, package_counts, scan.databases, package_counts_refused=False)
+
+
+def cited_tool_scans(
+    car: CAR, deploy: ImageDeploy, files: KeptFiles, problems: Problems
+) -> dict[str, list[ToolScan]] | None:
+    """The scans ``deploy``'s accepted build cites, by platform digest, as ``scan_outcome`` reads them from the
+    ``files`` the pre-deploy stage of ``car`` kept, noting each problem with a cited file in ``problems``; None when a
+    cited file does not hold, or the build names no scan."""
+    build = deploy.build
+    if build is None or build.vulnerability_scans is None:
+        return None
+    reader = _CitedScanReader(car, files, problems)
+    scans: dict[str, list[ToolScan]] = {}
+    unread = False
+    for where, platform_digest, scan in cited_scans(build.vulnerability_scans):
+        tool_scan = reader.tool_scan(scan, f"{CITED_AT}.{where}")
+        unread = unread or tool_scan is None
+        if tool_scan is not None:
+            scans.setdefault(platform_digest, []).append(tool_scan)
+    return None if unread else scans
+
+
+def cited_scan_problems(car: CAR, deploy: ImageDeploy, files: KeptFiles) -> Problems:
+    """Every way the scans ``deploy``'s accepted build cites, the body of ``car``, do not follow from the ``files`` its
+    pre-deploy stage kept, as (where, what) pairs (see the module docstring). Call only on a record whose structure
+    holds (``check_structure``)."""
+    build = deploy.build
+    settings = deploy.vulnerability_scan_settings
+    if build is None or build.vulnerability_scans is None or settings is None:
+        return []
+    problems: Problems = []
+    scans = cited_tool_scans(car, deploy, files, problems)
+    if scans is None:
+        return problems
+    expected = accepted_build_findings(
+        deploy.image.digest,
+        build,
+        scans,
+        reference_time=car.stages[Stage.PRE_DEPLOY].reference_time.value,
+        age_limit_days=settings.vulnerability_database_age_limit_days,
+        scanner_requirements=settings.scanner_requirements,
+    )
+    return problems + input_problems(car, files, expected, Stage.PRE_DEPLOY, OTHER_DEPLOY_FINDINGS_PART)

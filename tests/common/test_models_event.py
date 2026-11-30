@@ -25,12 +25,12 @@ from iltero_schemas.models.common.event import (
     event_digest,
 )
 from iltero_schemas.models.common.fields import Identity, Status
-from iltero_schemas.models.common.scanner_evaluator import (
+from iltero_schemas.models.common.subjects import subject_key
+from iltero_schemas.models.iac.scanner_evaluator import (
     NO_RESULT_IN_THE_REPORT,
     NO_RESULT_OF_THE_MAPPED_CHECKS,
     SCANNER_NOT_RUN,
 )
-from iltero_schemas.models.common.subjects import subject_key
 from tests.conftest import ARNS, VECTORS
 
 VECTOR: dict[str, Any] = json.loads((VECTORS / "events" / "iac" / "plan_pass.json").read_text(encoding="utf-8"))

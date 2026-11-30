@@ -12,14 +12,14 @@ from pydantic import ValidationError
 from iltero_schemas.assertions.paths import NOT_DECIDED_BY_SCANNERS
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.fields import Identity
-from iltero_schemas.models.common.scanner_evaluator import (
+from iltero_schemas.models.common.subjects import subject_key
+from iltero_schemas.models.iac.scanner_evaluator import (
     NO_RESULT_IN_THE_REPORT,
     NO_RESULT_OF_THE_MAPPED_CHECKS,
     SCANNER_NOT_RUN,
     SCANNER_OUTCOMES,
     SCANNER_VERSION_NOT_ALLOWED,
 )
-from iltero_schemas.models.common.subjects import subject_key
 from tests.common.test_models_event import FROM_SCANNER, _event, _from_scanner
 
 

@@ -11,7 +11,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from datetime import datetime, timedelta
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Final, Literal, get_args
 
 from pydantic import AfterValidator, Field
 
@@ -54,8 +54,14 @@ Action = Literal["create", "update", "delete", "replace", "no-op", "forget"]
 ArtifactDigestSource = Literal["saved_plan", "not_provided"]
 # Who opened the run a record belongs to: the server, or the tool on its own.
 RunOpenedBy = Literal["server", "local"]
+# A run the server opened: a tracked run.
+OPENED_BY_THE_SERVER: Final[RunOpenedBy] = "server"
 # The stages a run passes through; ``runtime`` evaluations never belong to a run.
 RunStage = Literal["plan", "pre_deploy", "post_deploy", "post_verify"]
+# The stages of a run, in the order of the lifecycle: every list of stages keeps this order.
+RUN_STAGES: tuple[str, ...] = get_args(RunStage)
+# A short lower-case code for why something happened, such as why a run ended or an upload was refused.
+ReasonCode = Annotated[str, Field(pattern=r"^[a-z][a-z0-9_]{0,63}$")]
 # Whether a failed evaluation stops the pipeline (``enforcing``) or is only reported (``advisory``).
 EnforcementMode = Literal["enforcing", "advisory"]
 # The start of a JSON Web Token: a base64url header, a dot, and a base64url payload, both JSON objects.

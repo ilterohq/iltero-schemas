@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:7bff95098526d422d5e319021f57e9cb75fdc0f5058d1cdb8d88cf8548556b45"
+    "digest": "sha256:8a5cc40a2ef2135a0a1bc7ff9f8a14e796d6dd7963ad7036df487e98fe5f33a0"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -20,26 +20,27 @@
     "key_id": "dev-run-statements",
     "listed_in": "iltero",
     "operator": null,
-    "trust_data_digest": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31"
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:2f7dc301f34207fd421a0bfeadc781493f474726e33c3e9c5bdf9b8a21f13d55",
+    "digest": "sha256:7a04d281053d2b4cfad1d8c907a5ae03e1b48e7b9b570d6e70b9b9f6cc450bdb",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
       "ending_reason": "closed_by_the_pipeline",
       "ended_at": "2026-11-10T09:05:30.000Z",
       "unanswered_results": 0,
-      "stages_never_accepted": 0
+      "stages_never_accepted": 0,
+      "documents_never_accepted": 0
     },
     "problems": [],
     "notes": [],
     "not_compared": []
   },
   "stage_trust_data_digests": {
-    "post_deploy": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31",
-    "post_verify": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31",
-    "pre_deploy": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31"
+    "post_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "post_verify": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "pre_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "properties": {
     "integrity": {
@@ -88,8 +89,8 @@
       "detail": null
     },
     "exceptions": {
-      "state": "not_assessed",
-      "reason": "not_in_activity",
+      "state": "claimed_by_record",
+      "reason": "served_exceptions_not_relied_on",
       "detail": null
     },
     "commit_review": {
@@ -109,7 +110,7 @@
     },
     "scanner_reports": {
       "state": "not_assessed",
-      "reason": "not_in_activity",
+      "reason": "no_scanner_report",
       "detail": null
     },
     "plan_age": {

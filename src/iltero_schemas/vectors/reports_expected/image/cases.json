@@ -16,8 +16,58 @@
     },
     "property": "scanner_reports",
     "state": "not_assessed",
-    "reason": "not_in_activity",
-    "why": "An image build reads no scanner report."
+    "reason": "no_scanner_report",
+    "why": "The build names no vulnerability scan, and the record says none was required."
+  },
+  {
+    "name": "scanner_reports_of_an_image_deploy_of_a_run_the_tool_opened",
+    "record": {
+      "vector": "image/local_run_deploy_rolled_out.json"
+    },
+    "property": "scanner_reports",
+    "state": "not_performed",
+    "reason": "run_opened_locally",
+    "why": "The tool opened the run, so no server accepted a build whose vulnerability scans the deploy's pre-deploy stage reads."
+  },
+  {
+    "name": "scanner_reports_of_a_tracked_image_deploy_whose_build_names_no_scan",
+    "record": {
+      "vector": "image/tracked_run_deploy_rolled_out.json"
+    },
+    "property": "scanner_reports",
+    "state": "not_assessed",
+    "reason": "no_scanner_report",
+    "why": "The server opened the run and accepted a build that names no vulnerability scan, and the deploy states that its environment requires no scanner group."
+  },
+  {
+    "name": "scanner_reports_of_a_tracked_image_deploy_whose_environment_requires_a_group_its_build_did_not_scan_for",
+    "record": {
+      "case": "image_deploy_of_a_run_the_server_opened_whose_environment_requires_a_scanner_group_its_build_did_not_scan_for"
+    },
+    "property": "scanner_reports",
+    "state": "not_performed",
+    "reason": "scanner_requirement_not_met_for_a_platform_image",
+    "why": "The deploy's environment requires Grype, and the build it accepted names no vulnerability scan, so no scanner of that group read any of its platform images."
+  },
+  {
+    "name": "scanner_reports_of_an_image_deploy_whose_run_statement_names_another_build",
+    "record": {
+      "run_statement_case": "image/statement_naming_another_build"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "another_build",
+    "why": "The run statement names another accepted build than the record, so the vulnerability scans the deploy's checks read may not be the ones the server served."
+  },
+  {
+    "name": "scanner_reports_of_an_image_deploy_whose_run_statement_names_no_accepted_build",
+    "record": {
+      "run_statement_case": "image/statement_naming_no_accepted_build_for_a_deploy_naming_one"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "another_build",
+    "why": "The run statement names no accepted build while the record names one, so the vulnerability scans the deploy's checks read may not be the ones the server served."
   },
   {
     "name": "exceptions_of_a_tracked_image_deploy",
@@ -25,9 +75,9 @@
       "vector": "image/tracked_run_deploy_rolled_out.json"
     },
     "property": "exceptions",
-    "state": "not_assessed",
-    "reason": "not_in_activity",
-    "why": "An image deploy applies no exception at any stage, the server's or the project's own."
+    "state": "claimed_by_record",
+    "reason": "served_exceptions_not_relied_on",
+    "why": "The server opened the run, its pre-deploy stage applied the exceptions the server served, and no failed result relies on one."
   },
   {
     "name": "exceptions_of_an_image_deploy_of_a_run_the_tool_opened",
@@ -35,9 +85,9 @@
       "vector": "image/local_run_deploy_rolled_out.json"
     },
     "property": "exceptions",
-    "state": "not_assessed",
-    "reason": "not_in_activity",
-    "why": "An image deploy applies no exception at any stage, so this comes before the run being opened locally."
+    "state": "not_performed",
+    "reason": "run_opened_locally",
+    "why": "An image deploy's pre-deploy stage applies only exceptions the server serves a run it opened, and the tool opened this run."
   },
   {
     "name": "plan_age_of_tracked_run_deploy_rolled_out",

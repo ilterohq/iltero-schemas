@@ -35,6 +35,9 @@ from iltero_schemas.models.common.report_trust import (
     StatementTrustRoot,
     trust_level_problem,
 )
+from iltero_schemas.models.common.scanner_reports_order import (
+    SCANNER_REPORTS_RESULT_ORDER as SCANNER_REPORTS_RESULT_ORDER,
+)
 from iltero_schemas.models.common.verification_states import BUNDLE_SIGNATURE_CHECKED as BUNDLE_SIGNATURE_CHECKED
 from iltero_schemas.models.common.verification_states import COULD_NOT_DECIDE as COULD_NOT_DECIDE
 from iltero_schemas.models.common.verification_states import INTEGRITY_FAILED as INTEGRITY_FAILED
@@ -90,21 +93,21 @@ _PRE_DEPLOY_RESULTS: frozenset[tuple[VerificationState, str | None]] = frozenset
 # not_read_by_the_stage: the stage's results read no such fact, so it kept the marker that says so (an approval or the
 # commit review; this result is never an exception's).
 _NOT_READ_BY_THE_STAGE: tuple[VerificationState, str | None] = ("not_assessed", "not_read_by_the_stage")
-# The results a verifier gives the exceptions a record relied on (``models.iac.report_results.exception_results``).
+# The results a verifier gives the exceptions a record relied on (``models.common.report_results.exception_results``).
 # kept_exceptions_do_not_hold: an exceptions file a stage kept, the project's own or the one the server served, does not
 # give the exceptions the record names, or was served to another run, stage or environment. served_exception_relied_on:
-# the plan stage names a failed result an exception the server served covers, and the kept copy gives it; only the
-# server that opened the run confirms that it served that copy, who approved each exception and whether one was revoked
-# later, and whether an exception was in force rests on the stage's reference time. served_exception_approved_by_run_
-# starter: the same, and the copy says the person who approved one of those exceptions started the run.
-# served_exceptions_not_relied_on: the plan stage applied the exceptions the server served and names no failed result
-# they cover. project_exception_relied_on: an event names an exception from the project's own exceptions file, the
-# project's own word. project_exceptions_file_not_relied_on: a stage applied a project exceptions file and no event
-# relied on an exception from it. ``exception_results`` also gives the pre-deploy result not_in_activity for an activity
-# that applies no exception at any stage. With a run statement that holds for the record, served_exception_relied_on
-# becomes (verified, run_statement): the statement signs the copy, and the kept-file checks match each exception to the
-# results it covers at the stage's reference time, which the statement signs too. Their order with the pre-deploy
-# results is ``PRE_DEPLOY_RESULT_ORDER``.
+# the stage that applies them names a failed result an exception the server served covers, and the kept copy gives
+# it; only the server that opened the run confirms that it served that copy, who approved each exception and whether
+# one was revoked later, and whether an exception was in force rests on the stage's reference time.
+# served_exception_approved_by_run_starter: the same, and the copy says the person who approved one of those exceptions
+# started the run. served_exceptions_not_relied_on: the stage that applies them applied the exceptions the server
+# served and names no failed result they cover. project_exception_relied_on: an event names an exception from the
+# project's own exceptions file, the project's own word. project_exceptions_file_not_relied_on: a stage applied a
+# project exceptions file and no event relied on an exception from it. ``exception_results`` also gives the pre-deploy
+# result not_in_activity for an activity that applies no exception at any stage. With a run statement that holds for the
+# record, served_exception_relied_on becomes (verified, run_statement): the statement signs the copy, and the kept-file
+# checks match each exception to the results it covers at the stage's reference time, which the statement signs too.
+# Their order with the pre-deploy results is ``PRE_DEPLOY_RESULT_ORDER``.
 _EXCEPTION_RESULTS: frozenset[tuple[VerificationState, str | None]] = frozenset(
     {
         ("failed", "kept_exceptions_do_not_hold"),
@@ -212,24 +215,6 @@ EVALUATOR_BINARY_RESULTS: frozenset[tuple[VerificationState, str | None]] = froz
         ("not_assessed", "no_opa_evaluation"),
     }
 )
-# The results a verifier gives the ``scanner_reports`` property (``models.iac.report_results.scanner_reports_result``),
-# the first that holds in this order. kept_files_do_not_give_the_verdicts: a scanner evaluation does not follow from the
-# files its stage kept. other_scanner_named: a report of a scanner the Iltero CLI ran names a release, platform
-# or digest the scanner pin does not give (``models.common.pinned_scanner``). scanner_requirement_not_met: a group of
-# scanners the stage requires gave only gaps for a check and subject. ran_by_pipeline: a kept report the pipeline ran,
-# the pipeline's word. ran_by_iltero_cli: every kept report the Iltero CLI ran, the record's word, each naming the
-# pinned release. not_in_activity: the record's activity reads no scanner report.
-# no_scanner_report: no stage read a scanner report and none requires one; in a run the server opened, only that server
-# confirms its stages required none.
-SCANNER_REPORTS_RESULT_ORDER: tuple[tuple[VerificationState, str], ...] = (
-    ("failed", "kept_files_do_not_give_the_verdicts"),
-    ("failed", "other_scanner_named"),
-    ("not_performed", "scanner_requirement_not_met"),
-    ("claimed_by_record", "ran_by_pipeline"),
-    ("claimed_by_record", "ran_by_iltero_cli"),
-    ("not_assessed", "not_in_activity"),
-    ("not_assessed", "no_scanner_report"),
-)
 # The result a verifier gives the commit review for the outcome the pre-deploy stage kept, by that outcome; the reason
 # is the outcome. reviewed is the record's claim. The outcomes that show a commit the change ships was not reviewed
 # fail. too_many_commits was not decided, and no_review_starting_point checked no commit.
@@ -264,22 +249,29 @@ COMMIT_REVIEW_RESULTS: MappingProxyType[str, tuple[VerificationState, str]] = Ma
 # run statement's settings. expected_stages: every stage the record expects reported. stages_pending: the run is still
 # in progress. stage_not_reported: the record is finished and a stage it expects was never reported. With a run
 # statement, for the unit's subject that reports every stage it expects: run_statement when the run left no result it
-# required of the unit unanswered; run_abandoned when the run was abandoned and left one; required_results_unanswered
-# when the run closed and left one. later_record_holds_the_later_stages for a record a later record replaced, which
-# holds none of the later stages. expected_stages_differ, stage_not_listed and required_assertions_differ when the
-# record's expected stages, a stage it holds, or a stage's required assertions are not those the statement signs.
-# scanner_check_mapping_differs (scanner_reports): a stage applied another served scanner check mapping than the run
-# statement's settings. reference_time_differs: a stage took its time from the server, and it is not when the run
-# statement says the server issued the stage its facts or its token. no_post_deploy_stage: no stage compared the applied
-# plan. plan_digests_compared: the record compared the digests it names of the evaluated plan and the applied plan.
-# redacted_plan_only: in a run the tool opened that names no saved plan file, the record compared only the digests of
-# the redacted plans, so hidden values were not compared; of a comparison that held, a verifier gives it exactly when
-# the tool opened the run and change.plan.artifact_digest_source is not_provided, and plan_digests_compared otherwise. A
-# comparison that failed gives plan_digests_compared: redacted plans that differ already show the plans differ.
-# binding_undecided: the record could not compare them. pinned_and_named_by_accepted_record: the run statement signs the
-# facts that say the plan the accepted record names as evaluated is the plan the server pinned; that the runner
-# evaluated that plan stays its word. deployment_coverage has no reason: no reader of one record knows of a deployment
-# that left no record.
+# required of the unit unanswered and the server accepted every document its stages were to send beside their records;
+# run_abandoned when the run was abandoned and left one unanswered; required_results_unanswered when the run closed and
+# left one; documents_never_accepted when it left none and the server never accepted such a document.
+# required_results_left_out_not_listed when a stage of the record left out required assertions the statement does not
+# list as unanswered. later_record_holds_the_later_stages for a record a later record replaced, which holds none of the
+# later stages. expected_stages_differ, stage_not_listed and required_assertions_differ when the record's expected
+# stages, a stage it holds, or a stage's required assertions are not those the statement signs. Of scanner_reports,
+# scanner_check_mapping_differs: a stage applied another served scanner check mapping than the run statement's settings.
+# scanner_report_written_before_token_issued: an image build's scanner report was written before the stage's token was
+# issued. another_build: an image deploy names another accepted build than the run statement.
+# scanner_requirements_differ, vulnerability_database_differs, vulnerability_database_age_limit_differs,
+# scanner_pin_differs: a stage names other scanner groups, a vulnerability database, age limit or scanner pin than the
+# run statement's settings. reference_time_differs: a stage took its time from the server, and it is not the signed
+# time; facts_issued_before_token_issued: a stage's facts came before its token. no_post_deploy_stage: no stage compared
+# the applied plan. plan_digests_compared: the record
+# compared the digests it names of the evaluated plan and the applied plan. redacted_plan_only: in a run the tool opened
+# that names no saved plan file, the record compared only the digests of the redacted plans, so hidden values were not
+# compared; of a comparison that held, a verifier gives it exactly when the tool opened the run and
+# change.plan.artifact_digest_source is not_provided, and plan_digests_compared otherwise. A comparison that failed
+# gives plan_digests_compared: redacted plans that differ already show the plans differ. binding_undecided: the record
+# could not compare them. pinned_and_named_by_accepted_record: the run statement signs the facts that say the plan the
+# accepted record names as evaluated is the plan the server pinned; that the runner evaluated that plan stays its word.
+# deployment_coverage has no reason: no reader of one record knows of a deployment that left no record.
 _FACTS_DIFFER: frozenset[tuple[VerificationState, str | None]] = frozenset({SERVED_PART_DIFFERS})
 _APPLY_JOB_UPGRADES: MappingProxyType[str, frozenset[tuple[VerificationState, str | None]]] = MappingProxyType(
     {
@@ -331,6 +323,8 @@ PROPERTY_RESULTS: MappingProxyType[str, frozenset[tuple[VerificationState, str |
                 RUN_STATEMENT,
                 ("failed", "run_abandoned"),
                 ("failed", "required_results_unanswered"),
+                ("failed", "documents_never_accepted"),
+                ("failed", "required_results_left_out_not_listed"),
                 ("failed", "expected_stages_differ"),
                 ("failed", "stage_not_listed"),
                 ("failed", "required_assertions_differ"),
@@ -356,9 +350,19 @@ PROPERTY_RESULTS: MappingProxyType[str, frozenset[tuple[VerificationState, str |
         "commit_review": _PRE_DEPLOY_RESULTS
         | {_NOT_READ_BY_THE_STAGE, RUN_STATEMENT, SERVED_PART_DIFFERS}
         | frozenset(COMMIT_REVIEW_RESULTS.values()),
-        "reference_time": REFERENCE_TIME_RESULTS | {RUN_STATEMENT, ("failed", "reference_time_differs")},
+        "reference_time": REFERENCE_TIME_RESULTS
+        | {RUN_STATEMENT, ("failed", "reference_time_differs"), ("failed", "facts_issued_before_token_issued")},
         "evaluator_binary": EVALUATOR_BINARY_RESULTS,
-        "scanner_reports": frozenset(SCANNER_REPORTS_RESULT_ORDER) | {("failed", "scanner_check_mapping_differs")},
+        "scanner_reports": frozenset(SCANNER_REPORTS_RESULT_ORDER)
+        | {
+            ("failed", "scanner_check_mapping_differs"),
+            ("failed", "scanner_report_written_before_token_issued"),
+            ("failed", "another_build"),
+            ("failed", "scanner_requirements_differ"),
+            ("failed", "vulnerability_database_differs"),
+            ("failed", "vulnerability_database_age_limit_differs"),
+            ("failed", "scanner_pin_differs"),
+        },
         **{
             name: _PRE_DEPLOY_RESULTS | frozenset(order) | _FACTS_DIFFER | _APPLY_JOB_UPGRADES.get(name, frozenset())
             for name, order in APPLY_JOB_RESULT_ORDER.items()

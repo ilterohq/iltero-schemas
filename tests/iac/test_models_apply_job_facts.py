@@ -12,17 +12,16 @@ from pydantic import TypeAdapter, ValidationError
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.facts import ServerFactsUnavailable
 from iltero_schemas.models.common.server_facts import Approval
+from iltero_schemas.models.common.setting_sources import ENVIRONMENT_POLICY_SOURCE, SERVER_DEFAULT_SOURCE
 from iltero_schemas.models.iac.apply_job_facts import (
-    ENVIRONMENT_POLICY_SOURCE,
     JOB_NOT_IDENTIFIED_FLOW,
     LATER_JOB_FLOW,
     MAX_PLAN_AGE_SECONDS,
     ONE_JOB_FLOW,
-    SERVER_DEFAULT_SOURCE,
     AcceptedPlanStageRecord,
     ApplyJobFacts,
     ApplyJobFlow,
-    PolicySource,
+    IacSettingSource,
     RenderedPlan,
     RenderedPlanNotSent,
     apply_job_timing,
@@ -79,7 +78,7 @@ def test_every_reader_works_out_the_same_plan_age_and_approval_counts(case: dict
 
 def test_each_flow_and_policy_source_is_one_named_constant() -> None:
     assert get_args(ApplyJobFlow) == (ONE_JOB_FLOW, LATER_JOB_FLOW, JOB_NOT_IDENTIFIED_FLOW)
-    assert get_args(PolicySource) == (ENVIRONMENT_POLICY_SOURCE, SERVER_DEFAULT_SOURCE)
+    assert get_args(IacSettingSource) == (ENVIRONMENT_POLICY_SOURCE, SERVER_DEFAULT_SOURCE)
 
 
 def test_the_apply_jobs_facts_are_issued_no_earlier_than_the_plan_stage_record_was_accepted() -> None:

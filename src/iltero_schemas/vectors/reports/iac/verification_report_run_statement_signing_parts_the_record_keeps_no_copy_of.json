@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:f6119343125ff0da5833fe96e1f09e50dc41ec0fb1de3b7b2c8bce7a166f6d89"
+    "digest": "sha256:a6a1bf13457b9c84d252ab0471afd84d033aed082543285ef1a9e7710106dbc0"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -20,17 +20,18 @@
     "key_id": "dev-run-statements",
     "listed_in": "iltero",
     "operator": null,
-    "trust_data_digest": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31"
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:db51206660b9d821d58269c39244b97daec47a11a2ffaac614fd92f32c2e8e7e",
+    "digest": "sha256:f94f79a68b9987e3a8e3955459e4cccd03e6c1be4c9883589e9a2ec29f805398",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
       "ending_reason": "no_upload_before_the_idle_limit",
       "ended_at": "2026-09-22T00:30:00.000Z",
       "unanswered_results": 0,
-      "stages_never_accepted": 1
+      "stages_never_accepted": 1,
+      "documents_never_accepted": 0
     },
     "problems": [],
     "notes": [],
@@ -42,9 +43,9 @@
     ]
   },
   "stage_trust_data_digests": {
-    "plan": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31",
-    "post_deploy": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31",
-    "pre_deploy": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31"
+    "plan": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "post_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "pre_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "properties": {
     "integrity": {

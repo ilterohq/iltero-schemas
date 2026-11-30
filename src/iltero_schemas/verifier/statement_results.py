@@ -8,27 +8,32 @@ review and exceptions the server served, the reference times, the bundle the run
 received plan file and rendered plan the apply job reported, the re-plan, the evaluator, the scanners and the check
 after deployment.
 
-``stage_completeness`` is decided only for the stages the record holds: for the unit's subject that reports every
-stage it expects, by the gaps the statement names of the unit; for the subject that lacks one, as the record alone
+``stage_completeness`` is decided only for the stages the record holds: for the unit's subject that reports every stage
+it expects, by the gaps the statement names of the unit, its unanswered results first, then the documents its stages
+were to send beside their records that the server never accepted; for the subject that lacks one, as the record alone
 gives it (the run ended, so the stage will never be reported); for a record a later one replaced, which holds none of
-the later stages, ``later_record_holds_the_later_stages``, which the check after deployment of such a record names
-too in place of a stage still pending.
+the later stages, ``later_record_holds_the_later_stages``, which the check after deployment of such a record names too
+in place of a stage still pending.
 
 A statement that verified and differs from the record fails each property a difference is about
 (``FAILED_BY_DIFFERENCE``, ``FAILED_BY_SERVED_PART``), the first difference in the comparison's order giving the
-detail; every other result stays as the record alone gives it. The differences that fail no property, another run,
-unit, activity, environment, enforcement mode or build, a run the server did not open, and a record the statement
-does not list as accepted, show only in the trust level and the run statement's problems.
+detail; every other result stays as the record alone gives it. Another build than the one the server accepted fails
+``scanner_reports``, since an image deploy's vulnerability checks read the scans that build cites, as do other scanner
+groups, vulnerability databases, database age limit or scanner pin than the run's settings. The differences
+that fail no property, another run, unit, activity, environment or enforcement mode, a run the server did not open,
+and a record the statement does not list as accepted, show only in the trust level and the run statement's
+problems.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.run_statement import RunStatement
+from iltero_schemas.models.common.run_statement_gaps import RefusedRecord, RefusedUpload
 from iltero_schemas.models.common.verification import PropertyResult
 from iltero_schemas.models.common.verification_states import (
     LATER_RECORD_HOLDS_THE_LATER_STAGES,
@@ -39,14 +44,22 @@ from iltero_schemas.models.common.verification_states import (
 from iltero_schemas.models.iac.apply_job_results import CHECK_OF_PROPERTY
 from iltero_schemas.statement.differences import RecordComparison, ServedPartDiffers, StatementDifference
 from iltero_schemas.statement.reasons import (
+    ANOTHER_BUILD,
     BUNDLE_DIFFERS,
     BUNDLE_OF_ANOTHER_SERVER,
     CI_JOB_DIFFERS,
     EXPECTED_STAGES_DIFFER,
+    FACTS_ISSUED_BEFORE_TOKEN_ISSUED,
     REFERENCE_TIME_DIFFERS,
     REQUIRED_ASSERTIONS_DIFFER,
+    REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED,
     SCANNER_CHECK_MAPPING_DIFFERS,
+    SCANNER_PIN_DIFFERS,
+    SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED,
+    SCANNER_REQUIREMENTS_DIFFER,
     STAGE_NOT_LISTED,
+    VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS,
+    VULNERABILITY_DATABASE_DIFFERS,
 )
 from iltero_schemas.verifier.record_results import exceptions_result, result
 
@@ -80,12 +93,20 @@ FAILED_BY_DIFFERENCE: Mapping[str, tuple[str, ...]] = MappingProxyType(
     {
         CI_JOB_DIFFERS: ("source_identity",),
         REFERENCE_TIME_DIFFERS: ("reference_time",),
+        FACTS_ISSUED_BEFORE_TOKEN_ISSUED: ("reference_time",),
         BUNDLE_DIFFERS: ("bundle_used",),
         BUNDLE_OF_ANOTHER_SERVER: ("bundle_signature",),
         EXPECTED_STAGES_DIFFER: ("stage_completeness",),
         STAGE_NOT_LISTED: ("stage_completeness",),
         REQUIRED_ASSERTIONS_DIFFER: ("stage_completeness",),
+        REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED: ("stage_completeness",),
         SCANNER_CHECK_MAPPING_DIFFERS: ("scanner_reports",),
+        SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED: ("scanner_reports",),
+        ANOTHER_BUILD: ("scanner_reports",),
+        SCANNER_REQUIREMENTS_DIFFER: ("scanner_reports",),
+        VULNERABILITY_DATABASE_DIFFERS: ("scanner_reports",),
+        VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS: ("scanner_reports",),
+        SCANNER_PIN_DIFFERS: ("scanner_reports",),
     }
 )
 # The properties a served part whose kept copy differs from the signed one fails, by the part's name in
@@ -125,16 +146,25 @@ def _counted(count: int, one: str, many: str) -> str:
 
 def _stage_completeness(car: CAR, statement: RunStatement) -> PropertyResult:
     """``stage_completeness`` of the unit's subject that reports every stage it expects: verified when the run left no
-    result it required of the record's unit unanswered; otherwise failed, as abandoned when the run was, with the
-    count. Every expected stage of the unit accepted a record, since its subject holds them all."""
-    unanswered = sum(gap.unit == car.unit for gap in statement.predicate.gaps.unanswered_results)
-    if not unanswered:
+    result it required of the record's unit unanswered and the server accepted every document its stages were to send
+    beside their records; otherwise failed with the counts: for an unanswered result, as abandoned when the run was;
+    for documents alone, as documents never accepted. Every expected stage of the unit accepted a record, since its
+    subject holds them all."""
+    gaps = statement.predicate.gaps
+    unanswered = sum(gap.unit == car.unit for gap in gaps.unanswered_results)
+    documents = sum(gap.unit == car.unit for gap in gaps.documents_never_accepted)
+    if not unanswered and not documents:
         return result(*RUN_STATEMENT)
     run = statement.predicate.run
+    ended = "was abandoned" if run.ending == "abandoned" else "closed"
+    never_accepted = f"{_counted(documents, 'document', 'documents')} never accepted"
+    if not unanswered:
+        return result("failed", "documents_never_accepted", f"the run {ended} at {run.ended_at}: {never_accepted}")
     count = f"{_counted(unanswered, 'required result', 'required results')} never answered"
-    if run.ending == "abandoned":
-        return result("failed", "run_abandoned", f"the run was abandoned at {run.ended_at}: {count}")
-    return result("failed", "required_results_unanswered", f"the run closed at {run.ended_at}: {count}")
+    if documents:
+        count = f"{count}, and {never_accepted}"
+    reason = "run_abandoned" if run.ending == "abandoned" else "required_results_unanswered"
+    return result("failed", reason, f"the run {ended} at {run.ended_at}: {count}")
 
 
 def held_by_run_statement(
@@ -168,7 +198,7 @@ def refusal_detail(statement: RunStatement, record_digest: str) -> str:
     """Where the run statement lists the record ``record_digest`` as refused: the list, the stage and the reason the
     server signed."""
     gaps = statement.predicate.gaps
-    listed = [
+    listed: list[tuple[str, Sequence[RefusedRecord | RefusedUpload]]] = [
         ("records the server read and refused", gaps.refused_records),
         ("uploads refused before reading", gaps.refused_uploads),
     ]

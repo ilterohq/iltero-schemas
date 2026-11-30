@@ -1,0 +1,156 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.76.2"
+  },
+  "ReportID": "01a21539-3c69-7d6d-afc0-3d6f71df9989",
+  "CreatedAt": "2026-11-25T19:20:02.281883-05:00",
+  "ArtifactID": "sha256:792ed9658401fdf827914f1d910e4c0817be76c2edb15f1a34977f74e9f7920a",
+  "ArtifactName": "layout",
+  "ArtifactType": "container_image",
+  "Metadata": {
+    "Size": 323746304,
+    "OS": {
+      "Family": "none",
+      "Name": ""
+    },
+    "ImageID": "sha256:792ed9658401fdf827914f1d910e4c0817be76c2edb15f1a34977f74e9f7920a",
+    "DiffIDs": [
+      "sha256:1c88c53e59a5cd6d8ad8303ec24477c4b190ac234dab6d811e08edc89e8a8ed1"
+    ],
+    "ImageConfig": {
+      "architecture": "amd64",
+      "created": "2026-10-21T21:49:05.538163615Z",
+      "history": [
+        {
+          "created": "2026-10-21T21:49:05.538163615Z",
+          "created_by": "ADD rootfs.tar.xz / # buildkit",
+          "comment": "buildkit.dockerfile.v0"
+        },
+        {
+          "created": "2026-10-21T21:49:05.538163615Z",
+          "created_by": "CMD [\"/bin/bash\"]",
+          "comment": "buildkit.dockerfile.v0",
+          "empty_layer": true
+        }
+      ],
+      "os": "linux",
+      "rootfs": {
+        "type": "layers",
+        "diff_ids": [
+          "sha256:1c88c53e59a5cd6d8ad8303ec24477c4b190ac234dab6d811e08edc89e8a8ed1"
+        ]
+      },
+      "config": {
+        "Cmd": [
+          "/bin/bash"
+        ],
+        "Env": [
+          "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+        ],
+        "WorkingDir": "/"
+      }
+    },
+    "Layers": [
+      {
+        "Size": 323746304,
+        "Digest": "sha256:9f4fc4dc4bcca295982105eac03509299a6ce221ea42ec25752fb3cb2dd1c134",
+        "DiffID": "sha256:1c88c53e59a5cd6d8ad8303ec24477c4b190ac234dab6d811e08edc89e8a8ed1"
+      }
+    ]
+  },
+  "Results": [
+    {
+      "Target": "Python",
+      "Class": "lang-pkgs",
+      "Type": "python-pkg",
+      "Packages": [
+        {
+          "Name": "PyGObject",
+          "Identifier": {
+            "PURL": "pkg:pypi/pygobject@3.44.1",
+            "UID": "d95e5056ecc0e21e"
+          },
+          "Version": "3.44.1",
+          "Licenses": [
+            "LGPL-2.0-or-later"
+          ],
+          "Layer": {
+            "Digest": "sha256:9f4fc4dc4bcca295982105eac03509299a6ce221ea42ec25752fb3cb2dd1c134",
+            "DiffID": "sha256:1c88c53e59a5cd6d8ad8303ec24477c4b190ac234dab6d811e08edc89e8a8ed1"
+          },
+          "FilePath": "usr/lib64/python3.10/site-packages/PyGObject-3.44.1.egg-info",
+          "AnalyzedBy": "python-pkg"
+        },
+        {
+          "Name": "gpg",
+          "Identifier": {
+            "PURL": "pkg:pypi/gpg@1.18.0",
+            "UID": "80f06be35d138166"
+          },
+          "Version": "1.18.0",
+          "Licenses": [
+            "LGPL-2.0-or-later"
+          ],
+          "Layer": {
+            "Digest": "sha256:9f4fc4dc4bcca295982105eac03509299a6ce221ea42ec25752fb3cb2dd1c134",
+            "DiffID": "sha256:1c88c53e59a5cd6d8ad8303ec24477c4b190ac234dab6d811e08edc89e8a8ed1"
+          },
+          "FilePath": "usr/lib64/python3.10/site-packages/gpg-1.18.0-py3.10.egg-info",
+          "AnalyzedBy": "python-pkg"
+        },
+        {
+          "Name": "libcomps",
+          "Identifier": {
+            "PURL": "pkg:pypi/libcomps@0.1.18",
+            "UID": "e255e2e142651a3c"
+          },
+          "Version": "0.1.18",
+          "Licenses": [
+            "GPL-2.0-or-later"
+          ],
+          "Layer": {
+            "Digest": "sha256:9f4fc4dc4bcca295982105eac03509299a6ce221ea42ec25752fb3cb2dd1c134",
+            "DiffID": "sha256:1c88c53e59a5cd6d8ad8303ec24477c4b190ac234dab6d811e08edc89e8a8ed1"
+          },
+          "FilePath": "usr/lib64/python3.10/site-packages/libcomps-0.1.18-py3.10.egg-info/PKG-INFO",
+          "AnalyzedBy": "python-pkg"
+        },
+        {
+          "Name": "rpm",
+          "Identifier": {
+            "PURL": "pkg:pypi/rpm@4.18.2",
+            "UID": "b51ab41a7dfe8ab2"
+          },
+          "Version": "4.18.2",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Layer": {
+            "Digest": "sha256:9f4fc4dc4bcca295982105eac03509299a6ce221ea42ec25752fb3cb2dd1c134",
+            "DiffID": "sha256:1c88c53e59a5cd6d8ad8303ec24477c4b190ac234dab6d811e08edc89e8a8ed1"
+          },
+          "FilePath": "usr/lib64/python3.10/site-packages/rpm-4.18.2-py3.10.egg-info",
+          "AnalyzedBy": "python-pkg"
+        },
+        {
+          "Name": "six",
+          "Identifier": {
+            "PURL": "pkg:pypi/six@1.16.0",
+            "UID": "f78613829118ae2a"
+          },
+          "Version": "1.16.0",
+          "Licenses": [
+            "MIT"
+          ],
+          "Layer": {
+            "Digest": "sha256:9f4fc4dc4bcca295982105eac03509299a6ce221ea42ec25752fb3cb2dd1c134",
+            "DiffID": "sha256:1c88c53e59a5cd6d8ad8303ec24477c4b190ac234dab6d811e08edc89e8a8ed1"
+          },
+          "FilePath": "usr/lib/python3.10/site-packages/six-1.16.0-py3.10.egg-info/PKG-INFO",
+          "AnalyzedBy": "python-pkg"
+        }
+      ]
+    }
+  ]
+}

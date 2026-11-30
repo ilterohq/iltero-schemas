@@ -9,8 +9,8 @@ from pydantic import ValidationError
 
 from iltero_schemas.canonical.common.encoding import INT_MAX
 from iltero_schemas.models.common.redaction import MAX_REDACTION_REASONS, is_redaction_marker, redacted_value_counts
-from iltero_schemas.models.common.stage_scanners import ScannerReport
 from iltero_schemas.models.iac.scanner_reports.checkov import kept_checkov
+from iltero_schemas.models.iac.stage_scanners import ScannerReport
 from tests.records import SCANNERS
 
 

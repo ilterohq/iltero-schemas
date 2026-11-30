@@ -263,21 +263,20 @@ def test_in_a_run_the_server_opened_a_report_named_by_no_digest_binds_no_observa
         CAR.model_validate(document)
 
 
+# A record of a run the tool opened whose plan stage read a Checkov and a Trivy report, each kept redacted.
+SCANNED_LOCAL: dict[str, Any] = json.loads(
+    (VECTORS / "records" / "iac" / "local_run_scanned.json").read_text(encoding="utf-8")
+)
+
+
 def test_in_a_run_the_tool_opened_the_observations_still_name_the_file_the_pipeline_gave() -> None:
-    document = valid_case_record("iac", "iac_record_keeping_its_scanner_files_in_the_evidence_register")
-    CAR.model_validate(document)
-    (report,) = document["stages"]["plan"]["scanners"]["reports"]
+    document = copy.deepcopy(SCANNED_LOCAL)
+    report = document["stages"]["plan"]["scanners"]["reports"][0]
     observations = next(ref for ref in document["evidence_refs"] if ref["path"] == report["observations"])
     assert observations["source"]["digest"] is None
     observations["source"] = None
     with pytest.raises(ValidationError, match="were read from the file that report was kept from"):
         CAR.model_validate(document)
-
-
-# A record of a run the tool opened whose plan stage read a Checkov and a Trivy report, each kept redacted.
-SCANNED_LOCAL: dict[str, Any] = json.loads(
-    (VECTORS / "records" / "iac" / "local_run_scanned.json").read_text(encoding="utf-8")
-)
 
 
 @pytest.mark.parametrize("document", [SCANNED_LOCAL, SCANNED_SERVED], ids=["tool", "server"])

@@ -93,6 +93,7 @@ def _findings(
         ended_at=predicate.run.ended_at,
         unanswered_results=len(predicate.gaps.unanswered_results),
         stages_never_accepted=len(predicate.gaps.stages_never_accepted),
+        documents_never_accepted=len(predicate.gaps.documents_never_accepted),
     )
     # A statement of another run says nothing of this record's run, its ending included.
     of_another_run = any(found.reason == ANOTHER_RUN for found in comparison.differences)

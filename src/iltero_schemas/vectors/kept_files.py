@@ -25,10 +25,21 @@ KEPT_FILES = "kept_files"
 CASE_FOLDER = "cases"
 
 
-def _bytes(where: str, path: str, entry: Any) -> bytes:
-    parts = PurePosixPath(path).parts
+def is_inside_its_folder(path: str) -> bool:
+    """Whether ``path`` is a relative path that stays inside the folder it is read from: not empty, not absolute, with
+    no ``..``, backslash or colon."""
     # A colon names a drive or a stream on Windows, so it could lead outside the folder too.
-    if not path or "\\" in path or ":" in path or path.startswith("/") or ".." in parts:
+    return (
+        bool(path)
+        and "\\" not in path
+        and ":" not in path
+        and not path.startswith("/")
+        and ".." not in PurePosixPath(path).parts
+    )
+
+
+def _bytes(where: str, path: str, entry: Any) -> bytes:
+    if not is_inside_its_folder(path):
         raise ValueError(f"{where}: {path!r} is not a relative path inside the record's folder")
     if not isinstance(entry, dict) or len(entry) != 1 or not isinstance(next(iter(entry.values())), str):
         raise ValueError(f"{where}: {path} holds exactly one of text or base64")
@@ -61,6 +72,15 @@ def kept_files_of(vector: str) -> Mapping[str, bytes]:
     if not VECTORS.joinpath("records", change_type, f"{name}.json").is_file():
         raise KeyError(f"the vectors hold no record {vector}")
     return _read(change_type, f"{name}.json")
+
+
+def kept_files_by_digest(vector: str) -> dict[str, bytes]:
+    """The files the record ``vector`` (``iac/local_run``, or ``iac/local_run.json``) kept that the vectors hold, by the
+    digest its register names each by."""
+    change_type, name = vector.removesuffix(".json").split("/")
+    record = json.loads(VECTORS.joinpath("records", change_type, f"{name}.json").read_text(encoding="utf-8"))
+    files = kept_files_of(vector)
+    return {ref["digest"]: files[ref["path"]] for ref in record["evidence_refs"] if ref["path"] in files}
 
 
 def case_files_of(case: Mapping[str, Any]) -> Mapping[str, bytes]:

@@ -12,6 +12,12 @@ import pytest
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import MAX_INPUT_BYTES
+from iltero_schemas.models.common.kept_input_reader import (
+    INPUT_NOT_CANONICAL,
+    INPUT_NOT_GIVEN,
+    INPUT_TOO_LARGE,
+    NOT_AN_INPUT,
+)
 from iltero_schemas.models.common.kept_inputs import (
     ANOTHER_APPLY_JOB,
     ANOTHER_CHANGE,
@@ -20,17 +26,14 @@ from iltero_schemas.models.common.kept_inputs import (
     ANOTHER_ENVIRONMENT,
     ANOTHER_REPLAN_CHECK,
     GIVEN_FILE_DIGESTS_OF_ANOTHER_RUN,
-    INPUT_NOT_CANONICAL,
-    INPUT_NOT_GIVEN,
-    INPUT_TOO_LARGE,
-    NOT_AN_INPUT,
     REPORT_NOT_KEPT,
     STATE_DIGEST_OF_ANOTHER_RUN,
     kept_input_problems,
 )
+from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.plans import set_pointer
 from tests.conftest import CHANGE_TYPES, VECTORS
-from tests.records import keep_events_files, kept_files_by_digest
+from tests.records import keep_events_files
 
 CASES: list[dict[str, Any]] = [
     case

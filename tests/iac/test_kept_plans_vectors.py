@@ -13,9 +13,9 @@ from iltero_schemas.change_types.iac.change import IacChange
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.iac.plan_digests import kept_plan_digest_problems
+from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.plans import set_pointer
 from tests.conftest import VECTORS
-from tests.records import kept_files_by_digest
 
 CASES: list[dict[str, Any]] = json.loads((VECTORS / "kept_plans" / "iac" / "cases.json").read_text(encoding="utf-8"))
 
@@ -55,7 +55,12 @@ def test_the_kept_plan_check_lists_the_problems_each_case_names(case: dict[str, 
         served_exceptions={},
         inputs={},
         identities={},
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
     assert [list(problem) for problem in kept_plan_digest_problems(car, car.change, files)] == case["problems"]
 

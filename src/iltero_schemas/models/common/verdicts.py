@@ -40,9 +40,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from iltero_schemas.models.common.coverage_gaps import EvaluatorDidNotDecideGap
-from iltero_schemas.models.common.exception_terms import resource_key
 from iltero_schemas.models.common.fields import Status
-from iltero_schemas.models.common.scanner_evaluator import (
+from iltero_schemas.models.iac.scanner_evaluator import (
     NO_RESULT_IN_THE_REPORT,
     NO_RESULT_OF_THE_MAPPED_CHECKS,
     SCANNER_NOT_RUN,
@@ -230,10 +229,10 @@ def excepted_failure_count(
     scanner_requirements: ScannerRequirements,
 ) -> int:
     """How many of one stage's failed checks, by assertion and subject, a served exception covers in full: every
-    ``fail`` event of the check is one of ``excepted_failures`` (by its assertion, resource and engine), and every other
-    event of the check gave ``pass`` or ``not_applicable``. A check where another evaluator decided nothing, or could
-    not settle the value, is not covered in full."""
-    listed = {(failure.assertion, resource_key(failure.resource), failure.engine) for failure in excepted_failures}
+    ``fail`` event of the check is one ``excepted_failures`` names (by its assertion and engine, and for a failure
+    about a resource the resource), and every other event of the check gave ``pass`` or ``not_applicable``. A check
+    where another evaluator decided nothing, or could not settle the value, is not covered in full."""
+    listed = list(excepted_failures)
     events = list(events)
     grouped: dict[tuple[str, str | None], list[AssuranceEvent]] = {}
     for event in events:
@@ -243,9 +242,7 @@ def excepted_failure_count(
     def covered(event: AssuranceEvent) -> bool:
         if event.evaluation.status in DECIDED_BESIDE_AN_EXCEPTED_FAILURE:
             return True
-        return event.evaluation.status == "fail" and any(
-            (event.assertion, resource_key(identity), event.engine) in listed for identity in event.subject.identities
-        )
+        return event.evaluation.status == "fail" and any(failure.names_event(event) for failure in listed)
 
     return sum(
         1

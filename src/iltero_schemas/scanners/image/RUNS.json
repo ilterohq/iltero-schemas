@@ -1,0 +1,214 @@
+{
+  "grype": {
+    "container_image": {
+      "arguments": [
+        "layout",
+        "--from",
+        "oci-dir",
+        "--by-cve",
+        "-o",
+        "json",
+        "-o",
+        "cyclonedx-json=packages.json",
+        "-c",
+        "{config_file}"
+      ],
+      "environment": {
+        "GRYPE_ALERTS_ENABLE_EOL_DISTRO_WARNINGS": "true",
+        "GRYPE_CHECK_FOR_APP_UPDATE": "false",
+        "GRYPE_DB_AUTO_UPDATE": "false",
+        "GRYPE_DB_CACHE_DIR": "{database_folder}",
+        "GRYPE_DB_REQUIRE_UPDATE_CHECK": "false",
+        "GRYPE_DB_VALIDATE_AGE": "false",
+        "GRYPE_DB_VALIDATE_BY_HASH_ON_START": "true",
+        "GRYPE_EXTERNAL_SOURCES_ENABLE": "false",
+        "HOME": "{home_folder}",
+        "TMPDIR": "{temporary_folder}",
+        "XDG_CONFIG_HOME": "{home_folder}"
+      },
+      "posix_environment": {
+        "PATH": "/usr/bin:/bin"
+      },
+      "windows_environment": {},
+      "files": {
+        "config_file": ""
+      },
+      "working_folder": "{working_folder}",
+      "working_folder_files": {},
+      "output_files": [
+        "packages.json"
+      ],
+      "database_files": [],
+      "standard_output": "json_report",
+      "network": "not_blocked"
+    },
+    "vulnerability_database_import": {
+      "arguments": [
+        "-c",
+        "{config_file}",
+        "db",
+        "import",
+        "{database_archive}"
+      ],
+      "environment": {
+        "GRYPE_CHECK_FOR_APP_UPDATE": "false",
+        "GRYPE_DB_AUTO_UPDATE": "false",
+        "GRYPE_DB_CACHE_DIR": "{database_stage_folder}",
+        "GRYPE_DB_VALIDATE_AGE": "false",
+        "GRYPE_DB_VALIDATE_BY_HASH_ON_START": "true",
+        "HOME": "{home_folder}",
+        "TMPDIR": "{temporary_folder}",
+        "XDG_CONFIG_HOME": "{home_folder}"
+      },
+      "posix_environment": {
+        "PATH": "/usr/bin:/bin"
+      },
+      "windows_environment": {},
+      "files": {
+        "config_file": ""
+      },
+      "working_folder": "{working_folder}",
+      "working_folder_files": {},
+      "output_files": [],
+      "database_files": [
+        "6/import.json",
+        "6/vulnerability.db"
+      ],
+      "standard_output": "text",
+      "network": "not_blocked"
+    }
+  },
+  "trivy": {
+    "container_image": {
+      "arguments": [
+        "image",
+        "--input",
+        "layout",
+        "--format",
+        "json",
+        "--scanners",
+        "vuln",
+        "--list-all-pkgs",
+        "--show-suppressed",
+        "--skip-db-update",
+        "--skip-java-db-update",
+        "--offline-scan",
+        "--skip-version-check",
+        "--disable-telemetry",
+        "--cache-backend",
+        "memory",
+        "--no-progress",
+        "--cache-dir",
+        "{database_folder}",
+        "--config",
+        "{config_file}",
+        "--ignorefile",
+        "empty-ignore"
+      ],
+      "environment": {
+        "HOME": "{home_folder}",
+        "TMPDIR": "{temporary_folder}",
+        "XDG_CONFIG_HOME": "{home_folder}"
+      },
+      "posix_environment": {
+        "PATH": "/usr/bin:/bin"
+      },
+      "windows_environment": {},
+      "files": {
+        "config_file": ""
+      },
+      "working_folder": "{working_folder}",
+      "working_folder_files": {
+        "empty-ignore": ""
+      },
+      "output_files": [],
+      "database_files": [],
+      "standard_output": "json_report",
+      "network": "not_blocked"
+    },
+    "java_database_download": {
+      "arguments": [
+        "image",
+        "--download-java-db-only",
+        "--java-db-repository",
+        "{java_database_repository}",
+        "--cache-dir",
+        "{database_stage_folder}",
+        "--skip-version-check",
+        "--disable-telemetry",
+        "--config",
+        "{config_file}"
+      ],
+      "environment": {
+        "HOME": "{home_folder}",
+        "TMPDIR": "{temporary_folder}",
+        "XDG_CONFIG_HOME": "{home_folder}"
+      },
+      "posix_environment": {
+        "PATH": "/usr/bin:/bin"
+      },
+      "windows_environment": {},
+      "files": {
+        "config_file": ""
+      },
+      "working_folder": "{working_folder}",
+      "working_folder_files": {},
+      "output_files": [],
+      "database_files": [
+        "java-db/metadata.json",
+        "java-db/trivy-java.db"
+      ],
+      "standard_output": "text",
+      "network": "not_blocked",
+      "optional_environment": {
+        "HTTPS_PROXY": "{https_proxy}",
+        "HTTP_PROXY": "{http_proxy}",
+        "NO_PROXY": "{no_proxy}",
+        "SSL_CERT_DIR": "{certificate_folder}",
+        "SSL_CERT_FILE": "{certificate_file}"
+      }
+    },
+    "vulnerability_database_download": {
+      "arguments": [
+        "image",
+        "--download-db-only",
+        "--db-repository",
+        "{database_repository}",
+        "--cache-dir",
+        "{database_stage_folder}",
+        "--skip-version-check",
+        "--disable-telemetry",
+        "--config",
+        "{config_file}"
+      ],
+      "environment": {
+        "HOME": "{home_folder}",
+        "TMPDIR": "{temporary_folder}",
+        "XDG_CONFIG_HOME": "{home_folder}"
+      },
+      "posix_environment": {
+        "PATH": "/usr/bin:/bin"
+      },
+      "windows_environment": {},
+      "files": {
+        "config_file": ""
+      },
+      "working_folder": "{working_folder}",
+      "working_folder_files": {},
+      "output_files": [],
+      "database_files": [
+        "db/metadata.json",
+        "db/trivy.db"
+      ],
+      "standard_output": "text",
+      "network": "not_blocked",
+      "optional_environment": {
+        "HTTPS_PROXY": "{https_proxy}",
+        "HTTP_PROXY": "{http_proxy}",
+        "NO_PROXY": "{no_proxy}",
+        "SSL_CERT_DIR": "{certificate_folder}",
+        "SSL_CERT_FILE": "{certificate_file}"
+      }
+    }
+  }
+}

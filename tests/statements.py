@@ -3,7 +3,9 @@ signs them while the test runs."""
 
 from __future__ import annotations
 
+import copy
 import json
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from cryptography.hazmat.primitives import hashes, serialization
@@ -14,9 +16,21 @@ from iltero_schemas.canonical import digest, digest_of
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.run_statement import RunClosePredicate, RunStatement, StatementSubject
 from iltero_schemas.signing import SIGNATURE_BYTES, normalized_signature
-from iltero_schemas.statement import dsse_signing_input, envelope, run_statement_payload
+from iltero_schemas.statement import (
+    RecordComparison,
+    VerifiedRunStatement,
+    compare_record,
+    dsse_signing_input,
+    envelope,
+    run_statement_payload,
+)
 from iltero_schemas.trust import KeyPurpose, SigningKey
-from iltero_schemas.vectors.vector_run_statements import vector_run_statement_predicate
+from iltero_schemas.vectors.kept_files import kept_files_by_digest
+from iltero_schemas.vectors.vector_run_statements import (
+    RUN_STATEMENT_KEY_ID,
+    run_statement_vector_keys,
+    vector_run_statement_predicate,
+)
 from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER
 from tests.conftest import VECTORS
 
@@ -36,7 +50,7 @@ def statement_parts(name: str = DEPLOYED) -> tuple[list[dict[str, Any]], dict[st
     """The subjects and predicate of the statement of the record vector ``name``, as JSON values to change."""
     car, record_digest = record_of(name)
     subjects = [{"name": car.unit, "digest": {"sha256": record_digest.removeprefix("sha256:")}}]
-    return subjects, vector_run_statement_predicate(car, record_digest)
+    return subjects, vector_run_statement_predicate(car, record_digest, kept_files_by_digest(name))
 
 
 def statement_document(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> dict[str, Any]:
@@ -96,3 +110,43 @@ class Signer:
             revoked_at=None,
             revocation_reason=None,
         )
+
+
+# A change to a statement before it is read: to its subjects and its predicate.
+Edit = Callable[[list[dict[str, Any]], dict[str, Any]], None]
+KEYS = run_statement_vector_keys()
+
+
+def compare_with_statement(
+    edit: Edit,
+    name: str = DEPLOYED,
+    car: CAR | None = None,
+    *,
+    key: SigningKey = KEYS[RUN_STATEMENT_KEY_ID],
+    keys: Mapping[str, SigningKey] = KEYS,
+) -> RecordComparison:
+    """``car`` (the record vector ``name`` by default) compared with its statement changed by ``edit``, as if ``key``
+    signed it and verified against ``keys``."""
+    subjects, predicate = copy.deepcopy(statement_parts(name))
+    predicate["run"]["server"] = key.server
+    edit(subjects, predicate)
+    statement = RunStatement.model_validate(statement_document(subjects, predicate))
+    verified = VerifiedRunStatement(statement, b"", "sha256:" + "0" * 64, key)
+    return compare_record(car or record_of(name)[0], verified, keys)
+
+
+def differences_of(edit: Edit, name: str = DEPLOYED, car: CAR | None = None) -> list[str]:
+    """The codes of the differences ``compare_with_statement`` finds."""
+    return [found.reason for found in compare_with_statement(edit, name, car).differences]
+
+
+def sets_in_predicate(path: list[str | int], value: Any) -> Edit:
+    """An edit that sets ``value`` at ``path`` in the predicate."""
+
+    def edit(_subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        target: Any = predicate
+        for part in path[:-1]:
+            target = target[part]
+        target[path[-1]] = value
+
+    return edit

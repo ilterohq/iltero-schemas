@@ -3,68 +3,44 @@ in the order the function documents, the notes, and the served parts not compare
 
 from __future__ import annotations
 
-import copy
-from collections.abc import Callable, Mapping
 from typing import Any
 
 import pytest
 
 from iltero_schemas.canonical import digest_of
+from iltero_schemas.change_types import ACTIVITIES
+from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.run_statement import RunStatement, ServedPartDigests
+from iltero_schemas.models.common.run_statement import ServedPartDigests
 from iltero_schemas.statement import (
-    RecordComparison,
     ServedPartDiffers,
-    VerifiedRunStatement,
-    compare_record,
     kept_served_parts,
 )
-from iltero_schemas.trust import SigningKey
 from iltero_schemas.vectors.vector_run_statements import (
     OPERATOR_RUN_STATEMENT_KEY_ID,
-    RUN_STATEMENT_KEY_ID,
-    run_statement_vector_keys,
 )
-from tests.statements import DEPLOYED, IMAGE_DEPLOY, record_of, statement_document, statement_parts
+from tests.statements import (
+    DEPLOYED,
+    IMAGE_DEPLOY,
+    KEYS,
+    Edit,
+    compare_with_statement,
+    differences_of,
+    record_of,
+    sets_in_predicate,
+    statement_parts,
+)
 
-Edit = Callable[[list[dict[str, Any]], dict[str, Any]], None]
 OTHER = "sha256:" + "0" * 63 + "1"
 PRE_DEPLOY = 1
-
-
-KEYS = run_statement_vector_keys()
-
-
-def _compare(
-    edit: Edit,
-    name: str = DEPLOYED,
-    car: CAR | None = None,
-    *,
-    key: SigningKey = KEYS[RUN_STATEMENT_KEY_ID],
-    keys: Mapping[str, SigningKey] = KEYS,
-) -> RecordComparison:
-    """``car`` (the record vector ``name`` by default) compared with its statement changed by ``edit``, as if ``key``
-    signed it and verified against ``keys``."""
-    subjects, predicate = copy.deepcopy(statement_parts(name))
-    predicate["run"]["server"] = key.server
-    edit(subjects, predicate)
-    statement = RunStatement.model_validate(statement_document(subjects, predicate))
-    verified = VerifiedRunStatement(statement, b"", "sha256:" + "0" * 64, key)
-    return compare_record(car or record_of(name)[0], verified, keys)
-
-
-def _reasons(edit: Edit, name: str = DEPLOYED, car: CAR | None = None) -> list[str]:
-    return [found.reason for found in _compare(edit, name, car).differences]
-
-
-def _sets(path: list[str | int], value: Any) -> Edit:
-    def edit(_subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
-        target: Any = predicate
-        for part in path[:-1]:
-            target = target[part]
-        target[path[-1]] = value
-
-    return edit
+# A time after every stage's token of the deployed record's statement was issued.
+LATER = "2026-11-25T06:50:00Z"
+CONTRACT_VERSION = "0.1.0"
+POST_VERIFY = "iac/tracked_run_post_verify.json"
+# Assertions the post-verify stage of POST_VERIFY holds no evaluation of, and the one it evaluates.
+NOT_EVALUATED = ("ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC", "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED")
+EVALUATED_AT_POST_VERIFY = "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY"
+IMAGE_BUILD_RECORD = "image/tracked_run_build.json"
 
 
 def _changed(name: str, path: list[str], value: Any) -> CAR:
@@ -79,8 +55,8 @@ def _changed(name: str, path: list[str], value: Any) -> CAR:
 def _final_is(digest: str, *, earlier_copy: bool = False) -> Edit:
     def edit(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         last = predicate["units"][0]["stages"][-1]["accepted_records"]
-        last[:] = [{"digest": last[0]["digest"], "counts": False}] if earlier_copy else []
-        last.append({"digest": digest, "counts": True})
+        last[:] = [{**last[0], "counts": False}] if earlier_copy else []
+        last.append({"digest": digest, "counts": True, "contract_version": CONTRACT_VERSION})
         subjects[0]["digest"]["sha256"] = digest.removeprefix("sha256:")
 
     return edit
@@ -88,32 +64,36 @@ def _final_is(digest: str, *, earlier_copy: bool = False) -> Edit:
 
 @pytest.mark.parametrize("name", [DEPLOYED, IMAGE_DEPLOY])
 def test_a_record_and_the_statement_of_its_run_do_not_differ_and_the_record_is_the_subject(name: str) -> None:
-    found = _compare(lambda _s, _p: None, name)
+    found = compare_with_statement(lambda _s, _p: None, name)
     assert (found.listed_as, found.differences, found.notes, found.not_compared) == ("subject", [], [], [])
 
 
 def test_the_record_digest_is_computed_from_the_record_itself() -> None:
     car, file_digest = record_of(DEPLOYED)
-    assert _compare(lambda _s, _p: None).record_digest == file_digest == digest_of(car.model_dump(by_alias=True))
+    assert (
+        compare_with_statement(lambda _s, _p: None).record_digest
+        == file_digest
+        == digest_of(car.model_dump(by_alias=True))
+    )
 
 
 def test_a_statement_of_another_run_lists_that_difference_only() -> None:
-    assert _reasons(_sets(["run", "id"], "1c0a4d63-7d2e-4e5f-8a1b-3b8e6c2d9f54")) == ["another_run"]
+    assert differences_of(sets_in_predicate(["run", "id"], "1c0a4d63-7d2e-4e5f-8a1b-3b8e6c2d9f54")) == ["another_run"]
 
 
 def test_a_record_of_a_run_the_server_did_not_open_differs() -> None:
-    assert _reasons(lambda _s, _p: None, "iac/local_run.json") == ["run_not_opened_by_the_server"]
+    assert differences_of(lambda _s, _p: None, "iac/local_run.json") == ["run_not_opened_by_the_server"]
 
 
 def test_a_statement_of_another_activity_or_environment_lists_each() -> None:
-    assert _reasons(_sets(["run", "environment"], "staging")) == ["another_environment"]
+    assert differences_of(sets_in_predicate(["run", "environment"], "staging")) == ["another_environment"]
     build = statement_parts(IMAGE_DEPLOY)[1]["units"][0]["accepted_build"]
 
     def image_deploy(_subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         predicate["run"]["activity"] = "image_deploy"
         predicate["units"][0]["accepted_build"] = build
 
-    assert _reasons(image_deploy) == ["another_activity"]
+    assert differences_of(image_deploy) == ["another_activity"]
 
 
 def test_a_record_of_a_unit_the_statement_does_not_name_is_listed_and_not_listed() -> None:
@@ -122,11 +102,11 @@ def test_a_record_of_a_unit_the_statement_does_not_name_is_listed_and_not_listed
         predicate["run"]["units"] = ["network"]
         predicate["gaps"]["stages_never_accepted"][0]["unit"] = "network"
 
-    assert _reasons(another_unit) == ["another_unit", "record_not_listed"]
+    assert differences_of(another_unit) == ["another_unit", "record_not_listed"]
 
 
 def test_a_record_the_statement_does_not_list_is_not_listed() -> None:
-    found = _compare(_final_is(OTHER))
+    found = compare_with_statement(_final_is(OTHER))
     assert (found.listed_as, [d.reason for d in found.differences]) == ("not_listed", ["record_not_listed"])
 
 
@@ -137,10 +117,10 @@ def test_a_record_the_statement_lists_as_refused_is_refused_by_the_server() -> N
             stage["accepted_records"] = []
         expected = predicate["settings"]["expected_stages"]
         predicate["gaps"]["stages_never_accepted"] = [{"unit": "root", "stage": stage} for stage in expected]
-        reason = "record_not_accepted"
-        predicate["gaps"]["refused_records"] = [{"unit": "root", "stage": "plan", "digest": digest, "reason": reason}]
+        refusal = {"unit": "root", "stage": "plan", "digest": digest, "reason": "record_not_accepted"}
+        predicate["gaps"]["refused_records"] = [{**refusal, "contract_version": CONTRACT_VERSION}]
 
-    found = _compare(refused)
+    found = compare_with_statement(refused)
     assert (found.listed_as, [d.reason for d in found.differences]) == ("refused", ["record_refused_by_the_server"])
 
 
@@ -150,13 +130,13 @@ def test_a_record_the_statement_lists_as_a_conflicting_upload_is_not_listed_as_a
         _final_is(OTHER)(subjects, predicate)
         predicate["units"][0]["stages"][-1]["conflicting_uploads"] = [digest]
 
-    found = _compare(conflicting)
+    found = compare_with_statement(conflicting)
     assert found.listed_as == "conflicting_upload"
     assert [d.reason for d in found.differences] == ["record_is_a_conflicting_upload"]
 
 
 def test_an_earlier_accepted_copy_is_listed_with_a_note_naming_the_record_that_replaced_it() -> None:
-    found = _compare(_final_is(OTHER, earlier_copy=True))
+    found = compare_with_statement(_final_is(OTHER, earlier_copy=True))
     assert (found.listed_as, found.replaced_by, found.differences) == ("earlier_copy", OTHER, [])
     assert [note.reason for note in found.notes] == ["record_not_the_one_that_counts"]
 
@@ -164,34 +144,39 @@ def test_an_earlier_accepted_copy_is_listed_with_a_note_naming_the_record_that_r
 def test_a_record_that_counts_at_an_earlier_stage_is_listed_with_the_subject_that_replaced_it() -> None:
     def earlier_counts(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         digest = "sha256:" + subjects[0]["digest"]["sha256"]
-        predicate["units"][0]["stages"][0]["accepted_records"] = [{"digest": digest, "counts": True}]
+        counting = {"digest": digest, "counts": True, "contract_version": CONTRACT_VERSION}
+        predicate["units"][0]["stages"][0]["accepted_records"] = [counting]
         _final_is(OTHER)(subjects, predicate)
 
-    found = _compare(earlier_counts)
+    found = compare_with_statement(earlier_counts)
     assert (found.listed_as, found.replaced_by, found.differences, found.notes) == ("counting_record", OTHER, [], [])
 
 
 @pytest.mark.parametrize("part", ["approvals", "commit_review", "apply_job_facts"])
 def test_a_served_part_the_record_keeps_whose_digest_is_not_the_signed_one_differs(part: str) -> None:
     for signed in (OTHER, None):
-        edit = _sets(["units", 0, "stages", PRE_DEPLOY, "served_parts", part], signed)
-        assert _reasons(edit) == ["served_part_differs"]
+        edit = sets_in_predicate(["units", 0, "stages", PRE_DEPLOY, "served_parts", part], signed)
+        assert differences_of(edit) == ["served_part_differs"]
 
 
 @pytest.mark.parametrize("part", ["approvals", "commit_review", "apply_job_facts"])
 def test_a_served_part_that_differs_names_its_stage_and_part(part: str) -> None:
-    (found,) = _compare(_sets(["units", 0, "stages", PRE_DEPLOY, "served_parts", part], OTHER)).differences
+    (found,) = compare_with_statement(
+        sets_in_predicate(["units", 0, "stages", PRE_DEPLOY, "served_parts", part], OTHER)
+    ).differences
     assert isinstance(found, ServedPartDiffers) and (found.stage, found.part) == ("pre_deploy", part)
 
 
 def test_served_exceptions_the_record_keeps_are_compared_by_the_digest_of_its_copy() -> None:
-    edit = _sets(["units", 0, "stages", 0, "served_parts", "served_exceptions"], OTHER)
-    assert _reasons(edit) == ["served_part_differs"]
+    edit = sets_in_predicate(["units", 0, "stages", 0, "served_parts", "served_exceptions"], OTHER)
+    assert differences_of(edit) == ["served_part_differs"]
 
 
 def test_a_part_the_server_signed_that_the_record_keeps_no_copy_of_is_returned_as_not_compared() -> None:
     name = "iac/tracked_run_deployed_without_server_facts.json"
-    found = _compare(_sets(["units", 0, "stages", PRE_DEPLOY, "served_parts", "approvals"], OTHER), name)
+    found = compare_with_statement(
+        sets_in_predicate(["units", 0, "stages", PRE_DEPLOY, "served_parts", "approvals"], OTHER), name
+    )
     assert found.differences == []
     assert [(n.stage, n.part) for n in found.not_compared] == [("pre_deploy", "approvals")]
 
@@ -203,24 +188,29 @@ def test_the_served_parts_compared_are_the_fields_a_statement_signs() -> None:
 
 
 def test_the_record_commit_is_compared_with_the_ci_job_of_each_stage() -> None:
-    edit = _sets(["units", 0, "stages", PRE_DEPLOY, "ci_job", "commit"], "a1b2c3d000000000000000000000000000000000")
-    assert _reasons(edit) == ["ci_job_differs"]
+    edit = sets_in_predicate(
+        ["units", 0, "stages", PRE_DEPLOY, "ci_job", "commit"], "a1b2c3d000000000000000000000000000000000"
+    )
+    assert differences_of(edit) == ["ci_job_differs"]
 
 
 def test_the_repository_is_compared_only_when_the_record_names_one() -> None:
     car = _changed(DEPLOYED, ["subject", "source", "repository"], {"name": "example/another"})
     assert record_of(DEPLOYED)[0].subject.source.repository is None
-    assert _reasons(lambda _s, _p: None, car=car)[-3:] == ["ci_job_differs"] * 3
+    assert differences_of(lambda _s, _p: None, car=car)[-3:] == ["ci_job_differs"] * 3
 
 
 def test_required_assertions_and_expected_stages_are_compared_with_the_settings() -> None:
-    assert _reasons(_sets(["settings", "required_assertion_digests", "plan"], OTHER)) == ["required_assertions_differ"]
+    assert differences_of(sets_in_predicate(["settings", "required_assertion_digests", "plan"], OTHER)) == [
+        "required_assertions_differ"
+    ]
 
     def fewer(_subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         predicate["settings"]["expected_stages"] = ["plan", "pre_deploy", "post_deploy"]
+        predicate["settings"]["required_assertion_digests"].pop("post_verify")
         predicate["gaps"]["stages_never_accepted"] = []
 
-    assert _reasons(fewer) == ["expected_stages_differ"]
+    assert differences_of(fewer) == ["expected_stages_differ"]
 
 
 def test_a_stage_of_the_record_the_statement_does_not_list_differs() -> None:
@@ -228,33 +218,125 @@ def test_a_stage_of_the_record_the_statement_does_not_list_differs() -> None:
         predicate["units"][0]["stages"].pop(0)
         predicate["gaps"]["stages_never_accepted"].insert(0, {"unit": "root", "stage": "plan"})
 
-    assert _reasons(drop_plan) == ["stage_not_listed"]
+    assert differences_of(drop_plan) == ["stage_not_listed"]
 
 
-def test_a_reference_time_from_the_server_is_compared_with_when_it_issued_the_facts() -> None:
-    edit = _sets(["units", 0, "stages", 0, "facts", "issued_at"], "2026-09-16T18:29:00Z")
-    assert _reasons(edit) == ["reference_time_differs"]
+def test_a_plan_stage_on_the_servers_time_is_compared_with_when_the_server_issued_its_token() -> None:
+    assert differences_of(sets_in_predicate(["units", 0, "stages", 0, "token_issued_at"], "2026-09-16T18:29:00Z")) == [
+        "reference_time_differs"
+    ]
+    assert differences_of(sets_in_predicate(["units", 0, "stages", 0, "facts", "issued_at"], LATER)) == []
+
+
+def test_a_pre_deploy_stage_on_the_servers_time_is_compared_with_when_the_server_issued_its_facts() -> None:
+    stage: list[str | int] = ["units", 0, "stages", PRE_DEPLOY]
+    assert differences_of(sets_in_predicate([*stage, "facts", "issued_at"], LATER)) == ["reference_time_differs"]
+    assert differences_of(sets_in_predicate([*stage, "facts"], None)) == ["reference_time_differs"]
+    assert differences_of(sets_in_predicate([*stage, "token_issued_at"], "2026-09-16T18:29:00Z")) == []
+
+
+def test_facts_the_statement_says_the_server_issued_a_stage_before_its_token_differ() -> None:
+    stage: list[str | int] = ["units", 0, "stages", PRE_DEPLOY]
+    found = compare_with_statement(sets_in_predicate([*stage, "token_issued_at"], LATER)).differences
+    assert [(d.reason, d.problem) for d in found] == [
+        (
+            "facts_issued_before_token_issued",
+            "the run statement says the server issued the pre_deploy stage its facts before it issued the stage's "
+            "token",
+        )
+    ]
+    assert differences_of(sets_in_predicate([*stage, "token_issued_at"], "2026-11-25T06:42:30Z")) == []
+
+
+def test_every_server_reference_time_an_activity_binds_is_a_stage_of_the_activity() -> None:
+    assert {name: dict(activity.server_reference_times) for name, activity in ACTIVITIES.items()} == {
+        "iac_change": {Stage.PLAN: "token_issued_at", Stage.PRE_DEPLOY: "facts_issued_at"},
+        "image_build": {Stage.PLAN: "token_issued_at"},
+        "image_deploy": {Stage.PRE_DEPLOY: "facts_issued_at"},
+    }
+
+
+def _left_out(name: str = POST_VERIFY, stage: Stage = Stage.POST_VERIFY) -> CAR:
+    """The record vector ``name`` whose ``stage`` counts one more required assertion than it evaluated."""
+    required = record_of(name)[0].stages[stage].coverage.assertions_required.value
+    return _changed(name, ["stages", stage.value, "coverage", "assertions_required", "value"], required + 1)
+
+
+def _listing(car: CAR, count: int = 0, assertions: tuple[str, ...] = NOT_EVALUATED) -> Edit:
+    """The statement names ``car`` as its unit's subject, and lists the first ``count`` of ``assertions`` as unanswered
+    results of its post-verify stage."""
+
+    def edit(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        _final_is(digest_of(car.model_dump(mode="json", by_alias=True)))(subjects, predicate)
+        unanswered = [
+            {"unit": "root", "stage": "post_verify", "assertion": assertion} for assertion in assertions[:count]
+        ]
+        predicate["gaps"]["unanswered_results"] = unanswered
+
+    return edit
+
+
+def test_a_required_assertion_the_record_left_out_that_the_statement_does_not_list_differs() -> None:
+    car = _left_out()
+    found = compare_with_statement(_listing(car), POST_VERIFY, car).differences
+    assert [d.reason for d in found] == ["required_results_left_out_not_listed"]
+    assert found[0].problem == (
+        "the post_verify stage left out required assertions that the run statement does not list as unanswered"
+    )
+    assert compare_with_statement(_listing(car, 1), POST_VERIFY, car).differences == []
+    assert compare_with_statement(_listing(car, 2), POST_VERIFY, car).differences == []
+
+
+def test_an_assertion_the_record_evaluated_listed_as_unanswered_does_not_stand_for_one_it_left_out() -> None:
+    car = _left_out()
+    wrong = _listing(car, 1, (EVALUATED_AT_POST_VERIFY,))
+    assert [d.reason for d in compare_with_statement(wrong, POST_VERIFY, car).differences] == [
+        "required_results_left_out_not_listed"
+    ]
+    both = _listing(car, 2, (EVALUATED_AT_POST_VERIFY, NOT_EVALUATED[0]))
+    assert compare_with_statement(both, POST_VERIFY, car).differences == []
+
+
+def test_a_required_assertion_an_earlier_copy_left_out_is_the_record_that_counts_at_its_stage_to_answer() -> None:
+    car = _left_out()
+    digest = digest_of(car.model_dump(mode="json", by_alias=True))
+
+    def earlier_copy(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        last = predicate["units"][0]["stages"][-1]
+        last["accepted_records"] = [
+            {"digest": digest, "counts": False, "contract_version": CONTRACT_VERSION},
+            {"digest": OTHER, "counts": True, "contract_version": CONTRACT_VERSION},
+        ]
+        subjects[0]["digest"]["sha256"] = OTHER.removeprefix("sha256:")
+
+    found = compare_with_statement(earlier_copy, POST_VERIFY, car)
+    assert (found.listed_as, found.differences) == ("earlier_copy", [])
 
 
 def test_the_bundle_enforcement_mode_and_scanner_check_mapping_are_compared_with_the_settings() -> None:
-    assert _reasons(_sets(["settings", "bundle_tarball_digest"], OTHER)) == ["bundle_differs"] * 3
-    assert _reasons(_sets(["settings", "enforcement_mode"], "advisory")) == ["enforcement_mode_differs"] * 2
+    assert differences_of(sets_in_predicate(["settings", "bundle_tarball_digest"], OTHER)) == ["bundle_differs"] * 3
+    assert (
+        differences_of(sets_in_predicate(["settings", "enforcement_mode"], "advisory"))
+        == ["enforcement_mode_differs"] * 2
+    )
     scanned = "iac/tracked_run_scanned_with_the_served_mapping.json"
-    edit = _sets(["settings", "scanner_check_mapping_descriptor_digest"], OTHER)
-    assert _reasons(edit, scanned) == ["scanner_check_mapping_differs"]
+    edit = sets_in_predicate(["settings", "scanner_check_mapping_descriptor_digest"], OTHER)
+    assert differences_of(edit, scanned) == ["scanner_check_mapping_differs"]
 
 
 def test_a_bundle_signed_by_a_key_of_another_server_than_the_statements_differs() -> None:
     operator = KEYS[OPERATOR_RUN_STATEMENT_KEY_ID]
     assert operator.server != KEYS["dev-signing-key-vectors"].server
-    assert [d.reason for d in _compare(lambda _s, _p: None, key=operator).differences] == [
+    assert [d.reason for d in compare_with_statement(lambda _s, _p: None, key=operator).differences] == [
         "bundle_of_another_server"
     ] * 3
 
 
 def test_a_bundle_signed_by_a_key_the_trust_set_does_not_hold_differs() -> None:
     keys = {key_id: key for key_id, key in KEYS.items() if key_id != "dev-signing-key-vectors"}
-    assert [d.reason for d in _compare(lambda _s, _p: None, keys=keys).differences] == ["bundle_of_another_server"] * 3
+    assert [d.reason for d in compare_with_statement(lambda _s, _p: None, keys=keys).differences] == [
+        "bundle_of_another_server"
+    ] * 3
 
 
 def test_a_record_the_statement_lists_as_a_refused_upload_is_refused_by_the_server() -> None:
@@ -264,13 +346,13 @@ def test_a_record_the_statement_lists_as_a_refused_upload_is_refused_by_the_serv
         refused_upload = {"unit": "root", "stage": "plan", "digest": digest, "reason": "too_large"}
         predicate["gaps"]["refused_uploads"] = [refused_upload]
 
-    found = _compare(refused)
+    found = compare_with_statement(refused)
     assert (found.listed_as, [d.reason for d in found.differences]) == ("refused", ["record_refused_by_the_server"])
 
 
 def test_an_image_deploy_of_another_build_differs() -> None:
-    edit = _sets(["units", 0, "accepted_build", "record_digest"], OTHER)
-    assert _reasons(edit, IMAGE_DEPLOY) == ["another_build"]
+    edit = sets_in_predicate(["units", 0, "accepted_build", "record_digest"], OTHER)
+    assert differences_of(edit, IMAGE_DEPLOY) == ["another_build"]
 
 
 def test_every_difference_is_listed_in_the_documented_order() -> None:
@@ -278,14 +360,18 @@ def test_every_difference_is_listed_in_the_documented_order() -> None:
         predicate["run"]["environment"] = "staging"
         _final_is(OTHER)(subjects, predicate)
         predicate["settings"]["expected_stages"] = ["plan", "pre_deploy", "post_deploy"]
+        predicate["settings"]["required_assertion_digests"].pop("post_verify")
         predicate["gaps"]["stages_never_accepted"] = []
         predicate["settings"]["required_assertion_digests"]["plan"] = OTHER
         predicate["units"][0]["stages"][PRE_DEPLOY]["served_parts"]["approvals"] = OTHER
+        predicate["units"][0]["stages"][PRE_DEPLOY]["facts"]["issued_at"] = LATER
 
-    assert _reasons(many) == [
+    assert differences_of(many, DEPLOYED, _left_out(DEPLOYED, Stage.POST_DEPLOY)) == [
         "another_environment",
         "record_not_listed",
         "expected_stages_differ",
         "required_assertions_differ",
         "served_part_differs",
+        "reference_time_differs",
+        "required_results_left_out_not_listed",
     ]

@@ -307,7 +307,8 @@ CHANGE_TYPE_MISSING = (
 _STAGE_ORDER = list(Stage)
 
 # The stages whose scanner results Iltero reads: the only ones whose results may decide an assertion with no condition
-# of its own. Every stage some activity reads scanner reports at (``Activity.stages_that_read_scanner_reports``).
+# of its own. Every stage of some activity whose checks scanner results decide
+# (``Activity.stages_whose_checks_scanner_results_decide``).
 STAGES_WITH_SCANNER_RESULTS = frozenset({Stage.PLAN})
 
 

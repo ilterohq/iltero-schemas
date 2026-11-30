@@ -28,6 +28,8 @@ DOCUMENT_KINDS = frozenset(
         "AssuranceContext",
         "ChangeAssuranceRecord",
         "DisplayWords",
+        "ImageScannerReport",
+        "PackageCounts",
         "ScannerCheckMapping",
         "ScannerCheckMappingDescriptor",
         "LocalExceptions",
@@ -36,6 +38,7 @@ DOCUMENT_KINDS = frozenset(
         "ScannerObservations",
         "ServedExceptions",
         "TechnicalAssertion",
+        "TrivyDatabaseMetadata",
         "VerificationReport",
     }
 )

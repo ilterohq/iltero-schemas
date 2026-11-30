@@ -1,0 +1,856 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.76.2"
+  },
+  "ReportID": "01a21538-3a10-7693-9cd5-902dea534c65",
+  "CreatedAt": "2026-11-25T19:18:56.144434-05:00",
+  "ArtifactID": "sha256:670192331be8abf543b6964242844598d177c68d71f924af1db52af51cc8a6cc",
+  "ArtifactName": "layout",
+  "ArtifactType": "container_image",
+  "Metadata": {
+    "Size": 18663936,
+    "OS": {
+      "Family": "wolfi",
+      "Name": "20230201"
+    },
+    "ImageID": "sha256:670192331be8abf543b6964242844598d177c68d71f924af1db52af51cc8a6cc",
+    "DiffIDs": [
+      "sha256:457dd882ec28892100e5d014a46e7c30015d0c2b88fc162cebfdb594fd687e71",
+      "sha256:81ac36f4bee4102128a3f1f63d1a2a057922351d656f4a4fcdb1b92cd28a95f2",
+      "sha256:966b3c97a0506258779b9d0f271429eea02de730c5ce948ab59a157df572cf2b",
+      "sha256:78294ca27c817795e707089ce7ffbb1fa86b73684d718754f292d51ef63c6f7f",
+      "sha256:3994149e60e03259157af3fdaa68a3cf0283cf562bf47872e263a5e62b638b58",
+      "sha256:9a5af3c2653f7d6d3a12beb2f639b46246b03c9def6fbf03653bcdc2fbf769be",
+      "sha256:c77049249d91fe78f3e8aebf20efb151aa6ff5a0d3dd938af712a4aa6e8eee6c",
+      "sha256:9d1c9722a32dfefe8d5f2da19145bffb5ef101766874b306036cfcd2b2c5a162",
+      "sha256:c2b5f94a1b32fea8cac7541419cf215af66dd0f4e0f27d0622747d654c077591",
+      "sha256:b2fef7a0915305751dbde5c6c12939c144a02b70f506d12b174492160de4b65e",
+      "sha256:c1938d3e69015eccebbf5566f52d3914993dd14bedf1f00620859cf08c88b82e"
+    ],
+    "ImageConfig": {
+      "architecture": "amd64",
+      "author": "github.com/chainguard-dev/apko",
+      "created": "2026-11-25T00:27:10Z",
+      "history": [
+        {
+          "author": "apko",
+          "created": "2026-11-25T00:27:10Z",
+          "created_by": "apko",
+          "comment": "wolfi-base by Chainguard"
+        },
+        {
+          "author": "apko",
+          "created": "2026-11-25T00:27:10Z",
+          "created_by": "apko",
+          "comment": "wolfi-base by Chainguard"
+        },
+        {
+          "author": "apko",
+          "created": "2026-11-25T00:27:10Z",
+          "created_by": "apko",
+          "comment": "wolfi-base by Chainguard"
+        },
+        {
+          "author": "apko",
+          "created": "2026-11-25T00:27:10Z",
+          "created_by": "apko",
+          "comment": "wolfi-base by Chainguard"
+        },
+        {
+          "author": "apko",
+          "created": "2026-11-25T00:27:10Z",
+          "created_by": "apko",
+          "comment": "wolfi-base by Chainguard"
+        },
+        {
+          "author": "apko",
+          "created": "2026-11-25T00:27:10Z",
+          "created_by": "apko",
+          "comment": "wolfi-base by Chainguard"
+        },
+        {
+          "author": "apko",
+          "created": "2026-11-25T00:27:10Z",
+          "created_by": "apko",
+          "comment": "wolfi-base by Chainguard"
+        },
+        {
+          "author": "apko",
+          "created": "2026-11-25T00:27:10Z",
+          "created_by": "apko",
+          "comment": "wolfi-base by Chainguard"
+        },
+        {
+          "author": "apko",
+          "created": "2026-11-25T00:27:10Z",
+          "created_by": "apko",
+          "comment": "wolfi-base by Chainguard"
+        },
+        {
+          "author": "apko",
+          "created": "2026-11-25T00:27:10Z",
+          "created_by": "apko",
+          "comment": "wolfi-base by Chainguard"
+        },
+        {
+          "author": "apko",
+          "created": "2026-11-25T00:27:10Z",
+          "created_by": "apko",
+          "comment": "wolfi-base by Chainguard"
+        }
+      ],
+      "os": "linux",
+      "rootfs": {
+        "type": "layers",
+        "diff_ids": [
+          "sha256:457dd882ec28892100e5d014a46e7c30015d0c2b88fc162cebfdb594fd687e71",
+          "sha256:81ac36f4bee4102128a3f1f63d1a2a057922351d656f4a4fcdb1b92cd28a95f2",
+          "sha256:966b3c97a0506258779b9d0f271429eea02de730c5ce948ab59a157df572cf2b",
+          "sha256:78294ca27c817795e707089ce7ffbb1fa86b73684d718754f292d51ef63c6f7f",
+          "sha256:3994149e60e03259157af3fdaa68a3cf0283cf562bf47872e263a5e62b638b58",
+          "sha256:9a5af3c2653f7d6d3a12beb2f639b46246b03c9def6fbf03653bcdc2fbf769be",
+          "sha256:c77049249d91fe78f3e8aebf20efb151aa6ff5a0d3dd938af712a4aa6e8eee6c",
+          "sha256:9d1c9722a32dfefe8d5f2da19145bffb5ef101766874b306036cfcd2b2c5a162",
+          "sha256:c2b5f94a1b32fea8cac7541419cf215af66dd0f4e0f27d0622747d654c077591",
+          "sha256:b2fef7a0915305751dbde5c6c12939c144a02b70f506d12b174492160de4b65e",
+          "sha256:c1938d3e69015eccebbf5566f52d3914993dd14bedf1f00620859cf08c88b82e"
+        ]
+      },
+      "config": {
+        "Cmd": [
+          "/bin/sh",
+          "-l"
+        ],
+        "Env": [
+          "PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/sbin:/bin",
+          "SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"
+        ],
+        "Labels": {
+          "dev.chainguard.image.title": "wolfi-base",
+          "dev.chainguard.package.main": "",
+          "org.opencontainers.image.authors": "Chainguard Team https://www.chainguard.dev/",
+          "org.opencontainers.image.created": "2026-11-25T00:27:10Z",
+          "org.opencontainers.image.source": "https://github.com/chainguard-images/images/tree/main/images/wolfi-base",
+          "org.opencontainers.image.title": "wolfi-base",
+          "org.opencontainers.image.url": "https://images.chainguard.dev/directory/image/wolfi-base/overview",
+          "org.opencontainers.image.vendor": "Chainguard"
+        },
+        "User": "0"
+      }
+    },
+    "Layers": [
+      {
+        "Size": 7251968,
+        "Digest": "sha256:f5a13a26633ef9aff105eb68d2ee8e16554fa98c1da8ffc2a639275d066591bd",
+        "DiffID": "sha256:457dd882ec28892100e5d014a46e7c30015d0c2b88fc162cebfdb594fd687e71"
+      },
+      {
+        "Size": 7305728,
+        "Digest": "sha256:127838d00436f13a9e7568750ed82aed662f9bf1864f69f8815e2e441782e62b",
+        "DiffID": "sha256:81ac36f4bee4102128a3f1f63d1a2a057922351d656f4a4fcdb1b92cd28a95f2"
+      },
+      {
+        "Size": 1140224,
+        "Digest": "sha256:2e38665bb8d4fbf9789d87175a946e5502ce8d3247b624783de5e668c7759505",
+        "DiffID": "sha256:966b3c97a0506258779b9d0f271429eea02de730c5ce948ab59a157df572cf2b"
+      },
+      {
+        "Size": 816640,
+        "Digest": "sha256:22a2fbb00787480a417a92a83cfd1533a5353888ec95e0b8258eebf481e16740",
+        "DiffID": "sha256:78294ca27c817795e707089ce7ffbb1fa86b73684d718754f292d51ef63c6f7f"
+      },
+      {
+        "Size": 715776,
+        "Digest": "sha256:c8610f6b4aed42a918b0bd08b95c048f256550642aaac1e0f91429a8ad945c91",
+        "DiffID": "sha256:3994149e60e03259157af3fdaa68a3cf0283cf562bf47872e263a5e62b638b58"
+      },
+      {
+        "Size": 394752,
+        "Digest": "sha256:71721d8969cdd2d7de13372d421d8f442e3f6ae729dfb9c3de8e4c93bf3791ae",
+        "DiffID": "sha256:9a5af3c2653f7d6d3a12beb2f639b46246b03c9def6fbf03653bcdc2fbf769be"
+      },
+      {
+        "Size": 236032,
+        "Digest": "sha256:11fe3396aaed445f1c74a3667d7c5635c968a1f447b5530659690118b0afe8db",
+        "DiffID": "sha256:c77049249d91fe78f3e8aebf20efb151aa6ff5a0d3dd938af712a4aa6e8eee6c"
+      },
+      {
+        "Size": 217088,
+        "Digest": "sha256:472b8405705020eec5d75672b7f15cdd25098581c51d90b2da42b850bf4befef",
+        "DiffID": "sha256:9d1c9722a32dfefe8d5f2da19145bffb5ef101766874b306036cfcd2b2c5a162"
+      },
+      {
+        "Size": 197632,
+        "Digest": "sha256:97ed12ff63d7b3a701b119617e4f3134a48f5a71aee71c23af9280802cab9ce1",
+        "DiffID": "sha256:c2b5f94a1b32fea8cac7541419cf215af66dd0f4e0f27d0622747d654c077591"
+      },
+      {
+        "Size": 205312,
+        "Digest": "sha256:4ec7d2bb344a1dad64f25bf1b621037275695a024851bbdc754c25f230006af4",
+        "DiffID": "sha256:b2fef7a0915305751dbde5c6c12939c144a02b70f506d12b174492160de4b65e"
+      },
+      {
+        "Size": 182784,
+        "Digest": "sha256:86d888883bf5cb6ea9edeeb46b421d3933f37595bb2aa74992591dcfa9ba0c42",
+        "DiffID": "sha256:c1938d3e69015eccebbf5566f52d3914993dd14bedf1f00620859cf08c88b82e"
+      }
+    ]
+  },
+  "Results": [
+    {
+      "Target": "layout (wolfi 20230201)",
+      "Class": "os-pkgs",
+      "Type": "wolfi",
+      "Packages": [
+        {
+          "ID": "apk-tools@2.14.13-r1",
+          "Name": "apk-tools",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/apk-tools@2.14.13-r1?arch=x86_64\u0026distro=20230201",
+            "UID": "39f9a5309b3cf371"
+          },
+          "Version": "2.14.13-r1",
+          "Arch": "x86_64",
+          "SrcName": "apk-tools",
+          "SrcVersion": "2.14.13-r1",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "ca-certificates-bundle@20261020-r1",
+            "glibc-2.44@2.44-r26",
+            "ld-linux-2.44@2.44-r26",
+            "openssl-4.0-libcrypto@4.0.3-r8",
+            "openssl-4.0-libssl@4.0.3-r8",
+            "wolfi-baselayout@20230201-r31",
+            "zlib@1.4-r0"
+          ],
+          "Layer": {
+            "Digest": "sha256:71721d8969cdd2d7de13372d421d8f442e3f6ae729dfb9c3de8e4c93bf3791ae",
+            "DiffID": "sha256:9a5af3c2653f7d6d3a12beb2f639b46246b03c9def6fbf03653bcdc2fbf769be"
+          },
+          "Digest": "sha1:e1817829e971bb7460abdf89c53cbe37ad684bf2",
+          "InstalledFiles": [
+            "usr/bin/apk",
+            "usr/lib/libapk.so.2.14.10",
+            "usr/share/doc/apk/README.md",
+            "var/lib/db/sbom/apk-tools-2.14.13-r1.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "busybox@1.38.0-r4",
+          "Name": "busybox",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/busybox@1.38.0-r4?arch=x86_64\u0026distro=20230201",
+            "UID": "b339467eb1282636"
+          },
+          "Version": "1.38.0-r4",
+          "Arch": "x86_64",
+          "SrcName": "busybox",
+          "SrcVersion": "1.38.0-r4",
+          "Licenses": [
+            "GPL-2.0-only"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "glibc-2.44@2.44-r26",
+            "ld-linux-2.44@2.44-r26",
+            "libcrypt1-2.44@2.44-r26",
+            "wolfi-baselayout@20230201-r31"
+          ],
+          "Layer": {
+            "Digest": "sha256:c8610f6b4aed42a918b0bd08b95c048f256550642aaac1e0f91429a8ad945c91",
+            "DiffID": "sha256:3994149e60e03259157af3fdaa68a3cf0283cf562bf47872e263a5e62b638b58"
+          },
+          "Digest": "sha1:8e12110af709116037b08daba0089613821e5081",
+          "InstalledFiles": [
+            "etc/securetty",
+            "etc/busybox-paths.d/busybox",
+            "usr/bin/busybox",
+            "var/lib/db/sbom/busybox-1.38.0-r4.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "ca-certificates-bundle@20261020-r1",
+          "Name": "ca-certificates-bundle",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/ca-certificates-bundle@20261020-r1?arch=x86_64\u0026distro=20230201",
+            "UID": "afd3dcaf78fba190"
+          },
+          "Version": "20261020-r1",
+          "Arch": "x86_64",
+          "SrcName": "ca-certificates",
+          "SrcVersion": "20261020-r1",
+          "Licenses": [
+            "MPL-2.0",
+            "MIT"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "wolfi-baselayout@20230201-r31"
+          ],
+          "Layer": {
+            "Digest": "sha256:97ed12ff63d7b3a701b119617e4f3134a48f5a71aee71c23af9280802cab9ce1",
+            "DiffID": "sha256:c2b5f94a1b32fea8cac7541419cf215af66dd0f4e0f27d0622747d654c077591"
+          },
+          "Digest": "sha1:28cf2b7ecfdfb88a52d67aa7233f5b89248de4be",
+          "InstalledFiles": [
+            "etc/pki/tls/certs/ca-bundle.crt",
+            "etc/ssl/cert.pem",
+            "etc/ssl/certs/ca-bundle.crt",
+            "etc/ssl/certs/ca-certificates.crt",
+            "var/lib/db/sbom/ca-certificates-bundle-20261020-r1.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "glibc-2.44@2.44-r26",
+          "Name": "glibc-2.44",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/glibc-2.44@2.44-r26?arch=x86_64\u0026distro=20230201",
+            "UID": "f21d07415f097632"
+          },
+          "Version": "2.44-r26",
+          "Arch": "x86_64",
+          "SrcName": "glibc-2.44",
+          "SrcVersion": "2.44-r26",
+          "Licenses": [
+            "LGPL-2.1-or-later"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "glibc-2.44-locale-posix@2.44-r26",
+            "ld-linux-2.44@2.44-r26",
+            "libgcc@16.2.0-r5",
+            "wolfi-baselayout@20230201-r31"
+          ],
+          "Layer": {
+            "Digest": "sha256:f5a13a26633ef9aff105eb68d2ee8e16554fa98c1da8ffc2a639275d066591bd",
+            "DiffID": "sha256:457dd882ec28892100e5d014a46e7c30015d0c2b88fc162cebfdb594fd687e71"
+          },
+          "Digest": "sha1:7a8d636e3b03d78c3cbc01b0371e7ea32432e9b4",
+          "InstalledFiles": [
+            "etc/rpc",
+            "etc/apk/commit_hooks.d/ldconfig-commit.sh",
+            "usr/bin/ld.so",
+            "usr/bin/ldconfig",
+            "usr/lib/libBrokenLocale.so.1",
+            "usr/lib/libanl.so.1",
+            "usr/lib/libc.so.6",
+            "usr/lib/libc_malloc_debug.so.0",
+            "usr/lib/libdl.so.2",
+            "usr/lib/libm.so.6",
+            "usr/lib/libmemusage.so",
+            "usr/lib/libmvec.so.1",
+            "usr/lib/libnsl.so.1",
+            "usr/lib/libnss_compat.so.2",
+            "usr/lib/libnss_dns.so.2",
+            "usr/lib/libnss_files.so.2",
+            "usr/lib/libpthread.so.0",
+            "usr/lib/libresolv.so.2",
+            "usr/lib/librt.so.1",
+            "usr/lib/libthread_db.so.1",
+            "usr/lib/libutil.so.1",
+            "var/lib/db/sbom/glibc-2.44-2.44-r26.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "glibc-2.44-locale-posix@2.44-r26",
+          "Name": "glibc-2.44-locale-posix",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/glibc-2.44-locale-posix@2.44-r26?arch=x86_64\u0026distro=20230201",
+            "UID": "320fb238ef85dd3"
+          },
+          "Version": "2.44-r26",
+          "Arch": "x86_64",
+          "SrcName": "glibc-2.44",
+          "SrcVersion": "2.44-r26",
+          "Licenses": [
+            "LGPL-2.1-or-later"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "wolfi-baselayout@20230201-r31"
+          ],
+          "Layer": {
+            "Digest": "sha256:f5a13a26633ef9aff105eb68d2ee8e16554fa98c1da8ffc2a639275d066591bd",
+            "DiffID": "sha256:457dd882ec28892100e5d014a46e7c30015d0c2b88fc162cebfdb594fd687e71"
+          },
+          "Digest": "sha1:0fb772177e3b4b7fd086c7900e43d56372242876",
+          "InstalledFiles": [
+            "usr/lib/locale/C.utf8/LC_ADDRESS",
+            "usr/lib/locale/C.utf8/LC_COLLATE",
+            "usr/lib/locale/C.utf8/LC_CTYPE",
+            "usr/lib/locale/C.utf8/LC_IDENTIFICATION",
+            "usr/lib/locale/C.utf8/LC_MEASUREMENT",
+            "usr/lib/locale/C.utf8/LC_MONETARY",
+            "usr/lib/locale/C.utf8/LC_NAME",
+            "usr/lib/locale/C.utf8/LC_NUMERIC",
+            "usr/lib/locale/C.utf8/LC_PAPER",
+            "usr/lib/locale/C.utf8/LC_TELEPHONE",
+            "usr/lib/locale/C.utf8/LC_TIME",
+            "usr/lib/locale/C.utf8/LC_MESSAGES/SYS_LC_MESSAGES",
+            "var/lib/db/sbom/glibc-2.44-locale-posix-2.44-r26.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "ld-linux-2.44@2.44-r26",
+          "Name": "ld-linux-2.44",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/ld-linux-2.44@2.44-r26?arch=x86_64\u0026distro=20230201",
+            "UID": "845e85a3b1043d54"
+          },
+          "Version": "2.44-r26",
+          "Arch": "x86_64",
+          "SrcName": "glibc-2.44",
+          "SrcVersion": "2.44-r26",
+          "Licenses": [
+            "LGPL-2.1-or-later"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "glibc-2.44@2.44-r26",
+            "wolfi-baselayout@20230201-r31"
+          ],
+          "Layer": {
+            "Digest": "sha256:f5a13a26633ef9aff105eb68d2ee8e16554fa98c1da8ffc2a639275d066591bd",
+            "DiffID": "sha256:457dd882ec28892100e5d014a46e7c30015d0c2b88fc162cebfdb594fd687e71"
+          },
+          "Digest": "sha1:1fea606f9f015f914221203e0b0da233c1f310d1",
+          "InstalledFiles": [
+            "etc/ld.so.conf",
+            "etc/ld.so.conf.d/libc.conf",
+            "usr/lib/ld-linux-x86-64.so.2",
+            "var/lib/db/sbom/ld-linux-2.44-2.44-r26.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "libbrotlicommon1@1.2.1-r4",
+          "Name": "libbrotlicommon1",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/libbrotlicommon1@1.2.1-r4?arch=x86_64\u0026distro=20230201",
+            "UID": "d870b5514c9be112"
+          },
+          "Version": "1.2.1-r4",
+          "Arch": "x86_64",
+          "SrcName": "brotli",
+          "SrcVersion": "1.2.1-r4",
+          "Licenses": [
+            "MIT"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "glibc-2.44@2.44-r26"
+          ],
+          "Layer": {
+            "Digest": "sha256:2e38665bb8d4fbf9789d87175a946e5502ce8d3247b624783de5e668c7759505",
+            "DiffID": "sha256:966b3c97a0506258779b9d0f271429eea02de730c5ce948ab59a157df572cf2b"
+          },
+          "Digest": "sha1:08e652af1fc5bdf633ecff00e62f047e4f937b86",
+          "InstalledFiles": [
+            "usr/lib/libbrotlicommon.so.1",
+            "usr/lib/libbrotlicommon.so.1.2.1",
+            "var/lib/db/sbom/libbrotlicommon1-1.2.1-r4.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "libbrotlidec1@1.2.1-r4",
+          "Name": "libbrotlidec1",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/libbrotlidec1@1.2.1-r4?arch=x86_64\u0026distro=20230201",
+            "UID": "a4acd985bcae54ae"
+          },
+          "Version": "1.2.1-r4",
+          "Arch": "x86_64",
+          "SrcName": "brotli",
+          "SrcVersion": "1.2.1-r4",
+          "Licenses": [
+            "MIT"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "glibc-2.44@2.44-r26",
+            "libbrotlicommon1@1.2.1-r4"
+          ],
+          "Layer": {
+            "Digest": "sha256:2e38665bb8d4fbf9789d87175a946e5502ce8d3247b624783de5e668c7759505",
+            "DiffID": "sha256:966b3c97a0506258779b9d0f271429eea02de730c5ce948ab59a157df572cf2b"
+          },
+          "Digest": "sha1:cada71049321066dcf4049eccdb25f1e09634038",
+          "InstalledFiles": [
+            "usr/lib/libbrotlidec.so.1",
+            "usr/lib/libbrotlidec.so.1.2.1",
+            "var/lib/db/sbom/libbrotlidec1-1.2.1-r4.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "libbrotlienc1@1.2.1-r4",
+          "Name": "libbrotlienc1",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/libbrotlienc1@1.2.1-r4?arch=x86_64\u0026distro=20230201",
+            "UID": "a13fc53f6a220eb"
+          },
+          "Version": "1.2.1-r4",
+          "Arch": "x86_64",
+          "SrcName": "brotli",
+          "SrcVersion": "1.2.1-r4",
+          "Licenses": [
+            "MIT"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "glibc-2.44@2.44-r26",
+            "libbrotlicommon1@1.2.1-r4"
+          ],
+          "Layer": {
+            "Digest": "sha256:2e38665bb8d4fbf9789d87175a946e5502ce8d3247b624783de5e668c7759505",
+            "DiffID": "sha256:966b3c97a0506258779b9d0f271429eea02de730c5ce948ab59a157df572cf2b"
+          },
+          "Digest": "sha1:5af323aa13f1b6ea48ce9b5f1798acc6187faacf",
+          "InstalledFiles": [
+            "usr/lib/libbrotlienc.so.1",
+            "usr/lib/libbrotlienc.so.1.2.1",
+            "var/lib/db/sbom/libbrotlienc1-1.2.1-r4.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "libcrypt1-2.44@2.44-r26",
+          "Name": "libcrypt1-2.44",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/libcrypt1-2.44@2.44-r26?arch=x86_64\u0026distro=20230201",
+            "UID": "9ecd0cd397e869b3"
+          },
+          "Version": "2.44-r26",
+          "Arch": "x86_64",
+          "SrcName": "glibc-2.44",
+          "SrcVersion": "2.44-r26",
+          "Licenses": [
+            "LGPL-2.1-or-later"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "glibc-2.44@2.44-r26",
+            "libxcrypt@4.5.2-r8",
+            "wolfi-baselayout@20230201-r31"
+          ],
+          "Layer": {
+            "Digest": "sha256:f5a13a26633ef9aff105eb68d2ee8e16554fa98c1da8ffc2a639275d066591bd",
+            "DiffID": "sha256:457dd882ec28892100e5d014a46e7c30015d0c2b88fc162cebfdb594fd687e71"
+          },
+          "Digest": "sha1:0416d87243555dad4c0f31f1542626cbc36e694d",
+          "InstalledFiles": [
+            "var/lib/db/sbom/libcrypt1-2.44-2.44-r26.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "libgcc@16.2.0-r5",
+          "Name": "libgcc",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/libgcc@16.2.0-r5?arch=x86_64\u0026distro=20230201",
+            "UID": "6cad99be8189c978"
+          },
+          "Version": "16.2.0-r5",
+          "Arch": "x86_64",
+          "SrcName": "gcc",
+          "SrcVersion": "16.2.0-r5",
+          "Licenses": [
+            "GPL-3.0-or-later WITH GCC-exception-3.1"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "glibc-2.44@2.44-r26",
+            "ld-linux-2.44@2.44-r26"
+          ],
+          "Layer": {
+            "Digest": "sha256:472b8405705020eec5d75672b7f15cdd25098581c51d90b2da42b850bf4befef",
+            "DiffID": "sha256:9d1c9722a32dfefe8d5f2da19145bffb5ef101766874b306036cfcd2b2c5a162"
+          },
+          "Digest": "sha1:bbe3ccec4b4ead2f0141aac776c079edb80bfeaa",
+          "InstalledFiles": [
+            "usr/lib/libgcc_s.so.1",
+            "usr/lib/libgcc_s_asneeded.so",
+            "var/lib/db/sbom/libgcc-16.2.0-r5.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "libxcrypt@4.5.2-r8",
+          "Name": "libxcrypt",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/libxcrypt@4.5.2-r8?arch=x86_64\u0026distro=20230201",
+            "UID": "2b51baad33e7edb0"
+          },
+          "Version": "4.5.2-r8",
+          "Arch": "x86_64",
+          "SrcName": "libxcrypt",
+          "SrcVersion": "4.5.2-r8",
+          "Licenses": [
+            "GPL-2.0-or-later",
+            "LGPL-2.1-or-later"
+          ],
+          "Maintainer": "wolfi",
+          "Layer": {
+            "Digest": "sha256:11fe3396aaed445f1c74a3667d7c5635c968a1f447b5530659690118b0afe8db",
+            "DiffID": "sha256:c77049249d91fe78f3e8aebf20efb151aa6ff5a0d3dd938af712a4aa6e8eee6c"
+          },
+          "Digest": "sha1:fbc2ecc11a9fc780baa9bf0d9ce7f08632923567",
+          "InstalledFiles": [
+            "usr/lib/libcrypt.so.1",
+            "usr/lib/libcrypt.so.1.1.0",
+            "var/lib/db/sbom/libxcrypt-4.5.2-r8.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "openssl-4.0-libcrypto@4.0.3-r8",
+          "Name": "openssl-4.0-libcrypto",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/openssl-4.0-libcrypto@4.0.3-r8?arch=x86_64\u0026distro=20230201",
+            "UID": "8b9913cc66de25ca"
+          },
+          "Version": "4.0.3-r8",
+          "Arch": "x86_64",
+          "SrcName": "openssl-4.0",
+          "SrcVersion": "4.0.3-r8",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "glibc-2.44@2.44-r26",
+            "libbrotlidec1@1.2.1-r4",
+            "libbrotlienc1@1.2.1-r4",
+            "openssl-provider-legacy-allowed@4.1.0-r1"
+          ],
+          "Layer": {
+            "Digest": "sha256:127838d00436f13a9e7568750ed82aed662f9bf1864f69f8815e2e441782e62b",
+            "DiffID": "sha256:81ac36f4bee4102128a3f1f63d1a2a057922351d656f4a4fcdb1b92cd28a95f2"
+          },
+          "Digest": "sha1:5bda624dc832b9b86b76e70908c33bfaa12b0f1a",
+          "InstalledFiles": [
+            "etc/ssl/ca.cnf",
+            "etc/ssl/openssl.cnf",
+            "usr/lib/libcrypto.so.4",
+            "var/lib/db/sbom/openssl-4.0-libcrypto-4.0.3-r8.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "openssl-4.0-libssl@4.0.3-r8",
+          "Name": "openssl-4.0-libssl",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/openssl-4.0-libssl@4.0.3-r8?arch=x86_64\u0026distro=20230201",
+            "UID": "d3e0fdbaa338935d"
+          },
+          "Version": "4.0.3-r8",
+          "Arch": "x86_64",
+          "SrcName": "openssl-4.0",
+          "SrcVersion": "4.0.3-r8",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "glibc-2.44@2.44-r26",
+            "openssl-4.0-libcrypto@4.0.3-r8"
+          ],
+          "Layer": {
+            "Digest": "sha256:127838d00436f13a9e7568750ed82aed662f9bf1864f69f8815e2e441782e62b",
+            "DiffID": "sha256:81ac36f4bee4102128a3f1f63d1a2a057922351d656f4a4fcdb1b92cd28a95f2"
+          },
+          "Digest": "sha1:6abc22e27e0bdd56774bc609e8fe16c18ffb2636",
+          "InstalledFiles": [
+            "usr/lib/libssl.so.4",
+            "var/lib/db/sbom/openssl-4.0-libssl-4.0.3-r8.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "openssl-provider-legacy-allowed@4.1.0-r1",
+          "Name": "openssl-provider-legacy-allowed",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/openssl-provider-legacy-allowed@4.1.0-r1?arch=x86_64\u0026distro=20230201",
+            "UID": "5e3fff05ab4c5c13"
+          },
+          "Version": "4.1.0-r1",
+          "Arch": "x86_64",
+          "SrcName": "openssl-provider-legacy-allowed",
+          "SrcVersion": "4.1.0-r1",
+          "Licenses": [
+            "Apache-2.0"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "glibc-2.44@2.44-r26"
+          ],
+          "Layer": {
+            "Digest": "sha256:22a2fbb00787480a417a92a83cfd1533a5353888ec95e0b8258eebf481e16740",
+            "DiffID": "sha256:78294ca27c817795e707089ce7ffbb1fa86b73684d718754f292d51ef63c6f7f"
+          },
+          "Digest": "sha1:3096e2ee3c910684b555d765135a3fd833b88448",
+          "InstalledFiles": [
+            "usr/lib/ossl-modules/legacy.so",
+            "usr/lib/ossl-modules-3/legacy.so",
+            "usr/lib/ossl-modules-4/legacy.so",
+            "var/lib/db/sbom/openssl-provider-legacy-allowed-4.1.0-r1.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "wolfi-base@1-r8",
+          "Name": "wolfi-base",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/wolfi-base@1-r8?arch=x86_64\u0026distro=20230201",
+            "UID": "ecc4b297ba115160"
+          },
+          "Version": "1-r8",
+          "Arch": "x86_64",
+          "SrcName": "wolfi-base",
+          "SrcVersion": "1-r8",
+          "Licenses": [
+            "MIT"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "apk-tools@2.14.13-r1",
+            "busybox@1.38.0-r4",
+            "wolfi-keys@1-r15"
+          ],
+          "Layer": {
+            "Digest": "sha256:4ec7d2bb344a1dad64f25bf1b621037275695a024851bbdc754c25f230006af4",
+            "DiffID": "sha256:b2fef7a0915305751dbde5c6c12939c144a02b70f506d12b174492160de4b65e"
+          },
+          "Digest": "sha1:7a09d5b618882ca2677d9f065b19260da1c510a2",
+          "InstalledFiles": [
+            "var/lib/db/sbom/wolfi-base-1-r8.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "wolfi-baselayout@20230201-r31",
+          "Name": "wolfi-baselayout",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/wolfi-baselayout@20230201-r31?arch=x86_64\u0026distro=20230201",
+            "UID": "994546dd4d69c14c"
+          },
+          "Version": "20230201-r31",
+          "Arch": "x86_64",
+          "SrcName": "wolfi-baselayout",
+          "SrcVersion": "20230201-r31",
+          "Licenses": [
+            "MIT"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "ca-certificates-bundle@20261020-r1"
+          ],
+          "Layer": {
+            "Digest": "sha256:4ec7d2bb344a1dad64f25bf1b621037275695a024851bbdc754c25f230006af4",
+            "DiffID": "sha256:b2fef7a0915305751dbde5c6c12939c144a02b70f506d12b174492160de4b65e"
+          },
+          "Digest": "sha1:5b87dfefc8736ed0e7e89f492514706e32a6291e",
+          "InstalledFiles": [
+            "bin",
+            "lib",
+            "lib64",
+            "sbin",
+            "etc/group",
+            "etc/host.conf",
+            "etc/hosts",
+            "etc/mtab",
+            "etc/nsswitch.conf",
+            "etc/os-release",
+            "etc/passwd",
+            "etc/profile",
+            "etc/protocols",
+            "etc/services",
+            "etc/shadow",
+            "etc/shells",
+            "etc/profile.d/locale.sh",
+            "etc/secfixes.d/wolfi",
+            "usr/lib64",
+            "usr/sbin",
+            "usr/tmp",
+            "usr/local/lib64",
+            "var/lock",
+            "var/run",
+            "var/lib/db/sbom/wolfi-baselayout-20230201-r31.spdx.json",
+            "var/spool/mail"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "wolfi-keys@1-r15",
+          "Name": "wolfi-keys",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/wolfi-keys@1-r15?arch=x86_64\u0026distro=20230201",
+            "UID": "3cb868c3ea17dda9"
+          },
+          "Version": "1-r15",
+          "Arch": "x86_64",
+          "SrcName": "wolfi-keys",
+          "SrcVersion": "1-r15",
+          "Licenses": [
+            "MIT"
+          ],
+          "Maintainer": "wolfi",
+          "Layer": {
+            "Digest": "sha256:4ec7d2bb344a1dad64f25bf1b621037275695a024851bbdc754c25f230006af4",
+            "DiffID": "sha256:b2fef7a0915305751dbde5c6c12939c144a02b70f506d12b174492160de4b65e"
+          },
+          "Digest": "sha1:773e26d752376f4b39d8ab06f07d0fbe7da89f1a",
+          "InstalledFiles": [
+            "etc/apk/keys/wolfi-signing.rsa.pub",
+            "usr/share/apk/keys/aarch64/wolfi-signing.rsa.pub",
+            "usr/share/apk/keys/x86_64/wolfi-signing.rsa.pub",
+            "var/lib/db/sbom/wolfi-keys-1-r15.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        },
+        {
+          "ID": "zlib@1.4-r0",
+          "Name": "zlib",
+          "Identifier": {
+            "PURL": "pkg:apk/wolfi/zlib@1.4-r0?arch=x86_64\u0026distro=20230201",
+            "UID": "931dc4a79f166275"
+          },
+          "Version": "1.4-r0",
+          "Arch": "x86_64",
+          "SrcName": "zlib",
+          "SrcVersion": "1.4-r0",
+          "Licenses": [
+            "MPL-2.0",
+            "MIT"
+          ],
+          "Maintainer": "wolfi",
+          "DependsOn": [
+            "glibc-2.44@2.44-r26",
+            "wolfi-baselayout@20230201-r31"
+          ],
+          "Layer": {
+            "Digest": "sha256:4ec7d2bb344a1dad64f25bf1b621037275695a024851bbdc754c25f230006af4",
+            "DiffID": "sha256:b2fef7a0915305751dbde5c6c12939c144a02b70f506d12b174492160de4b65e"
+          },
+          "Digest": "sha1:a95c138829248b399e41df0a3f4e1ad82a91fb7f",
+          "InstalledFiles": [
+            "usr/lib/libz.so.1",
+            "usr/lib/libz.so.1.4",
+            "var/lib/db/sbom/zlib-1.4-r0.spdx.json"
+          ],
+          "AnalyzedBy": "apk"
+        }
+      ]
+    }
+  ]
+}

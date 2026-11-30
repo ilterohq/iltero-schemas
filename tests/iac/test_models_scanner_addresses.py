@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from iltero_schemas.models.common.scanners import SCANNER_TOOLS
 from iltero_schemas.models.iac.scanner_addresses import address_index, plan_resource_addresses, resolve, trivy_address
+from iltero_schemas.models.iac.scanner_tools import IAC_SCANNER_TOOLS
 
 # The addresses of a real plan, and how Trivy 0.72.0 wrote each of them.
 PLAN = [
@@ -58,7 +58,7 @@ def test_a_trivy_address_shared_by_resources_made_by_count_or_for_each_is_ambigu
     assert resolve(index, "aws_db_instance.keyed") == (None, "ambiguous")
 
 
-@pytest.mark.parametrize("tool", SCANNER_TOOLS)
+@pytest.mark.parametrize("tool", IAC_SCANNER_TOOLS)
 def test_an_address_that_names_no_resource_of_the_plan_is_not_in_plan(tool: str) -> None:
     index = address_index(tool, PLAN)
     assert resolve(index, "aws_db_instance.other") == (None, "not_in_plan")

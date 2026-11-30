@@ -32,6 +32,7 @@ from iltero_schemas.trust import KeyStatus
 from iltero_schemas.trust.keys import SigningKey
 from iltero_schemas.vectors.plans import remove_pointer, set_pointer
 from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
+from iltero_schemas.vectors.vector_signing_keys import scanner_check_mapping_keys
 from tests.conftest import VECTORS
 
 FOLDER = VECTORS / "scanner_check_mapping_descriptors" / "iac"
@@ -39,9 +40,9 @@ SERVED: dict[str, Any] = json.loads((FOLDER / "served_catalog.json").read_text(e
 MAPPING: dict[str, Any] = json.loads(
     (VECTORS / "scanner_check_mappings" / "iac" / "served_catalog.json").read_text(encoding="utf-8")
 )
-# The vectors' development keys, those of the run statements' own file included; the key that signed the sample
-# descriptor is one of them.
-KEYS = run_statement_vector_keys()
+# The keys the descriptor checks trust: the key that signed the sample descriptor, beside the vectors' development
+# keys and those of the run statements' own file.
+KEYS = {**run_statement_vector_keys(), **scanner_check_mapping_keys()}
 CASES: list[dict[str, Any]] = json.loads(
     (VECTORS / "scanner_check_mapping_descriptors_invalid" / "iac" / "cases.json").read_text(encoding="utf-8")
 )

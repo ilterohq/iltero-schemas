@@ -72,12 +72,12 @@
   {
     "name": "reference_time_of_a_run_on_the_servers_time",
     "record": {
-      "case": "iac_record_of_a_run_the_server_opened_on_the_servers_time"
+      "vector": "iac/tracked_run.json"
     },
     "property": "reference_time",
     "state": "claimed_by_record",
     "reason": "server",
-    "why": "Every stage took the time the server gave, the record's own claim."
+    "why": "Every stage the record holds took the time the server gave, the record's own claim."
   },
   {
     "name": "evaluator_binary_of_a_record_on_a_placeholder_binary",
@@ -996,6 +996,16 @@
     "why": "The run closed, and its statement lists a required result no accepted record answered."
   },
   {
+    "name": "stage_completeness_of_a_closed_run_with_a_document_never_received",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_closed_run_naming_a_document_never_received"
+    },
+    "property": "stage_completeness",
+    "state": "failed",
+    "reason": "documents_never_accepted",
+    "why": "The run closed, and its statement lists a document the post-deploy stage was to send beside its record that the server never received."
+  },
+  {
     "name": "stage_completeness_of_a_closed_run_whose_final_record_lacks_a_stage",
     "record": {
       "run_statement_case": "iac/statement_of_a_closed_run_naming_an_expected_stage_never_accepted"
@@ -1095,17 +1105,27 @@
     "property": "reference_time",
     "state": "verified",
     "reason": "run_statement",
-    "why": "Every stage took the time the server gave, which the run statement signs as when it issued the stage its facts or its token."
+    "why": "Its plan stage took the time the server gave, which the run statement signs as when the server issued the stage's token."
   },
   {
     "name": "reference_time_other_than_the_signed_one",
     "record": {
-      "run_statement_case": "iac/statement_whose_facts_were_issued_at_another_time"
+      "run_statement_case": "iac/statement_whose_pre_deploy_facts_were_issued_at_another_time"
     },
     "property": "reference_time",
     "state": "failed",
     "reason": "reference_time_differs",
-    "why": "A stage took its time from the server, and the run statement says the server issued its facts at another time."
+    "why": "The pre-deploy stage took its time from the server, and the run statement says the server issued the stage its facts at another time."
+  },
+  {
+    "name": "reference_time_of_a_stage_whose_facts_the_statement_says_came_before_its_token",
+    "record": {
+      "run_statement_case": "iac/statement_whose_pre_deploy_facts_were_issued_before_its_token"
+    },
+    "property": "reference_time",
+    "state": "failed",
+    "reason": "facts_issued_before_token_issued",
+    "why": "The run statement says the server issued the pre-deploy stage its facts before it issued the stage's token."
   },
   {
     "name": "plan_age_of_a_record_its_run_statement_holds_for",
@@ -1268,5 +1288,15 @@
     "state": "failed",
     "reason": "scanner_check_mapping_differs",
     "why": "A stage applied another served scanner check mapping than the run statement's settings."
+  },
+  {
+    "name": "scanner_reports_of_other_scanner_groups_than_the_run_settings",
+    "record": {
+      "run_statement_case": "iac/statement_naming_other_scanner_groups"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "scanner_requirements_differ",
+    "why": "The plan stage names other groups of scanners than the run statement's settings, so the scans it required may not be the ones the server required."
   }
 ]

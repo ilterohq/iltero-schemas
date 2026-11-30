@@ -19,13 +19,14 @@ from iltero_schemas.vectors.kept_files import (
     CASE_FOLDER,
     KEPT_FILES,
     case_files_of,
+    kept_files_by_digest,
     kept_files_of,
     kept_files_of_case,
 )
-from iltero_schemas.vectors.reader_files import case_reader_kept_files, reader_kept_files
+from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_signing_keys import vector_signing_keys
 from tests.conftest import CHANGE_TYPES, VECTORS
-from tests.records import kept_files_by_digest, valid_case_record
+from tests.records import valid_case_record
 from tests.server_runs import verify_es256
 
 # The trust set the vectors' served bundles are read back under.
@@ -156,7 +157,7 @@ def valid_case_reader_files(document: dict[str, Any], by_path: Mapping[str, byte
     """A valid case's record and the files a reader gives the checks of it, from the files it kept ``by_path``; every
     input and served copy it names is among them."""
     record = CAR.model_validate(document)
-    files = case_reader_kept_files(document, by_path)
+    files = reader_kept_files(document, by_path)
     named = {
         event.provenance.input_digest
         for event in record.events
@@ -178,3 +179,41 @@ def test_every_kept_files_file_holds_only_its_files_sorted_as_text_or_as_base64_
         if "base64" in entry:
             with pytest.raises(UnicodeDecodeError):
                 base64.b64decode(entry["base64"]).decode("utf-8")
+
+
+# Each scanner file a plan stage keeps, and the problem the check reports, first, when it is not given.
+NOT_GIVEN = {
+    "copy": ("stages.plan.scanners.scanner_check_mappings.0", "is not given"),
+    "observations": ("stages.plan.scanners.reports.0", "names observations that are not given or are not observations"),
+    "report": ("stages.plan.scanners.reports.0", "names a report that is not given"),
+    "plan": ("stages.plan.scanners.reports.0", "names observations of a plan that is not given"),
+    "local_exceptions": (
+        "stages.plan.scanners.local_exceptions",
+        "the record does not keep an exceptions file with the digest the stage names",
+    ),
+}
+# A record that read scanner reports and kept a project's exceptions file.
+WITH_EXCEPTIONS = "iac/local_run_suppressed_with_exception"
+
+
+def _path_of(document: dict[str, Any], files: Mapping[str, bytes], missing: str) -> str:
+    """The path of the scanner file ``missing`` names that the record ``document`` kept."""
+    scanners = document["stages"]["plan"]["scanners"]
+    report = scanners["reports"][0]
+    digests = {
+        "report": report["report_digest"],
+        "plan": json.loads(files[report["observations"]])["kept_plan_digest"],
+        "local_exceptions": scanners["local_exceptions"]["digest"],
+    }
+    if missing in digests:
+        return str(next(ref["path"] for ref in document["evidence_refs"] if ref["digest"] == digests[missing]))
+    return str(scanners["scanner_check_mappings"][0]["copy_path"] if missing == "copy" else report["observations"])
+
+
+@pytest.mark.parametrize("missing", sorted(NOT_GIVEN))
+def test_a_scanner_file_the_record_did_not_keep_is_not_given_so_its_check_reports_it(missing: str) -> None:
+    document = json.loads((VECTORS / "records" / f"{WITH_EXCEPTIONS}.json").read_text(encoding="utf-8"))
+    kept = kept_files_of(WITH_EXCEPTIONS)
+    path = _path_of(document, kept, missing)
+    record, files = reader_files(document, {each: data for each, data in kept.items() if each != path})
+    assert kept_file_problems(record, files, VECTOR_SIGNING_KEYS, verify_es256)[0] == NOT_GIVEN[missing]

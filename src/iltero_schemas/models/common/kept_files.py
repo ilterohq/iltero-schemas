@@ -12,15 +12,22 @@ class KeptFiles:
 
     ``scanner_check_mappings`` and ``observations`` are keyed by the path the stage names them at; ``reports`` and
     ``plans`` by the digest of the file as the stage kept it, redacted (``ScannerReport.report_digest``,
-    ``ScannerObservations.kept_plan_digest``), each an entry of the record's evidence register; ``assertions`` by the
+    ``ScannerObservations.kept_plan_digest``), each an entry of the record's evidence register, a kept report of a scan
+    of a container image as its bytes (``ImageScan.report_evidence_ref``); ``platform_manifests``, ``package_counts``
+    and ``vulnerability_database_metadata`` by the digest of the register entry an image build's scan names
+    (``models.image.vulnerability_scans``), or an image deploy's accepted build cites (``models.image.cited_scans``),
+    and ``image_indexes`` by the digest of the raw index an image build names
+    (``ImageBuild.index_evidence_ref``), each as its bytes; ``assertions`` by the
     digest of the assertion's document (``AssertionRef.digest``), or for a rule written by hand in Rego, of its policy
     entry; ``local_exceptions`` by the digest of the project's exceptions file a stage applied
     (``LocalExceptionsUsed.digest``), ``served_exceptions`` by the digest of the exceptions the server served a stage
     (``ServedExceptionsUsed.digest``), ``inputs`` by the digest each evaluation names its evaluation input by
     (``Provenance.input_digest``), ``identities`` by the digest of the resource identities document the post-verify
-    stage kept (``models.iac.post_verify_identities``), and ``served_bundles`` by the digest of the tarball of each
-    served bundle a stage kept (``models.common.kept_bundles``), each the bytes of the stage's copy, unparsed, so the
-    contract checks the digest and reads the file one way for every reader.
+    stage kept (``models.iac.post_verify_identities``), ``build_metadata`` by the digest of the build tool's metadata
+    file an image build kept (``ImageBuild.build_commit`` and the tag's ``read_from_evidence_ref``), and
+    ``served_bundles`` by the digest of the tarball of each served bundle a stage kept (``models.common.kept_bundles``),
+    each the bytes of the stage's copy, unparsed, so the contract checks the digest and reads the file one way for
+    every reader.
     """
 
     scanner_check_mappings: Mapping[str, object]
@@ -32,4 +39,9 @@ class KeptFiles:
     served_exceptions: Mapping[str, bytes]
     inputs: Mapping[str, bytes]
     identities: Mapping[str, bytes]
+    build_metadata: Mapping[str, bytes]
     served_bundles: Mapping[str, bytes]
+    platform_manifests: Mapping[str, bytes]
+    package_counts: Mapping[str, bytes]
+    vulnerability_database_metadata: Mapping[str, bytes]
+    image_indexes: Mapping[str, bytes]

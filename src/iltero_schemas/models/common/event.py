@@ -48,7 +48,8 @@ from iltero_schemas.models.common.fields import (
     check_server_bundle,
     plain_text,
 )
-from iltero_schemas.models.common.scanner_evaluator import (
+from iltero_schemas.models.common.subjects import check_subject
+from iltero_schemas.models.iac.scanner_evaluator import (
     NO_RESULT_IN_THE_REPORT,
     NO_RESULT_OF_THE_MAPPED_CHECKS,
     NO_SCANNER_REPORT,
@@ -63,7 +64,7 @@ from iltero_schemas.models.common.scanner_evaluator import (
     ScannerChecksRef,
     ScannerEvaluator,
 )
-from iltero_schemas.models.common.subjects import check_subject
+from iltero_schemas.models.image.vulnerability_markers import NO_BUILD_ACCEPTED, VULNERABILITY_SCAN_REASONS
 from iltero_schemas.profiles import profile_for, reads_server_facts
 
 # Why the rendered-plan check is unknown when the apply job reported no plan rendered from its saved plan file: the
@@ -100,6 +101,10 @@ STATUS_REASONS: dict[str, frozenset[str]] = {
             SCANNER_RESULT_UNRESOLVED,
             SCANNER_REPORT_INCOMPLETE,
         }
+        # Why a vulnerability scan of a platform image, or one of its findings, cannot decide, and why a deploy has no
+        # scan to read.
+        | VULNERABILITY_SCAN_REASONS
+        | {NO_BUILD_ACCEPTED}
     ),
     "not_applicable": frozenset({"when_guard_excluded", "no_subject_in_scope"}),
     "not_evaluated": frozenset(

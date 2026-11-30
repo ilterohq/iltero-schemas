@@ -92,7 +92,6 @@ def test_the_operator_vector_is_read_with_its_name_server_keys_and_digest() -> N
 def test_the_operator_vector_combines_with_the_development_keys() -> None:
     combined = trusted_keys(vector_signing_keys(), parse_operator_signing_keys(OPERATOR_VECTOR.read_bytes()))
     assert {key_id: (key.listed_in, key.revoked_by_operator) for key_id, key in combined.items()} == {
-        "dev-scanner-check-mapping-vectors": ("iltero", False),
         "dev-signing-key-vectors": ("iltero", False),
         "operator-check-definitions": ("operator", False),
     }

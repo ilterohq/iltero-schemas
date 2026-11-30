@@ -31,6 +31,7 @@ from iltero_schemas.models.common.fields import (
     nanoseconds_between,
 )
 from iltero_schemas.models.common.server_facts import Approval, Approvals
+from iltero_schemas.models.common.setting_sources import ENVIRONMENT_POLICY_SOURCE, names_its_policy_version
 from iltero_schemas.models.iac.tool_names import IacTool
 
 # The longest a plan may wait for its apply: seven days.
@@ -43,9 +44,9 @@ LATER_JOB_FLOW: Final = "apply_in_a_later_job"
 JOB_NOT_IDENTIFIED_FLOW: Final = "job_not_identified"
 # What set a plan age limit or an approval requirement: the environment's policy or the server's default. Each value
 # is also a constant below.
-PolicySource = Literal["environment_policy", "server_default"]
-ENVIRONMENT_POLICY_SOURCE: Final = "environment_policy"
-SERVER_DEFAULT_SOURCE: Final = "server_default"
+# Where a setting of the apply job's facts came from: the environment's policy or the server's default, the values of
+# ``setting_sources.SettingSource`` a change made with an IaC tool takes, since it has no build policy.
+IacSettingSource = Literal["environment_policy", "server_default"]
 
 
 class AcceptedPlanStageRecord(StrictModel):
@@ -67,12 +68,12 @@ class PlanAgeLimit(StrictModel):
     ``policy_version`` is the id of the environment policy version that set the limit."""
 
     seconds: Annotated[int, Field(ge=1, le=MAX_PLAN_AGE_SECONDS)]
-    source: PolicySource
+    source: IacSettingSource
     policy_version: Identifier | None
 
     @model_validator(mode="after")
     def _names_its_policy(self) -> PlanAgeLimit:
-        if (self.policy_version is not None) != (self.source == ENVIRONMENT_POLICY_SOURCE):
+        if not names_its_policy_version(self.source, self.policy_version):
             raise ValueError("a plan age limit names its policy version exactly when the environment's policy set it")
         return self
 
@@ -84,12 +85,12 @@ class ApprovalRequirement(StrictModel):
     ``policy_version`` is the id of the environment policy version that set the requirement."""
 
     required: bool
-    source: PolicySource
+    source: IacSettingSource
     policy_version: Identifier | None
 
     @model_validator(mode="after")
     def _names_its_policy(self) -> ApprovalRequirement:
-        if (self.policy_version is not None) != (self.source == ENVIRONMENT_POLICY_SOURCE):
+        if not names_its_policy_version(self.source, self.policy_version):
             raise ValueError(
                 "an approval requirement names its policy version exactly when the environment's policy set it"
             )

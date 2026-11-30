@@ -4924,7 +4924,6 @@
           "format": "junit",
           "file_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
           "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-          "image_digest_source": "pipeline",
           "counts": {
             "tests": 12,
             "failures": 0,
@@ -4988,7 +4987,6 @@
           "format": "junit",
           "file_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
           "image_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
-          "image_digest_source": "pipeline",
           "counts": {
             "tests": 12,
             "failures": 0,
@@ -5052,7 +5050,6 @@
           "format": "junit",
           "file_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
           "image_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
-          "image_digest_source": "pipeline",
           "counts": {
             "tests": 12,
             "failures": 0,
@@ -5116,7 +5113,6 @@
           "format": "junit",
           "file_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
           "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-          "image_digest_source": "pipeline",
           "counts": {
             "tests": 0,
             "failures": 0,
@@ -5180,7 +5176,6 @@
           "format": "junit",
           "file_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
           "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-          "image_digest_source": "pipeline",
           "counts": {
             "tests": 3,
             "failures": 0,
@@ -5271,330 +5266,6 @@
     }
   },
   {
-    "name": "image_scan_names_the_index",
-    "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.SCAN_RAN",
-    "input": {
-      "subject": {
-        "kind": "artifact",
-        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      },
-      "artifact": {
-        "repository": "ghcr.io/acme/api",
-        "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "platform_digests": [
-          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
-        ],
-        "build_commit": "c84e7a1000000000000000000000000000000000"
-      },
-      "tests": [],
-      "scans": [
-        {
-          "kind": "image_vulnerability",
-          "format": "trivy_json",
-          "tool_version": "0.58.1",
-          "file_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
-          "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-          "image_digest_source": "report",
-          "reported_at": "2026-11-01T10:00:00Z",
-          "finding_counts": {
-            "critical": 0,
-            "high": 1,
-            "medium": 3,
-            "low": 7,
-            "negligible": 0,
-            "unknown": 0
-          }
-        }
-      ],
-      "verified_source": {
-        "commit": "c84e7a1000000000000000000000000000000000",
-        "ci_provider": "github_actions",
-        "ci_instance": "github.com",
-        "repository_id": "812345678",
-        "repository": "acme/api",
-        "ci_run_id": "14520384761",
-        "ci_run_attempt": 1
-      }
-    },
-    "expected": {
-      "status": "pass",
-      "reason": "assert: true",
-      "unknown": null,
-      "when": null,
-      "predicates": [
-        {
-          "actual": {
-            "count": 1,
-            "type": "array"
-          },
-          "clause": "assert",
-          "expected": null,
-          "index": 0,
-          "matched": 1,
-          "op": "exists",
-          "path": "scans",
-          "status": "true"
-        }
-      ]
-    }
-  },
-  {
-    "name": "image_scan_names_one_platform",
-    "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.SCAN_RAN",
-    "input": {
-      "subject": {
-        "kind": "artifact",
-        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      },
-      "artifact": {
-        "repository": "ghcr.io/acme/api",
-        "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "platform_digests": [
-          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
-        ],
-        "build_commit": "c84e7a1000000000000000000000000000000000"
-      },
-      "tests": [],
-      "scans": [
-        {
-          "kind": "image_vulnerability",
-          "format": "trivy_json",
-          "tool_version": "0.58.1",
-          "file_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
-          "image_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-          "image_digest_source": "report",
-          "reported_at": "2026-11-01T10:00:00Z",
-          "finding_counts": {
-            "critical": 0,
-            "high": 1,
-            "medium": 3,
-            "low": 7,
-            "negligible": 0,
-            "unknown": 0
-          }
-        }
-      ],
-      "verified_source": {
-        "commit": "c84e7a1000000000000000000000000000000000",
-        "ci_provider": "github_actions",
-        "ci_instance": "github.com",
-        "repository_id": "812345678",
-        "repository": "acme/api",
-        "ci_run_id": "14520384761",
-        "ci_run_attempt": 1
-      }
-    },
-    "expected": {
-      "status": "pass",
-      "reason": "assert: true",
-      "unknown": null,
-      "when": null,
-      "predicates": [
-        {
-          "actual": {
-            "count": 1,
-            "type": "array"
-          },
-          "clause": "assert",
-          "expected": null,
-          "index": 0,
-          "matched": 1,
-          "op": "exists",
-          "path": "scans",
-          "status": "true"
-        }
-      ]
-    }
-  },
-  {
-    "name": "image_scan_tied_only_by_the_pipeline",
-    "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.SCAN_RAN",
-    "input": {
-      "subject": {
-        "kind": "artifact",
-        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      },
-      "artifact": {
-        "repository": "ghcr.io/acme/api",
-        "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "platform_digests": [
-          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
-        ],
-        "build_commit": "c84e7a1000000000000000000000000000000000"
-      },
-      "tests": [],
-      "scans": [
-        {
-          "kind": "image_vulnerability",
-          "format": "trivy_json",
-          "tool_version": "0.58.1",
-          "file_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
-          "image_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-          "image_digest_source": "pipeline",
-          "reported_at": "2026-11-01T10:00:00Z",
-          "finding_counts": {
-            "critical": 0,
-            "high": 1,
-            "medium": 3,
-            "low": 7,
-            "negligible": 0,
-            "unknown": 0
-          }
-        }
-      ],
-      "verified_source": {
-        "commit": "c84e7a1000000000000000000000000000000000",
-        "ci_provider": "github_actions",
-        "ci_instance": "github.com",
-        "repository_id": "812345678",
-        "repository": "acme/api",
-        "ci_run_id": "14520384761",
-        "ci_run_attempt": 1
-      }
-    },
-    "expected": {
-      "status": "fail",
-      "reason": "assert: false; scans exists is false",
-      "unknown": null,
-      "when": null,
-      "predicates": [
-        {
-          "actual": {
-            "count": 1,
-            "type": "array"
-          },
-          "clause": "assert",
-          "expected": null,
-          "index": 0,
-          "matched": 0,
-          "op": "exists",
-          "path": "scans",
-          "status": "false"
-        }
-      ]
-    }
-  },
-  {
-    "name": "image_scan_of_another_image",
-    "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.SCAN_RAN",
-    "input": {
-      "subject": {
-        "kind": "artifact",
-        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      },
-      "artifact": {
-        "repository": "ghcr.io/acme/api",
-        "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "platform_digests": [
-          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
-        ],
-        "build_commit": "c84e7a1000000000000000000000000000000000"
-      },
-      "tests": [],
-      "scans": [
-        {
-          "kind": "image_vulnerability",
-          "format": "trivy_json",
-          "tool_version": "0.58.1",
-          "file_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
-          "image_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
-          "image_digest_source": "report",
-          "reported_at": "2026-11-01T10:00:00Z",
-          "finding_counts": {
-            "critical": 0,
-            "high": 1,
-            "medium": 3,
-            "low": 7,
-            "negligible": 0,
-            "unknown": 0
-          }
-        }
-      ],
-      "verified_source": {
-        "commit": "c84e7a1000000000000000000000000000000000",
-        "ci_provider": "github_actions",
-        "ci_instance": "github.com",
-        "repository_id": "812345678",
-        "repository": "acme/api",
-        "ci_run_id": "14520384761",
-        "ci_run_attempt": 1
-      }
-    },
-    "expected": {
-      "status": "fail",
-      "reason": "assert: false; scans exists is false",
-      "unknown": null,
-      "when": null,
-      "predicates": [
-        {
-          "actual": {
-            "count": 1,
-            "type": "array"
-          },
-          "clause": "assert",
-          "expected": null,
-          "index": 0,
-          "matched": 0,
-          "op": "exists",
-          "path": "scans",
-          "status": "false"
-        }
-      ]
-    }
-  },
-  {
-    "name": "image_scan_none",
-    "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.SCAN_RAN",
-    "input": {
-      "subject": {
-        "kind": "artifact",
-        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
-      },
-      "artifact": {
-        "repository": "ghcr.io/acme/api",
-        "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-        "platform_digests": [
-          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
-        ],
-        "build_commit": "c84e7a1000000000000000000000000000000000"
-      },
-      "tests": [],
-      "scans": [],
-      "verified_source": {
-        "commit": "c84e7a1000000000000000000000000000000000",
-        "ci_provider": "github_actions",
-        "ci_instance": "github.com",
-        "repository_id": "812345678",
-        "repository": "acme/api",
-        "ci_run_id": "14520384761",
-        "ci_run_attempt": 1
-      }
-    },
-    "expected": {
-      "status": "fail",
-      "reason": "assert: false; scans exists is false",
-      "unknown": null,
-      "when": null,
-      "predicates": [
-        {
-          "actual": [],
-          "clause": "assert",
-          "expected": null,
-          "index": 0,
-          "matched": 0,
-          "op": "exists",
-          "path": "scans",
-          "status": "false"
-        }
-      ]
-    }
-  },
-  {
     "name": "image_deployed_as_checked",
     "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
     "input": {
@@ -5621,7 +5292,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "deployment": {
@@ -5689,7 +5362,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "deployment": {
@@ -5757,7 +5432,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "deployment": {
@@ -5825,7 +5502,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -5954,7 +5633,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -6091,7 +5772,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -6228,7 +5911,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -6357,7 +6042,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -6496,7 +6183,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -6625,7 +6314,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -6753,7 +6444,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -6891,7 +6584,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -7034,7 +6729,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -7166,7 +6863,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -7306,7 +7005,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -7444,7 +7145,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -7583,7 +7286,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "drift_check": {
@@ -8208,7 +7913,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "plan": null,
@@ -11162,7 +10869,9 @@
             "host": "github",
             "instance": "github.com",
             "repository_id": "712400318"
-          }
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
         }
       },
       "plan": null,
@@ -12944,6 +12653,3119 @@
         "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5",
         "kind": "change"
       }
+    }
+  },
+  {
+    "name": "vulnerability_every_platform_image_read",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        },
+        {
+          "platform_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "platform": "linux/arm64",
+          "scan_read": true,
+          "findings": []
+        }
+      ]
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "false"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_one_platform_image_not_scanned",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        },
+        {
+          "platform_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "platform": "linux/arm64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "platform_image_not_scanned"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_no_scan_of_any_platform_image",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "platform_image_not_scanned"
+            }
+          ]
+        },
+        {
+          "platform_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "platform": "linux/arm64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "platform_image_not_scanned"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 2,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_read_beside_a_cannot_decide_reason_still_counts_as_scanned",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "operating_system_end_of_life"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "false"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_platform_image_with_no_packages_read_is_not_scanned",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "no_packages_read"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_platform_image_whose_scan_names_another_image_is_not_scanned",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "scan_names_another_image"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_build_with_no_critical_or_high_finding",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        },
+        {
+          "platform_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "platform": "linux/arm64",
+          "scan_read": true,
+          "findings": []
+        }
+      ]
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "false"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_build_with_a_critical_finding",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        },
+        {
+          "platform_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "platform": "linux/arm64",
+          "scan_read": true,
+          "findings": []
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_build_with_no_scan",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "platform_image_not_scanned"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: platform_image_not_scanned",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "platform_image_not_scanned"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_platform_image_not_scanned",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "platform_image_not_scanned"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: platform_image_not_scanned",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "platform_image_not_scanned"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_scanner_report_refused",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "scanner_report_refused"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: scanner_report_refused",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "scanner_report_refused"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_scan_names_another_image",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "scan_names_another_image"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: scan_names_another_image",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "scan_names_another_image"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_scanned_image_not_confirmed",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "scanned_image_not_confirmed"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: scanned_image_not_confirmed",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "scanned_image_not_confirmed"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_package_list_not_supplied",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "package_list_not_supplied"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: package_list_not_supplied",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "package_list_not_supplied"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_package_list_refused",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "package_list_refused"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: package_list_refused",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "package_list_refused"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_package_list_does_not_match_report",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "package_list_does_not_match_report"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: package_list_does_not_match_report",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "package_list_does_not_match_report"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_operating_system_end_of_life",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "operating_system_end_of_life"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: operating_system_end_of_life",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "operating_system_end_of_life"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_operating_system_end_of_life_not_checked",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "operating_system_end_of_life_not_checked"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: operating_system_end_of_life_not_checked",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "operating_system_end_of_life_not_checked"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_operating_system_read_as_another_distribution",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "operating_system_read_as_another_distribution"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: operating_system_read_as_another_distribution",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "operating_system_read_as_another_distribution"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_java_packages_not_checked",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "java_packages_not_checked"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: java_packages_not_checked",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "java_packages_not_checked"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_findings_hidden_by_scanner_ignore_rules",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "findings_hidden_by_scanner_ignore_rules"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: findings_hidden_by_scanner_ignore_rules",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "findings_hidden_by_scanner_ignore_rules"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_scanner_run_with_other_settings",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "scanner_run_with_other_settings"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: scanner_run_with_other_settings",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "scanner_run_with_other_settings"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_vulnerability_database_build_time_not_stated",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "vulnerability_database_build_time_not_stated"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: vulnerability_database_build_time_not_stated",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "vulnerability_database_build_time_not_stated"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_vulnerability_database_build_time_after_reference_time",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "vulnerability_database_build_time_after_reference_time"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: vulnerability_database_build_time_after_reference_time",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "vulnerability_database_build_time_after_reference_time"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_vulnerability_database_age_limit_not_set",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "vulnerability_database_age_limit_not_set"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: vulnerability_database_age_limit_not_set",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "vulnerability_database_age_limit_not_set"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_vulnerability_database_older_than_limit",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "vulnerability_database_older_than_limit"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: vulnerability_database_older_than_limit",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "vulnerability_database_older_than_limit"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_no_packages_read",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "no_packages_read"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: no_packages_read",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "no_packages_read"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_operating_system_packages_not_read",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            },
+            {
+              "__unknown": true,
+              "reason": "operating_system_packages_not_read"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: operating_system_packages_not_read",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "operating_system_packages_not_read"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_scan_names_another_image",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "scan_names_another_image"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_scanned_image_not_confirmed",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "scanned_image_not_confirmed"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_package_list_does_not_match_report",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "package_list_does_not_match_report"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_operating_system_end_of_life",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "operating_system_end_of_life"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_operating_system_end_of_life_not_checked",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "operating_system_end_of_life_not_checked"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_operating_system_read_as_another_distribution",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "operating_system_read_as_another_distribution"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_java_packages_not_checked",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "java_packages_not_checked"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_findings_hidden_by_scanner_ignore_rules",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "findings_hidden_by_scanner_ignore_rules"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_scanner_run_with_other_settings",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "scanner_run_with_other_settings"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_vulnerability_database_build_time_not_stated",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "vulnerability_database_build_time_not_stated"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_vulnerability_database_build_time_after_reference_time",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "vulnerability_database_build_time_after_reference_time"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_vulnerability_database_age_limit_not_set",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "vulnerability_database_age_limit_not_set"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_vulnerability_database_older_than_limit",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "vulnerability_database_older_than_limit"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_one_platform_image_failing_beside_one_unknown",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        },
+        {
+          "platform_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "platform": "linux/arm64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "platform_image_not_scanned"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_finding_not_rated",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": {
+                "__unknown": true,
+                "reason": "severity_not_rated"
+              },
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: severity_not_rated",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "severity_not_rated"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_whose_fix_state_is_not_stated",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": {
+                "__unknown": true,
+                "reason": "fix_state_not_stated"
+              },
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_the_vendor_says_does_not_affect_the_image",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "vendor_says_not_affected",
+              "vendor_says_not_affected": true
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "false"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_deploy_of_a_run_no_server_opened",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": {
+        "__unknown": true,
+        "reason": "server_facts_unavailable"
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "vulnerability_findings: server_facts_unavailable",
+      "unknown": {
+        "path": "vulnerability_findings",
+        "reason": "server_facts_unavailable"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": null,
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": null,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_deploy_of_a_build_with_no_scan",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "platform_image_not_scanned"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: platform_image_not_scanned",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "platform_image_not_scanned"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_deploy_with_no_accepted_build",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": {
+        "__unknown": true,
+        "reason": "no_build_accepted"
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "vulnerability_findings: no_build_accepted",
+      "unknown": {
+        "path": "vulnerability_findings",
+        "reason": "no_build_accepted"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": null,
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": null,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_deploy_of_a_build_with_a_critical_finding_whose_fix_state_is_not_stated",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": {
+                "__unknown": true,
+                "reason": "fix_state_not_stated"
+              },
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_deploy_of_a_build_with_a_high_finding",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "high",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_deploy_of_a_build_with_a_critical_finding_the_vendor_says_does_not_affect_the_image",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "vendor_says_not_affected",
+              "vendor_says_not_affected": true
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "false"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_deploy_of_a_clean_build",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        },
+        {
+          "platform_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "platform": "linux/arm64",
+          "scan_read": true,
+          "findings": []
+        }
+      ]
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "false"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_fix_available_deploy_of_a_run_no_server_opened",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": {
+        "__unknown": true,
+        "reason": "server_facts_unavailable"
+      }
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "vulnerability_findings: server_facts_unavailable",
+      "unknown": {
+        "path": "vulnerability_findings",
+        "reason": "server_facts_unavailable"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": null,
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": null,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_fix_available_critical_finding_with_a_fix",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_fix_available_high_finding_with_no_fix",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "high",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        },
+        {
+          "platform_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "platform": "linux/arm64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "vendor_will_not_fix",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "false"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_fix_available_critical_finding_whose_fix_state_is_not_stated",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": {
+                "__unknown": true,
+                "reason": "fix_state_not_stated"
+              },
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.fix_state: fix_state_not_stated",
+      "unknown": {
+        "path": "item.fix_state",
+        "reason": "fix_state_not_stated"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_fix_available_critical_finding_the_vendor_says_does_not_affect_the_image",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "vendor_says_not_affected",
+              "vendor_says_not_affected": true
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "false"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_fix_available_finding_beside_a_cannot_decide_reason",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "vulnerability_database_older_than_limit"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_fix_available_deploy_of_a_build_with_no_scan",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": false,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "platform_image_not_scanned"
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: platform_image_not_scanned",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "platform_image_not_scanned"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
     }
   }
 ]

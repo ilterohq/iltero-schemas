@@ -1,0 +1,35 @@
+{
+  "development": {
+    "trust_files": [
+      "signing_keys/development.json",
+      "signing_keys/run_statements.json"
+    ],
+    "set_on_keys": {}
+  },
+  "development_key_retired": {
+    "trust_files": [
+      "signing_keys/development.json",
+      "signing_keys/run_statements.json"
+    ],
+    "set_on_keys": {
+      "dev-run-statements": {
+        "status": "retired",
+        "retired_at": "2026-11-26T00:00:00Z"
+      }
+    }
+  },
+  "development_key_revoked": {
+    "trust_files": [
+      "signing_keys/development.json",
+      "signing_keys/run_statements.json"
+    ],
+    "set_on_keys": {
+      "dev-run-statements": {
+        "status": "revoked",
+        "retired_at": "2026-11-26T00:00:00Z",
+        "revoked_at": "2026-11-27T00:00:00Z",
+        "revocation_reason": "key_compromised"
+      }
+    }
+  }
+}

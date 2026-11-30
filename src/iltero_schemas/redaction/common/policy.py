@@ -14,9 +14,15 @@ sensitive whole, such as a sensitive output's or root variable's value. A policy
 once, so its digest does not depend on the order a configuration wrote them in; where two exempt paths match one
 value, the first in that order gives the reason.
 
-A build tool may also name, in its own metadata file only, a list that holds just the ids of the build's secrets. A
-tool lets that list through when it checks the file (``also_exempting``), and still checks each id. That allowance
-hides nothing, so it is never part of the policy a record names.
+A build tool may also let one list through when it checks a file it keeps as the pipeline gave it: the ids of the
+build's secrets, in its own metadata file, or at ``predicate.invocation.parameters.secrets`` in the decoded statement of
+the build's attestation when that statement says it is SLSA (Supply-chain Levels for Software Artifacts) provenance 0.2
+(``predicateType`` ``https://slsa.dev/provenance/v0.2``) written by BuildKit (``predicate.buildType``
+``https://mobyproject.org/buildkit@v1``). The list holds at most 64 entries, each only an ``id`` of 1 to 128 letters,
+digits, ``_``, ``.`` or ``-`` that starts with a letter or digit, and an optional boolean ``optional``; each id is still
+checked like any other value. The tool adds this allowance (``also_exempting``) only when the project's policy neither
+exempts that path nor hides it or anything inside it. The allowance hides nothing, so it is never part of the policy a
+record names, and no reader redacts the kept file again or looks in it for values to hide.
 """
 
 from __future__ import annotations

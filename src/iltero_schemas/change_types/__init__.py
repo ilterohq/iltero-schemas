@@ -8,7 +8,6 @@ records pass through and holds the rules that compare its body with them.
 from iltero_schemas.change_types.common.activity import (
     Activity,
     ChangeType,
-    DocumentName,
     RunType,
 )
 from iltero_schemas.change_types.common.registry import ACTIVITIES, CHANGE_TYPES
@@ -20,14 +19,13 @@ from iltero_schemas.change_types.image.build import (
     ImageBuild,
     ImageRef,
     ReportRef,
-    ScanCoverage,
     TagResolution,
     check_attestation_outcome,
     check_build_metadata,
-    scan_coverage,
 )
 from iltero_schemas.change_types.image.deploy import IMAGE_DEPLOY, ImageDeploy
 from iltero_schemas.models.common.change_type import ActivityName, ChangeTypeName
+from iltero_schemas.models.common.document_names import DocumentName
 
 __all__ = [
     "ACTIVITIES",
@@ -49,10 +47,8 @@ __all__ = [
     "PlanRecord",
     "ReportRef",
     "RunType",
-    "ScanCoverage",
     "TagResolution",
     "check_attestation_outcome",
     "check_build_metadata",
     "not_supported_by",
-    "scan_coverage",
 ]

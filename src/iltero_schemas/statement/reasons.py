@@ -74,7 +74,20 @@ STAGE_NOT_LISTED: Final = "stage_not_listed"
 SERVED_PART_DIFFERS: Final = "served_part_differs"
 CI_JOB_DIFFERS: Final = "ci_job_differs"
 REQUIRED_ASSERTIONS_DIFFER: Final = "required_assertions_differ"
+# The record's own coverage says a stage holds no evaluation of more required assertions than the statement lists as
+# unanswered results of the unit at that stage.
+REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED: Final = "required_results_left_out_not_listed"
 EXPECTED_STAGES_DIFFER: Final = "expected_stages_differ"
+SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED: Final = "scanner_report_written_before_token_issued"  # noqa: S105
+# The statement says the server issued a stage its facts before it issued the stage's token, which it never does.
+FACTS_ISSUED_BEFORE_TOKEN_ISSUED: Final = "facts_issued_before_token_issued"  # noqa: S105
+# What a stage says it was held to for its scanners (``Activity.stated_scan_settings``) is not what the run's settings
+# say: other scanner groups; a vulnerability database its scans matched against other than the one the settings name,
+# by its registry, digest, size, schema version or build time; another database age limit; another scanner pin.
+SCANNER_REQUIREMENTS_DIFFER: Final = "scanner_requirements_differ"
+VULNERABILITY_DATABASE_DIFFERS: Final = "vulnerability_database_differs"
+VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS: Final = "vulnerability_database_age_limit_differs"
+SCANNER_PIN_DIFFERS: Final = "scanner_pin_differs"
 RECORD_DIFFERENCES: Final = frozenset(
     {
         ANOTHER_RUN,
@@ -95,7 +108,14 @@ RECORD_DIFFERENCES: Final = frozenset(
         SERVED_PART_DIFFERS,
         CI_JOB_DIFFERS,
         REQUIRED_ASSERTIONS_DIFFER,
+        REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED,
         EXPECTED_STAGES_DIFFER,
+        SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED,
+        FACTS_ISSUED_BEFORE_TOKEN_ISSUED,
+        SCANNER_REQUIREMENTS_DIFFER,
+        VULNERABILITY_DATABASE_DIFFERS,
+        VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS,
+        SCANNER_PIN_DIFFERS,
     }
 )
 

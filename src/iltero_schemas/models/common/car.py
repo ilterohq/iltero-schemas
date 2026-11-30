@@ -71,11 +71,11 @@ from iltero_schemas.models.common.redaction import RedactionPolicyDocument, Reda
 from iltero_schemas.models.common.reference_time import ReferenceTime
 from iltero_schemas.models.common.served_exceptions import ServedExceptionsUsed
 from iltero_schemas.models.common.server_facts import Approval, Approvals
-from iltero_schemas.models.common.stage_scanners import Scanners
 from iltero_schemas.models.common.stages import change_digest_problems, check_structure, integrity_problems
 from iltero_schemas.models.common.units_file import UnitsFile
 from iltero_schemas.models.iac.apply_job_facts import ApplyJobFacts
 from iltero_schemas.models.iac.postponed_checks import PostponedChecks
+from iltero_schemas.models.iac.stage_scanners import Scanners
 
 KIND = "ChangeAssuranceRecord"
 # Validation context key, set to True (any other value is ignored): the model skips the integrity checks, which compare

@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "5c4e4b02-a9eb-50c8-8095-49d66c10d655",
-    "digest": "sha256:0e0d7bc9f2e375c9c57e6a5af9e83810c045373876355704aec625666d0038bb"
+    "digest": "sha256:493be1c322dff1ac41e15f1ff8150f15e0795205a2fb47b017e40bd7d43cf6cd"
   },
   "trust_level": {
     "level": "self_attested",
@@ -89,7 +89,7 @@
     },
     "scanner_reports": {
       "state": "not_assessed",
-      "reason": "not_in_activity",
+      "reason": "no_scanner_report",
       "detail": null
     },
     "plan_age": {

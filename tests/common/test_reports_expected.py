@@ -10,12 +10,13 @@ import pytest
 
 from iltero_schemas.change_types import ACTIVITIES
 from iltero_schemas.change_types.iac.change import IacChange
+from iltero_schemas.change_types.image.build import ImageBuild
+from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.facts import ServerFactsUnavailable
 from iltero_schemas.models.common.pinned_evaluator import evaluator_binary_result
-from iltero_schemas.models.common.scanner_evaluator import ScannerEvaluator
 from iltero_schemas.models.common.verification import (
     APPLY_JOB_RESULT_ORDER,
     PRE_DEPLOY_RESULT_ORDER,
@@ -34,6 +35,7 @@ from iltero_schemas.models.iac.apply_job_facts import (
 )
 from iltero_schemas.models.iac.apply_job_results import apply_job_results
 from iltero_schemas.models.iac.replan_check import ReplanCheck
+from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 from iltero_schemas.statement.reasons import RECORD_DIFFERENCES
 from iltero_schemas.vectors.paths import HAND_MADE_RECORDS
 from iltero_schemas.vectors.vector_reports import report_source, run_statement_case, vector_report
@@ -74,9 +76,23 @@ def test_an_expected_result_is_one_a_verifier_gives_its_property_for_a_record_th
     assert (case["state"], case["reason"]) in PROPERTY_RESULTS[case["property"]]
     if (case["state"], case["reason"]) == ("not_performed", "run_opened_locally"):
         assert car.run.opened_by != "server"
+    if case["property"] == "scanner_reports" and case["reason"] == "no_scanner_report":
+        _names_no_scanner_report(car)
     if case["reason"] == "server_facts_unavailable":
         assert car.run.opened_by == "server"
     _the_fact_its_reason_rests_on_holds(car, case["property"], case["state"], case["reason"])
+
+
+def _names_no_scanner_report(car: CAR) -> None:
+    """No stage of ``car`` names a kept scanner report: an IaC stage names no report, an image build no scan that kept
+    one, and an image deploy's accepted build no scan."""
+    change = car.change
+    assert not any(stage.scanners and stage.scanners.reports for stage in car.stages.values())
+    if isinstance(change, ImageBuild):
+        scans = change.vulnerability_scans
+        assert scans is None or all(scan.report_evidence_ref is None for scan in scans.scans)
+    if isinstance(change, ImageDeploy):
+        assert change.build is None or change.build.vulnerability_scans is None
 
 
 def _the_fact_its_reason_rests_on_holds(car: CAR, property_name: str, state: str, reason: str | None) -> None:
@@ -88,9 +104,13 @@ def _the_fact_its_reason_rests_on_holds(car: CAR, property_name: str, state: str
     if reason == "pre_deploy_out_of_scope":
         assert any(item.stage == Stage.PRE_DEPLOY and item.reason != "needs_the_server" for item in car.out_of_scope)
     if reason == "not_in_activity" and property_name == "scanner_reports":
-        assert not activity.stages_that_read_scanner_reports
+        # An image activity gives no_scanner_report, never not_in_activity.
+        assert not activity.stages_that_keep_scanner_reports and car.change.activity == "iac_change"
     elif reason == "not_in_activity" and property_name == "exceptions":
-        assert activity.stage_that_applies_served_exceptions is None and not activity.stages_that_read_scanner_reports
+        assert (
+            activity.stage_that_applies_served_exceptions is None
+            and not activity.stages_whose_checks_scanner_results_decide
+        )
     elif reason == "not_in_activity" and property_name in APPLY_JOB_RESULT_ORDER:
         # An image deploy has a pre-deploy stage: these properties are about an infrastructure change's apply job.
         assert car.change.activity != "iac_change"
@@ -276,6 +296,7 @@ STATEMENT_RESULTS = (
         ("stage_completeness", "verified", "run_statement"),
         ("stage_completeness", "failed", "run_abandoned"),
         ("stage_completeness", "failed", "required_results_unanswered"),
+        ("stage_completeness", "failed", "documents_never_accepted"),
         ("stage_completeness", "not_assessed", "later_record_holds_the_later_stages"),
         ("check_after_deployment", "not_assessed", "later_record_holds_the_later_stages"),
         ("bundle_signature", "verified", "bundle_signature_checked"),
@@ -284,7 +305,27 @@ STATEMENT_RESULTS = (
 )
 
 
+# The results whose case needs a record the Iltero CLI writes of an image build with vulnerability scans, or of a deploy
+# of such a build, which no record vector holds until a stage of an image activity keeps scanner reports;
+# ``tests/common/test_statement_scan_settings.py`` covers each on a record built in the test.
+WITHOUT_A_SCANNED_IMAGE_RECORD = frozenset(
+    {
+        ("scanner_reports", "failed", "scanner_report_written_before_token_issued"),
+        ("scanner_reports", "failed", "vulnerability_database_differs"),
+        ("scanner_reports", "failed", "vulnerability_database_age_limit_differs"),
+        ("scanner_reports", "failed", "scanner_pin_differs"),
+    }
+)
+# The results whose case needs a record a stage of which holds no evaluation of a required assertion, which no record
+# vector of a tracked run holds; ``tests/common/test_verifier_report.py`` covers each from the comparison that finds it.
+WITHOUT_A_RECORD_LEAVING_OUT_A_REQUIRED_ASSERTION = frozenset(
+    {("stage_completeness", "failed", "required_results_left_out_not_listed")}
+)
+
+
 def test_every_result_a_run_statement_or_the_bundle_signature_gives_has_a_case() -> None:
     shown = {(case["property"], case["state"], case["reason"]) for case in CASES}
-    assert STATEMENT_RESULTS - shown == set()
+    assert (
+        STATEMENT_RESULTS - shown == WITHOUT_A_SCANNED_IMAGE_RECORD | WITHOUT_A_RECORD_LEAVING_OUT_A_REQUIRED_ASSERTION
+    )
     assert set(FAILED_BY_DIFFERENCE) <= RECORD_DIFFERENCES

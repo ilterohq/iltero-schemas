@@ -135,9 +135,9 @@
       "entry": "/signed_by/iltero",
       "values": {
         "key_id": "iltero-run-statements-2026",
-        "trust_data_digest": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31"
+        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
       },
-      "text": "The run statement is signed by Iltero's key iltero-run-statements-2026; the list of trusted keys checked has the digest sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31."
+      "text": "The run statement is signed by Iltero's key iltero-run-statements-2026; the list of trusted keys checked has the digest sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597."
     },
     {
       "name": "signed_by_an_operator",
@@ -146,9 +146,9 @@
         "operator": "Example Corp",
         "key_id": "example-run-statements-1",
         "operator_file": "ops/trust.json",
-        "trust_data_digest": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31"
+        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
       },
-      "text": "The run statement is signed by Example Corp's server, key example-run-statements-1, which the operator trust file ops/trust.json lists (sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31); Iltero did not sign it."
+      "text": "The run statement is signed by Example Corp's server, key example-run-statements-1, which the operator trust file ops/trust.json lists (sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597); Iltero did not sign it."
     },
     {
       "name": "result_status_word",
@@ -202,6 +202,174 @@
       },
       "values": {},
       "text": "One record cannot show deployments that left no record; that needs a list of deployments."
+    },
+    {
+      "name": "finding_no_exception_covers_listed_first",
+      "entry": "/notes/vulnerability_finding_not_excepted",
+      "values": {
+        "vulnerability_id": "CVE-2026-1001",
+        "package_name": "openssl",
+        "installed_version": "3.3.2-r1",
+        "platform": "linux/arm64"
+      },
+      "text": "Vulnerability CVE-2026-1001 in openssl 3.3.2-r1 (linux/arm64): not met, no exception covers it."
+    },
+    {
+      "name": "near_miss_after_the_finding_it_is_about",
+      "entry": "/notes/no_exception_in_force/expired",
+      "values": {
+        "exception": "EX-20",
+        "expires_at": "2026-11-01"
+      },
+      "text": "Not met. Exception EX-20 expired on 2026-11-01."
+    },
+    {
+      "name": "finding_an_exception_covers",
+      "entry": "/notes/vulnerability_finding_excepted",
+      "values": {
+        "vulnerability_id": "CVE-2026-1002",
+        "package_name": "zlib",
+        "installed_version": "1.3.1-r0",
+        "platform": "linux/amd64",
+        "exception": "EX-21",
+        "until": "2027-01-31"
+      },
+      "text": "Vulnerability CVE-2026-1002 in zlib 1.3.1-r0 (linux/amd64): not met, excepted by EX-21 until 2027-01-31."
+    },
+    {
+      "name": "finding_an_exception_covers_on_a_platform_with_a_variant",
+      "entry": "/notes/vulnerability_finding_excepted",
+      "values": {
+        "vulnerability_id": "CVE-2026-1002",
+        "package_name": "zlib",
+        "installed_version": "1.3.1-r0",
+        "platform": "linux/arm/v7",
+        "exception": "EX-21",
+        "until": "2027-01-31"
+      },
+      "text": "Vulnerability CVE-2026-1002 in zlib 1.3.1-r0 (linux/arm/v7): not met, excepted by EX-21 until 2027-01-31."
+    },
+    {
+      "name": "finding_with_no_version_on_an_image_with_no_platform_named",
+      "entry": "/notes/vulnerability_finding_not_excepted",
+      "values": {
+        "vulnerability_id": "GHSA-xxxx-yyyy-zzzz",
+        "package_name": "left-pad",
+        "installed_version": "version not stated",
+        "platform": "platform not named"
+      },
+      "text": "Vulnerability GHSA-xxxx-yyyy-zzzz in left-pad version not stated (platform not named): not met, no exception covers it."
+    },
+    {
+      "name": "finding_with_an_empty_version_refused",
+      "entry": "/notes/vulnerability_finding_not_excepted",
+      "values": {
+        "vulnerability_id": "CVE-2026-1003",
+        "package_name": "busybox",
+        "installed_version": "",
+        "platform": "linux/amd64"
+      },
+      "refused": "the value for installed_version is empty, and a sentence never shows a gap"
+    },
+    {
+      "name": "database_age",
+      "entry": "/notes/vulnerability_database_age/age",
+      "values": {
+        "database": "Trivy Java database",
+        "age_days": "1"
+      },
+      "text": "The oldest vulnerability database, the Trivy Java database, had an age at the check, in whole days, of 1."
+    },
+    {
+      "name": "database_age_limit_of_the_server",
+      "entry": "/notes/vulnerability_database_age/limit/server_default",
+      "values": {
+        "limit_days": "7"
+      },
+      "text": "The age limit, in days, was 7, set by the server's default."
+    },
+    {
+      "name": "database_age_limit_of_the_build_policy",
+      "entry": "/notes/vulnerability_database_age/limit/build_policy",
+      "values": {
+        "limit_days": "5",
+        "policy_version": "build-policy-12"
+      },
+      "text": "The age limit, in days, was 5, set by the build policy, version build-policy-12."
+    },
+    {
+      "name": "database_age_limit_of_the_environment",
+      "entry": "/notes/vulnerability_database_age/limit/environment_policy",
+      "values": {
+        "limit_days": "3",
+        "policy_version": "production-policy-4"
+      },
+      "text": "The age limit, in days, was 3, set by the environment's policy, version production-policy-4."
+    },
+    {
+      "name": "database_age_limit_of_a_local_run",
+      "entry": "/notes/vulnerability_database_age/limit/this_run",
+      "values": {
+        "limit_days": "10"
+      },
+      "text": "The age limit, in days, was 10, set by this run's own setting."
+    },
+    {
+      "name": "database_age_limit_whose_source_is_not_shown",
+      "entry": "/notes/vulnerability_database_age/limit/source_not_shown",
+      "values": {
+        "limit_days": "3"
+      },
+      "text": "The age limit, in days, was 3; no verified run statement that names who set it was read."
+    },
+    {
+      "name": "database_age_limit_of_a_policy_without_its_version_refused",
+      "entry": "/notes/vulnerability_database_age/limit/environment_policy",
+      "values": {
+        "limit_days": "3"
+      },
+      "refused": "the sentence needs a value for its placeholder policy_version"
+    },
+    {
+      "name": "database_from_a_mirror",
+      "entry": "/notes/vulnerability_database_age/downloaded_from_a_mirror",
+      "values": {
+        "database": "Trivy vulnerability database",
+        "registry": "registry.example.com/mirrors/trivy-db",
+        "published_at": "ghcr.io/aquasecurity/trivy-db"
+      },
+      "text": "The Trivy vulnerability database was downloaded from registry.example.com/mirrors/trivy-db; the server states it is the database the publisher published at ghcr.io/aquasecurity/trivy-db."
+    },
+    {
+      "name": "scan_of_another_platform_image",
+      "entry": "/notes/scan_names_another_image/manifest",
+      "values": {
+        "scanner": "Grype",
+        "platform": "linux/amd64",
+        "scanned_digest": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+        "platform_digest": "sha256:2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b"
+      },
+      "text": "The Grype scan of linux/amd64 is of another image: it names the image sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a, and this platform image is sha256:2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b."
+    },
+    {
+      "name": "scan_of_another_image_configuration",
+      "entry": "/notes/scan_names_another_image/configuration",
+      "values": {
+        "scanner": "Trivy",
+        "platform": "linux/arm64",
+        "scanned_configuration_digest": "sha256:3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+        "platform_configuration_digest": "sha256:4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d"
+      },
+      "text": "The Trivy scan of linux/arm64 is of another image: it names the image configuration sha256:3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c, and this platform image's is sha256:4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d."
+    },
+    {
+      "name": "scanner_settings_not_checked",
+      "entry": "/notes/scanner_settings_not_checked",
+      "values": {
+        "scanner": "Trivy",
+        "platform": "linux/amd64"
+      },
+      "text": "The Trivy report of linux/amd64 came from a scanner the pipeline ran and does not show the settings it ran with, such as the severities or vulnerabilities it left out, so they were not checked."
     },
     {
       "name": "value_with_braces_is_shown_as_it_is",

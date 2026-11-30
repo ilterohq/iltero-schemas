@@ -11,7 +11,7 @@ from collections.abc import Mapping
 from types import MappingProxyType
 
 from iltero_schemas.canonical.common.encoding import digest_of
-from iltero_schemas.models.common.scanner_evaluator import ScannerChecksRef
+from iltero_schemas.models.iac.scanner_evaluator import ScannerChecksRef
 from iltero_schemas.scanner_check_mappings.iac.load import starter_mapping
 
 SHIPPED_MAPPING = starter_mapping()

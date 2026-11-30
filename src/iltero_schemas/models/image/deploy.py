@@ -3,8 +3,9 @@ was running afterwards.
 
 The server finds the build of the image by its digest and accepts it against
 the environment's accepted build sources; the record keeps what the server
-served (``AcceptedBuild``: the build's run, record, platform images and the
-commit its source was verified from), never a build the pipeline named. In a run no server
+served (``AcceptedBuild``: the build's run, record, platform images, the
+commit its source was verified from, and the vulnerability scans of its
+platform images, ``cited_scans``), never a build the pipeline named. In a run no server
 opened, an evaluation input holds the unknown marker in its place, since only
 the server can say whether it accepted a build. The deployed image
 and the reading of the workload afterwards are the pipeline's word, and so is
@@ -22,6 +23,8 @@ from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.facts import NotReported, ServerFactsUnavailable
 from iltero_schemas.models.common.fields import Commit, Count, Digest, Identifier, Uuid
 from iltero_schemas.models.common.git import GitRepository
+from iltero_schemas.models.common.scanners import MAX_SCANNER_REQUIREMENTS, ScannerRequirement
+from iltero_schemas.models.image.cited_scans import PlatformImageScans
 from iltero_schemas.models.image.kubernetes import KubernetesRollout, KubernetesWorkload, StatefulSetRollout
 from iltero_schemas.models.image.naming import (
     MAX_PLATFORM_DIGESTS,
@@ -29,6 +32,10 @@ from iltero_schemas.models.image.naming import (
     ImageRepository,
     check_platform_digests,
     repository_of,
+)
+from iltero_schemas.models.image.vulnerability_scans import (
+    MAX_VULNERABILITY_DATABASE_AGE_LIMIT_DAYS,
+    check_requirement_groups,
 )
 
 # More containers than one pod template lists.
@@ -56,6 +63,8 @@ class AcceptedBuild(StrictModel):
     system's repository to the git host's.
     ``build_commit`` is the commit the image's build metadata names, null when it names none. Accepting a build does
     not require the two commits to agree, so a review of the verified commit speaks for the image only when they do.
+    ``vulnerability_scans`` is the build's scans of each platform image (``cited_scans``), and ``scanner_pin_digest``
+    the scanner pin they ran under, as the build's record names it; both null when the build names no scans.
     """
 
     run_id: Uuid
@@ -64,11 +73,59 @@ class AcceptedBuild(StrictModel):
     verified_commit: Commit
     build_commit: Commit | None
     repository: GitRepository
+    # One entry per platform image, sorted by its digest: those ``platform_digests`` lists, or the image itself for an
+    # image pushed as a single manifest (``check_accepted_build``).
+    vulnerability_scans: (
+        Annotated[list[PlatformImageScans], Field(min_length=1, max_length=MAX_PLATFORM_DIGESTS)] | None
+    )
+    # The digest of the scanner pin and every runs file the build's scans ran under (``scanners.scanner_pin_digest``):
+    # set exactly when ``vulnerability_scans`` is.
+    scanner_pin_digest: Digest | None
 
     @model_validator(mode="after")
     def _in_order(self) -> AcceptedBuild:
         if not sorted_unique(self.platform_digests):
             raise ValueError("platform_digests are named once each, in order")
+        if (self.scanner_pin_digest is None) != (self.vulnerability_scans is None):
+            raise ValueError(
+                "an accepted build names the scanner pin its vulnerability scans ran under exactly when it names them"
+            )
+        scanned = [entry.platform_digest for entry in self.vulnerability_scans or []]
+        if self.vulnerability_scans is not None and (
+            scanned != self.platform_digests if self.platform_digests else len(scanned) != 1
+        ):
+            raise ValueError(SCANNED_PLATFORM_IMAGES)
+        return self
+
+
+SCANNED_PLATFORM_IMAGES = (
+    "vulnerability_scans names each platform image of the build once, sorted by digest: those platform_digests "
+    "lists, or the image itself for an image pushed as a single manifest"
+)
+
+
+def check_accepted_build(image_digest: str, build: AcceptedBuild) -> None:
+    """Raise ``ValueError`` unless ``build`` is a build of the image of ``image_digest``: its platform digests are the
+    image's (``check_platform_digests``), and its vulnerability scans name the image itself when it was pushed as a
+    single manifest."""
+    check_platform_digests(image_digest, build.platform_digests)
+    scans = build.vulnerability_scans
+    if scans is not None and not build.platform_digests and scans[0].platform_digest != image_digest:
+        raise ValueError(SCANNED_PLATFORM_IMAGES)
+
+
+class VulnerabilityScanSettings(StrictModel):
+    """What the environment's policy holds an image deploy's vulnerability checks to, as the record states it: the
+    groups of scanners each platform image's scans must meet, and how many days old a database may be at the deploy. A
+    reader compares them with the run statement's settings."""
+
+    # Sorted, each scanner in one group at most.
+    scanner_requirements: Annotated[list[ScannerRequirement], Field(max_length=MAX_SCANNER_REQUIREMENTS)]
+    vulnerability_database_age_limit_days: Annotated[int, Field(ge=1, le=MAX_VULNERABILITY_DATABASE_AGE_LIMIT_DAYS)]
+
+    @model_validator(mode="after")
+    def _groups(self) -> VulnerabilityScanSettings:
+        check_requirement_groups(self.scanner_requirements)
         return self
 
 
@@ -90,7 +147,7 @@ class ImageChange(StrictModel):
     @model_validator(mode="after")
     def _platforms(self) -> ImageChange:
         if isinstance(self.build, AcceptedBuild):
-            check_platform_digests(self.image.digest, self.build.platform_digests)
+            check_accepted_build(self.image.digest, self.build)
         return self
 
 

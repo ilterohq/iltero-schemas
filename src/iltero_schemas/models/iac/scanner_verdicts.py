@@ -59,7 +59,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from iltero_schemas.models.common.fields import Status
-from iltero_schemas.models.common.scanner_evaluator import (
+from iltero_schemas.models.iac.scanner_addresses import written_address
+from iltero_schemas.models.iac.scanner_check_mapping import ScannerChecks, constraint_met
+from iltero_schemas.models.iac.scanner_evaluator import (
     NO_RESULT_IN_THE_REPORT,
     NO_RESULT_OF_THE_MAPPED_CHECKS,
     SCANNER_REPORT_INCOMPLETE,
@@ -68,8 +70,6 @@ from iltero_schemas.models.common.scanner_evaluator import (
     SUPPRESSED_IN_SOURCE,
     TOOL_REPORTS_ONLY_FAILURES,
 )
-from iltero_schemas.models.iac.scanner_addresses import written_address
-from iltero_schemas.models.iac.scanner_check_mapping import ScannerChecks, constraint_met
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations, ScannerResult
 
 # Why a result names no resource of the plan at all: it gives no address, or one the plan does not hold. A result

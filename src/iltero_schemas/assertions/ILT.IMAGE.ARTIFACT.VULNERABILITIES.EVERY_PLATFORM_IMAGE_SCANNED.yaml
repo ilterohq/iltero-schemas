@@ -1,0 +1,19 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED
+  version: "1.0.0"
+  title: Every platform image of the built image has a vulnerability scan that Iltero read
+  remediation: Scan every platform image of the built image with each scanner the build requires, and keep each scan's report with the build.
+spec:
+  change_type: image_release
+  stage: plan
+  target:
+    kind: artifact
+  assert:
+    not:
+      exists:
+        in: vulnerability_findings
+        where:
+          path: item.scan_read
+          equal: false

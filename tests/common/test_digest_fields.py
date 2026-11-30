@@ -59,10 +59,15 @@ SAVED_PLAN_FILES = {
     "Plan.artifact_digest",
     "PlanRecord.artifact_digest",
 }
+# A file given for a vulnerability scan that the reader refused: never kept, named by the digest of its bytes as given,
+# the Iltero CLI's word; only in a run the tool opened.
+REFUSED_SCANNER_FILES = {"RefusedScannerFile.digest"}
 # The digest of a file or document the record or its kept files hold, as kept.
 KEPT = {
     "AssertionIndex.digest",
     "AssertionRef.digest",
+    # A file of an accepted build's vulnerability scan the deploy cites, which its evidence register keeps a copy of.
+    "CitedFile.digest",
     "DeclaredIn.digest",
     "EventsFile.digest",
     "EvidenceRef.digest",
@@ -82,7 +87,6 @@ KEPT = {
     "ScannerObservations.report_digest",
     "ScannerReport.report_digest",
     # A test or scan report an image build keeps as the pipeline gave it, with nothing redacted.
-    "ScanReport.file_digest",
     "ServedExceptionsUsed.digest",
     "SubjectsInScope.source_digest",
     "TestReport.file_digest",
@@ -126,6 +130,14 @@ PUBLISHED = {
     "ScannerObservations.rules_digest",
     "ScannerReport.configuration_digest",
     "ScannerReport.scanner_digest",
+    # The run details of an image build's vulnerability scan, the vulnerability database it matched against, and the
+    # scanner pin it ran under.
+    "ScannerRunDetails[Literal['grype', 'trivy']].configuration_digest",
+    "ScannerRunDetails[Literal['grype', 'trivy']].scanner_digest",
+    "VulnerabilityDatabase.digest",
+    "VulnerabilityScans.scanner_pin_digest",
+    # The scanner pin an accepted build's vulnerability scans ran under.
+    "AcceptedBuild.scanner_pin_digest",
     "TrustRoot.digest",
     "StatementTrustRoot.trust_data_digest",
     "VerificationReport.stage_trust_data_digests",
@@ -141,8 +153,11 @@ IMAGES = {
     "ImageBuild.platform_digests",
     "ImageDeployment.digest",
     "ImageRef.digest",
+    "ImageScan.platform_digest",
+    "ExceptedPlatformImageFinding.platform_digest",
+    "PlatformImageFindings.platform_digest",
+    "PlatformImageScans.platform_digest",
     "ReportRef.image_digest",
-    "ScanReport.image_digest",
     "TestReport.image_digest",
     "VerifiedAttestation.image_digest",
 }
@@ -164,6 +179,7 @@ CLASSES = (
     KEPT_REDACTED_OR_NOT_KEPT,
     STATE_DIGESTS,
     SAVED_PLAN_FILES,
+    REFUSED_SCANNER_FILES,
     KEPT,
     DERIVED,
     PUBLISHED,
@@ -263,7 +279,10 @@ def test_every_record_vector_names_each_file_kept_redacted_or_not_kept_and_each_
     record = json.loads(path.read_text(encoding="utf-8"))
     named = _kept_redacted_or_not_kept(record)
     if record["run"]["opened_by"] == "server":
-        assert named and all(value is not None and value.startswith("hmac-sha256:") for value in named)
+        # Every file the pipeline gave an image build is kept exactly as given, so no register entry of a build has
+        # both a source and a redaction policy, and a build names no such digest.
+        assert bool(named) != (record["change"]["activity"] == "image_build")
+        assert all(value is not None and value.startswith("hmac-sha256:") for value in named)
     else:
         assert all(value is None for value in named)
     # Each state is keyed in a run the server opened, and the digest of the redacted state in a run the tool opened.

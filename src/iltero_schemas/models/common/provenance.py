@@ -21,10 +21,10 @@ from typing import TYPE_CHECKING
 
 from iltero_schemas.assertions.paths import COMMITS_REVIEWED_ID
 from iltero_schemas.change_types.common.registry import ACTIVITIES
-from iltero_schemas.models.common.exception_terms import resource_key
 from iltero_schemas.models.common.facts import ServerFactsUnavailable
-from iltero_schemas.models.common.scanner_evaluator import ScannerEvaluator
 from iltero_schemas.models.common.scanners import ILTERO_CLI
+from iltero_schemas.models.iac.resource_exceptions import ExceptedResourceFailure
+from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
@@ -97,6 +97,15 @@ def check_provenance(car: CAR) -> None:
             for used in record.scanners.scanner_check_mappings
         ):
             raise ValueError("a served scanner check mapping is signed by the key that signed its stage's bundle")
+        server_times = ACTIVITIES[car.change.activity].server_reference_times
+        unbound = [
+            s for s, record in car.stages.items() if record.reference_time.source == "server" and s not in server_times
+        ]
+        if unbound:
+            raise ValueError(
+                f"the {unbound[0].value} stage of an {car.change.activity} record never takes its reference time "
+                "from the server: only a stage its activity binds a signed server time to does"
+            )
         if any(record.values_known_after_deployment == "postpone" for record in car.stages.values()):
             raise ValueError(
                 "a record of a run the server opened postpones no check until after the deployment: its plan stage "
@@ -152,17 +161,18 @@ def _check_served_exceptions(car: CAR, issued: bool) -> None:
             continue
         if record.reference_time.source != "server":
             raise ValueError("a stage that applies served exceptions reads its time from the server")
-        failed = {
-            (event.assertion, resource_key(identity), event.engine)
-            for event in car.events
-            if event.evaluation.stage is stage and event.evaluation.status == "fail"
-            for identity in event.subject.identities
-        }
-        if any(
-            (failure.assertion, resource_key(failure.resource), failure.engine) not in failed
-            for failure in record.served_exceptions.excepted_failures
-        ):
+        failed = [
+            event for event in car.events if event.evaluation.stage is stage and event.evaluation.status == "fail"
+        ]
+        for failure in record.served_exceptions.excepted_failures:
+            if any(failure.names_event(event) for event in failed):
+                continue
+            if isinstance(failure, ExceptedResourceFailure):
+                raise ValueError(
+                    "each failed result a served exception covers is a failed result of the stage, by its assertion, "
+                    "resource and engine"
+                )
             raise ValueError(
-                "each failed result a served exception covers is a failed result of the stage, by its assertion, "
-                "resource and engine"
+                "each failed check of findings a served exception covers is a failed result of the stage, by its "
+                "assertion and engine"
             )

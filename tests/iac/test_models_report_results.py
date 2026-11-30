@@ -14,18 +14,21 @@ from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.models.common import pinned_scanner
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.models.common.verification import PRE_DEPLOY_RESULT_ORDER, PropertyResult
-from iltero_schemas.models.iac.report_results import (
+from iltero_schemas.models.common.pre_deploy_results import pre_deploy_holding
+from iltero_schemas.models.common.report_results import (
     APPROVED_BY_RUN_STARTER,
     SERVED_EXCEPTION_RELIED_ON,
     exception_results,
-    plan_apply_match_result,
     scanner_reports_result,
 )
+from iltero_schemas.models.common.verification import PRE_DEPLOY_RESULT_ORDER, PropertyResult
+from iltero_schemas.models.iac.report_results import plan_apply_match_result
 from iltero_schemas.scanners.common.pin import SCANNER_PIN
+from iltero_schemas.vectors.kept_files import kept_files_by_digest, kept_files_of
+from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.conftest import VECTORS, documents
 from tests.iac.test_models_scanner_results import EVIDENCE, KEPT, SCANNED, _record, _tracked_scanned, kept_files
-from tests.records import every_kept_copy, kept_files_by_digest, valid_case_record
+from tests.records import every_kept_copy, valid_case_record
 
 # A run the server opened whose plan stage relies on the exceptions the server served, and one that applies them and
 # relies on none.
@@ -48,7 +51,12 @@ def _served_files() -> KeptFiles:
         served_exceptions={digest(data): data for data in kept},
         inputs={},
         identities={},
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
 
 
@@ -65,11 +73,12 @@ def test_a_record_whose_stages_read_no_scanner_report_has_none() -> None:
     assert scanner_reports_result(_car(record), _served_files()) == _result("not_assessed", "no_scanner_report")
 
 
-def test_a_build_reads_no_scanner_report() -> None:
+def test_a_build_that_names_no_scan_has_no_scanner_report() -> None:
     record = json.loads(
         (VECTORS / "records" / "image" / "local_run_build_with_a_build_commit.json").read_text(encoding="utf-8")
     )
-    assert scanner_reports_result(_car(record), _served_files()) == _result("not_assessed", "not_in_activity")
+    files = reader_kept_files(record, kept_files_of("image/local_run_build_with_a_build_commit"))
+    assert scanner_reports_result(_car(record), files) == _result("not_assessed", "no_scanner_report")
 
 
 def test_reports_the_pipeline_ran_are_the_pipelines_word() -> None:
@@ -95,9 +104,9 @@ def test_reports_the_iltero_cli_ran_of_the_pinned_scanners_are_its_word(
         for report in (stage.get("scanners") or {}).get("reports", [])
         if report["scanner_digest"] is not None
     }
-    trivy, checkov = SCANNER_PIN.trivy, SCANNER_PIN.checkov
+    trivy, checkov = SCANNER_PIN.programs["trivy"], SCANNER_PIN.checkov
     program = dataclasses.replace(
-        trivy.programs["linux-x86_64"], program_sha256=named["trivy"]["scanner_digest"].removeprefix("sha256:")
+        trivy.platforms["linux-x86_64"], program_sha256=named["trivy"]["scanner_digest"].removeprefix("sha256:")
     )
     lock = dataclasses.replace(
         checkov.locks[0],
@@ -107,7 +116,11 @@ def test_reports_the_iltero_cli_ran_of_the_pinned_scanners_are_its_word(
     )
     matching = dataclasses.replace(
         SCANNER_PIN,
-        trivy=dataclasses.replace(trivy, version=named["trivy"]["tool_version"], programs={"linux-x86_64": program}),
+        programs={
+            "trivy": dataclasses.replace(
+                trivy, version=named["trivy"]["tool_version"], platforms={"linux-x86_64": program}
+            )
+        },
         checkov=dataclasses.replace(checkov, version=named["checkov"]["tool_version"], locks=(lock,)),
     )
     monkeypatch.setattr(pinned_scanner, "SCANNER_PIN", matching)
@@ -205,6 +218,8 @@ def _expected_record(case: dict[str, Any]) -> tuple[dict[str, Any], KeptFiles]:
         vector = case["record"]["vector"]
         record = json.loads((VECTORS / "records" / vector).read_text(encoding="utf-8"))
     name = vector.removeprefix(f"{change_type}/").removesuffix(".json")
+    if change_type == "image":
+        return record, reader_kept_files(record, kept_files_of(vector))
     scanners = record["stages"].get("plan", {}).get("scanners")
     if scanners is None:
         # The files the record kept that the vectors hold, by its register, beside the served exceptions documents the
@@ -227,7 +242,8 @@ def test_each_expected_exception_and_scanner_reports_result_is_the_one_its_recor
         result = scanner_reports_result(car, files)
         assert (result.state, result.reason) == (case["state"], case["reason"])
         return
-    holding = set(exception_results(car, files))
+    # The verifier reads the exception results in order with the pre-deploy results, which say a run the tool opened.
+    holding = set(exception_results(car, files)) | pre_deploy_holding(car)
     assert (case["state"], case["reason"]) == next(r for r in PRE_DEPLOY_RESULT_ORDER if r in holding)
 
 

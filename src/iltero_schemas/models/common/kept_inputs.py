@@ -8,8 +8,8 @@ production value as ``subject.environment``, and, where the input carries a chan
 it carries the apply job's facts, the same facts and approvals its stage kept; where it names files the record keeps
 redacted, or never keeps, digests of the form of who opened the run (``given_file_digests``), and a state digest of
 that form too (``models.iac.state_digests``); where it carries a deployment, the record's deployment; where it carries
-a drift check, the one the post-verify stage counts; and where it carries test or scan reports, reports the record's
-build names, by the digest of the file as the pipeline gave it and by how the image is known. A reader that skips it
+a drift check, the one the post-verify stage counts; and where it carries test reports, reports the record's build
+names, by the digest of the file as the pipeline gave it. A reader that skips it
 takes each input's environment as the record states it.
 """
 
@@ -18,27 +18,19 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from pydantic import ValidationError
-
-from iltero_schemas.canonical import canonical_bytes, digest
-from iltero_schemas.canonical.common.encoding import CanonicalizationError
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.image.build import ImageBuild, reports_named_by_the_build
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.context import MAX_INPUT_BYTES, AssuranceContext
+from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.given_file_digests import form_problem
-from iltero_schemas.models.common.strict_json import strict_json
+from iltero_schemas.models.common.kept_input_reader import read_kept_input
 from iltero_schemas.models.iac.given_file_digests import context_given_file_digests
 from iltero_schemas.models.iac.state_digests import context_states, state_form_problem
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
-    from iltero_schemas.models.image.build_reports import ScanReport, TestReport
+    from iltero_schemas.models.image.build_reports import TestReport
 
-INPUT_NOT_GIVEN = "names an evaluation input the stage did not keep, or one whose bytes have another digest"
-INPUT_TOO_LARGE = f"names an evaluation input larger than an input may be ({MAX_INPUT_BYTES} bytes)"
-INPUT_NOT_CANONICAL = "names an evaluation input not kept as canonical JSON"
-NOT_AN_INPUT = "names a kept file that is not an evaluation input"
 ANOTHER_ENVIRONMENT = "names an evaluation input about another environment than the record's"
 ANOTHER_CHANGE = "names an evaluation input about another change than the record's"
 ANOTHER_APPLY_JOB = "names an evaluation input whose apply job's facts or approvals are not the ones its stage kept"
@@ -52,26 +44,7 @@ STATE_DIGEST_OF_ANOTHER_RUN = (
 ANOTHER_DEPLOYMENT = "names an evaluation input about another deployment than the record's"
 ANOTHER_DRIFT_CHECK = "names an evaluation input whose drift check is not the one the post-verify stage counts"
 ANOTHER_REPLAN_CHECK = "names an evaluation input whose re-plan check is not the record's"
-REPORT_NOT_KEPT = "names an evaluation input that names a test or scan report the record's build does not name"
-
-
-def _read(data: bytes | None, named: str) -> AssuranceContext | str:
-    """The kept input ``named``, or the problem with it."""
-    if data is not None and len(data) > MAX_INPUT_BYTES:
-        return INPUT_TOO_LARGE
-    if data is None or digest(data) != named:
-        return INPUT_NOT_GIVEN
-    try:
-        document = strict_json(data, "an evaluation input")
-        canonical = canonical_bytes(document)
-    except (ValueError, CanonicalizationError):
-        return INPUT_NOT_CANONICAL
-    if canonical != data:
-        return INPUT_NOT_CANONICAL
-    try:
-        return AssuranceContext.model_validate(document)
-    except ValidationError:
-        return NOT_AN_INPUT
+REPORT_NOT_KEPT = "names an evaluation input that names a test report the record's build does not name"
 
 
 def _problem(car: CAR, stage: Stage, context: AssuranceContext) -> str | None:
@@ -102,7 +75,7 @@ def _problem(car: CAR, stage: Stage, context: AssuranceContext) -> str | None:
     held = ACTIVITIES[car.change.activity].input_parts_of_the_record(car, stage)
     if any(getattr(context, part) != value for part, value in held.items()):
         return ANOTHER_REPLAN_CHECK
-    reports: list[TestReport | ScanReport] = [*(context.tests or []), *(context.scans or [])]
+    reports: list[TestReport] = list(context.tests or [])
     if reports and not (isinstance(car.change, ImageBuild) and reports_named_by_the_build(car, car.change, reports)):
         return REPORT_NOT_KEPT
     return None
@@ -120,7 +93,7 @@ def kept_input_problems(car: CAR, inputs: Mapping[str, bytes]) -> list[tuple[str
             continue
         key = (named, event.evaluation.stage)
         if key not in read:
-            context = _read(inputs.get(named), named)
+            context = read_kept_input(inputs.get(named), named)
             read[key] = context if isinstance(context, str) else _problem(car, event.evaluation.stage, context)
         if read[key] is not None:
             problems.append((f"events.{index}.provenance.input_digest", str(read[key])))

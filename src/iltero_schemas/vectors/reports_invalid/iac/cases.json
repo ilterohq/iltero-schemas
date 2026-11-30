@@ -706,7 +706,7 @@
         "key_id": "dev-run-statements",
         "listed_in": "iltero",
         "operator": null,
-        "trust_data_digest": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31"
+        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
       }
     },
     "remove": [],

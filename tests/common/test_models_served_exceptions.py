@@ -14,12 +14,17 @@ from iltero_schemas.models.common.car import MAX_EVENTS
 from iltero_schemas.models.common.fields import AssertionRef, Identity
 from iltero_schemas.models.common.served_exceptions import (
     MAX_EXCEPTED_FAILURES,
-    ExceptedFailure,
     ServedException,
     ServedExceptions,
     ServedExceptionsUsed,
     served_exception_for,
     sorted_excepted_failures,
+)
+from iltero_schemas.models.iac.resource_exceptions import (
+    NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE,
+    ExceptedResourceFailure,
+    ResourcesScope,
+    resource_scope_key,
 )
 from tests.conftest import VECTORS
 
@@ -82,7 +87,9 @@ def test_a_served_exception_never_says_true_or_false_about_who_started_the_run()
 @pytest.mark.parametrize("assertion_id", sorted(BUILT_IN_IDS))
 def test_a_served_exception_never_covers_any_built_in(assertion_id: str) -> None:
     scope = {**EXCEPTION["scope"], "assertion": {**EXCEPTION["scope"]["assertion"], "id": assertion_id}}
-    with pytest.raises(ValidationError, match="never covers a built-in assertion"):
+    # An image built-in is refused first as no assertion of a change made with an IaC tool.
+    refusal = "never covers a built-in assertion" if ".IAC." in assertion_id else "of a change made with an IaC tool"
+    with pytest.raises(ValidationError, match=refusal):
         ServedException.model_validate({**EXCEPTION, "scope": scope})
 
 
@@ -94,6 +101,7 @@ def test_a_served_exception_lasts_at_most_a_year() -> None:
 
 SERVED_TO_THE_PLAN = ServedExceptions.model_validate(DOCUMENT).spec.exceptions
 COVERED = SERVED_TO_THE_PLAN[1]
+assert isinstance(COVERED.scope, ResourcesScope)
 LOGS = COVERED.scope.resources[0]
 IN_FORCE = "2026-09-22T13:00:13.568Z"
 
@@ -101,7 +109,14 @@ IN_FORCE = "2026-09-22T13:00:13.568Z"
 def _for(
     assertion: AssertionRef = COVERED.scope.assertion, environment: str | None = "production", at: str = IN_FORCE
 ) -> ServedException | str:
-    return served_exception_for(SERVED_TO_THE_PLAN, assertion, LOGS, environment, at)
+    return served_exception_for(
+        SERVED_TO_THE_PLAN,
+        assertion,
+        [resource_scope_key(LOGS)],
+        environment,
+        at,
+        NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE,
+    )
 
 
 def test_a_served_exception_covers_a_failed_result_of_the_assertion_document_it_was_approved_for() -> None:
@@ -137,7 +152,14 @@ def test_no_served_exception_covers_a_failed_result_and_says_why(change: dict[st
 def test_a_served_exception_approved_after_the_stages_time_covers_nothing() -> None:
     late = {**DOCUMENT["spec"]["exceptions"][1], "approved_at": "2026-09-23T00:00:00Z"}
     exceptions = [ServedException.model_validate(late)]
-    found = served_exception_for(exceptions, COVERED.scope.assertion, LOGS, "production", IN_FORCE)
+    found = served_exception_for(
+        exceptions,
+        COVERED.scope.assertion,
+        [resource_scope_key(LOGS)],
+        "production",
+        IN_FORCE,
+        NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE,
+    )
     assert found == "approved_after_the_reference_time"
 
 
@@ -147,6 +169,7 @@ def test_the_reasons_any_exception_gives_come_before_those_only_a_served_one_giv
 
 
 FAILURE = {
+    "kind": "resources",
     "assertion": EXCEPTION["scope"]["assertion"],
     "resource": EXCEPTION["scope"]["resources"][0],
     "engine": "opa",
@@ -159,7 +182,7 @@ def test_a_stage_names_each_failed_result_a_served_exception_covers_once_in_orde
     later = {**FAILURE, "engine": "trivy"}
     ServedExceptionsUsed.model_validate({**USED, "excepted_failures": [FAILURE, later]})
     for failures in ([later, FAILURE], [FAILURE, FAILURE]):
-        with pytest.raises(ValidationError, match="sorted by assertion id, resource and engine, each once"):
+        with pytest.raises(ValidationError, match="sorted by assertion id, kind, resource and engine, each once"):
             ServedExceptionsUsed.model_validate({**USED, "excepted_failures": failures})
 
 
@@ -183,7 +206,7 @@ def test_a_stage_may_name_as_many_excepted_failures_as_a_record_holds_events() -
 
 def test_the_order_a_stage_lists_its_excepted_failures_in_is_one_function() -> None:
     later = {**FAILURE, "engine": "trivy"}
-    failures = [ExceptedFailure.model_validate(item) for item in (later, FAILURE)]
+    failures = [ExceptedResourceFailure.model_validate(item) for item in (later, FAILURE)]
     assert [failure.engine for failure in sorted_excepted_failures(failures)] == ["opa", "trivy"]
 
 

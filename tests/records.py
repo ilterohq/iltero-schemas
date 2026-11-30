@@ -27,7 +27,7 @@ from iltero_schemas.models.common.stages import REDACTED_INPUT_KIND, STAGES_THAT
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.profiles import reads_part
 from iltero_schemas.scanner_check_mappings.iac.shipped import SHIPPED_MAPPING, SHIPPED_MAPPING_DIGEST
-from iltero_schemas.scanners.iac.runs import scanner_configuration_digest
+from iltero_schemas.scanners.iac.runs import iac_scanner_configuration_digest
 from iltero_schemas.vectors.kept_files import case_files_of, kept_files_of
 from iltero_schemas.vectors.record_cases import case_document, valid_case
 from iltero_schemas.vectors.run_digest_key import vector_run_digest_key
@@ -256,10 +256,10 @@ def ran_by_the_cli(document: dict[str, Any]) -> None:
             report.update(
                 ran_by=ILTERO_CLI,
                 scanner_digest=CLI_RAN_DIGEST,
-                platform=platforms.get(name, "linux-x86_64"),
+                scanner_platform=platforms.get(name, "linux-x86_64"),
                 python_version="cp312" if report["tool"] in INSTALLED_AS_PYTHON_PACKAGES else None,
                 outbound_network="not_blocked",
-                configuration_digest=scanner_configuration_digest(report["tool"], "plan"),
+                configuration_digest=iac_scanner_configuration_digest(report["tool"], "plan"),
             )
 
 
@@ -332,7 +332,7 @@ SCANNERS: dict[str, Any] = {
             "tool_version": "3.3.8",
             "ran_by": "pipeline",
             "scanner_digest": None,
-            "platform": None,
+            "scanner_platform": None,
             "python_version": None,
             "outbound_network": None,
             "configuration_digest": None,
@@ -405,14 +405,6 @@ def every_kept_copy(file_name: str) -> list[bytes]:
         )
         copies += [data for path, data in files.items() if PurePosixPath(path).name == file_name]
     return copies
-
-
-def kept_files_by_digest(name: str) -> dict[str, bytes]:
-    """The files the record ``name`` (``iac/local_run``) kept that the vectors hold, by the digest its register names
-    each by."""
-    record = json.loads((VECTORS / "records" / f"{name}.json").read_text(encoding="utf-8"))
-    files = kept_files_of(name)
-    return {ref["digest"]: files[ref["path"]] for ref in record["evidence_refs"] if ref["path"] in files}
 
 
 # The project file that leaves a stage out of a record built by ``stage_record``.

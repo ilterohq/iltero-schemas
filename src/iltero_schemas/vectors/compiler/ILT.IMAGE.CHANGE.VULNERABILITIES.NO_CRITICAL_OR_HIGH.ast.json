@@ -1,0 +1,46 @@
+{
+  "assert": {
+    "not": {
+      "exists": {
+        "in": "vulnerability_findings",
+        "where": {
+          "exists": {
+            "in": "item.findings",
+            "where": {
+              "all": [
+                {
+                  "predicate": {
+                    "literal": [
+                      "critical",
+                      "high"
+                    ],
+                    "op": "in",
+                    "path": "item.severity"
+                  }
+                },
+                {
+                  "predicate": {
+                    "literal": false,
+                    "op": "equal",
+                    "path": "item.vendor_says_not_affected"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "ast_version": 1,
+  "change_type": "image_release",
+  "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+  "stage": "pre_deploy",
+  "target": {
+    "kind": "change",
+    "resources": []
+  },
+  "type": "process",
+  "version": "1.0.0",
+  "when": null
+}

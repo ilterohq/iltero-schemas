@@ -153,16 +153,30 @@ def _index(*manifests: Mapping[str, object]) -> bytes:
     return json.dumps({"schemaVersion": 2, "manifests": list(manifests)}).encode()
 
 
-ATTESTATION = {
-    "digest": "sha256:" + "9" * 64,
-    "annotations": {"vnd.docker.reference.type": "attestation-manifest"},
-    "platform": {"os": "unknown", "architecture": "unknown"},
-}
+def _attestation(of: str | None) -> dict[str, object]:
+    """An attestation manifest describing the platform image ``of``, or naming none."""
+    annotations = {"vnd.docker.reference.type": "attestation-manifest"}
+    if of is not None:
+        annotations["vnd.docker.reference.digest"] = of
+    return {
+        "digest": "sha256:" + "9" * 64,
+        "annotations": annotations,
+        "platform": {"os": "unknown", "architecture": "unknown"},
+    }
+
+
+ATTESTATION = _attestation(AMD)
 
 
 def test_the_platform_digests_are_read_from_the_raw_index_without_its_attestation_manifests() -> None:
     index = _index({"digest": ARM}, {"digest": AMD}, ATTESTATION, {"digest": AMD})
     assert platform_digests_of(index) == [AMD, ARM]
+
+
+@pytest.mark.parametrize("described", [None, ARM, "sha256:" + "8" * 64], ids=["none", "unlisted", "another image"])
+def test_an_attestation_manifest_that_names_no_platform_image_the_index_lists_is_refused(described: str | None) -> None:
+    with pytest.raises(ValueError, match="names a platform image the index lists"):
+        platform_digests_of(_index({"digest": AMD}, _attestation(described)))
 
 
 def test_a_manifest_of_a_real_platform_is_a_platform_whatever_its_annotations_say() -> None:
@@ -172,7 +186,8 @@ def test_a_manifest_of_a_real_platform_is_a_platform_whatever_its_annotations_sa
 
 def test_an_index_listing_more_platform_images_than_a_record_keeps_is_refused() -> None:
     platforms = [{"digest": f"sha256:{number:064x}"} for number in range(MAX_PLATFORM_DIGESTS + 1)]
-    assert len(platform_digests_of(_index(*platforms[:-1], platforms[0], ATTESTATION))) == MAX_PLATFORM_DIGESTS
+    attestation = _attestation(str(platforms[0]["digest"]))
+    assert len(platform_digests_of(_index(*platforms[:-1], platforms[0], attestation))) == MAX_PLATFORM_DIGESTS
     with pytest.raises(ValueError, match=f"an image index lists at most {MAX_PLATFORM_DIGESTS} platform images"):
         platform_digests_of(_index(*platforms))
     # The index is refused at its 65th platform image, before the rest is read.

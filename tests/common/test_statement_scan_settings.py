@@ -6,7 +6,7 @@ these comparisons."""
 from __future__ import annotations
 
 import copy
-import sys
+import dataclasses
 from collections.abc import Callable
 from typing import Any
 
@@ -14,15 +14,14 @@ import pytest
 
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.change_types import ACTIVITIES
-from iltero_schemas.change_types.common.activity import Activity
 from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.statement import differences, scan_settings
 from iltero_schemas.vectors.record_cases import case_document, valid_case
 from iltero_schemas.vectors.vector_run_statements import served_scan_settings
-from tests.image.cited_scan_records import SCANNING_DEPLOY, scanned_deploy
-from tests.image.vulnerability_scan_records import SCANNING_BUILD, scanned_build
+from tests.image.cited_scan_records import scanned_deploy
+from tests.image.vulnerability_scan_records import scanned_build
 from tests.statements import IMAGE_DEPLOY, Edit, compare_with_statement, differences_of, sets_in_predicate
 
 OTHER = "sha256:" + "0" * 63 + "1"
@@ -35,9 +34,8 @@ IMAGE_BUILD_RECORD = "image/tracked_run_build.json"
     ids=["exactly the allowance before", "a microsecond more", "after the token"],
 )
 def test_a_scanner_report_written_before_the_token_was_issued_beyond_the_runners_clock_allowance_differs(
-    issued: str, differs: bool, monkeypatch: pytest.MonkeyPatch
+    issued: str, differs: bool
 ) -> None:
-    monkeypatch.setattr(scan_settings, "ACTIVITIES", {**ACTIVITIES, SCANNING_BUILD.name: SCANNING_BUILD})
     car = scanned_build(tracked=True)
     found = compare_with_statement(
         sets_in_predicate(["units", 0, "stages", 0, "token_issued_at"], issued), IMAGE_BUILD_RECORD, car
@@ -53,9 +51,16 @@ def test_a_scanner_report_written_before_the_token_was_issued_beyond_the_runners
     )
 
 
-def test_a_scanner_report_is_compared_with_the_token_only_at_a_stage_that_keeps_scanner_reports() -> None:
+def test_a_scanner_report_is_compared_with_the_token_only_at_a_stage_that_keeps_scanner_reports(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     edit = sets_in_predicate(["units", 0, "stages", 0, "token_issued_at"], "2026-11-26T00:30:00Z")
-    found = compare_with_statement(edit, IMAGE_BUILD_RECORD, scanned_build(tracked=True)).differences
+    car = scanned_build(tracked=True)
+    found = compare_with_statement(edit, IMAGE_BUILD_RECORD, car).differences
+    assert "scanner_report_written_before_token_issued" in [d.reason for d in found]
+    keeping_none = dataclasses.replace(ACTIVITIES["image_build"], stages_that_keep_scanner_reports=frozenset())
+    monkeypatch.setattr(scan_settings, "ACTIVITIES", {**ACTIVITIES, "image_build": keeping_none})
+    found = compare_with_statement(edit, IMAGE_BUILD_RECORD, car).differences
     assert "scanner_report_written_before_token_issued" not in [d.reason for d in found]
 
 
@@ -157,27 +162,16 @@ def _image_activities_keeping_scanner_reports() -> list[str]:
 
 def test_an_image_stage_keeps_scanner_reports_only_where_the_run_statement_compares_what_the_server_served() -> None:
     keeping = _image_activities_keeping_scanner_reports()
-    if not keeping:
-        return
+    assert keeping == ["image_build", "image_deploy"]
     missing = _comparisons_missing_for_kept_scans()
     assert missing == [], f"{', '.join(keeping)} keeps scanner reports without these comparisons: " + "; ".join(missing)
 
 
-@pytest.mark.parametrize("activity", [SCANNING_BUILD, SCANNING_DEPLOY], ids=lambda activity: activity.name)
-def test_an_image_activity_keeping_scanner_reports_passes_the_gate_with_every_comparison(
-    activity: Activity, monkeypatch: pytest.MonkeyPatch
+def test_image_activities_keeping_scanner_reports_without_the_comparisons_are_refused_by_the_gate(
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(sys.modules[__name__], "ACTIVITIES", {**ACTIVITIES, activity.name: activity})
-    test_an_image_stage_keeps_scanner_reports_only_where_the_run_statement_compares_what_the_server_served()
-
-
-@pytest.mark.parametrize("activity", [SCANNING_BUILD, SCANNING_DEPLOY], ids=lambda activity: activity.name)
-def test_an_image_activity_keeping_scanner_reports_without_the_comparisons_is_refused_by_the_gate(
-    activity: Activity, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(sys.modules[__name__], "ACTIVITIES", {**ACTIVITIES, activity.name: activity})
     monkeypatch.setattr(differences, "scan_settings_differences", lambda _car, _stage, _settings, _build: [])
-    match = f"{activity.name} keeps scanner reports without these comparisons: no diff"
+    match = "image_build, image_deploy keeps scanner reports without these comparisons: no diff"
     with pytest.raises(AssertionError, match=match):
         test_an_image_stage_keeps_scanner_reports_only_where_the_run_statement_compares_what_the_server_served()
 

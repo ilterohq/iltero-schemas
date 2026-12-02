@@ -151,6 +151,12 @@ REQUIRED_SCANNER_SETTINGS: Mapping[str, Mapping[str, Mapping[str, str]]] = Mappi
 )
 
 
+def image_scans_run_on(platform: str) -> bool:
+    """Whether image scans run on ``platform``, in the policy evaluator's words (``opa.platform_key``): Linux and macOS
+    only, so never Windows."""
+    return platform.partition("-")[0] in IMAGE_SCAN_SYSTEMS
+
+
 def _image_run(tool: str, kind: str, raw: Any) -> ScannerRun:
     where = f"{tool}.{kind}"
     run = parse_scanner_run(raw, where, declares_its_effects=True)
@@ -268,7 +274,7 @@ def filled_image_scanner_run(
     run = IMAGE_SCANNER_RUNS[tool][kind]
     if tool not in SCANNER_PIN.tools:
         raise ValueError(f"the scanner pin holds no release of {tool}, so the Iltero CLI runs none")
-    if platform.partition("-")[0] not in IMAGE_SCAN_SYSTEMS:
+    if not image_scans_run_on(platform):
         raise ValueError(f"image scans run on Linux and macOS only, not on {platform}")
     filled = fill_scanner_run(run, values, False, f"the {tool} {kind} run")
     _check_values(values)

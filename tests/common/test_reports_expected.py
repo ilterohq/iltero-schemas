@@ -311,7 +311,8 @@ STATEMENT_RESULTS = (
 
 
 # The results whose case needs a record the Iltero CLI writes of an image build with vulnerability scans, or of a deploy
-# of such a build, which no record vector holds until a stage of an image activity keeps scanner reports;
+# of such a build, which no record vector holds until the Iltero CLI writes a record of an image build with
+# vulnerability scans;
 # ``tests/common/test_statement_scan_settings.py`` covers each on a record built in the test.
 WITHOUT_A_SCANNED_IMAGE_RECORD = frozenset(
     {

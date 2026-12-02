@@ -13,14 +13,13 @@ import pytest
 from iltero_schemas.change_types.common.activity import Activity
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.models.common import pinned_scanner
-from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.pinned_scanner import (
     pinned_scanner_problems,
     scanner_pin_coverage_problems,
     unpinned_scanners,
 )
-from iltero_schemas.scanners.common.pin import SCANNER_PIN, ScannerPin
+from iltero_schemas.scanners.common.pin import SCANNER_PIN
 from tests.conftest import VECTORS
 from tests.records import ran_by_the_cli
 
@@ -166,32 +165,32 @@ def test_each_run_is_compared_with_the_runs_of_its_record_s_activity(monkeypatch
     ]
 
 
-def _with_grype(pin: ScannerPin) -> ScannerPin:
-    """``pin`` with a release of Grype, built from its Trivy release, as the pin holds it once Grype is pinned."""
-    return dataclasses.replace(pin, programs={**pin.programs, "grype": pin.programs["trivy"]})
-
-
 def test_a_scanner_only_activities_that_keep_no_scanner_reports_name_may_be_left_unpinned() -> None:
     unpinned = unpinned_scanners(dataclasses.replace(SCANNER_PIN, programs={}), ACTIVITIES)
     assert unpinned["trivy"] == ("iac_change", "image_build", "image_deploy")
-    assert unpinned_scanners(_with_grype(SCANNER_PIN), ACTIVITIES) == {}
+    assert unpinned_scanners(SCANNER_PIN, ACTIVITIES) == {}
     assert scanner_pin_coverage_problems(SCANNER_PIN, ACTIVITIES) == []
-    assert scanner_pin_coverage_problems(_with_grype(SCANNER_PIN), ACTIVITIES) == []
+    kept_none = {
+        name: dataclasses.replace(activity, stages_that_keep_scanner_reports=frozenset())
+        for name, activity in ACTIVITIES.items()
+    }
+    assert scanner_pin_coverage_problems(dataclasses.replace(SCANNER_PIN, programs={}), kept_none) == []
 
 
 def test_the_pin_holds_every_scanner_an_activity_that_keeps_scanner_reports_may_name() -> None:
     assert scanner_pin_coverage_problems(dataclasses.replace(SCANNER_PIN, programs={}), ACTIVITIES) == [
-        "the scanner pin holds no release of trivy, which a record of iac_change may name a run of"
+        "the scanner pin holds no release of grype, which a record of image_build may name a run of",
+        "the scanner pin holds no release of grype, which a record of image_deploy may name a run of",
+        "the scanner pin holds no release of trivy, which a record of iac_change may name a run of",
+        "the scanner pin holds no release of trivy, which a record of image_build may name a run of",
+        "the scanner pin holds no release of trivy, which a record of image_deploy may name a run of",
     ]
-    image_build = dataclasses.replace(
-        ACTIVITIES["image_build"], stages_that_keep_scanner_reports=frozenset({Stage.PLAN})
-    )
-    keeping = {**ACTIVITIES, "image_build": image_build}
     without_grype = dataclasses.replace(SCANNER_PIN, programs={"trivy": SCANNER_PIN.programs["trivy"]})
-    assert scanner_pin_coverage_problems(without_grype, keeping) == [
-        "the scanner pin holds no release of grype, which a record of image_build may name a run of"
+    assert scanner_pin_coverage_problems(without_grype, ACTIVITIES) == [
+        "the scanner pin holds no release of grype, which a record of image_build may name a run of",
+        "the scanner pin holds no release of grype, which a record of image_deploy may name a run of",
     ]
-    assert scanner_pin_coverage_problems(_with_grype(without_grype), keeping) == []
+    assert scanner_pin_coverage_problems(SCANNER_PIN, ACTIVITIES) == []
 
 
 def test_a_run_that_reached_another_network_than_its_reviewed_run_allows_is_listed(

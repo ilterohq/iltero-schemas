@@ -1075,5 +1075,43 @@
       "/evidence_refs/0/source/name": "buildx-metadata-made-from-local-context-min.json"
     },
     "remove": []
+  },
+  {
+    "name": "image_build_naming_a_vulnerability_scan_that_did_not_scan_the_platform_image",
+    "vector": "image/local_run_build_with_a_build_commit.json",
+    "set": {
+      "/change/vulnerability_scans": {
+        "scanner_requirements": [
+          {
+            "any_of": [
+              "trivy"
+            ]
+          }
+        ],
+        "vulnerability_database_age_limit_days": null,
+        "scanner_pin_digest": null,
+        "scans": [
+          {
+            "tool": "trivy",
+            "run_details": null,
+            "platform_digest": "sha256:906da7c3e2fbdcc770aa397df52d3735d20505ae40e39f95b127845c9bbefcdc",
+            "report_evidence_ref": null,
+            "platform_manifest_evidence_ref": null,
+            "package_counts_evidence_ref": null,
+            "report_time": null,
+            "databases": [],
+            "scan_read": false,
+            "reasons": [
+              "platform_image_not_scanned"
+            ],
+            "refused_report": null,
+            "refused_package_counts": null
+          }
+        ]
+      },
+      "/coverage/subjects_in_scope/source_digest": "sha256:d837a745160e5e80b1aba7f649129a63ff8f24bd783328a113fe4dbdb972e93a",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:d837a745160e5e80b1aba7f649129a63ff8f24bd783328a113fe4dbdb972e93a"
+    },
+    "remove": []
   }
 ]

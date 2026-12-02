@@ -3719,11 +3719,11 @@
       "/evidence_refs/18/digest": "sha256:863d989eb393325ace24a05a3ab7904001bcb8a2f3bcb08db32a6bcfe035eabe",
       "/evidence_refs/18/path": "units/root/pre_deploy/contexts/sha256-863d989eb393325ace24a05a3ab7904001bcb8a2f3bcb08db32a6bcfe035eabe",
       "/evidence_refs/18/ref_id": "sha256-863d989eb393325ace24a05a3ab7904001bcb8a2f3bcb08db32a6bcfe035eabe",
-      "/evidence_refs/48/digest": "sha256:f9c06aefa793a61c1cd3b21d152570ae4e442e989c2fa072e9c23b0e2777ddd4",
+      "/evidence_refs/48/digest": "sha256:3be5f274ed5ceebbd59a7a2330a1be331a011e7d03b3121d93b1066e7eb4e379",
       "/evidence_refs/48/size_bytes": 23387,
       "/stages/pre_deploy/approvals/0/subject/digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "/stages/pre_deploy/coverage/subjects_in_scope/source_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-      "/stages/pre_deploy/events/digest": "sha256:f9c06aefa793a61c1cd3b21d152570ae4e442e989c2fa072e9c23b0e2777ddd4",
+      "/stages/pre_deploy/events/digest": "sha256:3be5f274ed5ceebbd59a7a2330a1be331a011e7d03b3121d93b1066e7eb4e379",
       "/evidence_refs/10/size_bytes": 4915,
       "/evidence_refs/11/size_bytes": 4910,
       "/evidence_refs/12/size_bytes": 4934,
@@ -3988,8 +3988,8 @@
       "/events/1/provenance/checked_content/digest": "hmac-sha256:7777777777777777777777777777777777777777777777777777777777777777",
       "/events/7/provenance/checked_content/digest": "hmac-sha256:7777777777777777777777777777777777777777777777777777777777777777",
       "/events/8/provenance/checked_content/digest": "hmac-sha256:7777777777777777777777777777777777777777777777777777777777777777",
-      "/evidence_refs/48/digest": "sha256:d72b7bc2ae9ba9b688d38d89ec37c0dbc735191464890ab46e4b3a2f89479398",
-      "/stages/pre_deploy/events/digest": "sha256:d72b7bc2ae9ba9b688d38d89ec37c0dbc735191464890ab46e4b3a2f89479398"
+      "/evidence_refs/48/digest": "sha256:2ccd0c094641309ca65d22c043dae7eecdf160a0cdb14eaeafc5659af4fbab68",
+      "/stages/pre_deploy/events/digest": "sha256:2ccd0c094641309ca65d22c043dae7eecdf160a0cdb14eaeafc5659af4fbab68"
     },
     "remove": [],
     "message": "every event names the content the record's change checked"
@@ -4903,7 +4903,7 @@
       "/coverage/status_counts/pass": 8,
       "/evidence_refs/47/digest": "sha256:53eb3a6c5cf9c1cdde552d0e5d26f97a55ea70e453c89e982e9259e45590b40f",
       "/evidence_refs/47/size_bytes": 9431,
-      "/evidence_refs/48/digest": "sha256:38282902b4a95f59a1a349aa9f0dcbfef572639209874c6c0ef28b40c2dd15ec",
+      "/evidence_refs/48/digest": "sha256:b2f94d441a0f3117f92e70dc95baf52933c92ecd343d4df55a220b267f002370",
       "/evidence_refs/48/size_bytes": 21099,
       "/stages/pre_deploy/assertions/count": 8,
       "/stages/pre_deploy/assertions/digest": "sha256:53eb3a6c5cf9c1cdde552d0e5d26f97a55ea70e453c89e982e9259e45590b40f",
@@ -4915,7 +4915,7 @@
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
       "/stages/pre_deploy/events/count": 8,
-      "/stages/pre_deploy/events/digest": "sha256:38282902b4a95f59a1a349aa9f0dcbfef572639209874c6c0ef28b40c2dd15ec"
+      "/stages/pre_deploy/events/digest": "sha256:b2f94d441a0f3117f92e70dc95baf52933c92ecd343d4df55a220b267f002370"
     },
     "remove": [
       "/coverage/subjects_per_assertion/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0",
@@ -4959,13 +4959,13 @@
       "/coverage/evaluations": 12,
       "/coverage/evaluator_status_counts/opa/pass": 10,
       "/coverage/status_counts/pass": 10,
-      "/evidence_refs/48/digest": "sha256:65bb9cc420053695fe09c5c1955ad7d5383ef25e0e572cf813226f05607eeb05",
+      "/evidence_refs/48/digest": "sha256:5da4a958f845221e42cb3e3ef871a3a18112eeb5803468cfa02e12d2cadf6121",
       "/evidence_refs/48/size_bytes": 25671,
       "/stages/pre_deploy/coverage/evaluations": 10,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 9,
       "/stages/pre_deploy/coverage/status_counts/pass": 9,
       "/stages/pre_deploy/events/count": 10,
-      "/stages/pre_deploy/events/digest": "sha256:65bb9cc420053695fe09c5c1955ad7d5383ef25e0e572cf813226f05607eeb05",
+      "/stages/pre_deploy/events/digest": "sha256:5da4a958f845221e42cb3e3ef871a3a18112eeb5803468cfa02e12d2cadf6121",
       "/events/-": {
         "assertion": {
           "digest": "sha256:dd7cc3120203e76fafda23c7a04a6391efc746048fda00ac0b99056f54506cbb",
@@ -5041,7 +5041,7 @@
             "type": "workload"
           },
           "served_by": "server",
-          "input_digest": "sha256:f73792e72c8e91c491346716e2623757cc0eac048eaef8ab7416aa0c4c00a70d",
+          "input_digest": "sha256:ddca3e03541d0b442d926e8e44fdb945b0519a8202a32ce3d764420bf213565f",
           "run": {
             "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
             "unit": "root"
@@ -5061,7 +5061,7 @@
           "kind": "change"
         }
       },
-      "/events/11/provenance/input_digest": "sha256:f73792e72c8e91c491346716e2623757cc0eac048eaef8ab7416aa0c4c00a70d"
+      "/events/11/provenance/input_digest": "sha256:ddca3e03541d0b442d926e8e44fdb945b0519a8202a32ce3d764420bf213565f"
     },
     "remove": [],
     "message": "the pre_deploy stage evaluates ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED at most once, so it keeps one reading"

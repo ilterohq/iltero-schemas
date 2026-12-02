@@ -68,6 +68,7 @@ The first release of `iltero-schemas`, the contract every Iltero tool shares.
   environment always requires one.
 - A starter that the job deploying a change ran from a pipeline definition its environment lists, failing when the
   environment lists none.
+- A job started by a protected tag is admitted by its branch's listed pipeline definition.
 
 ### Evaluator pin
 

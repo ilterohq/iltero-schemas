@@ -14,23 +14,42 @@ spec:
     exists:
       in: organization_scope.environment.allowed_pipeline_definitions
       where:
-        all:
-          - path: item.repository
-            equal:
-              path: verified_source.job_definition.repository
-          - path: item.path
-            equal:
-              path: verified_source.job_definition.path
-          - any:
-              - all:
-                  - path: item.ref
-                    not_equal: null
-                  - path: item.ref
-                    equal:
-                      path: verified_source.job_definition.ref
-              - all:
-                  - path: item.commit
-                    not_equal: null
-                  - path: item.commit
-                    equal:
-                      path: verified_source.job_definition.commit
+        any:
+          - all:
+              - path: item.repository
+                equal:
+                  path: verified_source.job_definition.repository
+              - path: item.path
+                equal:
+                  path: verified_source.job_definition.path
+              - any:
+                  - all:
+                      - path: item.ref
+                        not_equal: null
+                      - path: item.ref
+                        equal:
+                          path: verified_source.job_definition.ref
+                  - all:
+                      - path: item.commit
+                        not_equal: null
+                      - path: item.commit
+                        equal:
+                          path: verified_source.job_definition.commit
+          - all:
+              - path: verified_source.job_definition_admitted_by_protected_tag
+                not_equal: null
+              - path: verified_source.job_definition_admitted_by_protected_tag.repository
+                equal:
+                  path: verified_source.job_definition.repository
+              - path: verified_source.job_definition_admitted_by_protected_tag.path
+                equal:
+                  path: verified_source.job_definition.path
+              - path: item.repository
+                equal:
+                  path: verified_source.job_definition.repository
+              - path: item.path
+                equal:
+                  path: verified_source.job_definition.path
+              - path: item.ref
+                equal:
+                  path: verified_source.job_definition_admitted_by_protected_tag.ref

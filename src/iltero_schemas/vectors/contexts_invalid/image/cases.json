@@ -330,7 +330,8 @@
           "path": ".github/workflows/deploy.yml",
           "ref": "refs/heads/main",
           "commit": "c84e7a1000000000000000000000000000000000"
-        }
+        },
+        "job_definition_admitted_by_protected_tag": null
       }
     },
     "remove": [],
@@ -351,5 +352,20 @@
     },
     "remove": [],
     "message": "an environment's allowed pipeline definitions hold the unknown marker exactly when its production flag does"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_in_a_build_input_that_names_no_environment",
+    "vector": "image/plan_artifact.json",
+    "set": {
+      "/verified_source/job_definition/ref": "refs/tags/v1.2.0",
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "acme/api",
+        "path": ".github/workflows/build.yml",
+        "ref": "refs/heads/main",
+        "commit": null
+      }
+    },
+    "remove": [],
+    "message": "a job's definition is admitted by a protected tag only by an entry of the environment's allowed pipeline definitions"
   }
 ]

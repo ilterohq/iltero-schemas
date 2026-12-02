@@ -171,7 +171,16 @@ VERIFIED = {
     "ci_run_attempt": 1,
     "pipeline_definition": DEFINITION,
     "job_definition": DEFINITION,
+    "job_definition_admitted_by_protected_tag": None,
 }
+TAG_DEFINITION = {**DEFINITION, "ref": "refs/tags/v1.2.0"}
+BRANCH_ENTRY = {
+    "repository": "acme/api",
+    "path": ".github/workflows/deploy.yml",
+    "ref": "refs/heads/main",
+    "commit": None,
+}
+TAG_ADMITTED = {**VERIFIED, "job_definition": TAG_DEFINITION, "job_definition_admitted_by_protected_tag": BRANCH_ENTRY}
 
 
 def test_the_verified_source_names_its_commit_and_what_the_ci_identity_named() -> None:
@@ -186,6 +195,7 @@ def test_the_verified_source_names_its_commit_and_what_the_ci_identity_named() -
         "ci_run_attempt",
         "pipeline_definition",
         "job_definition",
+        "job_definition_admitted_by_protected_tag",
     ):
         with pytest.raises(ValidationError, match="Field required"):
             VerifiedSource.model_validate({key: value for key, value in VERIFIED.items() if key != field})
@@ -200,6 +210,40 @@ def test_the_verified_source_names_the_pipeline_definition_the_run_started_from_
         VerifiedSource.model_validate({**VERIFIED, "job_definition": {**shared, "commit": None}})
     with pytest.raises(ValidationError, match="relative path inside the project"):
         VerifiedSource.model_validate({**VERIFIED, "job_definition": {**shared, "path": "/etc/deploy.yml"}})
+
+
+def test_a_job_definition_read_at_a_tag_is_admitted_by_the_listed_branch_entry() -> None:
+    verified = VerifiedSource.model_validate(TAG_ADMITTED)
+    assert verified.job_definition_admitted_by_protected_tag is not None
+    assert verified.job_definition_admitted_by_protected_tag.ref == "refs/heads/main"
+
+
+@pytest.mark.parametrize(
+    "definition", [DEFINITION, {**DEFINITION, "ref": None}], ids=["read at a branch", "pinned to a commit"]
+)
+def test_a_job_definition_not_read_at_a_tag_is_not_admitted_by_a_protected_tag(definition: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError, match="admitted by a protected tag only when the job's definition was read"):
+        VerifiedSource.model_validate({**TAG_ADMITTED, "job_definition": definition})
+
+
+@pytest.mark.parametrize("changes", [{"repository": "acme/other"}, {"path": ".github/workflows/other.yml"}])
+def test_the_admitting_entry_names_the_repository_and_path_of_the_job_definition(changes: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError, match="names the same repository and path as the job's definition"):
+        VerifiedSource.model_validate(
+            {**TAG_ADMITTED, "job_definition_admitted_by_protected_tag": {**BRANCH_ENTRY, **changes}}
+        )
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [{"ref": "refs/tags/v1.2.0"}, {"ref": None, "commit": "a" * 40}],
+    ids=["a tag entry", "a commit entry"],
+)
+def test_the_admitting_entry_names_a_branch_and_no_commit(changes: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError, match="names a branch as its Git reference and no commit"):
+        VerifiedSource.model_validate(
+            {**TAG_ADMITTED, "job_definition_admitted_by_protected_tag": {**BRANCH_ENTRY, **changes}}
+        )
 
 
 def test_a_verified_run_attempt_counts_from_one() -> None:

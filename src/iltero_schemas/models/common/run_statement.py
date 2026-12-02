@@ -215,7 +215,9 @@ class Retention(StrictModel):
 class VerifiedCiJob(VerifiedSource):
     """The CI job the server verified held a stage's token: the CI run, repository, commit and pipeline definitions the
     CI system's identity named, and the job. ``ci_job_id`` is null when the CI system's identity names no job, as some
-    CI instances send none; a job never named is never called verified."""
+    CI instances send none; a job never named is never called verified. It also holds the server's
+    admission of the job's definition by a protected tag, which is the server's decision, not something the identity
+    named."""
 
     ci_job_id: Identifier | None
 
@@ -345,6 +347,17 @@ class RunClosePredicate(StrictModel):
             raise ValueError("a run names an environment exactly when it is not an image build")
         if self.run.environment is None and self.settings.allowed_pipeline_definitions:
             raise ValueError("a run of no environment names no allowed pipeline definitions")
+        allowed = self.settings.allowed_pipeline_definitions
+        if any(
+            stage.ci_job.job_definition_admitted_by_protected_tag is not None
+            and stage.ci_job.job_definition_admitted_by_protected_tag not in allowed
+            for unit in self.units
+            for stage in unit.stages
+        ):
+            raise ValueError(
+                "a stage's CI job is admitted by a protected tag only by an entry of the run's allowed pipeline "
+                "definitions"
+            )
         check_scanner_requirements(
             ACTIVITIES[self.run.activity],
             self.settings.scanner_requirements,

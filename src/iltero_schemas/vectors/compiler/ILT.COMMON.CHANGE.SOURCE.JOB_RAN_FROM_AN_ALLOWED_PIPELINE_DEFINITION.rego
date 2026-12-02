@@ -8,7 +8,7 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:552bde4c3874342ecd04317f8d864f492a4636407554ba62692f65b881d7f522"
+assertion_source_digest := "sha256:30f1ef83832c8f796eca903fbda6b56f79b8462bbc9c4a02bd42435487307db7"
 
 _has_when := false
 
@@ -16,18 +16,28 @@ _guard := _true
 
 _check := exists_of(lookup("organization_scope.environment.allowed_pipeline_definitions"), [where_1(e1) | some e1 in elements(lookup("organization_scope.environment.allowed_pipeline_definitions"))])
 
-where_1(item) := all_of([
-	predicate("equal", lookup_item(item, "item.repository"), lookup("verified_source.job_definition.repository")),
-	predicate("equal", lookup_item(item, "item.path"), lookup("verified_source.job_definition.path")),
-	any_of([
-		all_of([
-			predicate("not_equal", lookup_item(item, "item.ref"), literal(null)),
-			predicate("equal", lookup_item(item, "item.ref"), lookup("verified_source.job_definition.ref")),
+where_1(item) := any_of([
+	all_of([
+		predicate("equal", lookup_item(item, "item.repository"), lookup("verified_source.job_definition.repository")),
+		predicate("equal", lookup_item(item, "item.path"), lookup("verified_source.job_definition.path")),
+		any_of([
+			all_of([
+				predicate("not_equal", lookup_item(item, "item.ref"), literal(null)),
+				predicate("equal", lookup_item(item, "item.ref"), lookup("verified_source.job_definition.ref")),
+			]),
+			all_of([
+				predicate("not_equal", lookup_item(item, "item.commit"), literal(null)),
+				predicate("equal", lookup_item(item, "item.commit"), lookup("verified_source.job_definition.commit")),
+			]),
 		]),
-		all_of([
-			predicate("not_equal", lookup_item(item, "item.commit"), literal(null)),
-			predicate("equal", lookup_item(item, "item.commit"), lookup("verified_source.job_definition.commit")),
-		]),
+	]),
+	all_of([
+		predicate("not_equal", lookup("verified_source.job_definition_admitted_by_protected_tag"), literal(null)),
+		predicate("equal", lookup("verified_source.job_definition_admitted_by_protected_tag.repository"), lookup("verified_source.job_definition.repository")),
+		predicate("equal", lookup("verified_source.job_definition_admitted_by_protected_tag.path"), lookup("verified_source.job_definition.path")),
+		predicate("equal", lookup_item(item, "item.repository"), lookup("verified_source.job_definition.repository")),
+		predicate("equal", lookup_item(item, "item.path"), lookup("verified_source.job_definition.path")),
+		predicate("equal", lookup_item(item, "item.ref"), lookup("verified_source.job_definition_admitted_by_protected_tag.ref")),
 	]),
 ])
 

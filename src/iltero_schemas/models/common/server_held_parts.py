@@ -49,7 +49,7 @@ from iltero_schemas.models.common.fields import (
     parse_timestamp,
     plain_text,
 )
-from iltero_schemas.models.common.pipeline_definitions import PipelineDefinition
+from iltero_schemas.models.common.pipeline_definitions import AllowedPipelineDefinition, PipelineDefinition
 from iltero_schemas.models.iac.scanner_tools import IAC_SCANNER_TOOLS, IacScannerTool
 from iltero_schemas.models.image.attestation import ProvenancePredicateType
 from iltero_schemas.profiles import reads_checked_content
@@ -190,11 +190,40 @@ class VerifiedSource(CiRunSource):
     stage's reply (at pre-deploy, the job that applies the change; at an image build's plan stage, the build job), and
     what that identity named, with the repository's name: the pipeline definition the CI run started from
     (``pipeline_definition``), and the one the job's steps came from (``job_definition``), which is the same definition
-    when the job runs no shared one."""
+    when the job runs no shared one.
+
+    ``job_definition_admitted_by_protected_tag`` is null when the server did not admit the job's definition by a
+    protected tag. When set, it is the entry of the environment's allowed pipeline definitions, read at a
+    branch, that the server admitted the job's definition by, because the job started from a protected tag: the entry
+    being present is the server's word that the Git host reported the tag protected and that the job's commit is on
+    that branch."""
 
     repository: Identifier
     pipeline_definition: PipelineDefinition
     job_definition: PipelineDefinition
+    job_definition_admitted_by_protected_tag: AllowedPipelineDefinition | None
+
+    @model_validator(mode="after")
+    def _admitted_by_a_branch_entry_for_a_tag_read_definition(self) -> VerifiedSource:
+        entry = self.job_definition_admitted_by_protected_tag
+        if entry is None:
+            return self
+        job = self.job_definition
+        if job.ref is None or not job.ref.startswith("refs/tags/"):
+            raise ValueError(
+                "a job's definition is admitted by a protected tag only when the job's definition was read at a tag"
+            )
+        if (entry.repository, entry.path) != (job.repository, job.path):
+            raise ValueError(
+                "the allowed pipeline definition that admitted the job's definition by a protected tag names the "
+                "same repository and path as the job's definition"
+            )
+        if entry.ref is None or not entry.ref.startswith("refs/heads/") or entry.commit is not None:
+            raise ValueError(
+                "the allowed pipeline definition that admitted the job's definition by a protected tag names a "
+                "branch as its Git reference and no commit"
+            )
+        return self
 
 
 # Why the server refused a build's attestation: it is no attestation of one signed statement, its signature does not

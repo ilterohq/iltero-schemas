@@ -7,7 +7,9 @@ when the job pinned it to a commit), and the commit it was read at.
 
 An **allowed pipeline definition** is one entry of an environment's list: a repository and a path, and exactly one of a
 Git reference or a commit. A job's definition matches an entry when the repository and the path are the same and the
-entry's reference, or its commit, is the definition's. An empty list sets no restriction, and the starter assertion
+entry's reference, or its commit, is the definition's. A job started by a tag also matches the branch entry the server
+names in the verified source's ``job_definition_admitted_by_protected_tag``, which must be one of the environment's
+entries. An empty list sets no restriction, and the starter assertion
 ``ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION`` fails a job of an environment that lists none.
 """
 

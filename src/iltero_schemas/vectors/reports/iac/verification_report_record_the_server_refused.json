@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:2f7590cb9a8a2d9642bc1bb7b00afa9b95db8b61fca4a991b45e47440e42e5e1"
+    "digest": "sha256:369fe7ed521a59d06a81c3b625d47a1d8b35b50e6def0651f987bd7cc59197d0"
   },
   "trust_level": {
     "level": "self_attested",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:d57524f5d3d141f86bbd14e30f4ee7e60bb3856c88f93434f2a591bcf3ca8476",
+    "digest": "sha256:ed4d7b25930759bc76b5d38608d9fb5e6b4935218bce504a53973b5028bd42c6",
     "listed_as": "refused",
     "run": {
       "ending": "abandoned",

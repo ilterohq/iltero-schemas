@@ -309,6 +309,37 @@ def test_a_run_statements_settings_name_only_scanners_of_its_activity() -> None:
     )
 
 
+def _admitting_by_a_protected_tag(entry_ref: str) -> Edit:
+    """Every stage's CI job names no admission by a protected tag, but the first stage's, which names the entry of the
+    run's repository and file at ``entry_ref``."""
+
+    def edit(_s: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        for unit in predicate["units"]:
+            for stage in unit["stages"]:
+                stage["ci_job"]["job_definition_admitted_by_protected_tag"] = None
+        job = predicate["units"][0]["stages"][0]["ci_job"]
+        job["job_definition"]["ref"] = "refs/tags/v1.2.0"
+        job["job_definition_admitted_by_protected_tag"] = {
+            "repository": job["job_definition"]["repository"],
+            "path": job["job_definition"]["path"],
+            "ref": entry_ref,
+            "commit": None,
+        }
+
+    return edit
+
+
+def test_a_stages_ci_job_is_admitted_by_a_protected_tag_only_by_an_entry_of_the_runs_allowed_definitions() -> None:
+    message = (
+        "a stage's CI job is admitted by a protected tag only by an entry of the run's allowed pipeline definitions"
+    )
+    _, predicate = statement_parts(DEPLOYED)
+    listed = predicate["settings"]["allowed_pipeline_definitions"][0]["ref"]
+    _read(_admitting_by_a_protected_tag(listed))
+    _refused(_admitting_by_a_protected_tag("refs/heads/release"), message)
+    _refused(_admitting_by_a_protected_tag("refs/heads/main"), message, BUILD)
+
+
 def _no_unit(ending: str, stages_never_accepted: list[str | None] | None = None) -> Edit:
     """The run holds no unit and ends as ``ending``; each expected stage is never accepted, by default with no unit."""
 

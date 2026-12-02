@@ -11094,7 +11094,8 @@
           "path": ".github/workflows/terraform-apply.yml",
           "ref": null,
           "commit": "5d1e9b7000000000000000000000000000000000"
-        }
+        },
+        "job_definition_admitted_by_protected_tag": null
       },
       "attestation_outcome": null,
       "commit_review": null
@@ -11269,6 +11270,188 @@
           "path": ".github/workflows/deploy.yml",
           "ref": "refs/heads/main",
           "commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "job_definition_admitted_by_protected_tag": null
+      },
+      "attestation_outcome": null,
+      "commit_review": null
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null,
+      "subject": {
+        "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5",
+        "kind": "change"
+      }
+    }
+  },
+  {
+    "name": "job_ran_from_an_allowed_pipeline_definition_pass_tag_admitted_by_the_listed_branch_entry",
+    "assertion": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+    "input": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "AssuranceContext",
+      "evaluation": {
+        "id": "eval_003",
+        "activity": "iac_change",
+        "stage": "pre_deploy",
+        "timestamp": "2026-09-16T18:30:00Z",
+        "assertion": {
+          "id": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+          "version": "1.0.0"
+        }
+      },
+      "organization_scope": {
+        "organization": {
+          "id": "acme"
+        },
+        "workspace": {
+          "id": "production"
+        },
+        "environment": {
+          "name": "production",
+          "production": true,
+          "allowed_pipeline_definitions": [
+            {
+              "repository": "acme/shared-workflows",
+              "path": ".github/workflows/terraform-apply.yml",
+              "ref": null,
+              "commit": "5d1e9b7000000000000000000000000000000000"
+            },
+            {
+              "repository": "acme/platform-infra",
+              "path": ".github/workflows/deploy.yml",
+              "ref": "refs/heads/main",
+              "commit": null
+            }
+          ]
+        }
+      },
+      "reference_time": {
+        "value": "2026-09-16T18:30:00Z",
+        "source": "server"
+      },
+      "source": {
+        "vcs": "git",
+        "repository": {
+          "name": "acme/platform-infra"
+        },
+        "commit": {
+          "sha": "c84e7a1000000000000000000000000000000000"
+        },
+        "ref": {
+          "type": "branch",
+          "name": "main"
+        },
+        "pull_request": null
+      },
+      "change": {
+        "resources": [
+          {
+            "id": "aws_db_instance.payments",
+            "provider": "aws",
+            "type": "aws_db_instance",
+            "action": "update",
+            "module": null,
+            "kind": "rds_instance"
+          },
+          {
+            "id": "aws_iam_policy.deployer",
+            "provider": "aws",
+            "type": "aws_iam_policy",
+            "action": "update",
+            "module": null,
+            "kind": "iam_policy"
+          }
+        ],
+        "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
+      },
+      "plan": {
+        "tool": "terraform",
+        "format_version": "1.2",
+        "tool_version": "1.14.0",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "digest_version": "1",
+        "artifact_digest": null,
+        "artifact_digest_source": "not_provided",
+        "source_commit": "c84e7a1000000000000000000000000000000000",
+        "complete": true,
+        "applyable": true,
+        "resources": [
+          {
+            "id": "aws_db_instance.payments",
+            "provider": "aws",
+            "type": "aws_db_instance",
+            "action": "update",
+            "module": null,
+            "kind": "rds_instance"
+          },
+          {
+            "id": "aws_iam_policy.deployer",
+            "provider": "aws",
+            "type": "aws_iam_policy",
+            "action": "update",
+            "module": null,
+            "kind": "iam_policy"
+          }
+        ]
+      },
+      "subject": {
+        "kind": "change",
+        "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5",
+        "identities": [
+          {
+            "scheme": "iltero_unit",
+            "value": "root",
+            "scope": null
+          }
+        ]
+      },
+      "evaluations": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
+      },
+      "approvals": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
+      },
+      "run": {
+        "id": "5b0d7a2e-4f1c-4c8e-9a3d-2f6b1e8c7a90"
+      },
+      "resource": null,
+      "deployment": null,
+      "drift_check": null,
+      "assurance": null,
+      "artifact": null,
+      "tests": null,
+      "scans": null,
+      "verified_source": {
+        "commit": "c84e7a1000000000000000000000000000000000",
+        "ci_provider": "github_actions",
+        "ci_instance": "github.com",
+        "repository_id": "712400318",
+        "repository": "acme/platform-infra",
+        "ci_run_id": "14520384761",
+        "ci_run_attempt": 1,
+        "pipeline_definition": {
+          "repository": "acme/platform-infra",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "job_definition": {
+          "repository": "acme/platform-infra",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/tags/v1.2.0",
+          "commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "job_definition_admitted_by_protected_tag": {
+          "repository": "acme/platform-infra",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
         }
       },
       "attestation_outcome": null,
@@ -11277,6 +11460,182 @@
     "expected": {
       "status": "pass",
       "reason": "assert: true",
+      "unknown": null,
+      "when": null,
+      "subject": {
+        "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5",
+        "kind": "change"
+      }
+    }
+  },
+  {
+    "name": "job_ran_from_an_allowed_pipeline_definition_fail_tag_not_admitted_by_the_server",
+    "assertion": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+    "input": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "AssuranceContext",
+      "evaluation": {
+        "id": "eval_003",
+        "activity": "iac_change",
+        "stage": "pre_deploy",
+        "timestamp": "2026-09-16T18:30:00Z",
+        "assertion": {
+          "id": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+          "version": "1.0.0"
+        }
+      },
+      "organization_scope": {
+        "organization": {
+          "id": "acme"
+        },
+        "workspace": {
+          "id": "production"
+        },
+        "environment": {
+          "name": "production",
+          "production": true,
+          "allowed_pipeline_definitions": [
+            {
+              "repository": "acme/shared-workflows",
+              "path": ".github/workflows/terraform-apply.yml",
+              "ref": null,
+              "commit": "5d1e9b7000000000000000000000000000000000"
+            },
+            {
+              "repository": "acme/platform-infra",
+              "path": ".github/workflows/deploy.yml",
+              "ref": "refs/heads/main",
+              "commit": null
+            }
+          ]
+        }
+      },
+      "reference_time": {
+        "value": "2026-09-16T18:30:00Z",
+        "source": "server"
+      },
+      "source": {
+        "vcs": "git",
+        "repository": {
+          "name": "acme/platform-infra"
+        },
+        "commit": {
+          "sha": "c84e7a1000000000000000000000000000000000"
+        },
+        "ref": {
+          "type": "branch",
+          "name": "main"
+        },
+        "pull_request": null
+      },
+      "change": {
+        "resources": [
+          {
+            "id": "aws_db_instance.payments",
+            "provider": "aws",
+            "type": "aws_db_instance",
+            "action": "update",
+            "module": null,
+            "kind": "rds_instance"
+          },
+          {
+            "id": "aws_iam_policy.deployer",
+            "provider": "aws",
+            "type": "aws_iam_policy",
+            "action": "update",
+            "module": null,
+            "kind": "iam_policy"
+          }
+        ],
+        "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
+      },
+      "plan": {
+        "tool": "terraform",
+        "format_version": "1.2",
+        "tool_version": "1.14.0",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "digest_version": "1",
+        "artifact_digest": null,
+        "artifact_digest_source": "not_provided",
+        "source_commit": "c84e7a1000000000000000000000000000000000",
+        "complete": true,
+        "applyable": true,
+        "resources": [
+          {
+            "id": "aws_db_instance.payments",
+            "provider": "aws",
+            "type": "aws_db_instance",
+            "action": "update",
+            "module": null,
+            "kind": "rds_instance"
+          },
+          {
+            "id": "aws_iam_policy.deployer",
+            "provider": "aws",
+            "type": "aws_iam_policy",
+            "action": "update",
+            "module": null,
+            "kind": "iam_policy"
+          }
+        ]
+      },
+      "subject": {
+        "kind": "change",
+        "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5",
+        "identities": [
+          {
+            "scheme": "iltero_unit",
+            "value": "root",
+            "scope": null
+          }
+        ]
+      },
+      "evaluations": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
+      },
+      "approvals": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
+      },
+      "run": {
+        "id": "5b0d7a2e-4f1c-4c8e-9a3d-2f6b1e8c7a90"
+      },
+      "resource": null,
+      "deployment": null,
+      "drift_check": null,
+      "assurance": null,
+      "artifact": null,
+      "tests": null,
+      "scans": null,
+      "verified_source": {
+        "commit": "c84e7a1000000000000000000000000000000000",
+        "ci_provider": "github_actions",
+        "ci_instance": "github.com",
+        "repository_id": "712400318",
+        "repository": "acme/platform-infra",
+        "ci_run_id": "14520384761",
+        "ci_run_attempt": 1,
+        "pipeline_definition": {
+          "repository": "acme/platform-infra",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "job_definition": {
+          "repository": "acme/platform-infra",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/tags/v1.2.0",
+          "commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "job_definition_admitted_by_protected_tag": null
+      },
+      "attestation_outcome": null,
+      "commit_review": null
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; organization_scope.environment.allowed_pipeline_definitions exists is false",
       "unknown": null,
       "when": null,
       "subject": {
@@ -11431,7 +11790,8 @@
           "path": ".github/workflows/terraform-apply.yml",
           "ref": null,
           "commit": "5d1e9b7000000000000000000000000000000000"
-        }
+        },
+        "job_definition_admitted_by_protected_tag": null
       },
       "attestation_outcome": null,
       "commit_review": null
@@ -11600,7 +11960,8 @@
           "path": ".github/workflows/terraform-apply.yml",
           "ref": null,
           "commit": "5d1e9b7000000000000000000000000000000000"
-        }
+        },
+        "job_definition_admitted_by_protected_tag": null
       },
       "attestation_outcome": null,
       "commit_review": null
@@ -11775,7 +12136,8 @@
           "path": ".github/workflows/terraform-apply.yml",
           "ref": null,
           "commit": "6e2f0c8000000000000000000000000000000000"
-        }
+        },
+        "job_definition_admitted_by_protected_tag": null
       },
       "attestation_outcome": null,
       "commit_review": null
@@ -11944,7 +12306,8 @@
           "path": ".github/workflows/deploy.yml",
           "ref": null,
           "commit": "c84e7a1000000000000000000000000000000000"
-        }
+        },
+        "job_definition_admitted_by_protected_tag": null
       },
       "attestation_outcome": null,
       "commit_review": null
@@ -12113,7 +12476,8 @@
           "path": ".github/workflows/deploy.yml",
           "ref": "refs/heads/release",
           "commit": "c84e7a1000000000000000000000000000000000"
-        }
+        },
+        "job_definition_admitted_by_protected_tag": null
       },
       "attestation_outcome": null,
       "commit_review": null
@@ -12240,7 +12604,8 @@
           "path": ".github/workflows/deploy.yml",
           "ref": "refs/heads/main",
           "commit": "c84e7a1000000000000000000000000000000000"
-        }
+        },
+        "job_definition_admitted_by_protected_tag": null
       },
       "attestation_outcome": null,
       "commit_review": {

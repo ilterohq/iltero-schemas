@@ -271,6 +271,19 @@ class AssuranceContext(StrictModel):
                 "an input whose environment's production flag holds the unknown marker, of a run no server opened, "
                 "holds the unknown marker for verified_source"
             )
+        if isinstance(self.verified_source, VerifiedSource) and (
+            self.verified_source.job_definition_admitted_by_protected_tag is not None
+        ):
+            listed = environment.allowed_pipeline_definitions if environment is not None else None
+            if (
+                isinstance(listed, NotSuppliedByTheServer)
+                or listed is None
+                or self.verified_source.job_definition_admitted_by_protected_tag not in listed
+            ):
+                raise ValueError(
+                    "a job's definition is admitted by a protected tag only by an entry of the environment's "
+                    "allowed pipeline definitions"
+                )
         if isinstance(self.change, ImageChange):
             self._check_image_change(self.change, local)
         if self.commit_review is not None:

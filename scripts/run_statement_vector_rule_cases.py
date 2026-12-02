@@ -185,6 +185,20 @@ def rule_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case], list[
             "entry once",
         ),
         not_a_statement(
+            "statement_whose_job_is_admitted_by_a_protected_tag_through_an_entry_the_run_does_not_allow",
+            sets(
+                {
+                    "/units/0/stages/0/ci_job/job_definition/ref": "refs/tags/v1.2.0",
+                    "/units/0/stages/0/ci_job/job_definition_admitted_by_protected_tag": {
+                        **ALLOWED_BY_REFERENCE,
+                        "ref": "refs/heads/release",
+                    },
+                }
+            ),
+            "a stage's CI job is admitted by a protected tag only by an entry of the run's allowed pipeline "
+            "definitions",
+        ),
+        not_a_statement(
             "statement_naming_a_document_of_a_stage_never_accepted",
             _documents(_document("post_verify", "resource_identities")),
             "documents_never_accepted names documents of stages that accepted a record only",

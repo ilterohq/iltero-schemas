@@ -21,7 +21,7 @@
   "iac/local_run_suppressed_with_exception.json": "sha256:cb008285621b587bedd9785dabf665ad6d164ea3eb7fe92d1e47ddedf99e90e2",
   "iac/local_run_updating_sensitive_values.json": "sha256:83bf44adeb53a2e2456d3aae2f417844bf59bd21b41c4d001fe051934c7cd798",
   "iac/tracked_run.json": "sha256:de8728ec89ab76e876b39107ab7d22f8eef2bba2e64a53c4757f033ef4675005",
-  "iac/tracked_run_deployed.json": "sha256:2f7590cb9a8a2d9642bc1bb7b00afa9b95db8b61fca4a991b45e47440e42e5e1",
+  "iac/tracked_run_deployed.json": "sha256:369fe7ed521a59d06a81c3b625d47a1d8b35b50e6def0651f987bd7cc59197d0",
   "iac/tracked_run_deployed_without_server_reply.json": "sha256:8f792ba86fad10a08b985bfd3a6f781623daf52159cc5aa9d4979c3b11c86df8",
   "iac/tracked_run_every_failure_excepted.json": "sha256:62e5a17e869347d97ddd99a7be4142582f7c7454469d0051943031d332a94813",
   "iac/tracked_run_every_failure_excepted_one_check_undecided.json": "sha256:f2247ee9332f40c823a0fd8723d0a504885b97f9515915232c266511a35100af",
@@ -31,6 +31,6 @@
   "image/local_run_build.json": "sha256:ca5a986cea6d85b90d1f1057aad772fd9b9eef9538221521749e3b402fdcd6f7",
   "image/local_run_build_with_a_build_commit.json": "sha256:f82dab709d2014a382b643f18407677cd8e7196d30f736d01e744f3288d9fc18",
   "image/local_run_deploy_rolled_out.json": "sha256:d96d52f0079c709c431f8786fc7c0741d62c992f65e962695ffc806286344744",
-  "image/tracked_run_build.json": "sha256:138dbba34788b51fe328dcf4a66b474a153575a04b02390ae6c901272acdde53",
-  "image/tracked_run_deploy_rolled_out.json": "sha256:adcfa9d4165e792df80d23aaf8f5131d809a1ef53859887bc08d5e00b8d12442"
+  "image/tracked_run_build.json": "sha256:bbf996df5d3e790949d6520e1b859c248170f6b726f9752cf14b57cc83f35213",
+  "image/tracked_run_deploy_rolled_out.json": "sha256:cec15db3f83b02bd7d87afe3f3d64e60c4b5d38419078d7700cc46a1039066ec"
 }

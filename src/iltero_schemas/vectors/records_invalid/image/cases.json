@@ -1765,13 +1765,13 @@
       "/events/1/evaluation/policy_reason": "commit_review.outcome: not_supplied_by_the_server",
       "/events/1/evaluation/status": "unknown",
       "/events/1/evaluation/status_reason": "not_supplied_by_the_server",
-      "/evidence_refs/27/digest": "sha256:f118d63b5e578a98588527e9226290c1313d92ee28d2b04b3c8f8a63b8cdf936",
+      "/evidence_refs/27/digest": "sha256:6f226146d8d55e357d10b48035d21022f254e29b40cdccc64b844c41f0ed92ad",
       "/evidence_refs/27/size_bytes": 14670,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 3,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 3,
       "/stages/pre_deploy/coverage/status_counts/pass": 3,
       "/stages/pre_deploy/coverage/status_counts/unknown": 3,
-      "/stages/pre_deploy/events/digest": "sha256:f118d63b5e578a98588527e9226290c1313d92ee28d2b04b3c8f8a63b8cdf936"
+      "/stages/pre_deploy/events/digest": "sha256:6f226146d8d55e357d10b48035d21022f254e29b40cdccc64b844c41f0ed92ad"
     },
     "remove": [],
     "message": "the pre_deploy stage keeps the unknown marker when its ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED check could not read a commit review"
@@ -1781,9 +1781,9 @@
     "vector": "image/tracked_run_deploy_rolled_out.json",
     "set": {
       "/events/1/provenance/served_by": "none",
-      "/evidence_refs/27/digest": "sha256:beb3bd754209d6e7425af6a1503f3a90c6aaca2d214236e8d6d1611d8fbd2ac8",
+      "/evidence_refs/27/digest": "sha256:f3d89de916dbe4fe59ef73aae2fb1de9ffaf9daf7cdfdd3ca48f0be81d362b8f",
       "/evidence_refs/27/size_bytes": 14541,
-      "/stages/pre_deploy/events/digest": "sha256:beb3bd754209d6e7425af6a1503f3a90c6aaca2d214236e8d6d1611d8fbd2ac8"
+      "/stages/pre_deploy/events/digest": "sha256:f3d89de916dbe4fe59ef73aae2fb1de9ffaf9daf7cdfdd3ca48f0be81d362b8f"
     },
     "remove": [],
     "message": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED passes or fails only on values read from the server"
@@ -1816,7 +1816,7 @@
         "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0": 1,
         "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE@1.0.0": 1
       },
-      "/evidence_refs/27/digest": "sha256:4aa4572b1ade9300ad2131b7c903dc2eecbf3451ab4827a090d91b1fabc97910",
+      "/evidence_refs/27/digest": "sha256:cf869e1c855bb4c2787a23d1cefa1e43fc05f45614d4acf3d54475a2425670e0",
       "/evidence_refs/27/size_bytes": 12250,
       "/stages/pre_deploy/assertions/count": 5,
       "/stages/pre_deploy/commit_review": {
@@ -1845,7 +1845,7 @@
         "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE@1.0.0": 1
       },
       "/stages/pre_deploy/events/count": 5,
-      "/stages/pre_deploy/events/digest": "sha256:4aa4572b1ade9300ad2131b7c903dc2eecbf3451ab4827a090d91b1fabc97910"
+      "/stages/pre_deploy/events/digest": "sha256:cf869e1c855bb4c2787a23d1cefa1e43fc05f45614d4acf3d54475a2425670e0"
     },
     "remove": [
       "/events/1",

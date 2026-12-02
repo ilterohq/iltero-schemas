@@ -2794,5 +2794,109 @@
     },
     "remove": [],
     "message": "an input whose environment's production flag holds the unknown marker, of a run no server opened, holds the unknown marker for verified_source"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_but_read_at_a_branch",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/payments",
+        "path": ".github/workflows/deploy.yml",
+        "ref": "refs/heads/main",
+        "commit": null
+      }
+    },
+    "remove": [],
+    "message": "a job's definition is admitted by a protected tag only when the job's definition was read at a tag"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_but_pinned_to_a_commit",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition/ref": null,
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/payments",
+        "path": ".github/workflows/deploy.yml",
+        "ref": "refs/heads/main",
+        "commit": null
+      }
+    },
+    "remove": [],
+    "message": "a job's definition is admitted by a protected tag only when the job's definition was read at a tag"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_with_an_entry_of_another_repository",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition/ref": "refs/tags/v1.2.0",
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/other",
+        "path": ".github/workflows/deploy.yml",
+        "ref": "refs/heads/main",
+        "commit": null
+      }
+    },
+    "remove": [],
+    "message": "the allowed pipeline definition that admitted the job's definition by a protected tag names the same repository and path as the job's definition"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_with_an_entry_of_another_path",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition/ref": "refs/tags/v1.2.0",
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/payments",
+        "path": ".github/workflows/other.yml",
+        "ref": "refs/heads/main",
+        "commit": null
+      }
+    },
+    "remove": [],
+    "message": "the allowed pipeline definition that admitted the job's definition by a protected tag names the same repository and path as the job's definition"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_with_an_entry_that_is_a_tag",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition/ref": "refs/tags/v1.2.0",
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/payments",
+        "path": ".github/workflows/deploy.yml",
+        "ref": "refs/tags/v1.2.0",
+        "commit": null
+      }
+    },
+    "remove": [],
+    "message": "the allowed pipeline definition that admitted the job's definition by a protected tag names a branch as its Git reference and no commit"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_with_an_entry_pinned_to_a_commit",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition/ref": "refs/tags/v1.2.0",
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/payments",
+        "path": ".github/workflows/deploy.yml",
+        "ref": null,
+        "commit": "c84e7a1000000000000000000000000000000000"
+      }
+    },
+    "remove": [],
+    "message": "the allowed pipeline definition that admitted the job's definition by a protected tag names a branch as its Git reference and no commit"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_by_a_branch_entry_the_environment_does_not_list",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition/ref": "refs/tags/v1.2.0",
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/payments",
+        "path": ".github/workflows/deploy.yml",
+        "ref": "refs/heads/release",
+        "commit": null
+      }
+    },
+    "remove": [],
+    "message": "a job's definition is admitted by a protected tag only by an entry of the environment's allowed pipeline definitions"
   }
 ]

@@ -91,6 +91,7 @@ VERIFIED_CI_FIELDS = (
     "ci_run_attempt",
     "pipeline_definition",
     "job_definition",
+    "job_definition_admitted_by_protected_tag",
 )
 RETENTION_DAYS = 365
 # The required assertions a statement names for an expected stage its record never reached: the vectors keep no record
@@ -201,6 +202,7 @@ def _stage(car: CAR, record_digest: str, name: str, kept: Mapping[str, bytes], *
         **CI_JOB,
         "pipeline_definition": definition,
         "job_definition": definition,
+        "job_definition_admitted_by_protected_tag": None,
         **{field: verified[field] for field in VERIFIED_CI_FIELDS if field in verified},
     }
     return {

@@ -331,6 +331,40 @@ def test_an_input_of_a_run_no_server_opened_holds_the_marker_for_its_verified_so
     AssuranceContext.model_validate({**served, "verified_source": marker})
 
 
+ADMITTED_BY_PROTECTED_TAG_MESSAGE = (
+    "a job's definition is admitted by a protected tag only by an entry of the environment's allowed pipeline "
+    "definitions"
+)
+
+
+def _admitted_by_protected_tag(document: dict[str, Any], entry_ref: str) -> dict[str, Any]:
+    """The document with its job started by a tag and admitted by the entry of the job's file at ``entry_ref``."""
+    document = copy.deepcopy(document)
+    verified = document["verified_source"]
+    verified["job_definition"]["ref"] = "refs/tags/v1.2.0"
+    verified["job_definition_admitted_by_protected_tag"] = {
+        "repository": verified["job_definition"]["repository"],
+        "path": verified["job_definition"]["path"],
+        "ref": entry_ref,
+        "commit": None,
+    }
+    return document
+
+
+def test_a_job_admitted_by_a_protected_tag_names_an_entry_the_environment_lists() -> None:
+    later_job = json.loads((VECTORS / "contexts" / "iac" / "pre_deploy_apply_in_a_later_job.json").read_text("utf-8"))
+    listed = later_job["organization_scope"]["environment"]["allowed_pipeline_definitions"][0]["ref"]
+    context = AssuranceContext.model_validate(_admitted_by_protected_tag(later_job, listed))
+    assert context.verified_source is not None
+    with pytest.raises(ValidationError, match=ADMITTED_BY_PROTECTED_TAG_MESSAGE):
+        AssuranceContext.model_validate(_admitted_by_protected_tag(later_job, "refs/heads/release"))
+
+
+def test_a_job_admitted_by_a_protected_tag_needs_an_environment() -> None:
+    with pytest.raises(ValidationError, match=ADMITTED_BY_PROTECTED_TAG_MESSAGE):
+        AssuranceContext.model_validate(_admitted_by_protected_tag(BUILD, "refs/heads/main"))
+
+
 @pytest.mark.parametrize("production", [None, "yes"], ids=["null", "text"])
 def test_an_environment_without_a_production_answer_is_refused(production: object) -> None:
     environment = _environment("production", production)

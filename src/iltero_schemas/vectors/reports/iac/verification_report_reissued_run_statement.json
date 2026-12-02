@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:2f7590cb9a8a2d9642bc1bb7b00afa9b95db8b61fca4a991b45e47440e42e5e1"
+    "digest": "sha256:369fe7ed521a59d06a81c3b625d47a1d8b35b50e6def0651f987bd7cc59197d0"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:78cf639a23db94851b23fae6836fd20e85db15ee9bdacb3b1a0897f7d1bf2807",
+    "digest": "sha256:f019d443b65fc27650f35baf79d66b5e383cde08e7daa558e084ee9353b9e32f",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
@@ -36,7 +36,7 @@
       "upload_budget_exceeded": null
     },
     "replaces": {
-      "digest": "sha256:c385999a00428b8a943a4c969fd0531266516085b3015b385a915fd843c6c708",
+      "digest": "sha256:c8a6b7c917b5b0d0eb18cb589a193ef6f31481abbeb3b122796578580a59d433",
       "key_id": "dev-run-statements",
       "reason": "signing_key_revoked",
       "reissued_at": "2026-11-27T12:00:00Z"

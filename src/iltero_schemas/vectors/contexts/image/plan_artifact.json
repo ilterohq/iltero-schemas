@@ -129,7 +129,8 @@
       "path": ".github/workflows/build.yml",
       "ref": "refs/heads/main",
       "commit": "c84e7a1000000000000000000000000000000000"
-    }
+    },
+    "job_definition_admitted_by_protected_tag": null
   },
   "attestation_outcome": {
     "commit": "c84e7a1000000000000000000000000000000000",

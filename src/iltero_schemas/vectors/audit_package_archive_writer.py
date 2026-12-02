@@ -2,19 +2,21 @@
 
 An archive is POSIX ustar blocks inside one gzip stream. ``member`` writes a file with its header; its keyword arguments
 write the headers a reader must refuse, such as another type, GNU's magic, a wrong checksum or a size that is not octal.
-``gzipped`` writes stored (uncompressed) deflate blocks with no time and no file name, so the bytes do not depend on the
-zlib that wrote them.
+``gzipped`` writes stored (uncompressed) deflate blocks with no time, no file name and an unknown operating system, so
+the bytes do not depend on the Python or zlib that wrote them.
 """
 
 from __future__ import annotations
 
-import gzip
+import zlib
 from typing import Final
 
 BLOCK: Final = 512
 RECORD: Final = 20 * BLOCK
 POSIX_MAGIC: Final = b"ustar\x0000"
 GNU_MAGIC: Final = b"ustar  \x00"
+# A gzip header with no flags, time 0, the slowest compression's flag and the operating system "unknown" (RFC 1952).
+GZIP_HEADER: Final = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x04\xff"
 # The checksum field written while the checksum is computed.
 SPACES: Final = b" " * 8
 
@@ -94,8 +96,11 @@ def archive(members: list[bytes], *, ends: bool = True) -> bytes:
 
 
 def gzipped(data: bytes) -> bytes:
-    """``data`` as one gzip stream of stored blocks, with time 0 and no name."""
-    return gzip.compress(data, compresslevel=0, mtime=0)
+    """``data`` as one gzip stream of stored blocks, with time 0, no name and an unknown operating system."""
+    stored = zlib.compressobj(0, zlib.DEFLATED, -zlib.MAX_WBITS)
+    body = stored.compress(data) + stored.flush()
+    trailer = zlib.crc32(data).to_bytes(4, "little") + (len(data) & 0xFFFFFFFF).to_bytes(4, "little")
+    return GZIP_HEADER + body + trailer
 
 
 __all__ = ["BLOCK", "GNU_MAGIC", "POSIX_MAGIC", "RECORD", "archive", "gzipped", "header", "member", "padded"]

@@ -12,9 +12,9 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
 from iltero_schemas.canonical import canonical_bytes, digest_of
+from iltero_schemas.models.common.in_toto import STATEMENT_TYPE
 from iltero_schemas.models.common.run_statement import (
     RUN_STATEMENT_PREDICATE_TYPE,
-    STATEMENT_TYPE,
     RunClosePredicate,
     StatementSubject,
 )

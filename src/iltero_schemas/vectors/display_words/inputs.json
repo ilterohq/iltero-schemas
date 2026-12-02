@@ -133,6 +133,15 @@
       }
     },
     {
+      "name": "reissued_run_statement",
+      "entry": "/reissued_run_statement/signing_key_revoked",
+      "values": {
+        "reissued_at": "2026-11-27T12:00:00Z",
+        "replaced_digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "replaced_key_id": "iltero-run-statements-2026"
+      }
+    },
+    {
       "name": "result_status_word",
       "entry": "/result_statuses/fail/sentence",
       "values": {}
@@ -372,6 +381,58 @@
       "values": {
         "exception": ""
       }
+    },
+    {
+      "name": "audit_package_checks",
+      "entry": "/audit_package/checks",
+      "values": {}
+    },
+    {
+      "name": "audit_package_does_not_prove_every_run",
+      "entry": "/audit_package/does_not_prove/0",
+      "values": {}
+    },
+    {
+      "name": "audit_package_does_not_prove_compliance",
+      "entry": "/audit_package/does_not_prove/4",
+      "values": {}
+    },
+    {
+      "name": "audit_package_does_not_prove_earlier_records",
+      "entry": "/audit_package/does_not_prove/5",
+      "values": {}
+    },
+    {
+      "name": "audit_package_record_with_its_cited_files",
+      "entry": "/audit_package/record_with_its_cited_files",
+      "values": {}
+    },
+    {
+      "name": "audit_package_record_without_its_cited_files",
+      "entry": "/audit_package/record_without_its_cited_files",
+      "values": {
+        "unit": "root",
+        "files": "units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12",
+        "record_verify_command": "the verify command of your Iltero tool"
+      }
+    },
+    {
+      "name": "audit_package_record_without_its_cited_files_no_unit_refused",
+      "entry": "/audit_package/record_without_its_cited_files",
+      "values": {
+        "files": "a b 1",
+        "record_verify_command": "verify"
+      }
+    },
+    {
+      "name": "audit_package_no_run",
+      "entry": "/audit_package/no_run",
+      "values": {}
+    },
+    {
+      "name": "audit_package_server_file",
+      "entry": "/audit_package/server_file",
+      "values": {}
     }
   ]
 }

@@ -11,16 +11,16 @@ spec:
   target:
     kind: change
   when:
-    path: apply_job_facts.flow
+    path: apply_job_details.flow
     not_equal: plan_and_apply_in_one_job
   assert:
     all:
-      - path: apply_job_facts.rendered_plan.digest
+      - path: apply_job_details.rendered_plan.digest
         equal:
           path: plan.digest
-      - path: apply_job_facts.rendered_plan.digest_version
+      - path: apply_job_details.rendered_plan.digest_version
         equal:
           path: plan.digest_version
-      - path: apply_job_facts.rendered_plan.tool
+      - path: apply_job_details.rendered_plan.tool
         equal:
           path: plan.tool

@@ -32,9 +32,9 @@ def stage_difference_cases(signed: Callable[..., dict[str, Any]], operator: Sign
     scanned = {"record": "iac/tracked_run_scanned_with_the_served_mapping.json"}
     return [
         (
-            "statement_whose_apply_job_facts_digest_differs",
+            "statement_whose_apply_job_details_digest_differs",
             deployed,
-            signed(sets({f"{PRE_DEPLOY}/served_parts/apply_job_facts": OTHER_DIGEST})),
+            signed(sets({f"{PRE_DEPLOY}/served_parts/apply_job_details": OTHER_DIGEST})),
             "development",
             differs("served_part_differs"),
         ),
@@ -80,7 +80,7 @@ def stage_difference_cases(signed: Callable[..., dict[str, Any]], operator: Sign
             deployed,
             signed(sets({f"{PRE_DEPLOY}/ci_job/commit": "a1b2c3d000000000000000000000000000000000"})),
             "development",
-            differs("ci_job_differs"),
+            differs("ci_job_differs", "verified_source_differs"),
         ),
         (
             "statement_whose_ci_job_ran_in_another_repository",
@@ -90,11 +90,38 @@ def stage_difference_cases(signed: Callable[..., dict[str, Any]], operator: Sign
             differs("ci_job_differs", "ci_job_differs", "ci_job_differs"),
         ),
         (
+            "statement_whose_pre_deploy_ci_job_ran_from_another_definition_than_its_inputs_name",
+            deployed,
+            signed(sets({f"{PRE_DEPLOY}/ci_job/job_definition/path": ".github/workflows/deploy-hotfix.yml"})),
+            "development",
+            differs("verified_source_differs"),
+        ),
+        (
             "statement_with_other_required_assertions",
             deployed,
             signed(sets({"/settings/required_assertion_digests/plan": OTHER_DIGEST})),
             "development",
             differs("required_assertions_differ"),
+        ),
+        (
+            "statement_whose_settings_allow_other_pipeline_definitions_than_the_records_environment",
+            deployed,
+            signed(
+                sets(
+                    {
+                        "/settings/allowed_pipeline_definitions": [
+                            {
+                                "repository": "example/payments",
+                                "path": ".github/workflows/deploy.yml",
+                                "ref": None,
+                                "commit": "a1b2c3d000000000000000000000000000000000",
+                            }
+                        ]
+                    }
+                )
+            ),
+            "development",
+            differs("allowed_pipeline_definitions_differ"),
         ),
         (
             "statement_with_other_expected_stages",
@@ -105,18 +132,18 @@ def stage_difference_cases(signed: Callable[..., dict[str, Any]], operator: Sign
         ),
         ("statement_listing_no_plan_stage", deployed, signed(_drop_plan), "development", differs("stage_not_listed")),
         (
-            "statement_whose_pre_deploy_facts_were_issued_at_another_time",
+            "statement_whose_pre_deploy_reply_was_issued_at_another_time",
             deployed,
-            signed(sets({f"{PRE_DEPLOY}/facts/issued_at": "2026-11-25T06:43:00Z"})),
+            signed(sets({f"{PRE_DEPLOY}/reply/issued_at": "2026-11-25T06:43:00Z"})),
             "development",
             differs("reference_time_differs"),
         ),
         (
-            "statement_whose_pre_deploy_facts_were_issued_before_its_token",
+            "statement_whose_pre_deploy_reply_was_issued_before_its_token",
             deployed,
             signed(sets({f"{PRE_DEPLOY}/token_issued_at": "2026-11-25T06:43:00Z"})),
             "development",
-            differs("facts_issued_before_token_issued"),
+            differs("reply_issued_before_token_issued"),
         ),
         (
             "statement_naming_another_bundle",

@@ -15,6 +15,16 @@
       }
     }
   },
+  "development_key_for_audit_packages": {
+    "trust_files": [
+      "signing_keys/development.json"
+    ],
+    "set_on_keys": {
+      "dev-signing-key-vectors": {
+        "purpose": "audit_package"
+      }
+    }
+  },
   "development_key_revoked": {
     "trust_files": [
       "signing_keys/development.json"

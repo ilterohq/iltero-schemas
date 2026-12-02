@@ -3,9 +3,9 @@
 ``ASSERTIONS`` is the directory they live in. Twelve of them are built in, and
 a runner evaluates each at every stage of its kind, whatever a project's own
 assertions are. At an infrastructure change's pre-deploy stage in a run the
-server opened, five read the apply job's facts: ``PLAN_AGE_WITHIN_LIMIT``, that
+server opened, five read the apply job's details: ``PLAN_AGE_WITHIN_LIMIT``, that
 the plan was no older than its plan age limit when the server issued the apply
-job's facts; ``APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED``, that the apply job was
+job's details; ``APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED``, that the apply job was
 approved after ``plan_stage_record_accepted_at``, and not before, where an
 approval of the apply job is required;
 ``RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE``, that the apply job reported
@@ -28,6 +28,8 @@ deployed image is the one the deploy checked; and ``RUNNING_IMAGE_MATCHES_DEPLOY
 its post-verify stage, which checks that the workload runs that image.
 ``SIGNED_PROVENANCE_MATCHES_RUN_ID`` and ``COMMITS_REVIEWED_ID`` name starters a project
 adds, which record rules also name: a build record's, and every record of a run the tool opened.
+``JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION_ID`` names a starter that reads the pipeline definition the server
+verified for the job and the definitions the environment allows.
 ``NOT_DECIDED_BY_SCANNERS`` names the assertions no scanner's result may decide.
 """
 
@@ -73,6 +75,7 @@ EVALUATED_PLAN_IS_PINNED_PLAN_ID = "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PIN
 EVALUATED_PLAN_IS_PINNED_PLAN: Traversable = ASSERTIONS / f"{EVALUATED_PLAN_IS_PINNED_PLAN_ID}.yaml"
 SIGNED_PROVENANCE_MATCHES_RUN_ID = "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN"
 COMMITS_REVIEWED_ID = "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED"
+JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION_ID = "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION"
 PRODUCTION_APPROVED_ID = "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED"
 SENSITIVE_CHANGE_APPROVED_ID = "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED"
 # Each built-in assertion's document, by its id.
@@ -97,9 +100,10 @@ BUILT_IN_IDS = frozenset(BUILT_IN_DOCUMENTS)
 # The id of every assertion this package ships, starters and built-ins alike.
 SHIPPED_IDS = frozenset(p.name.removesuffix(".yaml") for p in ASSERTIONS.iterdir() if p.name.endswith(".yaml"))
 # The assertions a scanner's result never decides: the built-ins, which are evaluated as shipped, and every starter
-# that reads a fact only the server holds, which no scanner sees.
+# that reads a value only the server holds, which no scanner sees.
 NOT_DECIDED_BY_SCANNERS = BUILT_IN_IDS | {
     COMMITS_REVIEWED_ID,
+    JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION_ID,
     PRODUCTION_APPROVED_ID,
     SENSITIVE_CHANGE_APPROVED_ID,
     SIGNED_PROVENANCE_MATCHES_RUN_ID,

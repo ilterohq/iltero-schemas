@@ -1,5 +1,5 @@
 """The event contract for an evaluation from a scanner's results: about a resource, one of the scanner outcomes, no
-facts from the server, and only what its report decided."""
+values from the server, and only what its report decided."""
 
 from __future__ import annotations
 
@@ -93,9 +93,9 @@ def test_a_scanners_result_is_about_a_resource() -> None:
         AssuranceEvent.model_validate(_from_scanner(**changes))
 
 
-def test_a_scanners_result_reads_no_facts_from_the_server() -> None:
-    with pytest.raises(ValidationError, match="an evaluation from a scanner's result reads no facts from the server"):
-        AssuranceEvent.model_validate(_from_scanner(**{"provenance.facts_source": "server"}))
+def test_a_scanners_result_reads_no_values_from_the_server() -> None:
+    with pytest.raises(ValidationError, match="an evaluation from a scanner's result reads no values from the server"):
+        AssuranceEvent.model_validate(_from_scanner(**{"provenance.served_by": "server"}))
 
 
 @pytest.mark.parametrize(

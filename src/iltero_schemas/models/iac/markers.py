@@ -1,4 +1,4 @@
-"""The markers a deployment writes where its sources lost a fact that nothing can give back."""
+"""The markers a deployment writes where its sources lost a value that nothing can give back."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from iltero_schemas.models.common.base import StrictModel
 
 
 class ApplyLogIncomplete(StrictModel):
-    """A fact the apply log lost that the state cannot give back either.
+    """A value the apply log lost that the state cannot give back either.
 
     It is the evaluator's own unknown marker, so an evaluation that reads it is
     ``unknown``, never passed on a guess; one that does not read it is
@@ -24,7 +24,7 @@ class ApplyLogIncomplete(StrictModel):
 
 
 class StateNotRead(StrictModel):
-    """The state after the apply, which was not read, and each fact only it would have settled.
+    """The state after the apply, which was not read, and each value only it would have settled.
 
     The pipeline said the infrastructure-as-code (IaC) tool could not read the
     state after the apply; nothing corroborates that. It is the evaluator's own
@@ -38,5 +38,5 @@ class StateNotRead(StrictModel):
     reason: Literal["state_not_read"]
 
 
-# A deployment fact that is not known: the log lost it, or only the state would have settled it and was not read.
+# A deployment value that is not known: the log lost it, or only the state would have settled it and was not read.
 OutcomeUnknown = ApplyLogIncomplete | StateNotRead

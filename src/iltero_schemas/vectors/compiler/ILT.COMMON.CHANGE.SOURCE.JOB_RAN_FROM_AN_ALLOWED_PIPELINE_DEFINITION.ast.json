@@ -1,0 +1,76 @@
+{
+  "assert": {
+    "exists": {
+      "in": "organization_scope.environment.allowed_pipeline_definitions",
+      "where": {
+        "all": [
+          {
+            "predicate": {
+              "op": "equal",
+              "path": "item.repository",
+              "ref": "verified_source.job_definition.repository"
+            }
+          },
+          {
+            "predicate": {
+              "op": "equal",
+              "path": "item.path",
+              "ref": "verified_source.job_definition.path"
+            }
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "predicate": {
+                      "literal": null,
+                      "op": "not_equal",
+                      "path": "item.ref"
+                    }
+                  },
+                  {
+                    "predicate": {
+                      "op": "equal",
+                      "path": "item.ref",
+                      "ref": "verified_source.job_definition.ref"
+                    }
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "predicate": {
+                      "literal": null,
+                      "op": "not_equal",
+                      "path": "item.commit"
+                    }
+                  },
+                  {
+                    "predicate": {
+                      "op": "equal",
+                      "path": "item.commit",
+                      "ref": "verified_source.job_definition.commit"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "ast_version": 1,
+  "change_type": null,
+  "id": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+  "stage": "pre_deploy",
+  "target": {
+    "kind": "change",
+    "resources": []
+  },
+  "type": "process",
+  "version": "1.0.0",
+  "when": null
+}

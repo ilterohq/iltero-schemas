@@ -15,10 +15,10 @@ from run_statement_vector_builders import (
     Edit,
     differs,
     final_is,
-    no_record_accepted,
     refused,
     sets,
 )
+from run_statement_vector_refusal_cases import IMAGE_BUILD, iac_refusal_cases, image_refusal_cases
 
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.change_types import ACTIVITIES
@@ -34,13 +34,12 @@ REDACTED_PLAN_REF = "plan/redacted-plan.json"
 ANSWERED = "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY"
 PRE_DEPLOY = "/units/0/stages/1"
 ANOTHER_TIME = "2026-09-16T18:29:00Z"
-# A time after every stage's token of the deployed record's statement was issued: facts the server issued later.
+# A time after every stage's token of the deployed record's statement was issued: replies the server issued later.
 LATER_TIME = "2026-11-25T06:50:00Z"
 EXCLUDED = "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC"
 EXTENSION_DAYS = 30
 # A database age limit, and a Grype and a Trivy database as a run's settings name them.
 AGE_LIMIT_DAYS = 7
-IMAGE_BUILD = "image/tracked_run_build.json"
 IMAGE_DEPLOY = "image/tracked_run_deploy_rolled_out.json"
 GRYPE_LISTING = "https://grype.anchore.io/databases/v6/latest.json"
 DEFAULT_LIMIT = {"days": AGE_LIMIT_DAYS, "source": "server_default", "policy_version": None}
@@ -84,20 +83,6 @@ def _documents(*documents: dict[str, Any]) -> Edit:
     return sets({"/gaps/documents_never_accepted": list(documents)})
 
 
-def _no_unit(ending: str) -> Edit:
-    """The run names no unit, ends as ``ending``, and lists an upload refused before any unit was known."""
-
-    def edit(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
-        no_record_accepted(predicate, subjects)
-        predicate["run"].update(units=[], ending=ending, ending_reason="no_unit_named_before_the_idle_limit")
-        predicate["units"] = []
-        predicate["gaps"]["stages_never_accepted"] = []
-        upload = {"unit": None, "stage": "plan", "digest": OTHER_DIGEST, "reason": "upload_budget_exceeded"}
-        predicate["gaps"]["refused_uploads"] = [upload]
-
-    return edit
-
-
 def _retention(days: int, citation: str | None, *, ends_late: bool = False) -> Edit:
     """The run's records are kept ``days`` more days by the rule ``citation``, ending a day late with ``ends_late``."""
 
@@ -111,6 +96,17 @@ def _retention(days: int, citation: str | None, *, ends_late: bool = False) -> E
         )
 
     return edit
+
+
+# Two pipeline definitions an environment may allow: one by its Git reference, and one pinned to a commit, which sorts
+# first.
+ALLOWED_BY_REFERENCE = {
+    "repository": "example/payments",
+    "path": ".github/workflows/deploy.yml",
+    "ref": "refs/heads/main",
+    "commit": None,
+}
+ALLOWED_BY_COMMIT = {**ALLOWED_BY_REFERENCE, "ref": None, "commit": "a" * 40}
 
 
 def _excluded(reason: str, text: str | None) -> Edit:
@@ -153,9 +149,9 @@ def rule_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case], list[
 
     invalid: list[Case] = [
         not_a_statement(
-            "statement_of_a_closed_run_naming_no_unit",
-            _no_unit("closed"),
-            "a run names at least one unit unless it was abandoned before any unit was named",
+            "statement_naming_a_unit_that_is_not_a_unit_name",
+            sets({"/run/units": ["Payments"]}),
+            "String should match pattern '^[a-z0-9_][a-z0-9_-]{0,63}$'",
         ),
         not_a_statement(
             "statement_naming_a_contract_version_for_the_whole_run",
@@ -176,6 +172,17 @@ def rule_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case], list[
             "statement_extending_its_retention_by_no_rule",
             _retention(EXTENSION_DAYS, None),
             "a retention names the rule that extends it exactly when extension_days is not 0",
+        ),
+        not_a_statement(
+            "statement_allowing_a_pipeline_definition_by_both_a_git_reference_and_a_commit",
+            sets({"/settings/allowed_pipeline_definitions": [{**ALLOWED_BY_REFERENCE, "commit": "a" * 40}]}),
+            "an allowed pipeline definition names exactly one of a Git reference or a commit",
+        ),
+        not_a_statement(
+            "statement_allowing_pipeline_definitions_out_of_order",
+            sets({"/settings/allowed_pipeline_definitions": [ALLOWED_BY_REFERENCE, ALLOWED_BY_COMMIT]}),
+            "a list of allowed pipeline definitions is sorted by repository, path, Git reference and commit, each "
+            "entry once",
         ),
         not_a_statement(
             "statement_naming_a_document_of_a_stage_never_accepted",
@@ -231,34 +238,10 @@ def rule_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case], list[
             "the settings of a run statement of an iac_change run name no vulnerability database age limit: the run "
             "reads no vulnerability scan",
         ),
-        not_a_statement(
-            "statement_naming_a_refused_record_of_no_unit",
-            sets(
-                {
-                    "/gaps/refused_records": [
-                        {
-                            "unit": None,
-                            "stage": "plan",
-                            "digest": OTHER_DIGEST,
-                            "reason": "record_not_accepted",
-                            "contract_version": CONTRACT_VERSION,
-                        }
-                    ]
-                }
-            ),
-            "Input should be a valid string",
-        ),
         (
-            "statement_of_a_run_abandoned_before_any_unit_was_named",
+            "statement_whose_pre_deploy_stage_was_issued_no_reply",
             deployed,
-            signed(_no_unit("abandoned")),
-            "development",
-            differs("another_unit", "record_not_listed", listed_as="not_listed"),
-        ),
-        (
-            "statement_whose_pre_deploy_stage_was_issued_no_facts",
-            deployed,
-            signed(sets({f"{PRE_DEPLOY}/facts": None})),
+            signed(sets({f"{PRE_DEPLOY}/reply": None})),
             "development",
             differs("reference_time_differs"),
         ),
@@ -300,9 +283,9 @@ def rule_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case], list[
             differs(),
         ),
         (
-            "statement_whose_plan_facts_were_issued_at_another_time_than_its_token",
+            "statement_whose_plan_reply_was_issued_at_another_time_than_its_token",
             deployed,
-            signed(sets({"/units/0/stages/0/facts/issued_at": LATER_TIME})),
+            signed(sets({"/units/0/stages/0/reply/issued_at": LATER_TIME})),
             "development",
             differs(),
         ),
@@ -335,7 +318,8 @@ def rule_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case], list[
             differs(listed_as="earlier_copy", replaced_by=OTHER_DIGEST, notes=("record_not_the_one_that_counts",)),
         ),
     ]
-    return invalid, valid
+    invalid_refusals, valid_refusals = iac_refusal_cases(signed)
+    return [*invalid, *invalid_refusals], [*valid, *valid_refusals]
 
 
 def image_rule_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case], list[Case]]:
@@ -360,6 +344,11 @@ def image_rule_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case],
     }
     databases = {**served, "/settings/vulnerability_databases": [GRYPE_DATABASE, TRIVY_DATABASE]}
     invalid: list[Case] = [
+        not_a_statement(
+            "statement_of_a_build_allowing_pipeline_definitions",
+            sets({"/settings/allowed_pipeline_definitions": [ALLOWED_BY_REFERENCE]}),
+            "a run of no environment names no allowed pipeline definitions",
+        ),
         not_a_statement(
             "statement_naming_vulnerability_databases_without_an_age_limit",
             sets({"/settings/vulnerability_databases": [GRYPE_DATABASE], "/settings/scanner_pin_digest": OTHER_DIGEST}),
@@ -485,4 +474,5 @@ def image_rule_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case],
             differs(),
         ),
     ]
-    return invalid, valid
+    invalid_refusals, valid_refusals = image_refusal_cases(signed)
+    return [*invalid, *invalid_refusals], [*valid, *valid_refusals]

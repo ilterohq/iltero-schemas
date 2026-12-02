@@ -26,6 +26,7 @@ from run_statement_vector_builders import (
     refused,
     sets,
 )
+from run_statement_vector_reissue_cases import ReissueCases
 from run_statement_vector_rule_cases import image_rule_cases, rule_cases
 from run_statement_vector_stage_cases import stage_difference_cases
 
@@ -35,6 +36,7 @@ from iltero_schemas.statement import der_signature
 from iltero_schemas.vectors.kept_files import kept_files_of_case
 from iltero_schemas.vectors.record_cases import case_document, valid_case
 from iltero_schemas.vectors.vector_run_statements import (
+    AUDIT_PACKAGE_KEY_ID,
     RETENTION_DAYS,
     RUN_STATEMENT_KEY_ID,
     case_record,
@@ -45,9 +47,12 @@ from iltero_schemas.vectors.vector_run_statements import (
 RETIRED_END = "2026-11-27T00:00:00.000Z"
 
 
-def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
+def cases(
+    signer: Signer, operator: Signer, audit_package: Signer, reissues: ReissueCases
+) -> dict[str, list[dict[str, Any]]]:
     """Every case, by its folder of cases, with what reading it gives; ``operator`` signs for the sample operator's
-    server."""
+    server, ``audit_package`` with the development key of the audit package purpose, and ``reissues`` gives the cases
+    of re-issued statements."""
     deployed = {"record": DEPLOYED}
     image = {"record": IMAGE}
     payload = payload_of(deployed)
@@ -102,12 +107,12 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
     surrogate = payload.replace(b'"citation":"The', b'"citation":"\\ud800The', 1)
 
     invalid_iac: list[Case] = [
-        (
-            "statement_signed_with_a_key_of_another_purpose",
-            deployed,
-            signer.envelope(payload, key_id="dev-signing-key-vectors"),
-            "development",
-            refused("key_of_another_purpose"),
+        *(
+            (name, deployed, key.envelope(payload, key_id=key_id), "development", refused("key_of_another_purpose"))
+            for name, key, key_id in (
+                ("statement_signed_with_a_key_of_another_purpose", signer, "dev-signing-key-vectors"),
+                ("statement_signed_with_an_audit_package_key", audit_package, AUDIT_PACKAGE_KEY_ID),
+            )
         ),
         ("statement_signed_with_a_revoked_key", deployed, statement, "development_key_revoked", refused("key_revoked")),
         (
@@ -200,7 +205,8 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
             "development",
             refused(
                 "payload_not_a_run_statement",
-                "stages_never_accepted names exactly the expected stages of each unit that accepted no record",
+                "stages_never_accepted names exactly the expected stages of each unit that accepted no record, and "
+                "for a run that holds no unit each expected stage once with no unit",
             ),
         ),
         (
@@ -346,7 +352,7 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
             {"record": "iac/local_run.json"},
             None,
             "development",
-            differs("run_not_opened_by_the_server"),
+            differs("run_not_opened_by_the_server", "allowed_pipeline_definitions_differ"),
         ),
     ]
     invalid_image: list[Case] = [
@@ -373,12 +379,12 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
         ),
     ]
     earlier = [{"digest": record_digest, "counts": False, "contract_version": CONTRACT_VERSION}]
-    without_facts = {"record": "iac/tracked_run_deployed_without_server_facts.json"}
+    without_server_reply = {"record": "iac/tracked_run_deployed_without_server_reply.json"}
     post_verify = {"record": "iac/tracked_run_post_verify.json"}
 
     def abandoned_with_an_unanswered_result(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
         unanswered_at("post_deploy")(predicate, subjects)
-        predicate["run"].update(ending="abandoned", ending_reason="no_upload_before_the_idle_limit")
+        predicate["run"].update(ending="abandoned", ending_reason="idle")
 
     def later_stage_holds_another_record(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
         """A later record counts at the post-verify stage, the record's run expects, and is the unit's subject; the
@@ -389,7 +395,7 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
         later["served_parts"] = {part: None for part in later["served_parts"]}
         predicate["units"][0]["stages"].append(later)
         predicate["gaps"]["stages_never_accepted"] = []
-        predicate["run"].update(ending="closed", ending_reason="closed_by_the_pipeline")
+        predicate["run"].update(ending="closed", ending_reason="completed")
         subjects[0]["digest"]["sha256"] = OTHER_DIGEST.removeprefix("sha256:")
 
     valid_iac: list[Case] = [
@@ -403,8 +409,8 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
         ),
         (
             "statement_signing_parts_the_record_keeps_no_copy_of",
-            without_facts,
-            signed(sets({f"{pre_deploy}/served_parts/approvals": OTHER_DIGEST}), without_facts),
+            without_server_reply,
+            signed(sets({f"{pre_deploy}/served_parts/approvals": OTHER_DIGEST}), without_server_reply),
             "development",
             differs(not_compared=(("pre_deploy", "approvals"),)),
         ),
@@ -432,7 +438,7 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
         (
             "statement_of_a_closed_run_naming_an_expected_stage_never_accepted",
             deployed,
-            signed(sets({"/run/ending": "closed", "/run/ending_reason": "closed_by_the_pipeline"})),
+            signed(sets({"/run/ending": "closed", "/run/ending_reason": "pipeline_succeeded"})),
             "development",
             differs(),
         ),
@@ -460,13 +466,14 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
             no_build,
             signer.envelope(payload_of(no_build, kept=no_build_kept)),
             "development",
-            differs(),
+            differs(not_compared=(("pre_deploy", "ci_job_of_the_evaluation_inputs"),)),
         ),
     ]
 
     invalid_rules, valid_rules = rule_cases(signed)
-    invalid_iac += invalid_rules
-    valid_iac += valid_rules
+    invalid_reissues, valid_reissues = reissues.verification_cases()
+    invalid_iac += invalid_rules + invalid_reissues
+    valid_iac += valid_rules + valid_reissues
     invalid_image_rules, valid_image_rules = image_rule_cases(signed)
     invalid_image += invalid_image_rules
     valid_image += valid_image_rules

@@ -38,8 +38,12 @@ PLAN_DIGESTS = {
     "PlanSource.digest",
     "PostponedCheck.plan_digest",
 }
-# A plan's digest in the facts the server gives a run it opened: keyed only.
-KEYED_PLAN_DIGESTS = {"AcceptedPlanStageRecord.plan_digest", "ApplyJobFacts.pinned_plan_digest", "RenderedPlan.digest"}
+# A plan's digest in the reply the server gives a run it opened: keyed only.
+KEYED_PLAN_DIGESTS = {
+    "AcceptedPlanStageRecord.plan_digest",
+    "ApplyJobDetails.pinned_plan_digest",
+    "RenderedPlan.digest",
+}
 # The digest of bytes the record keeps only redacted, or never keeps: keyed in a run the server opened, null in a run
 # the tool opened. ``EvidenceSource.digest`` is one only where its entry names a redaction policy; where none ran, the
 # file is kept as the pipeline gave it and named by its own digest.
@@ -55,13 +59,16 @@ STATE_DIGESTS = {"StateSource.digest"}
 SAVED_PLAN_FILES = {
     "AcceptedPlanStageRecord.artifact_digest",
     "AppliedPlan.artifact_digest",
-    "ApplyJobFacts.received_plan_file_digest",
+    "ApplyJobDetails.received_plan_file_digest",
     "Plan.artifact_digest",
     "PlanRecord.artifact_digest",
 }
 # A file given for a vulnerability scan that the reader refused: never kept, named by the digest of its bytes as given,
 # the Iltero CLI's word; only in a run the tool opened.
 REFUSED_SCANNER_FILES = {"RefusedScannerFile.digest"}
+# The bytes of an upload the server refused, as it received them, which a verification report repeats from the run
+# statement.
+REFUSED_UPLOADS = {"UploadBudgetExceeded.received_digest"}
 # The digest of a file or document the record or its kept files hold, as kept.
 KEPT = {
     "AssertionIndex.digest",
@@ -111,6 +118,7 @@ DERIVED = {
     "PostponedCheck.subject_key",
     "ProposedChange.digest",
     "RecordedDeployment.change_digest",
+    "ReportedReplacement.digest",
     "RunStatementFindings.digest",
     "Subject.key",
 }
@@ -180,6 +188,7 @@ CLASSES = (
     STATE_DIGESTS,
     SAVED_PLAN_FILES,
     REFUSED_SCANNER_FILES,
+    REFUSED_UPLOADS,
     KEPT,
     DERIVED,
     PUBLISHED,

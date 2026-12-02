@@ -1,7 +1,7 @@
 apiVersion: iltero.com/v1
 kind: TechnicalAssertion
 metadata:
-  id: VEC.IAC.RESOURCE.AWS.RDS.XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+  id: V.IAC.RESOURCE.AWS.RDS.XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
   version: "1.0.0"
   title: An invalid document
 spec:

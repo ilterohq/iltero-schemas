@@ -22,6 +22,11 @@ state of ``redaction/iac/state_inputs.json``, inline or under ``raw_states``.
 Re-plan vectors: what ``replan_differences`` gives for each case of
 ``replan_differences/iac/inputs.json``. Run statement vectors: the digest of every run statement under
 ``vectors/run_statements``, its payload read as a run statement first (``sign_run_statement_vectors.py`` signs them).
+Audit package vectors: the digest of every file of the sample audit package and of each statement's payload, each
+statement read as an audit package statement first and checked to list exactly the files.
+Audit package statements the model refuses: each case of ``audit_package_invalid_cases.py``, with its message. Audit
+package archives: each archive of ``audit_package_archive_cases.py`` and what reading it gives. Audit package runs: each
+case of ``audit_package_run_cases.py`` and what the run and cited file checks give.
 Report vectors: each verification report of ``vectors.vector_reports.REPORT_VECTORS``, as
 ``verifier.verification_report`` gives it for its source. Display words vectors: what ``display.render`` gives each
 case of ``display_words/inputs.json``, its text or the message it is refused with. Image scanner report vectors: each
@@ -49,6 +54,10 @@ from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 
+from audit_package_archive_cases import audit_package_archive_vectors
+from audit_package_invalid_cases import cases as audit_package_invalid_cases
+from audit_package_run_cases import cases as audit_package_run_cases
+from audit_package_vector_builders import digests_of
 from es256 import verify_es256
 from pydantic import BaseModel
 
@@ -69,7 +78,7 @@ from iltero_schemas.canonical import (
     redacted_plan_digest_of_kept,
 )
 from iltero_schemas.compiler import COMPILER_VERSION, RUNTIME_REGO, compile
-from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.redaction import RedactionPolicyDocument
@@ -94,6 +103,7 @@ from iltero_schemas.vectors.run_digest_key import vector_run_digest_key
 from iltero_schemas.vectors.scanner_report_cases import file_digests, kept_vectors
 from iltero_schemas.vectors.vector_display_words import rendered_case
 from iltero_schemas.vectors.vector_reports import REPORT_VECTORS, vector_report
+from iltero_schemas.vectors.vector_run_statements import PACKAGED_RECORD
 from iltero_schemas.vectors.vulnerability_exception_cases import expected_cases as expected_exception_cases
 from iltero_schemas.vectors.vulnerability_findings_cases import expected_cases
 
@@ -108,6 +118,10 @@ REDACTION_PROBLEM_VECTORS = VECTORS / "redaction_problems"
 RAW_STATES = VECTORS / "raw_states"
 REPLAN_VECTORS = VECTORS / "replan_differences" / "iac"
 RUN_STATEMENT_VECTORS = VECTORS / "run_statements"
+AUDIT_PACKAGE_VECTORS = VECTORS / "audit_packages"
+AUDIT_PACKAGE_INVALID_VECTORS = VECTORS / "audit_packages_invalid"
+AUDIT_PACKAGE_ARCHIVE_VECTORS = VECTORS / "audit_package_archives"
+AUDIT_PACKAGE_RUN_VECTORS = VECTORS / "audit_package_runs"
 REPORT_VECTORS_FOLDER = VECTORS / "reports"
 DISPLAY_WORDS_VECTORS = VECTORS / "display_words"
 IMAGE_SCANNER_REPORTS = VECTORS / "scanner_reports" / "image"
@@ -381,8 +395,11 @@ def document_vectors(written: dict[Path, bytes]) -> dict[Path, bytes]:
         )
         for path in paths:
             document = json.loads(written[path] if path in written else path.read_bytes())
-            model.model_validate(document)
-            digests[path.relative_to(folder).as_posix()] = digest_of(document)
+            name = path.relative_to(folder).as_posix()
+            # The packaged record cites the package's paths, which a record as uploaded does not.
+            packaged = folder.name == "records" and name == PACKAGED_RECORD
+            model.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True} if packaged else None)
+            digests[name] = digest_of(document)
         expected[folder / "digests.json"] = json.dumps(digests, indent=2).encode("utf-8") + b"\n"
     return expected
 
@@ -396,6 +413,19 @@ def run_statement_vectors() -> dict[Path, bytes]:
         read_run_statement(payload)
         digests[path.relative_to(RUN_STATEMENT_VECTORS).as_posix()] = digest(payload)
     return {RUN_STATEMENT_VECTORS / "digests.json": json.dumps(digests, indent=2).encode("utf-8") + b"\n"}
+
+
+def audit_package_vectors() -> dict[Path, bytes]:
+    """The digest of every file of the sample audit package under ``vectors/audit_packages``, and of each statement's
+    payload, after reading each statement and checking that it lists exactly the package's files; and the statements
+    ``audit_packages_invalid`` holds, each with the message the model refuses it with; and the archives of
+    ``audit_package_archives`` with what reading each gives."""
+    digests = digests_of(AUDIT_PACKAGE_VECTORS)
+    return {
+        AUDIT_PACKAGE_VECTORS / "digests.json": json.dumps(digests, indent=2).encode("utf-8") + b"\n",
+        AUDIT_PACKAGE_INVALID_VECTORS / "cases.json": _dump(audit_package_invalid_cases(AUDIT_PACKAGE_VECTORS)),
+        AUDIT_PACKAGE_RUN_VECTORS / "cases.json": _dump(audit_package_run_cases()),
+    } | audit_package_archive_vectors(AUDIT_PACKAGE_VECTORS, AUDIT_PACKAGE_ARCHIVE_VECTORS)
 
 
 def image_scanner_report_vectors() -> dict[Path, bytes]:
@@ -435,6 +465,7 @@ def main(argv: list[str]) -> int:
     expected.update(redaction_vectors())
     expected.update(replan_vectors())
     expected.update(run_statement_vectors())
+    expected.update(audit_package_vectors())
     expected.update(display_word_vectors())
     expected.update(image_scanner_report_vectors())
     expected.update(vulnerability_findings_vectors())

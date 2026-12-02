@@ -16,6 +16,7 @@ from iltero_schemas.statement import (
     der_signature,
     dsse_signing_input,
     envelope,
+    read_envelope,
     read_run_statement,
     verify_run_statement,
 )
@@ -80,6 +81,14 @@ def test_a_statement_signed_by_a_key_the_trust_set_does_not_hold_is_refused() ->
 def test_a_statement_signed_by_a_key_of_another_purpose_is_refused() -> None:
     keys = {KEY_ID: SIGNER.key(purpose="check_definitions")}
     assert _reason(SIGNER.envelope(PAYLOAD), keys) == "key_of_another_purpose"
+
+
+def test_a_statement_signed_by_an_audit_package_key_is_refused_as_of_another_purpose() -> None:
+    keys = {KEY_ID: SIGNER.key(purpose="audit_package")}
+    with pytest.raises(RunStatementError) as refused:
+        verify_run_statement(SIGNER.envelope(PAYLOAD), keys, verify_es256)
+    assert refused.value.reason == "key_of_another_purpose"
+    assert str(refused.value) == "the run statement's key is trusted for another purpose than run statements"
 
 
 def test_a_statement_signed_by_a_revoked_key_is_refused() -> None:
@@ -150,3 +159,186 @@ def test_a_statement_signed_by_an_operators_key_returns_the_key_with_the_file_th
         SIGNER.envelope(payload, key_id=key_id), trusted_keys(SIGNING_KEYS, operator), verify_es256
     )
     assert isinstance(verified.key, TrustedKey) and verified.key.listed_in == "operator"
+
+
+# A re-issue: the key that signed the run's statement is retired when its successor's status begins, then revoked, and
+# the successor re-issues the statement.
+SUCCESSOR = Signer()
+SUCCESSOR_ID = "dev-run-statement-successor"
+REVOKED = dataclasses.replace(
+    KEYS[KEY_ID],
+    status="revoked",
+    retired_at="2026-11-26T00:00:00Z",
+    revoked_at="2026-11-27T00:00:00Z",
+    revocation_reason="key_compromised",
+)
+REISSUE_KEYS: dict[str, SigningKey] = {
+    KEY_ID: REVOKED,
+    SUCCESSOR_ID: dataclasses.replace(SUCCESSOR.key(key_id=SUCCESSOR_ID), valid_from="2026-11-26T00:00:00Z"),
+}
+REISSUED_AT = "2026-11-27T12:00:00Z"
+
+
+def _reissue(replaced_key_id: str = KEY_ID, at: str = REISSUED_AT, replaced_digest: str = digest(PAYLOAD)) -> bytes:
+    """The successor's envelope of the deployed record's statement re-issued at ``at``, replacing the statement
+    ``replaced_digest`` signed with ``replaced_key_id``."""
+    subjects, predicate = statement_parts()
+    predicate["replaces"] = {"digest": replaced_digest, "key_id": replaced_key_id, "reason": "signing_key_revoked"}
+    predicate["reissued_at"] = at
+    return SUCCESSOR.envelope(canonical_bytes(statement_document(subjects, predicate)), key_id=SUCCESSOR_ID)
+
+
+def _refusal(data: bytes, keys: dict[str, SigningKey]) -> tuple[str, str]:
+    with pytest.raises(RunStatementError) as refused:
+        verify_run_statement(data, keys, verify_es256)
+    return refused.value.reason, str(refused.value)
+
+
+def test_a_statement_reissued_by_a_later_key_after_the_key_it_replaces_was_revoked_verifies() -> None:
+    verified = verify_run_statement(_reissue(), REISSUE_KEYS, verify_es256)
+    assert verified.key == REISSUE_KEYS[SUCCESSOR_ID]
+    assert verified.statement.predicate.reissued_at == REISSUED_AT
+
+
+def test_a_statement_with_nothing_replaced_signed_by_a_key_whose_status_began_after_the_run_ended_is_refused() -> None:
+    data = SUCCESSOR.envelope(PAYLOAD, key_id=SUCCESSOR_ID)
+    assert _refusal(data, REISSUE_KEYS) == (
+        "key_not_valid_at_the_run_end",
+        "the run statement says the run ended before its key's status began or after its key was retired",
+    )
+
+
+def test_a_chain_of_reissues_verifies_when_each_replaces_a_revoked_key() -> None:
+    first = _reissue()
+    third, third_id = Signer(), "dev-run-statement-second-successor"
+    keys = {
+        **REISSUE_KEYS,
+        SUCCESSOR_ID: dataclasses.replace(
+            REISSUE_KEYS[SUCCESSOR_ID],
+            status="revoked",
+            retired_at="2026-11-28T00:00:00Z",
+            revoked_at="2026-11-29T00:00:00Z",
+            revocation_reason="key_compromised",
+        ),
+        third_id: dataclasses.replace(third.key(key_id=third_id), valid_from="2026-11-28T00:00:00Z"),
+    }
+    subjects, predicate = statement_parts()
+    first_digest = digest(read_envelope(first).payload)
+    predicate["replaces"] = {"digest": first_digest, "key_id": SUCCESSOR_ID, "reason": "signing_key_revoked"}
+    predicate["reissued_at"] = "2026-11-29T12:00:00Z"
+    second = third.envelope(canonical_bytes(statement_document(subjects, predicate)), key_id=third_id)
+    assert verify_run_statement(second, keys, verify_es256).key == keys[third_id]
+    assert _refusal(first, keys)[0] == "key_revoked"
+
+
+@pytest.mark.parametrize(
+    ("data", "keys", "reason", "sentence"),
+    [
+        (
+            _reissue(at="2026-11-25T06:00:00Z"),
+            REISSUE_KEYS,
+            "issued_before_the_run_ended",
+            "the re-issued run statement says it was issued before its run ended",
+        ),
+        (
+            _reissue(at="2026-11-25T12:00:00Z"),
+            REISSUE_KEYS,
+            "key_not_valid_at_the_reissue",
+            "the re-issued run statement says it was issued before its key's status began or after its key was retired",
+        ),
+        (
+            _reissue(SUCCESSOR_ID),
+            REISSUE_KEYS,
+            "reissued_by_the_replaced_key",
+            "the re-issued run statement is signed with the key of the statement it replaces",
+        ),
+        (
+            _reissue("dev-not-listed"),
+            REISSUE_KEYS,
+            "replaced_key_not_trusted",
+            "the key of the run statement it replaces is not one the trust set holds",
+        ),
+        (
+            _reissue(),
+            {**REISSUE_KEYS, KEY_ID: dataclasses.replace(REVOKED, purpose="check_definitions")},
+            "replaced_key_of_another_purpose",
+            "the key of the run statement it replaces is trusted for another purpose than run statements",
+        ),
+        (
+            _reissue(),
+            {**REISSUE_KEYS, KEY_ID: dataclasses.replace(REVOKED, server="iltero.operator.example")},
+            "replaced_key_of_another_server",
+            "the key of the run statement it replaces belongs to another server",
+        ),
+        (
+            _reissue(),
+            {**REISSUE_KEYS, KEY_ID: KEYS[KEY_ID]},
+            "replaced_key_not_revoked",
+            "the key of the run statement it replaces is not revoked, so that statement still stands",
+        ),
+        (
+            _reissue(at="2026-11-28T12:00:00Z"),
+            {
+                **REISSUE_KEYS,
+                SUCCESSOR_ID: dataclasses.replace(
+                    REISSUE_KEYS[SUCCESSOR_ID], status="retired", retired_at="2026-11-28T00:00:00Z"
+                ),
+            },
+            "key_not_valid_at_the_reissue",
+            "the re-issued run statement says it was issued before its key's status began or after its key was retired",
+        ),
+        (
+            _reissue(),
+            {**REISSUE_KEYS, KEY_ID: dataclasses.replace(REVOKED, retired_at="2026-11-25T00:00:00Z")},
+            "replaced_key_retired_before_the_run_ended",
+            "the key of the run statement it replaces was retired or revoked before the run ended",
+        ),
+        (
+            _reissue(),
+            {
+                **REISSUE_KEYS,
+                KEY_ID: dataclasses.replace(REVOKED, retired_at=None, revoked_at="2026-11-25T00:00:00Z"),
+            },
+            "replaced_key_retired_before_the_run_ended",
+            "the key of the run statement it replaces was retired or revoked before the run ended",
+        ),
+        (
+            _reissue(at="2026-11-26T12:00:00Z"),
+            REISSUE_KEYS,
+            "reissued_before_the_revocation",
+            "the re-issued run statement says it was issued before the key it replaces was revoked",
+        ),
+        (
+            _reissue(),
+            {**REISSUE_KEYS, KEY_ID: dataclasses.replace(REVOKED, revoked_at=None)},
+            "reissued_before_the_revocation",
+            "the re-issued run statement says it was issued before the key it replaces was revoked",
+        ),
+    ],
+    ids=[
+        "re-issued before the run ended",
+        "re-issued before its key's status began",
+        "re-issued by the key it replaces",
+        "replacing a key the trust set does not hold",
+        "replacing a key of another purpose",
+        "replacing a key of another server",
+        "replacing a key not revoked",
+        "re-issued after its key was retired",
+        "replacing a key retired before the run ended",
+        "replacing a key revoked before the run ended without being retired",
+        "re-issued before the replaced key was revoked",
+        "replacing a revoked key with no revocation time",
+    ],
+)
+def test_a_reissued_statement_is_refused_with_its_reason_and_sentence(
+    data: bytes, keys: dict[str, SigningKey], reason: str, sentence: str
+) -> None:
+    assert _refusal(data, keys) == (reason, sentence)
+
+
+def test_a_statement_signed_by_a_revoked_key_says_a_reissued_statement_may_exist() -> None:
+    assert _refusal(SIGNER.envelope(PAYLOAD), REISSUE_KEYS) == (
+        "key_revoked",
+        "the run statement's key is revoked, so nothing it signed is trusted; a re-issued statement may exist for "
+        "this run",
+    )

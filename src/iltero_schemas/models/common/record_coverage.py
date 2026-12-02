@@ -23,7 +23,7 @@ from iltero_schemas.models.common.evidence_status import (
     evidence_status,
 )
 from iltero_schemas.models.common.fields import Status
-from iltero_schemas.models.common.server_facts import Engine
+from iltero_schemas.models.common.server_held_parts import Engine
 
 
 def _evaluator_status_counts(coverages: Sequence[Coverage]) -> dict[Engine, dict[Status, int]]:

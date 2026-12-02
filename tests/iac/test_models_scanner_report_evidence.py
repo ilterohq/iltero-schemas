@@ -12,7 +12,16 @@ from iltero_schemas.canonical import digest_of
 from tests.iac.test_models_scanner_results import REQUIRED, SCANNED, _problems, kept_files
 
 
-@pytest.mark.parametrize("count", ["written_configuration_results", "results_not_listed"])
+@pytest.mark.parametrize(
+    "count",
+    [
+        "malformed_results",
+        "redacted_results",
+        "results_about_other_inputs",
+        "written_configuration_results",
+        "results_not_listed",
+    ],
+)
 def test_a_report_that_miscounts_what_its_observations_hold_is_listed(count: str) -> None:
     record = copy.deepcopy(REQUIRED)
     record["stages"]["plan"]["scanners"]["reports"][0][count] = 1

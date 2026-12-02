@@ -38,9 +38,13 @@ from iltero_schemas.models.common.fields import (
     ReasonCode,
     RunStage,
     Timestamp,
+    UnitName,
     Uuid,
     nanoseconds_between,
 )
+from iltero_schemas.models.common.in_toto import StatementType, SubjectDigest
+from iltero_schemas.models.common.pipeline_definitions import AllowedPipelineDefinitions
+from iltero_schemas.models.common.replacement import Replacement, ServerName
 from iltero_schemas.models.common.run_statement_gaps import (
     MAX_UPLOADS_PER_STAGE,
     Gaps,
@@ -48,7 +52,7 @@ from iltero_schemas.models.common.run_statement_gaps import (
     in_lifecycle_order,
 )
 from iltero_schemas.models.common.scanners import MAX_SCANNER_REQUIREMENTS, ScannerRequirement
-from iltero_schemas.models.common.server_facts import Text, VerifiedSource
+from iltero_schemas.models.common.server_held_parts import Text, VerifiedSource
 from iltero_schemas.models.common.setting_sources import BUILD_POLICY_SOURCE, ENVIRONMENT_POLICY_SOURCE
 from iltero_schemas.models.common.units_file import MAX_UNITS
 from iltero_schemas.models.image.deploy import AcceptedBuild
@@ -58,11 +62,8 @@ from iltero_schemas.models.image.served_databases import (
     VulnerabilityDatabaseAgeLimit,
     check_served_databases,
 )
-from iltero_schemas.trust.keys import MAX_SERVER_NAME_LENGTH, SERVER_NAME_PATTERN
 
-StatementType = Literal["https://in-toto.io/Statement/v1"]
 RunStatementPredicateType = Literal["https://iltero.com/statements/run-close/v1"]
-STATEMENT_TYPE: Final[StatementType] = "https://in-toto.io/Statement/v1"
 RUN_STATEMENT_PREDICATE_TYPE: Final[RunStatementPredicateType] = "https://iltero.com/statements/run-close/v1"
 # How a run ended: closed by its pipeline, or abandoned before every stage it expects reported.
 RunEnding = Literal["closed", "abandoned"]
@@ -72,25 +73,19 @@ RunEnding = Literal["closed", "abandoned"]
 # (``ACCEPTED_LISTINGS``).
 RecordListing = Literal["subject", "counting_record", "earlier_copy", "conflicting_upload", "refused", "not_listed"]
 ACCEPTED_LISTINGS: frozenset[RecordListing] = frozenset({"subject", "counting_record", "earlier_copy"})
-Sha256Hex = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
-# A server, by its host name, as the keys that sign for it name it (``trust.keys.SERVER_NAME_PATTERN``).
-ServerName = Annotated[str, Field(pattern=SERVER_NAME_PATTERN, max_length=MAX_SERVER_NAME_LENGTH)]
+# Why a server re-issued a run statement: the key that signed the statement it replaces was revoked.
+RunStatementReissueReason = Literal["signing_key_revoked"]
+RunStatementReplacement = Replacement[RunStatementReissueReason]
 # Why the server excluded an assertion from a run: the environment's policy excluded it. The policy's own words stay in
 # the policy, which ``RunSettings.policy_digest`` covers.
 ExclusionReason = Literal["excluded_by_policy"]
 NANOSECONDS_PER_DAY = 24 * 60 * 60 * NANOSECONDS_PER_SECOND
 
 
-class SubjectDigest(StrictModel):
-    """A subject's digest, as in-toto names it: by algorithm, here sha256 only, in lowercase hex."""
-
-    sha256: Sha256Hex
-
-
 class StatementSubject(StrictModel):
     """One accepted record: its unit, and the sha256 digest of the record file."""
 
-    name: Identifier
+    name: UnitName
     digest: SubjectDigest
 
     @property
@@ -104,17 +99,19 @@ class StatementRun(StrictModel):
     environment key (null for a change for no environment, such as a build), its units, when it opened and ended by
     the server's clock, and how it ended and why.
 
-    ``units`` is every unit the server knew of when the run opened, the units of a units file the run declared
-    included, whether or not a token named one, and every unit a token or a refused upload named later. A declared unit
-    no token named has every stage the run expects under ``stages_never_accepted``. Only a run abandoned before any unit
-    was named names none.
+    ``units`` is every unit the server accepted or served for the run: the units of a units file the run declared,
+    whether or not a token named one, and each unit named by a token, a record the server kept (accepted or
+    conflicting), a check result it kept, a resource identities document it kept, or a server reply it served. A unit
+    that only a refusal names is never one of the run's units. A declared unit no token named has every stage the run
+    expects under ``stages_never_accepted``. A run, however it ended, may hold no unit: its statement then lists each
+    expected stage as never accepted, with no unit.
     """
 
     id: Uuid
     server: ServerName
     activity: ActivityName
     environment: EnvironmentKey | None
-    units: Annotated[list[Identifier], Field(max_length=MAX_UNITS)]
+    units: Annotated[list[UnitName], Field(max_length=MAX_UNITS)]
     opened_at: Timestamp
     ended_at: Timestamp
     ending: RunEnding
@@ -124,8 +121,6 @@ class StatementRun(StrictModel):
     def _consistent(self) -> StatementRun:
         if not sorted_unique(self.units):
             raise ValueError("a run statement names the run's units sorted, each once")
-        if not self.units and self.ending != "abandoned":
-            raise ValueError("a run names at least one unit unless it was abandoned before any unit was named")
         if nanoseconds_between(self.opened_at, self.ended_at) < 0:
             raise ValueError("a run ends no earlier than it opened")
         return self
@@ -151,7 +146,9 @@ class RunSettings(StrictModel):
     (``canonical.required_assertion_digest``), by stage; the assertions it excluded; the stages the run expects; the
     groups of scanners it requires; the vulnerability databases it served the run's scans (empty when it served none)
     and the age limit they are measured with; the enforcement mode of the stages before the deployment (every stage
-    after it enforces); and the digest of the environment's policy, which only the server can read.
+    after it enforces); the pipeline definitions the environment allows a run's job to come from
+    (``models.common.pipeline_definitions``: sorted, each once, an empty list allowing any, and empty for an image
+    build, which is of no environment); and the digest of the environment's policy, which only the server can read.
 
     ``required_assertion_digests`` names every expected stage and no other, a stage the server required no assertion of
     by the digest of the empty set.
@@ -180,6 +177,7 @@ class RunSettings(StrictModel):
     ]
     vulnerability_database_age_limit: VulnerabilityDatabaseAgeLimit | None
     enforcement_mode: EnforcementMode
+    allowed_pipeline_definitions: AllowedPipelineDefinitions
     policy_digest: Digest
 
     @model_validator(mode="after")
@@ -214,16 +212,15 @@ class Retention(StrictModel):
 
 
 class VerifiedCiJob(VerifiedSource):
-    """The CI job the server verified held a stage's token: the CI run, repository and commit the CI system's identity
-    named, the workflow, and the job. ``ci_job_id`` is null when the CI system's identity names no job, as some CI
-    instances send none; a job never named is never called verified."""
+    """The CI job the server verified held a stage's token: the CI run, repository, commit and pipeline definitions the
+    CI system's identity named, and the job. ``ci_job_id`` is null when the CI system's identity names no job, as some
+    CI instances send none; a job never named is never called verified."""
 
-    workflow: Text
     ci_job_id: Identifier | None
 
 
-class IssuedFacts(StrictModel):
-    """A facts document the server issued a stage, by its digest, and when it issued it (which one is the stage's:
+class ServerReply(StrictModel):
+    """A reply the server issued a stage, by its digest, and when it issued it (which one is the stage's:
     ``StageStatement``)."""
 
     digest: Digest
@@ -240,7 +237,12 @@ class ServedPartDigests(StrictModel):
     approvals: Digest | None
     commit_review: Digest | None
     served_exceptions: Digest | None
-    apply_job_facts: Digest | None
+    apply_job_details: Digest | None
+
+
+# The part of a stage a record is compared with that is no served part: the CI job the stage's evaluation inputs name,
+# which a comparison skips when a kept input it needs is not given or cannot be read.
+CI_JOB_OF_THE_EVALUATION_INPUTS: Final = "ci_job_of_the_evaluation_inputs"
 
 
 class AcceptedRecord(StrictModel):
@@ -253,21 +255,21 @@ class AcceptedRecord(StrictModel):
 
 
 class StageStatement(StrictModel):
-    """One stage of one unit: the CI job that held its token, the facts document the server issued it and when its
+    """One stage of one unit: the CI job that held its token, the reply the server issued it and when its
     token was issued, the digests of the parts it was served, the records it accepted, and the uploads that conflicted
     with the one that counts, by digest.
 
-    ``facts`` is, at a stage whose activity binds its reference time to ``facts_issued_at``
-    (``Activity.server_reference_times``: the pre-deploy stage of an iac_change and of an image_deploy), the facts
-    document issued at the reference time of the record that counts. At any other stage it is the latest facts document
+    ``reply`` is, at a stage whose activity binds its reference time to ``reply_issued_at``
+    (``Activity.server_reference_times``: the pre-deploy stage of an iac_change and of an image_deploy), the server
+    reply issued at the reference time of the record that counts. At any other stage it is the latest server reply
     issued to the counting record's token no later than the server accepted that record. A stage with a token but no
-    accepted record names the latest facts document issued to its latest token, or null when none was. ``served_parts``
-    are the parts of that same document.
+    accepted record names the latest server reply issued to its latest token, or null when none was. ``served_parts``
+    are the parts of that same reply.
     """
 
     stage: RunStage
     ci_job: VerifiedCiJob
-    facts: IssuedFacts | None
+    reply: ServerReply | None
     token_issued_at: Timestamp
     served_parts: ServedPartDigests
     accepted_records: Annotated[list[AcceptedRecord], Field(max_length=MAX_UPLOADS_PER_STAGE)]
@@ -294,7 +296,7 @@ class UnitStatement(StrictModel):
     """One unit of the run: its stages, and for an image deploy the build the server accepted for it, which a record of
     the deploy names too: null when the server accepted no build for the unit, and for every other activity."""
 
-    unit: Identifier
+    unit: UnitName
     stages: Annotated[list[StageStatement], Field(max_length=len(RUN_STAGES))]
     accepted_build: AcceptedBuild | None
 
@@ -312,7 +314,12 @@ class UnitStatement(StrictModel):
 
 
 class RunClosePredicate(StrictModel):
-    """What the server states about the run that ended (see the module's description)."""
+    """What the server states about the run that ended (see the module's description).
+
+    A re-issued statement names the statement it replaces in ``replaces`` and when the server re-issued it, by its own
+    clock, in ``reissued_at``; both are null in a statement that replaces none. A re-issue keeps every other field of
+    the statement it replaces, and its subjects (``statement.reissue_differences``).
+    """
 
     run: StatementRun
     settings: RunSettings
@@ -320,9 +327,13 @@ class RunClosePredicate(StrictModel):
     retention: Retention
     units: Annotated[list[UnitStatement], Field(max_length=MAX_UNITS)]
     gaps: Gaps
+    replaces: RunStatementReplacement | None
+    reissued_at: Timestamp | None
 
     @model_validator(mode="after")
     def _consistent(self) -> RunClosePredicate:
+        if (self.replaces is None) != (self.reissued_at is None):
+            raise ValueError("a run statement names its re-issue time exactly when it replaces another")
         if self.settings_digest != digest_of(self.settings.model_dump(mode="json", by_alias=True)):
             raise ValueError("settings_digest is the digest of the run's settings")
         if [unit.unit for unit in self.units] != self.run.units:
@@ -331,6 +342,8 @@ class RunClosePredicate(StrictModel):
             raise ValueError("a unit names an accepted build only when the run is an image deploy")
         if (self.run.environment is None) != (self.run.activity == "image_build"):
             raise ValueError("a run names an environment exactly when it is not an image build")
+        if self.run.environment is None and self.settings.allowed_pipeline_definitions:
+            raise ValueError("a run of no environment names no allowed pipeline definitions")
         check_scanner_requirements(
             ACTIVITIES[self.run.activity],
             self.settings.scanner_requirements,
@@ -342,6 +355,22 @@ class RunClosePredicate(StrictModel):
         if nanoseconds_between(self.run.ended_at, retention.ends_at) != days * NANOSECONDS_PER_DAY:
             raise ValueError(
                 "a run's records are kept until floor_days and extension_days whole days after the run ended"
+            )
+        exceeded = self.gaps.upload_budget_exceeded
+        if exceeded is not None and not (
+            nanoseconds_between(self.run.opened_at, exceeded.received_at) >= 0
+            and nanoseconds_between(exceeded.received_at, self.run.ended_at) >= 0
+        ):
+            raise ValueError(
+                "the server received the upload that exceeded the run's upload budget no earlier than the run opened "
+                "and no later than it ended"
+            )
+        if ACTIVITIES[self.run.activity].upload_tokens_name_a_unit and any(
+            refused.unit is None for refused in self.gaps.refused_records
+        ):
+            raise ValueError(
+                f"every upload token of an {self.run.activity} run names a unit, so every record the server refused "
+                "names one"
             )
         _check_gaps(self)
         return self

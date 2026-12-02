@@ -12,7 +12,7 @@ import pytest
 
 from iltero_schemas.canonical import digest
 from iltero_schemas.change_types.common.kept_file_problems import kept_file_problems
-from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.kept_inputs import kept_input_problems
 from iltero_schemas.vectors.kept_files import (
@@ -40,11 +40,14 @@ KEPT_FILE_RECORDS = sorted(
     if path.name.endswith(".json")
 )
 
+# A packaged record cites the package's paths, so a reader reads it without the checks of a record as uploaded.
+PACKAGED = {SKIP_INTEGRITY_CHECKS: True}
+
 
 def reader_files(document: dict[str, Any], by_path: Mapping[str, bytes]) -> tuple[CAR, KeptFiles]:
     """The record ``document`` and the files a reader gives the checks, from the files it kept ``by_path``: whatever
     path its register names each by, as a packaged record names them too."""
-    return CAR.model_validate(document), reader_kept_files(document, by_path)
+    return CAR.model_validate(document, context=PACKAGED), reader_kept_files(document, by_path)
 
 
 @pytest.mark.parametrize("name", KEPT_FILE_RECORDS)
@@ -156,7 +159,7 @@ def valid_case_and_files(change_type: str, name: str) -> tuple[dict[str, Any], M
 def valid_case_reader_files(document: dict[str, Any], by_path: Mapping[str, bytes]) -> tuple[CAR, KeptFiles]:
     """A valid case's record and the files a reader gives the checks of it, from the files it kept ``by_path``; every
     input and served copy it names is among them."""
-    record = CAR.model_validate(document)
+    record = CAR.model_validate(document, context=PACKAGED)
     files = reader_kept_files(document, by_path)
     named = {
         event.provenance.input_digest

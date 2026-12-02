@@ -1,0 +1,9 @@
+{
+  "files/runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json": "sha256:a1957e89e41d960876500052f974eb623da53d17fd7269a7660c42d6d1829597",
+  "files/runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937",
+  "files/server-file-1.json": "sha256:0ca390300135f71eb5a27800e2e4a57b4377a84f87e9ea904746f4bbf8cacdac",
+  "files/server-file-2.bin": "sha256:630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+  "statements/reissued_rebuilt.json": "sha256:fdc3542560951c3b71add7f97cbd0860f4aec8aafab48c304beb755f0aab92fc",
+  "statements/reissued_signing_key_revoked.json": "sha256:230e3ef02a3dfe39d212e6e21ef1e9389dc96ec858ea84b188b49b13d84f1d1c",
+  "statements/valid.json": "sha256:592b36d3b1021a3eebabdb5ff932e0b7511c508f1a9b19f6a1bc9587a9faccdf"
+}

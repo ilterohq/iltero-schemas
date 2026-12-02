@@ -279,12 +279,12 @@
       "set": {
         "approvals": {
           "__unknown": true,
-          "reason": "server_facts_unavailable"
+          "reason": "not_supplied_by_the_server"
         }
       },
       "expected": {
         "status": "unknown",
-        "reason": "approvals: server_facts_unavailable",
+        "reason": "approvals: not_supplied_by_the_server",
         "branches": [
           "unknown",
           "unknown"

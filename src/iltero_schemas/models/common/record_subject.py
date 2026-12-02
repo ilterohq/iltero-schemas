@@ -9,7 +9,7 @@ from pydantic import model_validator
 
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.context_parts import Environment, Source
-from iltero_schemas.models.common.fields import DirectoryPath, GitObjectId, Identifier
+from iltero_schemas.models.common.fields import DirectoryPath, GitObjectId, UnitName
 
 
 class ProjectTree(StrictModel):
@@ -41,7 +41,7 @@ class RecordSubject(StrictModel):
 
     kind: Literal["change"]
     environment: Environment | None
-    unit: Identifier
+    unit: UnitName
     project_directory: DirectoryPath
     project_tree: ProjectTree
     source: Source

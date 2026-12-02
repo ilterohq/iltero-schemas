@@ -16,13 +16,13 @@ confirms that. The rules every exception follows are in ``models.common.exceptio
 The exception names who asked for it and who approved it by the pseudonym Iltero issued each one's Iltero user
 (``Pseudonym``), not by an account at an identity provider. Iltero keeps which user each pseudonym stands for; erasing
 that removes Iltero's link only. A pseudonym is the same in every exception of that user, and the record also names the
-run's own continuous integration (CI) facts, so the person may still be identified without it. The contract checks
-that the two pseudonyms differ: two Iltero users, which does not show they are two people. The server says whether
-the requester and the approver are each the run's starter (``requester_and_run_starter``,
+run's own continuous integration (CI) run and attempt, so the person may still be identified without it. The contract
+checks that the two pseudonyms differ: two Iltero users, which does not show they are two people. The server says
+whether the requester and the approver are each the run's starter (``requester_and_run_starter``,
 ``approver_and_run_starter``), or that it could not tell. The run's starter is the account of the continuous
 integration system that triggered the run, not necessarily the author of the change, and ``same_user`` means the
 server links that account to this Iltero user. The server says nothing of who triggered a later attempt of the run:
-the record's continuous integration facts say that.
+the record's continuous integration run and attempt say that.
 
 The server reads the exceptions in force when it opens a run and serves that one document to every attempt of the stage
 its activity applies them at (``Activity.stage_that_applies_served_exceptions``): the plan stage of a change made with
@@ -56,7 +56,7 @@ from iltero_schemas.models.common.fields import (
     Uuid,
     parse_timestamp,
 )
-from iltero_schemas.models.common.server_facts import MAX_FACT_ITEMS, Text
+from iltero_schemas.models.common.server_held_parts import MAX_SERVED_ITEMS, Text
 from iltero_schemas.models.iac.resource_exceptions import (
     ExceptedResourceFailure,
     NoResourceExceptionReason,
@@ -146,7 +146,7 @@ class ServedExceptionsSpec(StrictModel):
     """The exceptions in force for the stage, each id once, and at most one for an assertion, environment and resource
     or finding at any time, so the one that covers a result is never a choice. Empty when none is."""
 
-    exceptions: Annotated[list[ServedException], Field(max_length=MAX_FACT_ITEMS)]
+    exceptions: Annotated[list[ServedException], Field(max_length=MAX_SERVED_ITEMS)]
 
     @model_validator(mode="after")
     def _one_exception_at_a_time(self) -> ServedExceptionsSpec:

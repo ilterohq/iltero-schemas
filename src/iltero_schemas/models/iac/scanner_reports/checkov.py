@@ -35,12 +35,14 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Any, TypeGuard
 
+from iltero_schemas.models.common.redaction import is_redaction_marker
 from iltero_schemas.models.iac.scanner_addresses import address_index
 from iltero_schemas.models.iac.scanner_observations import TOOL_CONFIGURATION_WORDS, ScannerObservations, input_kind_of
 from iltero_schemas.models.iac.scanner_reports.common import (
     Read,
     ReportError,
     Source,
+    is_hidden_null,
     kept_fields,
     kept_list,
     kept_names,
@@ -69,7 +71,17 @@ _RESULT_LISTS = {"passed_checks": "PASSED", "failed_checks": "FAILED", "skipped_
 _LIST_COUNTS = {"passed_checks": "passed", "failed_checks": "failed", "skipped_checks": "skipped"}
 
 
-def _read(entry: object, input_word: object, listed_as: str) -> Read | None:
+def _resource_address(entry: dict[str, object]) -> object:
+    """The address a check result names: its ``resource_address``, or its ``resource`` when ``resource_address`` is
+    absent, null, a hidden null or empty. Any other ``resource_address`` is read as written, so one that is not text
+    makes the result malformed rather than giving way to ``resource``."""
+    address = entry.get("resource_address")
+    if address is None or address == "" or is_hidden_null(address):
+        return entry.get("resource")
+    return address
+
+
+def _read(entry: object, input_word: object, list_outcome: str) -> Read | None:
     entry = opened(entry, "a check result", "an object")
     if not isinstance(entry, dict):
         return None
@@ -84,11 +96,11 @@ def _read(entry: object, input_word: object, listed_as: str) -> Read | None:
         rule_id=entry.get("check_id"),
         tool_status=outcome.get("result"),
         input_word=input_word,
-        scanner_address=entry.get("resource_address") or entry.get("resource"),
+        scanner_address=_resource_address(entry),
         connected_scanner_address=connected.get("resource_address") if isinstance(connected, dict) else None,
         evaluated_keys=opened(outcome.get("evaluated_keys"), "the keys a check read", "a list"),
         suppressed=outcome.get("result") == "SKIPPED",
-        consistent=outcome.get("result") == listed_as,
+        list_outcome=list_outcome,
     )
 
 
@@ -226,9 +238,9 @@ def _kept_entry(entry: dict[str, object]) -> object:
 
 
 def _counted_entry(entry: dict[str, object]) -> object:
-    """A result of a framework whose results the reader only counts (one it reads as configuration, or one that reads
-    nothing a scanner checks entry reads, such as a secrets scan): just enough to be counted, and read, the same way:
-    the outcome and the other resource as their shape, with none of their text."""
+    """A result of a framework whose results the reader only counts: one it reads as configuration, one about an input
+    no scanner checks entry reads, such as a secrets scan, or one whose word is not text. It keeps just enough to be
+    counted, and read, the same way: the outcome and the other resource as their shape, with none of their text."""
     kept: dict[str, object] = {}
     if "check_result" in entry:
         kept["check_result"] = kept_object(
@@ -241,8 +253,12 @@ def _counted_entry(entry: dict[str, object]) -> object:
 
 def _kept_framework(framework: dict[str, object]) -> object:
     word = framework.get("check_type")
-    counted_only = not isinstance(word, str) or word in TOOL_CONFIGURATION_WORDS[TOOL] or not input_kind_of(TOOL, word)
-    keep_entry = _counted_entry if counted_only else _kept_entry
+    # A framework whose word is hidden by a redaction marker is kept like one the reader reads: each of its results is
+    # redacted or malformed by what it holds, so a kept result must hold the same.
+    read = is_redaction_marker(word) or (
+        isinstance(word, str) and word not in TOOL_CONFIGURATION_WORDS[TOOL] and input_kind_of(TOOL, word) is not None
+    )
+    keep_entry = _kept_entry if read else _counted_entry
     kept = kept_fields(framework, {"check_type": kept_value})
     if "summary" in framework:
         kept["summary"] = kept_object(framework["summary"], lambda summary: kept_fields(summary, _KEPT_SUMMARY))

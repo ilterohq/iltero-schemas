@@ -8,13 +8,13 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:6256866388ee5f52446a251e0d2570978f096cee31e50ea7409ced2ef45770cb"
+assertion_source_digest := "sha256:d8b220dbea08b70421b2a1b5486edaa0a056fe7c9376780687ef6a9c11f3db8b"
 
 _has_when := false
 
 _guard := _true
 
-_check := predicate("less_than_or_equal", lookup("apply_job_timing.plan_age_seconds"), lookup("apply_job_facts.plan_age_limit.seconds"))
+_check := predicate("less_than_or_equal", lookup("apply_job_timing.plan_age_seconds"), lookup("apply_job_details.plan_age_limit.seconds"))
 
 # Runtime shared by every compiled assertion. It is copied verbatim into each
 # generated module after the assertion's own rules, so a module is complete

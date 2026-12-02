@@ -9,7 +9,7 @@
     "message": "no scanner checks decide ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN: a scanner's result never decides it"
   },
   {
-    "name": "scanner_checks_entry_deciding_an_assertion_that_reads_a_fact_only_the_server_holds",
+    "name": "scanner_checks_entry_deciding_an_assertion_that_reads_a_value_only_the_server_holds",
     "vector": "iac/starter.json",
     "set": {
       "/spec/assertion_mappings/0/assertion/id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED"

@@ -3,7 +3,7 @@
     "predicate": {
       "op": "less_than_or_equal",
       "path": "apply_job_timing.plan_age_seconds",
-      "ref": "apply_job_facts.plan_age_limit.seconds"
+      "ref": "apply_job_details.plan_age_limit.seconds"
     }
   },
   "ast_version": 1,

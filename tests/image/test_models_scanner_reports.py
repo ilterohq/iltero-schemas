@@ -197,7 +197,7 @@ def test_a_kept_grype_report_keeps_the_manifest_grype_embedded_byte_for_byte() -
         ("unknown_configuration_keys", ["z", "a"], "sorted, each once"),
     ],
 )
-def test_a_kept_grype_report_whose_own_facts_disagree_is_refused(pointer: str, value: Any, message: str) -> None:
+def test_a_kept_grype_report_whose_own_values_disagree_is_refused(pointer: str, value: Any, message: str) -> None:
     kept = _kept("osrelease_only_grype.json") | {pointer: value}
     with pytest.raises(ReportError, match=message):
         read_grype_image_report(kept)

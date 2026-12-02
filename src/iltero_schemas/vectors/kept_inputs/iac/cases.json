@@ -145,7 +145,15 @@
       "carrying": "drift_check"
     },
     "set": {
-      "/organization_scope/environment/production": true
+      "/organization_scope/environment/production": true,
+      "/organization_scope/environment/allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
     },
     "kept_as": "canonical",
     "problems": [
@@ -156,53 +164,108 @@
     ]
   },
   {
-    "name": "input_whose_apply_job_facts_are_not_the_ones_its_stage_kept",
+    "name": "input_that_says_otherwise_which_pipeline_definitions_the_environment_allows",
     "vector": "iac/tracked_run_deployed.json",
     "record_set": {},
     "input": {
       "stage": "pre_deploy",
-      "carrying": "apply_job_facts"
+      "carrying": "verified_source"
     },
     "set": {
-      "/apply_job_facts/plan_age_limit/seconds": 3600
+      "/organization_scope/environment/allowed_pipeline_definitions": []
     },
     "kept_as": "canonical",
     "problems": [
       [
         "events.1.provenance.input_digest",
-        "names an evaluation input whose apply job's facts or approvals are not the ones its stage kept"
+        "names an evaluation input about another environment than the record's"
       ],
       [
         "events.2.provenance.input_digest",
-        "names an evaluation input whose apply job's facts or approvals are not the ones its stage kept"
+        "names an evaluation input about another environment than the record's"
       ],
       [
         "events.3.provenance.input_digest",
-        "names an evaluation input whose apply job's facts or approvals are not the ones its stage kept"
+        "names an evaluation input about another environment than the record's"
       ],
       [
         "events.4.provenance.input_digest",
-        "names an evaluation input whose apply job's facts or approvals are not the ones its stage kept"
+        "names an evaluation input about another environment than the record's"
       ],
       [
         "events.5.provenance.input_digest",
-        "names an evaluation input whose apply job's facts or approvals are not the ones its stage kept"
+        "names an evaluation input about another environment than the record's"
       ],
       [
         "events.6.provenance.input_digest",
-        "names an evaluation input whose apply job's facts or approvals are not the ones its stage kept"
+        "names an evaluation input about another environment than the record's"
       ],
       [
         "events.7.provenance.input_digest",
-        "names an evaluation input whose apply job's facts or approvals are not the ones its stage kept"
+        "names an evaluation input about another environment than the record's"
       ],
       [
         "events.8.provenance.input_digest",
-        "names an evaluation input whose apply job's facts or approvals are not the ones its stage kept"
+        "names an evaluation input about another environment than the record's"
       ],
       [
         "events.9.provenance.input_digest",
-        "names an evaluation input whose apply job's facts or approvals are not the ones its stage kept"
+        "names an evaluation input about another environment than the record's"
+      ]
+    ]
+  },
+  {
+    "name": "input_whose_apply_job_details_are_not_the_ones_its_stage_kept",
+    "vector": "iac/tracked_run_deployed.json",
+    "record_set": {},
+    "input": {
+      "stage": "pre_deploy",
+      "carrying": "apply_job_details"
+    },
+    "set": {
+      "/apply_job_details/plan_age_limit/seconds": 3600
+    },
+    "kept_as": "canonical",
+    "problems": [
+      [
+        "events.1.provenance.input_digest",
+        "names an evaluation input whose apply job's details or approvals are not the ones its stage kept"
+      ],
+      [
+        "events.2.provenance.input_digest",
+        "names an evaluation input whose apply job's details or approvals are not the ones its stage kept"
+      ],
+      [
+        "events.3.provenance.input_digest",
+        "names an evaluation input whose apply job's details or approvals are not the ones its stage kept"
+      ],
+      [
+        "events.4.provenance.input_digest",
+        "names an evaluation input whose apply job's details or approvals are not the ones its stage kept"
+      ],
+      [
+        "events.5.provenance.input_digest",
+        "names an evaluation input whose apply job's details or approvals are not the ones its stage kept"
+      ],
+      [
+        "events.6.provenance.input_digest",
+        "names an evaluation input whose apply job's details or approvals are not the ones its stage kept"
+      ],
+      [
+        "events.7.provenance.input_digest",
+        "names an evaluation input whose apply job's details or approvals are not the ones its stage kept"
+      ],
+      [
+        "events.8.provenance.input_digest",
+        "names an evaluation input whose apply job's details or approvals are not the ones its stage kept"
+      ],
+      [
+        "events.9.provenance.input_digest",
+        "names an evaluation input whose apply job's details or approvals are not the ones its stage kept"
+      ],
+      [
+        "stages.pre_deploy.redaction.input.digest",
+        "the pre-deploy stage's redaction report names a digest that is not the digest of the given parts its evaluation inputs hold"
       ]
     ]
   },
@@ -449,6 +512,100 @@
       [
         "events.9.provenance.input_digest",
         "names an evaluation input whose re-plan check is not the record's"
+      ]
+    ]
+  },
+  {
+    "name": "stage_whose_input_digest_is_not_the_digest_of_the_given_parts_its_inputs_hold",
+    "vector": "iac/tracked_run_deployed.json",
+    "record_set": {
+      "/stages/pre_deploy/redaction/input/digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "input": {
+      "stage": "pre_deploy",
+      "carrying": "verified_source"
+    },
+    "set": {},
+    "kept_as": "canonical",
+    "problems": [
+      [
+        "stages.pre_deploy.redaction.input.digest",
+        "the pre-deploy stage's redaction report names a digest that is not the digest of the given parts its evaluation inputs hold"
+      ]
+    ]
+  },
+  {
+    "name": "input_whose_commit_review_is_not_the_one_its_stage_kept",
+    "vector": "iac/tracked_run_deployed.json",
+    "record_set": {},
+    "input": {
+      "stage": "pre_deploy",
+      "carrying": "commit_review"
+    },
+    "set": {
+      "/commit_review/host_reading_id": "5c2e3d4f-6a71-4829-9b0c-1d2e3f4a5b6c"
+    },
+    "kept_as": "canonical",
+    "problems": [
+      [
+        "events.1.provenance.input_digest",
+        "names an evaluation input whose commit review is not the one its stage kept"
+      ],
+      [
+        "events.2.provenance.input_digest",
+        "names an evaluation input whose commit review is not the one its stage kept"
+      ],
+      [
+        "events.3.provenance.input_digest",
+        "names an evaluation input whose commit review is not the one its stage kept"
+      ],
+      [
+        "events.4.provenance.input_digest",
+        "names an evaluation input whose commit review is not the one its stage kept"
+      ],
+      [
+        "events.5.provenance.input_digest",
+        "names an evaluation input whose commit review is not the one its stage kept"
+      ],
+      [
+        "events.6.provenance.input_digest",
+        "names an evaluation input whose commit review is not the one its stage kept"
+      ],
+      [
+        "events.7.provenance.input_digest",
+        "names an evaluation input whose commit review is not the one its stage kept"
+      ],
+      [
+        "events.8.provenance.input_digest",
+        "names an evaluation input whose commit review is not the one its stage kept"
+      ],
+      [
+        "events.9.provenance.input_digest",
+        "names an evaluation input whose commit review is not the one its stage kept"
+      ],
+      [
+        "stages.pre_deploy.redaction.input.digest",
+        "the pre-deploy stage's redaction report names a digest that is not the digest of the given parts its evaluation inputs hold"
+      ]
+    ]
+  },
+  {
+    "name": "stage_whose_inputs_do_not_all_hold_the_same_given_parts",
+    "vector": "iac/tracked_run_deployed.json",
+    "record_set": {},
+    "input": {
+      "stage": "pre_deploy",
+      "carrying": "verified_source"
+    },
+    "edits": "first_input",
+    "set": {
+      "/verified_source/ci_run_attempt": 2
+    },
+    "kept_as": "canonical",
+    "problems": [
+      [
+        "stages.pre_deploy.redaction.input.digest",
+        "the pre-deploy stage's evaluation inputs do not all hold the same given parts"
       ]
     ]
   }

@@ -1,0 +1,744 @@
+[
+  {
+    "name": "period_ending_before_it_starts",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-09-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "annotations": {
+            "size": 8322
+          },
+          "digest": {
+            "sha256": "a1957e89e41d960876500052f974eb623da53d17fd7269a7660c42d6d1829597"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json"
+        },
+        {
+          "annotations": {
+            "size": 89290
+          },
+          "digest": {
+            "sha256": "b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json"
+        },
+        {
+          "annotations": {
+            "size": 46
+          },
+          "digest": {
+            "sha256": "0ca390300135f71eb5a27800e2e4a57b4377a84f87e9ea904746f4bbf8cacdac"
+          },
+          "name": "server-file-1.json"
+        },
+        {
+          "annotations": {
+            "size": 32
+          },
+          "digest": {
+            "sha256": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd"
+          },
+          "name": "server-file-2.bin"
+        }
+      ]
+    },
+    "message": "an audit package's period ends after it starts"
+  },
+  {
+    "name": "period_of_no_length",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-10-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "annotations": {
+            "size": 8322
+          },
+          "digest": {
+            "sha256": "a1957e89e41d960876500052f974eb623da53d17fd7269a7660c42d6d1829597"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json"
+        },
+        {
+          "annotations": {
+            "size": 89290
+          },
+          "digest": {
+            "sha256": "b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json"
+        },
+        {
+          "annotations": {
+            "size": 46
+          },
+          "digest": {
+            "sha256": "0ca390300135f71eb5a27800e2e4a57b4377a84f87e9ea904746f4bbf8cacdac"
+          },
+          "name": "server-file-1.json"
+        },
+        {
+          "annotations": {
+            "size": 32
+          },
+          "digest": {
+            "sha256": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd"
+          },
+          "name": "server-file-2.bin"
+        }
+      ]
+    },
+    "message": "an audit package's period ends after it starts"
+  },
+  {
+    "name": "issued_before_the_period_ends",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-10-31T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "annotations": {
+            "size": 8322
+          },
+          "digest": {
+            "sha256": "a1957e89e41d960876500052f974eb623da53d17fd7269a7660c42d6d1829597"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json"
+        },
+        {
+          "annotations": {
+            "size": 89290
+          },
+          "digest": {
+            "sha256": "b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json"
+        },
+        {
+          "annotations": {
+            "size": 46
+          },
+          "digest": {
+            "sha256": "0ca390300135f71eb5a27800e2e4a57b4377a84f87e9ea904746f4bbf8cacdac"
+          },
+          "name": "server-file-1.json"
+        },
+        {
+          "annotations": {
+            "size": 32
+          },
+          "digest": {
+            "sha256": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd"
+          },
+          "name": "server-file-2.bin"
+        }
+      ]
+    },
+    "message": "an audit package is issued after its period ends"
+  },
+  {
+    "name": "files_not_sorted_by_path",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "b",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        },
+        {
+          "name": "a",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "an audit package lists each file once, sorted by path"
+  },
+  {
+    "name": "file_listed_twice",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "a",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        },
+        {
+          "name": "a",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "an audit package lists each file once, sorted by path"
+  },
+  {
+    "name": "files_over_the_unpacked_size",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "f0",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 2147483648
+          }
+        },
+        {
+          "name": "f1",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "an audit package's files come to at most 2147483648 bytes"
+  },
+  {
+    "name": "path_with_a_leading_slash",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "/a",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "a listed path is a relative path of plain names, with no '..' and no leading '/'"
+  },
+  {
+    "name": "path_leaving_the_package",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "a/../b",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "a listed path is a relative path of plain names, with no '..' and no leading '/'"
+  },
+  {
+    "name": "path_with_an_empty_part",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "a//b",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "a listed path is a relative path of plain names, with no '..' and no leading '/'"
+  },
+  {
+    "name": "path_with_a_space",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "a b",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "a listed path is a relative path of plain names, with no '..' and no leading '/'"
+  },
+  {
+    "name": "path_with_a_last_part_over_100_bytes",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "a/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "a listed path is at most 100 bytes, or split at a '/' into at most 155 bytes before it and at most 100 after it"
+  },
+  {
+    "name": "path_with_a_prefix_over_155_bytes",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/b",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "a listed path is at most 100 bytes, or split at a '/' into at most 155 bytes before it and at most 100 after it"
+  },
+  {
+    "name": "path_naming_a_windows_device",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "con",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "a listed path holds a name Windows reserves for a device, or a part that ends in a dot"
+  },
+  {
+    "name": "path_naming_a_windows_device_with_an_extension",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "a/NUL.txt",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "a listed path holds a name Windows reserves for a device, or a part that ends in a dot"
+  },
+  {
+    "name": "path_with_a_part_ending_in_a_dot",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "a./b",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "a listed path holds a name Windows reserves for a device, or a part that ends in a dot"
+  },
+  {
+    "name": "paths_differing_only_by_letter_case",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "a/B",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        },
+        {
+          "name": "a/b",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "two listed paths differ only by letter case"
+  },
+  {
+    "name": "path_that_is_the_folder_of_another",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "a",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        },
+        {
+          "name": "a/b",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "a listed path is the folder of another listed path"
+  },
+  {
+    "name": "path_naming_the_statement",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "audit-package-statement.json",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "an audit package does not list its own statement"
+  },
+  {
+    "name": "path_naming_the_statement_in_another_letter_case",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "Audit-Package-Statement.json",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "an audit package does not list its own statement"
+  },
+  {
+    "name": "path_inside_a_folder_named_like_the_statement",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "audit-package-statement.json/a",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "an audit package does not list its own statement"
+  },
+  {
+    "name": "path_naming_the_runs_folder_in_another_letter_case",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "Runs/a",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "a listed path names the runs folder in another letter case"
+  },
+  {
+    "name": "path_directly_inside_the_runs_folder",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "runs/stray.json",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "a listed path inside the runs folder lies in a run's folder: after runs it names the run's id and a file"
+  }
+]

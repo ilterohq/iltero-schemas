@@ -1,4 +1,4 @@
-"""The fixed context profiles: which parts of the facts each stage and target provides (see ``stage``)."""
+"""The fixed context profiles: which parts of the evaluation input each stage and target provides (see ``stage``)."""
 
 from iltero_schemas.profiles.stage import (
     ALWAYS_REQUIRED_PARTS,
@@ -7,7 +7,7 @@ from iltero_schemas.profiles.stage import (
     profile_for,
     reads_checked_content,
     reads_part,
-    reads_server_facts,
+    reads_server_held_parts,
     roots_for,
 )
 
@@ -18,6 +18,6 @@ __all__ = [
     "profile_for",
     "reads_part",
     "reads_checked_content",
-    "reads_server_facts",
+    "reads_server_held_parts",
     "roots_for",
 ]

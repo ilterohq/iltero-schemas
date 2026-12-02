@@ -10,6 +10,7 @@ from typing import Any
 
 import pytest
 
+from iltero_schemas.models.iac.scanner_observations import ScannerObservations
 from iltero_schemas.models.iac.scanner_reports.checkov import read_checkov
 from iltero_schemas.models.iac.scanner_reports.common import ReportError, Source
 from iltero_schemas.models.iac.scanner_reports.readers import SCANNER_REPORT_READERS, kept_report
@@ -26,12 +27,12 @@ SOURCE = Source(
 )
 
 
-def test_a_trivy_result_that_names_what_it_read_as_a_list_is_one_it_cannot_read() -> None:
+def test_a_trivy_result_that_names_what_it_read_as_a_list_is_malformed() -> None:
     report: Any = {"Trivy": {"Version": "1"}, "Results": [{"Type": ["a"], "Misconfigurations": [{}]}]}
-    assert read_trivy(report, [], SOURCE).unreadable_results == 1
+    assert read_trivy(report, [], SOURCE).malformed_results == 1
 
 
-def test_a_checkov_framework_that_names_what_it_read_as_a_list_is_one_it_cannot_read() -> None:
+def test_a_checkov_framework_that_names_what_it_read_as_a_list_is_malformed() -> None:
     report: Any = {
         "check_type": ["terraform_plan"],
         "summary": {"checkov_version": "3.3.8", "parsing_errors": 0, "passed": 0, "failed": 1, "skipped": 0},
@@ -41,7 +42,7 @@ def test_a_checkov_framework_that_names_what_it_read_as_a_list_is_one_it_cannot_
         observed = read_checkov(report, [], SOURCE)
     except ReportError:
         pytest.fail("a framework that names what it read as a list is read, not refused")
-    assert observed.unreadable_results == 1
+    assert observed.malformed_results == 1
 
 
 REPORTS = VECTORS / "scanner_reports" / "iac"
@@ -272,16 +273,16 @@ def test_a_hidden_null_reads_as_the_null_it_was(tool: str, place: str) -> None:
     assert reader.read(hidden_null, addresses, SOURCE) == expected
 
 
-def test_a_cause_or_connected_resource_that_is_not_an_object_is_unreadable_never_absent() -> None:
+def test_a_cause_or_connected_resource_that_is_not_an_object_is_malformed_never_absent() -> None:
     for tool, place in (("trivy", "cause"), ("checkov", "connected_node")):
         case = next(case for case in CASES if case["tool"] == tool)
         report, addresses = _vector(case)
         reader = SCANNER_REPORT_READERS[tool]
         observed = reader.read(_hide(report, tool, place, "not an object"), addresses, SOURCE)
-        assert observed.unreadable_results == reader.read(report, addresses, SOURCE).unreadable_results + 1
+        assert observed.malformed_results == reader.read(report, addresses, SOURCE).malformed_results + 1
         kept = reader.keep(_hide(report, tool, place, "not an object"))
         assert reader.keep(kept) == kept
-        assert reader.read(kept, addresses, SOURCE).unreadable_results == observed.unreadable_results
+        assert reader.read(kept, addresses, SOURCE).malformed_results == observed.malformed_results
 
 
 def test_a_null_list_of_results_reads_as_an_empty_one() -> None:
@@ -369,7 +370,7 @@ CHECKOV_SUMMARY_ONLY: dict[str, Any] = json.loads((REPORTS / "no_change_checkov.
 def test_a_checkov_summary_with_no_framework_reads_as_a_report_with_no_result() -> None:
     observed = read_checkov(CHECKOV_SUMMARY_ONLY, ["aws_s3_bucket.a"], SOURCE)
     assert (observed.tool_version, observed.tool_parsing_errors, observed.results) == ("3.3.8", 0, [])
-    assert (observed.input_kinds, observed.unreadable_results) == ([], 0)
+    assert (observed.input_kinds, observed.malformed_results, observed.redacted_results) == ([], 0, 0)
 
 
 def test_a_kept_checkov_summary_with_no_framework_is_the_summary_itself() -> None:
@@ -473,3 +474,74 @@ def test_a_reader_is_given_the_input_the_tool_read_exactly_when_the_iltero_cli_r
 def test_a_result_of_another_input_than_the_one_the_iltero_cli_gave_cannot_be_read() -> None:
     with pytest.raises(ReportError):
         read_checkov(RDS_CHECKOV, [], dataclasses.replace(CLI_SOURCE, input_kind="deployed_resources"))
+
+
+WRONG_VALUES = [
+    MARKER,
+    {**MARKER, "type": "boolean"},
+    {**MARKER, "type": "null", "present": False},
+    17,
+    {"text": "x"},
+    ["x"],
+    "a control\tcharacter",
+    True,
+]
+
+
+def _not_read_or_read(observed: ScannerObservations) -> int:
+    """How many results the observations hold, read or counted as not read."""
+    return (
+        len(observed.results)
+        + observed.malformed_results
+        + observed.redacted_results
+        + observed.results_about_other_inputs
+    )
+
+
+@pytest.mark.parametrize("value", WRONG_VALUES, ids=[str(i) for i in range(len(WRONG_VALUES))])
+@pytest.mark.parametrize(
+    "place", ["check_type", "check_id", "resource_address", "result", "evaluated_keys", "connected_address"]
+)
+def test_a_kept_checkov_report_gives_the_same_counts_of_results_not_read(place: str, value: Any) -> None:
+    entry: dict[str, Any] = {
+        "check_id": "CKV_AWS_16",
+        "resource_address": "aws_db_instance.a",
+        "check_result": {"result": "FAILED", "evaluated_keys": []},
+    }
+    report: dict[str, Any] = {
+        "check_type": "terraform_plan",
+        "summary": {"checkov_version": "3.3.8", "parsing_errors": 0, "passed": 0, "failed": 1, "skipped": 0},
+        "results": {"failed_checks": [entry]},
+    }
+    if place == "check_type":
+        report["check_type"] = value
+    elif place == "evaluated_keys":
+        entry["check_result"]["evaluated_keys"] = [value]
+    elif place == "connected_address":
+        entry["connected_node"] = {"resource_address": value}
+    else:
+        (entry["check_result"] if place == "result" else entry)[place] = value
+    reader = SCANNER_REPORT_READERS["checkov"]
+    observed = reader.read(report, ["aws_db_instance.a"], SOURCE)
+    assert _not_read_or_read(observed) == 1
+    kept = reader.keep(report)
+    assert reader.keep(kept) == kept
+    assert reader.read(kept, ["aws_db_instance.a"], SOURCE) == observed
+
+
+@pytest.mark.parametrize("value", WRONG_VALUES, ids=[str(i) for i in range(len(WRONG_VALUES))])
+@pytest.mark.parametrize("place", ["Type", "ID", "Status", "Resource"])
+def test_a_kept_trivy_report_gives_the_same_counts_of_results_not_read(place: str, value: Any) -> None:
+    finding: dict[str, Any] = {"ID": "AWS-0080", "Status": "FAIL", "CauseMetadata": {"Resource": "aws_db_instance.a"}}
+    result: dict[str, Any] = {"Type": "terraformplan", "Misconfigurations": [finding]}
+    if place == "Type":
+        result["Type"] = value
+    else:
+        (finding["CauseMetadata"] if place == "Resource" else finding)[place] = value
+    report = {"Trivy": {"Version": "0.72.0"}, "Results": [result]}
+    reader = SCANNER_REPORT_READERS["trivy"]
+    observed = reader.read(report, ["aws_db_instance.a"], SOURCE)
+    assert _not_read_or_read(observed) == 1
+    kept = reader.keep(report)
+    assert reader.keep(kept) == kept
+    assert reader.read(kept, ["aws_db_instance.a"], SOURCE) == observed

@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from iltero_schemas.canonical.common.encoding import digest
-from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.verification import VerificationReport
 from iltero_schemas.trust.keys import SigningKey, TrustFile, read_trust_file
@@ -62,6 +62,9 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
     "iac/verification_report_run_statement_signed_with_a_revoked_key.json": {
         "record": {"run_statement_case": "iac/statement_signed_with_a_revoked_key"}
     },
+    "iac/verification_report_reissued_run_statement.json": {
+        "record": {"run_statement_case": "iac/statement_reissued_after_its_key_was_revoked"}
+    },
     "iac/verification_report_record_the_server_refused.json": {
         "record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"}
     },
@@ -72,6 +75,9 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
         "record": {"run_statement_case": "iac/statement_signing_parts_the_record_keeps_no_copy_of"}
     },
     "image/verification_report_build.json": {"record": {"vector": "image/local_run_build.json"}},
+    "image/verification_report_run_statement_naming_the_upload_that_exceeded_the_budget.json": {
+        "record": {"run_statement_case": "image/statement_naming_the_upload_that_exceeded_the_run_upload_budget"}
+    },
     "image/verification_report_tracked_run_build_with_its_run_statement.json": {
         "record": {"vector": "image/tracked_run_build.json"},
         "run_statement": {"vector": "image/tracked_run_build.json"},
@@ -142,7 +148,7 @@ def report_source(change_type: str, source: Mapping[str, Any]) -> ReportSource:
         files = reader_kept_files(document, kept_files_of(named["vector"]))
     given = source.get("run_statement")
     statement = None if given is None else (VECTORS / "run_statements" / given["vector"]).read_bytes()
-    record = CAR.model_validate(document)
+    record = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     if source.get("operator_trust_file"):
         operator = parse_operator_signing_keys((VECTORS / "signing_keys" / "operator.json").read_bytes())
         development = read_trust_file(VECTOR_SIGNING_KEYS_FILE.read_bytes(), development=True)

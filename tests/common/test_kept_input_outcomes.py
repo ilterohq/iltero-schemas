@@ -1,7 +1,7 @@
 """Every policy evaluator outcome a record vector or a valid case states is the one its kept input gives: the pinned
 evaluator, run on each evaluation's kept input with the module the event names by its compiled digest, gives the
 event's status, policy reason and observations, and, for a result that is not unknown, its status reason. An unknown
-result's reason is the record's own: the contract checks it against the facts the record keeps (``change_types``). The
+result's reason is the record's own: the contract checks it against the values the record keeps (``change_types``). The
 hand-made records are left out: they keep no inputs."""
 
 from __future__ import annotations

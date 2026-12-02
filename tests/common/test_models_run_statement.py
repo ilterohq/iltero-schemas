@@ -309,20 +309,60 @@ def test_a_run_statements_settings_name_only_scanners_of_its_activity() -> None:
     )
 
 
-def _no_unit(ending: str) -> Edit:
+def _no_unit(ending: str, stages_never_accepted: list[str | None] | None = None) -> Edit:
+    """The run holds no unit and ends as ``ending``; each expected stage is never accepted, by default with no unit."""
+
     def edit(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         subjects.clear()
         predicate["run"].update(units=[], ending=ending)
         predicate["units"] = []
-        predicate["gaps"]["stages_never_accepted"] = []
+        units = stages_never_accepted if stages_never_accepted is not None else [None]
+        predicate["gaps"]["stages_never_accepted"] = [
+            {"unit": unit, "stage": stage} for unit in units for stage in predicate["settings"]["expected_stages"]
+        ]
 
     return edit
 
 
-def test_a_run_names_no_unit_only_when_it_was_abandoned_before_any_unit_was_named() -> None:
-    statement = _read(_no_unit("abandoned"))
+@pytest.mark.parametrize("ending", ["closed", "abandoned"])
+def test_a_run_however_it_ended_may_hold_no_unit(ending: str) -> None:
+    statement = _read(_no_unit(ending))
     assert statement.predicate.run.units == [] and statement.subject == []
-    _refused(_no_unit("closed"), "a run names at least one unit unless it was abandoned before any unit was named")
+    assert {gap.unit for gap in statement.predicate.gaps.stages_never_accepted} == {None}
+
+
+def test_a_run_that_holds_no_unit_names_each_expected_stage_never_accepted_once_with_no_unit() -> None:
+    rule = "stages_never_accepted names exactly the expected stages of each unit that accepted no record, and for a run"
+    _refused(_no_unit("closed", []), rule)
+    _refused(_no_unit("closed", ["root"]), "gaps name units of the run")
+
+    def one_left_out(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        _no_unit("closed")(subjects, predicate)
+        predicate["gaps"]["stages_never_accepted"].pop()
+
+    _refused(one_left_out, rule)
+
+
+def test_a_stage_never_accepted_names_no_unit_only_when_the_run_holds_none() -> None:
+    def no_unit_beside_a_unit(_subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        predicate["gaps"]["stages_never_accepted"].insert(0, {"unit": None, "stage": "post_verify"})
+
+    _refused(no_unit_beside_a_unit, "stages_never_accepted names exactly the expected stages")
+
+
+def test_a_refused_record_names_a_unit_in_a_run_whose_upload_tokens_name_one() -> None:
+    refused = {
+        "unit": None,
+        "stage": "plan",
+        "digest": OTHER,
+        "reason": "record_not_accepted",
+        "contract_version": CONTRACT_VERSION,
+    }
+    _refused(
+        lambda _s, p: p["gaps"].update(refused_records=[refused]),
+        "every upload token of an iac_change run names a unit, so every record the server refused names one",
+    )
+    _read(lambda _s, p: p["gaps"].update(refused_records=[{**refused, "stage": "pre_deploy"}]), IMAGE_DEPLOY)
 
 
 def test_a_run_names_no_contract_version_of_its_own_and_each_accepted_record_names_one() -> None:
@@ -493,3 +533,42 @@ def test_an_age_limit_is_at_most_30_days() -> None:
 def test_a_served_database_was_published_at_one_of_its_publishers_locations() -> None:
     elsewhere = {**GRYPE_DATABASE, "published_at": "https://mirror.example/db"}
     _refused(_vulnerability_settings([elsewhere], 7), "one of the publisher locations this contract lists", BUILD)
+
+
+REPLACES = {"digest": OTHER, "key_id": "dev-run-statements", "reason": "signing_key_revoked"}
+
+
+def test_a_statement_that_replaces_another_names_when_it_was_reissued() -> None:
+    statement = _read(lambda _s, p: p.update(replaces=REPLACES, reissued_at="2026-11-27T12:00:00Z"))
+    replaces = statement.predicate.replaces
+    assert replaces is not None and (replaces.digest, replaces.reason) == (OTHER, "signing_key_revoked")
+    assert statement.predicate.reissued_at == "2026-11-27T12:00:00Z"
+
+
+@pytest.mark.parametrize(
+    ("replaces", "reissued_at"),
+    [(REPLACES, None), (None, "2026-11-27T12:00:00Z")],
+    ids=["replaces with no re-issue time", "a re-issue time with nothing replaced"],
+)
+def test_a_statement_names_its_reissue_time_exactly_when_it_replaces_another(
+    replaces: dict[str, str] | None, reissued_at: str | None
+) -> None:
+    _refused(
+        lambda _s, p: p.update(replaces=replaces, reissued_at=reissued_at),
+        "a run statement names its re-issue time exactly when it replaces another",
+    )
+
+
+def test_a_run_statement_is_reissued_only_because_its_signing_key_was_revoked() -> None:
+    _refused(
+        lambda _s, p: p.update(replaces={**REPLACES, "reason": "rebuilt"}, reissued_at="2026-11-27T12:00:00Z"),
+        "Input should be 'signing_key_revoked'",
+    )
+
+
+@pytest.mark.parametrize(("field", "value"), [("digest", "sha256:short"), ("key_id", "Not A Key")])
+def test_the_statement_a_reissue_replaces_is_named_by_a_digest_and_a_key_id(field: str, value: str) -> None:
+    replaces = {**REPLACES, field: value}
+    _refused(
+        lambda _s, p: p.update(replaces=replaces, reissued_at="2026-11-27T12:00:00Z"), "String should match pattern"
+    )

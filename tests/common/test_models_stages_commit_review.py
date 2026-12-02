@@ -12,7 +12,7 @@ from pydantic import ValidationError
 from iltero_schemas.assertions import COMMITS_REVIEWED_ID
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.facts import NotReadByTheStage, ServerFactsUnavailable
+from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
 from tests.conftest import VECTORS
 from tests.records import (
     THROUGH_PRE_DEPLOY,
@@ -45,11 +45,11 @@ NO_STARTING_POINT = {
 } | {"outcome": "no_review_starting_point"}
 
 
-def _reading_no_facts(document: dict[str, Any]) -> dict[str, Any]:
-    """``document`` with its pre-deploy stage's checks reading no facts from the server."""
+def _reading_no_server_held_parts(document: dict[str, Any]) -> dict[str, Any]:
+    """``document`` with its pre-deploy stage's checks reading no values from the server."""
     for event in document["events"]:
         if event["evaluation"]["stage"] == "pre_deploy":
-            event["provenance"]["facts_source"] = "none"
+            event["provenance"]["served_by"] = "none"
     return document
 
 
@@ -66,21 +66,23 @@ def _keeping(document: dict[str, Any], kept: dict[str, Any]) -> dict[str, Any]:
 def test_the_pre_deploy_stage_keeps_the_commit_review_it_read_from_the_server() -> None:
     car = CAR.model_validate(_keeping(_failed_review(), READING), context=_READER)
     kept = car.stages[Stage.PRE_DEPLOY].commit_review
-    assert kept is not None and not isinstance(kept, ServerFactsUnavailable | NotReadByTheStage)
+    assert kept is not None and not isinstance(kept, NotSuppliedByTheServer | NotReadByTheStage)
     assert (kept.head_commit, kept.decided_at) == (HEAD, READING["decided_at"])
     CAR.model_validate(_keeping(_failed_review(), NO_STARTING_POINT), context=_READER)
 
 
-def test_a_stage_whose_results_read_facts_from_the_server_may_keep_the_unknown_marker() -> None:
+def test_a_stage_whose_results_read_values_from_the_server_may_keep_the_unknown_marker() -> None:
     car = CAR.model_validate(served(THROUGH_PRE_DEPLOY), context=_READER)
-    assert isinstance(car.stages[Stage.PRE_DEPLOY].commit_review, ServerFactsUnavailable)
+    assert isinstance(car.stages[Stage.PRE_DEPLOY].commit_review, NotSuppliedByTheServer)
 
 
-def test_a_stage_whose_results_read_no_facts_from_the_server_keeps_the_unknown_marker() -> None:
+def test_a_stage_whose_results_read_no_values_from_the_server_keeps_the_unknown_marker() -> None:
     with pytest.raises(
         ValidationError, match="keeps the unknown marker for its commit review when its results read no"
     ):
-        CAR.model_validate(_keeping(_reading_no_facts(served(THROUGH_PRE_DEPLOY)), READING), context=_READER)
+        CAR.model_validate(
+            _keeping(_reading_no_server_held_parts(served(THROUGH_PRE_DEPLOY)), READING), context=_READER
+        )
 
 
 @pytest.mark.parametrize(("stage", "kept"), [("post_deploy", UNKNOWN), ("post_deploy", READING), ("pre_deploy", None)])
@@ -111,7 +113,7 @@ def test_a_stages_commit_review_is_reviewed_exactly_when_its_check_passed(status
 
 
 def test_a_stage_keeps_the_unknown_marker_when_its_check_could_not_read_a_commit_review() -> None:
-    document = served(with_commit_review_check(THROUGH_PRE_DEPLOY, "unknown", "server_facts_unavailable"))
+    document = served(with_commit_review_check(THROUGH_PRE_DEPLOY, "unknown", "not_supplied_by_the_server"))
     CAR.model_validate(document, context=_READER)
     with pytest.raises(
         ValidationError, match="keeps the unknown marker when its .* check could not read a commit review"
@@ -123,7 +125,7 @@ def test_a_stage_evaluates_its_commit_review_check_at_most_once() -> None:
     document = _keeping(served(with_commit_review_check(THROUGH_PRE_DEPLOY, "pass", None)), REVIEWED)
     check = next(e for e in document["events"] if e["assertion"]["id"] == COMMITS_REVIEWED_ID)
     again = copy.deepcopy(check)
-    again["evaluation"].update(status="unknown", status_reason="server_facts_unavailable")
+    again["evaluation"].update(status="unknown", status_reason="not_supplied_by_the_server")
     document["events"].append(again)
     with pytest.raises(
         ValidationError, match="evaluates ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED at most once, so it keeps one"

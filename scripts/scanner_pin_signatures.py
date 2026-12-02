@@ -5,7 +5,7 @@ waiting period a release must have been published for. ``refresh_scanner_pin.py`
 A signed program is a scanner shipped as one program per platform, whose release workflow signs the release's
 checksums file with a short-lived Sigstore certificate. The certificate states, in extensions Sigstore's certificate
 authority (Fulcio) writes from the workflow's token, the repository, ref, commit, trigger, runner and token subject of
-the run that signed. Every signed program is checked against the same closed set of these facts; only the expected
+the run that signed. Every signed program is checked against the same closed set of these values; only the expected
 values differ, and they are written here, reviewed like the pin.
 """
 

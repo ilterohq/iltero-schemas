@@ -2,9 +2,9 @@
 
 The pre-deploy stage of a run the server opened that applies in a later job names the re-plan check the apply job made
 (``models.iac.replan_check``) as ``change.replan_check``: a comparison, or the marker that none was made. A record names
-it once its pre-deploy stage has reported, as the apply job's facts say. A comparison is of the record's run, change and
-IaC tool, made against the plan the apply job rendered from its saved plan file, which must be the evaluated plan, and
-dated by the apply job's clock: no later than the second the pre-deploy stage was observed in, and no later than the
+it once its pre-deploy stage has reported, as the apply job's details say. A comparison is of the record's run, change
+and IaC tool, made against the plan the apply job rendered from its saved plan file, which must be the evaluated plan,
+and dated by the apply job's clock: no later than the second the pre-deploy stage was observed in, and no later than the
 apply log's first time. It is never compared with a time of the server's, which keeps another clock. The re-plan
 check's built-in is unknown with the reason ``replan_not_compared`` exactly when no comparison was made.
 """
@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.event import REPLAN_NOT_COMPARED
 from iltero_schemas.models.common.one_check_reasons import one_check_reason_problems
-from iltero_schemas.models.iac.apply_job_facts import ApplyJobFacts, rendered_plan_matches
+from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails, rendered_plan_matches
 from iltero_schemas.models.iac.replan_check import (
     ReplanCheck,
     ReplanNotCompared,
@@ -38,7 +38,7 @@ AFTER_THE_APPLY = "the re-plan was made no later than the apply log's first time
 
 
 def check_replan(car: CAR, change: IacChange) -> None:
-    """Raise ``ValueError`` unless ``change.replan_check`` is named as the pre-deploy stage and its apply job's facts
+    """Raise ``ValueError`` unless ``change.replan_check`` is named as the pre-deploy stage and its apply job's details
     say, and a comparison it names is of the record's run and tool, against the evaluated plan as the apply job
     rendered it, and made no later than the pre-deploy stage was observed and the apply began."""
     replan = change.replan_check
@@ -47,15 +47,15 @@ def check_replan(car: CAR, change: IacChange) -> None:
         if replan is not None:
             raise ValueError(NO_REPLAN_BEFORE_THE_PRE_DEPLOY_STAGE)
         return
-    facts = stage.apply_job_facts
-    check_replan_presence(facts, replan)
+    details = stage.apply_job_details
+    check_replan_presence(details, replan)
     if not isinstance(replan, ReplanCheck):
         return
     if (replan.run_id, replan.tool) != (car.run.id, change.plan.tool):
         raise ValueError(ANOTHER_RUN_OR_TOOL)
-    if isinstance(facts, ApplyJobFacts):
+    if isinstance(details, ApplyJobDetails):
         plan = change.plan
-        if not rendered_plan_matches(facts.rendered_plan, plan.digest, plan.digest_version, plan.tool):
+        if not rendered_plan_matches(details.rendered_plan, plan.digest, plan.digest_version, plan.tool):
             raise ValueError(NOT_AGAINST_THE_RENDERED_PLAN)
     if not read_no_later_than(replan.replanned_at, stage.observed_at):
         raise ValueError(AFTER_THE_PRE_DEPLOY_STAGE)

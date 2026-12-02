@@ -18,9 +18,11 @@ from iltero_schemas.trust import (
     OPERATOR_TRUST_FILE_KIND,
     TRUST_FILE_DIGEST,
     TRUST_FILE_KIND,
+    KeyOfAnotherPurposeError,
     OperatorSigningKeys,
     SigningKey,
     TrustFileError,
+    key_of_purpose,
     parse_operator_signing_keys,
     parse_signing_keys,
     trust_data_digest,
@@ -84,7 +86,7 @@ def test_the_operator_vector_is_read_with_its_name_server_keys_and_digest() -> N
     assert (operator.operator, operator.server, list(operator.keys)) == (
         OPERATOR,
         OPERATOR_SERVER,
-        ["operator-check-definitions"],
+        ["operator-audit-packages", "operator-check-definitions"],
     )
     assert operator.file_digest == digest(raw)
 
@@ -93,9 +95,24 @@ def test_the_operator_vector_combines_with_the_development_keys() -> None:
     combined = trusted_keys(vector_signing_keys(), parse_operator_signing_keys(OPERATOR_VECTOR.read_bytes()))
     assert {key_id: (key.listed_in, key.revoked_by_operator) for key_id, key in combined.items()} == {
         "dev-signing-key-vectors": ("iltero", False),
+        "operator-audit-packages": ("operator", False),
         "operator-check-definitions": ("operator", False),
     }
     assert combined["operator-check-definitions"].server == OPERATOR_SERVER
+
+
+def test_the_operator_vector_adds_an_audit_package_key_trusted_for_that_purpose_only() -> None:
+    combined = trusted_keys(vector_signing_keys(), parse_operator_signing_keys(OPERATOR_VECTOR.read_bytes()))
+    key = combined["operator-audit-packages"]
+    assert (key.purpose, key.server, key.status, key.listed_in) == (
+        "audit_package",
+        OPERATOR_SERVER,
+        "active",
+        "operator",
+    )
+    assert key_of_purpose(combined, "operator-audit-packages", "audit_package") is key
+    with pytest.raises(KeyOfAnotherPurposeError):
+        key_of_purpose(combined, "operator-audit-packages", "run_statement")
 
 
 def test_without_an_operator_file_the_trust_set_is_iltero_s_keys() -> None:

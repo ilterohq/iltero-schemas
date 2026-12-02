@@ -1,24 +1,30 @@
 """The run statements of the conformance vectors: which records they are of and what each states.
 
 ``RUN_STATEMENT_KEY_ID`` is the development key that signs them, and ``OPERATOR_RUN_STATEMENT_KEY_ID`` one of the sample
-operator's server (``OPERATOR_SERVER``), for the cases of a statement another server signed. Both are listed in a
-development trust file of their own, ``signing_keys/run_statements.json`` (``RUN_STATEMENT_KEYS_FILE``), not in
+operator's server (``OPERATOR_SERVER``), for the cases of a statement another server signed.
+``SUCCESSOR_RUN_STATEMENT_KEY_ID`` and ``SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID`` are later development keys of the
+development server, whose status began after the vectors' runs ended, for the cases of re-issued statements.
+``AUDIT_PACKAGE_KEY_ID`` is a development key of the audit package purpose, which signs the audit package vectors and
+the cases of a document signed with a key of that purpose that every other checker refuses, and
+``SUCCESSOR_AUDIT_PACKAGE_KEY_ID`` a later one that re-issues them. All six are listed in a development trust
+file of their own, ``signing_keys/run_statements.json`` (``RUN_STATEMENT_KEYS_FILE``), not in
 ``signing_keys/development.json``: the records name the digest of that file, and the statements name the digests of
 the records, so signing the statements again never changes the records. ``run_statement_vector_keys`` reads the
 keys of ``signing_keys/development.json`` and of that file, by key id.
 ``tracked_records`` names every record of a tracked run a statement is made of.
 ``served_scan_settings`` gives what the server held a record's scanners to, as the record's stages say it.
 ``vector_run_statement_predicate`` gives the predicate of the statement of a record, as the server that opened its run
-would sign it: the CI job the served verified source names and a facts document for each stage served facts
-(``served_facts``), with stand-ins for what only that server knows: the rest of its CI job, its environment policy,
-the facts it issued, its retention rule, and the records each stage before the record's latest accepted
+would sign it: the CI job the served verified source names and a server reply for each stage served reply
+(``server_reply``), with stand-ins for what only that server knows: the rest of its CI job, its environment policy,
+the reply it issued, its retention rule, and the records each stage before the record's latest accepted
 (``earlier_record_digest``), since the vectors keep only each run's final record. The settings name the required
 assertions of each expected stage the record never reached as the empty set
-(``NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS``). Each accepted record names the
-contract version its stage was compiled with.
+(``NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS``), and the pipeline definitions the record's environment allows, none when
+it holds the unknown marker. Each accepted record names the contract version its stage was compiled with.
 The trust sets their cases name are defined in ``run_statements_valid/trust_sets.json``
 (``vector_trust_sets.RUN_STATEMENT_TRUST_SETS``).
-``case_record`` reads the record a case names, changed by the JSON Pointers of its ``record_set``.
+``case_record`` reads the record a case names, changed by the JSON Pointers of its ``record_set``, and ``case_inputs``
+the files it kept.
 """
 
 from __future__ import annotations
@@ -35,12 +41,13 @@ from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.facts import ServerFactsUnavailable
 from iltero_schemas.models.common.fields import RUN_STAGES, parse_timestamp
-from iltero_schemas.profiles.stage import SERVER_FACTS
+from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
+from iltero_schemas.profiles.stage import SERVER_HELD_PARTS
 from iltero_schemas.scanners.image.database_publishers import DATABASE_PUBLISHERS, from_the_publisher
 from iltero_schemas.statement.differences import kept_served_parts
 from iltero_schemas.trust import SigningKey, parse_signing_keys
+from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, vector_signing_keys
@@ -50,6 +57,14 @@ RUN_STATEMENT_KEY_ID = "dev-run-statements"
 # signs names that server.
 OPERATOR_RUN_STATEMENT_KEY_ID = "dev-operator-run-statements"
 OPERATOR_SERVER = "iltero.operator.example"
+# Development keys of the run statement purpose and the development server that followed ``RUN_STATEMENT_KEY_ID``, one
+# after the other, and re-issue its statements once it, and then the first of them, is revoked.
+SUCCESSOR_RUN_STATEMENT_KEY_ID = "dev-run-statements-successor"
+SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID = "dev-run-statements-second-successor"
+# A development key of the audit package purpose, of the development server, and a later one that re-issues what the
+# first signed once it is revoked.
+AUDIT_PACKAGE_KEY_ID = "dev-audit-packages"
+SUCCESSOR_AUDIT_PACKAGE_KEY_ID = "dev-audit-packages-successor"
 RUN_STATEMENT_KEYS_FILE = VECTORS / "signing_keys" / "run_statements.json"
 RECORDS = VECTORS / "records"
 # The packaged record, and the record it was packaged from, whose statement it is read with.
@@ -62,11 +77,21 @@ CI_JOB = {
     "repository": "example/payments",
     "ci_run_id": "9876543",
     "ci_run_attempt": 1,
-    "workflow": ".github/workflows/deploy.yml@refs/heads/main",
     "ci_job_id": "28471930012",
 }
-# The fields of the CI job a statement names that the verified source of the served facts names too.
-VERIFIED_CI_FIELDS = ("ci_provider", "ci_instance", "repository_id", "repository", "ci_run_id", "ci_run_attempt")
+# The pipeline definition the stand-in CI job ran from, read at its Git reference; its commit is the job's.
+CI_JOB_DEFINITION = {"path": ".github/workflows/deploy.yml", "ref": "refs/heads/main"}
+# The fields of the CI job a statement names that the verified source of the served reply names too.
+VERIFIED_CI_FIELDS = (
+    "ci_provider",
+    "ci_instance",
+    "repository_id",
+    "repository",
+    "ci_run_id",
+    "ci_run_attempt",
+    "pipeline_definition",
+    "job_definition",
+)
 RETENTION_DAYS = 365
 # The required assertions a statement names for an expected stage its record never reached: the vectors keep no record
 # of that stage, and the contract has no rule that gives the assertions an activity requires of it, so they are the
@@ -98,11 +123,21 @@ def run_statement_vector_keys() -> dict[str, SigningKey]:
 
 def case_record(case: Mapping[str, Any]) -> CAR:
     """The record ``case["record"]`` names, with each JSON Pointer of ``case["record_set"]`` (when given) set first; a
-    changed record is read without its integrity checks, which compare values the change does not touch."""
+    changed record is read without its integrity checks, which compare values the change does not touch, and so is the
+    packaged record, which cites the package's paths."""
     document = json.loads((RECORDS / case["record"]).read_bytes())
     for pointer, value in case.get("record_set", {}).items():
         set_pointer(document, pointer, value)
-    return CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True} if "record_set" in case else None)
+    return CAR.model_validate(
+        document,
+        context={SKIP_INTEGRITY_CHECKS: True} if "record_set" in case or case["record"] == PACKAGED_RECORD else None,
+    )
+
+
+def case_inputs(case: Mapping[str, Any]) -> dict[str, bytes]:
+    """The files the record ``case["record"]`` names kept, its evaluation inputs among them, by the digest its register
+    names each by: what ``compare_record`` reads the stages' inputs from."""
+    return kept_files_by_digest(case["record"])
 
 
 def days_after(timestamp: str, days: int) -> str:
@@ -119,29 +154,29 @@ def earlier_record_digest(car: CAR, stage: str) -> str:
 
 
 def _unavailable(value: Any) -> bool:
-    """Whether ``value`` is the marker of facts the server could not supply."""
+    """Whether ``value`` is the marker for a reply the server could not supply."""
     try:
-        ServerFactsUnavailable.model_validate(value)
+        NotSuppliedByTheServer.model_validate(value)
     except ValidationError:
         return False
     return True
 
 
-def served_facts(car: CAR, name: str, kept: Mapping[str, bytes]) -> dict[str, Any]:
-    """The facts the server served the stage ``name`` of ``car``, as the evaluation inputs it kept carry them, from
+def server_reply(car: CAR, name: str, kept: Mapping[str, bytes]) -> dict[str, Any]:
+    """The reply the server served the stage ``name`` of ``car``, as the evaluation inputs it kept carry them, from
     the files ``kept`` (by the digest the register names each by): each part only the server holds
-    (``profiles.stage.SERVER_FACTS``) an input carries, other than the marker of facts the server could not supply
-    (``ServerFactsUnavailable``). Raises ``ValueError`` when an evaluation names an input
+    (``profiles.stage.SERVER_HELD_PARTS``) an input carries, other than the marker for a reply the server could not
+    supply (``NotSuppliedByTheServer``). Raises ``ValueError`` when an evaluation names an input
     the files do not hold, or when two inputs of the stage carry different values for one part."""
     found: dict[str, Any] = {}
     for event in car.events:
         named = event.provenance.input_digest
-        if event.evaluation.stage.value != name or event.provenance.facts_source != "server" or named is None:
+        if event.evaluation.stage.value != name or event.provenance.served_by != "server" or named is None:
             continue
         if named not in kept:
             raise ValueError(f"the {name} stage names an evaluation input {named} its record did not keep")
         context = json.loads(kept[named])
-        for part in sorted(SERVER_FACTS):
+        for part in sorted(SERVER_HELD_PARTS):
             value = context.get(part)
             if value is None or _unavailable(value):
                 continue
@@ -153,18 +188,25 @@ def served_facts(car: CAR, name: str, kept: Mapping[str, bytes]) -> dict[str, An
 
 def _stage(car: CAR, record_digest: str, name: str, kept: Mapping[str, bytes], *, latest: bool) -> dict[str, Any]:
     """What the server signs of the stage ``name`` of ``car``: the CI job and commit its served verified source names
-    (the record's commit where none was served), a facts document when it read the server's time or was served facts
-    (``served_facts``), and the record counting at its latest stage, a stand-in earlier record at every other."""
+    (the record's commit where none was served), a server reply when it read the server's time or was served reply
+    (``server_reply``), and the record counting at its latest stage, a stand-in earlier record at every other."""
     stage = next(record for key, record in car.stages.items() if key.value == name)
     from_server = stage.reference_time.source == "server"
     issued_at = stage.reference_time.value if from_server else stage.observed_at
-    served = served_facts(car, name, kept)
+    served = server_reply(car, name, kept)
     verified = served.get("verified_source") or {}
-    ci_job = {**CI_JOB, **{field: verified[field] for field in VERIFIED_CI_FIELDS if field in verified}}
+    commit = verified.get("commit", car.subject.source.commit.sha)
+    definition = {"repository": CI_JOB["repository"], **CI_JOB_DEFINITION, "commit": commit}
+    ci_job = {
+        **CI_JOB,
+        "pipeline_definition": definition,
+        "job_definition": definition,
+        **{field: verified[field] for field in VERIFIED_CI_FIELDS if field in verified},
+    }
     return {
         "stage": name,
-        "ci_job": {**ci_job, "commit": verified.get("commit", car.subject.source.commit.sha)},
-        "facts": {"digest": digest_of({"run": car.run.id, "stage": name}), "issued_at": issued_at}
+        "ci_job": {**ci_job, "commit": commit},
+        "reply": {"digest": digest_of({"run": car.run.id, "stage": name}), "issued_at": issued_at}
         if from_server or served
         else None,
         "token_issued_at": issued_at,
@@ -225,6 +267,15 @@ def served_scan_settings(car: CAR) -> dict[str, Any]:
     }
 
 
+def _allowed_pipeline_definitions(car: CAR) -> list[dict[str, Any]]:
+    """The pipeline definitions the run's environment allows, as the record's environment names them: none for a
+    record of no environment, or whose environment holds the unknown marker."""
+    environment = car.subject.environment
+    if environment is None or isinstance(environment.allowed_pipeline_definitions, NotSuppliedByTheServer):
+        return []
+    return [allowed.model_dump(mode="json") for allowed in environment.allowed_pipeline_definitions]
+
+
 def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[str, bytes]) -> dict[str, Any]:
     """The predicate of the vector statement of ``car``, whose digest is ``record_digest``, with the files it kept,
     ``kept`` by the digest its register names each by: the run holds the one unit of ``car``, each stage the record
@@ -264,6 +315,7 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
         "expected_stages": expected,
         **scan_settings,
         "enforcement_mode": first.enforcement_mode,
+        "allowed_pipeline_definitions": _allowed_pipeline_definitions(car),
         "policy_digest": digest_of("the environment policy of the conformance vectors' run"),
     }
     ends = days_after(ended_at, RETENTION_DAYS)
@@ -279,7 +331,7 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
             "opened_at": opened_at,
             "ended_at": ended_at,
             "ending": "closed" if closed else "abandoned",
-            "ending_reason": "closed_by_the_pipeline" if closed else "no_upload_before_the_idle_limit",
+            "ending_reason": "completed" if closed else "idle",
         },
         "settings": settings,
         "settings_digest": digest_of(settings),
@@ -305,5 +357,8 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
             "documents_never_accepted": [],
             "refused_records": [],
             "refused_uploads": [],
+            "upload_budget_exceeded": None,
         },
+        "replaces": None,
+        "reissued_at": None,
     }

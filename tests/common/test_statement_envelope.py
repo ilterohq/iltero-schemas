@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from iltero_schemas.envelope import EnvelopeError
 from iltero_schemas.models.common.run_statement import RunClosePredicate, StatementSubject
 from iltero_schemas.signing import P256_ORDER, SignatureError
 from iltero_schemas.statement import (
@@ -174,3 +175,21 @@ def test_the_payload_builder_refuses_a_statement_whose_envelope_a_reader_would_r
             [StatementSubject.model_validate(subject) for subject in subjects],
             RunClosePredicate.model_validate(predicate),
         )
+
+
+def test_the_largest_run_statement_payload_keeps_its_value() -> None:
+    assert MAX_RUN_STATEMENT_PAYLOAD_BYTES == 12_582_672
+
+
+@pytest.mark.parametrize(
+    "refuse",
+    [
+        lambda: check_payload_size(b"x" * (MAX_RUN_STATEMENT_PAYLOAD_BYTES + 1)),
+        lambda: envelope(b"x" * (MAX_RUN_STATEMENT_PAYLOAD_BYTES + 1), key_id=KEY_ID, signature=b"\x01" * 64),
+    ],
+    ids=["payload_too_large", "envelope_too_large"],
+)
+def test_a_signer_refuses_a_run_statement_too_large_as_a_run_statement_error(refuse: Any) -> None:
+    with pytest.raises(EnvelopeError) as refused:
+        refuse()
+    assert type(refused.value) is RunStatementError

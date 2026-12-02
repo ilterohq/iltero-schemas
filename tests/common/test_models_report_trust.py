@@ -119,6 +119,28 @@ def test_a_run_statements_findings_that_disagree_are_refused(name: str, pointer:
         VerificationReport.model_validate(document)
 
 
+REPLACES = {
+    "digest": "sha256:" + "b" * 64,
+    "key_id": "dev-run-statements",
+    "reason": "signing_key_revoked",
+    "reissued_at": "2026-11-27T12:00:00Z",
+}
+
+
+def test_the_findings_of_a_reissued_statement_that_verified_name_what_it_replaces() -> None:
+    document = _report("verification_report_reissued_run_statement.json")
+    replaces = document["run_statement"]["replaces"]
+    assert (replaces["key_id"], replaces["reason"]) == ("dev-run-statements", "signing_key_revoked")
+    assert document["trust_level"] == {"level": "policy_enforced", "reason": "run_statement"}
+
+
+def test_the_findings_of_a_statement_that_did_not_verify_name_nothing_it_replaces() -> None:
+    document = _report("verification_report_run_statement_signed_with_a_revoked_key.json")
+    document["run_statement"]["replaces"] = REPLACES
+    with pytest.raises(ValidationError, match="a run statement's findings name what it replaces only when it verified"):
+        VerificationReport.model_validate(document)
+
+
 @pytest.mark.parametrize(
     ("name", "change", "message"),
     [

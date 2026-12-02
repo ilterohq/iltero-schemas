@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:a6a1bf13457b9c84d252ab0471afd84d033aed082543285ef1a9e7710106dbc0"
+    "digest": "sha256:8f792ba86fad10a08b985bfd3a6f781623daf52159cc5aa9d4979c3b11c86df8"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,16 +23,19 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:f94f79a68b9987e3a8e3955459e4cccd03e6c1be4c9883589e9a2ec29f805398",
+    "digest": "sha256:78b7068df461bd7ca8d4b02122d78f8be1bfbc1d3985a92cc6baa3323608e760",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
-      "ending_reason": "no_upload_before_the_idle_limit",
+      "ending_reason": "idle",
       "ended_at": "2026-09-22T00:30:00.000Z",
+      "units": 1,
       "unanswered_results": 0,
       "stages_never_accepted": 1,
-      "documents_never_accepted": 0
+      "documents_never_accepted": 0,
+      "upload_budget_exceeded": null
     },
+    "replaces": null,
     "problems": [],
     "notes": [],
     "not_compared": [
@@ -56,11 +59,11 @@
     "source_identity": {
       "state": "verified",
       "reason": "run_statement",
-      "detail": "the record names no repository, so only its commit is verified"
+      "detail": "the record names no repository, so only its commit is verified; the pipeline definition the CI system's identity token named for each job: example/payments/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
     },
     "approval_identity": {
       "state": "could_not_decide",
-      "reason": "server_facts_unavailable",
+      "reason": "not_supplied_by_the_server",
       "detail": null
     },
     "bundle_signature": {
@@ -100,7 +103,7 @@
     },
     "commit_review": {
       "state": "could_not_decide",
-      "reason": "server_facts_unavailable",
+      "reason": "not_supplied_by_the_server",
       "detail": null
     },
     "reference_time": {
@@ -120,32 +123,32 @@
     },
     "plan_age": {
       "state": "could_not_decide",
-      "reason": "server_facts_unavailable",
+      "reason": "not_supplied_by_the_server",
       "detail": null
     },
     "apply_job_approval_order": {
       "state": "could_not_decide",
-      "reason": "server_facts_unavailable",
+      "reason": "not_supplied_by_the_server",
       "detail": null
     },
     "received_plan_file": {
       "state": "could_not_decide",
-      "reason": "server_facts_unavailable",
+      "reason": "not_supplied_by_the_server",
       "detail": null
     },
     "rendered_plan": {
       "state": "could_not_decide",
-      "reason": "server_facts_unavailable",
+      "reason": "not_supplied_by_the_server",
       "detail": null
     },
     "pinned_plan": {
       "state": "could_not_decide",
-      "reason": "server_facts_unavailable",
+      "reason": "not_supplied_by_the_server",
       "detail": null
     },
     "replan_resource_actions": {
       "state": "could_not_decide",
-      "reason": "server_facts_unavailable",
+      "reason": "not_supplied_by_the_server",
       "detail": null
     }
   }

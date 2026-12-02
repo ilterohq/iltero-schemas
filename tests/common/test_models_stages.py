@@ -39,7 +39,7 @@ _READER = {SKIP_INTEGRITY_CHECKS: True}
 def _moved_event(index: int, stage: str) -> dict[str, Any]:
     event: dict[str, Any] = copy.deepcopy(RECORD["events"][index])
     event["evaluation"]["stage"] = stage
-    event["provenance"]["facts_source"] = "none" if stage == "pre_deploy" else None
+    event["provenance"]["served_by"] = "none" if stage == "pre_deploy" else None
     if stage == "pre_deploy":
         event["subject"].update(
             kind="change",
@@ -49,11 +49,11 @@ def _moved_event(index: int, stage: str) -> dict[str, Any]:
     return event
 
 
-# A pre-deploy stage that ran no check keeps the marker that it read none of the server's facts.
+# A pre-deploy stage that ran no check keeps the marker that it read none of the server's reply.
 PRE_DEPLOY = {
     "pre_deploy": _stage("pre_deploy", **{"approvals": NOT_READ_BY_THE_STAGE, "commit_review": NOT_READ_BY_THE_STAGE})
 }
-# A pre-deploy stage whose checks read an input that carries the server's facts keeps the marker that input held.
+# A pre-deploy stage whose checks read an input that carries the server's reply keeps the marker that input held.
 CHECKED_PRE_DEPLOY = {"pre_deploy": _stage("pre_deploy")}
 POST_VERIFY = {"post_verify": _stage("post_verify")}
 
@@ -414,20 +414,20 @@ def test_a_stage_lists_the_approvals_its_checks_read_of_its_change_or_run() -> N
 
 
 @pytest.mark.parametrize("listed", [False, True], ids=["no_approval", "one_approval"])
-def test_a_stage_whose_results_read_no_facts_from_the_server_keeps_the_unknown_marker_for_its_approvals(
+def test_a_stage_whose_results_read_no_values_from_the_server_keeps_the_unknown_marker_for_its_approvals(
     listed: bool,
 ) -> None:
     of_change = _approval({"kind": "change", "digest": THROUGH_PRE_DEPLOY["change"]["digest"]})
     document = served(THROUGH_PRE_DEPLOY)
     for event in document["events"]:
         if event["evaluation"]["stage"] == "pre_deploy":
-            event["provenance"]["facts_source"] = "none"
+            event["provenance"]["served_by"] = "none"
     document["stages"]["pre_deploy"]["approvals"] = [of_change] if listed else []
     with pytest.raises(ValidationError, match="the pre_deploy stage keeps the unknown marker for its approvals when"):
         CAR.model_validate(document, context=_READER)
 
 
-def test_a_stage_whose_results_read_facts_from_the_server_may_keep_the_unknown_marker_for_its_approvals() -> None:
+def test_a_stage_whose_results_read_values_from_the_server_may_keep_the_unknown_marker_for_its_approvals() -> None:
     document = served(THROUGH_PRE_DEPLOY)
     assert document["stages"]["pre_deploy"]["approvals"] == UNKNOWN
     car = CAR.model_validate(document, context=_READER)
@@ -538,9 +538,9 @@ def test_an_infrastructure_stage_after_the_deployment_evaluates_its_always_evalu
 @pytest.mark.parametrize(
     ("source", "name", "kind"),
     [
-        (RECORD, "plan", "facts"),
+        (RECORD, "plan", "given_parts"),
         (THROUGH_PRE_DEPLOY, "pre_deploy", "observation"),
-        (DEPLOYED, "post_deploy", "facts"),
+        (DEPLOYED, "post_deploy", "given_parts"),
         (VERIFIED, "post_verify", "observation"),
     ],
     ids=["plan", "pre_deploy", "post_deploy", "post_verify"],

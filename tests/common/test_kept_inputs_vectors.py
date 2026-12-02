@@ -21,11 +21,14 @@ from iltero_schemas.models.common.kept_input_reader import (
 from iltero_schemas.models.common.kept_inputs import (
     ANOTHER_APPLY_JOB,
     ANOTHER_CHANGE,
+    ANOTHER_COMMIT_REVIEW,
     ANOTHER_DEPLOYMENT,
     ANOTHER_DRIFT_CHECK,
     ANOTHER_ENVIRONMENT,
     ANOTHER_REPLAN_CHECK,
     GIVEN_FILE_DIGESTS_OF_ANOTHER_RUN,
+    PRE_DEPLOY_GIVEN_PARTS_DIGEST_NOT_OF_THE_INPUTS,
+    PRE_DEPLOY_INPUTS_HOLD_DIFFERENT_GIVEN_PARTS,
     REPORT_NOT_KEPT,
     STATE_DIGEST_OF_ANOTHER_RUN,
     kept_input_problems,
@@ -46,6 +49,7 @@ KEPT_AS = ("canonical", "indented", "not_given", "with_a_byte_added", "too_large
 PROBLEMS = {
     ANOTHER_APPLY_JOB,
     ANOTHER_CHANGE,
+    ANOTHER_COMMIT_REVIEW,
     ANOTHER_DEPLOYMENT,
     ANOTHER_DRIFT_CHECK,
     ANOTHER_REPLAN_CHECK,
@@ -55,6 +59,8 @@ PROBLEMS = {
     INPUT_TOO_LARGE,
     NOT_AN_INPUT,
     REPORT_NOT_KEPT,
+    PRE_DEPLOY_GIVEN_PARTS_DIGEST_NOT_OF_THE_INPUTS,
+    PRE_DEPLOY_INPUTS_HOLD_DIFFERENT_GIVEN_PARTS,
     GIVEN_FILE_DIGESTS_OF_ANOTHER_RUN,
     STATE_DIGEST_OF_ANOTHER_RUN,
 }
@@ -84,7 +90,13 @@ def problems_of(case: dict[str, Any]) -> list[list[str]]:
     data = canonical_bytes(context)
     if case["kept_as"] == "indented":
         data = json.dumps(context, indent=2).encode("utf-8")
-    for index in decided:
+    # A case that edits only the first input leaves the evaluations of every other input naming theirs.
+    edited = [
+        index
+        for index in decided
+        if case.get("edits") != "first_input" or record["events"][index]["provenance"]["input_digest"] == named
+    ]
+    for index in edited:
         record["events"][index]["provenance"]["input_digest"] = digest(data)
     for ref in record["evidence_refs"]:
         if ref["digest"] == named:

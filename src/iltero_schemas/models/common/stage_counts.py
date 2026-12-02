@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.fields import Status
     from iltero_schemas.models.common.scanners import ScannerRequirements
     from iltero_schemas.models.common.served_exceptions import ExceptedFailure
-    from iltero_schemas.models.common.server_facts import Engine
+    from iltero_schemas.models.common.server_held_parts import Engine
 
 
 def evaluator_status_counts(events: Iterable[AssuranceEvent]) -> dict[Engine, dict[Status, int]]:

@@ -12,7 +12,7 @@ file's for Checkov.
 The pin is data, reviewed like code: ``PIN.json`` and the files beside it are the only place it is written, and
 ``scripts/refresh_scanner_pin.py`` writes them from the upstream releases. Each signed program's checksums file and its
 Sigstore signature bundle are kept beside the pin, so a reviewer can check the signature again; the loader checks each
-archive's digest against the kept checksums. Every signed program records the same closed set of facts about the
+archive's digest against the kept checksums. Every signed program records the same closed set of values about the
 certificate that signed its checksums file (``ReleaseSignature``): no field is read for one program and not another.
 Platforms are named in the policy evaluator's words (``opa.platform_key``).
 

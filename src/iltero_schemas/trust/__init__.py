@@ -24,6 +24,7 @@ from iltero_schemas.trust.keys import (
     TrustFileError,
     key_history_problems,
     key_of_purpose,
+    key_valid_at,
     parse_signing_keys,
     read_trust_file,
 )
@@ -71,6 +72,7 @@ __all__ = [
     "TrustedKey",
     "key_history_problems",
     "key_of_purpose",
+    "key_valid_at",
     "parse_operator_signing_keys",
     "parse_signing_keys",
     "read_trust_file",

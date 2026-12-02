@@ -84,6 +84,7 @@ def test_refresh_vectors_writes_every_digests_file_it_finds() -> None:
     written = {
         **refresh_vectors.document_vectors({}),
         **refresh_vectors.run_statement_vectors(),
+        **refresh_vectors.audit_package_vectors(),
         **refresh_vectors.image_scanner_report_vectors(),
     }
     assert refresh_vectors.unwritten_digests(refresh_vectors.VECTORS, written) == []

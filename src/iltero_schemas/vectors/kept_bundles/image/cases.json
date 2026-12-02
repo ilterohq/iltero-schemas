@@ -22,10 +22,12 @@
       "/events/3/provenance/bundle/tarball_digest": "sha256:2979eb9ecb0c87e239f1b175918b7c25551a1e1d13714b6f067a8b49c76d72fb",
       "/events/4/provenance/bundle/content_digest": "sha256:b6d58fe3b9564caa584a7b72f1fe684356832ca7f79c5ceada142e46e55beefb",
       "/events/4/provenance/bundle/tarball_digest": "sha256:2979eb9ecb0c87e239f1b175918b7c25551a1e1d13714b6f067a8b49c76d72fb",
-      "/evidence_refs/6/digest": "sha256:2979eb9ecb0c87e239f1b175918b7c25551a1e1d13714b6f067a8b49c76d72fb",
-      "/evidence_refs/6/size_bytes": 8111,
-      "/evidence_refs/23/digest": "sha256:3c5b891d50a68b844e6baceba95eb8c63f87defbcfe163bcb6c593113a20bd3b",
-      "/stages/pre_deploy/events/digest": "sha256:3c5b891d50a68b844e6baceba95eb8c63f87defbcfe163bcb6c593113a20bd3b",
+      "/events/5/provenance/bundle/content_digest": "sha256:b6d58fe3b9564caa584a7b72f1fe684356832ca7f79c5ceada142e46e55beefb",
+      "/events/5/provenance/bundle/tarball_digest": "sha256:2979eb9ecb0c87e239f1b175918b7c25551a1e1d13714b6f067a8b49c76d72fb",
+      "/evidence_refs/7/digest": "sha256:2979eb9ecb0c87e239f1b175918b7c25551a1e1d13714b6f067a8b49c76d72fb",
+      "/evidence_refs/7/size_bytes": 8753,
+      "/evidence_refs/27/digest": "sha256:2da8371a0d8cfccaae8018e3d1de046bed22e779d61b34f32176f2e79a51a120",
+      "/stages/pre_deploy/events/digest": "sha256:2da8371a0d8cfccaae8018e3d1de046bed22e779d61b34f32176f2e79a51a120",
       "/stages/pre_deploy/execution/bundle/content_digest": "sha256:b6d58fe3b9564caa584a7b72f1fe684356832ca7f79c5ceada142e46e55beefb",
       "/stages/pre_deploy/execution/bundle/tarball_digest": "sha256:2979eb9ecb0c87e239f1b175918b7c25551a1e1d13714b6f067a8b49c76d72fb"
     },
@@ -35,6 +37,10 @@
     "problems": [
       [
         "events.2.assertion.id",
+        "names an assertion that has no module in the stage's kept bundle"
+      ],
+      [
+        "events.3.assertion.id",
         "names an assertion that has no module in the stage's kept bundle"
       ]
     ]

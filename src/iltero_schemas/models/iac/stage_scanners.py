@@ -50,12 +50,15 @@ class ScannerReport(ScannerRunDetails[IacScannerTool]):
     # verdict it stands behind; the report as the pipeline gave it is that register entry's source.
     report_digest: Digest
     # The stage's observations of the report (``models.iac.scanner_observations``), and what they count: the results
-    # read, the results not readable, the results about the configuration left out, the files the tool says it could
-    # not parse (null when it does not say), and the results the tool's summary counts that its report does not list
-    # (null when the tool writes no counts).
+    # read, the results not read because a value is malformed, those not read only because a value is redacted, and
+    # those about an input no scanner checks entry reads, the results about the configuration left out, the files the
+    # tool says it could not parse (null when it does not say), and the results the tool's summary counts that its
+    # report does not list (null when the tool writes no counts).
     observations: MemberPath
     results_read: Count
-    unreadable_results: Count
+    malformed_results: Count
+    redacted_results: Count
+    results_about_other_inputs: Count
     written_configuration_results: Count
     tool_parsing_errors: Count | None
     results_not_listed: Count | None

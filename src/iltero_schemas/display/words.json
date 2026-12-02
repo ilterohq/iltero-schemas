@@ -3,7 +3,7 @@
   "kind": "DisplayWords",
   "always_shown": {
     "compliance": {
-      "text": "A record states facts; it never establishes compliance with a framework.",
+      "text": "A record says what was checked and how it came out; it never establishes compliance with a framework.",
       "placeholders": []
     }
   },
@@ -87,7 +87,7 @@
     "not_supplied": {
       "label": "Not supplied",
       "sentence": {
-        "text": "A fact the rule needs was not supplied.",
+        "text": "A value the rule needs was not supplied.",
         "placeholders": []
       }
     },
@@ -184,6 +184,13 @@
         "group": "not_supplied",
         "sentence": {
           "text": "The tool that wrote the input did not report a value it reads, such as the commit of a build.",
+          "placeholders": []
+        }
+      },
+      "not_supplied_by_the_server": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "It needs values that only the server provides, such as the environment's class, the commit the continuous integration (CI) job ran on, the server's check of the build's attestation, or the details of the job that applies an infrastructure change.",
           "placeholders": []
         }
       },
@@ -313,13 +320,6 @@
           "placeholders": []
         }
       },
-      "server_facts_unavailable": {
-        "group": "not_supplied",
-        "sentence": {
-          "text": "It needs facts that only the server provides, such as the environment's class, the commit the continuous integration (CI) job ran on, the server's check of the build's attestation, or the facts about the job that applies an infrastructure change.",
-          "placeholders": []
-        }
-      },
       "severity_not_rated": {
         "group": "not_supplied",
         "sentence": {
@@ -330,7 +330,7 @@
       "state_not_read": {
         "group": "input_incomplete",
         "sentence": {
-          "text": "It needs a fact that only the state after the apply would show, and the pipeline said the infrastructure-as-code (IaC) tool could not read that state.",
+          "text": "It needs a value that only the state after the apply would show, and the pipeline said the infrastructure-as-code (IaC) tool could not read that state.",
           "placeholders": []
         }
       },
@@ -857,6 +857,16 @@
       ]
     }
   },
+  "reissued_run_statement": {
+    "signing_key_revoked": {
+      "text": "This run statement replaces the statement {replaced_digest}, whose key {replaced_key_id} was revoked: the server re-issued it at {reissued_at} by the server's clock, after the run ended, signed with another key than {replaced_key_id}. It shows what the server's records said when it was re-issued. The verifier did not compare it with the statement it replaces.",
+      "placeholders": [
+        "reissued_at",
+        "replaced_digest",
+        "replaced_key_id"
+      ]
+    }
+  },
   "placeholder_words": {
     "platform_not_named": "platform not named",
     "version_not_stated": "version not stated"
@@ -868,7 +878,7 @@
       "tone": "positive",
       "icon": "check",
       "sentence": {
-        "text": "A signature the verifier checked covers the facts this rests on, and they show it holds.",
+        "text": "A signature the verifier checked covers the values this rests on, and they show it holds.",
         "placeholders": []
       }
     },
@@ -968,7 +978,7 @@
           "state": "verified",
           "reason": "run_statement",
           "sentence": {
-            "text": "The repository and commit are those of the continuous integration (CI) job the run statement signs for each stage.",
+            "text": "The repository and commit are those of the continuous integration (CI) job the run statement signs for each stage, and the detail names the pipeline definition the CI system's identity token named for each job.",
             "placeholders": []
           }
         },
@@ -977,6 +987,14 @@
           "reason": "ci_job_differs",
           "sentence": {
             "text": "The record's repository or commit is not that of the continuous integration (CI) job the run statement signs for a stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "verified_source_differs",
+          "sentence": {
+            "text": "An evaluation input of a stage names another continuous integration (CI) job identity than the one the run statement signs for that stage.",
             "placeholders": []
           }
         },
@@ -1035,7 +1053,7 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "server_facts_unavailable",
+          "reason": "not_supplied_by_the_server",
           "sentence": {
             "text": "A check needed the approvals from the server, and the stage kept the marker that says the server did not give them.",
             "placeholders": []
@@ -1644,7 +1662,7 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "server_facts_unavailable",
+          "reason": "not_supplied_by_the_server",
           "sentence": {
             "text": "A check needed the commit review from the server, and the stage kept the marker that says the server did not give it.",
             "placeholders": []
@@ -1723,7 +1741,7 @@
           "state": "verified",
           "reason": "run_statement",
           "sentence": {
-            "text": "Every stage's reference time is the time the run statement says the server issued the stage its facts or its token.",
+            "text": "Every stage's reference time is the time the run statement says the server issued the stage its reply or its token.",
             "placeholders": []
           }
         },
@@ -1731,15 +1749,15 @@
           "state": "failed",
           "reason": "reference_time_differs",
           "sentence": {
-            "text": "A stage took its time from the server, and it is not the time the run statement signs for that stage: when the server issued the stage's token, or the facts it served the stage, as the stage's activity says.",
+            "text": "A stage took its time from the server, and it is not the time the run statement signs for that stage: when the server issued the stage's token, or the reply it served the stage, as the stage's activity says.",
             "placeholders": []
           }
         },
         {
           "state": "failed",
-          "reason": "facts_issued_before_token_issued",
+          "reason": "reply_issued_before_token_issued",
           "sentence": {
-            "text": "The run statement says the server issued a stage its facts before it issued the stage's token, which the server never does, so the time it signs for the stage cannot be relied on.",
+            "text": "The run statement says the server issued a stage its reply before it issued the stage's token, which the server never does, so the time it signs for the stage cannot be relied on.",
             "placeholders": []
           }
         },
@@ -1970,7 +1988,7 @@
           "state": "verified",
           "reason": "run_statement",
           "sentence": {
-            "text": "The run statement signs the facts about the job that applies the change, which show no more than the limit passed between the server accepting the plan-stage record and issuing them.",
+            "text": "The run statement signs the details of the job that applies the change, which show no more than the limit passed between the server accepting the plan-stage record and issuing them.",
             "placeholders": []
           }
         },
@@ -1978,7 +1996,7 @@
           "state": "failed",
           "reason": "plan_older_than_limit",
           "sentence": {
-            "text": "More than the limit passed between the server accepting the plan-stage record and issuing the facts about the job that applies the change.",
+            "text": "More than the limit passed between the server accepting the plan-stage record and issuing the details of the job that applies the change.",
             "placeholders": []
           }
         },
@@ -1986,7 +2004,7 @@
           "state": "failed",
           "reason": "served_part_differs",
           "sentence": {
-            "text": "The stage's copy of the facts about the job that applies the change is not the one the run statement signs.",
+            "text": "The stage's copy of the details of the job that applies the change is not the one the run statement signs.",
             "placeholders": []
           }
         },
@@ -2000,9 +2018,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "server_facts_unavailable",
+          "reason": "not_supplied_by_the_server",
           "sentence": {
-            "text": "A check needed the facts about the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
+            "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
             "placeholders": []
           }
         },
@@ -2034,7 +2052,7 @@
           "state": "not_performed",
           "reason": "run_opened_locally",
           "sentence": {
-            "text": "A local run, opened by the CLI, not by a server, so no server issued facts about the job that applies the change.",
+            "text": "A local run, opened by the CLI, not by a server, so no server issued details of the job that applies the change.",
             "placeholders": []
           }
         },
@@ -2042,7 +2060,7 @@
           "state": "claimed_by_record",
           "reason": "plan_age_within_limit",
           "sentence": {
-            "text": "No more than the limit passed between the server accepting the plan-stage record and issuing the facts about the job that applies the change; only the record's copy of those facts says so.",
+            "text": "No more than the limit passed between the server accepting the plan-stage record and issuing the details of the job that applies the change; only the record's copy of those details says so.",
             "placeholders": []
           }
         }
@@ -2055,7 +2073,7 @@
           "state": "verified",
           "reason": "run_statement",
           "sentence": {
-            "text": "The run statement signs the facts and the approvals, which show the server received every approval at or after it accepted the plan-stage record.",
+            "text": "The run statement signs the details and the approvals, which show the server received every approval at or after it accepted the plan-stage record.",
             "placeholders": []
           }
         },
@@ -2079,7 +2097,7 @@
           "state": "failed",
           "reason": "served_part_differs",
           "sentence": {
-            "text": "The stage's copy of the facts about the job that applies the change is not the one the run statement signs.",
+            "text": "The stage's copy of the details of the job that applies the change is not the one the run statement signs.",
             "placeholders": []
           }
         },
@@ -2093,9 +2111,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "server_facts_unavailable",
+          "reason": "not_supplied_by_the_server",
           "sentence": {
-            "text": "A check needed the facts about the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
+            "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
             "placeholders": []
           }
         },
@@ -2143,7 +2161,7 @@
           "state": "not_performed",
           "reason": "run_opened_locally",
           "sentence": {
-            "text": "A local run, opened by the CLI, not by a server, so no server issued facts about the job that applies the change.",
+            "text": "A local run, opened by the CLI, not by a server, so no server issued details of the job that applies the change.",
             "placeholders": []
           }
         },
@@ -2151,7 +2169,7 @@
           "state": "claimed_by_record",
           "reason": "approved_after_plan_stage_record_accepted",
           "sentence": {
-            "text": "The server received every approval of the job that applies the change at or after it accepted the plan-stage record; only the record's copy of its facts says so.",
+            "text": "The server received every approval of the job that applies the change at or after it accepted the plan-stage record; only the record's copy of its details says so.",
             "placeholders": []
           }
         }
@@ -2180,7 +2198,7 @@
           "state": "failed",
           "reason": "served_part_differs",
           "sentence": {
-            "text": "The stage's copy of the facts about the job that applies the change is not the one the run statement signs.",
+            "text": "The stage's copy of the details of the job that applies the change is not the one the run statement signs.",
             "placeholders": []
           }
         },
@@ -2194,9 +2212,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "server_facts_unavailable",
+          "reason": "not_supplied_by_the_server",
           "sentence": {
-            "text": "A check needed the facts about the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
+            "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
             "placeholders": []
           }
         },
@@ -2236,7 +2254,7 @@
           "state": "not_performed",
           "reason": "run_opened_locally",
           "sentence": {
-            "text": "A local run, opened by the CLI, not by a server, so no server issued facts about the job that applies the change.",
+            "text": "A local run, opened by the CLI, not by a server, so no server issued details of the job that applies the change.",
             "placeholders": []
           }
         },
@@ -2265,7 +2283,7 @@
           "state": "failed",
           "reason": "served_part_differs",
           "sentence": {
-            "text": "The stage's copy of the facts about the job that applies the change is not the one the run statement signs.",
+            "text": "The stage's copy of the details of the job that applies the change is not the one the run statement signs.",
             "placeholders": []
           }
         },
@@ -2287,9 +2305,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "server_facts_unavailable",
+          "reason": "not_supplied_by_the_server",
           "sentence": {
-            "text": "A check needed the facts about the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
+            "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
             "placeholders": []
           }
         },
@@ -2329,7 +2347,7 @@
           "state": "not_performed",
           "reason": "run_opened_locally",
           "sentence": {
-            "text": "A local run, opened by the CLI, not by a server, so no server issued facts about the job that applies the change.",
+            "text": "A local run, opened by the CLI, not by a server, so no server issued details of the job that applies the change.",
             "placeholders": []
           }
         },
@@ -2350,7 +2368,7 @@
           "state": "verified",
           "reason": "pinned_and_named_by_accepted_record",
           "sentence": {
-            "text": "The run statement signs the facts that say the plan the accepted record names as evaluated is the plan the server pinned; that the plan evaluated was that plan stays the record's word.",
+            "text": "The run statement signs the details that say the plan the accepted record names as evaluated is the plan the server pinned; that the plan evaluated was that plan stays the record's word.",
             "placeholders": []
           }
         },
@@ -2366,7 +2384,7 @@
           "state": "failed",
           "reason": "served_part_differs",
           "sentence": {
-            "text": "The stage's copy of the facts about the job that applies the change is not the one the run statement signs.",
+            "text": "The stage's copy of the details of the job that applies the change is not the one the run statement signs.",
             "placeholders": []
           }
         },
@@ -2380,9 +2398,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "server_facts_unavailable",
+          "reason": "not_supplied_by_the_server",
           "sentence": {
-            "text": "A check needed the facts about the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
+            "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
             "placeholders": []
           }
         },
@@ -2414,7 +2432,7 @@
           "state": "not_performed",
           "reason": "run_opened_locally",
           "sentence": {
-            "text": "A local run, opened by the CLI, not by a server, so no server issued facts about the job that applies the change.",
+            "text": "A local run, opened by the CLI, not by a server, so no server issued details of the job that applies the change.",
             "placeholders": []
           }
         },
@@ -2422,7 +2440,7 @@
           "state": "claimed_by_record",
           "reason": "evaluated_plan_is_pinned_plan",
           "sentence": {
-            "text": "The plan the record names as evaluated is the plan the server pinned; only the record's copy of the facts says so.",
+            "text": "The plan the record names as evaluated is the plan the server pinned; only the record's copy of the details says so.",
             "placeholders": []
           }
         }
@@ -2451,7 +2469,7 @@
           "state": "failed",
           "reason": "served_part_differs",
           "sentence": {
-            "text": "The stage's copy of the facts about the job that applies the change is not the one the run statement signs.",
+            "text": "The stage's copy of the details of the job that applies the change is not the one the run statement signs.",
             "placeholders": []
           }
         },
@@ -2473,9 +2491,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "server_facts_unavailable",
+          "reason": "not_supplied_by_the_server",
           "sentence": {
-            "text": "A check needed the facts about the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
+            "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
             "placeholders": []
           }
         },
@@ -2515,7 +2533,7 @@
           "state": "not_performed",
           "reason": "run_opened_locally",
           "sentence": {
-            "text": "A local run, opened by the CLI, not by a server, so no server issued facts about the job that applies the change.",
+            "text": "A local run, opened by the CLI, not by a server, so no server issued details of the job that applies the change.",
             "placeholders": []
           }
         },
@@ -2546,6 +2564,58 @@
           "placeholders": []
         }
       }
+    }
+  },
+  "audit_package": {
+    "checks": {
+      "text": "Verifying an audit package checks that its list of files is signed by a key trusted for audit packages, that the archive holds exactly the listed files with their digests and sizes, and, for each run, that its run statement verifies, its run ended inside the package's period and was opened by the package's server, and each unit folder holds the record the statement names for that unit. A run or record is shown to hold only where its own lines report no problem.",
+      "placeholders": []
+    },
+    "does_not_prove": [
+      {
+        "text": "Verifying an audit package does not show that the package holds every run of the period.",
+        "placeholders": []
+      },
+      {
+        "text": "It does not show which organization a run belongs to: run statements name none.",
+        "placeholders": []
+      },
+      {
+        "text": "It says nothing about cited files left out of the package.",
+        "placeholders": []
+      },
+      {
+        "text": "It says nothing about what the files the server added hold.",
+        "placeholders": []
+      },
+      {
+        "text": "It does not show that any change met its checks: a record says what was checked and how it came out; it never establishes compliance with a framework.",
+        "placeholders": []
+      },
+      {
+        "text": "The package holds only the record that counts for each unit; earlier stage records and refused uploads appear only as digests in the run statement.",
+        "placeholders": []
+      }
+    ],
+    "record_with_its_cited_files": {
+      "text": "Every file this record cites is in the audit package and is the file the record names.",
+      "placeholders": []
+    },
+    "record_without_its_cited_files": {
+      "text": "This record is the one the run statement names for unit {unit}, and it differs from the statement in nothing that could be compared without its cited files; the comparisons that need those files were not made. It was given no trust level and no properties, because these files it cites are not in the package: {files}. The package does not say whether or where they are kept. To finish the check, get them and verify this record with its run statement using {record_verify_command}.",
+      "placeholders": [
+        "files",
+        "record_verify_command",
+        "unit"
+      ]
+    },
+    "no_run": {
+      "text": "the audit package holds no run",
+      "placeholders": []
+    },
+    "server_file": {
+      "text": "a file the server added; verify checks its digest and size only",
+      "placeholders": []
     }
   }
 }

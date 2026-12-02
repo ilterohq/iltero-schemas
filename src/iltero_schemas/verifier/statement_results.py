@@ -1,12 +1,12 @@
 """What a run statement changes in a record's results.
 
 A run statement that verified and holds for the record (it lists the record as one the server accepted, and the record
-differs from it in nothing) covers the facts it signs, so each result that rests on them becomes ``verified``, naming
-that basis (``UPGRADED_BY_RUN_STATEMENT``): the record's integrity, the CI jobs of its stages, the approvals, commit
-review and exceptions the server served, the reference times, the bundle the run was held to, and the apply job's facts
-(only the server's own times, limit and pinned plan). What the statement does not sign stays the record's claim: the
-received plan file and rendered plan the apply job reported, the re-plan, the evaluator, the scanners and the check
-after deployment.
+differs from it in nothing) covers the values it signs, so each result that rests on them becomes ``verified``, naming
+that basis (``UPGRADED_BY_RUN_STATEMENT``): the record's integrity, the CI jobs of its stages (whose detail names the
+pipeline definition the CI system's identity token named for each job), the approvals, commit review and exceptions the
+server served, the reference times, the bundle the run was held to, and the apply job's details (only the server's own
+times, limit and pinned plan). What the statement does not sign stays the record's claim: the received plan file and
+rendered plan the apply job reported, the re-plan, the evaluator, the scanners and the check after deployment.
 
 ``stage_completeness`` is decided only for the stages the record holds: for the unit's subject that reports every stage
 it expects, by the gaps the statement names of the unit, its unanswered results first, then the documents its stages
@@ -20,9 +20,9 @@ A statement that verified and differs from the record fails each property a diff
 detail; every other result stays as the record alone gives it. Another build than the one the server accepted fails
 ``scanner_reports``, since an image deploy's vulnerability checks read the scans that build cites, as do other scanner
 groups, vulnerability databases, database age limit or scanner pin than the run's settings. The differences
-that fail no property, another run, unit, activity, environment or enforcement mode, a run the server did not open,
-and a record the statement does not list as accepted, show only in the trust level and the run statement's
-problems.
+that fail no property, another run, unit, activity, environment, enforcement mode or allowed pipeline definitions, a
+run the server did not open, and a record the statement does not list as accepted, show only in the trust level and the
+run statement's problems.
 """
 
 from __future__ import annotations
@@ -32,6 +32,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.pipeline_definitions import PipelineDefinition
 from iltero_schemas.models.common.run_statement import RunStatement
 from iltero_schemas.models.common.run_statement_gaps import RefusedRecord, RefusedUpload
 from iltero_schemas.models.common.verification import PropertyResult
@@ -49,8 +50,8 @@ from iltero_schemas.statement.reasons import (
     BUNDLE_OF_ANOTHER_SERVER,
     CI_JOB_DIFFERS,
     EXPECTED_STAGES_DIFFER,
-    FACTS_ISSUED_BEFORE_TOKEN_ISSUED,
     REFERENCE_TIME_DIFFERS,
+    REPLY_ISSUED_BEFORE_TOKEN_ISSUED,
     REQUIRED_ASSERTIONS_DIFFER,
     REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED,
     SCANNER_CHECK_MAPPING_DIFFERS,
@@ -58,6 +59,7 @@ from iltero_schemas.statement.reasons import (
     SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED,
     SCANNER_REQUIREMENTS_DIFFER,
     STAGE_NOT_LISTED,
+    VERIFIED_SOURCE_DIFFERS,
     VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS,
     VULNERABILITY_DATABASE_DIFFERS,
 )
@@ -92,8 +94,9 @@ UPGRADED_BY_RUN_STATEMENT: Mapping[tuple[str, Result], Result] = MappingProxyTyp
 FAILED_BY_DIFFERENCE: Mapping[str, tuple[str, ...]] = MappingProxyType(
     {
         CI_JOB_DIFFERS: ("source_identity",),
+        VERIFIED_SOURCE_DIFFERS: ("source_identity",),
         REFERENCE_TIME_DIFFERS: ("reference_time",),
-        FACTS_ISSUED_BEFORE_TOKEN_ISSUED: ("reference_time",),
+        REPLY_ISSUED_BEFORE_TOKEN_ISSUED: ("reference_time",),
         BUNDLE_DIFFERS: ("bundle_used",),
         BUNDLE_OF_ANOTHER_SERVER: ("bundle_signature",),
         EXPECTED_STAGES_DIFFER: ("stage_completeness",),
@@ -110,13 +113,13 @@ FAILED_BY_DIFFERENCE: Mapping[str, tuple[str, ...]] = MappingProxyType(
     }
 )
 # The properties a served part whose kept copy differs from the signed one fails, by the part's name in
-# ``ServedPartDigests``: every property about the apply job reads its facts, and the approval order its approvals too.
+# ``ServedPartDigests``: every property about the apply job reads its details, and the approval order its approvals too.
 FAILED_BY_SERVED_PART: Mapping[str, tuple[str, ...]] = MappingProxyType(
     {
         "approvals": ("approval_identity", "apply_job_approval_order"),
         "commit_review": ("commit_review",),
         "served_exceptions": ("exceptions",),
-        "apply_job_facts": tuple(CHECK_OF_PROPERTY),
+        "apply_job_details": tuple(CHECK_OF_PROPERTY),
     }
 )
 
@@ -187,11 +190,40 @@ def held_by_run_statement(
         if (held["check_after_deployment"].state, held["check_after_deployment"].reason) == STAGE_PENDING:
             held["check_after_deployment"] = result(*LATER_RECORD_HOLDS_THE_LATER_STAGES, detail)
     held = {name: upgraded(name, kept) for name, kept in held.items()}
-    if car.subject.source.repository is None and held["source_identity"].state == "verified":
-        held["source_identity"] = result(
-            *RUN_STATEMENT, "the record names no repository, so only its commit is verified"
+    if held["source_identity"].state == "verified":
+        ran_from = _job_definitions(car, statement)
+        detail = (
+            ran_from
+            if car.subject.source.repository is not None
+            else f"the record names no repository, so only its commit is verified; {ran_from}"
         )
+        held["source_identity"] = result(*RUN_STATEMENT, detail)
     return held
+
+
+def _definition_words(definition: PipelineDefinition) -> str:
+    """A pipeline definition as a reader names it: its repository and path, and the Git reference it was read at with
+    its commit, or its commit alone when it was pinned to one."""
+    read_at = (
+        f"commit {definition.commit}" if definition.ref is None else f"{definition.ref} (commit {definition.commit})"
+    )
+    return f"{definition.repository}/{definition.path} at {read_at}"
+
+
+def _job_definitions(car: CAR, statement: RunStatement) -> str:
+    """The pipeline definition the CI system's identity token named for the job of each of the record's stages, as the
+    statement signs it, each once, in the order of the stages."""
+    # Only a statement that holds for the record is read here, and it lists the record as accepted for the record's
+    # unit, so it names that unit.
+    unit = next(listed for listed in statement.predicate.units if listed.unit == car.unit)
+    held = {stage.value for stage in car.stages}
+    named: list[str] = []
+    for stage in unit.stages:
+        words = _definition_words(stage.ci_job.job_definition)
+        if stage.stage in held and words not in named:
+            named.append(words)
+    one = "the pipeline definition" if len(named) == 1 else "the pipeline definitions"
+    return f"{one} the CI system's identity token named for each job: {'; '.join(named)}"
 
 
 def refusal_detail(statement: RunStatement, record_digest: str) -> str:

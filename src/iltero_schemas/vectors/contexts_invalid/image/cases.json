@@ -24,7 +24,15 @@
       "/organization_scope/environment/production": true,
       "/reference_time/source": "server",
       "/evaluations": [],
-      "/approvals": []
+      "/approvals": [],
+      "/organization_scope/environment/allowed_pipeline_definitions": [
+        {
+          "repository": "acme/app",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
     },
     "remove": [],
     "message": "change.build holds the unknown marker exactly when the environment's production flag does: both hold it only in a run no server opened"
@@ -106,7 +114,15 @@
         },
         "head_commit": "c84e7a1000000000000000000000000000000000",
         "outcome": "no_review_starting_point"
-      }
+      },
+      "/organization_scope/environment/allowed_pipeline_definitions": [
+        {
+          "repository": "acme/app",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
     },
     "remove": [],
     "message": "commit_review.head_commit and repository are the accepted build's verified_commit and repository"
@@ -143,7 +159,15 @@
         },
         "head_commit": "c84e7a1000000000000000000000000000000000",
         "outcome": "no_review_starting_point"
-      }
+      },
+      "/organization_scope/environment/allowed_pipeline_definitions": [
+        {
+          "repository": "acme/app",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
     },
     "remove": [],
     "message": "commit_review.head_commit and repository are the accepted build's verified_commit and repository"
@@ -180,7 +204,15 @@
         },
         "head_commit": "c84e7a1000000000000000000000000000000000",
         "outcome": "no_review_starting_point"
-      }
+      },
+      "/organization_scope/environment/allowed_pipeline_definitions": [
+        {
+          "repository": "acme/app",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
     },
     "remove": [],
     "message": "commit_review is build_commit_not_verified_commit exactly when the accepted build's build_commit is not its verified_commit"
@@ -217,7 +249,15 @@
         },
         "head_commit": "c84e7a1000000000000000000000000000000000",
         "outcome": "build_commit_not_verified_commit"
-      }
+      },
+      "/organization_scope/environment/allowed_pipeline_definitions": [
+        {
+          "repository": "acme/app",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
     },
     "remove": [],
     "message": "commit_review is build_commit_not_verified_commit exactly when the accepted build's build_commit is not its verified_commit"
@@ -254,9 +294,62 @@
         },
         "head_commit": "c84e7a1000000000000000000000000000000000",
         "outcome": "source_commit_not_verified_commit"
-      }
+      },
+      "/organization_scope/environment/allowed_pipeline_definitions": [
+        {
+          "repository": "acme/app",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
     },
     "remove": [],
     "message": "an image deploy's commit_review is not about an infrastructure change's source commit"
+  },
+  {
+    "name": "image_deploy_input_of_a_run_no_server_opened_naming_a_verified_source",
+    "vector": "image/pre_deploy_change.json",
+    "set": {
+      "/verified_source": {
+        "commit": "c84e7a1000000000000000000000000000000000",
+        "ci_provider": "github_actions",
+        "ci_instance": "github.com",
+        "repository_id": "7001",
+        "ci_run_id": "9876543",
+        "ci_run_attempt": 1,
+        "repository": "example/payments",
+        "pipeline_definition": {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "job_definition": {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": "c84e7a1000000000000000000000000000000000"
+        }
+      }
+    },
+    "remove": [],
+    "message": "an input whose environment's production flag holds the unknown marker, of a run no server opened, holds the unknown marker for verified_source"
+  },
+  {
+    "name": "image_deploy_input_of_a_run_no_server_opened_naming_allowed_pipeline_definitions",
+    "vector": "image/pre_deploy_change.json",
+    "set": {
+      "/organization_scope/environment/allowed_pipeline_definitions": [
+        {
+          "repository": "acme/app",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "an environment's allowed pipeline definitions hold the unknown marker exactly when its production flag does"
   }
 ]

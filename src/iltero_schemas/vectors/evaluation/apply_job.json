@@ -1,5 +1,5 @@
 {
-  "description": "Each case evaluates one of the five checks of the apply job, or the re-plan check, over contexts/iac/pre_deploy_apply_in_a_later_job.json with the parts in set replaced; apply_job_timing is what the function apply_job_timing gives for the case's facts and approvals. The expected status is also the one apply_job_check_statuses gives without an evaluator. Facts the server could not supply are in facts_unknown.json.",
+  "description": "Each case evaluates one of the five checks of the apply job, or the re-plan check, over contexts/iac/pre_deploy_apply_in_a_later_job.json with the parts in set replaced; apply_job_timing is what the function apply_job_timing gives for the case's details and approvals. The expected status is also the one apply_job_check_statuses gives without an evaluator. Details the server could not supply are in reply_unknown.json.",
   "context": "iac/pre_deploy_apply_in_a_later_job.json",
   "cases": [
     {
@@ -23,7 +23,7 @@
       "name": "plan_age_exactly_at_its_limit",
       "assertion": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "apply_in_a_later_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -37,7 +37,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 1200,
             "source": "server_default",
@@ -73,7 +73,7 @@
       "name": "plan_age_over_its_limit",
       "assertion": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "apply_in_a_later_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -87,7 +87,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 1199,
             "source": "server_default",
@@ -123,7 +123,7 @@
       "name": "plan_age_in_a_run_that_plans_and_applies_in_one_job",
       "assertion": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "plan_and_apply_in_one_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -137,7 +137,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -174,16 +174,16 @@
           "plan_age_seconds": 1200,
           "approvals_given_before_plan_stage_record_accepted": {
             "__unknown": true,
-            "reason": "server_facts_unavailable"
+            "reason": "not_supplied_by_the_server"
           },
           "approvals_given_after_plan_stage_record_accepted": {
             "__unknown": true,
-            "reason": "server_facts_unavailable"
+            "reason": "not_supplied_by_the_server"
           }
         },
         "approvals": {
           "__unknown": true,
-          "reason": "server_facts_unavailable"
+          "reason": "not_supplied_by_the_server"
         }
       },
       "expected": {
@@ -381,24 +381,24 @@
           "plan_age_seconds": 1200,
           "approvals_given_before_plan_stage_record_accepted": {
             "__unknown": true,
-            "reason": "server_facts_unavailable"
+            "reason": "not_supplied_by_the_server"
           },
           "approvals_given_after_plan_stage_record_accepted": {
             "__unknown": true,
-            "reason": "server_facts_unavailable"
+            "reason": "not_supplied_by_the_server"
           }
         },
         "approvals": {
           "__unknown": true,
-          "reason": "server_facts_unavailable"
+          "reason": "not_supplied_by_the_server"
         }
       },
       "expected": {
         "status": "unknown",
-        "reason": "apply_job_timing.approvals_given_before_plan_stage_record_accepted: server_facts_unavailable",
+        "reason": "apply_job_timing.approvals_given_before_plan_stage_record_accepted: not_supplied_by_the_server",
         "unknown": {
           "path": "apply_job_timing.approvals_given_before_plan_stage_record_accepted",
-          "reason": "server_facts_unavailable"
+          "reason": "not_supplied_by_the_server"
         },
         "when": "true"
       }
@@ -407,7 +407,7 @@
       "name": "apply_job_order_in_a_run_that_plans_and_applies_in_one_job",
       "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "plan_and_apply_in_one_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -421,7 +421,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -454,7 +454,7 @@
       "name": "apply_job_order_of_a_job_the_server_could_not_identify",
       "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "job_not_identified",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -468,7 +468,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -504,7 +504,7 @@
       "name": "apply_job_order_where_the_policy_requires_no_approval",
       "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "apply_in_a_later_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -518,7 +518,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -551,7 +551,15 @@
           },
           "environment": {
             "name": "production",
-            "production": false
+            "production": false,
+            "allowed_pipeline_definitions": [
+              {
+                "repository": "example/payments",
+                "path": ".github/workflows/deploy.yml",
+                "ref": "refs/heads/main",
+                "commit": null
+              }
+            ]
           }
         }
       },
@@ -566,7 +574,7 @@
       "name": "apply_job_order_of_a_job_the_server_could_not_identify_where_the_policy_requires_no_approval",
       "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "job_not_identified",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -580,7 +588,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -613,7 +621,15 @@
           },
           "environment": {
             "name": "production",
-            "production": false
+            "production": false,
+            "allowed_pipeline_definitions": [
+              {
+                "repository": "example/payments",
+                "path": ".github/workflows/deploy.yml",
+                "ref": "refs/heads/main",
+                "commit": null
+              }
+            ]
           }
         }
       },
@@ -645,7 +661,7 @@
       "name": "received_plan_file_is_another",
       "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "apply_in_a_later_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -659,7 +675,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -686,7 +702,7 @@
       },
       "expected": {
         "status": "fail",
-        "reason": "assert: false; apply_job_facts.received_plan_file_digest equal is false",
+        "reason": "assert: false; apply_job_details.received_plan_file_digest equal is false",
         "unknown": null,
         "when": "true"
       }
@@ -695,7 +711,7 @@
       "name": "received_plan_file_not_sent",
       "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "apply_in_a_later_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -709,7 +725,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -738,7 +754,7 @@
       },
       "expected": {
         "status": "fail",
-        "reason": "assert: false; apply_job_facts.received_plan_file_digest equal is false",
+        "reason": "assert: false; apply_job_details.received_plan_file_digest equal is false",
         "unknown": null,
         "when": "true"
       }
@@ -747,7 +763,7 @@
       "name": "received_plan_file_in_a_run_that_plans_and_applies_in_one_job",
       "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "plan_and_apply_in_one_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -761,7 +777,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -794,7 +810,7 @@
       "name": "received_plan_file_of_a_job_the_server_could_not_identify",
       "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "job_not_identified",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -808,7 +824,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -848,16 +864,16 @@
           "plan_age_seconds": 1200,
           "approvals_given_before_plan_stage_record_accepted": {
             "__unknown": true,
-            "reason": "server_facts_unavailable"
+            "reason": "not_supplied_by_the_server"
           },
           "approvals_given_after_plan_stage_record_accepted": {
             "__unknown": true,
-            "reason": "server_facts_unavailable"
+            "reason": "not_supplied_by_the_server"
           }
         },
         "approvals": {
           "__unknown": true,
-          "reason": "server_facts_unavailable"
+          "reason": "not_supplied_by_the_server"
         }
       },
       "expected": {
@@ -888,7 +904,7 @@
       "name": "evaluated_plan_is_not_the_pinned_plan",
       "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "apply_in_a_later_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -902,7 +918,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -929,7 +945,7 @@
       },
       "expected": {
         "status": "fail",
-        "reason": "assert: false; apply_job_facts.pinned_plan_digest equal is false",
+        "reason": "assert: false; apply_job_details.pinned_plan_digest equal is false",
         "unknown": null,
         "when": null
       }
@@ -938,7 +954,7 @@
       "name": "evaluated_plan_in_a_run_that_plans_and_applies_in_one_job",
       "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "plan_and_apply_in_one_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -952,7 +968,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -989,16 +1005,16 @@
           "plan_age_seconds": 1200,
           "approvals_given_before_plan_stage_record_accepted": {
             "__unknown": true,
-            "reason": "server_facts_unavailable"
+            "reason": "not_supplied_by_the_server"
           },
           "approvals_given_after_plan_stage_record_accepted": {
             "__unknown": true,
-            "reason": "server_facts_unavailable"
+            "reason": "not_supplied_by_the_server"
           }
         },
         "approvals": {
           "__unknown": true,
-          "reason": "server_facts_unavailable"
+          "reason": "not_supplied_by_the_server"
         }
       },
       "expected": {
@@ -1029,7 +1045,7 @@
       "name": "rendered_plan_is_another",
       "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "apply_in_a_later_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -1043,7 +1059,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -1070,7 +1086,7 @@
       },
       "expected": {
         "status": "fail",
-        "reason": "assert: false; apply_job_facts.rendered_plan.digest equal is false",
+        "reason": "assert: false; apply_job_details.rendered_plan.digest equal is false",
         "unknown": null,
         "when": "true"
       }
@@ -1079,7 +1095,7 @@
       "name": "rendered_plan_not_sent",
       "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "apply_in_a_later_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -1093,7 +1109,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -1118,9 +1134,9 @@
       },
       "expected": {
         "status": "unknown",
-        "reason": "apply_job_facts.rendered_plan.digest: path_missing",
+        "reason": "apply_job_details.rendered_plan.digest: path_missing",
         "unknown": {
-          "path": "apply_job_facts.rendered_plan.digest",
+          "path": "apply_job_details.rendered_plan.digest",
           "reason": "path_missing"
         },
         "when": "true"
@@ -1130,7 +1146,7 @@
       "name": "rendered_plan_not_sent_beside_a_saved_plan_file_not_sent",
       "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "apply_in_a_later_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -1144,7 +1160,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -1171,9 +1187,9 @@
       },
       "expected": {
         "status": "unknown",
-        "reason": "apply_job_facts.rendered_plan.digest: path_missing",
+        "reason": "apply_job_details.rendered_plan.digest: path_missing",
         "unknown": {
-          "path": "apply_job_facts.rendered_plan.digest",
+          "path": "apply_job_details.rendered_plan.digest",
           "reason": "path_missing"
         },
         "when": "true"
@@ -1183,7 +1199,7 @@
       "name": "rendered_plan_in_a_run_that_plans_and_applies_in_one_job",
       "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "plan_and_apply_in_one_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -1197,7 +1213,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -1230,7 +1246,7 @@
       "name": "rendered_plan_of_a_job_the_server_could_not_identify",
       "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "job_not_identified",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -1244,7 +1260,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",
@@ -1284,16 +1300,16 @@
           "plan_age_seconds": 1200,
           "approvals_given_before_plan_stage_record_accepted": {
             "__unknown": true,
-            "reason": "server_facts_unavailable"
+            "reason": "not_supplied_by_the_server"
           },
           "approvals_given_after_plan_stage_record_accepted": {
             "__unknown": true,
-            "reason": "server_facts_unavailable"
+            "reason": "not_supplied_by_the_server"
           }
         },
         "approvals": {
           "__unknown": true,
-          "reason": "server_facts_unavailable"
+          "reason": "not_supplied_by_the_server"
         }
       },
       "expected": {
@@ -1358,7 +1374,7 @@
       "name": "replan_in_a_run_that_plans_and_applies_in_one_job",
       "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
       "set": {
-        "apply_job_facts": {
+        "apply_job_details": {
           "flow": "plan_and_apply_in_one_job",
           "apply_job": {
             "ci_run_id": "9876543",
@@ -1372,7 +1388,7 @@
             "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
           },
           "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-          "facts_issued_at": "2026-09-16T18:30:00Z",
+          "reply_issued_at": "2026-09-16T18:30:00Z",
           "plan_age_limit": {
             "seconds": 86400,
             "source": "server_default",

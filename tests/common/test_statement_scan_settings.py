@@ -232,7 +232,7 @@ def test_an_iac_plan_stage_names_its_scanner_groups_and_one_that_names_no_scanne
 
 
 def _listing(car: CAR) -> Edit:
-    """An edit that makes ``car`` the record that counts at the unit's latest stage and its subject, with the facts of
+    """An edit that makes ``car`` the record that counts at the unit's latest stage and its subject, with the reply of
     its pre-deploy stage issued at that stage's reference time."""
     record = digest_of(car.model_dump(mode="json", by_alias=True))
 
@@ -241,7 +241,7 @@ def _listing(car: CAR) -> Edit:
         predicate["units"][0]["stages"][-1]["accepted_records"][-1]["digest"] = record
         for stage in predicate["units"][0]["stages"]:
             if stage["stage"] == Stage.PRE_DEPLOY.value:
-                stage["facts"]["issued_at"] = car.stages[Stage.PRE_DEPLOY].reference_time.value
+                stage["reply"]["issued_at"] = car.stages[Stage.PRE_DEPLOY].reference_time.value
 
     return edit
 

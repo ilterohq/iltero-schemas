@@ -137,11 +137,20 @@ class ScannerObservations(StrictModel):
     # tool found nothing; when the pipeline ran it, the tool's words for the inputs its results cover, translated
     # (``TOOL_INPUT_KINDS``).
     input_kinds: Annotated[list[InputKind], Field(max_length=len(get_args(InputKind)))]
-    # Results of the report this reader could not read, so that decide nothing; and the files the tool itself says it
-    # could not parse, so whose resources it never scanned, or null when the tool does not say.
-    unreadable_results: Count
+    # Results of the report this reader did not read, so that decide nothing, in three counts. A result about another
+    # input names, in the tool's own words, an input no scanner checks entry reads, such as a secrets scan; the tool
+    # wrote it as it should. Of the rest, a malformed result is one the reader could not read for a reason other than
+    # hidden text: a value of the wrong type, a redaction marker of anything but text, a status that disagrees with the
+    # list it came from, more evaluated keys than ``MAX_EVALUATED_KEYS``, a value a result's fields refuse, or a result
+    # the reader could not take apart. A redacted result is one whose every unreadable value is a marker of hidden text.
+    # A result with both is malformed, so a redaction never hides a defect.
+    malformed_results: Count
+    redacted_results: Count
+    results_about_other_inputs: Count
     # Results about the configuration as written, which no stage reads, counted and left out.
     written_configuration_results: Count
+    # The files the tool itself says it could not parse, so whose resources it never scanned, or null when the tool
+    # does not say.
     tool_parsing_errors: Count | None
     # Results the tool's own summary counts that its report does not list, such as the passes Checkov leaves out when
     # run with ``--quiet``; null when the tool writes no counts (Trivy). The tool's own word: 0 does not show that every
@@ -152,11 +161,17 @@ class ScannerObservations(StrictModel):
 
     @property
     def read_in_full(self) -> bool:
-        """Whether the stage read every result the report holds or counts: none unreadable, no file the tool could
-        not parse, none counted but not listed. An unreadable result or an unparsed file may hide a failure; a result
-        counted but not listed is about no resource the report names, so a subject with no listed failure may have
-        passed, been skipped or not been checked."""
-        return not (self.unreadable_results or self.tool_parsing_errors or self.results_not_listed)
+        """Whether the stage read every result the report holds or counts: none malformed, redacted or about another
+        input, no file the tool could not parse, none counted but not listed. A result not read or an unparsed file may
+        hide a failure; a result counted but not listed is about no resource the report names, so a subject with no
+        listed failure may have passed, been skipped or not been checked."""
+        return not (
+            self.malformed_results
+            or self.redacted_results
+            or self.results_about_other_inputs
+            or self.tool_parsing_errors
+            or self.results_not_listed
+        )
 
     @model_validator(mode="after")
     def _consistent(self) -> ScannerObservations:

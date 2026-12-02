@@ -8,6 +8,8 @@ is canonical JSON, and is an evaluation input; otherwise it gives the problem, i
 
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import ValidationError
 
 from iltero_schemas.canonical import canonical_bytes, digest
@@ -22,9 +24,9 @@ INPUT_NOT_CANONICAL = "names an evaluation input not kept as canonical JSON"
 NOT_AN_INPUT = "names a kept file that is not an evaluation input"
 
 
-def read_kept_input(data: bytes | None, named: str) -> AssuranceContext | str:
-    """The kept input ``data``, which its evaluation names by the digest ``named``, or the problem with it (None for
-    an input not kept)."""
+def read_kept_input_document(data: bytes | None, named: str) -> tuple[AssuranceContext, dict[str, Any]] | str:
+    """The kept input ``data``, which its evaluation names by the digest ``named``, as the evaluation input it is and
+    the canonical JSON document it was read from, or the problem with it (None for an input not kept)."""
     if data is not None and len(data) > MAX_INPUT_BYTES:
         return INPUT_TOO_LARGE
     if data is None or digest(data) != named:
@@ -40,6 +42,13 @@ def read_kept_input(data: bytes | None, named: str) -> AssuranceContext | str:
     if canonical != data:
         return INPUT_NOT_CANONICAL
     try:
-        return AssuranceContext.model_validate(document)
+        return AssuranceContext.model_validate(document), document
     except ValidationError:
         return NOT_AN_INPUT
+
+
+def read_kept_input(data: bytes | None, named: str) -> AssuranceContext | str:
+    """The kept input ``data``, which its evaluation names by the digest ``named``, or the problem with it (None for
+    an input not kept)."""
+    read = read_kept_input_document(data, named)
+    return read if isinstance(read, str) else read[0]

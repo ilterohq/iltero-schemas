@@ -178,5 +178,45 @@
     "subject": "aws_db_instance.noncompliant",
     "status": "unknown",
     "status_reason": "scanner_report_incomplete"
+  },
+  {
+    "name": "checkov_report_with_a_redacted_rule_id_leaves_a_skip_asked_in_the_source_unknown",
+    "scanner_checks": {
+      "tool": "checkov",
+      "stage": "plan",
+      "rule_ids": [
+        "CKV_AWS_16"
+      ],
+      "tool_version_constraint": ">=3,<4",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "storage_encrypted"
+      ]
+    },
+    "observations": "rds_skipped_redacted_rule_id_checkov.json",
+    "subject": "aws_db_instance.noncompliant",
+    "status": "unknown",
+    "status_reason": "scanner_report_incomplete"
+  },
+  {
+    "name": "checkov_report_with_a_rule_id_of_the_wrong_type_leaves_a_skip_asked_in_the_source_unknown",
+    "scanner_checks": {
+      "tool": "checkov",
+      "stage": "plan",
+      "rule_ids": [
+        "CKV_AWS_16"
+      ],
+      "tool_version_constraint": ">=3,<4",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "storage_encrypted"
+      ]
+    },
+    "observations": "rds_skipped_rule_id_of_the_wrong_type_checkov.json",
+    "subject": "aws_db_instance.noncompliant",
+    "status": "unknown",
+    "status_reason": "scanner_report_incomplete"
   }
 ]

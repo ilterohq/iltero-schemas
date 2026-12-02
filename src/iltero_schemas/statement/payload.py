@@ -3,8 +3,8 @@
 The server's signer calls ``run_statement_payload`` with what it read of the run, and signs the result's
 ``signing_input``; it never signs a payload it was handed. The digest of each served part a record keeps a copy of is
 ``served_part_digest`` over the part as the record keeps it: the canonical JSON (RFC 8785) of that JSON value, the same
-bytes whoever computes them. The server keeps the apply job's facts as a document, not as a digest, so its signer
-computes their digest with ``apply_job_facts_digest`` over that document.
+bytes whoever computes them. The server keeps the apply job's details as a document, not as a digest, so its signer
+computes their digest with ``apply_job_details_digest`` over that document.
 """
 
 from __future__ import annotations
@@ -14,14 +14,14 @@ from dataclasses import dataclass
 from typing import Any
 
 from iltero_schemas.canonical.common.encoding import canonical_bytes, digest, digest_of
+from iltero_schemas.models.common.in_toto import STATEMENT_TYPE
 from iltero_schemas.models.common.run_statement import (
     RUN_STATEMENT_PREDICATE_TYPE,
-    STATEMENT_TYPE,
     RunClosePredicate,
     RunStatement,
     StatementSubject,
 )
-from iltero_schemas.models.iac.apply_job_facts import ApplyJobFacts
+from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails
 from iltero_schemas.statement.envelope import check_payload_size, dsse_signing_input
 
 
@@ -65,7 +65,7 @@ def served_part_digest(part: Any) -> str:
     return digest_of(part)
 
 
-def apply_job_facts_digest(facts: ApplyJobFacts) -> str:
-    """The digest of the apply job's facts: of the canonical JSON (RFC 8785) of the facts document, as the pre-deploy
-    stage's record keeps it under ``apply_job_facts``."""
-    return digest_of(facts.model_dump(mode="json", by_alias=True))
+def apply_job_details_digest(details: ApplyJobDetails) -> str:
+    """The digest of the apply job's details: of the canonical JSON (RFC 8785) of the details, as the pre-deploy
+    stage's record keeps it under ``apply_job_details``."""
+    return digest_of(details.model_dump(mode="json", by_alias=True))

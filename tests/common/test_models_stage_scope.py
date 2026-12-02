@@ -19,6 +19,7 @@ from tests.records import (
     stage_record,
 )
 from tests.server_runs import (
+    SERVED_ALLOWED_PIPELINE_DEFINITIONS,
     SERVED_PRODUCTION,
     from_the_servers_bundle,
     keep_no_served_exceptions,
@@ -206,7 +207,12 @@ def test_no_reason_leaves_out_the_post_deploy_stage(reason: str, declared_in: An
 def test_only_a_record_of_a_run_the_server_opened_is_held_to_its_production_environment() -> None:
     """A run the tool opened cannot know whether its environment is production, so the record that says so is refused
     for that, not for its pre-deploy stage."""
-    document = stage_record(**{"subject.environment.production": True})
+    document = stage_record(
+        **{
+            "subject.environment.production": True,
+            "subject.environment.allowed_pipeline_definitions": SERVED_ALLOWED_PIPELINE_DEFINITIONS,
+        }
+    )
     with pytest.raises(ValidationError, match="a record names whether its environment is production exactly when"):
         CAR.model_validate(document, context=_READER)
 

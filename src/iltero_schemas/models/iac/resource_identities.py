@@ -29,7 +29,7 @@ from pydantic import Field, model_validator
 from iltero_schemas.canonical.iac.plan import check_plan_digest_version
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
-from iltero_schemas.models.common.fields import MAX_RESOURCES, Address, Identifier, PlanDigest
+from iltero_schemas.models.common.fields import MAX_RESOURCES, Address, Identifier, PlanDigest, UnitName
 from iltero_schemas.models.iac.deployment import Removal, StateSource
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import IdentityToolData, check_tool_data
@@ -58,7 +58,7 @@ class IacSide(StrictModel):
     """The resource as the IaC tool's configuration names it, in the unit whose state it was read from."""
 
     tool: IacTool
-    unit: Identifier
+    unit: UnitName
     address: Address
 
 
@@ -222,7 +222,7 @@ class Generator(StrictModel):
 
 
 class IdentitiesMetadata(StrictModel):
-    """The document's fixed facts: the tool that wrote it."""
+    """The document's fixed values: the tool that wrote it."""
 
     generator: Generator
 
@@ -233,7 +233,7 @@ class ResourceIdentities(IdentityRecord):
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
     kind: Literal["ResourceIdentities"]
     metadata: IdentitiesMetadata
-    unit: Identifier
+    unit: UnitName
 
     @model_validator(mode="after")
     def _of_its_unit(self) -> ResourceIdentities:

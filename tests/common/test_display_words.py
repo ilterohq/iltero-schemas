@@ -14,6 +14,7 @@ from iltero_schemas.display import (
     DISPLAY_WORDS_BYTES,
     DISPLAY_WORDS_DIGEST,
     read_display_words,
+    render,
     result_sentence,
 )
 from iltero_schemas.distribution import record_digest
@@ -68,3 +69,26 @@ def test_a_result_the_words_do_not_give_is_refused() -> None:
 def test_a_property_the_words_do_not_give_is_refused() -> None:
     with pytest.raises(ValueError, match="^the display words give no property named stray$"):
         result_sentence(DISPLAY_WORDS, "stray", "failed", None)
+
+
+def test_the_audit_package_words_say_what_verifying_checks_and_what_it_does_not_show() -> None:
+    words = DISPLAY_WORDS.audit_package
+    assert "signed by a key trusted for audit packages" in words.checks.text
+    assert "A run or record is shown to hold only where its own lines report no problem." in words.checks.text
+    assert any("name none" in sentence.text for sentence in words.does_not_prove)
+    assert any("never establishes compliance with a framework" in sentence.text for sentence in words.does_not_prove)
+    assert not any("organization's storage" in sentence.text for sentence in words.does_not_prove)
+
+
+def test_the_words_of_a_record_whose_cited_files_are_missing_name_the_files_and_say_nothing_of_where_they_are() -> None:
+    words = DISPLAY_WORDS.audit_package.record_without_its_cited_files
+    assert words.placeholders == ["files", "record_verify_command", "unit"]
+    line = render(words, {"unit": "root", "files": "a sha256:ab 7", "record_verify_command": "verify"})
+    assert "given no trust level and no properties" in line and "does not say whether or where they are kept" in line
+    assert not any(word in line.lower() for word in ("confirm", "verified"))
+
+
+def test_the_audit_package_words_for_a_package_with_no_run_and_for_a_file_of_the_server() -> None:
+    words = DISPLAY_WORDS.audit_package
+    assert words.no_run.text == "the audit package holds no run"
+    assert words.server_file.text == "a file the server added; verify checks its digest and size only"

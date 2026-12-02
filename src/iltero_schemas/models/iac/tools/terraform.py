@@ -231,7 +231,7 @@ class TerraformApplyData(StrictModel):
 
     @property
     def outcome_unknown(self) -> bool:
-        """Whether a fact only Terraform reports is unknown: the summary the log lost, or a deposed object's outcome."""
+        """Whether a value only Terraform reports is unknown: a summary the log lost, or a deposed object's outcome."""
         return isinstance(self.summary, ApplyLogIncomplete) or self.maybe_ran
 
     @property

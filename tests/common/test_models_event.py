@@ -25,12 +25,12 @@ from iltero_schemas.models.common.event import (
     event_digest,
 )
 from iltero_schemas.models.common.fields import Identity, Status
-from iltero_schemas.models.common.scanner_evaluator import (
+from iltero_schemas.models.common.subjects import subject_key
+from iltero_schemas.models.iac.scanner_evaluator import (
     NO_RESULT_IN_THE_REPORT,
     NO_RESULT_OF_THE_MAPPED_CHECKS,
     SCANNER_NOT_RUN,
 )
-from iltero_schemas.models.common.subjects import subject_key
 from tests.conftest import ARNS, VECTORS
 
 VECTOR: dict[str, Any] = json.loads((VECTORS / "events" / "iac" / "plan_pass.json").read_text(encoding="utf-8"))
@@ -213,23 +213,23 @@ def _at(stage: str, **changes: Any) -> dict[str, Any]:
 
 @pytest.mark.parametrize("stage", ["pre_deploy"])
 @pytest.mark.parametrize("source", ["server", "none"])
-def test_a_check_at_a_stage_that_reads_server_facts_says_where_they_came_from(stage: str, source: str) -> None:
-    AssuranceEvent.model_validate(_at(stage, **{"provenance.facts_source": source}))
-    with pytest.raises(ValidationError, match="facts_source is present exactly when"):
-        AssuranceEvent.model_validate(_at(stage, **{"provenance.facts_source": None}))
+def test_a_check_at_a_stage_that_reads_server_held_parts_says_where_they_came_from(stage: str, source: str) -> None:
+    AssuranceEvent.model_validate(_at(stage, **{"provenance.served_by": source}))
+    with pytest.raises(ValidationError, match="served_by is present exactly when"):
+        AssuranceEvent.model_validate(_at(stage, **{"provenance.served_by": None}))
 
 
 @pytest.mark.parametrize("stage", ["plan", "post_deploy", "post_verify", "runtime"])
-def test_a_check_at_a_stage_that_reads_no_server_facts_names_no_facts_source(stage: str) -> None:
+def test_a_check_at_a_stage_that_reads_no_server_held_parts_names_no_served_by(stage: str) -> None:
     AssuranceEvent.model_validate(_at(stage))
-    with pytest.raises(ValidationError, match="facts_source is present exactly when"):
-        AssuranceEvent.model_validate(_at(stage, **{"provenance.facts_source": "server"}))
+    with pytest.raises(ValidationError, match="served_by is present exactly when"):
+        AssuranceEvent.model_validate(_at(stage, **{"provenance.served_by": "server"}))
 
 
-def test_facts_source_is_always_stated() -> None:
+def test_served_by_is_always_stated() -> None:
     document = _event()
-    del document["provenance"]["facts_source"]
-    with pytest.raises(ValidationError, match="facts_source"):
+    del document["provenance"]["served_by"]
+    with pytest.raises(ValidationError, match="served_by"):
         AssuranceEvent.model_validate(document)
 
 
@@ -359,7 +359,7 @@ def test_a_served_bundle_with_its_content_digest_and_key_is_accepted() -> None:
     )
 
 
-def test_a_build_check_at_the_plan_stage_says_where_its_server_facts_came_from() -> None:
+def test_a_build_check_at_the_plan_stage_says_where_its_server_held_parts_came_from() -> None:
     artifact = {
         "subject.kind": "artifact",
         "subject.identities": [{"scheme": "iltero_unit", "value": "root", "scope": None}],
@@ -371,9 +371,9 @@ def test_a_build_check_at_the_plan_stage_says_where_its_server_facts_came_from()
         },
     }
     key = subject_key("artifact", [Identity(scheme="iltero_unit", value="root")])
-    AssuranceEvent.model_validate(_event(**artifact, **{"subject.key": key, "provenance.facts_source": "none"}))
-    with pytest.raises(ValidationError, match="facts_source is present exactly when"):
-        AssuranceEvent.model_validate(_event(**artifact, **{"subject.key": key, "provenance.facts_source": None}))
+    AssuranceEvent.model_validate(_event(**artifact, **{"subject.key": key, "provenance.served_by": "none"}))
+    with pytest.raises(ValidationError, match="served_by is present exactly when"):
+        AssuranceEvent.model_validate(_event(**artifact, **{"subject.key": key, "provenance.served_by": None}))
 
 
 def test_an_event_names_a_known_activity() -> None:
@@ -385,7 +385,7 @@ def test_an_event_alone_is_checked_against_the_stages_and_targets_of_its_activit
     with pytest.raises(ValidationError, match="not valid for target kind 'resource' in an image_build input"):
         AssuranceEvent.model_validate(_event(**{"evaluation.activity": "image_build"}))
     with pytest.raises(ValidationError, match="not valid for target kind 'resource' in an iac_change input"):
-        AssuranceEvent.model_validate(_event(**{"evaluation.stage": "pre_deploy", "provenance.facts_source": "none"}))
+        AssuranceEvent.model_validate(_event(**{"evaluation.stage": "pre_deploy", "provenance.served_by": "none"}))
 
 
 def test_an_event_names_the_kind_of_content_its_activity_checks() -> None:

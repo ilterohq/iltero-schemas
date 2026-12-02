@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-# verified: the verifier checked the property, a signature it checked covers the facts it rests on, and it holds.
+# verified: the verifier checked the property, a signature it checked covers the values it rests on, and it holds.
 # failed: it checked it and it does not hold. could_not_decide: it looked and could not decide. not_assessed: it did
 # not assess the property for this record, for example because the step it reads is pending or out of scope.
 # not_performed: the record shows that the step the property is about did not happen. claimed_by_record: the only
@@ -39,3 +39,12 @@ REFUSED_BY_SERVER: tuple[VerificationState, str] = ("failed", "refused_by_server
 # decide any other property, since a record that does not hold together says nothing a verifier can take about itself.
 INTEGRITY_FAILED: tuple[VerificationState, str] = ("failed", "file_digests")
 COULD_NOT_DECIDE: tuple[VerificationState, str] = ("could_not_decide", "integrity_failed")
+
+
+def first_problem_detail(problems: list[tuple[str, str]]) -> str:
+    """A result's detail for ``problems``, as (where, what) pairs: the first problem, where and what, and how many more
+    there are."""
+    where, what = problems[0]
+    count = len(problems) - 1
+    more = "" if count == 0 else f" (and {count} more problem{'s' if count > 1 else ''})"
+    return f"{where} {what}{more}"

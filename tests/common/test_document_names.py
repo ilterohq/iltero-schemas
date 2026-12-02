@@ -21,10 +21,10 @@ from iltero_schemas.models.common.bundle import BUNDLE_KIND, BundleDescriptor
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.event import EVENTS_FILE_KIND
-from iltero_schemas.models.common.local_exceptions import LocalExceptions
 from iltero_schemas.models.common.policy_source import PolicySource
 from iltero_schemas.models.common.served_exceptions import ServedExceptions
 from iltero_schemas.models.common.verification import VerificationReport
+from iltero_schemas.models.iac.local_exceptions import LocalExceptions
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
@@ -69,7 +69,7 @@ IDS = [model.__name__ for model, _, _ in DOCUMENTS]
 # manifest, the trust files and a stage's events file.
 OTHER_KINDS = [BUNDLE_KIND, TRUST_FILE_KIND, OPERATOR_TRUST_FILE_KIND, EVENTS_FILE_KIND]
 KINDS = {document["kind"] for _, document, _ in DOCUMENTS} | set(OTHER_KINDS)
-# The documents whose fixed facts are kept in a metadata block.
+# The documents whose fixed values are kept in a metadata block.
 WITH_METADATA = [(model, document) for model, document, _ in DOCUMENTS if "metadata" in document]
 
 
@@ -90,7 +90,7 @@ def test_no_two_documents_share_a_kind() -> None:
 
 @pytest.mark.parametrize(("model", "document"), WITH_METADATA, ids=[m.__name__ for m, _ in WITH_METADATA])
 @pytest.mark.parametrize("extra", ["labels", "annotations", "server_id"])
-def test_a_documents_metadata_holds_its_fixed_facts_and_nothing_else(
+def test_a_documents_metadata_holds_its_fixed_values_and_nothing_else(
     model: type[BaseModel], document: dict[str, Any], extra: str
 ) -> None:
     with pytest.raises(ValidationError, match="Extra inputs are not permitted"):

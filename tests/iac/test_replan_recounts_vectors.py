@@ -21,9 +21,9 @@ from iltero_schemas.models.iac.replan_recount import (
     RECOUNT_NOT_MADE,
     replan_recount_problems,
 )
+from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.plans import set_pointer
 from tests.conftest import VECTORS
-from tests.records import kept_files_by_digest
 
 CASES: list[dict[str, Any]] = json.loads(
     (VECTORS / "replan_recounts" / "iac" / "cases.json").read_text(encoding="utf-8")
@@ -70,7 +70,12 @@ def problems_of(case: dict[str, Any]) -> list[list[str]]:
         served_exceptions={},
         inputs={},
         identities={},
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
     return [list(problem) for problem in replan_recount_problems(car, car.change, files)]
 

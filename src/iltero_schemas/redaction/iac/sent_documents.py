@@ -12,8 +12,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from iltero_schemas.change_types.common.activity import DocumentName
 from iltero_schemas.change_types.iac.change import IacChange
+from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.sent_documents import SentDocumentError, read_sent_document
 from iltero_schemas.models.iac.sent_document_limits import SENT_DOCUMENT_LIMITS

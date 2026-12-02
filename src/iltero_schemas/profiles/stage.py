@@ -1,4 +1,4 @@
-"""Which parts of the facts an evaluation input carries, per activity, stage and target.
+"""Which parts an evaluation input carries, per activity, stage and target.
 
 An evaluation input is a projection, not an accumulation: it carries only
 the parts the stage can know. A profile names the parts that must be
@@ -33,13 +33,13 @@ from iltero_schemas.models.common.change_type import (
 ALWAYS_REQUIRED_PARTS = frozenset({"evaluation", "organization_scope", "reference_time"})
 _SOURCE = frozenset({"source"})
 _CHANGE = frozenset({"change", "plan", "subject"})
-# The facts only the server holds about a change before it is deployed: earlier evaluations, approvals and whether its
+# The parts only the server holds about a change before it is deployed: earlier evaluations, approvals and whether its
 # commits were reviewed. Exceptions are never part of an input: no assertion reads one.
-_CHANGE_FACTS = frozenset({"evaluations", "approvals", "commit_review"})
-# The parts only the server holds. An input that may carry one reads server facts. A value the server supplies inside
-# another part (the environment's production flag, an image deploy's accepted build) is not one: it holds the unknown
-# marker in a run the tool opened, and follows who opened the run.
-SERVER_FACTS = _CHANGE_FACTS | {"verified_source", "attestation_outcome", "apply_job_facts"}
+_SERVER_HELD_CHANGE_PARTS = frozenset({"evaluations", "approvals", "commit_review"})
+# The parts only the server holds. An input that may carry one reads server-held parts. A value the server supplies
+# inside another part (the environment's production flag, an image deploy's accepted build) is not one: it holds the
+# unknown marker in a run the tool opened, and follows who opened the run.
+SERVER_HELD_PARTS = _SERVER_HELD_CHANGE_PARTS | {"verified_source", "attestation_outcome", "apply_job_details"}
 # The parts that name the content the change checked: the plan, the built image, or the deployed image's change.
 CHECKED_CONTENT_PARTS = frozenset({"plan", "artifact", "change"})
 
@@ -62,14 +62,18 @@ class Profile:
 
 
 PLAN_RESOURCE = Profile("plan_resource", ALWAYS_REQUIRED_PARTS | _SOURCE | _CHANGE, frozenset())
-# The server's facts about the job that applies an infrastructure change, and what is worked out from them.
-_APPLY_JOB = frozenset({"apply_job_facts", "apply_job_timing"})
-# A pre-deploy input names the run it belongs to, which an approval of a run names. It carries the re-plan check the
-# apply job made exactly when its apply job's facts are of a later job, and may when they are the unknown marker
+# The details of the job that applies an infrastructure change, and the timing worked out from them.
+_APPLY_JOB = frozenset({"apply_job_details", "apply_job_timing"})
+# The parts of an input the stage is given: the server's, and the apply job's timing, which the contract works
+# out from the server's details of the apply job.
+PARTS_A_STAGE_IS_GIVEN = SERVER_HELD_PARTS | _APPLY_JOB
+# A pre-deploy input names the run it belongs to, which an approval of a run names, and the commit and pipeline
+# definitions the server verified from the job's identity. It carries the re-plan check the apply job made exactly when
+# its apply job's details are of a later job, and may when they are the unknown marker
 # (``models.iac.replan_check.check_replan_presence``).
 PRE_DEPLOY_CHANGE = Profile(
     "pre_deploy_change",
-    ALWAYS_REQUIRED_PARTS | _SOURCE | _CHANGE | _CHANGE_FACTS | {"run"} | _APPLY_JOB,
+    ALWAYS_REQUIRED_PARTS | _SOURCE | _CHANGE | _SERVER_HELD_CHANGE_PARTS | {"run", "verified_source"} | _APPLY_JOB,
     frozenset({"replan_check"}),
 )
 POST_DEPLOY = Profile("post_deploy", ALWAYS_REQUIRED_PARTS | _SOURCE | _CHANGE | {"deployment"}, frozenset())
@@ -83,22 +87,28 @@ POST_VERIFY_RESOURCE = Profile(
     "post_verify_resource", ALWAYS_REQUIRED_PARTS | {"subject", "resource", "plan", "deployment"}, _SOURCE
 )
 RUNTIME = Profile("runtime", ALWAYS_REQUIRED_PARTS | {"subject"}, _SOURCE | {"deployment", "assurance"})
-# A build's input: the image it built, the test and scan reports it was given, the commit the server verified from
-# the build job's identity, and what the server found when it checked the build's attestation.
+# A build's input: the image it built, the test reports it was given, what the vulnerability scans of each of its
+# platform images found, the commit the server verified from the build job's identity, and what the server found when
+# it checked the build's attestation.
 PLAN_ARTIFACT = Profile(
     "plan_artifact",
     ALWAYS_REQUIRED_PARTS
     | _SOURCE
-    | {"subject", "artifact", "tests", "scans", "verified_source", "attestation_outcome"},
+    | {"subject", "artifact", "tests", "vulnerability_findings", "verified_source", "attestation_outcome"},
     frozenset(),
 )
 
 # A deploy of a built image: the change names the image and the build the server accepted; no plan. Before the
-# deployment it reads the server's facts about the change, after it the image the pipeline deployed, and at
-# post-verify the reading of the workload.
+# deployment it reads the server's details of the change, the commit and pipeline definitions the server verified from
+# the job's identity, and what the scans of the accepted build found, or the marker of why no scan can be read; after
+# it the image the pipeline deployed, and at post-verify the reading of the workload.
 IMAGE_PRE_DEPLOY = Profile(
     "image_pre_deploy_change",
-    ALWAYS_REQUIRED_PARTS | _SOURCE | {"change", "subject"} | _CHANGE_FACTS | {"run"},
+    ALWAYS_REQUIRED_PARTS
+    | _SOURCE
+    | {"change", "subject", "vulnerability_findings", "verified_source"}
+    | _SERVER_HELD_CHANGE_PARTS
+    | {"run"},
     frozenset(),
 )
 IMAGE_POST_DEPLOY = Profile(
@@ -135,10 +145,23 @@ PROFILES: Mapping[tuple[ActivityName, Stage, TargetKind], Profile] = MappingProx
 )
 
 
-def reads_server_facts(activity: ActivityName, stage: Stage) -> bool:
-    """Whether an input of ``activity`` at ``stage`` may carry facts only the server holds."""
+def reads_server_held_parts(activity: ActivityName, stage: Stage) -> bool:
+    """Whether an input of ``activity`` at ``stage`` may carry parts only the server holds."""
     return any(
-        profile.roots & SERVER_FACTS for (of, at, _kind), profile in PROFILES.items() if (of, at) == (activity, stage)
+        profile.roots & SERVER_HELD_PARTS
+        for (of, at, _kind), profile in PROFILES.items()
+        if (of, at) == (activity, stage)
+    )
+
+
+def pre_deploy_given_parts(activity: ActivityName) -> frozenset[str]:
+    """The parts of an input of ``activity`` at its pre-deploy stage that are given to the stage."""
+    return frozenset().union(
+        *(
+            profile.roots & PARTS_A_STAGE_IS_GIVEN
+            for (of, at, _kind), profile in PROFILES.items()
+            if (of, at) == (activity, Stage.PRE_DEPLOY)
+        )
     )
 
 

@@ -39,7 +39,12 @@ def problems_of(case: dict[str, Any]) -> list[list[str]]:
         served_exceptions={},
         inputs={},
         identities={},
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
     return [list(problem) for problem in kept_document_redaction_problems(car, files)]
 

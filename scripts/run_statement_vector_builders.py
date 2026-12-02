@@ -12,9 +12,9 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
 from iltero_schemas.canonical import canonical_bytes, digest_of
+from iltero_schemas.models.common.in_toto import STATEMENT_TYPE
 from iltero_schemas.models.common.run_statement import (
     RUN_STATEMENT_PREDICATE_TYPE,
-    STATEMENT_TYPE,
     RunClosePredicate,
     StatementSubject,
 )
@@ -25,6 +25,7 @@ from iltero_schemas.statement import (
     record_path_fields,
     run_statement_payload,
 )
+from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.vector_run_statements import (
     PACKAGED_RECORD,
@@ -38,8 +39,13 @@ HALF = SIGNATURE_BYTES // 2
 OTHER_DIGEST = "sha256:" + "0" * 63 + "1"
 DEPLOYED = "iac/tracked_run_deployed.json"
 IMAGE = "image/tracked_run_deploy_rolled_out.json"
+# The contract version every stand-in accepted record names.
+CONTRACT_VERSION = "0.1.0"
 # A change to a statement before it is signed: to its predicate and its subjects.
 Edit = Callable[[dict[str, Any], list[dict[str, Any]]], None]
+# A case: its name, the record it names (and the record's changes), the envelope (None for the statement of that
+# record, signed as it is), the trust set, and what reading it gives.
+Case = tuple[str, Mapping[str, Any], dict[str, Any] | None, str, dict[str, Any]]
 
 
 class Signer:
@@ -76,12 +82,20 @@ def sets(pointers: Mapping[str, Any]) -> Edit:
     return edit
 
 
-def payload_of(case: Mapping[str, Any], edit: Edit | None = None, *, checked: bool = True) -> bytes:
+def payload_of(
+    case: Mapping[str, Any],
+    edit: Edit | None = None,
+    *,
+    checked: bool = True,
+    kept: Mapping[str, bytes] | None = None,
+) -> bytes:
     """The payload of the statement of the record ``case`` names, changed by ``edit`` first; with ``checked`` false,
-    the canonical JSON of the statement as changed, whether or not it is one."""
+    the canonical JSON of the statement as changed, whether or not it is one. ``kept`` gives the files the record kept,
+    by digest, when they are not those of the record vector it names (``kept_files_by_digest``)."""
     car = case_record(case)
     record_digest = digest_of(car.model_dump(mode="json", by_alias=True))
-    predicate = vector_run_statement_predicate(car, record_digest)
+    files = kept if kept is not None else kept_files_by_digest(case["record"])
+    predicate = vector_run_statement_predicate(car, record_digest, files)
     subjects = [{"name": car.unit, "digest": {"sha256": record_digest.removeprefix("sha256:")}}]
     if edit is not None:
         edit(predicate, subjects)
@@ -131,7 +145,8 @@ def final_is(digest: str, *, also: list[dict[str, Any]] | None = None) -> Edit:
     """The unit's latest stage counts ``digest``, beside the records of ``also``, and its subject names it."""
 
     def edit(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
-        predicate["units"][0]["stages"][-1]["accepted_records"] = [*(also or []), {"digest": digest, "counts": True}]
+        counting = {"digest": digest, "counts": True, "contract_version": CONTRACT_VERSION}
+        predicate["units"][0]["stages"][-1]["accepted_records"] = [*(also or []), counting]
         subjects[0]["digest"]["sha256"] = digest.removeprefix("sha256:")
 
     return edit

@@ -23,9 +23,9 @@ from typing import Annotated, Any, Final
 from pydantic import AfterValidator, Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
-from iltero_schemas.models.common.facts import NotReported
 from iltero_schemas.models.common.fields import DIGEST_PATTERN, Commit, Digest
 from iltero_schemas.models.common.strict_json import strict_json
+from iltero_schemas.models.common.unknown_markers import NotReported
 
 # The longest repository name a registry accepts.
 REPOSITORY_MAX_LENGTH = 255
@@ -139,6 +139,8 @@ ImageReference = Annotated[str, Field(min_length=1, max_length=REFERENCE_MAX_LEN
 # manifest's platform is unknown: it describes another manifest, it is not an image of a platform.
 _REFERENCE_TYPE = "vnd.docker.reference.type"
 _ATTESTATION_MANIFEST = "attestation-manifest"
+# The annotation that names, by digest, the platform image an attestation manifest describes.
+_REFERENCE_DIGEST = "vnd.docker.reference.digest"
 _UNKNOWN_PLATFORM = {"os": "unknown", "architecture": "unknown"}
 _DIGEST = re.compile(DIGEST_PATTERN)
 
@@ -156,7 +158,10 @@ def _is_attestation(entry: Mapping[str, Any]) -> bool:
 
 
 def platform_digests_of(index: bytes) -> list[str]:
-    """The platform digests the raw image index ``index`` lists, in order, without its attestation manifests.
+    """The platform digests the raw image index ``index`` lists, in order, without its attestation manifests. An
+    attestation manifest is told apart by its annotation and its unknown platform, and must name, by its
+    ``vnd.docker.reference.digest`` annotation, a platform image the index lists; an index with one that names none, or
+    another image, is refused.
 
     Every reader of a build record computes them the same way, from the bytes the record keeps; raises ``ValueError``
     for bytes that are not an image index, or that list more than ``MAX_PLATFORM_DIGESTS`` platform images.
@@ -168,8 +173,10 @@ def platform_digests_of(index: bytes) -> list[str]:
     if not isinstance(manifests, list) or not all(isinstance(entry, dict) for entry in manifests):
         raise ValueError("an image index lists its manifests")
     digests = set()
+    described = set()
     for entry in manifests:
         if _is_attestation(entry):
+            described.add(entry["annotations"].get(_REFERENCE_DIGEST))
             continue
         digest = entry.get("digest")
         if not isinstance(digest, str) or not _DIGEST.fullmatch(digest):
@@ -177,6 +184,8 @@ def platform_digests_of(index: bytes) -> list[str]:
         digests.add(digest)
         if len(digests) > MAX_PLATFORM_DIGESTS:
             raise ValueError(f"an image index lists at most {MAX_PLATFORM_DIGESTS} platform images")
+    if described - digests:
+        raise ValueError("every attestation manifest of an image index names a platform image the index lists")
     return sorted(digests)
 
 

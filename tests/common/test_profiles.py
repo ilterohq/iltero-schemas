@@ -15,7 +15,7 @@ from iltero_schemas.profiles import (
     profile_for,
     reads_checked_content,
     reads_part,
-    reads_server_facts,
+    reads_server_held_parts,
     roots_for,
 )
 
@@ -31,7 +31,8 @@ DOCUMENTED = {
         "approvals",
         "commit_review",
         "run",
-        "apply_job_facts",
+        "verified_source",
+        "apply_job_details",
         "apply_job_timing",
         "replan_check",
     },
@@ -40,7 +41,7 @@ DOCUMENTED = {
     Stage.RUNTIME: {"source", "subject", "deployment", "assurance"},
 }
 # The parts a build's input provides at its plan stage, beyond the three every stage has.
-BUILD = {"source", "subject", "artifact", "tests", "scans", "verified_source", "attestation_outcome"}
+BUILD = {"source", "subject", "artifact", "tests", "vulnerability_findings", "verified_source", "attestation_outcome"}
 
 
 def test_every_activity_has_one_profile_for_each_combination_at_its_stages() -> None:
@@ -89,6 +90,12 @@ def test_the_path_roots_are_the_documented_table() -> None:
         assert allowed_roots("iac_change", stage, kind) == profile.roots == expected
 
 
+def test_the_pre_deploy_input_of_each_deploying_activity_carries_the_verified_source() -> None:
+    for activity in ("iac_change", "image_deploy"):
+        assert "verified_source" in profile_for(activity, Stage.PRE_DEPLOY, TargetKind.CHANGE).required
+    assert "verified_source" in roots_for(None, Stage.PRE_DEPLOY, TargetKind.CHANGE)
+
+
 def test_an_assertion_about_any_change_reads_what_every_activity_there_shares() -> None:
     infrastructure = profile_for("iac_change", Stage.PRE_DEPLOY, TargetKind.CHANGE).roots
     image = profile_for("image_deploy", Stage.PRE_DEPLOY, TargetKind.CHANGE).roots
@@ -102,10 +109,10 @@ def test_an_assertion_about_a_change_type_reads_only_its_own_activities_profiles
         roots_for("iac_change", Stage.PLAN, TargetKind.ARTIFACT)
 
 
-def test_only_a_build_reads_server_facts_at_the_plan_stage() -> None:
-    assert reads_server_facts("image_build", Stage.PLAN)
-    assert not reads_server_facts("iac_change", Stage.PLAN)
-    assert reads_server_facts("iac_change", Stage.PRE_DEPLOY)
+def test_only_a_build_reads_server_held_parts_at_the_plan_stage() -> None:
+    assert reads_server_held_parts("image_build", Stage.PLAN)
+    assert not reads_server_held_parts("iac_change", Stage.PLAN)
+    assert reads_server_held_parts("iac_change", Stage.PRE_DEPLOY)
 
 
 def test_a_build_reads_no_approvals() -> None:

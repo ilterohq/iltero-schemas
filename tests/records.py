@@ -27,17 +27,17 @@ from iltero_schemas.models.common.stages import REDACTED_INPUT_KIND, STAGES_THAT
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.profiles import reads_part
 from iltero_schemas.scanner_check_mappings.iac.shipped import SHIPPED_MAPPING, SHIPPED_MAPPING_DIGEST
-from iltero_schemas.scanners.iac.runs import scanner_configuration_digest
+from iltero_schemas.scanners.iac.runs import iac_scanner_configuration_digest
 from iltero_schemas.vectors.kept_files import case_files_of, kept_files_of
 from iltero_schemas.vectors.record_cases import case_document, valid_case
 from iltero_schemas.vectors.run_digest_key import vector_run_digest_key
 from tests.conftest import VECTORS
 
-# The unknown marker a stage keeps for a part its input carries when no facts were read from the server.
-UNKNOWN: dict[str, Any] = {"__unknown": True, "reason": "server_facts_unavailable"}
+# The unknown marker a stage keeps for a part its input carries when no values were read from the server.
+UNKNOWN: dict[str, Any] = {"__unknown": True, "reason": "not_supplied_by_the_server"}
 
 
-# What a stage keeps in place of a part of the server's facts none of its checks read.
+# What a stage keeps in place of a part of the server's reply none of its checks read.
 NOT_READ_BY_THE_STAGE: dict[str, Any] = {"__unknown": True, "reason": "not_read_by_the_stage"}
 
 
@@ -50,10 +50,10 @@ DEPLOYED: dict[str, Any] = json.loads(
 )
 
 
-# A record of a run the server opened that reached its post-deploy stage through a pre-deploy stage whose facts from the
-# server were unavailable, which the Iltero CLI wrote. Only a run the server opened has a pre-deploy stage.
+# A record of a run the server opened that reached its post-deploy stage through a pre-deploy stage whose values from
+# the server were unavailable, which the Iltero CLI wrote. Only a run the server opened has a pre-deploy stage.
 THROUGH_PRE_DEPLOY: dict[str, Any] = json.loads(
-    (VECTORS / "records" / "iac" / "tracked_run_deployed_without_server_facts.json").read_text(encoding="utf-8")
+    (VECTORS / "records" / "iac" / "tracked_run_deployed_without_server_reply.json").read_text(encoding="utf-8")
 )
 
 
@@ -103,7 +103,8 @@ def record(**changes: Any) -> dict[str, Any]:
 
 def stage(name: str, **changes: Any) -> dict[str, Any]:
     """The plan stage copied under another name, counting its one subject (its change or deployment) and no check, and
-    redacting what that stage reads, or nothing where the record keeps that part as it is."""
+    redacting what that stage reads, or nothing where the record keeps that part as it is or the parts the stage was
+    given are kept as given."""
     copied = copy.deepcopy(RECORD["stages"]["plan"])
     copied["stage"] = name
     copied["values_known_after_deployment"] = None
@@ -112,7 +113,7 @@ def stage(name: str, **changes: Any) -> dict[str, Any]:
     # The plan stage's events file and assertion index stay named: they are entries of the record's register.
     copied["events"] = {**copied["events"], "count": 0}
     copied["redaction"]["input"]["kind"] = REDACTED_INPUT_KIND[Stage(name)]
-    if Stage(name) in STAGES_THAT_REDACT_NOTHING:
+    if Stage(name) in (*STAGES_THAT_REDACT_NOTHING, Stage.PRE_DEPLOY):
         copied["redaction"].update(redacted=[], unknown=[], exempted=[])
     # Only the plan stage's report names value changes.
     for entry in copied["redaction"]["redacted"]:
@@ -180,7 +181,7 @@ def add_built_in(document: dict[str, Any], name: str) -> dict[str, Any]:
     event = copy.deepcopy(RECORD["events"][1])
     event["assertion"] = {"digest": shipped.digest, "id": assertion_id, "version": shipped.version}
     event["evaluation"].update(stage=name, status="pass", status_reason=None, policy_reason="assert: true")
-    event["provenance"].update(compiled_digest=shipped.compiled_digest, facts_source=None)
+    event["provenance"].update(compiled_digest=shipped.compiled_digest, served_by=None)
     event["subject"] = {
         "kind": "deployment",
         "key": subject_key("deployment", unit),
@@ -256,10 +257,10 @@ def ran_by_the_cli(document: dict[str, Any]) -> None:
             report.update(
                 ran_by=ILTERO_CLI,
                 scanner_digest=CLI_RAN_DIGEST,
-                platform=platforms.get(name, "linux-x86_64"),
+                scanner_platform=platforms.get(name, "linux-x86_64"),
                 python_version="cp312" if report["tool"] in INSTALLED_AS_PYTHON_PACKAGES else None,
                 outbound_network="not_blocked",
-                configuration_digest=scanner_configuration_digest(report["tool"], "plan"),
+                configuration_digest=iac_scanner_configuration_digest(report["tool"], "plan"),
             )
 
 
@@ -332,7 +333,7 @@ SCANNERS: dict[str, Any] = {
             "tool_version": "3.3.8",
             "ran_by": "pipeline",
             "scanner_digest": None,
-            "platform": None,
+            "scanner_platform": None,
             "python_version": None,
             "outbound_network": None,
             "configuration_digest": None,
@@ -340,7 +341,9 @@ SCANNERS: dict[str, Any] = {
             "report_digest": "sha256:" + "a" * 64,
             "observations": "units/root/artifacts/sha256-" + "c" * 64,
             "results_read": 73,
-            "unreadable_results": 0,
+            "malformed_results": 0,
+            "redacted_results": 0,
+            "results_about_other_inputs": 0,
             "written_configuration_results": 0,
             "tool_parsing_errors": 0,
             "results_not_listed": 0,
@@ -405,14 +408,6 @@ def every_kept_copy(file_name: str) -> list[bytes]:
         )
         copies += [data for path, data in files.items() if PurePosixPath(path).name == file_name]
     return copies
-
-
-def kept_files_by_digest(name: str) -> dict[str, bytes]:
-    """The files the record ``name`` (``iac/local_run``) kept that the vectors hold, by the digest its register names
-    each by."""
-    record = json.loads((VECTORS / "records" / f"{name}.json").read_text(encoding="utf-8"))
-    files = kept_files_of(name)
-    return {ref["digest"]: files[ref["path"]] for ref in record["evidence_refs"] if ref["path"] in files}
 
 
 # The project file that leaves a stage out of a record built by ``stage_record``.

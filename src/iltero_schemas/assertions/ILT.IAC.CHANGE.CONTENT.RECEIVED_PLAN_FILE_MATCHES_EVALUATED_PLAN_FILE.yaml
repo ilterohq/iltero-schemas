@@ -11,9 +11,9 @@ spec:
   target:
     kind: change
   when:
-    path: apply_job_facts.flow
+    path: apply_job_details.flow
     not_equal: plan_and_apply_in_one_job
   assert:
-    path: apply_job_facts.received_plan_file_digest
+    path: apply_job_details.received_plan_file_digest
     equal:
       path: plan.artifact_digest

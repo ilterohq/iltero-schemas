@@ -59,6 +59,11 @@ MISSING: list[tuple[str, Change, str]] = [
     ),
     ("signer", lambda d: d["signed_by"].pop("operator"), "signed_by has no entry for operator"),
     (
+        "reissue_reason",
+        lambda d: d["reissued_run_statement"].pop("signing_key_revoked"),
+        "reissued_run_statement has no entry for signing_key_revoked",
+    ),
+    (
         "verification_state",
         lambda d: d["verification_states"].pop("claimed_by_record"),
         "verification_states has no entry for claimed_by_record",
@@ -73,7 +78,27 @@ MISSING: list[tuple[str, Change, str]] = [
         lambda d: d["verification_properties"]["integrity"]["results"].pop(0),
         "verification_properties.integrity has no entry for state verified with reason run_statement",
     ),
+    (
+        "age_limit_source",
+        lambda d: d["notes"]["vulnerability_database_age"]["limit"].pop("environment_policy"),
+        "notes.vulnerability_database_age.limit has no entry for environment_policy",
+    ),
+    (
+        "local_run_age_limit_source",
+        lambda d: d["notes"]["vulnerability_database_age"]["limit"].pop("this_run"),
+        "notes.vulnerability_database_age.limit has no entry for this_run",
+    ),
+    (
+        "tracked_run_age_limit_source_not_shown",
+        lambda d: d["notes"]["vulnerability_database_age"]["limit"].pop("source_not_shown"),
+        "notes.vulnerability_database_age.limit has no entry for source_not_shown",
+    ),
     ("process_outcome", lambda d: d["process_outcomes"].pop("stopped"), "process_outcomes has no entry for stopped"),
+    (
+        "process_outcome_reason",
+        lambda d: d["process_outcomes"]["stopped"]["reasons"].pop("vulnerability_database_changed_during_scan"),
+        "process_outcomes.stopped.reasons has no entry for vulnerability_database_changed_during_scan",
+    ),
 ]
 
 
@@ -112,7 +137,17 @@ EXTRA: list[tuple[str, Change, str]] = [
         lambda d: d["trust_levels"]["policy_enforced"]["reasons"].update(run_opened_locally=SENTENCE),
         "trust_levels.policy_enforced.reasons has an entry for run_opened_locally",
     ),
+    (
+        "age_limit_source",
+        lambda d: d["notes"]["vulnerability_database_age"]["limit"].update(not_set=SENTENCE),
+        "notes.vulnerability_database_age.limit has an entry for not_set",
+    ),
     ("signer", lambda d: d["signed_by"].update(stray=SENTENCE), "signed_by has an entry for stray"),
+    (
+        "reissue_reason",
+        lambda d: d["reissued_run_statement"].update(rebuilt=SENTENCE),
+        "reissued_run_statement has an entry for rebuilt",
+    ),
     (
         "verification_result",
         lambda d: d["verification_properties"]["integrity"]["results"].append(
@@ -122,8 +157,13 @@ EXTRA: list[tuple[str, Change, str]] = [
     ),
     (
         "process_outcome",
-        lambda d: d["process_outcomes"].update(passed=WORD),
+        lambda d: d["process_outcomes"].update(passed={**WORD, "reasons": {}}),
         "process_outcomes has an entry for passed",
+    ),
+    (
+        "process_outcome_reason",
+        lambda d: d["process_outcomes"]["stopped"]["reasons"].update(stray=SENTENCE),
+        "process_outcomes.stopped.reasons has an entry for stray",
     ),
 ]
 

@@ -8,7 +8,8 @@ import json
 import pytest
 
 from iltero_schemas.canonical import digest, digest_of
-from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.common.member_paths import check_uploaded_paths
 from iltero_schemas.statement import (
     PackagedRecordError,
     package_record,
@@ -21,6 +22,9 @@ from iltero_schemas.vectors.vector_run_statements import PACKAGED_RECORD, UNPACK
 from tests.common.test_packaged_records import PACKAGED_PATH_FIELDS, packaged
 from tests.conftest import VECTORS, documents
 
+# A packaged record cites the package's paths, so it is read without the checks of a record as uploaded.
+PACKAGED = {SKIP_INTEGRITY_CHECKS: True}
+
 
 def _document(name: str) -> dict[str, object]:
     document: dict[str, object] = json.loads((VECTORS / "records" / name).read_text(encoding="utf-8"))
@@ -31,7 +35,7 @@ def _moved(name: str) -> dict[str, str]:
     """Where the test packager keeps each file of the record vector ``name``, by the path the record names."""
     document = _document(name)
     packaged_document, _ = packaged(document, kept_files_of(name.removesuffix(".json")))
-    before, after = (record_path_fields(CAR.model_validate(d)) for d in (document, packaged_document))
+    before, after = (record_path_fields(CAR.model_validate(d, context=PACKAGED)) for d in (document, packaged_document))
     return {before[pointer]: after[pointer] for pointer in before}
 
 
@@ -41,7 +45,9 @@ def test_the_path_fields_are_every_field_a_record_package_rewrites() -> None:
     names = {
         pointer.split("/")[-1]
         for path in documents("records")
-        for pointer in record_path_fields(CAR.model_validate(json.loads(path.read_text(encoding="utf-8"))))
+        for pointer in record_path_fields(
+            CAR.model_validate(json.loads(path.read_text(encoding="utf-8")), context=PACKAGED)
+        )
     }
     assert names == {field.split(".")[-1] for field in PACKAGED_PATH_FIELDS}
 
@@ -86,3 +92,9 @@ def test_a_path_that_makes_no_record_is_refused() -> None:
     broken = {pointer: "../outside" for pointer in result.unpackaged_paths}
     with pytest.raises(PackagedRecordError, match="is not a record"):
         unpackaged_record(result.record, broken)
+
+
+def test_the_record_a_packaged_record_was_packaged_from_cites_only_files_in_its_own_unit_folder() -> None:
+    car = CAR.model_validate(_document(UNPACKAGED_RECORD))
+    result = package_record(car, _moved(UNPACKAGED_RECORD))
+    check_uploaded_paths(unpackaged_record(result.record, result.unpackaged_paths))

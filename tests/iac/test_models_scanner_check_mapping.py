@@ -17,7 +17,6 @@ from iltero_schemas.ast.document import DocumentError, load_document
 from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.assertion import Stage, TechnicalAssertion
 from iltero_schemas.models.common.event import POLICY_STATUSES, Evaluation
-from iltero_schemas.models.common.scanners import SCANNER_TOOLS
 from iltero_schemas.models.iac.scanner_check_mapping import (
     MAX_ASSERTION_MAPPINGS,
     MAX_RULE_IDS,
@@ -30,6 +29,7 @@ from iltero_schemas.models.iac.scanner_check_mapping import (
     check_project_mapping,
     constraint_met,
 )
+from iltero_schemas.models.iac.scanner_tools import IAC_SCANNER_TOOLS
 from iltero_schemas.scanner_check_mappings import STARTER_MAPPING, load_scanner_check_mapping, starter_mapping
 from tests.conftest import VECTORS, documents
 
@@ -144,7 +144,7 @@ def test_every_scanner_check_mapping_vector_cites_the_document_of_each_assertion
 
 def test_a_decision_is_only_the_tools_own_words_for_pass_and_fail() -> None:
     """A skipped or undecided result is not a decision; ``unknown`` and ``not_applicable`` need a runner's reason."""
-    for tool in SCANNER_TOOLS:
+    for tool in IAC_SCANNER_TOOLS:
         assert set(TOOL_DECISIONS[tool].values()) == {"pass", "fail"}
     assert {"pass", "fail"} < POLICY_STATUSES
     for status in ("pass", "fail"):
@@ -378,7 +378,7 @@ def test_a_mapping_outside_the_shape_is_refused(changes: dict[str, Any], message
 
 
 def test_every_tool_a_mapping_may_name_has_its_words_for_a_decision() -> None:
-    for tool in SCANNER_TOOLS:
+    for tool in IAC_SCANNER_TOOLS:
         assert ScannerChecks.model_validate({**CHECKS, "tool": tool}).tool == tool
         assert tool in TOOL_DECISIONS
 

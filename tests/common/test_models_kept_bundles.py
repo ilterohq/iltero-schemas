@@ -32,9 +32,12 @@ from iltero_schemas.models.common.kept_bundles import (
 )
 from iltero_schemas.vectors.kept_files import kept_files_of, kept_served_bundles
 from iltero_schemas.vectors.plans import set_pointer
-from tests.common.test_kept_bundles_vectors import CASES, KEYS, problems_of
+from tests.common.test_kept_bundles_vectors import CASES, TRUST_SETS, problems_of
 from tests.conftest import VECTORS
 from tests.server_runs import verify_es256
+
+# The trust set the vectors' served bundles are read back under.
+KEYS = TRUST_SETS["development"]
 
 
 def _case(name: str, change_type: str = "iac") -> dict[str, Any]:

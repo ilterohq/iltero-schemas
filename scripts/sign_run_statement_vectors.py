@@ -1,8 +1,11 @@
 """Sign the run statement vectors again, with a new development key.
 
 An ES256 signature is not a pure function of its input, so ``refresh_vectors.py`` cannot rebuild a signed vector.
-This script makes two throwaway development keys, ``dev-run-statements`` of the development server and
-``dev-operator-run-statements`` of the sample operator's, writes them as the keys of the development trust file
+This script makes six throwaway development keys, ``dev-run-statements`` of the development server,
+``dev-operator-run-statements`` of the sample operator's, ``dev-audit-packages``, a key of the audit package
+purpose of the development server, ``dev-audit-packages-successor``, a later key of that purpose that re-issues an
+audit package, and ``dev-run-statements-successor`` and ``dev-run-statements-second-successor``, later keys of the
+development server that re-issue statements. It writes them as the keys of the development trust file
 ``vectors/signing_keys/run_statements.json``, and forgets the private keys once they have signed:
 
 - ``vectors/run_statements/<change type>/<record>.json``: the statement of each record of a tracked run under
@@ -10,7 +13,14 @@ This script makes two throwaway development keys, ``dev-run-statements`` of the 
   digest, so a record that changes needs this script run again (a test finds a stale statement);
 - ``vectors/run_statements_invalid/<change type>/cases.json`` and ``run_statements_valid/<change type>/cases.json``:
   each case of ``run_statement_vector_cases.py``, with its envelope and what reading it with its record gives. The
-  script checks that the package agrees with each case before it writes anything.
+  script checks that the package agrees with each case before it writes anything;
+- ``vectors/audit_packages/``: the sample audit package's files (``files/``) and the statements that list them
+  (``statements/``), signed with the audit package keys (``audit_package_vector_builders.py``);
+- ``vectors/audit_packages_invalid/signed_cases.json`` and ``audit_packages_valid/cases.json``: each signed audit
+  package statement that is refused or accepted, with the trust set it is checked under
+  (``audit_package_vector_verification_cases.py``);
+- ``vectors/run_statement_reissues/cases.json``: each case of ``reissue_differences``
+  (``run_statement_vector_reissue_cases.py``), checked the same way.
 
 Run ``refresh_vectors.py`` afterwards to update the digests.
 
@@ -25,31 +35,51 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from audit_package_vector_builders import SamplePackage, package_content
+from audit_package_vector_verification_cases import accepted_cases as audit_package_accepted_cases
+from audit_package_vector_verification_cases import cases as audit_package_signed_cases
 from es256 import verify_es256
 from pydantic import ValidationError
 from run_statement_vector_builders import Signer, payload_of
 from run_statement_vector_cases import cases
+from run_statement_vector_reissue_cases import SECOND_SUCCESSOR_VALID_FROM, SUCCESSOR_VALID_FROM, ReissueCases
 
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.run_statement import RunStatement
 from iltero_schemas.models.common.strict_json import strict_json
-from iltero_schemas.statement import RunStatementError, compare_record, read_envelope, verify_run_statement
+from iltero_schemas.statement import (
+    RunStatementError,
+    compare_record,
+    read_envelope,
+    read_run_statement,
+    reissue_differences,
+    verify_run_statement,
+)
 from iltero_schemas.statement.reasons import PAYLOAD_NOT_A_RUN_STATEMENT
-from iltero_schemas.trust import TRUST_FILE_KIND, SigningKey, parse_signing_keys
+from iltero_schemas.trust import TRUST_FILE_KIND, KeyPurpose, SigningKey
 from iltero_schemas.vectors.vector_run_statements import (
+    AUDIT_PACKAGE_KEY_ID,
     OPERATOR_RUN_STATEMENT_KEY_ID,
     OPERATOR_SERVER,
     RUN_STATEMENT_KEY_ID,
+    SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID,
+    SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
+    SUCCESSOR_RUN_STATEMENT_KEY_ID,
+    case_inputs,
     case_record,
-    run_statement_trust_sets,
     tracked_records,
 )
-from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, active_key_entry, vector_signing_keys
+from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, active_key_entry
+from iltero_schemas.vectors.vector_trust_sets import (
+    AUDIT_PACKAGE_TRUST_SETS,
+    RUN_STATEMENT_TRUST_SETS,
+    vector_trust_sets,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 VECTORS = ROOT / "src" / "iltero_schemas" / "vectors"
-# The time the key's status began, before every vector run ended: fixed, so signing again changes only the key and the
-# signatures.
+# The time the first three keys' status began, before every vector run ended: fixed, so signing again changes only the
+# keys and the signatures.
 VALID_FROM = "2026-01-01T00:00:00Z"
 
 
@@ -58,17 +88,17 @@ def _write(path: Path, document: Any) -> None:
     path.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def outcome(case: Mapping[str, Any], keys: Mapping[str, SigningKey]) -> dict[str, Any]:
+def outcome(case: Mapping[str, Any], trust_sets: Mapping[str, Mapping[str, SigningKey]]) -> dict[str, Any]:
     """What reading the case gives with the package: the refusal's reason code, or what comparing it found."""
     data = json.dumps(case["envelope"]).encode("utf-8")
     try:
-        trust = run_statement_trust_sets(keys)[case["trust_set"]]
+        trust = trust_sets[case["trust_set"]]
         verified = verify_run_statement(data, trust, verify_es256)
     except RunStatementError as error:
         if error.reason != PAYLOAD_NOT_A_RUN_STATEMENT:
             return {"refused": error.reason}
         return {"refused": error.reason, "payload_rule": payload_rule(data)}
-    found = compare_record(case_record(case), verified, trust, case.get("unpackaged_paths"))
+    found = compare_record(case_record(case), verified, trust, case_inputs(case), case.get("unpackaged_paths"))
     return {
         "differences": [difference.reason for difference in found.differences],
         "listed_as": found.listed_as,
@@ -87,6 +117,13 @@ def payload_rule(data: bytes) -> str:
     return "none"
 
 
+def reissue_outcome(case: Mapping[str, Any]) -> list[str]:
+    """The codes ``reissue_differences`` gives the re-issue case ``case``, in order."""
+    replaced = json.dumps(case["replaced"]).encode("utf-8")
+    reissued = read_run_statement(read_envelope(json.dumps(case["reissued"]).encode("utf-8")).payload)
+    return [found.reason for found in reissue_differences(replaced, reissued)]
+
+
 def _expected(case: Mapping[str, Any]) -> dict[str, Any]:
     if "refused" in case:
         keys: tuple[str, ...] = ("refused", "payload_rule") if "payload_rule" in case else ("refused",)
@@ -96,27 +133,45 @@ def _expected(case: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def main() -> int:
-    signer, operator = Signer(), Signer()
+    signer, operator, audit_package, audit_package_successor, successor, second_successor = (Signer() for _ in range(6))
+    keys: list[tuple[Signer, str, KeyPurpose, str, str]] = [
+        (signer, RUN_STATEMENT_KEY_ID, "run_statement", DEVELOPMENT_SERVER, VALID_FROM),
+        (operator, OPERATOR_RUN_STATEMENT_KEY_ID, "run_statement", OPERATOR_SERVER, VALID_FROM),
+        (audit_package, AUDIT_PACKAGE_KEY_ID, "audit_package", DEVELOPMENT_SERVER, VALID_FROM),
+        (
+            audit_package_successor,
+            SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
+            "audit_package",
+            DEVELOPMENT_SERVER,
+            SUCCESSOR_VALID_FROM,
+        ),
+        (successor, SUCCESSOR_RUN_STATEMENT_KEY_ID, "run_statement", DEVELOPMENT_SERVER, SUCCESSOR_VALID_FROM),
+        (
+            second_successor,
+            SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID,
+            "run_statement",
+            DEVELOPMENT_SERVER,
+            SECOND_SUCCESSOR_VALID_FROM,
+        ),
+    ]
     entries = [
-        active_key_entry(key.public_der, key_id=key_id, purpose="run_statement", server=server, valid_from=VALID_FROM)
-        for key, key_id, server in sorted(
-            [
-                (signer, RUN_STATEMENT_KEY_ID, DEVELOPMENT_SERVER),
-                (operator, OPERATOR_RUN_STATEMENT_KEY_ID, OPERATOR_SERVER),
-            ],
-            key=lambda named: named[1],
-        )
+        active_key_entry(key.public_der, key_id=key_id, purpose=purpose, server=server, valid_from=valid_from)
+        for key, key_id, purpose, server, valid_from in sorted(keys, key=lambda named: named[1])
     ]
     trust_file = {"apiVersion": API_VERSION, "kind": TRUST_FILE_KIND, "keys": entries}
-    keys = {**vector_signing_keys(), **parse_signing_keys(json.dumps(trust_file).encode("utf-8"), development=True)}
+    # The trust sets over the new keys, read before their trust file is written.
+    new_keys = {"signing_keys/run_statements.json": json.dumps(trust_file).encode("utf-8")}
+    trust_sets = vector_trust_sets(RUN_STATEMENT_TRUST_SETS, new_keys)
     statements = {name: signer.envelope(payload_of({"record": name})) for name in tracked_records()}
-    listed = cases(signer, operator)
+    reissues = ReissueCases(signer, successor, second_successor)
+    listed = cases(signer, operator, audit_package, reissues)
+    reissue_cases = reissues.difference_cases()
     # The package reads each statement and case as written before anything is written.
     wrong = [
         f"{folder}: {case['name']} gives {found}"
         for folder, folder_cases in listed.items()
         for case in folder_cases
-        if (found := outcome(case, keys)) != _expected(case)
+        if (found := outcome(case, trust_sets)) != _expected(case)
     ]
     plain: dict[str, Any] = {
         "differences": [],
@@ -128,7 +183,12 @@ def main() -> int:
     wrong += [
         f"run_statements/{name} gives {found}"
         for name, statement in statements.items()
-        if (found := outcome({"envelope": statement, "trust_set": "development", "record": name}, keys)) != plain
+        if (found := outcome({"envelope": statement, "trust_set": "development", "record": name}, trust_sets)) != plain
+    ]
+    wrong += [
+        f"run_statement_reissues: {case['name']} gives {differences}"
+        for case in reissue_cases
+        if (differences := reissue_outcome(case)) != case["differences"]
     ]
     if wrong:
         print("\n".join(wrong), file=sys.stderr)
@@ -138,6 +198,22 @@ def main() -> int:
         _write(VECTORS / "run_statements" / name, statement)
     for folder, folder_cases in listed.items():
         _write(VECTORS / folder / "cases.json", folder_cases)
+    _write(VECTORS / "run_statement_reissues" / "cases.json", reissue_cases)
+    package = VECTORS / "audit_packages"
+    content = package_content(statements["iac/tracked_run_post_verify.json"])
+    for path, data in content.items():
+        (package / "files" / path).parent.mkdir(parents=True, exist_ok=True)
+        (package / "files" / path).write_bytes(data)
+    sample = SamplePackage(content, audit_package, audit_package_successor)
+    for name, signed in sample.statements().items():
+        _write(package / "statements" / f"{name}.json", signed)
+    _write(VECTORS / "audit_package_reissues" / "cases.json", sample.reissue_cases())
+    package_trust_sets = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS, new_keys)
+    _write(
+        VECTORS / "audit_packages_invalid" / "signed_cases.json",
+        audit_package_signed_cases(sample, signer, package_trust_sets),
+    )
+    _write(VECTORS / "audit_packages_valid" / "cases.json", audit_package_accepted_cases(sample, package_trust_sets))
     return 0
 
 

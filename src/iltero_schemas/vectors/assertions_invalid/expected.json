@@ -105,7 +105,11 @@
   },
   "id_too_long": {
     "path": "metadata.id",
-    "message": "at most 96 characters"
+    "message": "at most 72 characters"
+  },
+  "version_too_long": {
+    "path": "metadata.version",
+    "message": "at most 18 characters"
   },
   "observed_at_runtime": {
     "path": "spec.evidence",

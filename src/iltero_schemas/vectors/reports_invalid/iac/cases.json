@@ -706,7 +706,7 @@
         "key_id": "dev-run-statements",
         "listed_in": "iltero",
         "operator": null,
-        "trust_data_digest": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31"
+        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
       }
     },
     "remove": [],
@@ -755,7 +755,7 @@
       "/run_statement/problems": [
         {
           "reason": "key_revoked",
-          "sentence": "the run statement's key is revoked, so nothing it signed is trusted"
+          "sentence": "the run statement's key is revoked, so nothing it signed is trusted; a re-issued statement may exist for this run"
         },
         {
           "reason": "key_not_trusted",
@@ -765,6 +765,20 @@
     },
     "remove": [],
     "message": "a run statement that did not verify has exactly one problem, why it does not hold"
+  },
+  {
+    "name": "run_statement_that_did_not_verify_naming_what_it_replaces",
+    "vector": "iac/verification_report_run_statement_signed_with_a_revoked_key.json",
+    "set": {
+      "/run_statement/replaces": {
+        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "key_id": "dev-run-statements",
+        "reason": "signing_key_revoked",
+        "reissued_at": "2026-11-27T12:00:00Z"
+      }
+    },
+    "remove": [],
+    "message": "a run statement's findings name what it replaces only when it verified"
   },
   {
     "name": "run_statement_that_did_not_verify_naming_a_difference",

@@ -1,34 +1,40 @@
 """What a run statement changes in a record's results.
 
 A run statement that verified and holds for the record (it lists the record as one the server accepted, and the record
-differs from it in nothing) covers the facts it signs, so each result that rests on them becomes ``verified``, naming
-that basis (``UPGRADED_BY_RUN_STATEMENT``): the record's integrity, the CI jobs of its stages, the approvals, commit
-review and exceptions the server served, the reference times, the bundle the run was held to, and the apply job's facts
-(only the server's own times, limit and pinned plan). What the statement does not sign stays the record's claim: the
-received plan file and rendered plan the apply job reported, the re-plan, the evaluator, the scanners and the check
-after deployment.
+differs from it in nothing) covers the values it signs, so each result that rests on them becomes ``verified``, naming
+that basis (``UPGRADED_BY_RUN_STATEMENT``): the record's integrity, the CI jobs of its stages (whose detail names the
+pipeline definition the CI system's identity token named for each job), the approvals, commit review and exceptions the
+server served, the reference times, the bundle the run was held to, and the apply job's details (only the server's own
+times, limit and pinned plan). What the statement does not sign stays the record's claim: the received plan file and
+rendered plan the apply job reported, the re-plan, the evaluator, the scanners and the check after deployment.
 
-``stage_completeness`` is decided only for the stages the record holds: for the unit's subject that reports every
-stage it expects, by the gaps the statement names of the unit; for the subject that lacks one, as the record alone
+``stage_completeness`` is decided only for the stages the record holds: for the unit's subject that reports every stage
+it expects, by the gaps the statement names of the unit, its unanswered results first, then the documents its stages
+were to send beside their records that the server never accepted; for the subject that lacks one, as the record alone
 gives it (the run ended, so the stage will never be reported); for a record a later one replaced, which holds none of
-the later stages, ``later_record_holds_the_later_stages``, which the check after deployment of such a record names
-too in place of a stage still pending.
+the later stages, ``later_record_holds_the_later_stages``, which the check after deployment of such a record names too
+in place of a stage still pending.
 
 A statement that verified and differs from the record fails each property a difference is about
 (``FAILED_BY_DIFFERENCE``, ``FAILED_BY_SERVED_PART``), the first difference in the comparison's order giving the
-detail; every other result stays as the record alone gives it. The differences that fail no property, another run,
-unit, activity, environment, enforcement mode or build, a run the server did not open, and a record the statement
-does not list as accepted, show only in the trust level and the run statement's problems.
+detail; every other result stays as the record alone gives it. Another build than the one the server accepted fails
+``scanner_reports``, since an image deploy's vulnerability checks read the scans that build cites, as do other scanner
+groups, vulnerability databases, database age limit or scanner pin than the run's settings. The differences
+that fail no property, another run, unit, activity, environment, enforcement mode or allowed pipeline definitions, a
+run the server did not open, and a record the statement does not list as accepted, show only in the trust level and the
+run statement's problems.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.pipeline_definitions import PipelineDefinition
 from iltero_schemas.models.common.run_statement import RunStatement
+from iltero_schemas.models.common.run_statement_gaps import RefusedRecord, RefusedUpload
 from iltero_schemas.models.common.verification import PropertyResult
 from iltero_schemas.models.common.verification_states import (
     LATER_RECORD_HOLDS_THE_LATER_STAGES,
@@ -39,14 +45,23 @@ from iltero_schemas.models.common.verification_states import (
 from iltero_schemas.models.iac.apply_job_results import CHECK_OF_PROPERTY
 from iltero_schemas.statement.differences import RecordComparison, ServedPartDiffers, StatementDifference
 from iltero_schemas.statement.reasons import (
+    ANOTHER_BUILD,
     BUNDLE_DIFFERS,
     BUNDLE_OF_ANOTHER_SERVER,
     CI_JOB_DIFFERS,
     EXPECTED_STAGES_DIFFER,
     REFERENCE_TIME_DIFFERS,
+    REPLY_ISSUED_BEFORE_TOKEN_ISSUED,
     REQUIRED_ASSERTIONS_DIFFER,
+    REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED,
     SCANNER_CHECK_MAPPING_DIFFERS,
+    SCANNER_PIN_DIFFERS,
+    SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED,
+    SCANNER_REQUIREMENTS_DIFFER,
     STAGE_NOT_LISTED,
+    VERIFIED_SOURCE_DIFFERS,
+    VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS,
+    VULNERABILITY_DATABASE_DIFFERS,
 )
 from iltero_schemas.verifier.record_results import exceptions_result, result
 
@@ -79,23 +94,32 @@ UPGRADED_BY_RUN_STATEMENT: Mapping[tuple[str, Result], Result] = MappingProxyTyp
 FAILED_BY_DIFFERENCE: Mapping[str, tuple[str, ...]] = MappingProxyType(
     {
         CI_JOB_DIFFERS: ("source_identity",),
+        VERIFIED_SOURCE_DIFFERS: ("source_identity",),
         REFERENCE_TIME_DIFFERS: ("reference_time",),
+        REPLY_ISSUED_BEFORE_TOKEN_ISSUED: ("reference_time",),
         BUNDLE_DIFFERS: ("bundle_used",),
         BUNDLE_OF_ANOTHER_SERVER: ("bundle_signature",),
         EXPECTED_STAGES_DIFFER: ("stage_completeness",),
         STAGE_NOT_LISTED: ("stage_completeness",),
         REQUIRED_ASSERTIONS_DIFFER: ("stage_completeness",),
+        REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED: ("stage_completeness",),
         SCANNER_CHECK_MAPPING_DIFFERS: ("scanner_reports",),
+        SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED: ("scanner_reports",),
+        ANOTHER_BUILD: ("scanner_reports",),
+        SCANNER_REQUIREMENTS_DIFFER: ("scanner_reports",),
+        VULNERABILITY_DATABASE_DIFFERS: ("scanner_reports",),
+        VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS: ("scanner_reports",),
+        SCANNER_PIN_DIFFERS: ("scanner_reports",),
     }
 )
 # The properties a served part whose kept copy differs from the signed one fails, by the part's name in
-# ``ServedPartDigests``: every property about the apply job reads its facts, and the approval order its approvals too.
+# ``ServedPartDigests``: every property about the apply job reads its details, and the approval order its approvals too.
 FAILED_BY_SERVED_PART: Mapping[str, tuple[str, ...]] = MappingProxyType(
     {
         "approvals": ("approval_identity", "apply_job_approval_order"),
         "commit_review": ("commit_review",),
         "served_exceptions": ("exceptions",),
-        "apply_job_facts": tuple(CHECK_OF_PROPERTY),
+        "apply_job_details": tuple(CHECK_OF_PROPERTY),
     }
 )
 
@@ -125,16 +149,25 @@ def _counted(count: int, one: str, many: str) -> str:
 
 def _stage_completeness(car: CAR, statement: RunStatement) -> PropertyResult:
     """``stage_completeness`` of the unit's subject that reports every stage it expects: verified when the run left no
-    result it required of the record's unit unanswered; otherwise failed, as abandoned when the run was, with the
-    count. Every expected stage of the unit accepted a record, since its subject holds them all."""
-    unanswered = sum(gap.unit == car.unit for gap in statement.predicate.gaps.unanswered_results)
-    if not unanswered:
+    result it required of the record's unit unanswered and the server accepted every document its stages were to send
+    beside their records; otherwise failed with the counts: for an unanswered result, as abandoned when the run was;
+    for documents alone, as documents never accepted. Every expected stage of the unit accepted a record, since its
+    subject holds them all."""
+    gaps = statement.predicate.gaps
+    unanswered = sum(gap.unit == car.unit for gap in gaps.unanswered_results)
+    documents = sum(gap.unit == car.unit for gap in gaps.documents_never_accepted)
+    if not unanswered and not documents:
         return result(*RUN_STATEMENT)
     run = statement.predicate.run
+    ended = "was abandoned" if run.ending == "abandoned" else "closed"
+    never_accepted = f"{_counted(documents, 'document', 'documents')} never accepted"
+    if not unanswered:
+        return result("failed", "documents_never_accepted", f"the run {ended} at {run.ended_at}: {never_accepted}")
     count = f"{_counted(unanswered, 'required result', 'required results')} never answered"
-    if run.ending == "abandoned":
-        return result("failed", "run_abandoned", f"the run was abandoned at {run.ended_at}: {count}")
-    return result("failed", "required_results_unanswered", f"the run closed at {run.ended_at}: {count}")
+    if documents:
+        count = f"{count}, and {never_accepted}"
+    reason = "run_abandoned" if run.ending == "abandoned" else "required_results_unanswered"
+    return result("failed", reason, f"the run {ended} at {run.ended_at}: {count}")
 
 
 def held_by_run_statement(
@@ -157,18 +190,47 @@ def held_by_run_statement(
         if (held["check_after_deployment"].state, held["check_after_deployment"].reason) == STAGE_PENDING:
             held["check_after_deployment"] = result(*LATER_RECORD_HOLDS_THE_LATER_STAGES, detail)
     held = {name: upgraded(name, kept) for name, kept in held.items()}
-    if car.subject.source.repository is None and held["source_identity"].state == "verified":
-        held["source_identity"] = result(
-            *RUN_STATEMENT, "the record names no repository, so only its commit is verified"
+    if held["source_identity"].state == "verified":
+        ran_from = _job_definitions(car, statement)
+        detail = (
+            ran_from
+            if car.subject.source.repository is not None
+            else f"the record names no repository, so only its commit is verified; {ran_from}"
         )
+        held["source_identity"] = result(*RUN_STATEMENT, detail)
     return held
+
+
+def _definition_words(definition: PipelineDefinition) -> str:
+    """A pipeline definition as a reader names it: its repository and path, and the Git reference it was read at with
+    its commit, or its commit alone when it was pinned to one."""
+    read_at = (
+        f"commit {definition.commit}" if definition.ref is None else f"{definition.ref} (commit {definition.commit})"
+    )
+    return f"{definition.repository}/{definition.path} at {read_at}"
+
+
+def _job_definitions(car: CAR, statement: RunStatement) -> str:
+    """The pipeline definition the CI system's identity token named for the job of each of the record's stages, as the
+    statement signs it, each once, in the order of the stages."""
+    # Only a statement that holds for the record is read here, and it lists the record as accepted for the record's
+    # unit, so it names that unit.
+    unit = next(listed for listed in statement.predicate.units if listed.unit == car.unit)
+    held = {stage.value for stage in car.stages}
+    named: list[str] = []
+    for stage in unit.stages:
+        words = _definition_words(stage.ci_job.job_definition)
+        if stage.stage in held and words not in named:
+            named.append(words)
+    one = "the pipeline definition" if len(named) == 1 else "the pipeline definitions"
+    return f"{one} the CI system's identity token named for each job: {'; '.join(named)}"
 
 
 def refusal_detail(statement: RunStatement, record_digest: str) -> str:
     """Where the run statement lists the record ``record_digest`` as refused: the list, the stage and the reason the
     server signed."""
     gaps = statement.predicate.gaps
-    listed = [
+    listed: list[tuple[str, Sequence[RefusedRecord | RefusedUpload]]] = [
         ("records the server read and refused", gaps.refused_records),
         ("uploads refused before reading", gaps.refused_uploads),
     ]

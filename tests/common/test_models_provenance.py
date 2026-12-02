@@ -13,8 +13,8 @@ from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY, IMAGE_BUILD_ACTIVITY, IMAGE_DEPLOY_ACTIVITY
-from iltero_schemas.models.common.facts import ServerFactsUnavailable
 from iltero_schemas.models.common.provenance import SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE
+from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.vectors.vector_signing_keys import vector_trust_data_digest
 from tests.conftest import VECTORS
 from tests.records import (
@@ -30,6 +30,7 @@ from tests.records import (
     with_commit_review_check,
 )
 from tests.server_runs import (
+    SERVED_ALLOWED_PIPELINE_DEFINITIONS,
     SERVED_MAPPING_USED,
     SERVED_PRODUCTION,
     expecting_the_stages_that_need_the_server,
@@ -42,7 +43,7 @@ from tests.server_runs import (
 )
 
 _READER = {SKIP_INTEGRITY_CHECKS: True}
-# A record of an image deploy in a run the tool opened, whose pre-deploy stage reads no facts from the server.
+# A record of an image deploy in a run the tool opened, whose pre-deploy stage reads no values from the server.
 IMAGE_DEPLOYED: dict[str, Any] = json.loads(
     (VECTORS / "records" / "image" / "local_run_deploy_rolled_out.json").read_text(encoding="utf-8")
 )
@@ -132,11 +133,11 @@ def test_a_record_of_a_run_the_tool_opened_counts_its_checks_from_the_projects_f
         CAR.model_validate(document, context=_READER)
 
 
-def test_a_record_of_a_run_the_tool_opened_has_no_facts_from_the_server() -> None:
+def test_a_record_of_a_run_the_tool_opened_has_no_values_from_the_server() -> None:
     document = copy.deepcopy(IMAGE_DEPLOYED)
     event = next(e for e in document["events"] if e["evaluation"]["stage"] == "pre_deploy")
-    event["provenance"]["facts_source"] = "server"
-    with pytest.raises(ValidationError, match="has no facts from the server"):
+    event["provenance"]["served_by"] = "server"
+    with pytest.raises(ValidationError, match="has no values from the server"):
         CAR.model_validate(document, context=_READER)
 
 
@@ -152,7 +153,7 @@ def test_a_run_the_tool_opened_never_decides_its_commit_review(status: str, reas
 @pytest.mark.parametrize(
     ("status", "reason"),
     [
-        ("unknown", "server_facts_unavailable"),
+        ("unknown", "not_supplied_by_the_server"),
         ("not_evaluated", "evaluator_unavailable"),
         ("error", "adapter_parse_failure"),
     ],
@@ -162,12 +163,12 @@ def test_a_run_the_tool_opened_may_leave_its_commit_review_undecided(status: str
 
 
 @pytest.mark.parametrize("status", ["pass", "fail"])
-def test_a_commit_review_check_passes_or_fails_only_on_facts_read_from_the_server(status: str) -> None:
+def test_a_commit_review_check_passes_or_fails_only_on_values_read_from_the_server(status: str) -> None:
     document = served(with_commit_review_check(THROUGH_PRE_DEPLOY, status, None))
     for event in document["events"]:
         if event["evaluation"]["stage"] == "pre_deploy":
-            event["provenance"]["facts_source"] = "none"
-    with pytest.raises(ValidationError, match="passes or fails only on facts read from the server"):
+            event["provenance"]["served_by"] = "none"
+    with pytest.raises(ValidationError, match="passes or fails only on values read from the server"):
         CAR.model_validate(document, context=_READER)
 
 
@@ -180,12 +181,17 @@ def test_a_run_the_server_opened_names_the_served_exceptions_only_at_the_stage_i
         CAR.model_validate(document, context=_READER)
 
 
-def test_only_a_change_made_with_an_iac_tool_applies_served_exceptions_at_its_plan_stage() -> None:
+def test_a_change_applies_served_exceptions_at_its_plan_stage_and_an_image_deploy_at_its_pre_deploy_stage() -> None:
     assert {activity.name: activity.stage_that_applies_served_exceptions for activity in ACTIVITIES.values()} == {
         IAC_CHANGE_ACTIVITY: Stage.PLAN,
         IMAGE_BUILD_ACTIVITY: None,
-        IMAGE_DEPLOY_ACTIVITY: None,
+        IMAGE_DEPLOY_ACTIVITY: Stage.PRE_DEPLOY,
     }
+
+
+def test_an_activity_works_out_which_failed_results_served_exceptions_cover_exactly_when_it_applies_them() -> None:
+    for activity in ACTIVITIES.values():
+        assert (activity.served_exception_coverage is None) == (activity.stage_that_applies_served_exceptions is None)
 
 
 SERVED_CASE = "iac_record_of_a_run_the_server_opened_whose_plan_stage_names_a_failed_result_a_served_exception_covers"
@@ -275,8 +281,10 @@ PRODUCTION_RULE = "names whether its environment is production exactly when the 
 def test_a_record_of_a_run_the_tool_opened_keeps_the_unknown_marker_for_whether_its_environment_is_production() -> None:
     document = record()
     environment = CAR.model_validate(document, context=_READER).subject.environment
-    assert environment is not None and isinstance(environment.production, ServerFactsUnavailable)
-    document["subject"]["environment"]["production"] = True
+    assert environment is not None and isinstance(environment.production, NotSuppliedByTheServer)
+    document["subject"]["environment"].update(
+        production=True, allowed_pipeline_definitions=SERVED_ALLOWED_PIPELINE_DEFINITIONS
+    )
     with pytest.raises(ValidationError, match=PRODUCTION_RULE):
         CAR.model_validate(document, context=_READER)
 
@@ -285,7 +293,7 @@ def test_a_record_of_a_run_the_server_opened_names_whether_its_environment_is_pr
     document = _opened_by_the_server()
     environment = CAR.model_validate(document, context=_READER).subject.environment
     assert environment is not None and environment.production is SERVED_PRODUCTION
-    document["subject"]["environment"]["production"] = dict(UNKNOWN)
+    document["subject"]["environment"].update(production=dict(UNKNOWN), allowed_pipeline_definitions=dict(UNKNOWN))
     with pytest.raises(ValidationError, match=PRODUCTION_RULE):
         CAR.model_validate(document, context=_READER)
 
@@ -300,3 +308,21 @@ def test_a_served_scanner_check_mapping_is_signed_by_the_key_that_signed_its_sta
         ValidationError, match="a served scanner check mapping is signed by the key that signed its stage"
     ):
         CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+
+
+@pytest.mark.parametrize(
+    ("name", "stage"),
+    [
+        ("iac/tracked_run_deployed.json", "post_deploy"),
+        ("image/tracked_run_deploy_rolled_out.json", "post_deploy"),
+        ("image/tracked_run_deploy_rolled_out.json", "post_verify"),
+    ],
+)
+def test_a_stage_takes_its_reference_time_from_the_server_only_where_its_activity_binds_a_signed_time(
+    name: str, stage: str
+) -> None:
+    document = json.loads((VECTORS / "records" / name).read_text(encoding="utf-8"))
+    document["stages"][stage]["reference_time"]["source"] = "server"
+    activity = document["change"]["activity"]
+    with pytest.raises(ValidationError, match=f"the {stage} stage of an {activity} record never takes its reference"):
+        CAR.model_validate(document, context=_READER)

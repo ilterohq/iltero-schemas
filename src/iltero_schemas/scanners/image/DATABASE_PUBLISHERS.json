@@ -1,0 +1,40 @@
+{
+  "grype": {
+    "vulnerability_database": [
+      {
+        "download_base": "https://grype.anchore.io/databases/v6/",
+        "published_at": "https://grype.anchore.io/databases/v6/latest.json"
+      }
+    ]
+  },
+  "trivy": {
+    "java_database": [
+      {
+        "download_base": "docker.io/aquasec/trivy-java-db",
+        "published_at": "docker.io/aquasec/trivy-java-db"
+      },
+      {
+        "download_base": "ghcr.io/aquasecurity/trivy-java-db",
+        "published_at": "ghcr.io/aquasecurity/trivy-java-db"
+      },
+      {
+        "download_base": "public.ecr.aws/aquasecurity/trivy-java-db",
+        "published_at": "public.ecr.aws/aquasecurity/trivy-java-db"
+      }
+    ],
+    "vulnerability_database": [
+      {
+        "download_base": "docker.io/aquasec/trivy-db",
+        "published_at": "docker.io/aquasec/trivy-db"
+      },
+      {
+        "download_base": "ghcr.io/aquasecurity/trivy-db",
+        "published_at": "ghcr.io/aquasecurity/trivy-db"
+      },
+      {
+        "download_base": "public.ecr.aws/aquasecurity/trivy-db",
+        "published_at": "public.ecr.aws/aquasecurity/trivy-db"
+      }
+    ]
+  }
+}

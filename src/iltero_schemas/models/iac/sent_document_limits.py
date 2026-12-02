@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from types import MappingProxyType
 
-from iltero_schemas.change_types.common.activity import DocumentName
+from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.sent_documents import SentDocumentLimits
 
 # The limits of each document a stage that reads scanner reports sends with its record, by its name

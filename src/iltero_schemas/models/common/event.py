@@ -45,10 +45,12 @@ from iltero_schemas.models.common.fields import (
     Identity,
     Status,
     Timestamp,
+    UnitName,
     check_server_bundle,
     plain_text,
 )
-from iltero_schemas.models.common.scanner_evaluator import (
+from iltero_schemas.models.common.subjects import check_subject
+from iltero_schemas.models.iac.scanner_evaluator import (
     NO_RESULT_IN_THE_REPORT,
     NO_RESULT_OF_THE_MAPPED_CHECKS,
     NO_SCANNER_REPORT,
@@ -63,11 +65,11 @@ from iltero_schemas.models.common.scanner_evaluator import (
     ScannerChecksRef,
     ScannerEvaluator,
 )
-from iltero_schemas.models.common.subjects import check_subject
-from iltero_schemas.profiles import profile_for, reads_server_facts
+from iltero_schemas.models.image.vulnerability_markers import NO_BUILD_ACCEPTED, VULNERABILITY_SCAN_REASONS
+from iltero_schemas.profiles import profile_for, reads_server_held_parts
 
 # Why the rendered-plan check is unknown when the apply job reported no plan rendered from its saved plan file: the
-# runner sets it from the apply job's facts.
+# runner sets it from the apply job's details.
 RENDERED_PLAN_NOT_SENT: Final = "rendered_plan_not_sent"
 # Why the re-plan check is unknown when the apply job compared no re-plan: the runner sets it from the record.
 REPLAN_NOT_COMPARED: Final = "replan_not_compared"
@@ -90,7 +92,7 @@ STATUS_REASONS: dict[str, frozenset[str]] = {
             "path_missing",
             "not_a_list",
             "unspecified",
-            "server_facts_unavailable",
+            "not_supplied_by_the_server",
             "not_reported_by_tool",
             "deployment_log_incomplete",
             "state_not_read",
@@ -100,6 +102,10 @@ STATUS_REASONS: dict[str, frozenset[str]] = {
             SCANNER_RESULT_UNRESOLVED,
             SCANNER_REPORT_INCOMPLETE,
         }
+        # Why a vulnerability scan of a platform image, or one of its findings, cannot decide, and why a deploy has no
+        # scan to read.
+        | VULNERABILITY_SCAN_REASONS
+        | {NO_BUILD_ACCEPTED}
     ),
     "not_applicable": frozenset({"when_guard_excluded", "no_subject_in_scope"}),
     "not_evaluated": frozenset(
@@ -133,7 +139,8 @@ STATUS_REASONS: dict[str, frozenset[str]] = {
         }
     ),
 }
-# The reasons an evaluation did not run, or ended in an error, that blame the evaluator, never the subject or its facts.
+# The reasons an evaluation did not run, or ended in an error, that blame the evaluator, never the subject or the
+# server's reply.
 EVALUATOR_FAULT_REASONS: dict[str, frozenset[str]] = {
     "not_evaluated": frozenset({"timeout", "evaluator_unavailable"}),
     "error": frozenset(
@@ -214,7 +221,7 @@ class Run(StrictModel):
     """The run this event belongs to, and the unit of the stack it was evaluated in."""
 
     id: Identifier
-    unit: Identifier
+    unit: UnitName
 
 
 class MemoryLimit(StrictModel):
@@ -297,10 +304,10 @@ BUILT_IN_SOURCES = frozenset({"contract_starter", "server_bundle"})
 # Where an assertion this package ships is named from, and where a project's own come from.
 STARTER_SOURCE = "contract_starter"
 PROJECT_ASSERTION_SOURCES = frozenset({"local", "custom_rego"})
-# Where the facts document an evaluation read came from: the server, or none.
+# Who served the parts only the server holds that an evaluation read: the server, or none when the tool opened the run.
 # It names the document's origin, not whether its parts held values or unknown markers. A value the server supplies
-# inside a part not in ``profiles.SERVER_FACTS`` follows who opened the run instead.
-FactsSource = Literal["server", "none"]
+# inside a part not in ``profiles.SERVER_HELD_PARTS`` follows who opened the run instead.
+ServedBy = Literal["server", "none"]
 
 
 class Provenance(StrictModel):
@@ -323,8 +330,8 @@ class Provenance(StrictModel):
     compiled_digest: Digest | None
     compiler: Compiler | None
     executor: Executor
-    # Present exactly for an evaluation whose input may carry server facts (``profiles.reads_server_facts``).
-    facts_source: FactsSource | None
+    # Present exactly for an evaluation whose input may carry server-held parts (``profiles.reads_server_held_parts``).
+    served_by: ServedBy | None
 
 
 def _decided_nothing(scanner: ScannerEvaluator) -> bool:
@@ -351,7 +358,7 @@ class AssuranceEvent(StrictModel):
 
     def _check_from_scanner(self) -> None:
         """An evaluation from a scanner's results is about a resource, gives one of ``SCANNER_OUTCOMES``, and reads
-        no facts from the server. No other evaluation gives a reason only scanners give."""
+        no values from the server. No other evaluation gives a reason only scanners give."""
         evaluation = self.evaluation
         if not isinstance(self.provenance.evaluator, ScannerEvaluator):
             if evaluation.status_reason in SCANNER_ONLY_REASONS:
@@ -364,8 +371,8 @@ class AssuranceEvent(StrictModel):
                 f"{status}/{reason}" if reason else status for status, reason in sorted(SCANNER_OUTCOMES)
             )
             raise ValueError(f"an evaluation from a scanner's results is one of: {outcomes}")
-        if self.provenance.facts_source == "server":
-            raise ValueError("an evaluation from a scanner's result reads no facts from the server")
+        if self.provenance.served_by == "server":
+            raise ValueError("an evaluation from a scanner's result reads no values from the server")
         scanner = self.provenance.evaluator
         if scanner.local_exception is not None and evaluation.status_reason != SUPPRESSED_IN_SOURCE:
             raise ValueError("a scanner's evaluation names a project's exception only for a suppressed check")
@@ -440,10 +447,10 @@ class AssuranceEvent(StrictModel):
         profile_for(activity, stage, TargetKind(subject.kind))
         if self.provenance.checked_content.kind != CHECKED_CONTENT_KIND_OF[activity]:
             raise ValueError(f"an {activity} evaluation names the {CHECKED_CONTENT_KIND_OF[activity]} it checked")
-        if (self.provenance.facts_source is not None) != reads_server_facts(
+        if (self.provenance.served_by is not None) != reads_server_held_parts(
             self.evaluation.activity, self.evaluation.stage
         ):
-            raise ValueError("facts_source is present exactly when the evaluation's input reads server facts")
+            raise ValueError("served_by is present exactly when the evaluation's input reads server-held parts")
         if self.provenance.evaluator is None and self.evaluation.status_reason not in NO_EVALUATOR_REASONS:
             raise ValueError(
                 f"an evaluation with status_reason {self.evaluation.status_reason!r} names the evaluator that ran it"

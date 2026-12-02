@@ -17,7 +17,7 @@ from iltero_schemas.assertions.paths import BUILT_IN_IDS, NOT_DECIDED_BY_SCANNER
 from iltero_schemas.ast import parse, to_json
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.models.common.assertion import Stage, TargetKind, TechnicalAssertion
-from iltero_schemas.profiles.stage import SERVER_FACTS
+from iltero_schemas.profiles.stage import SERVER_HELD_PARTS
 
 
 def test_the_shipped_match_check_is_a_post_deploy_assertion_about_the_deployment() -> None:
@@ -71,11 +71,11 @@ def _roots(node: Any) -> set[str]:
     return roots
 
 
-def test_no_scanner_stands_for_an_assertion_every_run_evaluates_or_that_reads_server_facts() -> None:
+def test_no_scanner_stands_for_an_assertion_every_run_evaluates_or_that_reads_server_held_parts() -> None:
     reading = set()
     for path in ASSERTIONS.iterdir():
         if path.name.endswith(".yaml"):
             assertion = parse(path.read_text(encoding="utf-8"))
-            if _roots(to_json(assertion)) & SERVER_FACTS:
+            if _roots(to_json(assertion)) & SERVER_HELD_PARTS:
                 reading.add(assertion.id)
     assert NOT_DECIDED_BY_SCANNERS == BUILT_IN_IDS | reading

@@ -1,0 +1,2453 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:5e86057c-4573-4165-91ca-af26dd425a1c",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-11-25T19:17:55-05:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "author": "anchore",
+          "name": "grype",
+          "version": "0.122.1"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "d6420ba9d3b8fdf1",
+      "type": "container",
+      "name": "layout",
+      "version": "sha256:02d8fe035f170f91cbb5e458a57f4cefab747436f8244a0eb2d66785fe5e565f"
+    },
+    "properties": [
+      {
+        "name": "syft:image:labels:org.opencontainers.image.created",
+        "value": "2025-01-21T09:16:17Z"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.description",
+        "value": "Tiny Go webserver that prints OS information and HTTP request to output"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.documentation",
+        "value": "https://github.com/traefik/whoami"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.revision",
+        "value": "b49779da6892cf6838b3452d436136a63539958d"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.source",
+        "value": "https://github.com/traefik/whoami"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.title",
+        "value": "whoami"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.url",
+        "value": "https://github.com/traefik/whoami"
+      },
+      {
+        "name": "syft:image:labels:org.opencontainers.image.version",
+        "value": "1.10.4"
+      }
+    ]
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:golang/github.com/gorilla/websocket@v1.5.3?package-id=ed9c4034633c4aff",
+      "type": "library",
+      "name": "github.com/gorilla/websocket",
+      "version": "v1.5.3",
+      "cpe": "cpe:2.3:a:gorilla:websocket:v1.5.3:*:*:*:*:*:*:*",
+      "purl": "pkg:golang/github.com/gorilla/websocket@v1.5.3",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "go-module-binary-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "go"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "go-module"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "go-module-buildinfo-entry"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:f72eaf5de0bfe9c047432468b3f2faa1cad6835c74180d1428b45343ca22fc65"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/whoami"
+        },
+        {
+          "name": "syft:metadata:architecture",
+          "value": "amd64"
+        },
+        {
+          "name": "syft:metadata:goCompiledVersion",
+          "value": "go1.23.5"
+        },
+        {
+          "name": "syft:metadata:h1Digest",
+          "value": "h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg="
+        },
+        {
+          "name": "syft:metadata:mainModule",
+          "value": "github.com/traefik/whoami"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:golang/github.com/traefik/whoami@v1.10.4?package-id=04d3cb7bf971c8a8",
+      "type": "library",
+      "name": "github.com/traefik/whoami",
+      "version": "v1.10.4",
+      "cpe": "cpe:2.3:a:traefik:whoami:v1.10.4:*:*:*:*:*:*:*",
+      "purl": "pkg:golang/github.com/traefik/whoami@v1.10.4",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "go-module-binary-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "go"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "go-module"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "go-module-buildinfo-entry"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:f72eaf5de0bfe9c047432468b3f2faa1cad6835c74180d1428b45343ca22fc65"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/whoami"
+        },
+        {
+          "name": "syft:metadata:architecture",
+          "value": "amd64"
+        },
+        {
+          "name": "syft:metadata:goCompiledVersion",
+          "value": "go1.23.5"
+        },
+        {
+          "name": "syft:metadata:mainModule",
+          "value": "github.com/traefik/whoami"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+      "type": "library",
+      "name": "stdlib",
+      "version": "go1.23.5",
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ],
+      "cpe": "cpe:2.3:a:golang:go:1.23.5:-:*:*:*:*:*:*",
+      "purl": "pkg:golang/stdlib@1.23.5",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "go-module-binary-cataloger"
+        },
+        {
+          "name": "syft:package:language",
+          "value": "go"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "go-module"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "go-module-buildinfo-entry"
+        },
+        {
+          "name": "syft:location:0:layerID",
+          "value": "sha256:f72eaf5de0bfe9c047432468b3f2faa1cad6835c74180d1428b45343ca22fc65"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/whoami"
+        },
+        {
+          "name": "syft:metadata:goCompiledVersion",
+          "value": "go1.23.5"
+        }
+      ]
+    },
+    {
+      "bom-ref": "a340ea359fd00d6a",
+      "type": "file",
+      "name": "/whoami",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5bd9e85a4725b300d478350d531e9f28f1aa18855640677c5fc559004f9b3e1d"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "pkg:golang/github.com/traefik/whoami@v1.10.4?package-id=04d3cb7bf971c8a8",
+      "dependsOn": [
+        "pkg:golang/github.com/gorilla/websocket@v1.5.3?package-id=ed9c4034633c4aff",
+        "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0"
+      ]
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "bom-ref": "urn:uuid:8922b2fd-d19a-4372-b148-6bd7879bea53",
+      "id": "CVE-2025-61726",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/736712"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-61726",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/736712"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.02292,
+          "method": "other"
+        }
+      ],
+      "description": "The net/url package does not set a limit on the number of query parameters in a query.\n\nWhile the maximum size of query parameters in URLs is generally limited by the maximum request header size, the net/http.Request.ParseForm method can parse large URL-encoded forms. Parsing a large form containing many unique query parameters can cause excessive memory consumption.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/77101"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/Vd2tYVM8eUc"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.24.12",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.25.6",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:2521f221-ef0e-4294-a61a-0215e1f3fe2d",
+      "id": "CVE-2025-68121",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://groups.google.com/g/golang-announce/c/K09ubi9FQFk"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-68121",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://groups.google.com/g/golang-announce/c/K09ubi9FQFk"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 10,
+          "severity": "critical",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00902,
+          "method": "other"
+        }
+      ],
+      "description": "During session resumption in crypto/tls, if the underlying Config has its ClientCAs or RootCAs fields mutated between the initial handshake and the resumed handshake, the resumed handshake may succeed when it should have failed. This may happen when a user calls Config.Clone and mutates the returned Config, or uses Config.GetConfigForClient. This can cause a client to resume a session with a server that it would not have resumed with during the initial handshake, or cause a server to resume a session with a client that it would not have resumed with during the initial handshake.",
+      "advisories": [
+        {
+          "url": "https://go.dev/cl/737700"
+        },
+        {
+          "url": "https://go.dev/issue/77217"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.24.13",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.25.7",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.26.0-rc.3",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:d5da3472-ca41-4c93-8239-fc444e6fe98d",
+      "id": "CVE-2025-22871",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/652998"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-22871",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/652998"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 9.1,
+          "severity": "critical",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00842,
+          "method": "other"
+        }
+      ],
+      "description": "The net/http package improperly accepts a bare LF as a line terminator in chunked data chunk-size lines. This can permit request smuggling if a net/http server is used in conjunction with a server that incorrectly accepts a bare LF as part of a chunk-ext.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/71988"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/Y2uBTVKjBQk"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.23.8",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.24.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:c61f472a-5215-4f9c-b419-55d3ee4d174f",
+      "id": "CVE-2026-78663",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/847187"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-78663",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/847187"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 9.1,
+          "severity": "critical",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00827,
+          "method": "other"
+        }
+      ],
+      "description": "The HTTP/2 server can refund connection-level flow control twice for the same data: Once when a client resets a stream (refunding data for any sent-but-unread portion of the stream), and again when a request handler reads the buffered data. A malicious client can exploit this to bypass the configured connection-level flow control limit (MaxReceiveBufferPerConnection). Total buffered data is still limited by the concurrent stream limit and stream-level flow control.",
+      "advisories": [
+        {
+          "url": "https://go.dev/cl/847310"
+        },
+        {
+          "url": "https://go.dev/issue/81743"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/ZPwCyRUuGBs"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.26.9",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:0743db79-511f-4dba-9920-032ffaeff782",
+      "id": "CVE-2026-78659",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/847185"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-78659",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/847185"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00851,
+          "method": "other"
+        }
+      ],
+      "description": "When \"Trailer\" headers are sent by a client, the HTTP server internally uses the header values to populate the Request.Trailer map passed to the server handler. Because Request.Trailer is a map, each entry incurs memory overhead. For HTTP/2 servers, a malicious client can exploit this by sending a \"Trailer\" header that declares a large number of fields, causing the server to allocate a disproportionate amount of memory while bypassing Server.MaxHeaderValueCount and Server.MaxHeaderBytes limits. This exploit is not applicable for HTTP/1 servers, which do not support multiplexing a large number of requests over one TCP connection, and whose Server.MaxHeaderBytes are calculated differently.",
+      "advisories": [
+        {
+          "url": "https://go.dev/cl/847314"
+        },
+        {
+          "url": "https://go.dev/issue/81857"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/ZPwCyRUuGBs"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.26.9",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:85b2871e-ba2e-4ee8-8b77-49045204238a",
+      "id": "CVE-2026-25679",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/752180"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-25679",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/752180"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00827,
+          "method": "other"
+        }
+      ],
+      "description": "url.Parse insufficiently validated the host/authority component and accepted some invalid URLs.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/77578"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/EdhZqrQ98hk"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.25.8",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.26.1",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:d8db4985-eb3e-49e3-bcdf-c609e9f9e100",
+      "id": "CVE-2026-78669",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/847186"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-78669",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/847186"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00817,
+          "method": "other"
+        }
+      ],
+      "description": "A malicious HTTP/2 peer can cause excessive CPU consumption in the client or server by opening a large number of streams and then sending many small SETTINGS frames containing SETTINGS_INITIAL_WINDOW_SIZE values.",
+      "advisories": [
+        {
+          "url": "https://go.dev/cl/847308"
+        },
+        {
+          "url": "https://go.dev/issue/81742"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/ZPwCyRUuGBs"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.26.9",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:152cea32-7de8-42e0-8d27-cbeb118de300",
+      "id": "CVE-2026-97031",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/847312"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-97031",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/847312"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00716,
+          "method": "other"
+        }
+      ],
+      "description": "Multiple ECH outer extension references are not permitted under RFC 9849; previously, a client could send a well-crafted packet that could trigger memory exhaustion in the server process by specifying multiple references.\n\nWe now reject these as malformed and curb the memory amplification vector as a result.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/81855"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.26.9",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.27.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:27eac321-300a-4617-817f-f22eefc6ca21",
+      "id": "CVE-2026-94440",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/847307"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-94440",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/847307"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00706,
+          "method": "other"
+        }
+      ],
+      "description": "Parsing a multipart form can bypass memory limits and read an arbitrarily long line into memory when the remaining limit at the start of a part is less than 400 bytes.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/81741"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.26.9",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.27.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:072c9ac0-f5a7-404e-93b5-506123bbdb98",
+      "id": "CVE-2026-78667",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/847309"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-78667",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/847309"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00663,
+          "method": "other"
+        }
+      ],
+      "description": "When parsing a Range header containing a large number of small ranges, FileServer(FS), ServeContent, and ServeFile(FS) can consume an excessive amount of CPU.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/81858"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.26.9",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.27.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:d6c6e3c3-0145-4ff6-b0b1-e041cd6779a9",
+      "id": "CVE-2025-61723",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/issue/75676"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-61723",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/issue/75676"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00661,
+          "method": "other"
+        }
+      ],
+      "description": "The processing time for parsing some invalid inputs scales non-linearly with respect to the size of the input.\n\nThis affects programs which parse untrusted PEM inputs.",
+      "advisories": [
+        {
+          "url": "https://go.dev/cl/709858"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/4Emdl2iQ_bI"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.24.8",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.25.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:abc86b4e-8d4d-4bc9-ab73-e5f93d0270a7",
+      "id": "CVE-2026-97032",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/847188"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-97032",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/847188"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00651,
+          "method": "other"
+        }
+      ],
+      "description": "HTTP/2 servers could end up crashing due to inadvertently modifying its HPACK encoder concurrently. This happens because the server modifies the HPACK encoder from two goroutines without synchronization: one uses the encoder to encode a HEADERS frame as part of a response sent to a client and the other modifies the encoder's table size when handling a SETTINGS frame containing SETTINGS_HEADER_TABLE_SIZE that a client sends. A malicious client can repeatedly send a request while changing the header table size to crash the server.",
+      "advisories": [
+        {
+          "url": "https://go.dev/cl/847313"
+        },
+        {
+          "url": "https://go.dev/issue/81867"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/ZPwCyRUuGBs"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.26.9",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:9dd8fe25-9f96-44d9-9e82-441b31266ac6",
+      "id": "CVE-2026-39836",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/issue/79006"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-39836",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/issue/79006"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00633,
+          "method": "other"
+        }
+      ],
+      "description": "The Dial and LookupPort functions panic on Windows when provided with an input containing a NUL (0).",
+      "advisories": [
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/qcCIEXso47M"
+        },
+        {
+          "url": "https://go.dev/cl/775320"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.25.10",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.26.3",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:533820ee-a22c-4618-bb65-2fa62cae9b0f",
+      "id": "CVE-2026-32280",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/758320"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-32280",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/758320"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00626,
+          "method": "other"
+        }
+      ],
+      "description": "During chain building, the amount of work that is done is not correctly limited when a large number of intermediate certificates are passed in VerifyOptions.Intermediates, which can lead to a denial of service. This affects both direct users of crypto/x509 and users of crypto/tls.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/78282"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/0uYbvbPZRWU"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.25.9",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.26.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:1b2ed5cb-d8e7-4dc4-859d-5a805cf3b83b",
+      "id": "CVE-2026-94439",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/847311"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-94439",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/847311"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00616,
+          "method": "other"
+        }
+      ],
+      "description": "When an HTTP server handler sends a 2xx response to an HTTP/1 CONNECT request and returns without hijacking the connection, the server improperly continues to read and serve requests from the connection. Since a 2xx response to an HTTP/1 CONNECT converts the connection into a tunnel, the server should not treat the connection as continuing to contain HTTP.\n\nThe impact of this misbehavior is mostly limited to potential request smuggling, where an intermediate proxy considers the data on the connection to be tunneled and the server considers it to be HTTP.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/81744"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/U2fTuyDJznI"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.26.9",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.27.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:b57c940f-9686-49a1-ba12-8407597f4f7d",
+      "id": "CVE-2026-32283",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/763767"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-32283",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/763767"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00609,
+          "method": "other"
+        }
+      ],
+      "description": "If one side of the TLS connection sends multiple key update messages post-handshake in a single record, the connection can deadlock, causing uncontrolled consumption of resources. This can lead to a denial of service.\n\nThis only affects TLS 1.3.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/78334"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/0uYbvbPZRWU"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.25.9",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.26.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:a43d54f9-c2a7-4ed8-8583-58ef7240d65f",
+      "id": "CVE-2026-33818",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/issue/80405"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-33818",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/issue/80405"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00568,
+          "method": "other"
+        }
+      ],
+      "description": "Enforce a recursion limit in Unmarshal to prevent stack exhaustion when parsing deeply-nested, recursive structures.",
+      "advisories": [
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/94pEornpRlI"
+        },
+        {
+          "url": "https://go.dev/cl/814980"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.25.13",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.26.6",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.27.0-rc.3",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:8bd04ab7-574f-43c0-8030-294e0942d094",
+      "id": "CVE-2026-56853",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/issue/80205"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-56853",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/issue/80205"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00568,
+          "method": "other"
+        }
+      ],
+      "description": "When a server is configured to support unencrypted HTTP/2, it reads a few bytes from each new connection to see if they contain the HTTP/2 client preface. ReadHeaderTimeout is unexpectedly not being applied when doing this.",
+      "advisories": [
+        {
+          "url": "https://go.dev/cl/795540"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/94pEornpRlI"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.25.13",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.26.6",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.27.0-rc.3",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:adf3cf01-78eb-472c-a2af-ec66a47b32a7",
+      "id": "CVE-2026-56862",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/issue/80528"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-56862",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/issue/80528"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00568,
+          "method": "other"
+        }
+      ],
+      "description": "Handshake messages, such as KeyUpdate, are always considered as state-advancing, regardless of whether a handshake has been completed or not. As a result, a malicious client can keep sending KeyUpdate messages to force the server to keep performing key derivation operations indefinitely.",
+      "advisories": [
+        {
+          "url": "https://go.dev/cl/804261"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/94pEornpRlI"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.25.13",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.26.6",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.27.0-rc.3",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:9d773fb7-f8c7-4357-bb5a-d85e92b35fbd",
+      "id": "CVE-2026-27145",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/783621"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-27145",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/783621"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00523,
+          "method": "other"
+        }
+      ],
+      "description": "(*x509.Certificate).VerifyHostname previously called matchHostnames in a loop over all DNS Subject Alternative Name (SAN) entries. This caused strings.Split(host, \".\") to execute repeatedly on the same input hostname.\n\nWith a large DNS SAN list, verification costs scaled quadratically based on the number of SAN entries multiplied by the hostname's label count. Because x509.Verify validates hostnames before building the certificate chain, this overhead occurred even for untrusted certificates.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/79694"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/tKs3rmcBcKw"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.25.11",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.26.4",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:da41d423-fd53-4bc3-9ec6-cb1526f4fa17",
+      "id": "CVE-2025-61729",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/725920"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-61729",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/725920"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.0049,
+          "method": "other"
+        }
+      ],
+      "description": "Within HostnameError.Error(), when constructing an error string, there is no limit to the number of hosts that will be printed out. Furthermore, the error string is constructed by repeated string concatenation, leading to quadratic runtime. Therefore, a certificate provided by a malicious actor can result in excessive resource consumption.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/76445"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/8FJoBkPddm4"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.24.11",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.25.5",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:e9d84c2b-90d3-4bd5-981a-af40e4d63b84",
+      "id": "CVE-2025-58187",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/issue/75681"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-58187",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/issue/75681"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00406,
+          "method": "other"
+        }
+      ],
+      "description": "Due to the design of the name constraint checking algorithm, the processing time of some inputs scale non-linearly with respect to the size of the certificate.\n\nThis affects programs which validate arbitrary certificate chains.",
+      "advisories": [
+        {
+          "url": "https://go.dev/cl/709854"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/4Emdl2iQ_bI"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.24.9",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.25.3",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:e52dc6d0-9cd5-4bfe-beed-40cf074fe964",
+      "id": "CVE-2026-111943",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/851047"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-111943",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/851047"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 6.8,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00501,
+          "method": "other"
+        }
+      ],
+      "description": "On most platforms, Go uses the given system root certificates. However, in some narrower cases, the system trust stores may not be updated without further action.\n\nTo defend against the narrower set of cases that may remain affected, a denylist was added in crypto/x509 to return an error when calling Verify with any of the known intermediate certificates that are no longer considered to be trustworthy.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/82345"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/66pojueaQek"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.26.10",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.27.3",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:73e6fb03-9de3-43a2-b6b0-bda40e8d3709",
+      "id": "CVE-2025-58185",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/issue/75671"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-58185",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/issue/75671"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 5.3,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00556,
+          "method": "other"
+        }
+      ],
+      "description": "Parsing a maliciously crafted DER payload could allocate large amounts of memory, causing memory exhaustion.",
+      "advisories": [
+        {
+          "url": "https://go.dev/cl/709856"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/4Emdl2iQ_bI"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.24.8",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.25.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:3813915b-2d80-477f-8580-19d64aa7f0c6",
+      "id": "CVE-2025-58188",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/709853"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-58188",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/709853"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00381,
+          "method": "other"
+        }
+      ],
+      "description": "Validating certificate chains which contain DSA public keys can cause programs to panic, due to a interface cast that assumes they implement the Equal method.\n\nThis affects programs which validate arbitrary certificate chains.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/75675"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/4Emdl2iQ_bI"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.24.8",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.25.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:124e7e72-95dd-42b4-91d0-1389db263918",
+      "id": "CVE-2026-32281",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/758061"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-32281",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/758061"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00361,
+          "method": "other"
+        }
+      ],
+      "description": "Validating certificate chains which use policies is unexpectedly inefficient when certificates in the chain contain a very large number of policy mappings, possibly causing denial of service.\n\nThis only affects validation of otherwise trusted certificate chains, issued by a root CA in the VerifyOptions.Roots CertPool, or in the system certificate pool.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/78281"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/0uYbvbPZRWU"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.25.9",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.26.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:e429d822-051e-483e-8780-25e851feb8ea",
+      "id": "CVE-2026-97054",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/862185"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-97054",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/862185"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 5.9,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00479,
+          "method": "other"
+        }
+      ],
+      "description": "For HTTP/1 servers, when MaxBytesReader's limit is exceeded, \"Connection: close\" header is automatically set without synchronization, which might race with another header being set explicitly in the server handler. As a result, an HTTP/1 server that utilizes MaxBytesReader or MaxBytesHandler can crash due to runtime panic if its handler reads the request body concurrently with writing the response header.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/82563"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/iY8TY0wWgbM"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.26.11",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.27.4",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:16f68c59-2c3a-417b-8b2c-a1417e0a820a",
+      "id": "CVE-2025-47912",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/issue/75678"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-47912",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/issue/75678"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 5.3,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00468,
+          "method": "other"
+        }
+      ],
+      "description": "The Parse function permits values other than IPv6 addresses to be included in square brackets within the host component of a URL. RFC 3986 permits IPv6 addresses to be included within the host component, enclosed within square brackets. For example: \"http://[::1]/\". IPv4 addresses and hostnames must not appear within square brackets. Parse did not enforce this requirement.",
+      "advisories": [
+        {
+          "url": "https://go.dev/cl/709857"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/4Emdl2iQ_bI"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.24.8",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.25.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:16dac90e-f248-489f-a400-12140f54debf",
+      "id": "CVE-2025-58189",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/707776"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-58189",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/707776"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 5.3,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00468,
+          "method": "other"
+        }
+      ],
+      "description": "When Conn.Handshake fails during ALPN negotiation the error contains attacker controlled information (the ALPN protocols sent by the client) which is not escaped.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/75652"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/4Emdl2iQ_bI"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.24.8",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.25.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:09efed99-5aa1-475e-b1f9-b97fa7199af3",
+      "id": "CVE-2025-22870",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/654697"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-22870",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/654697"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 4.4,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:L/I:N/A:L"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00425,
+          "method": "other"
+        }
+      ],
+      "description": "Matching of hosts against proxy patterns can improperly treat an IPv6 zone ID as a hostname component. For example, when the NO_PROXY environment variable is set to \"*.example.com\", a request to \"[::1%25.example.com]:80` will incorrectly match and not be proxied.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/71984"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/4t3lzH3I0eI/m/b42ImqrBAQAJ"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.23.7",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.24.1",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:f24b8f5e-1903-4467-ac2a-7059bfd1ea62",
+      "id": "CVE-2026-42505",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/775960"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-42505",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/775960"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 5.3,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00382,
+          "method": "other"
+        }
+      ],
+      "description": "Handshakes which used Encrypted Client Hello could be de-anonymized by a passive network observer due to a disclosure of pre-shared key identities in the unencrypted client hello.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/79282"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/OrmQE_Yp5Sc"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.25.12",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.26.5",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.27.0-rc.2",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:1384e87b-d056-4335-a453-7a9dc5bdd5da",
+      "id": "CVE-2026-42507",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/issue/79346"
+      },
+      "references": [
+        {
+          "id": "CVE-2026-42507",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/issue/79346"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 5.3,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.0037,
+          "method": "other"
+        }
+      ],
+      "description": "When returning errors, functions in the net/textproto package would include its input as part of the error. This might allow an attacker to inject misleading content to errors that are printed or logged.",
+      "advisories": [
+        {
+          "url": "https://go.dev/cl/777060"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/tKs3rmcBcKw"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.25.11",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.26.4",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:9560e8ee-6b0a-463d-a9d2-e607f3d2adf7",
+      "id": "CVE-2025-61727",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/723900"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-61727",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/723900"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 6.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00304,
+          "method": "other"
+        }
+      ],
+      "description": "An excluded subdomain constraint in a certificate chain does not restrict the usage of wildcard SANs in the leaf certificate. For example a constraint that excludes the subdomain test.example.com does not prevent a leaf certificate from claiming the SAN *.example.com.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/76442"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/8FJoBkPddm4"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.24.11",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.25.5",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:d39deb7a-4486-4db0-87d1-e0e782046eff",
+      "id": "CVE-2025-0913",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/672396"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-0913",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/672396"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 5.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:H/A:N"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00327,
+          "method": "other"
+        }
+      ],
+      "description": "os.OpenFile(path, os.O_CREATE|O_EXCL) behaved differently on Unix and Windows systems when the target path was a dangling symlink. On Unix systems, OpenFile with O_CREATE and O_EXCL flags never follows symlinks. On Windows, when the target path was a symlink to a nonexistent location, OpenFile would create a file in that location. OpenFile now always returns an error when the O_CREATE and O_EXCL flags are both set and the target path is a symlink.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/73702"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/ufZ8WpEsA3A"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.23.10",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.24.4",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:3021dc08-31ea-4f9b-8d96-3a34e7143c16",
+      "id": "CVE-2025-61730",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/724120"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-61730",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/724120"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 5.3,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.00324,
+          "method": "other"
+        }
+      ],
+      "description": "During the TLS 1.3 handshake if multiple messages are sent in records that span encryption level boundaries (for instance the Client Hello and Encrypted Extensions messages), the subsequent messages may be processed before the encryption level changes. This can cause some minor information disclosure if a network-local attacker can inject messages during the handshake.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/76443"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/Vd2tYVM8eUc"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.24.12",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.25.6",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:uuid:ec0173de-7d4a-447d-a5af-52791f32a03b",
+      "id": "CVE-2025-22866",
+      "source": {
+        "name": "govulndb-language-go",
+        "url": "https://go.dev/cl/643735"
+      },
+      "references": [
+        {
+          "id": "CVE-2025-22866",
+          "source": {
+            "name": "govulndb-language-go",
+            "url": "https://go.dev/cl/643735"
+          }
+        }
+      ],
+      "ratings": [
+        {
+          "score": 4,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+        },
+        {
+          "source": {
+            "name": "FIRST",
+            "url": "https://www.first.org/epss/"
+          },
+          "score": 0.0029,
+          "method": "other"
+        }
+      ],
+      "description": "Due to the usage of a variable time instruction in the assembly implementation of an internal function, a small number of bits of secret scalars are leaked on the ppc64le architecture. Due to the way this function is used, we do not believe this leakage is enough to allow recovery of the private key when P-256 is used in any well known protocols.",
+      "advisories": [
+        {
+          "url": "https://go.dev/issue/71383"
+        },
+        {
+          "url": "https://groups.google.com/g/golang-announce/c/xU1ZCHUZw3k"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "pkg:golang/stdlib@1.23.5?package-id=786211014de46ae0",
+          "versions": [
+            {
+              "version": "go1.23.5",
+              "status": "affected"
+            },
+            {
+              "range": "vers:golang/>=1.22.12",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.23.6",
+              "status": "unaffected"
+            },
+            {
+              "range": "vers:golang/>=1.24.0-rc.3",
+              "status": "unaffected"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

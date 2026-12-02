@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import base64
 import copy
-import dataclasses
 import json
 from collections.abc import Mapping
 from typing import Any
@@ -18,7 +17,7 @@ from iltero_schemas.models.common.kept_bundles import served_bundle_problems
 from iltero_schemas.trust import SigningKey
 from iltero_schemas.vectors.kept_files import kept_files_of, kept_served_bundles
 from iltero_schemas.vectors.plans import set_pointer
-from iltero_schemas.vectors.vector_signing_keys import vector_signing_keys
+from iltero_schemas.vectors.vector_trust_sets import KEPT_BUNDLE_TRUST_SETS, vector_trust_sets
 from tests.conftest import CHANGE_TYPES, VECTORS
 from tests.server_runs import verify_es256
 
@@ -29,21 +28,8 @@ CASES: list[dict[str, Any]] = [
 ]
 
 
-# The trust set the vectors' served bundles are read back under, the same set with the development key revoked, and
-# the same set with every key for signing run statements.
-KEYS = vector_signing_keys()
-TRUST_SETS = {
-    "development": KEYS,
-    "development_key_revoked": {
-        key_id: dataclasses.replace(
-            key, status="revoked", revoked_at="2026-11-01T00:00:00Z", revocation_reason="key_compromised"
-        )
-        for key_id, key in KEYS.items()
-    },
-    "development_key_of_another_purpose": {
-        key_id: dataclasses.replace(key, purpose="run_statement") for key_id, key in KEYS.items()
-    },
-}
+# The trust sets the cases name, as the vectors define them.
+TRUST_SETS = vector_trust_sets(KEPT_BUNDLE_TRUST_SETS)
 
 
 def case_inputs(case: dict[str, Any]) -> tuple[dict[str, Any], dict[str, bytes], Mapping[str, SigningKey]]:
@@ -83,5 +69,16 @@ def test_the_kept_bundle_check_lists_the_problems_each_case_names(case: dict[str
     assert problems_of(case) == case["problems"]
 
 
+def test_a_tarball_pinned_with_an_audit_package_key_is_refused_as_not_for_signing_assertion_bundles() -> None:
+    (case,) = [case for case in CASES if case["name"] == "tarball_pinned_with_an_audit_package_key"]
+    assert {key.purpose for key in TRUST_SETS[case["trust_set"]].values()} == {"audit_package"}
+    refused = "is the stage's served bundle tarball, and the key the stage names is not for signing assertion bundles"
+    assert {message for _, message in problems_of(case)} == {refused}
+
+
 def test_every_change_type_has_a_record_whose_kept_bundles_hold_every_module_its_events_ran() -> None:
     assert {case["vector"].split("/")[0] for case in CASES if case["problems"] == []} == set(CHANGE_TYPES)
+
+
+def test_the_trust_sets_file_defines_exactly_the_trust_sets_the_cases_name() -> None:
+    assert set(TRUST_SETS) == {case["trust_set"] for case in CASES}

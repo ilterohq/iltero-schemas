@@ -224,7 +224,7 @@
               "key_id": null
             },
             "binding": null,
-            "facts_source": null,
+            "served_by": null,
             "compiled_digest": "sha256:52067f64dc64e1ef5a83364cf683836b587dfbee78716d46d8a6961b65f9d0d5",
             "compiler": {
               "contract_digest": null,
@@ -321,7 +321,7 @@
               "key_id": null
             },
             "binding": null,
-            "facts_source": null,
+            "served_by": null,
             "compiled_digest": "sha256:639e804b50b2e0cd170e4feeaefa5093ac406cb0780c89bf5adc0a657a0a1786",
             "compiler": {
               "contract_digest": null,
@@ -439,15 +439,15 @@
               ],
               "unknown": {
                 "path": "organization_scope.environment.production",
-                "reason": "server_facts_unavailable"
+                "reason": "not_supplied_by_the_server"
               },
               "when": "unknown"
             },
-            "policy_reason": "organization_scope.environment.production: server_facts_unavailable",
+            "policy_reason": "organization_scope.environment.production: not_supplied_by_the_server",
             "stage": "plan",
             "status": "unknown",
             "status_detail": null,
-            "status_reason": "server_facts_unavailable"
+            "status_reason": "not_supplied_by_the_server"
           },
           "observed_at": "2026-09-22T13:00:13.568Z",
           "provenance": {
@@ -460,7 +460,7 @@
               "key_id": null
             },
             "binding": null,
-            "facts_source": null,
+            "served_by": null,
             "compiled_digest": "sha256:99ede4ef53bc02f03faf371be21c8febf51a3d3442c8a76bb9cea45f2b3b81e1",
             "compiler": {
               "contract_digest": null,
@@ -557,7 +557,7 @@
               "key_id": null
             },
             "binding": null,
-            "facts_source": null,
+            "served_by": null,
             "compiled_digest": "sha256:9bd973aac0945f05b13c2e67b15e779427e796c626300bdb9a332b7cde81b6d8",
             "compiler": {
               "contract_digest": null,
@@ -658,7 +658,7 @@
               "key_id": null
             },
             "binding": null,
-            "facts_source": null,
+            "served_by": null,
             "compiled_digest": "sha256:415f3b704fbfc6f9e98cc654437c2fb67acad5ddb6533f0c51402db0e67fa40c",
             "compiler": {
               "contract_digest": null,

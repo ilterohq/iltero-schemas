@@ -5,11 +5,17 @@ from __future__ import annotations
 import json
 from typing import get_args
 
+import pytest
+
 from iltero_schemas.change_types import ACTIVITIES, CHANGE_TYPES, ActivityName, ChangeTypeName
+from iltero_schemas.change_types.common.scanner_requirements import check_scanner_requirements
 from iltero_schemas.change_types.iac.change import IacChange
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_OF, CHECKED_CONTENT_KIND_OF
+from iltero_schemas.models.common.scanners import SCANNER_TOOLS, ScannerRequirement
+from iltero_schemas.scanners.iac.runs import IAC_SCANNER_RUNS
+from iltero_schemas.scanners.image.runs import IMAGE_SCANNER_RUNS
 from tests.conftest import VECTORS
 
 
@@ -36,3 +42,28 @@ def test_only_an_infrastructure_changes_pre_deploy_inputs_carry_a_part_of_the_re
                 assert parts == {"replan_check": record.change.replan_check}
             else:
                 assert parts == {}
+
+
+def test_every_activity_names_scanners_of_the_one_list_and_decides_by_them_only_at_a_stage_that_keeps_reports() -> None:
+    for activity in ACTIVITIES.values():
+        assert activity.scanner_tools and activity.scanner_tools <= set(SCANNER_TOOLS)
+        assert activity.stages_that_keep_scanner_reports <= set(activity.stages)
+        assert activity.stages_whose_checks_scanner_results_decide <= activity.stages_that_keep_scanner_reports
+
+
+def test_every_scanner_an_activity_may_name_has_the_reviewed_runs_of_its_change_type() -> None:
+    for activity in ACTIVITIES.values():
+        assert set(activity.scanner_runs) == activity.scanner_tools
+    assert ACTIVITIES["iac_change"].scanner_runs is IAC_SCANNER_RUNS
+    assert ACTIVITIES["image_build"].scanner_runs is ACTIVITIES["image_deploy"].scanner_runs is IMAGE_SCANNER_RUNS
+
+
+def test_every_scanner_is_one_some_activity_may_name() -> None:
+    assert set().union(*(activity.scanner_tools for activity in ACTIVITIES.values())) == set(SCANNER_TOOLS)
+
+
+def test_a_group_of_scanners_names_only_scanners_its_activity_may_name() -> None:
+    activity = ACTIVITIES["image_build"]
+    check_scanner_requirements(activity, [ScannerRequirement(any_of=["grype", "trivy"])], "a build")
+    with pytest.raises(ValueError, match="the scanner requirements of a build may name only scanners of its activity"):
+        check_scanner_requirements(activity, [ScannerRequirement(any_of=["checkov"])], "a build")

@@ -1,68 +1,82 @@
 {
-  "trivy": {
-    "version": "0.76.2",
-    "release_tag": "v0.76.2",
-    "release_commit": "3f6334d223b52188324af3b9923b4249cd206652",
-    "published_at": "2026-11-05T12:50:25Z",
-    "download_url": "https://github.com/aquasecurity/trivy/releases/download/v0.76.2",
-    "checksums_file": "trivy_0.76.2_checksums.txt",
-    "signature": {
-      "bundle_file": "trivy_0.76.2_checksums.txt.sigstore.json",
-      "certificate_identity": "https://github.com/aquasecurity/trivy/.github/workflows/reusable-release.yaml@refs/tags/v0.76.2",
-      "certificate_oidc_issuer": "https://token.actions.githubusercontent.com",
-      "transparency_log_index": 3693536154
-    },
-    "programs": {
-      "darwin-aarch64": {
-        "archive": "trivy_0.76.2_macOS-ARM64.tar.gz",
-        "archive_format": "tar.gz",
-        "archive_sha256": "ae7ea358326960406b703c77b2ac490190797d80b306b5b50c2a27221da0a5b8",
-        "archive_size_bytes": 49840394,
-        "program": "trivy",
-        "program_sha256": "7a15c426f963473a485a4f315e21f8e2c881269d500bf0de35da13a4421fa108",
-        "program_size_bytes": 168530818
+  "programs": {
+    "trivy": {
+      "version": "0.76.2",
+      "release_tag": "v0.76.2",
+      "release_commit": "3f6334d223b52188324af3b9923b4249cd206652",
+      "published_at": "2026-11-05T12:50:25Z",
+      "pinned_at": "2026-11-19T14:59:52Z",
+      "pinned_early_reason": null,
+      "download_url": "https://github.com/aquasecurity/trivy/releases/download/v0.76.2",
+      "checksums_file": "trivy_0.76.2_checksums.txt",
+      "signature": {
+        "bundle_file": "trivy_0.76.2_checksums.txt.sigstore.json",
+        "certificate_identity": "https://github.com/aquasecurity/trivy/.github/workflows/reusable-release.yaml@refs/tags/v0.76.2",
+        "certificate_oidc_issuer": "https://token.actions.githubusercontent.com",
+        "source_repository": "https://github.com/aquasecurity/trivy",
+        "source_repository_id": "180687624",
+        "source_repository_owner_id": "12783832",
+        "source_repository_ref": "refs/tags/v0.76.2",
+        "source_commit": "3f6334d223b52188324af3b9923b4249cd206652",
+        "build_signer_digest": "3f6334d223b52188324af3b9923b4249cd206652",
+        "workflow_trigger": "push",
+        "runner_environment": "github-hosted",
+        "token_subject": "repo:aquasecurity/trivy:ref:refs/tags/v0.76.2",
+        "transparency_log_index": 3693536154
       },
-      "darwin-x86_64": {
-        "archive": "trivy_0.76.2_macOS-64bit.tar.gz",
-        "archive_format": "tar.gz",
-        "archive_sha256": "e08bb9ea449ecf66c6bfb03cbb8697c503ff33d35fc585c9747e3eaeb7ed4c7b",
-        "archive_size_bytes": 53795834,
-        "program": "trivy",
-        "program_sha256": "d92df6dbfad2bc30e05e10508d43cdbc43f1e8553285f9d04473a10545f2e928",
-        "program_size_bytes": 180501536
-      },
-      "linux-aarch64": {
-        "archive": "trivy_0.76.2_Linux-ARM64.tar.gz",
-        "archive_format": "tar.gz",
-        "archive_sha256": "ab9d51f86e6a5fb936f605faff6b593ac51bc378fff4d3e8b9d58358b9c367c3",
-        "archive_size_bytes": 47437311,
-        "program": "trivy",
-        "program_sha256": "7844c3851b28470b6d7f0975fa0b3262c5b2272c9a54a91f522801bb8926f51f",
-        "program_size_bytes": 163184800
-      },
-      "linux-x86_64": {
-        "archive": "trivy_0.76.2_Linux-64bit.tar.gz",
-        "archive_format": "tar.gz",
-        "archive_sha256": "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf",
-        "archive_size_bytes": 52714130,
-        "program": "trivy",
-        "program_sha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3",
-        "program_size_bytes": 176386208
-      },
-      "windows-x86_64": {
-        "archive": "trivy_0.76.2_windows-64bit.zip",
-        "archive_format": "zip",
-        "archive_sha256": "691f737a7e5566a673c3a74dab9160552ec32101e953b659e5c77443d16dddb6",
-        "archive_size_bytes": 53905616,
-        "program": "trivy.exe",
-        "program_sha256": "dd07adf881a72b54d1a922191d62fa939938df2155be85a727da93b67b24e617",
-        "program_size_bytes": 179937280
+      "platforms": {
+        "darwin-aarch64": {
+          "archive": "trivy_0.76.2_macOS-ARM64.tar.gz",
+          "archive_format": "tar.gz",
+          "archive_sha256": "ae7ea358326960406b703c77b2ac490190797d80b306b5b50c2a27221da0a5b8",
+          "archive_size_bytes": 49840394,
+          "program": "trivy",
+          "program_sha256": "7a15c426f963473a485a4f315e21f8e2c881269d500bf0de35da13a4421fa108",
+          "program_size_bytes": 168530818
+        },
+        "darwin-x86_64": {
+          "archive": "trivy_0.76.2_macOS-64bit.tar.gz",
+          "archive_format": "tar.gz",
+          "archive_sha256": "e08bb9ea449ecf66c6bfb03cbb8697c503ff33d35fc585c9747e3eaeb7ed4c7b",
+          "archive_size_bytes": 53795834,
+          "program": "trivy",
+          "program_sha256": "d92df6dbfad2bc30e05e10508d43cdbc43f1e8553285f9d04473a10545f2e928",
+          "program_size_bytes": 180501536
+        },
+        "linux-aarch64": {
+          "archive": "trivy_0.76.2_Linux-ARM64.tar.gz",
+          "archive_format": "tar.gz",
+          "archive_sha256": "ab9d51f86e6a5fb936f605faff6b593ac51bc378fff4d3e8b9d58358b9c367c3",
+          "archive_size_bytes": 47437311,
+          "program": "trivy",
+          "program_sha256": "7844c3851b28470b6d7f0975fa0b3262c5b2272c9a54a91f522801bb8926f51f",
+          "program_size_bytes": 163184800
+        },
+        "linux-x86_64": {
+          "archive": "trivy_0.76.2_Linux-64bit.tar.gz",
+          "archive_format": "tar.gz",
+          "archive_sha256": "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf",
+          "archive_size_bytes": 52714130,
+          "program": "trivy",
+          "program_sha256": "6a972c69606c7b3ea4c6bdcc6fc9332ea9ad38381624310c1e85cc77345909f3",
+          "program_size_bytes": 176386208
+        },
+        "windows-x86_64": {
+          "archive": "trivy_0.76.2_windows-64bit.zip",
+          "archive_format": "zip",
+          "archive_sha256": "691f737a7e5566a673c3a74dab9160552ec32101e953b659e5c77443d16dddb6",
+          "archive_size_bytes": 53905616,
+          "program": "trivy.exe",
+          "program_sha256": "dd07adf881a72b54d1a922191d62fa939938df2155be85a727da93b67b24e617",
+          "program_size_bytes": 179937280
+        }
       }
     }
   },
   "checkov": {
     "version": "3.4.3",
     "published_at": "2026-11-02T17:21:33.795176Z",
+    "pinned_at": "2026-11-19T14:59:52Z",
     "index_url": "https://pypi.org/simple",
     "resolved_before": "2026-11-05T00:00:00Z",
     "wheel": {

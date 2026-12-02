@@ -64,8 +64,8 @@ CHANGED: list[tuple[str, str, Any]] = [
     ("records", "/stages/plan/resource_redaction", None),
     # The exceptions the server served a stage, which a run the tool opened never applies.
     ("records", "/stages/plan/served_exceptions", None),
-    # The server's facts about the apply job, which only an infrastructure change's pre-deploy stage keeps.
-    ("records", "/stages/plan/apply_job_facts", None),
+    # The details of the apply job, which only an infrastructure change's pre-deploy stage keeps.
+    ("records", "/stages/plan/apply_job_details", None),
     # The failed checks served exceptions cover in full: none in a run the tool opened.
     ("records", "/stages/plan/coverage/failed_checks_excepted", 0),
     ("records", "/coverage/failed_checks_excepted", 0),
@@ -83,7 +83,7 @@ CHANGED: list[tuple[str, str, Any]] = [
     ("records", "/subject/project_directory", "."),
     # And the git tree of its project directory at the commit.
     ("records", "/subject/project_tree", {"id": "7e3d5a1000000000000000000000000000000000"}),
-    # Who opened the run is a fact of the run, no longer of the record's governance: here the tool on its own.
+    # Who opened the run is a value of the run, no longer of the record's governance: here the tool on its own.
     ("records", "/run/opened_by", "local"),
     # A stage names the trust data it checked its bundle against: none for a stage that loads the project's own
     # assertions.
@@ -101,7 +101,7 @@ REMOVED_RECORD_KEYS = (
     "retention_class",
     "retention_reason",
 )
-# Who wrote the record, a fact the record kept in its metadata.
+# Who wrote the record, a value the record kept in its metadata.
 REMOVED_METADATA_KEYS = ("issuer",)
 REMOVED_EVIDENCE_REF_KEYS = ("storage_uri", "retention_until")
 # A baseline case's pointer, by the one it names now: who opened the run moved from the record's governance to its run.
@@ -174,7 +174,7 @@ RENAMED_DOCUMENTS = {
     "iltero.io/car/v1": "ChangeAssuranceRecord",
     "iltero.io/identity-bindings/v1": "ResourceIdentities",
 }
-# The fixed facts each document now keeps in its metadata, by its kind.
+# The fixed values each document now keeps in its metadata, by its kind.
 METADATA_FIELDS = {"ChangeAssuranceRecord": ("uuid", "issuer"), "ResourceIdentities": ("generator",)}
 RENAMED_VECTORS = {"identity_bindings.json": "resource_identities.json"}
 # A subject's resolution, removed since the baseline: its identities say whether the cloud knows it.
@@ -201,7 +201,7 @@ REMOVED_CASES = {
     "record_trust_level_above_self_attested",
     "record_with_a_compliance_determination",
 }
-# Cases rebuilt since the baseline, each still a case: a stage lists approvals only when its results read facts from
+# Cases rebuilt since the baseline, each still a case: a stage lists approvals only when its results read values from
 # the server, so an approval of another change is now listed in the record of a run the server opened; and a stage's
 # required set describes its events, so a pre-deploy stage the case added with no event requires nothing.
 REBUILT_CASES = {
@@ -223,7 +223,7 @@ SERVED_EXCEPTIONS_POINTERS = frozenset(
 # Cases renamed since the baseline, by their old name: none is left renamed.
 RENAMED_CASES: dict[str, str] = {}
 # Where the baseline's cases added a stage, its events file: a stage now names an entry of the record's register, so
-# such a stage names the plan stage's events file and assertion index, and redacts the facts the pre-deploy stage reads.
+# such a stage names the plan stage's events file and assertion index, and redacts the parts the pre-deploy stage reads.
 ADDED_STAGE_EVENTS = "units/root/pre_deploy/events.json"
 # Terraform test modules renamed since the baseline, by their old name, and the tests removed with what they tested.
 RENAMED_MODULES = {
@@ -350,9 +350,9 @@ REMOVED_TESTS = {
     "tests/test_models_car.py::test_a_scanner_block_whose_counts_do_not_add_up_is_refused",
     # A verdict carries no exit code, so no precedence of exit codes is left to test.
     "tests/test_models_coverage.py::test_the_precedence_names_every_exit_code_once",
-    # A run the tool opened has no pre-deploy stage; the rule that it has no facts from the server is tested on an image
-    # deploy's pre-deploy stage instead.
-    "tests/test_models_stages.py::test_an_offline_record_has_no_facts_from_the_server",
+    # A run the tool opened has no pre-deploy stage; the rule that it has no values from the server is tested on an
+    # image deploy's pre-deploy stage instead.
+    "tests/test_models_stages.py::test_an_offline_record_has_no_values_from_the_server",
 }
 # The starter assertions gained ``spec.change_type``, so each digest of theirs the baseline cites, and each digest of a
 # set of them, maps to its value now; ``sizes`` gives the size of each retained file now.
@@ -610,6 +610,10 @@ def _moved_record(document: dict[str, Any], name: str) -> dict[str, Any]:
     environment = moved["subject"]["environment"]
     if isinstance(environment, str):
         moved["subject"]["environment"] = {"name": environment, "production": dict(UNKNOWN)}
+    # It also names the pipeline definitions the environment allows, which a run the tool opened cannot know either.
+    environment = moved["subject"]["environment"]
+    if isinstance(environment, dict) and "allowed_pipeline_definitions" not in environment:
+        environment["allowed_pipeline_definitions"] = dict(UNKNOWN)
     return moved
 
 
@@ -658,8 +662,8 @@ def _with_plan_observation(moved: dict[str, Any], name: str) -> None:
 
 def _with_registered_stage(value: Any, plan: dict[str, Any]) -> Any:
     """A stage a baseline case set, naming the plan stage's events file and assertion index as the shipped record
-    registers them and keeping no commit review; a stage the case added also redacts the facts the pre-deploy stage
-    reads, and a pre-deploy stage that read no facts from the server keeps the unknown marker for its approvals and
+    registers them and keeping no commit review; a stage the case added also redacts the parts the pre-deploy stage
+    reads, and a pre-deploy stage that read no values from the server keeps the unknown marker for its approvals and
     its commit review."""
     if not isinstance(value, dict):
         return value
@@ -669,7 +673,10 @@ def _with_registered_stage(value: Any, plan: dict[str, Any]) -> Any:
     events = {**value["events"], "path": plan["events"]["path"], "digest": plan["events"]["digest"]}
     registered = {**value, "events": events, "assertions": plan["assertions"], "commit_review": None}
     if path == ADDED_STAGE_EVENTS:
-        registered["redaction"] = {**value["redaction"], "input": {**value["redaction"]["input"], "kind": "facts"}}
+        registered["redaction"] = {
+            **value["redaction"],
+            "input": {**value["redaction"]["input"], "kind": "given_parts"},
+        }
     if registered.get("stage") == "pre_deploy" and registered.get("approvals") == []:
         registered.update(approvals=dict(UNKNOWN), commit_review=dict(UNKNOWN))
     return registered

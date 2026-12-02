@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:77badae77497c37116e8a23dd7493eb97b3d476ac570129f71acd66adef5607f"
+    "digest": "sha256:369fe7ed521a59d06a81c3b625d47a1d8b35b50e6def0651f987bd7cc59197d0"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -20,26 +20,30 @@
     "key_id": "dev-run-statements",
     "listed_in": "iltero",
     "operator": null,
-    "trust_data_digest": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31"
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:6a5d1eca6e876b99e0fcdc8050c59f0a2f7e3a2a5acac68604e4316e4b915d6a",
+    "digest": "sha256:c8a6b7c917b5b0d0eb18cb589a193ef6f31481abbeb3b122796578580a59d433",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
-      "ending_reason": "no_upload_before_the_idle_limit",
+      "ending_reason": "idle",
       "ended_at": "2026-11-25T06:45:00.000Z",
+      "units": 1,
       "unanswered_results": 0,
-      "stages_never_accepted": 1
+      "stages_never_accepted": 1,
+      "documents_never_accepted": 0,
+      "upload_budget_exceeded": null
     },
+    "replaces": null,
     "problems": [],
     "notes": [],
     "not_compared": []
   },
   "stage_trust_data_digests": {
-    "plan": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31",
-    "post_deploy": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31",
-    "pre_deploy": "sha256:137190538f14ad01e1c691ce3a2fa94063b308f5c5d3f9cd6d4eaffc51b82b31"
+    "plan": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "post_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "pre_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "properties": {
     "integrity": {
@@ -50,7 +54,7 @@
     "source_identity": {
       "state": "verified",
       "reason": "run_statement",
-      "detail": "the record names no repository, so only its commit is verified"
+      "detail": "the record names no repository, so only its commit is verified; the pipeline definition the CI system's identity token named for each job: example/payments/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
     },
     "approval_identity": {
       "state": "verified",
@@ -115,7 +119,7 @@
     "plan_age": {
       "state": "verified",
       "reason": "run_statement",
-      "detail": "210 seconds passed between the server receiving the plan-stage record and issuing the facts; the limit is 604800 seconds"
+      "detail": "210 seconds passed between the server receiving the plan-stage record and issuing the details; the limit is 604800 seconds"
     },
     "apply_job_approval_order": {
       "state": "verified",

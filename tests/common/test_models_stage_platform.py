@@ -38,7 +38,7 @@ def test_two_reports_of_one_stage_on_different_platforms_are_refused_with_no_pol
     assert plan.scanners is not None and [r.tool for r in plan.scanners.reports] == ["checkov", "trivy"]
     checkov, trivy = plan.scanners.reports
     scanners = plan.scanners.model_copy(
-        update={"reports": [checkov, trivy.model_copy(update={"platform": "windows-x86_64"})]}
+        update={"reports": [checkov, trivy.model_copy(update={"scanner_platform": "windows-x86_64"})]}
     )
     # The record's own checks would refuse it for its counts, so the copy is built unchecked and the rule called alone.
     changed = car.model_copy(

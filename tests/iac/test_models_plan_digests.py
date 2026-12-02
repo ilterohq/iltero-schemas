@@ -15,8 +15,8 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.iac.plan_digests import check_plan_digest_form, kept_plan_digest_problems
+from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from tests.conftest import VECTORS
-from tests.records import kept_files_by_digest
 
 _READER = {SKIP_INTEGRITY_CHECKS: True}
 
@@ -50,7 +50,12 @@ def _plans(name: str) -> KeptFiles:
         served_exceptions={},
         inputs={},
         identities={},
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
 
 

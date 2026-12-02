@@ -1,5 +1,5 @@
 """The results a verifier gives the six properties about the job that applies an infrastructure change: read from the
-checks' statuses and the facts kept, never from an evaluation, with bounded details."""
+checks' statuses and the details kept, never from an evaluation, with bounded details."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.verification import RESULT_DETAIL_MAX_LENGTH
-from iltero_schemas.models.iac.apply_job_facts import approvals_of_the_apply_job
+from iltero_schemas.models.iac.apply_job_details import approvals_of_the_apply_job
 from iltero_schemas.models.iac.apply_job_results import (
     ENDED_IN_ERROR,
     MAX_NAMED_ADDRESS_LENGTH,
@@ -34,8 +34,8 @@ def test_an_evaluation_that_ended_in_an_error_decides_nothing_and_the_detail_say
 def test_the_plan_age_detail_says_what_passed_between_receipt_and_issue() -> None:
     result = apply_job_results(_car("plan_older_than_its_limit_fails_its_plan_age_check"))["plan_age"]
     assert result.detail == (
-        "210 seconds passed between the server receiving the plan-stage record and issuing the facts; the limit is 60 "
-        "seconds"
+        "210 seconds passed between the server receiving the plan-stage record and issuing the details; the limit "
+        "is 60 seconds"
     )
 
 
@@ -54,8 +54,8 @@ def test_a_failed_replan_detail_names_the_count_and_the_first_address_as_the_rec
 def test_the_approvals_before_and_at_or_after_receipt_are_the_ones_the_timing_counts() -> None:
     car = _car(BEFORE)
     stage = car.stages[Stage.PRE_DEPLOY]
-    assert isinstance(stage.approvals, list) and stage.apply_job_facts is not None
-    before, after = approvals_of_the_apply_job(stage.apply_job_facts, stage.approvals)  # type: ignore[arg-type]
+    assert isinstance(stage.approvals, list) and stage.apply_job_details is not None
+    before, after = approvals_of_the_apply_job(stage.apply_job_details, stage.approvals)  # type: ignore[arg-type]
     assert [approval.id for approval in before] == ["approval-2"] and after == []
 
 

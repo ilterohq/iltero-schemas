@@ -6,24 +6,43 @@ that digest (``RecordListing``) and lists, in this order, every way the record s
 
 1. another run: the statement of another run, listed alone, since nothing else of it applies;
 2. a record of a run the server did not open;
-3. another unit, activity or environment;
+3. another unit (left out for a record the statement lists as refused, whose unit need not be one of the run's),
+   activity or environment;
 4. a record the statement refused (as a record or as an upload), lists as a conflicting upload, or does not list;
-5. other expected stages than the run's settings;
+5. other expected stages than the run's settings, then, for a record of an environment, other allowed pipeline
+   definitions than the settings (the unknown marker in their place is never the settings' list);
 6. for each stage of the record, in the order of the lifecycle: a stage the statement does not list; a served part the
    record keeps a copy of whose digest is not the one signed; a commit, or a repository where the record names one,
-   other than those of the CI job the server verified held the stage's token; other required assertions than the
-   settings; a reference time the record took from the server other than when the server issued the stage's facts, or
-   its token when it issued none; another served bundle than the settings; a served bundle signed by a key the reader's
-   trust set does not hold, or holds for another server than the statement's; another enforcement mode than the
-   settings, at a stage before the deployment (every stage after it enforces: the record model refuses an advisory
-   one); another served scanner check mapping than the settings;
+   other than those of the CI job the server verified held the stage's token; an evaluation input of the stage that
+   names another verified source than that CI job (``verified_sources``); other required assertions than the
+   settings; fewer unanswered results of the unit and stage, of assertions the stage holds no evaluation of, than the
+   required assertions the record's own coverage says it holds no evaluation of, at a stage where the statement does not
+   list the record as an earlier copy; a reference time the record took from the server other than the signed time its
+   activity binds the stage's server time to (``Activity.server_reference_times``): when the server issued the stage's
+   token, or the reply it served the stage, a stage it issued no reply differing; another served bundle than the
+   settings; a served bundle signed by a key the reader's trust set does not hold, or holds for another server than the
+   statement's; another enforcement mode than the settings, at a stage before the deployment (every stage after it
+   enforces: the record model refuses an advisory one); another served scanner check mapping than the settings; what the
+   stage says it was held to for its scanners (``Activity.stated_scan_settings``) other than the settings: other scanner
+   groups, then, at a stage that holds vulnerability scans, each database its scans matched against that is not the one
+   of its scanner and role the settings name, by its registry, digest, size, schema version or build time (the same
+   instant), another database age limit, and another scanner pin; for a unit that names the build the server accepted,
+   an image deploy's, its databases and scanner pin are compared with that build's, which the statement signs, not with
+   the settings; for the plan stage of an image build, a scanner report written before the stage's token was issued,
+   allowing ``RUNNER_CLOCK_ALLOWANCE_SECONDS`` for the runner's clock (there is no later bound: the statement does not
+   sign when the token expires, and the server checks that); a reply the statement says the server issued the stage
+   before it issued the stage's token, which the server never does: the CLI asks for the reply with the token;
 7. for an image deploy, another build than the one the server accepted.
 
 It never raises for a difference. An accepted record that a later one replaced at its stage is listed, with the note
-``record_not_the_one_that_counts``. A part the server signed for a stage that the record keeps no copy of (it keeps a
-marker or nothing) is not compared, and is returned in ``not_compared``. A stage's served exceptions are compared by
-the digest the record names for its copy, which is the digest of the copy's canonical JSON (RFC 8785), the form
-``payload.served_part_digest`` takes; the record's kept-file checks hold the copy to that digest.
+``record_not_the_one_that_counts``. When the statement names the upload that exceeded the run's upload budget, the
+record whose digest it names has the note ``record_exceeded_the_upload_budget``, and any other record the statement does
+not list the note ``record_may_have_been_refused_for_the_upload_budget``: the server refused every later upload without
+listing it. The upload budget never changes how a record is listed. A part the server signed for a stage that the record
+keeps no copy of (it keeps a marker or nothing) is not compared, and is returned in ``not_compared``, as is a stage's CI
+job when an evaluation input of the stage is not given or cannot be read. A stage's served
+exceptions are compared by the digest the record names for its copy, which is the digest of the copy's canonical JSON
+(RFC 8785), the form ``payload.served_part_digest`` takes; the record's kept-file checks hold the copy to that digest.
 """
 
 from __future__ import annotations
@@ -32,12 +51,16 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from iltero_schemas.canonical.common.encoding import digest_of
+from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.models.common.car import CAR, StageRecord
-from iltero_schemas.models.common.facts import NotReadByTheStage, ServerFactsUnavailable
-from iltero_schemas.models.common.fields import parse_timestamp
-from iltero_schemas.models.common.run_statement import (
+from iltero_schemas.models.common.fields import (
     RUN_STAGES,
+    nanoseconds_between,
+    parse_timestamp,
+)
+from iltero_schemas.models.common.run_statement import (
+    CI_JOB_OF_THE_EVALUATION_INPUTS,
     RecordListing,
     RunSettings,
     RunStatement,
@@ -45,11 +68,15 @@ from iltero_schemas.models.common.run_statement import (
     StageStatement,
     UnitStatement,
 )
+from iltero_schemas.models.common.run_statement_gaps import Gaps
 from iltero_schemas.models.common.stages import ADVISORY_STAGES
-from iltero_schemas.models.iac.apply_job_facts import ApplyJobFacts
+from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
+from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails
+from iltero_schemas.models.image.deploy import AcceptedBuild
 from iltero_schemas.statement.packaged import unpackaged_record_digest
-from iltero_schemas.statement.payload import apply_job_facts_digest, served_part_digest
+from iltero_schemas.statement.payload import apply_job_details_digest, served_part_digest
 from iltero_schemas.statement.reasons import (
+    ALLOWED_PIPELINE_DEFINITIONS_DIFFER,
     ANOTHER_ACTIVITY,
     ANOTHER_BUILD,
     ANOTHER_ENVIRONMENT,
@@ -60,17 +87,23 @@ from iltero_schemas.statement.reasons import (
     CI_JOB_DIFFERS,
     ENFORCEMENT_MODE_DIFFERS,
     EXPECTED_STAGES_DIFFER,
+    RECORD_EXCEEDED_THE_UPLOAD_BUDGET,
     RECORD_IS_A_CONFLICTING_UPLOAD,
+    RECORD_MAY_HAVE_BEEN_REFUSED_FOR_THE_UPLOAD_BUDGET,
     RECORD_NOT_LISTED,
     RECORD_NOT_THE_ONE_THAT_COUNTS,
     RECORD_REFUSED_BY_THE_SERVER,
     REFERENCE_TIME_DIFFERS,
+    REPLY_ISSUED_BEFORE_TOKEN_ISSUED,
     REQUIRED_ASSERTIONS_DIFFER,
+    REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED,
     RUN_NOT_OPENED_BY_THE_SERVER,
     SCANNER_CHECK_MAPPING_DIFFERS,
     SERVED_PART_DIFFERS,
     STAGE_NOT_LISTED,
 )
+from iltero_schemas.statement.scan_settings import scan_settings_differences, scanner_report_before_the_token
+from iltero_schemas.statement.verified_sources import verified_source_differences
 from iltero_schemas.statement.verify import Key, VerifiedRunStatement
 from iltero_schemas.trust import SigningKey
 
@@ -95,8 +128,9 @@ class ServedPartDiffers(StatementDifference):
 
 @dataclass(frozen=True)
 class NotCompared:
-    """A part the server signed for a stage that the record keeps no copy of, by the stage and the part's name in
-    ``ServedPartDigests``."""
+    """A part of a stage the comparison could not make: one the server signed that the record keeps no copy of, by the
+    part's name in ``ServedPartDigests``, or the CI job of the stage's evaluation inputs
+    (``CI_JOB_OF_THE_EVALUATION_INPUTS``) when an input is not given or cannot be read."""
 
     stage: str
     part: str
@@ -125,11 +159,11 @@ def kept_served_parts(stage: StageRecord) -> ServedPartDigests:
         if isinstance(stage.approvals, list)
         else None,
         commit_review=None
-        if commit_review is None or isinstance(commit_review, (ServerFactsUnavailable, NotReadByTheStage))
+        if commit_review is None or isinstance(commit_review, (NotSuppliedByTheServer, NotReadByTheStage))
         else served_part_digest(commit_review.model_dump(mode="json", by_alias=True)),
         served_exceptions=None if stage.served_exceptions is None else stage.served_exceptions.digest,
-        apply_job_facts=apply_job_facts_digest(stage.apply_job_facts)
-        if isinstance(stage.apply_job_facts, ApplyJobFacts)
+        apply_job_details=apply_job_details_digest(stage.apply_job_details)
+        if isinstance(stage.apply_job_details, ApplyJobDetails)
         else None,
     )
 
@@ -139,7 +173,7 @@ def _listing(
 ) -> tuple[RecordListing, str | None]:
     """How the statement lists the record, and the record that replaced it."""
     gaps = statement.predicate.gaps
-    if record_digest in {refused.digest for refused in [*gaps.refused_records, *gaps.refused_uploads]}:
+    if record_digest in {refused.digest for refused in gaps.refusals}:
         return "refused", None
     if any(subject.name == car.unit and subject.record_digest == record_digest for subject in statement.subject):
         return "subject", None
@@ -208,25 +242,63 @@ def _ci_job(name: str, car: CAR, signed: StageStatement) -> list[StatementDiffer
 @dataclass(frozen=True)
 class _Run:
     """What a record's stages are compared with besides the statement's stages: the run's settings, the server that
-    opened it, and the trust set the reader holds."""
+    opened it, the trust set the reader holds, the record's unit and digest, the statement's gaps, and the build the
+    server accepted for the unit (None for a unit that names none), and the record's kept evaluation inputs."""
 
     settings: RunSettings
     server: str
     keys: Mapping[str, SigningKey]
+    unit: str
+    record_digest: str
+    gaps: Gaps
+    accepted_build: AcceptedBuild | None
+    inputs: Mapping[str, bytes]
 
 
-def _held_to_the_settings(stage: StageRecord, signed: StageStatement, run: _Run) -> list[str]:
-    """The codes of the ways ``stage`` was not held to the run's settings, the server's times and its keys."""
+def _server_time_differs(car: CAR, stage: StageRecord, signed: StageStatement) -> bool:
+    """Whether ``stage`` took its reference time from the server, and it is not the signed time its activity binds
+    the stage's server time to; a stage the server issued no reply differs when that time is when it issued one."""
+    if stage.reference_time.source != "server":
+        return False
+    bound = ACTIVITIES[car.change.activity].server_reference_times.get(stage.stage)
+    if bound == "token_issued_at":
+        signed_time: str | None = signed.token_issued_at
+    else:
+        signed_time = signed.reply.issued_at if bound == "reply_issued_at" and signed.reply is not None else None
+    return signed_time is None or parse_timestamp(stage.reference_time.value) != parse_timestamp(signed_time)
+
+
+def _left_out_not_listed(stage: StageRecord, signed: StageStatement, run: _Run) -> bool:
+    """Whether the statement lists fewer unanswered results of the unit at ``stage`` than the required assertions the
+    record's own coverage holds no evaluation of, counting only assertions the stage holds no evaluation of: an
+    assertion it evaluated, with any status, answers itself. The record is one that stands at the stage, not an earlier
+    copy a later record replaced there. The record names how many required assertions it left out, not which: their
+    ids are only in the stage's kept assertion index."""
+    if any(accepted.digest == run.record_digest and not accepted.counts for accepted in signed.accepted_records):
+        return False
+    coverage = stage.coverage
+    answered = {key.rpartition("@")[0] for key in coverage.subjects_per_assertion}
+    left_out = coverage.assertions_required.value - len(coverage.subjects_per_assertion)
+    listed = {
+        gap.assertion
+        for gap in run.gaps.unanswered_results
+        if gap.unit == run.unit and gap.stage == signed.stage and gap.assertion not in answered
+    }
+    return len(listed) < left_out
+
+
+def _held_to_the_settings(car: CAR, stage: StageRecord, signed: StageStatement, run: _Run) -> list[str]:
+    """The codes of the ways ``stage`` was not held to the run's settings and gaps, the server's times and its keys."""
     settings = run.settings
     found: list[str] = []
     if settings.required_assertion_digests.get(signed.stage) != (
         stage.coverage.assertions_required.required_assertion_digest
     ):
         found.append(REQUIRED_ASSERTIONS_DIFFER)
-    if stage.reference_time.source == "server":
-        issued = signed.facts.issued_at if signed.facts is not None else signed.token_issued_at
-        if parse_timestamp(stage.reference_time.value) != parse_timestamp(issued):
-            found.append(REFERENCE_TIME_DIFFERS)
+    if _left_out_not_listed(stage, signed, run):
+        found.append(REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED)
+    if _server_time_differs(car, stage, signed):
+        found.append(REFERENCE_TIME_DIFFERS)
     bundle = stage.execution.bundle
     if (
         bundle is not None
@@ -253,7 +325,9 @@ def _held_to_the_settings(stage: StageRecord, signed: StageStatement, run: _Run)
 _SETTINGS_SENTENCES = {
     REQUIRED_ASSERTIONS_DIFFER: "the assertions the {} stage was required to evaluate are not those of the run's "
     "settings",
-    REFERENCE_TIME_DIFFERS: "the {} stage's reference time is not when the server issued its facts or its token",
+    REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED: "the {} stage left out required assertions that the run statement does not "
+    "list as unanswered",
+    REFERENCE_TIME_DIFFERS: "the {} stage's reference time is not the time the run statement signs for its server time",
     BUNDLE_DIFFERS: "the {} stage loaded another bundle than the one the run's settings name",
     BUNDLE_OF_ANOTHER_SERVER: "the {} stage loaded a bundle signed by a key that is not one of the server that opened "
     "the run",
@@ -268,22 +342,66 @@ def _stage_differences(
     """How one stage of ``car`` differs from what the statement signs of it, in the order the module describes."""
     name = stage.stage.value
     found = _served_parts(name, stage, signed, not_compared) + _ci_job(name, car, signed)
+    source_differences, inputs_unread = verified_source_differences(car, signed, run.inputs)
+    found += [StatementDifference(code, sentence) for code, sentence in source_differences]
+    if inputs_unread:
+        not_compared.append(NotCompared(name, CI_JOB_OF_THE_EVALUATION_INPUTS))
     found += [
         StatementDifference(code, _SETTINGS_SENTENCES[code].format(name))
-        for code in _held_to_the_settings(stage, signed, run)
+        for code in _held_to_the_settings(car, stage, signed, run)
     ]
+    found += [
+        StatementDifference(code, sentence)
+        for code, sentence in [
+            *scan_settings_differences(car, stage, run.settings, run.accepted_build),
+            *scanner_report_before_the_token(car, stage, signed),
+        ]
+    ]
+    if signed.reply is not None and nanoseconds_between(signed.token_issued_at, signed.reply.issued_at) < 0:
+        found.append(
+            StatementDifference(
+                REPLY_ISSUED_BEFORE_TOKEN_ISSUED,
+                f"the run statement says the server issued the {name} stage its reply before it issued the stage's "
+                "token",
+            )
+        )
     return found
+
+
+def _notes(listed_as: RecordListing, record_digest: str, gaps: Gaps) -> list[StatementDifference]:
+    """What the comparison says that is not a difference: an accepted record a later one replaced, the record whose
+    upload exceeded the run's upload budget, or a record not listed of a run that exceeded it."""
+    notes: list[StatementDifference] = []
+    if listed_as == "earlier_copy":
+        replaced = "a later record replaced this one at its stage"
+        notes.append(StatementDifference(RECORD_NOT_THE_ONE_THAT_COUNTS, replaced))
+    exceeded = gaps.upload_budget_exceeded
+    if exceeded is not None and exceeded.received_digest == record_digest:
+        exceeding = "this record's upload is the one that exceeded the run's upload budget"
+        notes.append(StatementDifference(RECORD_EXCEEDED_THE_UPLOAD_BUDGET, exceeding))
+    elif exceeded is not None and listed_as == "not_listed":
+        notes.append(
+            StatementDifference(
+                RECORD_MAY_HAVE_BEEN_REFUSED_FOR_THE_UPLOAD_BUDGET,
+                "the run exceeded its upload budget and the server refused every later upload without listing it, so "
+                "this record may have been refused for the budget",
+            )
+        )
+    return notes
 
 
 def compare_record(
     car: CAR,
     verified: VerifiedRunStatement[Key],
     keys: Mapping[str, SigningKey],
+    inputs: Mapping[str, bytes],
     unpackaged_paths: Mapping[str, str] | None = None,
 ) -> RecordComparison:
     """``car`` compared with ``verified``, a statement ``verify.verify_run_statement`` verified against the trust set
-    ``keys``, which the stages' bundle keys are looked up in. ``unpackaged_paths`` is given exactly when ``car`` is a
-    packaged record: the paths its path fields held before it was packaged (``packaged.package_record``).
+    ``keys``, which the stages' bundle keys are looked up in. ``inputs`` are the evaluation inputs the record's stages
+    kept, by the digest each evaluation names its input by (``KeptFiles.inputs``). ``unpackaged_paths`` is given exactly
+    when ``car`` is a packaged record: the paths its path fields held before it was packaged
+    (``packaged.package_record``).
 
     Raises ``packaged.PackagedRecordError`` when those paths do not make the record it was packaged from.
     """
@@ -304,25 +422,39 @@ def compare_record(
             StatementDifference(RUN_NOT_OPENED_BY_THE_SERVER, "the record says the server did not open its run")
         )
     unit = next((listed for listed in predicate.units if listed.unit == car.unit), None)
-    if unit is None:
+    listed_as, replaced_by = _listing(car, record_digest, unit, statement)
+    # A refused record's unit need not be one of the run's: the refusal is the difference that matters.
+    if unit is None and listed_as != "refused":
         found.append(StatementDifference(ANOTHER_UNIT, "the record's unit is not a unit of the run statement"))
     if car.change.activity != run.activity:
         found.append(StatementDifference(ANOTHER_ACTIVITY, "the record's activity is not the run's"))
     if car.subject.environment_name != run.environment:
         found.append(StatementDifference(ANOTHER_ENVIRONMENT, "the record's environment is not the run's"))
-    listed_as, replaced_by = _listing(car, record_digest, unit, statement)
     if listed_as in _LISTING_DIFFERENCES:
         found.append(_LISTING_DIFFERENCES[listed_as])
-    notes = (
-        [StatementDifference(RECORD_NOT_THE_ONE_THAT_COUNTS, "a later record replaced this one at its stage")]
-        if listed_as == "earlier_copy"
-        else []
-    )
+    notes = _notes(listed_as, record_digest, predicate.gaps)
     settings = predicate.settings
     if [stage.value for stage in car.expected_stages] != settings.expected_stages:
         found.append(StatementDifference(EXPECTED_STAGES_DIFFER, "the record's expected stages are not the run's"))
+    environment = car.subject.environment
+    if environment is not None and environment.allowed_pipeline_definitions != settings.allowed_pipeline_definitions:
+        found.append(
+            StatementDifference(
+                ALLOWED_PIPELINE_DEFINITIONS_DIFFER,
+                "the pipeline definitions the record's environment allows are not those of the run's settings",
+            )
+        )
     not_compared: list[NotCompared] = []
-    against = _Run(settings, verified.key.server, keys)
+    against = _Run(
+        settings,
+        verified.key.server,
+        keys,
+        car.unit,
+        record_digest,
+        predicate.gaps,
+        unit.accepted_build if unit is not None else None,
+        inputs,
+    )
     if unit is not None:
         signed_stages: dict[str, StageStatement] = {signed.stage: signed for signed in unit.stages}
         for stage, kept in sorted(car.stages.items(), key=lambda item: RUN_STAGES.index(item[0].value)):

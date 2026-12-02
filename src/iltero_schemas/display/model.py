@@ -10,6 +10,8 @@ and the word.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
+from types import MappingProxyType
 from typing import Annotated, Literal
 
 from pydantic import AfterValidator, Field, model_validator
@@ -28,6 +30,12 @@ MAX_WORD_LENGTH = 64
 # The outcomes of the CLI's process that no record holds: ``stopped``, a stage that stopped before it could judge the
 # change (a usage, input, integrity or connection problem).
 ProcessOutcome = Literal["stopped"]
+# Why the CLI's process stopped a stage, by outcome: ``vulnerability_database_changed_during_scan``, the vulnerability
+# database folder changed while a scanner ran, so the stage stops and writes no record.
+VULNERABILITY_DATABASE_CHANGED_DURING_SCAN = "vulnerability_database_changed_during_scan"
+PROCESS_OUTCOME_REASONS: Mapping[str, frozenset[str]] = MappingProxyType(
+    {"stopped": frozenset({VULNERABILITY_DATABASE_CHANGED_DURING_SCAN})}
+)
 Tone = Literal["positive", "negative", "caution", "neutral"]
 Icon = Literal["check", "cross", "dash", "question", "circle", "warning", "info", "stop"]
 _PRINTABLE_ASCII = re.compile(r"[ -~]+")
@@ -102,6 +110,50 @@ class VerdictWords(Word):
     reasons: dict[str, Text]
 
 
+class ProcessOutcomeWords(Word):
+    """An outcome of the CLI's process, and a sentence with its next step for each reason it is given."""
+
+    reasons: dict[str, Text]
+
+
+# The keys of the age limit sentences beside the server's sources (``setting_sources.SettingSource``), which only a
+# display gives: ``this_run``, a limit a run the Iltero CLI opened was given; ``source_not_shown``, a tracked run's
+# limit whose source no verified run statement that agrees with the record shows. A run given no limit has no limit
+# sentence: the status reason ``vulnerability_database_age_limit_not_set`` says so beside the same checks.
+THIS_RUN_SOURCE = "this_run"
+NOT_SHOWN_SOURCE = "source_not_shown"
+DISPLAY_ONLY_AGE_LIMIT_KEYS = frozenset({THIS_RUN_SOURCE, NOT_SHOWN_SOURCE})
+
+
+class VulnerabilityDatabaseAgeNotes(StrictModel):
+    """How old the oldest vulnerability database a stage's scans matched against was at the stage's reference time
+    (``age``, from ``database_age.oldest_counted_database_age``), then ``limit``'s sentence for where the stage's age
+    limit came from (a source of ``setting_sources.SettingSource``, or one of ``DISPLAY_ONLY_AGE_LIMIT_KEYS``), then
+    ``downloaded_from_a_mirror`` for each database the server served from a mirror the organization declared."""
+
+    age: Text
+    limit: dict[str, Text]
+    downloaded_from_a_mirror: Text
+
+
+class ScanNamesAnotherImageNotes(StrictModel):
+    """Beside a scan whose reason is ``scan_names_another_image``: ``manifest`` when the kept files name another
+    platform image's digest (Grype's report or package list, or Trivy's kept manifest), ``configuration`` when a Trivy
+    report names another image configuration than the platform image's kept manifest."""
+
+    manifest: Text
+    configuration: Text
+
+
+class PlaceholderWords(StrictModel):
+    """The words a display puts in a placeholder the record holds no value for: ``platform_not_named``, for
+    ``{platform}`` when the image index names no platform for the platform image, or the image was pushed as a single
+    manifest; ``version_not_stated``, for ``{installed_version}`` when the scanner wrote none."""
+
+    platform_not_named: ShortText
+    version_not_stated: ShortText
+
+
 class Notes(StrictModel):
     """The notes a report adds to a result or a gate, each a sentence of its own.
 
@@ -112,6 +164,14 @@ class Notes(StrictModel):
     ``every_failure_excepted``: every failure was excepted, so the gate let the pipeline go on.
     ``advisory_let_through``: shown only when advisory mode let a result not met or undecided through.
     ``incomplete_stopped``: an incomplete verdict stops the pipeline even in advisory mode.
+    ``vulnerability_gap_from_the_build``: at an image deploy, beside a vulnerability scan's reason that comes from the
+    build's scans (``vulnerability_markers.FROM_THE_BUILD_AT_A_DEPLOY``).
+    ``vulnerability_finding_not_excepted`` and ``vulnerability_finding_excepted``: at an image deploy, one line for each
+    finding a failed vulnerability check fails on, those no exception covers first, each followed by the
+    ``no_exception_in_force`` note about it, if any. ``vulnerability_database_age``: beside the vulnerability checks of
+    every stage whose scans matched against databases. ``scan_names_another_image``: beside a scan of another image.
+    ``scanner_settings_not_checked``: beside the vulnerability checks, for each kept report a pipeline ran that does not
+    show the settings it ran with.
     """
 
     served_exception: Text
@@ -122,6 +182,12 @@ class Notes(StrictModel):
     every_failure_excepted: Text
     advisory_let_through: Text
     incomplete_stopped: Text
+    vulnerability_gap_from_the_build: Text
+    vulnerability_finding_not_excepted: Text
+    vulnerability_finding_excepted: Text
+    vulnerability_database_age: VulnerabilityDatabaseAgeNotes
+    scan_names_another_image: ScanNamesAnotherImageNotes
+    scanner_settings_not_checked: Text
 
 
 class TrustLevelWords(StrictModel):
@@ -153,6 +219,26 @@ class PropertyWords(StrictModel):
         return self
 
 
+class AuditPackageWords(StrictModel):
+    """The sentences a reader prints when it verifies an audit package (``audit_package.runs`` and
+    ``audit_package.cited_files``).
+
+    ``checks``: what verifying checks. ``does_not_prove``: what it does not show, one sentence each, printed after
+    ``checks``. ``record_with_its_cited_files``: a record whose cited files are all in the package.
+    ``record_without_its_cited_files``: a record whose cited files are not, with the placeholders ``unit``, ``files``
+    (each file as its path, digest and size, separated by commas) and ``record_verify_command`` (the command of the
+    reader's own tool that verifies a record with its run statement: the contract names none). ``no_run``: a package
+    that holds no run. ``server_file``: printed after each file the server added.
+    """
+
+    checks: Text
+    does_not_prove: list[Text]
+    record_with_its_cited_files: Text
+    record_without_its_cited_files: Text
+    no_run: Text
+    server_file: Text
+
+
 class DisplayWords(StrictModel):
     """The display words file's shape. That it has exactly one entry for each code the contract defines, and none
     extra, is ``complete.completeness_problems``, which ``words.read_display_words`` applies."""
@@ -167,6 +253,11 @@ class DisplayWords(StrictModel):
     notes: Notes
     trust_levels: dict[str, TrustLevelWords]
     signed_by: dict[str, Text]
+    # Beside a run statement that verified and replaces another, the sentence for why the server re-issued it
+    # (``run_statement.RunStatementReissueReason``).
+    reissued_run_statement: dict[str, Text]
+    placeholder_words: PlaceholderWords
     verification_states: dict[str, Word]
     verification_properties: dict[str, PropertyWords]
-    process_outcomes: dict[str, Word]
+    process_outcomes: dict[str, ProcessOutcomeWords]
+    audit_package: AuditPackageWords

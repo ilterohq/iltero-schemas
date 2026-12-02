@@ -1,22 +1,27 @@
 """Write the scanner pin from the upstream releases, checking each one, or check that it is up to date.
 
 The scanner pin (``src/iltero_schemas/scanners/common/PIN.json``) names the scanner releases the Iltero CLI runs itself,
-and what each one is: for Trivy, each platform's release archive and the program inside it; for Checkov, a hash lock of
-its Python packages for each platform and Python version. A maintainer runs this script when the pin changes; it
-reaches the network, so it never runs in tests or at evaluation time.
+and what each one is: for a signed program, such as Trivy or Grype, each platform's release archive and the program
+inside it; for Checkov, a hash lock of its Python packages for each platform and Python version. A maintainer runs this
+script when the pin changes; it reaches the network, so it never runs in tests or at evaluation time.
 
-For Trivy it downloads the release's checksums file and verifies its signature with cosign against the exact identity
-of Trivy's release workflow at the release's tag commit, downloads each platform's archive, refuses one whose digest
-differs from the signed checksums, and hashes the one program inside. For Checkov it verifies the wheel's PyPI
-provenance against the pinned publisher, resolves the packages for each target with a pinned uv, wheels only and
-nothing published after the cut-off, and keeps one wheel per package. A release, or a cut-off, less than the
-waiting period old is refused.
+For each signed program it downloads the release's checksums file and its Sigstore bundle, reads the signer bindings
+the bundle's certificate states and refuses any that differ from the ones ``scanner_pin_signatures.SIGNED_PROGRAMS``
+gives (the workflow identity, issuer, repository and owner ids, ref, trigger, runner, token subject, and the commit the
+release tag names), verifies the signature with cosign against the same identity, repository, ref, trigger and
+commit, downloads each platform's archive, refuses one whose digest differs from the signed checksums, and hashes the
+one program inside. For Checkov it verifies the wheel's PyPI provenance against the pinned publisher, resolves the
+packages for each target with a pinned uv, wheels only and nothing published after the cut-off, and keeps one wheel per
+package. A release, or a cut-off, younger than the 14-day waiting period is refused; a signed program's release
+younger than that is pinned only with ``--pinned-early-reason TOOL=REASON``, and the pin records the reason. The pin
+records when it was written (``pinned_at``); ``check`` measures the waiting period against that time again.
 
 Usage:
-  python scripts/refresh_scanner_pin.py write --trivy VERSION --checkov VERSION --resolved-before TIME
+  python scripts/refresh_scanner_pin.py write --program TOOL=VERSION [--program TOOL=VERSION ...]
+      [--pinned-early-reason TOOL=REASON] --checkov VERSION --resolved-before TIME
   python scripts/refresh_scanner_pin.py check
 (``write`` replaces the pin; ``check`` works it out again from the values the pin records and compares the bytes.
-Run it without ``-I``: it imports ``scanner_pin_wheels.py`` from its own folder.)
+Run it without ``-I``: it imports ``scanner_pin_wheels.py`` and ``scanner_pin_signatures.py`` from its own folder.)
 """
 
 from __future__ import annotations
@@ -33,22 +38,25 @@ import sys
 import tempfile
 import urllib.request
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from pathlib import Path
 
+from scanner_pin_signatures import (
+    SIGNED_PROGRAMS,
+    SignedProgramSource,
+    binding_differences,
+    certificate_bindings,
+    waiting_period_problem,
+)
 from scanner_pin_wheels import MAX_BYTES, LockTarget, checksums_of, extract_program, lock_lines, wheel_lines
+
+from iltero_schemas.scanners.common.pin import WAITING_PERIOD
 
 PIN_DIR = Path(__file__).resolve().parents[1] / "src" / "iltero_schemas" / "scanners" / "common"
 # The tools the refresh uses, each at the exact version reviewed with it; another version is refused.
 UV_VERSION = "0.13.7"
 COSIGN_VERSION = "3.1.4"
 PYPI_ATTESTATIONS_VERSION = "0.0.31"
-# How long a release must have been published before the cut-off: a release that is broken or compromised has time to
-# be found first.
-WAITING_PERIOD = timedelta(days=14)
-TRIVY_REPOSITORY = "aquasecurity/trivy"
-TRIVY_IDENTITY = "https://github.com/aquasecurity/trivy/.github/workflows/reusable-release.yaml@refs/tags/{tag}"
-OIDC_ISSUER = "https://token.actions.githubusercontent.com"
 # The publisher Checkov's PyPI provenance must name: its GitHub repository, release workflow and environment.
 CHECKOV_PUBLISHER = {
     "kind": "GitHub",
@@ -57,27 +65,6 @@ CHECKOV_PUBLISHER = {
     "environment": "release",
 }
 PYPI_INDEX = "https://pypi.org/simple"
-
-
-@dataclass(frozen=True)
-class TrivyAsset:
-    """One platform's Trivy archive, in the policy evaluator's platform words."""
-
-    platform: str
-    archive: str
-    archive_format: str
-    program: str
-
-
-def trivy_assets(version: str) -> list[TrivyAsset]:
-    """The archive of each platform the pin covers, by the names Trivy's release gives them."""
-    return [
-        TrivyAsset("darwin-aarch64", f"trivy_{version}_macOS-ARM64.tar.gz", "tar.gz", "trivy"),
-        TrivyAsset("darwin-x86_64", f"trivy_{version}_macOS-64bit.tar.gz", "tar.gz", "trivy"),
-        TrivyAsset("linux-aarch64", f"trivy_{version}_Linux-ARM64.tar.gz", "tar.gz", "trivy"),
-        TrivyAsset("linux-x86_64", f"trivy_{version}_Linux-64bit.tar.gz", "tar.gz", "trivy"),
-        TrivyAsset("windows-x86_64", f"trivy_{version}_windows-64bit.zip", "zip", "trivy.exe"),
-    ]
 
 
 # Each Checkov lock: the platform in the policy evaluator's words, the wheel platform it was resolved for, the
@@ -135,10 +122,10 @@ def _waited(published: str, newest_allowed: datetime) -> None:
         raise SystemExit(f"a release published at {published} is within the waiting period")
 
 
-def tag_commit(tag: str, git: str, home: str) -> str:
-    """The commit a tag of Trivy's repository names: an annotated tag's target, or a lightweight tag's own commit."""
+def tag_commit(repository: str, tag: str, git: str, home: str) -> str:
+    """The commit a tag of ``repository`` names: an annotated tag's target, or a lightweight tag's own commit."""
     lines = _run(
-        git, "ls-remote", f"https://github.com/{TRIVY_REPOSITORY}", f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}",
+        git, "ls-remote", f"https://github.com/{repository}", f"refs/tags/{tag}", f"refs/tags/{tag}^{{}}",
         env=_minimal_environment(home),
     )  # fmt: skip
     refs: dict[str, str] = {}
@@ -151,35 +138,59 @@ def tag_commit(tag: str, git: str, home: str) -> str:
     return commit
 
 
-def _trivy(version: str, newest_allowed: datetime, out: Path, tools: dict[str, str], home: str) -> dict[str, object]:
-    tag = f"v{version}"
-    release = json.loads(_fetch(f"https://api.github.com/repos/{TRIVY_REPOSITORY}/releases/tags/{tag}"))
-    _waited(release["published_at"].replace("Z", "+00:00"), newest_allowed)
-    source = f"https://github.com/{TRIVY_REPOSITORY}/releases/download/{tag}"
-    checksums_file, bundle_file = f"trivy_{version}_checksums.txt", f"trivy_{version}_checksums.txt.sigstore.json"
-    checksums, bundle = _fetch(f"{source}/{checksums_file}"), _fetch(f"{source}/{bundle_file}")
+@dataclass(frozen=True)
+class SignedProgramRequest:
+    """One signed program to pin: its release, when the pin is written, and the reason it is pinned before its waiting
+    period ended, if it is."""
+
+    tool: str
+    version: str
+    pinned_at: datetime
+    pinned_early_reason: str | None
+
+
+def _signed_program(request: SignedProgramRequest, out: Path, tools: dict[str, str], home: str) -> dict[str, object]:
+    """The pin entry of one signed program's release, refused when it is younger than the waiting period at the
+    request's ``pinned_at`` and the request gives no reason."""
+    source: SignedProgramSource = SIGNED_PROGRAMS[request.tool]
+    version, tag = request.version, f"v{request.version}"
+    release = json.loads(_fetch(f"https://api.github.com/repos/{source.repository}/releases/tags/{tag}"))
+    published = datetime.fromisoformat(release["published_at"].replace("Z", "+00:00"))
+    problem = waiting_period_problem(published, request.pinned_at, request.pinned_early_reason)
+    if problem is not None:
+        raise SystemExit(f"{request.tool} {version}: {problem}")
+    download = f"https://github.com/{source.repository}/releases/download/{tag}"
+    checksums_file = source.checksums_file.format(version=version)
+    bundle_file = f"{checksums_file}.sigstore.json"
+    checksums, bundle = _fetch(f"{download}/{checksums_file}"), _fetch(f"{download}/{bundle_file}")
     (out / checksums_file).write_bytes(checksums)
     (out / bundle_file).write_bytes(bundle)
-    commit = tag_commit(tag, tools["git"], home)
-    identity = TRIVY_IDENTITY.format(tag=tag)
+    commit = tag_commit(source.repository, tag, tools["git"], home)
+    expected = source.bindings(tag, commit)
+    stated = certificate_bindings(bundle)
+    differences = binding_differences(stated, expected)
+    if differences:
+        raise SystemExit(f"{request.tool} {version}: " + "; ".join(differences))
     _run(
         tools["cosign"], "verify-blob", "--bundle", str(out / bundle_file),
-        "--certificate-identity", identity, "--certificate-oidc-issuer", OIDC_ISSUER,
-        "--certificate-github-workflow-repository", TRIVY_REPOSITORY,
-        "--certificate-github-workflow-ref", f"refs/tags/{tag}",
-        "--certificate-github-workflow-trigger", "push",
+        "--certificate-identity", expected["certificate_identity"],
+        "--certificate-oidc-issuer", expected["certificate_oidc_issuer"],
+        "--certificate-github-workflow-repository", source.repository,
+        "--certificate-github-workflow-ref", expected["source_repository_ref"],
+        "--certificate-github-workflow-trigger", expected["workflow_trigger"],
         "--certificate-github-workflow-sha", commit,
         str(out / checksums_file), env=_minimal_environment(home),
     )  # fmt: skip
     signed = checksums_of(checksums.decode("utf-8"))
-    programs: dict[str, object] = {}
-    for asset in trivy_assets(version):
-        archive = _fetch(f"{source}/{asset.archive}")
-        if _sha256(archive) != signed.get(asset.archive):
-            raise SystemExit(f"{asset.archive}: its digest is not the one the signed checksums give")
+    platforms: dict[str, object] = {}
+    for asset in source.assets:
+        name = asset.archive.format(version=version)
+        archive = _fetch(f"{download}/{name}")
+        if _sha256(archive) != signed.get(name):
+            raise SystemExit(f"{name}: its digest is not the one the signed checksums give")
         program = extract_program(archive, asset.archive_format, asset.program)
-        programs[asset.platform] = {
-            "archive": asset.archive,
+        platforms[asset.platform] = {
+            "archive": name,
             "archive_format": asset.archive_format,
             "archive_sha256": _sha256(archive),
             "archive_size_bytes": len(archive),
@@ -187,21 +198,21 @@ def _trivy(version: str, newest_allowed: datetime, out: Path, tools: dict[str, s
             "program_sha256": _sha256(program),
             "program_size_bytes": len(program),
         }
-    log_index = json.loads(bundle)["verificationMaterial"]["tlogEntries"][0]["logIndex"]
     return {
         "version": version,
         "release_tag": tag,
         "release_commit": commit,
         "published_at": release["published_at"],
-        "download_url": source,
+        "pinned_at": _pin_time(request.pinned_at),
+        "pinned_early_reason": request.pinned_early_reason,
+        "download_url": download,
         "checksums_file": checksums_file,
         "signature": {
             "bundle_file": bundle_file,
-            "certificate_identity": identity,
-            "certificate_oidc_issuer": OIDC_ISSUER,
-            "transparency_log_index": int(log_index),
+            **expected,
+            "transparency_log_index": stated["transparency_log_index"],
         },
-        "programs": programs,
+        "platforms": platforms,
     }
 
 
@@ -237,8 +248,11 @@ def _publisher(version: str, filename: str) -> dict[str, str]:
 
 
 def _checkov(
-    version: str, resolved_before: datetime, newest_allowed: datetime, out: Path, work: Path, tools: dict[str, str]
+    version: str, resolved_before: datetime, pinned_at: datetime, out: Path, work: Path, tools: dict[str, str]
 ) -> dict[str, object]:
+    newest_allowed = pinned_at - WAITING_PERIOD
+    if resolved_before > newest_allowed:
+        raise SystemExit("the cut-off of the Python packages is within the waiting period")
     project = json.loads(_fetch(f"https://pypi.org/pypi/checkov/{version}/json"))
     wheels = [f for f in project["urls"] if f["filename"].endswith("-py3-none-any.whl")]
     if len(wheels) != 1:
@@ -285,6 +299,7 @@ def _checkov(
     return {
         "version": version,
         "published_at": wheel["upload_time_iso_8601"],
+        "pinned_at": _pin_time(pinned_at),
         "index_url": PYPI_INDEX,
         "resolved_before": resolved_before.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "wheel": {
@@ -302,8 +317,19 @@ def _project_files(name: str, version: str) -> list[dict[str, object]]:
     return files
 
 
-def _build(trivy: str, checkov: str, resolved_before: datetime, newest_allowed: datetime, out: Path) -> None:
-    """Write the pin into ``out``; every release must have been published by ``newest_allowed``."""
+def _pin_time(moment: datetime) -> str:
+    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _build(
+    programs: list[SignedProgramRequest],
+    checkov: str,
+    resolved_before: datetime,
+    checkov_pinned_at: datetime,
+    out: Path,
+) -> None:
+    """Write the pin into ``out``; every release must be older than the waiting period at its ``pinned_at`` unless its
+    request gives the reason it is not."""
     git = shutil.which("git")
     if git is None:
         raise SystemExit("git is needed on PATH")
@@ -315,10 +341,25 @@ def _build(trivy: str, checkov: str, resolved_before: datetime, newest_allowed: 
     }
     with tempfile.TemporaryDirectory() as scratch:
         pin = {
-            "trivy": _trivy(trivy, newest_allowed, out, tools, scratch),
-            "checkov": _checkov(checkov, resolved_before, newest_allowed, out, Path(scratch), tools),
+            "programs": {
+                request.tool: _signed_program(request, out, tools, scratch)
+                for request in sorted(programs, key=lambda request: request.tool)
+            },
+            "checkov": _checkov(checkov, resolved_before, checkov_pinned_at, out, Path(scratch), tools),
         }
     (out / "PIN.json").write_text(json.dumps(pin, indent=2) + "\n", encoding="utf-8")
+
+
+def program_requests(programs: list[str], reasons_given: list[str], pinned_at: datetime) -> list[SignedProgramRequest]:
+    """The signed programs ``--program TOOL=VERSION`` names, each once and each one the refresh knows, pinned at
+    ``pinned_at``, with the reasons ``--pinned-early-reason TOOL=REASON`` gives, each for a program named."""
+    versions = dict(value.split("=", 1) for value in programs if "=" in value)
+    reasons = dict(value.split("=", 1) for value in reasons_given if "=" in value)
+    if len(versions) != len(programs) or not set(versions) <= set(SIGNED_PROGRAMS):
+        raise SystemExit(f"each --program is TOOL=VERSION, each tool once and one of {sorted(SIGNED_PROGRAMS)}")
+    if len(reasons) != len(reasons_given) or not set(reasons) <= set(versions):
+        raise SystemExit("each --pinned-early-reason is TOOL=REASON, for a program named once")
+    return [SignedProgramRequest(tool, versions[tool], pinned_at, reasons.get(tool)) for tool in sorted(versions)]
 
 
 def _tree(folder: Path) -> dict[str, bytes]:
@@ -341,24 +382,30 @@ def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
     write = commands.add_parser("write")
-    write.add_argument("--trivy", required=True)
+    write.add_argument("--program", action="append", required=True)
+    write.add_argument("--pinned-early-reason", action="append", default=[])
     write.add_argument("--checkov", required=True)
     write.add_argument("--resolved-before", required=True, type=_time_with_zone)
     commands.add_parser("check")
     args = parser.parse_args(argv[1:])
     if args.command == "check":
         pin = json.loads((PIN_DIR / "PIN.json").read_text(encoding="utf-8"))
-        trivy, checkov = pin["trivy"]["version"], pin["checkov"]["version"]
-        resolved_before = datetime.fromisoformat(pin["checkov"]["resolved_before"].replace("Z", "+00:00"))
-        # The waiting period was checked when the pin was written; a check reproduces it as it stands.
-        newest_allowed = datetime.max.replace(tzinfo=UTC)
+        programs = [
+            SignedProgramRequest(
+                tool, entry["version"], _time_with_zone(entry["pinned_at"]), entry["pinned_early_reason"]
+            )
+            for tool, entry in pin["programs"].items()
+        ]
+        checkov = pin["checkov"]["version"]
+        resolved_before = _time_with_zone(pin["checkov"]["resolved_before"])
+        # The pin is worked out again as it was written, its waiting periods measured against its own pinned_at.
+        checkov_pinned_at = _time_with_zone(pin["checkov"]["pinned_at"])
     else:
-        trivy, checkov, resolved_before = args.trivy, args.checkov, args.resolved_before
-        newest_allowed = datetime.now(UTC) - WAITING_PERIOD
-        if resolved_before > newest_allowed:
-            raise SystemExit("the cut-off of the Python packages is within the waiting period")
+        checkov_pinned_at = datetime.now(UTC).replace(microsecond=0)
+        programs = program_requests(args.program, args.pinned_early_reason, checkov_pinned_at)
+        checkov, resolved_before = args.checkov, args.resolved_before
     with tempfile.TemporaryDirectory() as built:
-        _build(trivy, checkov, resolved_before, newest_allowed, Path(built))
+        _build(programs, checkov, resolved_before, checkov_pinned_at, Path(built))
         fresh = _tree(Path(built))
         if args.command == "check":
             if fresh != _pinned_files():
@@ -371,7 +418,8 @@ def main(argv: list[str]) -> int:
         for name, data in fresh.items():
             (PIN_DIR / name).parent.mkdir(parents=True, exist_ok=True)
             (PIN_DIR / name).write_bytes(data)
-    print(f"wrote the scanner pin: trivy {trivy}, checkov {checkov}, resolved before {resolved_before:%Y-%m-%d}")
+    written = ", ".join(f"{request.tool} {request.version}" for request in programs)
+    print(f"wrote the scanner pin: {written}, checkov {checkov}, resolved before {resolved_before:%Y-%m-%d}")
     return 0
 
 

@@ -50,7 +50,7 @@ def test_a_plan_stage_lists_and_counts_each_check_it_postpones() -> None:
 
 
 def test_a_postponed_check_does_not_hold_the_plan_gate() -> None:
-    """The record's other unknown (server facts not given) still holds it; the postponed one alone would not."""
+    """The record's other unknown (server-held parts not given) still holds it; the postponed one alone would not."""
     car = CAR.model_validate(POSTPONED)
     kept = car.stages[next(iter(car.stages))].coverage
     # Without its failures, so the verdict turns on the unknown checks alone.
@@ -129,7 +129,12 @@ def _files(car: CAR, plan: dict[str, Any], assertions: dict[str, Any]) -> KeptFi
         served_exceptions={},
         inputs={},
         identities={},
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
 
 

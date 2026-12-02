@@ -1,7 +1,7 @@
 """The results about the pre-deploy stage that hold for a record, whatever the property that reads the stage.
 
 Every property that reads what the pre-deploy stage kept (its approvals, its commit review, the exceptions the record
-relied on, the apply job's facts) takes these results first, in the order of ``verification.PRE_DEPLOY_RESULT_ORDER``:
+relied on, the apply job's details) takes these results first, in the order of ``verification.PRE_DEPLOY_RESULT_ORDER``:
 the record's activity has no pre-deploy stage; the record leaves the stage out of scope for a reason other than
 needing the server; the tool opened the run; the run that would report the stage is still in progress.
 """

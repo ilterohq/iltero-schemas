@@ -3,9 +3,12 @@
 Every set is taken from the contract's own constants: the result statuses and their reasons (``event.STATUS_REASONS``),
 the verdicts and their reasons (``coverage.VERDICT_RANKING``), the reasons a served exception does not cover a result
 an exception was about (``served_exceptions.NoServedExceptionReason``), the trust levels and their reasons
-(``report_trust.TRUST_LEVEL_RESULTS``), the trust files a signing key is listed in (``trust.operator.ListedIn``), the
-verification states, and each property's results (``verification.PROPERTY_RESULTS``, with the result of a record whose
-integrity failed).
+(``report_trust.TRUST_LEVEL_RESULTS``), the trust files a signing key is listed in (``trust.operator.ListedIn``), why a
+server re-issued a run statement (``run_statement.RunStatementReissueReason``), the verification states, the
+vulnerability scan reasons the note ``vulnerability_gap_from_the_build`` is shown beside
+(``vulnerability_markers.FROM_THE_BUILD_AT_A_DEPLOY``), the sources of a vulnerability database age limit
+(``setting_sources.SettingSource`` and ``model.DISPLAY_ONLY_AGE_LIMIT_KEYS``), and each property's results
+(``verification.PROPERTY_RESULTS``, with the result of a record whose integrity failed).
 """
 
 from __future__ import annotations
@@ -13,15 +16,24 @@ from __future__ import annotations
 from collections.abc import Collection, Iterable
 from typing import Any, Literal, get_args, get_origin
 
-from iltero_schemas.display.model import DisplayWords, ProcessOutcome
+from iltero_schemas.display.model import (
+    DISPLAY_ONLY_AGE_LIMIT_KEYS,
+    PROCESS_OUTCOME_REASONS,
+    DisplayWords,
+    ProcessOutcome,
+)
 from iltero_schemas.models.common.coverage import VERDICT_RANKING, VerdictValue
 from iltero_schemas.models.common.event import STATUS_REASONS
-from iltero_schemas.models.common.exception_terms import NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE
 from iltero_schemas.models.common.fields import Status
 from iltero_schemas.models.common.report_trust import TRUST_LEVEL_RESULTS, TrustLevel
+from iltero_schemas.models.common.run_statement import RunStatementReissueReason
 from iltero_schemas.models.common.served_exceptions import NoServedExceptionReason
+from iltero_schemas.models.common.setting_sources import SettingSource
 from iltero_schemas.models.common.verification import COULD_NOT_DECIDE, INTEGRITY_FAILED, PROPERTY_RESULTS
 from iltero_schemas.models.common.verification_states import Result, VerificationState
+from iltero_schemas.models.iac.resource_exceptions import NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE
+from iltero_schemas.models.image.vulnerability_exceptions import NO_EXCEPTION_FOR_THE_ASSERTION_AND_FINDING
+from iltero_schemas.models.image.vulnerability_markers import FROM_THE_BUILD_AT_A_DEPLOY
 from iltero_schemas.trust.operator import ListedIn
 
 
@@ -39,8 +51,12 @@ def reported_results(name: str) -> frozenset[Result]:
 
 
 def near_miss_reasons() -> frozenset[str]:
-    """Why a served exception about a failed result's assertion and resource did not cover it."""
-    return literal_values(NoServedExceptionReason) - {NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE}
+    """Why a served exception about a failed result's assertion and resource, or finding, did not cover it: every reason
+    but those that say no exception came close."""
+    return literal_values(NoServedExceptionReason) - {
+        NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE,
+        NO_EXCEPTION_FOR_THE_ASSERTION_AND_FINDING,
+    }
 
 
 def named(key: str | Result) -> str:
@@ -79,6 +95,15 @@ def _status_reason_problems(words: DisplayWords) -> list[str]:
     ]
 
 
+def _vulnerability_note_problems(words: DisplayWords) -> list[str]:
+    """Every reason the note ``vulnerability_gap_from_the_build`` is shown beside has its own words."""
+    return [
+        f"notes.vulnerability_gap_from_the_build is shown beside {reason}, "
+        "which status_reasons.unknown has no entry for"
+        for reason in sorted(FROM_THE_BUILD_AT_A_DEPLOY - set(words.status_reasons.get("unknown", {})))
+    ]
+
+
 def _reason_problems(words: DisplayWords) -> list[str]:
     """The verdicts' and the trust levels' reasons."""
     problems: list[str] = []
@@ -109,10 +134,24 @@ def completeness_problems(words: DisplayWords) -> list[str]:
         *_status_reason_problems(words),
         *_difference("verdicts", words.verdicts, literal_values(VerdictValue)),
         *_difference("notes.no_exception_in_force", words.notes.no_exception_in_force, near_miss_reasons()),
+        *_vulnerability_note_problems(words),
+        *_difference(
+            "notes.vulnerability_database_age.limit",
+            words.notes.vulnerability_database_age.limit,
+            literal_values(SettingSource) | DISPLAY_ONLY_AGE_LIMIT_KEYS,
+        ),
         *_difference("trust_levels", words.trust_levels, literal_values(TrustLevel)),
         *_reason_problems(words),
         *_difference("signed_by", words.signed_by, literal_values(ListedIn)),
+        *_difference("reissued_run_statement", words.reissued_run_statement, literal_values(RunStatementReissueReason)),
         *_difference("verification_states", words.verification_states, literal_values(VerificationState)),
         *_property_problems(words),
         *_difference("process_outcomes", words.process_outcomes, literal_values(ProcessOutcome)),
+        *(
+            problem
+            for outcome, entry in words.process_outcomes.items()
+            for problem in _difference(
+                f"process_outcomes.{outcome}.reasons", entry.reasons, PROCESS_OUTCOME_REASONS.get(outcome, frozenset())
+            )
+        ),
     ]

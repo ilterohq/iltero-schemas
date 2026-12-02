@@ -2,10 +2,11 @@
 
 An ES256 signature is not a pure function of its input, so ``refresh_vectors.py`` cannot rebuild a signed vector.
 This script makes a throwaway development key (its id starts ``dev-``), signs
-``vectors/scanner_check_mappings/iac/served_catalog.json`` with it and then forgets the private key. It replaces the
-key's entry in the trust file ``vectors/signing_keys/development.json``, keeping the other development keys there, and
-writes the signed descriptor to ``vectors/scanner_check_mapping_descriptors/iac/served_catalog.json`` and every
-refusal case whose value is derived from the signature. Run ``refresh_vectors.py`` afterwards to update the digests.
+``vectors/scanner_check_mappings/iac/served_catalog.json`` with it and then forgets the private key. It writes the
+key as the only one of its own trust file, ``vectors/signing_keys/scanner_check_mappings.json``, never touching
+``vectors/signing_keys/development.json``, whose digest the records name. It writes the signed descriptor to
+``vectors/scanner_check_mapping_descriptors/iac/served_catalog.json`` and every refusal case whose value is derived
+from the signature. Run ``refresh_vectors.py`` afterwards to update the digests.
 
 Usage: python scripts/sign_descriptor_vectors.py
 """
@@ -31,13 +32,13 @@ from iltero_schemas.trust import parse_signing_keys
 from iltero_schemas.vectors.vector_signing_keys import (
     DEVELOPMENT_SERVER,
     active_key_entry,
-    development_keys_with,
+    scanner_check_mapping_keys_file,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
 VECTORS = ROOT / "src" / "iltero_schemas" / "vectors"
 MAPPING = VECTORS / "scanner_check_mappings" / "iac" / "served_catalog.json"
-TRUST_FILE = VECTORS / "signing_keys" / "development.json"
+TRUST_FILE = VECTORS / "signing_keys" / "scanner_check_mappings.json"
 DESCRIPTOR = VECTORS / "scanner_check_mapping_descriptors" / "iac" / "served_catalog.json"
 CASES = VECTORS / "scanner_check_mapping_descriptors_invalid" / "iac" / "cases.json"
 KEY_ID = "dev-scanner-check-mapping-vectors"
@@ -78,7 +79,7 @@ def main() -> int:
     entry = active_key_entry(
         public, key_id=KEY_ID, purpose="check_definitions", server=DEVELOPMENT_SERVER, valid_from=VALID_FROM
     )
-    trust_file = development_keys_with(entry)
+    trust_file = scanner_check_mapping_keys_file(entry)
     # The signer checks its own output, as a server does before it serves a descriptor.
     keys = parse_signing_keys(json.dumps(trust_file).encode("utf-8"), development=True)
     checked = check_scanner_check_mapping_descriptor(signed, keys)

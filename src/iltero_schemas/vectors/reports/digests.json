@@ -1,13 +1,16 @@
 {
-  "iac/verification_report.json": "sha256:e71ab2ac55370df5e45e95cca7ab30f61605a2ccc5e52006d7b3499b4553c1d8",
-  "iac/verification_report_commit_not_reviewed.json": "sha256:9ff7d08690bde9eaf634b98481f34a019ed2a72358aabf08be041d013f1ff745",
-  "iac/verification_report_packaged_record_with_its_run_statement.json": "sha256:79d8fc455b94640a681ddcfde26fe957d2d16f66c6aaf54ddbf72b9fd43c9ecb",
-  "iac/verification_report_record_the_server_refused.json": "sha256:8e95c3c3817501ff1e815f7d3a7ac8a295aef81ce1086a4fa6de618d90780c93",
-  "iac/verification_report_run_statement_signed_with_a_revoked_key.json": "sha256:6d20cecc983410551bc3094c8921b234153ed397c723923fc8fe2cdb39e29092",
-  "iac/verification_report_run_statement_signing_other_approvals.json": "sha256:639ab22e57a38f4fb70067c41d72f03055161120d1ecbad8002b0e30589cc039",
-  "iac/verification_report_run_statement_signing_parts_the_record_keeps_no_copy_of.json": "sha256:987fe86ee3346dd6865321e8def5f87fb798d70c30f091c220948c280a63fbdd",
-  "iac/verification_report_tracked_run_with_its_run_statement.json": "sha256:322667eb3b19aff53c5b2bb1a84156739eff0c7099505f8ec62f6c21f634d8b4",
-  "iac/verification_report_tracked_run_without_its_run_statement.json": "sha256:43ef66f72674b8c629e0d234f59e1024ec655219a3074e7aa8639e52a483fe9d",
-  "image/verification_report_build.json": "sha256:57e1334e91e5fada25c90c84010f32ef486cb54cff0fe3fe9efb9a48fc67f569",
-  "image/verification_report_tracked_run_deploy_with_its_run_statement.json": "sha256:84ee9c25399eeccbf7f65b19c9387bc9d3518c794fcac3256fc39cc469fd12bb"
+  "iac/verification_report.json": "sha256:3dc0007e40c084c4c78f7cab2782f225275e73d68e6fc8ad04fe1089c4b8321f",
+  "iac/verification_report_commit_not_reviewed.json": "sha256:145b8bd2db24f9daf079a18742ca2ccf6b876b7b868cbfae64d2e06e431a0299",
+  "iac/verification_report_packaged_record_with_its_run_statement.json": "sha256:4b53db8422f276604ee0843dcd3a0f6ceda7545b76780066e7c88e657d014195",
+  "iac/verification_report_record_the_server_refused.json": "sha256:a02bf3158241805b18eb671a04fec7ddb36819c3f77cf949d261b853056915e5",
+  "iac/verification_report_reissued_run_statement.json": "sha256:a16c28c88f0659f3db0760eb4140e130ae15ccd8f92695db6a3ec9d65c44d0e3",
+  "iac/verification_report_run_statement_signed_with_a_revoked_key.json": "sha256:d33926da3c73d74a2ebe9c4dbb852efeccc9920384640158dc37128d11e316ac",
+  "iac/verification_report_run_statement_signing_other_approvals.json": "sha256:d42248f20c6c7890b2765dd2aa7fd5086a81bb3fb3fad6562d176fea7ddbfb12",
+  "iac/verification_report_run_statement_signing_parts_the_record_keeps_no_copy_of.json": "sha256:b3ac415981993cdcecf0683b82a36f0552d4924357025ffd4080b210dbd4aad4",
+  "iac/verification_report_tracked_run_with_its_run_statement.json": "sha256:56a14fce70eb31f56dcedd1eaed201856d350470bd8104104462251f642538d7",
+  "iac/verification_report_tracked_run_without_its_run_statement.json": "sha256:657d292380b8ba9d9ce8cb7fdf1d278aaacb90d51782aa60953f4892b334dc47",
+  "image/verification_report_build.json": "sha256:5d745f024bcfc615f305cbde73d050d980ca391990ed24c54607eb0961ff341d",
+  "image/verification_report_run_statement_naming_the_upload_that_exceeded_the_budget.json": "sha256:d9e643aabdcc5ce11d8ae011526c364bf9ff553099a91baf4ca384be8144225c",
+  "image/verification_report_tracked_run_build_with_its_run_statement.json": "sha256:6bed7c58945c3017c07b13b0c6e6a11e727b2f2288b8ab5660ef2d4030aabc26",
+  "image/verification_report_tracked_run_deploy_with_its_run_statement.json": "sha256:bfbb33665bf435fd84d666d0650c2f015b4c269fd3409d1acf25bae9f659cc19"
 }

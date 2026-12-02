@@ -680,7 +680,11 @@
     "set": {
       "/organization_scope/environment/production": {
         "__unknown": true,
-        "reason": "server_facts_unavailable"
+        "reason": "not_supplied_by_the_server"
+      },
+      "/organization_scope/environment/allowed_pipeline_definitions": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
       }
     },
     "remove": [],
@@ -974,7 +978,7 @@
     "set": {
       "/commit_review": {
         "__unknown": true,
-        "reason": "server_facts_unavailable"
+        "reason": "not_supplied_by_the_server"
       }
     },
     "remove": [],
@@ -995,16 +999,16 @@
     "message": "a redaction marker's __redacted is true"
   },
   {
-    "name": "input_whose_plan_age_its_apply_jobs_facts_do_not_give",
+    "name": "input_whose_plan_age_its_apply_jobs_details_do_not_give",
     "vector": "iac/pre_deploy_apply_in_a_later_job.json",
     "set": {
       "/apply_job_timing/plan_age_seconds": 0
     },
     "remove": [],
-    "message": "the input's apply_job_timing is what the function apply_job_timing gives for its apply job's facts and approvals"
+    "message": "the input's apply_job_timing is what the function apply_job_timing gives for its apply job's details and approvals"
   },
   {
-    "name": "input_carrying_the_apply_jobs_facts_without_their_timing",
+    "name": "input_carrying_the_apply_jobs_details_without_their_timing",
     "vector": "iac/pre_deploy_apply_in_a_later_job.json",
     "set": {
       "/apply_job_timing": null
@@ -1013,40 +1017,40 @@
     "message": "pre_deploy_change: missing apply_job_timing"
   },
   {
-    "name": "input_carrying_the_apply_jobs_timing_without_their_facts",
+    "name": "input_carrying_the_apply_jobs_timing_without_their_details",
     "vector": "iac/pre_deploy_apply_in_a_later_job.json",
     "set": {
-      "/apply_job_facts": null
+      "/apply_job_details": null
     },
     "remove": [],
-    "message": "pre_deploy_change: missing apply_job_facts"
+    "message": "pre_deploy_change: missing apply_job_details"
   },
   {
-    "name": "input_whose_apply_jobs_facts_name_another_run",
+    "name": "input_whose_apply_jobs_details_name_another_run",
     "vector": "iac/pre_deploy_apply_in_a_later_job.json",
     "set": {
-      "/apply_job_facts/accepted_plan_stage_record/run_id": "0b6d3c52-5f0e-4b8a-9a40-2f1c7e5d9a11"
+      "/apply_job_details/accepted_plan_stage_record/run_id": "0b6d3c52-5f0e-4b8a-9a40-2f1c7e5d9a11"
     },
     "remove": [],
-    "message": "the apply job's facts name the accepted plan-stage record of this run, change, plan and saved plan file"
+    "message": "the apply job's details name the accepted plan-stage record of this run, change, plan and saved plan file"
   },
   {
-    "name": "input_whose_apply_jobs_facts_name_another_plan",
+    "name": "input_whose_apply_jobs_details_name_another_plan",
     "vector": "iac/pre_deploy_apply_in_a_later_job.json",
     "set": {
-      "/apply_job_facts/accepted_plan_stage_record/plan_digest": "hmac-sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      "/apply_job_details/accepted_plan_stage_record/plan_digest": "hmac-sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
     },
     "remove": [],
-    "message": "the apply job's facts name the accepted plan-stage record of this run, change, plan and saved plan file"
+    "message": "the apply job's details name the accepted plan-stage record of this run, change, plan and saved plan file"
   },
   {
-    "name": "input_with_an_approval_timed_after_the_apply_jobs_facts_were_issued",
+    "name": "input_with_an_approval_timed_after_the_apply_jobs_details_were_issued",
     "vector": "iac/pre_deploy_apply_in_a_later_job.json",
     "set": {
       "/approvals/0/timestamp": "2026-09-16T18:30:00.000000001Z"
     },
     "remove": [],
-    "message": "no approval is timed after the apply job's facts were issued"
+    "message": "no approval is timed after the apply job's details were issued"
   },
   {
     "name": "post_verify_input_naming_only_its_first_reading",
@@ -1072,7 +1076,7 @@
     "remove": [],
     "name": "pre_deploy_input_of_a_one_job_run_naming_a_replan_check",
     "set": {
-      "/apply_job_facts": {
+      "/apply_job_details": {
         "flow": "plan_and_apply_in_one_job",
         "apply_job": {
           "ci_run_id": "9876543",
@@ -1086,7 +1090,7 @@
           "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
         },
         "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-        "facts_issued_at": "2026-09-16T18:30:00Z",
+        "reply_issued_at": "2026-09-16T18:30:00Z",
         "plan_age_limit": {
           "seconds": 86400,
           "source": "server_default",
@@ -1130,5 +1134,1769 @@
       "/replan_check/change_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666"
     },
     "message": "the input's re-plan check is for its run, its change and its plan's IaC tool"
+  },
+  {
+    "name": "allowed_pipeline_definition_naming_both_a_git_reference_and_a_commit",
+    "vector": "iac/pre_deploy_change.json",
+    "set": {
+      "/organization_scope/environment/allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": "c84e7a1000000000000000000000000000000000"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "an allowed pipeline definition names exactly one of a Git reference or a commit"
+  },
+  {
+    "name": "allowed_pipeline_definition_naming_neither_a_git_reference_nor_a_commit",
+    "vector": "iac/pre_deploy_change.json",
+    "set": {
+      "/organization_scope/environment/allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "an allowed pipeline definition names exactly one of a Git reference or a commit"
+  },
+  {
+    "name": "allowed_pipeline_definitions_out_of_order",
+    "vector": "iac/pre_deploy_change.json",
+    "set": {
+      "/organization_scope/environment/allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "c84e7a1000000000000000000000000000000000"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a list of allowed pipeline definitions is sorted by repository, path, Git reference and commit, each entry once"
+  },
+  {
+    "name": "allowed_pipeline_definition_listed_twice",
+    "vector": "iac/pre_deploy_change.json",
+    "set": {
+      "/organization_scope/environment/allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a list of allowed pipeline definitions is sorted by repository, path, Git reference and commit, each entry once"
+  },
+  {
+    "name": "allowed_pipeline_definitions_unknown_beside_a_known_production_flag",
+    "vector": "iac/pre_deploy_change.json",
+    "set": {
+      "/organization_scope/environment/allowed_pipeline_definitions": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
+      }
+    },
+    "remove": [],
+    "message": "an environment's allowed pipeline definitions hold the unknown marker exactly when its production flag does"
+  },
+  {
+    "name": "allowed_pipeline_definitions_more_than_an_environment_may_list",
+    "vector": "iac/pre_deploy_change.json",
+    "set": {
+      "/organization_scope/environment/allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000000"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000001"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000002"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000003"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000004"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000005"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000006"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000007"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000008"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000009"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000000a"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000000b"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000000c"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000000d"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000000e"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000000f"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000010"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000011"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000012"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000013"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000014"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000015"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000016"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000017"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000018"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000019"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000001a"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000001b"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000001c"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000001d"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000001e"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000001f"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000020"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000021"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000022"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000023"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000024"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000025"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000026"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000027"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000028"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000029"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000002a"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000002b"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000002c"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000002d"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000002e"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000002f"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000030"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000031"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000032"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000033"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000034"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000035"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000036"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000037"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000038"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000039"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000003a"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000003b"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000003c"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000003d"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000003e"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000003f"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000040"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000041"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000042"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000043"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000044"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000045"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000046"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000047"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000048"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000049"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000004a"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000004b"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000004c"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000004d"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000004e"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000004f"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000050"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000051"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000052"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000053"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000054"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000055"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000056"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000057"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000058"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000059"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000005a"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000005b"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000005c"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000005d"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000005e"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000005f"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000060"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000061"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000062"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000063"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000064"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000065"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000066"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000067"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000068"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000069"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000006a"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000006b"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000006c"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000006d"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000006e"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000006f"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000070"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000071"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000072"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000073"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000074"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000075"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000076"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000077"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000078"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000079"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000007a"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000007b"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000007c"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000007d"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000007e"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000007f"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000080"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000081"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000082"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000083"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000084"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000085"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000086"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000087"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000088"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000089"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000008a"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000008b"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000008c"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000008d"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000008e"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000008f"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000090"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000091"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000092"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000093"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000094"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000095"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000096"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000097"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000098"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000099"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000009a"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000009b"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000009c"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000009d"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000009e"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "000000000000000000000000000000000000009f"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000a0"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000a1"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000a2"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000a3"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000a4"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000a5"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000a6"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000a7"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000a8"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000a9"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000aa"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000ab"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000ac"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000ad"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000ae"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000af"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000b0"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000b1"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000b2"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000b3"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000b4"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000b5"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000b6"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000b7"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000b8"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000b9"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000ba"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000bb"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000bc"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000bd"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000be"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000bf"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000c0"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000c1"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000c2"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000c3"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000c4"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000c5"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000c6"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000c7"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000c8"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000c9"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000ca"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000cb"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000cc"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000cd"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000ce"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000cf"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000d0"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000d1"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000d2"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000d3"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000d4"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000d5"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000d6"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000d7"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000d8"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000d9"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000da"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000db"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000dc"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000dd"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000de"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000df"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000e0"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000e1"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000e2"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000e3"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000e4"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000e5"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000e6"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000e7"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000e8"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000e9"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000ea"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000eb"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000ec"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000ed"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000ee"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000ef"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000f0"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000f1"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000f2"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000f3"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000f4"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000f5"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000f6"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000f7"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000f8"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000f9"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000fa"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000fb"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000fc"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000fd"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000fe"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "00000000000000000000000000000000000000ff"
+        },
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": null,
+          "commit": "0000000000000000000000000000000000000100"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "List should have at most 256 items after validation, not 257"
+  },
+  {
+    "name": "input_of_a_run_no_server_opened_naming_a_verified_source",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/organization_scope/environment/production": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
+      },
+      "/organization_scope/environment/allowed_pipeline_definitions": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
+      },
+      "/commit_review": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
+      }
+    },
+    "remove": [],
+    "message": "an input whose environment's production flag holds the unknown marker, of a run no server opened, holds the unknown marker for verified_source"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_but_read_at_a_branch",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/payments",
+        "path": ".github/workflows/deploy.yml",
+        "ref": "refs/heads/main",
+        "commit": null
+      }
+    },
+    "remove": [],
+    "message": "a job's definition is admitted by a protected tag only when the job's definition was read at a tag"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_but_pinned_to_a_commit",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition/ref": null,
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/payments",
+        "path": ".github/workflows/deploy.yml",
+        "ref": "refs/heads/main",
+        "commit": null
+      }
+    },
+    "remove": [],
+    "message": "a job's definition is admitted by a protected tag only when the job's definition was read at a tag"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_with_an_entry_of_another_repository",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition/ref": "refs/tags/v1.2.0",
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/other",
+        "path": ".github/workflows/deploy.yml",
+        "ref": "refs/heads/main",
+        "commit": null
+      }
+    },
+    "remove": [],
+    "message": "the allowed pipeline definition that admitted the job's definition by a protected tag names the same repository and path as the job's definition"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_with_an_entry_of_another_path",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition/ref": "refs/tags/v1.2.0",
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/payments",
+        "path": ".github/workflows/other.yml",
+        "ref": "refs/heads/main",
+        "commit": null
+      }
+    },
+    "remove": [],
+    "message": "the allowed pipeline definition that admitted the job's definition by a protected tag names the same repository and path as the job's definition"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_with_an_entry_that_is_a_tag",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition/ref": "refs/tags/v1.2.0",
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/payments",
+        "path": ".github/workflows/deploy.yml",
+        "ref": "refs/tags/v1.2.0",
+        "commit": null
+      }
+    },
+    "remove": [],
+    "message": "the allowed pipeline definition that admitted the job's definition by a protected tag names a branch as its Git reference and no commit"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_with_an_entry_pinned_to_a_commit",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition/ref": "refs/tags/v1.2.0",
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/payments",
+        "path": ".github/workflows/deploy.yml",
+        "ref": null,
+        "commit": "c84e7a1000000000000000000000000000000000"
+      }
+    },
+    "remove": [],
+    "message": "the allowed pipeline definition that admitted the job's definition by a protected tag names a branch as its Git reference and no commit"
+  },
+  {
+    "name": "job_definition_admitted_by_a_protected_tag_by_a_branch_entry_the_environment_does_not_list",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/verified_source/job_definition/ref": "refs/tags/v1.2.0",
+      "/verified_source/job_definition_admitted_by_protected_tag": {
+        "repository": "example/payments",
+        "path": ".github/workflows/deploy.yml",
+        "ref": "refs/heads/release",
+        "commit": null
+      }
+    },
+    "remove": [],
+    "message": "a job's definition is admitted by a protected tag only by an entry of the environment's allowed pipeline definitions"
   }
 ]

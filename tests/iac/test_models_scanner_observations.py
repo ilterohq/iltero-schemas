@@ -9,11 +9,16 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from iltero_schemas.models.common.scanners import SCANNER_TOOLS
-from iltero_schemas.models.iac.scanner_observations import TOOL_INPUT_KINDS, ScannerObservations, input_kind_of
+from iltero_schemas.models.iac.scanner_observations import (
+    MAX_EVALUATED_KEYS,
+    TOOL_INPUT_KINDS,
+    ScannerObservations,
+    input_kind_of,
+)
 from iltero_schemas.models.iac.scanner_reports.checkov import read_checkov
 from iltero_schemas.models.iac.scanner_reports.common import ReportError, Source
 from iltero_schemas.models.iac.scanner_reports.trivy import read_trivy
+from iltero_schemas.models.iac.scanner_tools import IAC_SCANNER_TOOLS
 from tests.conftest import VECTORS
 
 OBSERVED: dict[str, Any] = json.loads(
@@ -40,7 +45,7 @@ def _changed(path: str, value: Any) -> dict[str, Any]:
 
 
 def test_every_tool_names_what_it_read_in_its_own_words() -> None:
-    assert set(TOOL_INPUT_KINDS) == set(SCANNER_TOOLS)
+    assert set(TOOL_INPUT_KINDS) == set(IAC_SCANNER_TOOLS)
     assert input_kind_of("checkov", "terraform_plan") == "plan"
     assert input_kind_of("trivy", "terraformplan") == "plan"
     assert input_kind_of("checkov", "terraform") is None
@@ -95,9 +100,10 @@ def _failed(address: str, rule: str = "CKV_AWS_16") -> dict[str, Any]:
     return {"check_id": rule, "resource_address": address, "check_result": {"result": "FAILED", "evaluated_keys": []}}
 
 
-def test_a_result_the_reader_cannot_read_is_counted_and_left_out() -> None:
+def test_a_result_the_reader_cannot_read_is_counted_as_malformed_and_left_out() -> None:
     observed = read_checkov(_checkov(_failed("aws_db_instance.a"), {"check_id": 7}), ["aws_db_instance.a"], SOURCE)
-    assert observed.unreadable_results == 1 and [r.plan_address for r in observed.results] == ["aws_db_instance.a"]
+    assert (observed.malformed_results, observed.redacted_results) == (1, 0)
+    assert [r.plan_address for r in observed.results] == ["aws_db_instance.a"]
 
 
 def test_checkov_giving_one_check_twice_for_one_address_covers_more_than_one_plan() -> None:
@@ -115,7 +121,7 @@ def test_a_result_about_the_configuration_never_hides_one_about_the_plan() -> No
     plan["summary"].update(passed=1, failed=0)
     observed = read_checkov([configuration, plan], ["aws_db_instance.a"], SOURCE)
     assert [(r.input_kind, r.decision) for r in observed.results] == [("plan", "pass")]
-    assert (observed.written_configuration_results, observed.unreadable_results) == (1, 0)
+    assert (observed.written_configuration_results, observed.malformed_results) == (1, 0)
 
 
 def _trivy(*statuses: str) -> dict[str, Any]:
@@ -136,15 +142,15 @@ def test_a_finding_trivy_reports_as_excepted_is_suppressed() -> None:
     assert (result.suppressed, result.decision) == (True, None)
 
 
-def test_a_checkov_result_whose_word_disagrees_with_its_list_is_unreadable() -> None:
+def test_a_checkov_result_whose_word_disagrees_with_its_list_is_malformed() -> None:
     lying = {**_failed("aws_db_instance.a"), "check_result": {"result": "PASSED", "evaluated_keys": []}}
     observed = read_checkov(_checkov(lying), ["aws_db_instance.a"], SOURCE)
-    assert (observed.unreadable_results, observed.results) == (1, [])
+    assert (observed.malformed_results, observed.results) == (1, [])
 
 
-def test_an_address_that_is_not_text_is_unreadable_not_missing() -> None:
+def test_an_address_that_is_not_text_is_malformed_not_missing() -> None:
     observed = read_checkov(_checkov({**_failed("aws_db_instance.a"), "resource_address": ["x"]}), [], SOURCE)
-    assert (observed.unreadable_results, observed.results) == (1, [])
+    assert (observed.malformed_results, observed.results) == (1, [])
 
 
 def test_the_tools_own_count_of_files_it_could_not_parse_is_kept() -> None:
@@ -171,7 +177,8 @@ def test_a_report_that_is_not_the_tools_shape_is_refused() -> None:
 def test_a_result_of_an_input_no_scanner_checks_entry_reads_is_counted_and_left_out() -> None:
     report = {"Trivy": {"Version": "0.72.0"}, "Results": [{"Type": "dockerfile", "Misconfigurations": [{"ID": "X"}]}]}
     observed = read_trivy(report, [], SOURCE)
-    assert (observed.unreadable_results, observed.results) == (1, [])
+    assert (observed.results_about_other_inputs, observed.malformed_results, observed.results) == (1, 0, [])
+    assert not observed.read_in_full
 
 
 def test_the_observations_name_the_report_and_the_plan_they_were_read_from() -> None:
@@ -286,3 +293,164 @@ def test_observations_of_a_scanner_the_iltero_cli_ran_name_the_one_input_it_gave
     ran = {**OBSERVED, "ran_by": "iltero_cli", "configuration_digest": "sha256:" + "d" * 64, "rules_digest": None}
     with pytest.raises(ValidationError, match="name the one input it gave the scanner"):
         ScannerObservations.model_validate({**ran, "input_kinds": kinds, "results": []})
+
+
+HIDDEN: dict[str, Any] = {"__redacted": True, "reason": "declared_sensitive", "present": True, "type": "string"}
+HIDDEN_NULL: dict[str, Any] = {**HIDDEN, "present": False, "type": "null"}
+DB = "aws_db_instance.a"
+# Markers that do not hide text that was there: each shows the value was not text the tool writes. A hidden null is
+# one too, though at an address it reads as no address.
+NOT_TEXT_MARKERS = [{**HIDDEN, "type": kind} for kind in ("boolean", "number", "object", "array", "null")] + [
+    {**HIDDEN, "present": False},
+    HIDDEN_NULL,
+]
+
+
+def _with(**values: Any) -> dict[str, Any]:
+    """A Checkov failure about ``DB`` with ``values`` set: a key of the result, ``result`` or ``evaluated_keys`` of its
+    outcome."""
+    entry = _failed(DB)
+    for name, value in values.items():
+        (entry["check_result"] if name in ("result", "evaluated_keys") else entry)[name] = value
+    return entry
+
+
+def _counts(report: dict[str, Any]) -> tuple[int, int, int, int]:
+    """The malformed, redacted and other-input counts of the observations of ``report``, and how many results they
+    hold."""
+    observed = read_checkov(report, [DB], SOURCE)
+    return (
+        observed.malformed_results,
+        observed.redacted_results,
+        observed.results_about_other_inputs,
+        len(observed.results),
+    )
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"check_id": HIDDEN},
+        {"result": HIDDEN},
+        {"resource_address": HIDDEN},
+        {"connected_node": {"resource_address": HIDDEN}},
+        {"evaluated_keys": ["a", HIDDEN]},
+    ],
+    ids=["rule_id", "status", "address", "connected_address", "evaluated_key"],
+)
+def test_a_result_whose_only_unreadable_value_is_a_redaction_marker_is_redacted(values: dict[str, Any]) -> None:
+    assert _counts(_checkov(_with(**values))) == (0, 1, 0, 0)
+
+
+def test_a_result_whose_word_for_what_it_read_is_a_redaction_marker_is_redacted() -> None:
+    assert _counts({**_checkov(_failed(DB)), "check_type": HIDDEN}) == (0, 1, 0, 0)
+    finding = {"ID": "AWS-0080", "Status": "FAIL"}
+    report = {"Trivy": {"Version": "0.72.0"}, "Results": [{"Type": HIDDEN, "Misconfigurations": [finding]}]}
+    observed = read_trivy(report, [], SOURCE)
+    assert (observed.malformed_results, observed.redacted_results) == (0, 1)
+
+
+@pytest.mark.parametrize(
+    "marker", NOT_TEXT_MARKERS, ids=[f"{m['type']}_present_{m['present']}" for m in NOT_TEXT_MARKERS]
+)
+@pytest.mark.parametrize("place", ["check_id", "result", "evaluated_keys", "check_type"])
+def test_a_marker_that_does_not_hide_text_makes_its_result_malformed(place: str, marker: dict[str, Any]) -> None:
+    if place == "check_type":
+        report = {**_checkov(_failed(DB)), "check_type": marker}
+    else:
+        report = _checkov(_with(**{place: [marker] if place == "evaluated_keys" else marker}))
+    assert _counts(report) == (1, 0, 0, 0)
+
+
+@pytest.mark.parametrize("place", ["resource_address", "connected_node"])
+@pytest.mark.parametrize(
+    "marker", NOT_TEXT_MARKERS, ids=[f"{m['type']}_present_{m['present']}" for m in NOT_TEXT_MARKERS]
+)
+def test_an_address_marker_other_than_hidden_text_or_a_hidden_null_is_malformed(
+    place: str, marker: dict[str, Any]
+) -> None:
+    value = {"resource_address": marker} if place == "connected_node" else marker
+    expected = (0, 0, 0, 1) if marker == HIDDEN_NULL else (1, 0, 0, 0)
+    assert _counts(_checkov(_with(**{place: value}))) == expected
+
+
+def test_a_hidden_null_address_reads_as_no_address() -> None:
+    entry = {**_with(resource_address=HIDDEN_NULL), "resource": None}
+    (result,) = read_checkov(_checkov(entry), [DB], SOURCE).results
+    assert (result.scanner_address, result.unresolved_reason) == (None, "no_address")
+
+
+@pytest.mark.parametrize("address", [0, False, [], {}], ids=["zero", "false", "empty_list", "empty_object"])
+def test_a_resource_address_that_is_not_text_is_malformed_not_given_way_to_the_resource(address: Any) -> None:
+    assert _counts(_checkov(_with(resource_address=address, resource=DB))) == (1, 0, 0, 0)
+    assert _counts(_checkov(_with(resource_address=None, resource=DB))) == (0, 0, 0, 1)
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"check_id": HIDDEN, "resource_address": True},
+        {"check_id": True, "evaluated_keys": [HIDDEN]},
+        {"result": HIDDEN, "evaluated_keys": [3]},
+        {"check_id": HIDDEN, "result": ""},
+    ],
+    ids=["address_of_the_wrong_type", "rule_id_of_the_wrong_type", "key_of_the_wrong_type", "empty_status"],
+)
+def test_a_malformed_value_makes_a_result_malformed_whatever_else_is_redacted(values: dict[str, Any]) -> None:
+    assert _counts(_checkov(_with(**values))) == (1, 0, 0, 0)
+
+
+@pytest.mark.parametrize("word", ["secrets", "dockerfile"])
+def test_a_result_whose_word_names_an_input_no_scanner_checks_entry_reads_is_about_another_input(word: str) -> None:
+    for entry in (_failed(DB), _with(check_id=HIDDEN), _with(check_id=True)):
+        assert _counts({**_checkov(entry), "check_type": word}) == (0, 0, 1, 0)
+    assert not read_checkov({**_checkov(_failed(DB)), "check_type": word}, [DB], SOURCE).read_in_full
+
+
+def test_trivy_results_about_inputs_no_scanner_checks_entry_reads_are_about_other_inputs() -> None:
+    finding = {"ID": "AWS-0080", "Status": "FAIL"}
+    results = [{"Type": word, "Misconfigurations": [finding]} for word in ("dockerfile", "kubernetes")]
+    observed = read_trivy({"Trivy": {"Version": "0.72.0"}, "Results": results}, [], SOURCE)
+    assert (observed.results_about_other_inputs, observed.malformed_results) == (2, 0)
+
+
+@pytest.mark.parametrize(
+    "word", ["", "control\tcharacter", 7, ["terraform_plan"]], ids=["empty", "control", "number", "list"]
+)
+def test_a_word_for_what_was_read_that_is_not_text_or_is_refused_is_malformed(word: Any) -> None:
+    assert _counts({**_checkov(_failed(DB)), "check_type": word}) == (1, 0, 0, 0)
+
+
+def test_the_checkov_word_for_the_configuration_as_written_is_still_counted_apart() -> None:
+    observed = read_checkov({**_checkov(_failed(DB)), "check_type": "terraform"}, [DB], SOURCE)
+    assert (observed.written_configuration_results, observed.results_about_other_inputs) == (1, 0)
+
+
+@pytest.mark.parametrize("values", [{"check_id": "CKV AWS 16"}, {"result": ""}], ids=["rule_id", "status"])
+def test_a_value_the_results_fields_refuse_is_malformed(values: dict[str, Any]) -> None:
+    assert _counts(_checkov(_with(**values))) == (1, 0, 0, 0)
+
+
+def test_a_redacted_status_is_not_read_as_disagreeing_with_its_list() -> None:
+    assert _counts(_checkov(_with(result=HIDDEN))) == (0, 1, 0, 0)
+
+
+def test_more_evaluated_keys_than_the_limit_is_malformed_each_redacted_key_counted_as_one() -> None:
+    keys = [f"key_{index:02d}" for index in range(MAX_EVALUATED_KEYS)]
+    assert _counts(_checkov(_with(evaluated_keys=keys))) == (0, 0, 0, 1)
+    assert _counts(_checkov(_with(evaluated_keys=[*keys, keys[0]]))) == (0, 0, 0, 1)
+    assert _counts(_checkov(_with(evaluated_keys=[*keys, "key_99"]))) == (1, 0, 0, 0)
+    assert _counts(_checkov(_with(evaluated_keys=[*keys[1:], HIDDEN]))) == (0, 1, 0, 0)
+    assert _counts(_checkov(_with(evaluated_keys=[*keys, HIDDEN]))) == (1, 0, 0, 0)
+
+
+def test_a_long_list_of_evaluated_keys_is_malformed_once_it_passes_the_limit() -> None:
+    keys: list[Any] = [f"key_{index}" for index in range(200_000)]
+    assert _counts(_checkov(_with(evaluated_keys=keys))) == (1, 0, 0, 0)
+    assert _counts(_checkov(_with(evaluated_keys=[HIDDEN] * 200_000))) == (1, 0, 0, 0)
+
+
+def test_a_result_with_a_redacted_or_malformed_value_leaves_the_report_not_read_in_full() -> None:
+    assert read_checkov(_checkov(_failed(DB)), [DB], SOURCE).read_in_full
+    for values in ({"check_id": HIDDEN}, {"check_id": True}):
+        assert not read_checkov(_checkov(_failed(DB), _with(**values)), [DB], SOURCE).read_in_full

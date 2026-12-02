@@ -1,0 +1,16 @@
+{
+   "schemaVersion": 2,
+   "mediaType": "application/vnd.oci.image.index.v1+json",
+   "manifests": [
+      {
+         "mediaType": "application/vnd.oci.image.manifest.v1+json",
+         "size": 8813,
+         "digest": "sha256:ba33015679ff0b9a933a39dc010e09d2f3ccde4fc3d8bf853612b25c282773b2",
+         "platform": {
+            "architecture": "amd64",
+            "os": "linux"
+         },
+         "artifactType": "application/vnd.oci.image.config.v1+json"
+      }
+   ]
+}

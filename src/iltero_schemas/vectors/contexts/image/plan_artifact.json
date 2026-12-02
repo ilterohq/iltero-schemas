@@ -7,7 +7,7 @@
     "stage": "plan",
     "timestamp": "2026-11-01T10:05:00Z",
     "assertion": {
-      "id": "ILT.IMAGE.ARTIFACT.CHECKS.SCAN_RAN",
+      "id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
       "version": "1.0.0"
     }
   },
@@ -72,7 +72,6 @@
       "format": "junit",
       "file_digest": "sha256:0eaea31ca99000cce2346dc16ca7e019a248aa70fc13d72b2bb940c5f16badf9",
       "image_digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
-      "image_digest_source": "pipeline",
       "counts": {
         "tests": 214,
         "failures": 0,
@@ -81,23 +80,34 @@
       }
     }
   ],
-  "scans": [
+  "vulnerability_findings": [
     {
-      "kind": "image_vulnerability",
-      "format": "trivy_json",
-      "tool_version": "0.58.1",
-      "file_digest": "sha256:11aac8c631e72d3a5acfb76f6ab1ab31091b5a868c7d566f7dfbc06e429ef28e",
-      "image_digest": "sha256:6e71808a3bf4bf44c542c7b36d9238aa5dd0aa326142728cb9cea1329863d8cb",
-      "image_digest_source": "report",
-      "reported_at": "2026-11-01T10:03:12Z",
-      "finding_counts": {
-        "critical": 0,
-        "high": 2,
-        "medium": 9,
-        "low": 17,
-        "negligible": 0,
-        "unknown": 1
-      }
+      "platform_digest": "sha256:6e71808a3bf4bf44c542c7b36d9238aa5dd0aa326142728cb9cea1329863d8cb",
+      "platform": "linux/amd64",
+      "scan_read": true,
+      "findings": [
+        {
+          "vulnerability_id": "CVE-2025-0001",
+          "package_url": "pkg:deb/debian/openssl",
+          "package_name": "openssl",
+          "installed_version": "3.0.15-1~deb12u1",
+          "location": null,
+          "severity": "high",
+          "fix_state": "fix_available",
+          "vendor_says_not_affected": false
+        }
+      ]
+    },
+    {
+      "platform_digest": "sha256:74e10716813f65cf00bbc5e24a03473682755d2ba436b114f8baadbb8066ef55",
+      "platform": "linux/arm64",
+      "scan_read": false,
+      "findings": [
+        {
+          "__unknown": true,
+          "reason": "platform_image_not_scanned"
+        }
+      ]
     }
   ],
   "verified_source": {
@@ -107,7 +117,20 @@
     "repository_id": "812345678",
     "repository": "acme/api",
     "ci_run_id": "14520384761",
-    "ci_run_attempt": 1
+    "ci_run_attempt": 1,
+    "pipeline_definition": {
+      "repository": "acme/api",
+      "path": ".github/workflows/build.yml",
+      "ref": "refs/heads/main",
+      "commit": "c84e7a1000000000000000000000000000000000"
+    },
+    "job_definition": {
+      "repository": "acme/api",
+      "path": ".github/workflows/build.yml",
+      "ref": "refs/heads/main",
+      "commit": "c84e7a1000000000000000000000000000000000"
+    },
+    "job_definition_admitted_by_protected_tag": null
   },
   "attestation_outcome": {
     "commit": "c84e7a1000000000000000000000000000000000",
@@ -144,7 +167,7 @@
     "verified_at": "2026-11-01T10:04:58Z"
   },
   "commit_review": null,
-  "apply_job_facts": null,
+  "apply_job_details": null,
   "apply_job_timing": null,
   "replan_check": null
 }

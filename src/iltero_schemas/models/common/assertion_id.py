@@ -31,22 +31,19 @@ from types import MappingProxyType
 from typing import Literal
 
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_SEGMENT, COMMON_SEGMENT, ChangeTypeName
+from iltero_schemas.models.common.device_names import is_windows_device_name
 
 # Iltero's own namespace, and the start of every one of its ids.
 ILTERO_NAMESPACE = "ILT"
 ILTERO_ID_PREFIX = f"{ILTERO_NAMESPACE}."
-# A name Windows reserves for a device; an id becomes a file name and the part before its first dot would be taken
-# for the device.
-WINDOWS_DEVICE_NAMES = frozenset(
-    {"CON", "PRN", "AUX", "NUL", *(f"COM{i}" for i in range(1, 10)), *(f"LPT{i}" for i in range(1, 10))}
-)
 # The most characters an assertion id, and each of its segments, has: long enough for plain words, short enough to
-# read at a glance.
-ASSERTION_ID_MAX_LENGTH = 96
+# read at a glance. The id is at most 72 so that ``<id>@<version>.ast.json``, with a version of at most 18 characters
+# (``models.common.assertion.VERSION_MAX_LENGTH``), fits a ustar name of 100 bytes, as an audit package needs.
+ASSERTION_ID_MAX_LENGTH = 72
 SEGMENT_MAX_LENGTH = 48
 # The areas of Iltero's own process assertions. A new area adds a value.
 ASSERTION_AREAS = frozenset(
-    {"APPROVAL", "SOURCE", "CONTENT", "DRIFT", "BUILD", "CHECKS", "PROVENANCE", "HISTORY", "TIMING"}
+    {"APPROVAL", "SOURCE", "CONTENT", "DRIFT", "BUILD", "CHECKS", "VULNERABILITIES", "PROVENANCE", "HISTORY", "TIMING"}
 )
 # Every target kind, as ``models.common.assertion.TargetKind`` lists them (a test holds the two together).
 TargetKindName = Literal["resource", "change", "deployment", "artifact", "assurance"]
@@ -101,7 +98,7 @@ def check_assertion_id(
     parts = assertion_id.split(".")
     if any(len(part) > SEGMENT_MAX_LENGTH for part in parts):
         raise ValueError(f"each segment of an assertion id must be at most {SEGMENT_MAX_LENGTH} characters")
-    if parts[0] in WINDOWS_DEVICE_NAMES:
+    if is_windows_device_name(parts[0]):
         raise ValueError("an assertion id must not start with a name Windows reserves for a device")
     if parts[0] != ILTERO_NAMESPACE and parts[0].startswith(ILTERO_NAMESPACE):
         raise ValueError(

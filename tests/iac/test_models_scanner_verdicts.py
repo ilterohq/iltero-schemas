@@ -173,7 +173,7 @@ def test_trivy_silence_is_no_result_and_never_a_pass() -> None:
 def test_trivy_silence_in_a_report_holding_results_the_stage_could_not_read_is_unknown() -> None:
     hidden = {"__redacted": True, "reason": "declared_sensitive", "present": True, "type": "string"}
     observed = _trivy(("AWS-0080", "PASS", None), (hidden, "FAIL", DB))  # type: ignore[arg-type]
-    assert observed.unreadable_results == 1
+    assert (observed.redacted_results, observed.malformed_results) == (1, 0)
     verdict = _of(_checks("trivy"), observed)
     assert (verdict.status, verdict.status_reason) == ("unknown", "scanner_report_incomplete")
 
@@ -313,7 +313,7 @@ def test_a_whole_value_left_unknown_is_one_path_and_none_is_lost() -> None:
 
 
 def test_a_suppressed_check_never_hides_a_report_the_stage_could_not_read_in_full() -> None:
-    observed = _checkov(_result("CKV_AWS_16", "SKIPPED", DB)).model_copy(update={"unreadable_results": 1})
+    observed = _checkov(_result("CKV_AWS_16", "SKIPPED", DB)).model_copy(update={"malformed_results": 1})
     verdict = _of(_checks(), observed)
     assert (verdict.status, verdict.status_reason) == ("unknown", "scanner_report_incomplete")
 
@@ -380,7 +380,12 @@ def test_a_trivy_report_with_results_only_of_other_checks_holds_no_result_of_the
 
 
 def test_a_trivy_report_not_read_in_full_with_no_result_of_the_entrys_checks_is_unknown() -> None:
-    for gap in ({"tool_parsing_errors": 1}, {"unreadable_results": 1}):
+    for gap in (
+        {"tool_parsing_errors": 1},
+        {"malformed_results": 1},
+        {"redacted_results": 1},
+        {"results_about_other_inputs": 1},
+    ):
         observed = _trivy(("AWS-0107", "PASS", None)).model_copy(update=gap)
         verdict = _of(_checks("trivy"), observed)
         assert (verdict.status, verdict.status_reason) == ("unknown", "scanner_report_incomplete")
@@ -419,7 +424,13 @@ def test_a_checkov_report_whose_only_results_are_about_the_configuration_is_not_
 
 
 def test_a_checkov_report_with_no_result_that_the_stage_could_not_read_in_full_is_incomplete() -> None:
-    for gap in ({"tool_parsing_errors": 1}, {"unreadable_results": 1}, {"results_not_listed": 1}):
+    for gap in (
+        {"tool_parsing_errors": 1},
+        {"malformed_results": 1},
+        {"redacted_results": 1},
+        {"results_about_other_inputs": 1},
+        {"results_not_listed": 1},
+    ):
         observed = _vector_observations("no_change_checkov.json").model_copy(update=gap)
         verdict = _of(_checks(), observed)
         assert (verdict.status, verdict.status_reason) == ("unknown", "scanner_report_incomplete")

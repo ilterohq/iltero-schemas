@@ -9,8 +9,8 @@
     "verified_at": "2026-09-22T13:10:00.000Z"
   },
   "record": {
-    "uuid": "5c4e4b02-a9eb-50c8-8095-49d66c10d655",
-    "digest": "sha256:0e0d7bc9f2e375c9c57e6a5af9e83810c045373876355704aec625666d0038bb"
+    "uuid": "c1225ef9-13ca-525b-96d1-7c5edac32156",
+    "digest": "sha256:ca5a986cea6d85b90d1f1057aad772fd9b9eef9538221521749e3b402fdcd6f7"
   },
   "trust_level": {
     "level": "self_attested",
@@ -89,7 +89,7 @@
     },
     "scanner_reports": {
       "state": "not_assessed",
-      "reason": "not_in_activity",
+      "reason": "no_scanner_report",
       "detail": null
     },
     "plan_age": {

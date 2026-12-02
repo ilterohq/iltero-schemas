@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT
   version: "1.0.0"
-  title: The plan was no older than its plan age limit when the server issued the apply job's facts
+  title: The plan was no older than its plan age limit when the server issued the apply job's details
   remediation: Plan the change again, and apply it within the plan age limit.
 spec:
   change_type: iac_change
@@ -13,4 +13,4 @@ spec:
   assert:
     path: apply_job_timing.plan_age_seconds
     less_than_or_equal:
-      path: apply_job_facts.plan_age_limit.seconds
+      path: apply_job_details.plan_age_limit.seconds

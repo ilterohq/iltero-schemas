@@ -1,0 +1,27 @@
+{
+  "assert": {
+    "not": {
+      "exists": {
+        "in": "vulnerability_findings",
+        "where": {
+          "predicate": {
+            "literal": false,
+            "op": "equal",
+            "path": "item.scan_read"
+          }
+        }
+      }
+    }
+  },
+  "ast_version": 1,
+  "change_type": "image_release",
+  "id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+  "stage": "plan",
+  "target": {
+    "kind": "artifact",
+    "resources": []
+  },
+  "type": "process",
+  "version": "1.0.0",
+  "when": null
+}

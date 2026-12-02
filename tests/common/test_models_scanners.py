@@ -1,23 +1,54 @@
-"""One list of scanners: scanner check mappings, events and records name a scanner from the same list."""
+"""One list of scanners per change type, and every scanner some change type names in one list."""
 
 from __future__ import annotations
 
 from typing import get_args
 
-from iltero_schemas.models.common.scanner_evaluator import ScannerEvaluator
-from iltero_schemas.models.common.scanners import SCANNER_TOOLS, ScannerTool
-from iltero_schemas.models.common.stage_scanners import ScannerReport
-from iltero_schemas.models.iac.scanner_check_mapping import ScannerChecks
+from iltero_schemas.models.common.scanner_run_details import ScannerRunDetails
+from iltero_schemas.models.common.scanners import SCANNER_TOOLS, ScannerRequirement
+from iltero_schemas.models.iac.scanner_tools import IAC_SCANNER_TOOLS
+from iltero_schemas.models.iac.stage_scanners import ScannerReport
+from iltero_schemas.models.image.scanner_tools import IMAGE_SCANNER_TOOLS
+
+RUN_DETAILS_FIELDS = [
+    "tool",
+    "tool_version",
+    "ran_by",
+    "scanner_digest",
+    "scanner_platform",
+    "python_version",
+    "outbound_network",
+    "configuration_digest",
+]
 
 
-def test_the_scanners_are_checkov_and_trivy() -> None:
-    assert SCANNER_TOOLS == get_args(ScannerTool) == ("checkov", "trivy")
+def test_the_scanners_of_each_change_type() -> None:
+    assert IAC_SCANNER_TOOLS == ("checkov", "trivy")
+    assert IMAGE_SCANNER_TOOLS == ("grype", "trivy")
 
 
-def test_a_scanner_checks_entry_an_event_and_a_record_name_a_scanner_from_the_one_list() -> None:
-    for annotation in (
-        ScannerChecks.model_fields["tool"].annotation,
-        ScannerEvaluator.model_fields["engine"].annotation,
-        ScannerReport.model_fields["tool"].annotation,
-    ):
-        assert get_args(annotation) == SCANNER_TOOLS
+def test_every_scanner_is_one_some_change_type_names_each_once_sorted() -> None:
+    assert (
+        SCANNER_TOOLS
+        == tuple(sorted(set(IAC_SCANNER_TOOLS) | set(IMAGE_SCANNER_TOOLS)))
+        == (
+            "checkov",
+            "grype",
+            "trivy",
+        )
+    )
+
+
+def test_a_scanner_requirement_may_name_every_scanner_of_every_change_type() -> None:
+    (member,) = get_args(ScannerRequirement.model_fields["any_of"].annotation)
+    assert sorted(get_args(member)) == list(SCANNER_TOOLS)
+    assert ScannerRequirement.model_validate({"any_of": list(SCANNER_TOOLS)}).any_of == list(SCANNER_TOOLS)
+
+
+def test_scanner_run_details_name_the_scanner_who_ran_it_and_what_ran_where() -> None:
+    assert list(ScannerRunDetails.model_fields) == RUN_DETAILS_FIELDS
+
+
+def test_a_scanner_report_names_its_run_by_the_one_run_details_shape_in_the_same_order() -> None:
+    assert issubclass(ScannerReport, ScannerRunDetails)
+    assert list(ScannerReport.model_fields)[: len(RUN_DETAILS_FIELDS)] == RUN_DETAILS_FIELDS

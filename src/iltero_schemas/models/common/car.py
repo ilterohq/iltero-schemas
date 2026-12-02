@@ -4,8 +4,8 @@ A Change Assurance Record (CAR) is a framework-neutral record of the
 evidence, the evaluations, the approvals, the deployment and the verification
 after deployment for one change, or of the checks on one build of an artifact
 that a later change deploys. It keeps where each piece
-came from. A CAR records technical and process assurance facts. A record states
-facts; it never establishes compliance with a framework.
+came from. A CAR records technical and process assurance results. A record says what was checked
+and how it came out; it never establishes compliance with a framework.
 
 One CAR describes one attempted change, whatever its outcome: deployed,
 failed, stopped, refused before deployment, or a plan that changes nothing.
@@ -48,7 +48,6 @@ from iltero_schemas.models.common.commit_review import CommitReview
 from iltero_schemas.models.common.coverage import Coverage, StageOutcome, Verdict
 from iltero_schemas.models.common.event import AssuranceEvent, Bundle, Compiler
 from iltero_schemas.models.common.evidence_status import EvidenceStatus
-from iltero_schemas.models.common.facts import NotReadByTheStage, ServerFactsUnavailable
 from iltero_schemas.models.common.fields import (
     Count,
     Digest,
@@ -61,21 +60,24 @@ from iltero_schemas.models.common.fields import (
     RunOpenedBy,
     RunStage,
     Timestamp,
+    UnitName,
     Uuid,
     parse_timestamp,
 )
 from iltero_schemas.models.common.given_file_digests import check_given_file_digest_form
+from iltero_schemas.models.common.member_paths import check_uploaded_paths
 from iltero_schemas.models.common.provenance import check_provenance
 from iltero_schemas.models.common.record_subject import RecordSubject
 from iltero_schemas.models.common.redaction import RedactionPolicyDocument, RedactionPolicyRef, RedactionReport
 from iltero_schemas.models.common.reference_time import ReferenceTime
 from iltero_schemas.models.common.served_exceptions import ServedExceptionsUsed
-from iltero_schemas.models.common.server_facts import Approval, Approvals
-from iltero_schemas.models.common.stage_scanners import Scanners
+from iltero_schemas.models.common.server_held_parts import Approval, Approvals
 from iltero_schemas.models.common.stages import change_digest_problems, check_structure, integrity_problems
 from iltero_schemas.models.common.units_file import UnitsFile
-from iltero_schemas.models.iac.apply_job_facts import ApplyJobFacts
+from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
+from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails
 from iltero_schemas.models.iac.postponed_checks import PostponedChecks
+from iltero_schemas.models.iac.stage_scanners import Scanners
 
 KIND = "ChangeAssuranceRecord"
 # Validation context key, set to True (any other value is ignored): the model skips the integrity checks, which compare
@@ -233,14 +235,14 @@ class StageRecord(StrictModel):
     enforcement_mode: EnforcementMode
     # The approvals the stage's evaluations read, whatever their source, each of this record's change or run, or the
     # unknown marker the input held in their place; null at a stage whose input carries no approvals.
-    approvals: Approvals | ServerFactsUnavailable | NotReadByTheStage | None
+    approvals: Approvals | NotSuppliedByTheServer | NotReadByTheStage | None
     # The commit review the stage's evaluations read from the server, or the unknown marker the input held in its
     # place; null at a stage whose input carries no commit review.
-    commit_review: CommitReview | ServerFactsUnavailable | NotReadByTheStage | None
-    # What the server said about the job that applies an infrastructure change (``models.iac.apply_job_facts``), as
+    commit_review: CommitReview | NotSuppliedByTheServer | NotReadByTheStage | None
+    # What the server said about the job that applies an infrastructure change (``models.iac.apply_job_details``), as
     # the stage's input carried it, or the unknown marker in its place: at the pre-deploy stage of an infrastructure
     # change in a run the server opened; null at every other stage.
-    apply_job_facts: ApplyJobFacts | ServerFactsUnavailable | None
+    apply_job_details: ApplyJobDetails | NotSuppliedByTheServer | None
     compiler: Compiler
     redaction: RedactionReport
     events: EventsFile
@@ -320,7 +322,7 @@ class OutOfScope(StrictModel):
 
 
 class RecordMetadata(StrictModel):
-    """The record's fixed facts: its id."""
+    """The record's fixed values: its id."""
 
     uuid: Uuid
 
@@ -332,7 +334,7 @@ class CAR(StrictModel):
     kind: Literal["ChangeAssuranceRecord"]
     metadata: RecordMetadata
     run: RecordRun
-    unit: Identifier
+    unit: UnitName
     subject: RecordSubject
     # The change the record is about: the body of its activity, told apart by ``activity``.
     change: Annotated[IacChange | ImageBuild | ImageDeploy, Field(discriminator="activity")]
@@ -385,6 +387,8 @@ class CAR(StrictModel):
         check_provenance(self)
         check_given_file_digest_form(self)
         if checks_integrity:
+            # A record as uploaded cites its files inside its unit's folder; a packaged one cites package-root paths.
+            check_uploaded_paths(self)
             _raise_first(integrity_problems(self))
         return self
 

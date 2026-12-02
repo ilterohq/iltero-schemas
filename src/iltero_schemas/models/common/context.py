@@ -1,4 +1,4 @@
-"""``AssuranceContext`` v1: the facts one evaluation is run against.
+"""``AssuranceContext`` v1: the input one evaluation reads.
 
 The context is the one JSON document the evaluator receives for one
 assertion about one subject. It says what is being evaluated
@@ -20,10 +20,10 @@ contents. The resources that refer to it
 ``address`` included. ``provider`` is the short name an assertion targets
 (``aws``); what only the tool says about a resource is under ``tool_data``. A
 value removed by redaction is a marker (``__redacted``), and the fields where
-a redacted value may legitimately sit accept one. A fact the server could not
-supply is an unknown marker (``__unknown``, see ``models.common.facts``) in place of
-the list it would have filled, and a fact the IaC tool did not report is one
-with its own reason. Null means a fact has no value, never that it is unknown:
+a redacted value may legitimately sit accept one. A value the server could not
+supply is an unknown marker (``__unknown``, see ``models.common.unknown_markers``) in place of
+the list it would have filled, and a value the IaC tool did not report is one
+with its own reason. Null means a value has no value, never that it is unknown:
 the evaluator reads a null as a known value. The one exception is a related
 resource's ``resource``, null when its values were not carried; an evaluation that
 reads through it is ``unknown``.
@@ -43,6 +43,7 @@ from pydantic import (
 
 from iltero_schemas.canonical.common.change import change_digest
 from iltero_schemas.canonical.common.encoding import canonical_bytes
+from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.assurance import Assurance
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StrictModel
@@ -66,22 +67,22 @@ from iltero_schemas.models.common.context_parts import (
     Subject,
     check_kinds,
 )
-from iltero_schemas.models.common.facts import ServerFactsUnavailable
 from iltero_schemas.models.common.fields import (
     Identity,
     parse_timestamp,
 )
 from iltero_schemas.models.common.reference_time import ReferenceTime
-from iltero_schemas.models.common.server_facts import (
+from iltero_schemas.models.common.server_held_parts import (
     Approvals,
     AttestationOutcome,
     Evaluations,
     VerifiedSource,
 )
 from iltero_schemas.models.common.subjects import ADDRESS_IDENTITY_SCHEMES, check_subject, local_identity, unit_of
-from iltero_schemas.models.iac.apply_job_facts import (
+from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
+from iltero_schemas.models.iac.apply_job_details import (
     AcceptedPlanStageRecord,
-    ApplyJobFacts,
+    ApplyJobDetails,
     ApplyJobTiming,
     check_input_apply_job,
 )
@@ -90,15 +91,20 @@ from iltero_schemas.models.iac.drift_check import NO_DRIFT_CHECK_WITHOUT_THE_STA
 from iltero_schemas.models.iac.replan_check import ReplanCheck, ReplanNotCompared, check_input_replan
 from iltero_schemas.models.iac.tool_names import ADDRESS_SCHEMES
 from iltero_schemas.models.iac.tools.variants import check_tool_data
-from iltero_schemas.models.image.build_reports import ScanReports, TestReports, check_scans_name_their_platform
+from iltero_schemas.models.image.build_reports import TestReports
 from iltero_schemas.models.image.deploy import ImageChange, ImageDeployment, ImageDriftCheck, check_compared
 from iltero_schemas.models.image.naming import ImageArtifact
+from iltero_schemas.models.image.vulnerability_findings_input import (
+    FindingsMarker,
+    VulnerabilityFindings,
+    check_input_vulnerability_findings,
+)
 from iltero_schemas.profiles import ALWAYS_REQUIRED_PARTS, profile_for
 
 KIND = "AssuranceContext"
 # The largest input an evaluation reads, measured over the canonical JSON of the input as this model writes it (every
 # part, a part not given written as null): far more than one resource's plan, its related resources
-# and the server's facts need, and a bound on what an evaluator is given to read.
+# and the server's reply need, and a bound on what an evaluator is given to read.
 MAX_INPUT_BYTES = 16 * 1024 * 1024
 # The parts a profile may name, whether or not this version specifies their shape.
 PARTS = (
@@ -115,11 +121,11 @@ PARTS = (
     "assurance",
     "artifact",
     "tests",
-    "scans",
+    "vulnerability_findings",
     "verified_source",
     "attestation_outcome",
     "commit_review",
-    "apply_job_facts",
+    "apply_job_details",
     "apply_job_timing",
     "replan_check",
 )
@@ -146,27 +152,30 @@ class AssuranceContext(StrictModel):
     subject: Subject | None = None
     resource: PlanResource | None = None
     deployment: Deployment | ImageDeployment | None = None
-    # Facts only the server holds (``models.common.server_facts``); a marker when it could not supply them.
-    evaluations: Evaluations | ServerFactsUnavailable | None = None
-    approvals: Approvals | ServerFactsUnavailable | None = None
+    # Parts only the server holds (``models.common.server_held_parts``); a marker when it could not supply them.
+    evaluations: Evaluations | NotSuppliedByTheServer | None = None
+    approvals: Approvals | NotSuppliedByTheServer | None = None
     # Iltero's run this input belongs to, which an approval of a run names.
     run: RunRef | None = None
     drift_check: DriftCheck | ImageDriftCheck | None = None
     # An assertion's results about one subject over time (``models.common.assurance``).
     assurance: Assurance | None = None
-    # The image a build produced, and the test and scan reports the build was given.
+    # The image a build produced, and the test reports the build was given.
     artifact: ImageArtifact | None = None
     tests: TestReports | None = None
-    scans: ScanReports | None = None
+    # What the vulnerability scans of each platform image found (``models.image.vulnerability_findings_input``): at a
+    # build, of the image it built; at a deploy, of the accepted build's image, or a marker when no server opened the
+    # run or the server accepted no build.
+    vulnerability_findings: VulnerabilityFindings | FindingsMarker | None = None
     # The commit the server verified for the run's job; a marker when it could not supply it.
-    verified_source: VerifiedSource | ServerFactsUnavailable | None = None
+    verified_source: VerifiedSource | NotSuppliedByTheServer | None = None
     # What the server found when it checked the build's attestation; a marker when it could not supply it.
-    attestation_outcome: AttestationOutcome | ServerFactsUnavailable | None = None
+    attestation_outcome: AttestationOutcome | NotSuppliedByTheServer | None = None
     # Whether the change's commits were reviewed (``models.common.commit_review``); a marker when it could not say.
-    commit_review: CommitReview | ServerFactsUnavailable | None = None
-    # What the server says about the job that applies an infrastructure change (``models.iac.apply_job_facts``); a
+    commit_review: CommitReview | NotSuppliedByTheServer | None = None
+    # What the server says about the job that applies an infrastructure change (``models.iac.apply_job_details``); a
     # marker when it could not supply it. ``apply_job_timing`` is what ``apply_job_timing`` works out from it.
-    apply_job_facts: ApplyJobFacts | ServerFactsUnavailable | None = None
+    apply_job_details: ApplyJobDetails | NotSuppliedByTheServer | None = None
     apply_job_timing: ApplyJobTiming | None = None
     # The re-plan check the apply job made (``models.iac.replan_check``): a comparison, or the marker that none was.
     replan_check: ReplanCheck | ReplanNotCompared | None = None
@@ -189,8 +198,8 @@ class AssuranceContext(StrictModel):
         image = checked_image(change.image.repository, change.image.digest).model_dump(mode="json")
         if change.digest != change_digest(IMAGE_RELEASE_TYPE, unit_of(local), key, image):
             raise ValueError("change.digest is the digest of the change type, unit, environment and image")
-        if environment is not None and isinstance(change.build, ServerFactsUnavailable) != isinstance(
-            environment.production, ServerFactsUnavailable
+        if environment is not None and isinstance(change.build, NotSuppliedByTheServer) != isinstance(
+            environment.production, NotSuppliedByTheServer
         ):
             raise ValueError(
                 "change.build holds the unknown marker exactly when the environment's production flag does: "
@@ -252,6 +261,29 @@ class AssuranceContext(StrictModel):
             raise ValueError("a build's input names no environment: a build belongs to none")
         if self.evaluation.activity == IMAGE_DEPLOY_ACTIVITY and self.organization_scope.environment is None:
             raise ValueError("a deploy's input names its environment: a deploy is to one")
+        environment = self.organization_scope.environment
+        if (
+            environment is not None
+            and isinstance(environment.production, NotSuppliedByTheServer)
+            and isinstance(self.verified_source, VerifiedSource)
+        ):
+            raise ValueError(
+                "an input whose environment's production flag holds the unknown marker, of a run no server opened, "
+                "holds the unknown marker for verified_source"
+            )
+        if isinstance(self.verified_source, VerifiedSource) and (
+            self.verified_source.job_definition_admitted_by_protected_tag is not None
+        ):
+            listed = environment.allowed_pipeline_definitions if environment is not None else None
+            if (
+                isinstance(listed, NotSuppliedByTheServer)
+                or listed is None
+                or self.verified_source.job_definition_admitted_by_protected_tag not in listed
+            ):
+                raise ValueError(
+                    "a job's definition is admitted by a protected tag only by an entry of the environment's "
+                    "allowed pipeline definitions"
+                )
         if isinstance(self.change, ImageChange):
             self._check_image_change(self.change, local)
         if self.commit_review is not None:
@@ -264,7 +296,7 @@ class AssuranceContext(StrictModel):
                 self.change.build if isinstance(self.change, ImageChange) else None,
             )
         check_input_apply_job(
-            self.apply_job_facts,
+            self.apply_job_details,
             self.apply_job_timing,
             self.approvals,
             _accepted_plan_stage_record(self.run, self.change, self.plan),
@@ -272,22 +304,24 @@ class AssuranceContext(StrictModel):
             _production(self.organization_scope),
         )
         check_input_replan(
-            self.apply_job_facts,
+            self.apply_job_details,
             self.replan_check,
             self.run.id if self.run is not None else None,
             self.change.digest if self.change is not None else None,
             self.plan.tool if self.plan is not None else None,
         )
-        if self.artifact is not None and self.scans is not None:
-            scanned = [scan.image_digest for scan in self.scans]
-            check_scans_name_their_platform(self.artifact.digest, self.artifact.platform_digests, scanned)
+        check_input_vulnerability_findings(
+            self.vulnerability_findings,
+            self.artifact,
+            self.change if isinstance(self.change, ImageChange) and self.evaluation.stage is Stage.PRE_DEPLOY else None,
+        )
         return self
 
 
 def _accepted_plan_stage_record(
     run: RunRef | None, change: ProposedChange | ImageChange | None, plan: Plan | None
 ) -> AcceptedPlanStageRecord | None:
-    """The plan-stage record an infrastructure change's input is about, as the apply job's facts name it."""
+    """The plan-stage record an infrastructure change's input is about, as the apply job's details name it."""
     if run is None or not isinstance(change, ProposedChange) or plan is None:
         return None
     return AcceptedPlanStageRecord(

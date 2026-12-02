@@ -1,0 +1,25 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH
+  version: "1.0.0"
+  title: The vulnerability scans of every platform image of the built image found no critical or high vulnerability
+  remediation: Update or remove the packages with critical or high vulnerabilities, then build and scan the image again.
+spec:
+  change_type: image_release
+  stage: plan
+  target:
+    kind: artifact
+  assert:
+    not:
+      exists:
+        in: vulnerability_findings
+        where:
+          exists:
+            in: item.findings
+            where:
+              all:
+                - path: item.severity
+                  in: [critical, high]
+                - path: item.vendor_says_not_affected
+                  equal: false

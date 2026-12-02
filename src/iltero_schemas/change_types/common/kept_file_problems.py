@@ -1,20 +1,22 @@
 """Every check a reader makes of a record, in one call.
 
 A record's model checks its structure. What it claims beyond that, a reader works out again: the values it can
-recompute from the record (``stages.integrity_problems``), the scanner evaluations from the files its stages kept
-(``scanner_results.scanner_evidence_problems``), the project's exceptions
+recompute from the record (``stages.integrity_problems``), what it says of the scanner reports its stages kept, from
+those files, as its activity checks them (``Activity.kept_scanner_report_problems``: the scanner evaluations of a change
+made with an IaC tool, the vulnerability scans of an image build), the project's exceptions
 (``exception_evidence.local_exception_problems``), the failed results the exceptions the server served cover
-(``exception_evidence.served_exception_problems``), the checks the plan stage postponed
+(``served_exception_problems``), the checks the plan stage postponed
 (``postponed_checks.postponed_check_problems``), each evaluation input against the record's environment and change
 (``kept_inputs.kept_input_problems``), in a run the tool opened each plan digest against the redacted plan the record
 keeps (``plan_digests.kept_plan_digest_problems``), the resource identities document the post-verify stage kept
 against the run and its drift check (``post_verify_identities.post_verify_identities_problems``), the evaluated side
 of the re-plan check against the redacted plan the plan stage kept (``replan_recount.replan_recount_problems``), the
 served bundle each stage kept against the trust set, its signature, the stage and its events
-(``kept_bundles.served_bundle_problems``), and each document a stage sends with its record against the record's
-redaction policy (``redaction.iac.sent_documents.kept_document_redaction_problems``). ``kept_file_problems`` makes
-them all, so no reader trusts a verdict the record states, such as one whose every failure is excepted, without working
-it out again.
+(``kept_bundles.served_bundle_problems``), the build tool's metadata file an image build kept against its image, tag
+and commit (``kept_build_metadata.kept_build_metadata_problems``), and each document a stage sends with its record
+against the record's redaction policy (``redaction.iac.sent_documents.kept_document_redaction_problems``).
+``kept_file_problems`` makes them all, so no reader trusts a verdict the record states, such as one whose every
+failure is excepted, without working it out again.
 The reader supplies the function that verifies a signature; this package holds no cryptography.
 """
 
@@ -22,16 +24,19 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.iac.change import IacChange
+from iltero_schemas.change_types.image.build import ImageBuild
+from iltero_schemas.change_types.image.kept_build_metadata import kept_build_metadata_problems
 from iltero_schemas.models.common.kept_bundles import served_bundle_problems
 from iltero_schemas.models.common.kept_inputs import kept_input_problems
+from iltero_schemas.models.common.served_exception_problems import served_exception_problems
 from iltero_schemas.models.common.stages import integrity_problems
-from iltero_schemas.models.iac.exception_evidence import local_exception_problems, served_exception_problems
+from iltero_schemas.models.iac.exception_evidence import local_exception_problems
 from iltero_schemas.models.iac.plan_digests import kept_plan_digest_problems
 from iltero_schemas.models.iac.post_verify_identities import post_verify_identities_problems
 from iltero_schemas.models.iac.postponed_checks import postponed_check_problems
 from iltero_schemas.models.iac.replan_recount import replan_recount_problems
-from iltero_schemas.models.iac.scanner_results import scanner_evidence_problems
 from iltero_schemas.redaction.iac.sent_documents import kept_document_redaction_problems
 
 if TYPE_CHECKING:
@@ -58,9 +63,11 @@ def kept_file_problems(
     plan_digests = [] if change is None else kept_plan_digest_problems(car, change, files)
     identities = [] if change is None else post_verify_identities_problems(car, change, files)
     recount = [] if change is None else replan_recount_problems(car, change, files)
+    # Only an image build keeps the build tool's metadata file.
+    metadata = kept_build_metadata_problems(car, car.change, files) if isinstance(car.change, ImageBuild) else []
     return [
         *integrity_problems(car),
-        *scanner_evidence_problems(car, files),
+        *ACTIVITIES[car.change.activity].kept_scanner_report_problems(car, files),
         *local_exception_problems(car, files),
         *served_exception_problems(car, files),
         *postponed_check_problems(car, files),
@@ -69,5 +76,6 @@ def kept_file_problems(
         *identities,
         *recount,
         *served_bundle_problems(car, files.served_bundles, keys, verify),
+        *metadata,
         *kept_document_redaction_problems(car, files),
     ]

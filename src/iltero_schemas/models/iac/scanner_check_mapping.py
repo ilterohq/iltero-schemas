@@ -22,7 +22,7 @@ Rules enforced when a mapping is read rather than when a run uses it:
 * a tool's check is used once per stage across the whole mapping;
 * an entry reads input its stage stands for (``STAGE_INPUT_KINDS``): a result about the configuration never
   decides anything the plan settles, and only deployed resources decide a running state;
-* no entry decides an assertion in ``NOT_DECIDED_BY_SCANNERS``: a built-in, or one decided from facts no scanner
+* no entry decides an assertion in ``NOT_DECIDED_BY_SCANNERS``: a built-in, or one decided from values no scanner
   reports.
 
 That an entry's stage is one of the assertion's stages needs the assertion's
@@ -52,7 +52,7 @@ from iltero_schemas.models.common.assertion_id import ILTERO_NAMESPACE, check_pr
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StageValue, StrictModel, sorted_unique
 from iltero_schemas.models.common.fields import Digest
-from iltero_schemas.models.common.scanners import ScannerTool
+from iltero_schemas.models.iac.scanner_tools import IacScannerTool
 
 KIND = "ScannerCheckMapping"
 # A tool names its checks in its own way: Checkov's ``CKV_AWS_16``, Trivy's ``AWS-0080``.
@@ -166,7 +166,7 @@ class ScannerChecks(StrictModel):
     """One scanner checks entry of an assertion mapping (an item of its ``scanner_checks``): these checks of this tool,
     at a version the constraint admits, read from this input, together decide the assertion at this stage."""
 
-    tool: ScannerTool
+    tool: IacScannerTool
     stage: StageValue
     # Sorted, each check once, compared exactly as the tool writes them; all of them together decide the assertion.
     rule_ids: Annotated[list[RuleId], Field(min_length=1, max_length=MAX_RULE_IDS)]

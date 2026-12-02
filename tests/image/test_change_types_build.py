@@ -23,15 +23,13 @@ from iltero_schemas.change_types import (
     IMAGE_BUILD,
     IMAGE_DEPLOY,
     ImageBuild,
-    ScanCoverage,
     check_attestation_outcome,
     check_build_metadata,
-    scan_coverage,
 )
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.checked_content import CheckedImage
-from iltero_schemas.models.common.server_facts import AttestationNotSent, VerifiedAttestation
+from iltero_schemas.models.common.server_held_parts import AttestationNotSent, VerifiedAttestation
 from iltero_schemas.vectors import kept_files_of
 from tests.conftest import VECTORS
 from tests.records import (
@@ -41,6 +39,9 @@ from tests.records import (
 from tests.server_runs import (
     from_the_servers_bundle,
 )
+
+# The build starter that checks every platform image was scanned.
+COVERAGE_ID = "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED"
 
 
 def _record(name: str) -> dict[str, Any]:
@@ -56,8 +57,8 @@ def _kept_input(document: dict[str, Any], name: str) -> dict[str, Any]:
     return kept
 
 
-# A local build of one platform with a build commit and a test report, and a local build of two platforms with a scan
-# report, a test report and an attestation, each with the evaluation input its first check read.
+# A local build of one platform with a build commit and a test report, and a local build of two platforms with a test
+# report and an attestation that names no vulnerability scan, each with the evaluation input its first check read.
 BUILD = _record("local_run_build_with_a_build_commit")
 BUILD_INPUT = _kept_input(BUILD, "local_run_build_with_a_build_commit")
 ATTESTED = _record("local_run_build")
@@ -121,18 +122,17 @@ def test_every_report_a_build_record_keeps_names_the_file_the_pipeline_gave(
     for report in car.change.reports:
         source = refs[report.evidence_ref].source
         assert source is not None
-        kept[source.digest] = report.image_digest_source
-    read = {report["file_digest"]: report["image_digest_source"] for report in given["tests"] + given["scans"]}
+        kept[source.digest] = report.image_digest
+    read = {report["file_digest"]: report["image_digest"] for report in given["tests"]}
     assert read and read.items() <= kept.items()
 
 
-@pytest.mark.parametrize("index", [0, 1], ids=["first report", "second report"])
-def test_a_build_keeps_each_test_and_scan_report_as_the_pipeline_gave_it(index: int) -> None:
+def test_a_build_keeps_each_test_report_as_the_pipeline_gave_it() -> None:
     document = copy.deepcopy(ATTESTED)
     policy = next(ref["redaction_policy"] for ref in document["evidence_refs"] if ref["redaction_policy"] is not None)
-    named = document["change"]["reports"][index]["evidence_ref"]
+    named = document["change"]["reports"][0]["evidence_ref"]
     next(ref for ref in document["evidence_refs"] if ref["ref_id"] == named)["redaction_policy"] = policy
-    with pytest.raises(ValidationError, match="a test or scan report is kept as the pipeline gave it"):
+    with pytest.raises(ValidationError, match="a test report is kept as the pipeline gave it"):
         CAR.model_validate(document)
 
 
@@ -165,18 +165,31 @@ def test_a_local_build_is_undecided_until_a_server_verifies_its_commit() -> None
     assert car.verdict.value == "undecided" and car.all_expected_stages_reported
 
 
+def test_a_build_that_names_no_vulnerability_scan_fails_its_coverage_check_and_leaves_its_findings_unknown() -> None:
+    car = CAR.model_validate(ATTESTED)
+    outcomes = {
+        event.assertion.id: (event.evaluation.status, event.evaluation.status_reason)
+        for event in car.events
+        if ".VULNERABILITIES." in event.assertion.id
+    }
+    assert outcomes == {
+        COVERAGE_ID: ("fail", None),
+        "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH": ("unknown", "platform_image_not_scanned"),
+    }
+    assert car.verdict.value == "not_met"
+
+
 def _with_provenance_event(status: str, reason: str | None) -> dict[str, Any]:
-    """The local build record with its scan check's event made the signed provenance check's, of ``status``."""
+    """The local build record with its coverage check's event made the signed provenance check's, of ``status``."""
     record = copy.deepcopy(ATTESTED)
-    (event,) = [event for event in record["events"] if event["assertion"]["id"] == "ILT.IMAGE.ARTIFACT.CHECKS.SCAN_RAN"]
+    (event,) = [event for event in record["events"] if event["assertion"]["id"] == COVERAGE_ID]
     event["assertion"].update(
         id=SIGNED_PROVENANCE_MATCHES_RUN_ID, digest=SHIPPED_ASSERTIONS[SIGNED_PROVENANCE_MATCHES_RUN_ID].digest
     )
     event["evaluation"].update(status=status, status_reason=reason)
     for coverage in (record["coverage"], record["stages"]["plan"]["coverage"]):
         counted = coverage["subjects_per_assertion"]
-        scan_ran = "ILT.IMAGE.ARTIFACT.CHECKS.SCAN_RAN@1.0.0"
-        counted[f"{SIGNED_PROVENANCE_MATCHES_RUN_ID}@1.0.0"] = counted.pop(scan_ran)
+        counted[f"{SIGNED_PROVENANCE_MATCHES_RUN_ID}@1.0.0"] = counted.pop(f"{COVERAGE_ID}@1.0.0")
     return record
 
 
@@ -188,21 +201,21 @@ def test_a_local_build_never_decides_its_signed_provenance(status: str, reason: 
         CAR.model_validate(_with_provenance_event(status, reason), context={SKIP_INTEGRITY_CHECKS: True})
 
 
-def test_a_local_build_leaves_its_signed_provenance_unknown_for_want_of_the_servers_facts() -> None:
+def test_a_local_build_leaves_its_signed_provenance_unknown_for_want_of_the_servers_reply() -> None:
     CAR.model_validate(
-        _with_provenance_event("unknown", "server_facts_unavailable"), context={SKIP_INTEGRITY_CHECKS: True}
+        _with_provenance_event("unknown", "not_supplied_by_the_server"), context={SKIP_INTEGRITY_CHECKS: True}
     )
-    with pytest.raises(ValidationError, match="is unknown with reason server_facts_unavailable"):
+    with pytest.raises(ValidationError, match="is unknown with reason not_supplied_by_the_server"):
         CAR.model_validate(_with_provenance_event("unknown", "path_missing"), context={SKIP_INTEGRITY_CHECKS: True})
 
 
 def _opened_by_server(record: dict[str, Any]) -> dict[str, Any]:
-    """``record`` as a record of a run the server opened, whose evaluations read the server's facts."""
+    """``record`` as a record of a run the server opened, whose evaluations read the server's reply."""
     record["run"]["opened_by"] = "server"
     for coverage in (record["coverage"], record["stages"]["plan"]["coverage"]):
         coverage["assertions_required"]["origin"] = "server_pinned"
     for event in record["events"]:
-        event["provenance"]["facts_source"] = "server"
+        event["provenance"]["served_by"] = "server"
     from_the_servers_bundle(record)
     keep_events_files(record)
     return record
@@ -271,29 +284,6 @@ def test_a_build_names_its_raw_index_exactly_when_it_names_platform_digests() ->
     on_the_image = [{**report, "image_digest": change["image"]["digest"]} for report in change["reports"]]
     with pytest.raises(ValidationError, match="names both its raw index and its platform digests"):
         ImageBuild.model_validate({**change, "platform_digests": [], "reports": on_the_image})
-
-
-def test_a_scan_of_an_image_of_several_platforms_names_the_platform_it_scanned() -> None:
-    change = copy.deepcopy(ATTESTED["change"])
-    on_the_index = [{**report, "image_digest": change["image"]["digest"]} for report in change["reports"]]
-    with pytest.raises(ValidationError, match="a scan of an image built for several platforms names the platform"):
-        ImageBuild.model_validate({**change, "reports": on_the_index})
-    tests_only = [report for report in on_the_index if report["format"] == "junit"]
-    ImageBuild.model_validate({**change, "reports": tests_only})
-
-
-def test_scan_coverage_counts_the_platforms_a_scanners_own_report_names() -> None:
-    build = ImageBuild.model_validate(ATTESTED["change"])
-    first, second = build.platform_digests
-    # The scanner's own report names the second platform.
-    assert scan_coverage(build) == ScanCoverage((second,), (first,))
-    by_pipeline = [
-        report.model_copy(update={"image_digest_source": "pipeline"}) if report.format != "junit" else report
-        for report in build.reports
-    ]
-    assert scan_coverage(build.model_copy(update={"reports": by_pipeline})) == ScanCoverage((), (first, second))
-    single = build.model_copy(update={"platform_digests": [], "reports": []})
-    assert scan_coverage(single) == ScanCoverage((), (build.image.digest,))
 
 
 def test_an_attestation_is_only_ever_kept_unverified() -> None:

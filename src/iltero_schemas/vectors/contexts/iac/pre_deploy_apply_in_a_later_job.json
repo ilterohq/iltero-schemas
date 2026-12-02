@@ -20,7 +20,15 @@
     },
     "environment": {
       "name": "production",
-      "production": true
+      "production": true,
+      "allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
     }
   },
   "reference_time": {
@@ -105,7 +113,7 @@
   },
   "evaluations": {
     "__unknown": true,
-    "reason": "server_facts_unavailable"
+    "reason": "not_supplied_by_the_server"
   },
   "approvals": [
     {
@@ -140,8 +148,29 @@
   "assurance": null,
   "artifact": null,
   "tests": null,
-  "scans": null,
-  "verified_source": null,
+  "vulnerability_findings": null,
+  "verified_source": {
+    "commit": "c84e7a1000000000000000000000000000000000",
+    "ci_provider": "github_actions",
+    "ci_instance": "github.com",
+    "repository_id": "7001",
+    "ci_run_id": "9876543",
+    "ci_run_attempt": 1,
+    "repository": "example/payments",
+    "pipeline_definition": {
+      "repository": "example/payments",
+      "path": ".github/workflows/deploy.yml",
+      "ref": "refs/heads/main",
+      "commit": "c84e7a1000000000000000000000000000000000"
+    },
+    "job_definition": {
+      "repository": "example/payments",
+      "path": ".github/workflows/deploy.yml",
+      "ref": "refs/heads/main",
+      "commit": "c84e7a1000000000000000000000000000000000"
+    },
+    "job_definition_admitted_by_protected_tag": null
+  },
   "attestation_outcome": null,
   "commit_review": {
     "outcome": "not_reviewed",
@@ -180,7 +209,7 @@
     ],
     "commits_not_reviewed_list_complete": true
   },
-  "apply_job_facts": {
+  "apply_job_details": {
     "flow": "apply_in_a_later_job",
     "apply_job": {
       "ci_run_id": "9876543",
@@ -194,7 +223,7 @@
       "artifact_digest": "sha256:5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b5b"
     },
     "plan_stage_record_accepted_at": "2026-09-16T18:10:00Z",
-    "facts_issued_at": "2026-09-16T18:30:00Z",
+    "reply_issued_at": "2026-09-16T18:30:00Z",
     "plan_age_limit": {
       "seconds": 86400,
       "source": "server_default",

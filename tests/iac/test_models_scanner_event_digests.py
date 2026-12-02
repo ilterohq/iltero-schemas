@@ -9,7 +9,7 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.event import event_digest
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.models.common.scanner_evaluator import ScannerEvaluator
+from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 from iltero_schemas.models.iac.scanner_event_digests import scanner_event_digests
 from tests.iac.test_models_scanner_results import SCANNED, _tracked_scanned, kept_files
 from tests.server_runs import (

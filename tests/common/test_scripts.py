@@ -15,7 +15,7 @@ from types import ModuleType
 
 import pytest
 
-from iltero_schemas.scanners.iac.runs import SCANNER_RUNS, filled_scanner_run
+from iltero_schemas.scanners.iac.runs import IAC_SCANNER_RUNS, filled_iac_scanner_run
 from tests.conftest import ROOT
 
 SCRIPTS = ROOT / "scripts"
@@ -81,7 +81,12 @@ def test_refresh_vectors_lists_no_hidden_file_as_a_document(tmp_path: Path) -> N
 
 
 def test_refresh_vectors_writes_every_digests_file_it_finds() -> None:
-    written = {**refresh_vectors.document_vectors({}), **refresh_vectors.run_statement_vectors()}
+    written = {
+        **refresh_vectors.document_vectors({}),
+        **refresh_vectors.run_statement_vectors(),
+        **refresh_vectors.audit_package_vectors(),
+        **refresh_vectors.image_scanner_report_vectors(),
+    }
     assert refresh_vectors.unwritten_digests(refresh_vectors.VECTORS, written) == []
 
 
@@ -219,14 +224,26 @@ def test_a_checkov_wheel_whose_provenance_names_another_publisher_is_refused(mon
 @pytest.mark.parametrize("windows", [False, True])
 @pytest.mark.parametrize("tool", ["checkov", "trivy"])
 def test_the_scanner_pin_validator_fills_a_run_as_the_contract_does(tool: str, windows: bool, tmp_path: Path) -> None:
-    run = SCANNER_RUNS[tool]["plan"]
+    run = IAC_SCANNER_RUNS[tool]["plan"]
     values = {name: str(tmp_path / name) for name in run.placeholders(windows)}
     raw = json.loads((ROOT / "src" / "iltero_schemas" / "scanners" / "iac" / "RUNS.json").read_text(encoding="utf-8"))
     arguments, environment, folder = _load("validate_scanner_pin.py")._filled(raw[tool]["plan"], values, windows)
-    filled = filled_scanner_run(tool, "plan", values, windows)
+    filled = filled_iac_scanner_run(tool, "plan", values, windows)
     assert (tuple(arguments), environment, folder) == (
         filled.arguments,
         dict(filled.environment),
         filled.working_folder,
     )
     assert all(Path(path).read_text(encoding="utf-8") == contents for path, contents in filled.files.items())
+
+
+def test_signing_the_sample_served_mapping_again_writes_its_own_key_file_and_never_the_development_keys(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    signer = _load("sign_descriptor_vectors.py")
+    written: list[Path] = []
+    monkeypatch.setattr(signer, "_write", lambda path, document: written.append(path))
+    assert signer.main() == 0
+    signing_keys = signer.VECTORS / "signing_keys"
+    assert signing_keys / "development.json" not in written
+    assert set(written) == {signing_keys / "scanner_check_mappings.json", signer.DESCRIPTOR, signer.CASES}

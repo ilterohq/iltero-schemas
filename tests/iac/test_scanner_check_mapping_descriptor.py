@@ -29,9 +29,10 @@ from iltero_schemas.scanner_check_mappings.iac.descriptor import (
 )
 from iltero_schemas.signing import P256_ORDER, SCANNER_CHECK_MAPPING_SIGNING_SCOPE, base64url
 from iltero_schemas.trust import KeyStatus
-from iltero_schemas.trust.keys import SigningKey
+from iltero_schemas.trust.keys import KeyPurpose, SigningKey
 from iltero_schemas.vectors.plans import remove_pointer, set_pointer
 from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
+from iltero_schemas.vectors.vector_signing_keys import scanner_check_mapping_keys
 from tests.conftest import VECTORS
 
 FOLDER = VECTORS / "scanner_check_mapping_descriptors" / "iac"
@@ -39,9 +40,9 @@ SERVED: dict[str, Any] = json.loads((FOLDER / "served_catalog.json").read_text(e
 MAPPING: dict[str, Any] = json.loads(
     (VECTORS / "scanner_check_mappings" / "iac" / "served_catalog.json").read_text(encoding="utf-8")
 )
-# The vectors' development keys, those of the run statements' own file included; the key that signed the sample
-# descriptor is one of them.
-KEYS = run_statement_vector_keys()
+# The keys the descriptor checks trust: the key that signed the sample descriptor, beside the vectors' development
+# keys and those of the run statements' own file.
+KEYS = {**run_statement_vector_keys(), **scanner_check_mapping_keys()}
 CASES: list[dict[str, Any]] = json.loads(
     (VECTORS / "scanner_check_mapping_descriptors_invalid" / "iac" / "cases.json").read_text(encoding="utf-8")
 )
@@ -135,6 +136,14 @@ def test_a_key_of_another_purpose_is_refused_for_its_purpose_whatever_its_status
         check_scanner_check_mapping_descriptor(ScannerCheckMappingDescriptor.model_validate(SERVED), keys)
 
 
+def test_a_descriptor_signed_with_the_development_audit_package_key_is_refused() -> None:
+    (case,) = [case for case in CASES if case["name"] == "descriptor_signed_by_an_audit_package_key"]
+    assert KEYS[case["set"]["/key_id"]].purpose == "audit_package"
+    served = ScannerCheckMappingDescriptor.model_validate(_patched(case))
+    with pytest.raises(ScannerCheckMappingDescriptorError, match="is not for signing scanner check mappings"):
+        check_scanner_check_mapping_descriptor(served, KEYS)
+
+
 def test_only_a_mapping_in_iltero_s_namespace_is_signed_as_served() -> None:
     with pytest.raises(ScannerCheckMappingDescriptorError, match="starts ILT.SCANNER_CHECKS."):
         signing_input({**MAPPING, "metadata": {**MAPPING["metadata"], "id": "ACME.SCANNER_CHECKS.X"}}, key_id="k1")
@@ -159,9 +168,10 @@ def test_a_served_mapping_read_back_under_a_key_other_than_its_pin_or_never_held
         )
 
 
-def test_a_runs_served_mapping_read_back_under_a_key_of_another_purpose_is_refused() -> None:
+@pytest.mark.parametrize("purpose", ["run_statement", "audit_package"])
+def test_a_runs_served_mapping_read_back_under_a_key_of_another_purpose_is_refused(purpose: KeyPurpose) -> None:
     key = KEYS[SERVED["key_id"]]
-    keys = {**KEYS, key.key_id: dataclasses.replace(key, purpose="run_statement", status="revoked")}
+    keys = {**KEYS, key.key_id: dataclasses.replace(key, purpose=purpose, status="revoked")}
     with pytest.raises(ScannerCheckMappingDescriptorError, match="is not for signing scanner check mappings"):
         read_scanner_check_mapping_descriptor(
             ScannerCheckMappingDescriptor.model_validate(SERVED), key_id=key.key_id, keys=keys

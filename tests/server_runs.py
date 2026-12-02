@@ -48,12 +48,19 @@ from tests.records import (
 SERVED_PRODUCTION = True
 
 
+# The pipeline definitions the conformance vectors' environment allows in a run the server opened.
+SERVED_ALLOWED_PIPELINE_DEFINITIONS: list[dict[str, Any]] = [
+    {"repository": "example/payments", "path": ".github/workflows/deploy.yml", "ref": "refs/heads/main", "commit": None}
+]
+
+
 def with_the_servers_production(document: dict[str, Any], *, production: bool) -> dict[str, Any]:
-    """``document`` naming ``production`` as whether its environment is production, as a record of a run the server
-    opened does; a record of a change for no environment is left as it is."""
+    """``document`` naming ``production`` as whether its environment is production, and the pipeline definitions it
+    allows, as a record of a run the server opened does; a record of a change for no environment is left as it is."""
     environment = document["subject"].get("environment")
     if isinstance(environment, dict):
         environment["production"] = production
+        environment["allowed_pipeline_definitions"] = SERVED_ALLOWED_PIPELINE_DEFINITIONS
     return document
 
 
@@ -98,7 +105,7 @@ def leaving_out_the_stages_that_need_the_server(document: dict[str, Any]) -> dic
 
 def add_apply_job_checks(document: dict[str, Any]) -> dict[str, Any]:
     """``document`` with the built-in checks its pre-deploy stage evaluates, as the Iltero CLI wrote them
-    for facts the server could not supply: each unknown, counted by the stage."""
+    for parts the server could not supply: each unknown, counted by the stage."""
     if any(e["assertion"]["id"] in PRE_DEPLOY_BUILT_INS for e in document["events"]):
         return document
     stage_events = [e for e in document["events"] if e["evaluation"]["stage"] == "pre_deploy"]
@@ -269,28 +276,26 @@ def with_keyed_digests(document: dict[str, Any], *, keyed: bool = True) -> dict[
 
 def served(document: dict[str, Any]) -> dict[str, Any]:
     """``document`` as the record of a run the server opened: its assertion sets pinned by the server, and every check
-    that read facts reading them from the server."""
+    that read parts only the server holds naming the server in served_by."""
     served_document = with_keyed_digests(copy.deepcopy(document))
     served_document["run"]["opened_by"] = "server"
     with_the_servers_production(served_document, production=SERVED_PRODUCTION)
     for coverage in [served_document["coverage"], *(s["coverage"] for s in served_document["stages"].values())]:
         coverage["assertions_required"]["origin"] = "server_pinned"
     for event in served_document["events"]:
-        if event["provenance"]["facts_source"] == "none":
-            event["provenance"]["facts_source"] = "server"
-    # A pre-deploy stage of an infrastructure change keeps the apply job's facts the server gave it: here, the marker
-    # of facts it could not supply.
+        if event["provenance"]["served_by"] == "none":
+            event["provenance"]["served_by"] = "server"
+    # A pre-deploy stage of an infrastructure change keeps the apply job's details the server gave it: here, the marker
+    # of parts it could not supply.
     pre_deploy = served_document["stages"].get("pre_deploy")
     if pre_deploy is not None and reads_part(
-        served_document["change"]["activity"], Stage.PRE_DEPLOY, "apply_job_facts"
+        served_document["change"]["activity"], Stage.PRE_DEPLOY, "apply_job_details"
     ):
-        if pre_deploy.get("apply_job_facts") is None:
-            pre_deploy["apply_job_facts"] = copy.deepcopy(UNKNOWN)
+        if pre_deploy.get("apply_job_details") is None:
+            pre_deploy["apply_job_details"] = copy.deepcopy(UNKNOWN)
         add_apply_job_checks(served_document)
-    # A stage whose checks now read the server's facts holds the marker its input held, not the one for facts unread.
-    reading = {
-        e["evaluation"]["stage"] for e in served_document["events"] if e["provenance"]["facts_source"] == "server"
-    }
+    # A stage whose checks now read the server's reply holds the marker its input held, not the one for parts unread.
+    reading = {e["evaluation"]["stage"] for e in served_document["events"] if e["provenance"]["served_by"] == "server"}
     for name, stage in served_document["stages"].items():
         if name not in reading:
             continue
@@ -412,7 +417,7 @@ def keep_served_exceptions(document: dict[str, Any], served: dict[str, Any], exc
 
 
 def names_the_servers_bundle(car: CAR) -> bool:
-    """Whether a stage of ``car`` evaluated over the server's bundle: the fact a report's bundle provenance rests on."""
+    """Whether a stage of ``car`` evaluated over the server's bundle: what a report's bundle provenance rests on."""
     return any(
         stage.execution.bundle is not None and stage.execution.bundle.kind == "server" for stage in car.stages.values()
     )

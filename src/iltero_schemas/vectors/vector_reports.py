@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from iltero_schemas.canonical.common.encoding import digest
-from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.verification import VerificationReport
 from iltero_schemas.trust.keys import SigningKey, TrustFile, read_trust_file
@@ -31,14 +31,11 @@ from iltero_schemas.trust.operator import OperatorSigningKeys, parse_operator_si
 from iltero_schemas.trust.signature_check import SignatureCheck
 from iltero_schemas.vectors.kept_files import kept_files_of, kept_files_of_case
 from iltero_schemas.vectors.paths import VECTORS
-from iltero_schemas.vectors.reader_files import case_reader_kept_files, reader_kept_files
+from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.record_cases import case_document, valid_case
-from iltero_schemas.vectors.vector_run_statements import (
-    case_record,
-    run_statement_trust_sets,
-    run_statement_vector_keys,
-)
+from iltero_schemas.vectors.vector_run_statements import case_record, run_statement_vector_keys
 from iltero_schemas.vectors.vector_signing_keys import VECTOR_SIGNING_KEYS_FILE
+from iltero_schemas.vectors.vector_trust_sets import RUN_STATEMENT_TRUST_SETS, vector_trust_sets
 from iltero_schemas.verifier.report import verification_report
 
 # When every report of the vectors was written, by the verifier's clock, and by which version of it.
@@ -65,6 +62,9 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
     "iac/verification_report_run_statement_signed_with_a_revoked_key.json": {
         "record": {"run_statement_case": "iac/statement_signed_with_a_revoked_key"}
     },
+    "iac/verification_report_reissued_run_statement.json": {
+        "record": {"run_statement_case": "iac/statement_reissued_after_its_key_was_revoked"}
+    },
     "iac/verification_report_record_the_server_refused.json": {
         "record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"}
     },
@@ -75,6 +75,13 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
         "record": {"run_statement_case": "iac/statement_signing_parts_the_record_keeps_no_copy_of"}
     },
     "image/verification_report_build.json": {"record": {"vector": "image/local_run_build.json"}},
+    "image/verification_report_run_statement_naming_the_upload_that_exceeded_the_budget.json": {
+        "record": {"run_statement_case": "image/statement_naming_the_upload_that_exceeded_the_run_upload_budget"}
+    },
+    "image/verification_report_tracked_run_build_with_its_run_statement.json": {
+        "record": {"vector": "image/tracked_run_build.json"},
+        "run_statement": {"vector": "image/tracked_run_build.json"},
+    },
     "image/verification_report_tracked_run_deploy_with_its_run_statement.json": {
         "record": {"vector": "image/tracked_run_deploy_rolled_out.json"},
         "run_statement": {"vector": "image/tracked_run_deploy_rolled_out.json"},
@@ -97,11 +104,12 @@ class ReportSource:
 
 
 def vector_reader_trust_file(keys: Mapping[str, SigningKey]) -> TrustFile:
-    """The trust file a reader of the vectors holds as Iltero's: ``keys`` (the development keys, with the run statement
-    keys of ``signing_keys/run_statements.json`` for a reader of a statement) and the digest of
-    ``signing_keys/development.json``, the trust data every vector record's stages name. The two files are kept apart
-    so that signing the statements again never changes the records; a real reader's file is one file
-    (``trust.read_trust_file``)."""
+    """The trust file a reader of the vectors holds as Iltero's: ``keys`` (the keys of
+    ``signing_keys/development.json``, with the run statement keys of ``signing_keys/run_statements.json`` for a
+    reader of a statement) and the digest of ``signing_keys/development.json``, the trust data every vector record's
+    stages name. The run statement keys are
+    kept in a file of their own so that signing the statements again never changes the records; a real reader's file
+    is one file (``trust.read_trust_file``)."""
     return TrustFile(keys, digest(VECTOR_SIGNING_KEYS_FILE.read_bytes()))
 
 
@@ -122,7 +130,7 @@ def _statement_case_source(path: str) -> ReportSource:
     record = case_record(case)
     files = reader_kept_files(record.model_dump(mode="json", by_alias=True), kept_files_of(case["record"]))
     envelope = json.dumps(case["envelope"]).encode("utf-8")
-    trust = run_statement_trust_sets(run_statement_vector_keys())[case["trust_set"]]
+    trust = vector_trust_sets(RUN_STATEMENT_TRUST_SETS)[case["trust_set"]]
     return ReportSource(record, files, case.get("unpackaged_paths"), envelope, vector_reader_trust_file(trust), None)
 
 
@@ -134,13 +142,13 @@ def report_source(change_type: str, source: Mapping[str, Any]) -> ReportSource:
     if "case" in named:
         case = valid_case(change_type, named["case"])
         document = case_document(case)
-        files = case_reader_kept_files(document, kept_files_of_case(case))
+        files = reader_kept_files(document, kept_files_of_case(case))
     else:
         document = json.loads((VECTORS / "records" / named["vector"]).read_text(encoding="utf-8"))
         files = reader_kept_files(document, kept_files_of(named["vector"]))
     given = source.get("run_statement")
     statement = None if given is None else (VECTORS / "run_statements" / given["vector"]).read_bytes()
-    record = CAR.model_validate(document)
+    record = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     if source.get("operator_trust_file"):
         operator = parse_operator_signing_keys((VECTORS / "signing_keys" / "operator.json").read_bytes())
         development = read_trust_file(VECTOR_SIGNING_KEYS_FILE.read_bytes(), development=True)

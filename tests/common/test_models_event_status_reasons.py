@@ -21,7 +21,7 @@ from iltero_schemas.models.common.event import (
     STATUS_REASONS,
     AssuranceEvent,
 )
-from iltero_schemas.models.common.scanner_evaluator import SCANNER_ONLY_REASONS
+from iltero_schemas.models.iac.scanner_evaluator import SCANNER_ONLY_REASONS
 from tests.common.test_models_event import _changed, _event, _from_scanner
 from tests.conftest import VECTORS
 

@@ -9,7 +9,6 @@ read from what that apply left in the state.
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Mapping
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
@@ -19,7 +18,7 @@ from pydantic import model_validator
 from iltero_schemas.assertions.paths import APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID, NO_DRIFT_AFTER_APPLY_ID
 from iltero_schemas.canonical import change_digest
 from iltero_schemas.canonical.iac.plan import check_plan_digest_version
-from iltero_schemas.change_types.common.activity import Activity, DocumentName
+from iltero_schemas.change_types.common.activity import Activity
 from iltero_schemas.change_types.common.bindings import bound_to_change_digest_problems
 from iltero_schemas.change_types.iac.apply_job import (
     PRE_DEPLOY_BUILT_INS,
@@ -28,15 +27,16 @@ from iltero_schemas.change_types.iac.apply_job import (
     check_apply_job,
     rendered_plan_reason_problems,
 )
+from iltero_schemas.change_types.iac.deployment_checks import check_deployment, check_deposed, check_drift_check
 from iltero_schemas.change_types.iac.replan import check_replan, replan_change_digest_problems, replan_reason_problems
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY, IAC_CHANGE_TYPE
 from iltero_schemas.models.common.checked_content import CheckedPlan, checked_plan
 from iltero_schemas.models.common.coverage import state_not_read_reason_problem
-from iltero_schemas.models.common.coverage_gaps import IDENTITY_REASONS, PlanFlagGap, StateNotReadGap
+from iltero_schemas.models.common.coverage_gaps import PlanFlagGap, StateNotReadGap
+from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.evidence_status import STATE_REASON
-from iltero_schemas.models.common.facts import NotReported
 from iltero_schemas.models.common.fields import (
     ArtifactDigestSource,
     Digest,
@@ -47,24 +47,30 @@ from iltero_schemas.models.common.fields import (
     check_artifact_file_name,
     parse_timestamp,
 )
+from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
+from iltero_schemas.models.common.stated_scan_settings import StatedScanSettings
+from iltero_schemas.models.common.unknown_markers import NotReported
 from iltero_schemas.models.iac.deployment import Deployment, check_superseded, check_tool
 from iltero_schemas.models.iac.drift_check import (
-    NO_DRIFT_CHECK_WITHOUT_THE_STATE,
     TOOLS_WITH_DRIFT_READER,
     DriftCheck,
-    check_against_deployment,
-    read_no_earlier_than,
 )
+from iltero_schemas.models.iac.exception_evidence import resource_failures_covered
+from iltero_schemas.models.iac.exception_results import iac_project_exception_results
 from iltero_schemas.models.iac.given_file_digests import check_change_given_file_digest_form
 from iltero_schemas.models.iac.plan_coverage import check_provider_source_gaps
 from iltero_schemas.models.iac.plan_digests import check_plan_digest_form
 from iltero_schemas.models.iac.post_verify_identities import check_post_verify_identities_entry
 from iltero_schemas.models.iac.replan_check import Replan
 from iltero_schemas.models.iac.resource_identities import IdentityRecord
-from iltero_schemas.models.iac.stage_files import check_stage_files
+from iltero_schemas.models.iac.scanner_reports_results import iac_scanner_reports_results
+from iltero_schemas.models.iac.scanner_result_problems import scanner_evidence_problems
+from iltero_schemas.models.iac.scanner_tools import IAC_SCANNER_TOOLS
+from iltero_schemas.models.iac.stage_files import SCANNER_STAGE_DOCUMENTS, check_stage_files
 from iltero_schemas.models.iac.state_digests import check_change_state_digest_form
-from iltero_schemas.models.iac.tool_names import APPLY_COLLECTORS, IacTool
+from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import check_identity_against_apply
+from iltero_schemas.scanners.iac.runs import IAC_SCANNER_RUNS
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
@@ -196,101 +202,6 @@ def _check_plan(car: CAR) -> None:
             )
 
 
-def _check_deployment(car: CAR) -> None:
-    """The post-deploy stage counts the one deployment the record describes, by that deployment's digest."""
-    deployment = _body(car).deployment
-    if (deployment is None) == (Stage.POST_DEPLOY in car.stages):
-        raise ValueError("a record describes the deployment exactly when its post-deploy stage has reported")
-    stage = car.stages.get(Stage.POST_DEPLOY)
-    if stage is None or deployment is None:
-        return
-    if not stage.coverage.subjects_in_scope.counts_one(deployment):
-        raise ValueError("the post_deploy stage must count the one deployment the record describes, by its digest")
-    _check_apply_log(car, deployment)
-
-
-def _check_apply_log(car: CAR, deployment: Deployment) -> None:
-    """The register keeps the apply log the deployment was read from once, redacted, collected by its tool's apply log
-    reader; in a run the server opened, whose record names the log by its keyed digest, the entry names the same."""
-    collector = APPLY_COLLECTORS[deployment.apply.source.tool]
-    logs = [ref for ref in car.evidence_refs if ref.collector.tool == collector]
-    if len(logs) != 1 or logs[0].source is None or logs[0].redaction_policy is None:
-        raise ValueError(
-            "the apply log the deployment was read from is one entry of the evidence register, collected by "
-            f"{collector} and kept redacted"
-        )
-    named = deployment.apply.source.digest
-    if car.run.opened_by == "server" and (named is None or logs[0].source.digest != named):
-        raise ValueError(
-            "in a record of a run the server opened, the apply log's entry of the evidence register names the keyed "
-            "digest the deployment names"
-        )
-
-
-def _check_deposed(car: CAR) -> None:
-    """When the applied plan is the evaluated one, the apply names every deposed object the plan stage left out as
-    deposed, and no other: at its address, or at any address for one whose address was redacted. A deposed object is an
-    old copy a replacement set aside, which the plan lists for deletion. Only where the plan stage left a resource out
-    for its identity, which may be a deposed one, may the apply name more: at that address, or at any where the address
-    was redacted. The plan names no deposed object's key, so two objects at one address are told apart by their count
-    only.
-    """
-    change = _body(car)
-    plan = car.stages.get(Stage.PLAN)
-    deployment = change.deployment
-    if plan is None or deployment is None or deployment.plan.digest != change.plan.digest:
-        return
-    excluded = plan.coverage.subjects_in_scope.excluded
-    planned = Counter(entry.id for entry in excluded if entry.id is not None and entry.reason == "deposed")
-    for_identity = Counter(entry.id for entry in excluded if entry.id is not None and entry.reason in IDENTITY_REASONS)
-    redacted_deposed = sum(entry.id is None and entry.reason == "deposed" for entry in excluded)
-    redacted = sum(entry.id is None and entry.reason in ("deposed", *IDENTITY_REASONS) for entry in excluded)
-    named = Counter(deployment.apply.tool_data.deposed_addresses)
-    unplanned = sum(max(0, count - planned[address]) for address, count in named.items())
-    if any(named[address] < count for address, count in planned.items()) or unplanned < redacted_deposed:
-        raise ValueError("the apply names every deposed object the plan stage left out as deposed")
-    beyond = sum(max(0, count - planned[address] - for_identity[address]) for address, count in named.items())
-    if beyond > redacted:
-        raise ValueError(
-            "the apply names no deposed object beyond those the plan stage left out as deposed or for its identity"
-        )
-
-
-def _check_drift_check(car: CAR) -> None:
-    """The drift check is of this record's run and plan's tool, read after the apply, and counted by its stage."""
-    change = _body(car)
-    check = change.drift_check
-    stage = car.stages.get(Stage.POST_VERIFY)
-    if (check is None) != (stage is None):
-        raise ValueError("a record carries its drift check exactly when its post-verify stage has reported")
-    if check is None or stage is None:
-        return
-    if check.run_id != car.run.id:
-        raise ValueError("the drift check names the record's run")
-    if change.deployment is not None and not change.deployment.apply.state_read:
-        raise ValueError(NO_DRIFT_CHECK_WITHOUT_THE_STATE)
-    if change.deployment is None or change.identity is None:
-        return  # a post-verify stage without its post-deploy stage is refused with the stages' order
-    check_against_deployment(check, change.deployment)
-    post_deploy = car.stages[Stage.POST_DEPLOY]
-    if not read_no_earlier_than(check.first_reading_at, post_deploy.observed_at):
-        raise ValueError(
-            "the drift check's first reading was taken no earlier than the second the post-deploy stage was observed in"
-        )
-    identity = change.identity
-    read = {entry.iac.address for entry in identity.resolved} | {u.address for u in identity.unresolved}
-    if check.resources_read != len(read):
-        raise ValueError("the drift check read every managed resource the record's identities list")
-    if any(resource.address not in read for resource in check.differences):
-        raise ValueError("every resource that drifted is one the record's identities list")
-    if any(resource.address not in read for resource in check.first_reading_only_differences):
-        raise ValueError("every resource that differed in the first reading is one the record's identities list")
-    if parse_timestamp(stage.observed_at) < parse_timestamp(check.second_reading_at):
-        raise ValueError("the post-verify stage was observed no earlier than the drift check's second reading")
-    if not stage.coverage.subjects_in_scope.counts_one(check):
-        raise ValueError("the post_verify stage must count the one deployment by the drift check that read it")
-
-
 def _named_documents(car: CAR) -> Mapping[Stage, Mapping[DocumentName, tuple[str, ...]]]:
     """For each stage of a run the server opened that reads scanner reports, the files it read them with: the redacted
     plan, each report it kept and the observations it read from each (``models.iac.stage_files``). A run the tool opened
@@ -303,14 +214,30 @@ def _named_documents(car: CAR) -> Mapping[Stage, Mapping[DocumentName, tuple[str
     for stage, record in car.stages.items():
         if record.scanners is None:
             continue
-        named[stage] = MappingProxyType(
-            {
-                "redacted_plan": (by_path[record.scanners.redacted_plan],),
-                "scanner_report": tuple(by_digest[report.report_digest] for report in record.scanners.reports),
-                "scanner_observations": tuple(by_path[report.observations] for report in record.scanners.reports),
-            }
+        reports = record.scanners.reports
+        refs = (
+            (by_path[record.scanners.redacted_plan],),
+            tuple(by_digest[report.report_digest] for report in reports),
+            tuple(by_path[report.observations] for report in reports),
         )
+        named[stage] = MappingProxyType(dict(zip(SCANNER_STAGE_DOCUMENTS, refs, strict=True)))
     return MappingProxyType(named)
+
+
+def _recorded_scanner_runs(car: CAR) -> tuple[RecordedScannerRun, ...]:
+    """Each scanner report a stage of ``car`` keeps, with the input kind it read (none for a report of the pipeline's
+    that names several or none)."""
+    return tuple(
+        RecordedScannerRun(
+            details=report,
+            where=f"stages.{stage.value}.scanners.reports.{index}",
+            run=report.input_kinds[0] if len(report.input_kinds) == 1 else None,
+            run_field="input_kinds",
+        )
+        for stage, record in car.stages.items()
+        if record.scanners is not None
+        for index, report in enumerate(record.scanners.reports)
+    )
 
 
 def _input_parts_of_the_record(car: CAR, stage: Stage) -> Mapping[str, object]:
@@ -325,9 +252,9 @@ def _check_record(car: CAR) -> None:
     check_stage_files(car, _body(car).plan.tool)
     check_provider_source_gaps(car, _body(car).plan.tool)
     _check_plan(car)
-    _check_deployment(car)
-    _check_deposed(car)
-    _check_drift_check(car)
+    check_deployment(car, _body(car))
+    check_deposed(car, _body(car))
+    check_drift_check(car, _body(car))
     check_apply_job(car, _body(car))
     check_replan(car, _body(car))
     identity = _body(car).identity
@@ -340,7 +267,7 @@ def _check_record(car: CAR) -> None:
 
 def _change_digest_problems(car: CAR) -> list[tuple[str, str]]:
     """The change digest is the digest of the unit's plan in the record's environment, and the drift check, the
-    pre-deploy stage, the apply job's facts and every approval of a change name it."""
+    pre-deploy stage, the apply job's details and every approval of a change name it."""
     change = _body(car)
     problems: list[tuple[str, str]] = []
     checked = _checked_content(car).model_dump(mode="json")
@@ -357,7 +284,7 @@ def _change_digest_problems(car: CAR) -> list[tuple[str, str]]:
 
 
 def _expected_statuses(car: CAR) -> dict[str, str]:
-    """The status each built-in check must have, recomputed from what the record holds: what the apply job's facts
+    """The status each built-in check must have, recomputed from what the record holds: what the apply job's details
     give, whether the applied plan is the evaluated one, and whether the reading after the apply found no resource
     that differed."""
     change = _body(car)
@@ -378,7 +305,7 @@ def _expected_statuses(car: CAR) -> dict[str, str]:
 def _integrity_problems(car: CAR) -> list[tuple[str, str]]:
     """The record's own plan and deployment give its gaps: the plan stage lists the gaps the plan's flags call for,
     and the post-deploy stage the gap of a state not read; the rendered-plan check names a rendered plan not sent
-    exactly when the apply job's facts do, and the re-plan check names a re-plan not compared exactly when the record
+    exactly when the apply job's details do, and the re-plan check names a re-plan not compared exactly when the record
     does. Its built-in checks' statuses are ``expected_statuses``."""
     return (
         _plan_flag_problems(car)
@@ -422,6 +349,15 @@ def _state_problems(car: CAR) -> list[tuple[str, str]]:
     return problems
 
 
+def _stated_scan_settings(car: CAR, stage: Stage) -> StatedScanSettings | None:
+    """The groups of scanners the plan stage requires, which keeps the scanner reports; none for a plan stage that names
+    no scanners. No other stage says what it was held to for its scanners."""
+    if stage is not Stage.PLAN:
+        return None
+    scanners = car.stages[stage].scanners
+    return StatedScanSettings(tuple(scanners.scanner_requirements) if scanners is not None else (), None)
+
+
 IAC_CHANGE = Activity(
     name=IAC_CHANGE_ACTIVITY,
     change_type=IAC_CHANGE_TYPE,
@@ -443,6 +379,7 @@ IAC_CHANGE = Activity(
         }
     ),
     named_documents=_named_documents,
+    documents_a_stage_may_send=MappingProxyType({Stage.PLAN: frozenset(SCANNER_STAGE_DOCUMENTS)}),
     carried_out_matches_checked=(APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID, Stage.POST_DEPLOY),
     always_evaluated=MappingProxyType(
         {
@@ -461,6 +398,20 @@ IAC_CHANGE = Activity(
     change_digest_problems=_change_digest_problems,
     integrity_problems=_integrity_problems,
     reads_a_state_after_the_apply=True,
-    stages_that_read_scanner_reports=frozenset({Stage.PLAN}),
+    scanner_tools=frozenset(IAC_SCANNER_TOOLS),
+    scanner_runs=IAC_SCANNER_RUNS,
+    recorded_scanner_runs=_recorded_scanner_runs,
+    stages_that_keep_scanner_reports=frozenset({Stage.PLAN}),
+    kept_scanner_report_problems=scanner_evidence_problems,
+    scanner_reports_results=iac_scanner_reports_results,
+    stated_scan_settings=_stated_scan_settings,
+    vulnerability_database_settings="reads_no_scan",
+    stages_whose_checks_scanner_results_decide=frozenset({Stage.PLAN}),
     stage_that_applies_served_exceptions=Stage.PLAN,
+    served_exception_coverage=resource_failures_covered,
+    project_exception_results=iac_project_exception_results,
+    served_exception_scope_kind="resources",
+    # The plan stage takes the time the server issued its token; the pre-deploy stage the time it issued its reply.
+    server_reference_times=MappingProxyType({Stage.PLAN: "token_issued_at", Stage.PRE_DEPLOY: "reply_issued_at"}),
+    upload_tokens_name_a_unit=True,
 )

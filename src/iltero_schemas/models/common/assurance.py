@@ -15,7 +15,7 @@ from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StageValue, StrictModel
 from iltero_schemas.models.common.fields import AssertionKey, Digest, Status, Timestamp, Uuid, parse_timestamp
-from iltero_schemas.models.common.server_facts import MAX_FACT_ITEMS, EvaluatedSubject
+from iltero_schemas.models.common.server_held_parts import MAX_SERVED_ITEMS, EvaluatedSubject
 
 
 class AssuranceResult(StrictModel):
@@ -37,7 +37,7 @@ class RecordedDeployment(StrictModel):
 class SincePrevious(StrictModel):
     """What happened between the previous result and the current one."""
 
-    deployments: Annotated[list[RecordedDeployment], Field(max_length=MAX_FACT_ITEMS)]
+    deployments: Annotated[list[RecordedDeployment], Field(max_length=MAX_SERVED_ITEMS)]
 
 
 class Assurance(StrictModel):

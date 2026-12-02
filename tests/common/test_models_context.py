@@ -16,13 +16,16 @@ from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.context import PARTS, AssuranceContext
 from iltero_schemas.models.common.context_parts import KindNotMapped
 from iltero_schemas.models.common.event import STATUS_REASONS
-from iltero_schemas.models.common.facts import NotReported, UnknownReason
 from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.subjects import subject_key
+from iltero_schemas.models.common.unknown_markers import NotReported, UnknownReason
 from iltero_schemas.models.iac.deployment import Deployment
 from iltero_schemas.models.iac.markers import ApplyLogIncomplete, StateNotRead
+from iltero_schemas.models.image.deploy import AcceptedBuild
+from iltero_schemas.models.image.vulnerability_findings_input import unscanned_build_findings
 from iltero_schemas.profiles import PROFILES
 from tests.conftest import POST_DEPLOY, VECTORS
+from tests.server_runs import SERVED_ALLOWED_PIPELINE_DEFINITIONS
 
 VECTOR: dict[str, Any] = json.loads((VECTORS / "contexts" / "iac" / "plan_resource.json").read_text(encoding="utf-8"))
 
@@ -212,11 +215,11 @@ def test_a_plan_digest_version_other_than_its_tools_is_refused() -> None:
 PRE_DEPLOY: dict[str, Any] = json.loads(
     (VECTORS / "contexts" / "iac" / "pre_deploy_change.json").read_text(encoding="utf-8")
 )
-MARKER = {"__unknown": True, "reason": "server_facts_unavailable"}
+MARKER = {"__unknown": True, "reason": "not_supplied_by_the_server"}
 
 
 @pytest.mark.parametrize("part", ["evaluations", "approvals"])
-def test_a_server_fact_is_a_list_or_the_unknown_marker(part: str) -> None:
+def test_a_server_held_part_is_a_list_or_the_unknown_marker(part: str) -> None:
     assert PRE_DEPLOY[part] == MARKER
     AssuranceContext.model_validate(PRE_DEPLOY)
     AssuranceContext.model_validate({**PRE_DEPLOY, part: []})
@@ -257,7 +260,7 @@ def test_an_infrastructure_changes_commit_review_starts_at_its_source_commit() -
 
 
 def test_only_a_server_that_opened_the_run_reviews_its_commits() -> None:
-    environment = {"name": "production", "production": MARKER}
+    environment = _environment("production", MARKER)
     scope = {**PRE_DEPLOY["organization_scope"], "environment": environment}
     with pytest.raises(ValidationError, match="commit_review holds the unknown marker when the input names no environ"):
         AssuranceContext.model_validate({**PRE_DEPLOY, "organization_scope": scope})
@@ -287,17 +290,84 @@ def test_an_infrastructure_changes_commit_review_is_not_about_an_image() -> None
         )
 
 
-@pytest.mark.parametrize("production", [True, False, {"__unknown": True, "reason": "server_facts_unavailable"}])
+def _environment(name: str, production: object) -> dict[str, Any]:
+    """An environment named ``name`` whose production flag is ``production``, and the pipeline definitions it allows:
+    the unknown marker exactly when its production flag holds it."""
+    allowed = production if isinstance(production, dict) else SERVED_ALLOWED_PIPELINE_DEFINITIONS
+    return {"name": name, "production": production, "allowed_pipeline_definitions": allowed}
+
+
+@pytest.mark.parametrize("production", [True, False, {"__unknown": True, "reason": "not_supplied_by_the_server"}])
 def test_the_environment_says_whether_it_is_production_or_that_nobody_knows(production: object) -> None:
-    environment = {"name": "production", "production": production}
+    environment = _environment("production", production)
     AssuranceContext.model_validate(
         {**VECTOR, "organization_scope": {**VECTOR["organization_scope"], "environment": environment}}
     )
 
 
+def test_the_environment_names_the_pipeline_definitions_it_allows_or_that_nobody_knows() -> None:
+    marker = {"__unknown": True, "reason": "not_supplied_by_the_server"}
+    message = "allowed pipeline definitions hold the unknown marker exactly when its production flag does"
+    for production, allowed in ((True, marker), (marker, SERVED_ALLOWED_PIPELINE_DEFINITIONS)):
+        environment = {"name": "production", "production": production, "allowed_pipeline_definitions": allowed}
+        with pytest.raises(ValidationError, match=message):
+            AssuranceContext.model_validate(
+                {**VECTOR, "organization_scope": {**VECTOR["organization_scope"], "environment": environment}}
+            )
+    environment = _environment("production", True) | {"allowed_pipeline_definitions": []}
+    AssuranceContext.model_validate(
+        {**VECTOR, "organization_scope": {**VECTOR["organization_scope"], "environment": environment}}
+    )
+
+
+def test_an_input_of_a_run_no_server_opened_holds_the_marker_for_its_verified_source() -> None:
+    marker = {"__unknown": True, "reason": "not_supplied_by_the_server"}
+    scope = {**PRE_DEPLOY["organization_scope"], "environment": _environment("production", marker)}
+    later_job = json.loads((VECTORS / "contexts" / "iac" / "pre_deploy_apply_in_a_later_job.json").read_text("utf-8"))
+    verified = later_job["verified_source"]
+    served = {**PRE_DEPLOY, "organization_scope": scope, "commit_review": marker, "verified_source": verified}
+    with pytest.raises(ValidationError, match="holds the unknown marker for verified_source"):
+        AssuranceContext.model_validate(served)
+    AssuranceContext.model_validate({**served, "verified_source": marker})
+
+
+ADMITTED_BY_PROTECTED_TAG_MESSAGE = (
+    "a job's definition is admitted by a protected tag only by an entry of the environment's allowed pipeline "
+    "definitions"
+)
+
+
+def _admitted_by_protected_tag(document: dict[str, Any], entry_ref: str) -> dict[str, Any]:
+    """The document with its job started by a tag and admitted by the entry of the job's file at ``entry_ref``."""
+    document = copy.deepcopy(document)
+    verified = document["verified_source"]
+    verified["job_definition"]["ref"] = "refs/tags/v1.2.0"
+    verified["job_definition_admitted_by_protected_tag"] = {
+        "repository": verified["job_definition"]["repository"],
+        "path": verified["job_definition"]["path"],
+        "ref": entry_ref,
+        "commit": None,
+    }
+    return document
+
+
+def test_a_job_admitted_by_a_protected_tag_names_an_entry_the_environment_lists() -> None:
+    later_job = json.loads((VECTORS / "contexts" / "iac" / "pre_deploy_apply_in_a_later_job.json").read_text("utf-8"))
+    listed = later_job["organization_scope"]["environment"]["allowed_pipeline_definitions"][0]["ref"]
+    context = AssuranceContext.model_validate(_admitted_by_protected_tag(later_job, listed))
+    assert context.verified_source is not None
+    with pytest.raises(ValidationError, match=ADMITTED_BY_PROTECTED_TAG_MESSAGE):
+        AssuranceContext.model_validate(_admitted_by_protected_tag(later_job, "refs/heads/release"))
+
+
+def test_a_job_admitted_by_a_protected_tag_needs_an_environment() -> None:
+    with pytest.raises(ValidationError, match=ADMITTED_BY_PROTECTED_TAG_MESSAGE):
+        AssuranceContext.model_validate(_admitted_by_protected_tag(BUILD, "refs/heads/main"))
+
+
 @pytest.mark.parametrize("production", [None, "yes"], ids=["null", "text"])
 def test_an_environment_without_a_production_answer_is_refused(production: object) -> None:
-    environment = {"name": "production", "production": production}
+    environment = _environment("production", production)
     with pytest.raises(ValidationError, match="production"):
         AssuranceContext.model_validate(
             {**VECTOR, "organization_scope": {**VECTOR["organization_scope"], "environment": environment}}
@@ -460,7 +530,7 @@ def test_the_change_digest_is_the_digest_of_its_units_plan(name: str) -> None:
     ],
     ids=lambda path: ".".join(map(str, path)),
 )
-def test_a_fact_the_stage_always_knows_is_never_null(path: tuple[str | int, ...]) -> None:
+def test_a_value_the_stage_always_knows_is_never_null(path: tuple[str | int, ...]) -> None:
     document = copy.deepcopy(VECTOR)
     document["resource"]["related"] = [copy.deepcopy(RELATED)]
     AssuranceContext.model_validate(document)
@@ -472,7 +542,7 @@ NOT_REPORTED = {"__unknown": True, "reason": "not_reported_by_tool"}
 
 
 @pytest.mark.parametrize("flag", ["complete", "applyable", "tool_version"])
-def test_a_plan_fact_the_tool_did_not_report_is_the_unknown_marker_never_null(flag: str) -> None:
+def test_a_plan_value_the_tool_did_not_report_is_the_unknown_marker_never_null(flag: str) -> None:
     AssuranceContext.model_validate(_set(copy.deepcopy(VECTOR), ("plan", flag), NOT_REPORTED))
     with pytest.raises(ValidationError, match=f"plan.{flag}"):
         AssuranceContext.model_validate(_set(copy.deepcopy(VECTOR), ("plan", flag), None))
@@ -481,11 +551,11 @@ def test_a_plan_fact_the_tool_did_not_report_is_the_unknown_marker_never_null(fl
 @pytest.mark.parametrize(
     ("path", "reason"),
     [
-        (("plan", "complete"), "server_facts_unavailable"),
+        (("plan", "complete"), "not_supplied_by_the_server"),
         (("approvals",), "not_reported_by_tool"),
         (("organization_scope", "environment", "production"), "not_reported_by_tool"),
     ],
-    ids=["a plan flag", "a server fact", "production"],
+    ids=["a plan flag", "a server-held part", "production"],
 )
 def test_an_unknown_marker_carries_only_the_reason_its_field_can_have(path: tuple[str, ...], reason: str) -> None:
     document = json.loads((VECTORS / "contexts" / "iac" / "pre_deploy_change.json").read_text(encoding="utf-8"))
@@ -538,24 +608,26 @@ def test_a_build_input_carries_its_image_its_reports_and_the_verified_commit() -
         "subject",
         "artifact",
         "tests",
-        "scans",
+        "vulnerability_findings",
         "verified_source",
         "attestation_outcome",
     }
 
 
-@pytest.mark.parametrize("name", ["artifact", "tests", "scans", "verified_source", "attestation_outcome"])
+@pytest.mark.parametrize(
+    "name", ["artifact", "tests", "vulnerability_findings", "verified_source", "attestation_outcome"]
+)
 def test_a_build_input_missing_a_part_is_refused_by_name(name: str) -> None:
     with pytest.raises(ValidationError, match=f"plan_artifact: missing {name}"):
         AssuranceContext.model_validate({**BUILD, name: None})
 
 
 def test_a_build_input_may_have_no_reports_but_says_so() -> None:
-    assert AssuranceContext.model_validate({**BUILD, "tests": [], "scans": []}).tests == []
+    assert AssuranceContext.model_validate({**BUILD, "tests": []}).tests == []
 
 
 def test_a_build_input_holds_the_marker_where_no_server_verified_the_commit() -> None:
-    marker = {"__unknown": True, "reason": "server_facts_unavailable"}
+    marker = {"__unknown": True, "reason": "not_supplied_by_the_server"}
     assert AssuranceContext.model_validate({**BUILD, "verified_source": marker}).verified_source is not None
     assert AssuranceContext.model_validate({**BUILD, "attestation_outcome": marker}).attestation_outcome is not None
 
@@ -594,7 +666,7 @@ def test_an_input_is_checked_against_the_profile_of_its_own_activity() -> None:
 
 
 def test_a_build_input_names_no_environment() -> None:
-    scope = {**BUILD["organization_scope"], "environment": {"name": "production", "production": True}}
+    scope = {**BUILD["organization_scope"], "environment": _environment("production", True)}
     with pytest.raises(ValidationError, match="a build's input names no environment"):
         AssuranceContext.model_validate({**BUILD, "organization_scope": scope})
 
@@ -612,7 +684,7 @@ def test_a_deploy_input_reads_its_parts_in_the_deploys_shapes() -> None:
 
 
 def test_a_deploy_inputs_change_digest_is_of_its_image_in_its_unit_and_environment() -> None:
-    scope = {**DEPLOY["organization_scope"], "environment": {"name": "staging", "production": False}}
+    scope = {**DEPLOY["organization_scope"], "environment": _environment("staging", False)}
     with pytest.raises(
         ValidationError, match="change.digest is the digest of the change type, unit, environment and image"
     ):
@@ -626,9 +698,9 @@ def test_a_deploy_input_names_its_environment() -> None:
 
 
 def test_a_deploy_input_holds_the_unknown_marker_for_its_build_exactly_in_a_run_no_server_opened() -> None:
-    marker = {"__unknown": True, "reason": "server_facts_unavailable"}
+    marker = {"__unknown": True, "reason": "not_supplied_by_the_server"}
     assert DEPLOY["change"]["build"] == marker
-    scope = {**DEPLOY["organization_scope"], "environment": {"name": "production", "production": True}}
+    scope = {**DEPLOY["organization_scope"], "environment": _environment("production", True)}
     message = "change.build holds the unknown marker exactly when the environment's production flag does"
     with pytest.raises(ValidationError, match=message):
         AssuranceContext.model_validate({**DEPLOY, "organization_scope": scope})
@@ -708,15 +780,27 @@ ACCEPTED_BUILD: dict[str, Any] = {
     "verified_commit": "c84e7a1000000000000000000000000000000000",
     "build_commit": "c84e7a1000000000000000000000000000000000",
     "repository": REPOSITORY,
+    "vulnerability_scans": None,
+    "scanner_pin_digest": None,
 }
 
 
 def _image_review(build: dict[str, Any], review: dict[str, Any]) -> dict[str, Any]:
-    """The image pre-deploy vector as Iltero Platform serves it: an accepted build and a commit review."""
-    scope = {**IMAGE_PRE_DEPLOY["organization_scope"], "environment": {"name": "production", "production": True}}
+    """The image pre-deploy vector as Iltero Platform serves it: an accepted build, what its scans found, and a commit
+    review."""
+    scope = {**IMAGE_PRE_DEPLOY["organization_scope"], "environment": _environment("production", True)}
     served: dict[str, Any] = {part: [] for part in ("evaluations", "approvals")}
     change = {**IMAGE_PRE_DEPLOY["change"], "build": build}
-    return {**IMAGE_PRE_DEPLOY, **served, "organization_scope": scope, "change": change, "commit_review": review}
+    findings = unscanned_build_findings(change["image"]["digest"], AcceptedBuild.model_validate(build))
+    assert isinstance(findings, list)
+    return {
+        **IMAGE_PRE_DEPLOY,
+        **served,
+        "organization_scope": scope,
+        "change": change,
+        "commit_review": review,
+        "vulnerability_findings": [entry.model_dump(mode="json") for entry in findings],
+    }
 
 
 def _no_starting_point(head: str, repository: dict[str, str]) -> dict[str, Any]:

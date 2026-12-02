@@ -11,8 +11,8 @@ from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.iac.replan_check import ReplanCheck
 from iltero_schemas.models.iac.replan_recount import RECOUNT_NOT_MADE, content_name, replan_recount_problems
+from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from tests.conftest import VECTORS
-from tests.records import kept_files_by_digest
 
 # A record of a run the tool opened that kept the plan it evaluated and another plan it applied.
 TWO_PLANS = "iac/local_run_scanned_then_another_plan_applied"
@@ -41,7 +41,12 @@ def _files(record: dict[str, Any], left_out: str | None = None) -> KeptFiles:
         served_exceptions={},
         inputs={},
         identities={},
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
 
 

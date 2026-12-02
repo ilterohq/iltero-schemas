@@ -12,13 +12,21 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from iltero_schemas.canonical.common.encoding import CANONICALIZATION
-from iltero_schemas.change_types.common.activity import DocumentName
+from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.iac.sent_document_limits import MAX_STAGE_SENT_DOCUMENT_BYTES, SENT_DOCUMENT_LIMITS
 from iltero_schemas.models.iac.tool_names import PLAN_COLLECTORS, IacTool
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.assertion import Stage
     from iltero_schemas.models.common.car import CAR, EvidenceRef
+
+# The documents a stage that reads scanner reports sends with its record in a run the server opened, in the order it
+# sends them: the redacted plan, each report it kept, and the observations it read from each.
+SCANNER_STAGE_DOCUMENTS: tuple[DocumentName, DocumentName, DocumentName] = (
+    "redacted_plan",
+    "scanner_report",
+    "scanner_observations",
+)
 
 
 def redacted_plan_entry(car: CAR, stage: Stage) -> EvidenceRef | None:
@@ -37,11 +45,12 @@ def sent_documents(car: CAR, stage: Stage) -> list[tuple[DocumentName, EvidenceR
     scanners = car.stages[stage].scanners
     if scanners is None:
         return []
+    plan_name, report_name, observations_name = SCANNER_STAGE_DOCUMENTS
     plan = redacted_plan_entry(car, stage)
-    sent: list[tuple[DocumentName, EvidenceRef]] = [("redacted_plan", plan)] if plan is not None else []
+    sent: list[tuple[DocumentName, EvidenceRef]] = [(plan_name, plan)] if plan is not None else []
     for report in scanners.reports:
-        sent += [("scanner_report", ref) for ref in _report_entries(car, report.report_digest)]
-        sent += [("scanner_observations", ref) for ref in car.evidence_refs if ref.path == report.observations]
+        sent += [(report_name, ref) for ref in _report_entries(car, report.report_digest)]
+        sent += [(observations_name, ref) for ref in car.evidence_refs if ref.path == report.observations]
     return sent
 
 

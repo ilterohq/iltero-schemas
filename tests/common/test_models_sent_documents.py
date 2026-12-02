@@ -15,8 +15,10 @@ from iltero_schemas.models.common.sent_documents import (
     RECORD_LIMITS,
     SentDocumentError,
     SentDocumentLimits,
-    _within_shape,
+    read_given_sent_document,
+    read_json_within,
     read_sent_document,
+    within_json_shape,
 )
 from tests.conftest import VECTORS
 
@@ -84,8 +86,56 @@ def test_the_shape_check_reads_a_string_of_escapes_in_memory_that_does_not_grow_
     data = b'"' + b'\\"' * 2_000_000 + b'"'
     tracemalloc.start()
     try:
-        assert _within_shape(data, max_values=10)
+        assert within_json_shape(data, max_values=10)
         _current, peak = tracemalloc.get_traced_memory()
     finally:
         tracemalloc.stop()
     assert peak < len(data) // 10
+
+
+GIVEN_LIMITS = SentDocumentLimits(max_bytes=64, max_values=8)
+
+
+def test_a_document_sent_as_the_pipeline_gave_it_is_read_without_its_canonical_form() -> None:
+    data = b'{ "schemaVersion": 2,\n  "layers": [] }'
+    assert read_given_sent_document(data, size_bytes=len(data), named_digest=digest(data), limits=GIVEN_LIMITS) == {
+        "schemaVersion": 2,
+        "layers": [],
+    }
+    with pytest.raises(SentDocumentError, match="not kept as canonical JSON"):
+        read_sent_document(data, size_bytes=len(data), named_digest=digest(data), limits=GIVEN_LIMITS)
+
+
+@pytest.mark.parametrize(
+    ("data", "named", "message"),
+    [
+        (b"[" + b" " * 64 + b"]", None, "the document is larger than documents of its kind may be"),
+        (b"[]", "sha256:" + "0" * 64, "the document is not the file its register entry names"),
+        (b"[1,2,3,4,5,6,7,8]", None, "the document nests deeper or holds more values than documents of its kind may"),
+        (b"[1] [2]", None, "the document is not strict JSON"),
+    ],
+    ids=["over the byte limit", "another file", "over the value limit", "two documents"],
+)
+def test_a_document_sent_as_the_pipeline_gave_it_is_refused_like_any_other_in_a_fixed_sentence(
+    data: bytes, named: str | None, message: str
+) -> None:
+    with pytest.raises(SentDocumentError) as refused:
+        read_given_sent_document(data, size_bytes=len(data), named_digest=named or digest(data), limits=GIVEN_LIMITS)
+    assert str(refused.value) == message
+
+
+@pytest.mark.parametrize(
+    ("data", "message"),
+    [
+        (b"[" + b" " * 300 + b"]", "the document is larger than documents of its kind may be"),
+        (b"[1,2,3,4,5,6,7,8]", "the document nests deeper or holds more values than documents of its kind may"),
+        (b"{} {}", "the document is not strict JSON with one value and nothing after it"),
+        (b"[" * (MAX_JSON_DEPTH + 1) + b"]" * (MAX_JSON_DEPTH + 1), "nests deeper"),
+    ],
+    ids=["over the byte limit", "over the value limit", "two documents", "nested too deep"],
+)
+def test_a_file_a_stage_reads_but_never_sends_is_refused_outside_its_limits_before_it_is_parsed(
+    data: bytes, message: str
+) -> None:
+    with pytest.raises(SentDocumentError, match=message):
+        read_json_within(data, max_bytes=GIVEN_LIMITS.max_bytes * 4, max_values=GIVEN_LIMITS.max_values)

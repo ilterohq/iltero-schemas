@@ -6,7 +6,10 @@ environment, which its change digest names. The build of the image is the one
 the server found by the digest and accepted for the environment; the record
 keeps what the server served, and a run the tool opened names none. The
 pre-deploy stage checks that there is one: it fails without it in a run the
-server opened, and is unknown in a run the tool opened. After the
+server opened, and is unknown in a run the tool opened. When the accepted
+build names the vulnerability scans of its platform images, the pre-deploy
+stage cites their files (``cited_scan_checks``) and works out what they found
+at the deploy (``cited_scan_problems``). After the
 deployment the pipeline reports the image it deployed, and at post-verify what
 the workload ran when it was read.
 """
@@ -24,21 +27,42 @@ from iltero_schemas.assertions.paths import (
     RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID,
 )
 from iltero_schemas.canonical import change_digest
-from iltero_schemas.change_types.common.activity import Activity
+from iltero_schemas.change_types.common.activity import Activity, no_project_exception_results
 from iltero_schemas.change_types.common.bindings import bound_to_change_digest_problems
 from iltero_schemas.change_types.common.evidence import JSON_MEDIA_TYPE, given_file_digest
 from iltero_schemas.change_types.image.build import ImageRef
+from iltero_schemas.change_types.image.cited_scan_checks import check_cited_scans, recorded_cited_scanner_runs
+from iltero_schemas.change_types.image.cited_scan_problems import cited_scan_problems
+from iltero_schemas.change_types.image.excepted_findings import findings_failures_covered
+from iltero_schemas.change_types.image.scanner_reports_results import deploy_scanner_reports_results
+from iltero_schemas.change_types.image.stated_scan_settings import deploy_stated_scan_settings
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.change_type import IMAGE_DEPLOY_ACTIVITY, IMAGE_RELEASE_TYPE
 from iltero_schemas.models.common.checked_content import CheckedImage, checked_image
 from iltero_schemas.models.common.event import EVALUATOR_FAULT_REASONS
 from iltero_schemas.models.common.fields import Digest
-from iltero_schemas.models.image.deploy import AcceptedBuild, ImageDeployment, ImageDriftCheck, check_compared
-from iltero_schemas.models.image.naming import check_platform_digests
+from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
+from iltero_schemas.models.image.deploy import (
+    AcceptedBuild,
+    ImageDeployment,
+    ImageDriftCheck,
+    VulnerabilityScanSettings,
+    check_accepted_build,
+    check_compared,
+)
+from iltero_schemas.models.image.scanner_tools import IMAGE_SCANNER_TOOLS
+from iltero_schemas.scanners.image.runs import IMAGE_SCANNER_RUNS
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
     from iltero_schemas.models.common.car import CAR, StageRecord
+    from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.common.served_exceptions import ServedException
+    from iltero_schemas.models.common.stated_scan_settings import StatedScanSettings
+    from iltero_schemas.models.common.verification_states import VerificationState
+    from iltero_schemas.models.image.vulnerability_exceptions import ExceptedFindingsFailure
 
 
 class ImageDeploy(StrictModel):
@@ -50,6 +74,11 @@ class ImageDeploy(StrictModel):
     image: ImageRef
     # Null when no server opened the run, or the server accepted no build of the image for the environment.
     build: AcceptedBuild | None
+    # The scanner groups and database age limit the environment holds the deploy's vulnerability checks to, as the
+    # record states them; a reader compares them with the run statement's settings. Set exactly when the server opened
+    # the run and accepted a build of the image, whether or not the build names vulnerability scans
+    # (``check_cited_scans``).
+    vulnerability_scan_settings: VulnerabilityScanSettings | None
     # Null until the post-deploy stage has reported.
     deployment: ImageDeployment | None
     # Null until the post-verify stage has read the workload.
@@ -58,7 +87,7 @@ class ImageDeploy(StrictModel):
     @model_validator(mode="after")
     def _build_of_the_image(self) -> ImageDeploy:
         if self.build is not None:
-            check_platform_digests(self.image.digest, self.build.platform_digests)
+            check_accepted_build(self.image.digest, self.build)
         return self
 
 
@@ -141,7 +170,7 @@ def _opened_by_server(car: CAR) -> bool:
 
 def _check_accepted_build_check(car: CAR) -> None:
     """The accepted build check did not run, or ended in an error, only for a fault of the evaluator, since it always
-    has the change; on a run the tool opened it is unknown for want of the server's facts."""
+    has the change; on a run the tool opened it is unknown for want of the server's reply."""
     opened_by_tool = not _opened_by_server(car)
     for event in car.events:
         if event.assertion.id != BUILD_ACCEPTED_FOR_ENVIRONMENT_ID:
@@ -151,11 +180,11 @@ def _check_accepted_build_check(car: CAR) -> None:
             if reason not in EVALUATOR_FAULT_REASONS[status]:
                 raise ValueError(
                     f"{BUILD_ACCEPTED_FOR_ENVIRONMENT_ID} is {status} only for a fault of the evaluator, "
-                    "never for want of the change or its facts"
+                    "never for want of the change or its reply"
                 )
-        elif opened_by_tool and (status, reason) != ("unknown", "server_facts_unavailable"):
+        elif opened_by_tool and (status, reason) != ("unknown", "not_supplied_by_the_server"):
             raise ValueError(
-                f"{BUILD_ACCEPTED_FOR_ENVIRONMENT_ID} is unknown with reason server_facts_unavailable on a run the "
+                f"{BUILD_ACCEPTED_FOR_ENVIRONMENT_ID} is unknown with reason not_supplied_by_the_server on a run the "
                 "tool opened: only the server accepts a build for the environment"
             )
 
@@ -168,6 +197,7 @@ def _check_record(car: CAR) -> None:
     _check_tag(car, deploy)
     _check_deployment(car, deploy)
     _check_drift_check(car, deploy)
+    check_cited_scans(car, deploy, IMAGE_DEPLOY)
 
 
 def _change_digest_problems(car: CAR) -> list[tuple[str, str]]:
@@ -228,6 +258,28 @@ def _expected_statuses(car: CAR) -> dict[str, str]:
     return expected
 
 
+def _kept_scanner_report_problems(car: CAR, files: KeptFiles) -> list[tuple[str, str]]:
+    return cited_scan_problems(car, _body(car), files)
+
+
+def _recorded_scanner_runs(car: CAR) -> tuple[RecordedScannerRun, ...]:
+    return recorded_cited_scanner_runs(_body(car))
+
+
+def _served_exception_coverage(
+    car: CAR, stage: Stage, exceptions: Sequence[ServedException], files: KeptFiles
+) -> list[ExceptedFindingsFailure]:
+    return findings_failures_covered(car, _body(car), stage, exceptions, files)
+
+
+def _scanner_reports_results(car: CAR, files: KeptFiles) -> Mapping[tuple[VerificationState, str], str | None]:
+    return deploy_scanner_reports_results(car, _body(car), files)
+
+
+def _stated_scan_settings(car: CAR, stage: Stage) -> StatedScanSettings | None:
+    return deploy_stated_scan_settings(_body(car), stage)
+
+
 def _no_problems(_car: CAR) -> list[tuple[str, str]]:
     """A deploy's recomputable values beyond its counts are its built-in checks' statuses (``expected_statuses``)."""
     return []
@@ -247,14 +299,32 @@ IMAGE_DEPLOY = Activity(
         {Stage.PRE_DEPLOY: ("record",), Stage.POST_DEPLOY: ("record",), Stage.POST_VERIFY: ("record",)}
     ),
     named_documents=lambda _car: MappingProxyType({}),
+    documents_a_stage_may_send=MappingProxyType({}),
     checked_content=_checked_content,
     input_parts_of_the_record=lambda _car, _stage: MappingProxyType({}),
     check_record=_check_record,
     change_digest_problems=_change_digest_problems,
     integrity_problems=_no_problems,
     reads_a_state_after_the_apply=False,
-    stages_that_read_scanner_reports=frozenset(),
-    stage_that_applies_served_exceptions=None,
+    scanner_tools=frozenset(IMAGE_SCANNER_TOOLS),
+    scanner_runs=IMAGE_SCANNER_RUNS,
+    recorded_scanner_runs=_recorded_scanner_runs,
+    # No stage keeps scanner reports: a record whose accepted build names vulnerability scans is refused
+    # (``check_cited_scans``).
+    stages_that_keep_scanner_reports=frozenset(),
+    kept_scanner_report_problems=_kept_scanner_report_problems,
+    scanner_reports_results=_scanner_reports_results,
+    stated_scan_settings=_stated_scan_settings,
+    vulnerability_database_settings="age_limit_only",
+    stages_whose_checks_scanner_results_decide=frozenset(),
+    # The pre-deploy stage applies served exceptions to the failed checks of the deployed build's findings, at the
+    # server's time.
+    stage_that_applies_served_exceptions=Stage.PRE_DEPLOY,
+    served_exception_coverage=_served_exception_coverage,
+    project_exception_results=no_project_exception_results,
+    served_exception_scope_kind="vulnerability_findings",
+    server_reference_times=MappingProxyType({Stage.PRE_DEPLOY: "reply_issued_at"}),
+    upload_tokens_name_a_unit=False,
     carried_out_matches_checked=(REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID, Stage.POST_DEPLOY),
     always_evaluated=MappingProxyType(
         {

@@ -10,10 +10,12 @@ from collections.abc import Mapping
 from typing import Any
 
 from run_statement_vector_builders import (
+    CONTRACT_VERSION,
     DEPLOYED,
     HALF,
     IMAGE,
     OTHER_DIGEST,
+    Case,
     Edit,
     Signer,
     differs,
@@ -24,27 +26,34 @@ from run_statement_vector_builders import (
     refused,
     sets,
 )
+from run_statement_vector_reissue_cases import ReissueCases
+from run_statement_vector_rule_cases import image_rule_cases, rule_cases
+from run_statement_vector_stage_cases import stage_difference_cases
 
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.signing import P256_ORDER
 from iltero_schemas.statement import der_signature
+from iltero_schemas.vectors.kept_files import kept_files_of_case
+from iltero_schemas.vectors.record_cases import case_document, valid_case
 from iltero_schemas.vectors.vector_run_statements import (
-    OPERATOR_RUN_STATEMENT_KEY_ID,
-    OPERATOR_SERVER,
+    AUDIT_PACKAGE_KEY_ID,
+    RETENTION_DAYS,
     RUN_STATEMENT_KEY_ID,
     case_record,
+    days_after,
 )
 
-# A case: its name, the record it names (and the record's changes), the envelope (None for the statement of that
-# record, signed as it is), the trust set, and what reading it gives.
-Case = tuple[str, Mapping[str, Any], dict[str, Any] | None, str, dict[str, Any]]
+# When the run of the case of a key retired before it ended ended.
+RETIRED_END = "2026-11-27T00:00:00.000Z"
 
 
-def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
+def cases(
+    signer: Signer, operator: Signer, audit_package: Signer, reissues: ReissueCases
+) -> dict[str, list[dict[str, Any]]]:
     """Every case, by its folder of cases, with what reading it gives; ``operator`` signs for the sample operator's
-    server."""
+    server, ``audit_package`` with the development key of the audit package purpose, and ``reissues`` gives the cases
+    of re-issued statements."""
     deployed = {"record": DEPLOYED}
-    scanned = {"record": "iac/tracked_run_scanned_with_the_served_mapping.json"}
     image = {"record": IMAGE}
     payload = payload_of(deployed)
     statement = signer.envelope(payload)
@@ -63,17 +72,21 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
 
     def no_post_verify_expected(predicate: dict[str, Any], _subjects: list[dict[str, Any]]) -> None:
         predicate["settings"]["expected_stages"] = ["plan", "pre_deploy", "post_deploy"]
+        predicate["settings"]["required_assertion_digests"].pop("post_verify")
 
-    def drop_plan(predicate: dict[str, Any], _subjects: list[dict[str, Any]]) -> None:
-        predicate["units"][0]["stages"].pop(0)
-        predicate["gaps"]["stages_never_accepted"].insert(0, {"unit": "root", "stage": "plan"})
+    def no_required_assertions_of_post_verify(predicate: dict[str, Any], _subjects: list[dict[str, Any]]) -> None:
+        predicate["settings"]["required_assertion_digests"].pop("post_verify")
 
     def unanswered_at(stage: str) -> Edit:
         result = {"unit": "root", "stage": stage, "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC"}
         return sets({"/gaps/unanswered_results": [result]})
 
     def refused_record(stage: str, digest: str = record_digest) -> dict[str, Any]:
-        return {"unit": "root", "stage": stage, "digest": digest, "reason": "record_not_accepted"}
+        refusal = {"unit": "root", "stage": stage, "digest": digest, "reason": "record_not_accepted"}
+        return {**refusal, "contract_version": CONTRACT_VERSION}
+
+    def refused_upload(stage: str, digest: str = OTHER_DIGEST) -> dict[str, Any]:
+        return {"unit": "root", "stage": stage, "digest": digest, "reason": "too_large"}
 
     def accepted_and_refused(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
         predicate["gaps"]["refused_records"] = [refused_record("post_deploy")]
@@ -94,12 +107,12 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
     surrogate = payload.replace(b'"citation":"The', b'"citation":"\\ud800The', 1)
 
     invalid_iac: list[Case] = [
-        (
-            "statement_signed_with_a_key_of_another_purpose",
-            deployed,
-            signer.envelope(payload, key_id="dev-scanner-check-mapping-vectors"),
-            "development",
-            refused("key_of_another_purpose"),
+        *(
+            (name, deployed, key.envelope(payload, key_id=key_id), "development", refused("key_of_another_purpose"))
+            for name, key, key_id in (
+                ("statement_signed_with_a_key_of_another_purpose", signer, "dev-signing-key-vectors"),
+                ("statement_signed_with_an_audit_package_key", audit_package, AUDIT_PACKAGE_KEY_ID),
+            )
         ),
         ("statement_signed_with_a_revoked_key", deployed, statement, "development_key_revoked", refused("key_revoked")),
         (
@@ -119,7 +132,7 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
         (
             "statement_of_a_run_that_ended_after_its_key_was_retired",
             deployed,
-            signed(sets({"/run/ended_at": "2026-11-27T00:00:00.000Z"})),
+            signed(sets({"/run/ended_at": RETIRED_END, "/retention/ends_at": days_after(RETIRED_END, RETENTION_DAYS)})),
             "development_key_retired",
             refused("key_not_valid_at_the_run_end"),
         ),
@@ -192,7 +205,8 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
             "development",
             refused(
                 "payload_not_a_run_statement",
-                "stages_never_accepted names exactly the expected stages of each unit that accepted no record",
+                "stages_never_accepted names exactly the expected stages of each unit that accepted no record, and "
+                "for a run that holds no unit each expected stage once with no unit",
             ),
         ),
         (
@@ -203,6 +217,16 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
             refused(
                 "payload_not_a_run_statement",
                 "a run statement's gaps name units of the run and stages it expects only",
+            ),
+        ),
+        (
+            "statement_naming_no_required_assertions_of_an_expected_stage",
+            deployed,
+            signed(no_required_assertions_of_post_verify, checked=False),
+            "development",
+            refused(
+                "payload_not_a_run_statement",
+                "a run's settings name the required assertions of every expected stage, and of no other",
             ),
         ),
         (
@@ -241,21 +265,14 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
             "statement_with_gaps_out_of_order",
             deployed,
             signed(
-                sets(
-                    {
-                        "/gaps/refused_uploads": [
-                            refused_record("post_deploy", OTHER_DIGEST),
-                            refused_record("plan", OTHER_DIGEST),
-                        ]
-                    }
-                ),
+                sets({"/gaps/refused_uploads": [refused_upload("post_deploy"), refused_upload("plan")]}),
                 checked=False,
             ),
             "development",
             refused(
                 "payload_not_a_run_statement",
                 "refused_uploads names each entry once, sorted by unit, then stage in the order of the lifecycle, then "
-                "assertion id or digest",
+                "assertion id, document and its evidence register entry, or digest",
             ),
         ),
         (
@@ -329,123 +346,23 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
             "development",
             differs("another_environment"),
         ),
-        (
-            "statement_whose_apply_job_facts_digest_differs",
-            deployed,
-            signed(sets({f"{pre_deploy}/served_parts/apply_job_facts": OTHER_DIGEST})),
-            "development",
-            differs("served_part_differs"),
-        ),
-        (
-            "statement_whose_approvals_digest_differs",
-            deployed,
-            signed(sets({f"{pre_deploy}/served_parts/approvals": OTHER_DIGEST})),
-            "development",
-            differs("served_part_differs"),
-        ),
-        (
-            "statement_whose_commit_review_digest_differs",
-            deployed,
-            signed(sets({f"{pre_deploy}/served_parts/commit_review": OTHER_DIGEST})),
-            "development",
-            differs("served_part_differs"),
-        ),
-        (
-            "statement_whose_served_exceptions_digest_differs",
-            deployed,
-            signed(sets({"/units/0/stages/0/served_parts/served_exceptions": OTHER_DIGEST})),
-            "development",
-            differs("served_part_differs"),
-        ),
-        (
-            "statement_signing_no_approvals_the_record_keeps",
-            deployed,
-            signed(sets({f"{pre_deploy}/served_parts/approvals": None})),
-            "development",
-            differs("served_part_differs"),
-        ),
-        (
-            "statement_signed_by_another_server_over_a_record_whose_bundle_is_the_development_servers",
-            deployed,
-            operator.envelope(
-                payload_of(deployed, sets({"/run/server": OPERATOR_SERVER})), key_id=OPERATOR_RUN_STATEMENT_KEY_ID
-            ),
-            "development",
-            differs("bundle_of_another_server", "bundle_of_another_server", "bundle_of_another_server"),
-        ),
-        (
-            "statement_whose_ci_job_names_another_commit",
-            deployed,
-            signed(sets({f"{pre_deploy}/ci_job/commit": "a1b2c3d000000000000000000000000000000000"})),
-            "development",
-            differs("ci_job_differs"),
-        ),
-        (
-            "statement_whose_ci_job_ran_in_another_repository",
-            {**deployed, "record_set": {"/subject/source/repository": {"name": "example/another"}}},
-            None,
-            "development",
-            differs("ci_job_differs", "ci_job_differs", "ci_job_differs"),
-        ),
-        (
-            "statement_with_other_required_assertions",
-            deployed,
-            signed(sets({"/settings/required_assertion_digests/plan": OTHER_DIGEST})),
-            "development",
-            differs("required_assertions_differ"),
-        ),
-        (
-            "statement_with_other_expected_stages",
-            deployed,
-            signed(
-                sets(
-                    {
-                        "/settings/expected_stages": ["plan", "pre_deploy", "post_deploy"],
-                        "/gaps/stages_never_accepted": [],
-                    }
-                )
-            ),
-            "development",
-            differs("expected_stages_differ"),
-        ),
-        ("statement_listing_no_plan_stage", deployed, signed(drop_plan), "development", differs("stage_not_listed")),
-        (
-            "statement_whose_facts_were_issued_at_another_time",
-            deployed,
-            signed(sets({"/units/0/stages/0/facts/issued_at": "2026-09-16T18:29:00Z"})),
-            "development",
-            differs("reference_time_differs"),
-        ),
-        (
-            "statement_naming_another_bundle",
-            deployed,
-            signed(sets({"/settings/bundle_content_digest": OTHER_DIGEST})),
-            "development",
-            differs("bundle_differs", "bundle_differs", "bundle_differs"),
-        ),
-        (
-            "statement_naming_another_enforcement_mode",
-            deployed,
-            signed(sets({"/settings/enforcement_mode": "advisory"})),
-            "development",
-            differs("enforcement_mode_differs", "enforcement_mode_differs"),
-        ),
-        (
-            "statement_naming_another_scanner_check_mapping",
-            scanned,
-            signed(sets({"/settings/scanner_check_mapping_descriptor_digest": OTHER_DIGEST}), scanned),
-            "development",
-            differs("scanner_check_mapping_differs"),
-        ),
+        *stage_difference_cases(signed, operator),
         (
             "statement_for_a_record_of_a_run_the_tool_opened",
             {"record": "iac/local_run.json"},
             None,
             "development",
-            differs("run_not_opened_by_the_server"),
+            differs("run_not_opened_by_the_server", "allowed_pipeline_definitions_differ"),
         ),
     ]
     invalid_image: list[Case] = [
+        (
+            "statement_naming_no_accepted_build_for_a_deploy_naming_one",
+            image,
+            signed(sets({"/units/0/accepted_build": None}), image),
+            "development",
+            differs("another_build"),
+        ),
         (
             "statement_naming_another_build",
             image,
@@ -461,23 +378,24 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
             differs("another_environment"),
         ),
     ]
-    earlier = [{"digest": record_digest, "counts": False}]
-    without_facts = {"record": "iac/tracked_run_deployed_without_server_facts.json"}
+    earlier = [{"digest": record_digest, "counts": False, "contract_version": CONTRACT_VERSION}]
+    without_server_reply = {"record": "iac/tracked_run_deployed_without_server_reply.json"}
     post_verify = {"record": "iac/tracked_run_post_verify.json"}
 
     def abandoned_with_an_unanswered_result(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
         unanswered_at("post_deploy")(predicate, subjects)
-        predicate["run"].update(ending="abandoned", ending_reason="no_upload_before_the_idle_limit")
+        predicate["run"].update(ending="abandoned", ending_reason="idle")
 
     def later_stage_holds_another_record(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
         """A later record counts at the post-verify stage, the record's run expects, and is the unit's subject; the
         run leaves nothing unanswered."""
         later = copy.deepcopy(predicate["units"][0]["stages"][-1])
-        later.update(stage="post_verify", accepted_records=[{"digest": OTHER_DIGEST, "counts": True}])
+        counting = {"digest": OTHER_DIGEST, "counts": True, "contract_version": CONTRACT_VERSION}
+        later.update(stage="post_verify", accepted_records=[counting])
         later["served_parts"] = {part: None for part in later["served_parts"]}
         predicate["units"][0]["stages"].append(later)
         predicate["gaps"]["stages_never_accepted"] = []
-        predicate["run"].update(ending="closed", ending_reason="closed_by_the_pipeline")
+        predicate["run"].update(ending="closed", ending_reason="completed")
         subjects[0]["digest"]["sha256"] = OTHER_DIGEST.removeprefix("sha256:")
 
     valid_iac: list[Case] = [
@@ -491,8 +409,8 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
         ),
         (
             "statement_signing_parts_the_record_keeps_no_copy_of",
-            without_facts,
-            signed(sets({f"{pre_deploy}/served_parts/approvals": OTHER_DIGEST}), without_facts),
+            without_server_reply,
+            signed(sets({f"{pre_deploy}/served_parts/approvals": OTHER_DIGEST}), without_server_reply),
             "development",
             differs(not_compared=(("pre_deploy", "approvals"),)),
         ),
@@ -520,11 +438,21 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
         (
             "statement_of_a_closed_run_naming_an_expected_stage_never_accepted",
             deployed,
-            signed(sets({"/run/ending": "closed", "/run/ending_reason": "closed_by_the_pipeline"})),
+            signed(sets({"/run/ending": "closed", "/run/ending_reason": "pipeline_succeeded"})),
             "development",
             differs(),
         ),
     ]
+    # The deploy record of a run the server opened that accepted no build, as its ``records_valid`` case gives it with
+    # the files it kept, and its statement, which names no accepted build either.
+    no_build_case = valid_case("image", "image_deploy_of_a_run_the_server_opened_with_no_accepted_build")
+    no_build = {"record": IMAGE, "record_set": no_build_case["set"]}
+    no_build_files = kept_files_of_case(no_build_case)
+    no_build_kept = {
+        ref["digest"]: no_build_files[ref["path"]]
+        for ref in case_document(no_build_case)["evidence_refs"]
+        if ref["path"] in no_build_files
+    }
     valid_image: list[Case] = [
         (
             "statement_signed_with_a_retired_key",
@@ -533,7 +461,22 @@ def cases(signer: Signer, operator: Signer) -> dict[str, list[dict[str, Any]]]:
             "development_key_retired",
             differs(),
         ),
+        (
+            "statement_naming_no_accepted_build_for_a_deploy_naming_none",
+            no_build,
+            signer.envelope(payload_of(no_build, kept=no_build_kept)),
+            "development",
+            differs(not_compared=(("pre_deploy", "ci_job_of_the_evaluation_inputs"),)),
+        ),
     ]
+
+    invalid_rules, valid_rules = rule_cases(signed)
+    invalid_reissues, valid_reissues = reissues.verification_cases()
+    invalid_iac += invalid_rules + invalid_reissues
+    valid_iac += valid_rules + valid_reissues
+    invalid_image_rules, valid_image_rules = image_rule_cases(signed)
+    invalid_image += invalid_image_rules
+    valid_image += valid_image_rules
 
     def written(listed: list[Case]) -> list[dict[str, Any]]:
         return [

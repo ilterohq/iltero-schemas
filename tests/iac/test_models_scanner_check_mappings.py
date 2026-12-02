@@ -15,9 +15,9 @@ from iltero_schemas.canonical import digest_of
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.models.common.stage_scanners import ScannerCheckMappingUsed
-from iltero_schemas.models.iac import scanner_results
-from iltero_schemas.models.iac.scanner_results import scanner_checks_by_digest
+from iltero_schemas.models.iac import scanner_result_problems
+from iltero_schemas.models.iac.scanner_result_problems import scanner_checks_by_digest
+from iltero_schemas.models.iac.stage_scanners import ScannerCheckMappingUsed
 from iltero_schemas.scanner_check_mappings.iac.load import load_scanner_check_mapping
 from iltero_schemas.scanner_check_mappings.iac.shipped import SHIPPED_MAPPING
 from tests.conftest import VECTORS
@@ -228,7 +228,7 @@ def test_a_stage_whose_two_scanner_check_mappings_hold_the_same_scanner_checks_e
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The project's own mapping never maps a starter assertion, so this needs that rule lifted to be reached."""
-    monkeypatch.setattr(scanner_results, "check_project_mapping", lambda scanner_check_mapping: None)
+    monkeypatch.setattr(scanner_result_problems, "check_project_mapping", lambda scanner_check_mapping: None)
     record = copy.deepcopy(SCANNED)
     project, shipped = _mappings(record)
     files = kept_files(record)
@@ -303,9 +303,14 @@ def _served_copy_problem(change: dict[str, Any]) -> str | None:
         served_exceptions={},
         inputs={},
         identities={},
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
-    return scanner_results._scanner_check_mapping(used, files)[1]
+    return scanner_result_problems._scanner_check_mapping(used, files)[1]
 
 
 @pytest.mark.parametrize(

@@ -131,5 +131,14 @@
     },
     "remove": [],
     "message": "Input should be 'state_file' or 'refresh_plan'"
+  },
+  {
+    "name": "unit_that_is_not_a_unit_name",
+    "vector": "resource_identities.json",
+    "set": {
+      "/unit": "Payments"
+    },
+    "remove": [],
+    "message": "String should match pattern"
   }
 ]

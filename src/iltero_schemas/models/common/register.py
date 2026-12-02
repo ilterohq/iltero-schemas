@@ -7,11 +7,11 @@ from typing import TYPE_CHECKING
 
 from iltero_schemas.canonical.common.encoding import CANONICALIZATION
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.scanner_evaluator import ScannerEvaluator
+from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR, EvidenceRef
-    from iltero_schemas.models.common.local_exceptions import LocalExceptionsUsed
+    from iltero_schemas.models.iac.local_exceptions import LocalExceptionsUsed
 
 
 def check_register(car: CAR) -> None:

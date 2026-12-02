@@ -18,7 +18,11 @@
       "name": "production",
       "production": {
         "__unknown": true,
-        "reason": "server_facts_unavailable"
+        "reason": "not_supplied_by_the_server"
+      },
+      "allowed_pipeline_definitions": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
       }
     }
   },
@@ -46,7 +50,7 @@
     },
     "build": {
       "__unknown": true,
-      "reason": "server_facts_unavailable"
+      "reason": "not_supplied_by_the_server"
     }
   },
   "plan": null,
@@ -65,11 +69,11 @@
   "deployment": null,
   "evaluations": {
     "__unknown": true,
-    "reason": "server_facts_unavailable"
+    "reason": "not_supplied_by_the_server"
   },
   "approvals": {
     "__unknown": true,
-    "reason": "server_facts_unavailable"
+    "reason": "not_supplied_by_the_server"
   },
   "run": {
     "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c"
@@ -78,14 +82,20 @@
   "assurance": null,
   "artifact": null,
   "tests": null,
-  "scans": null,
-  "verified_source": null,
+  "vulnerability_findings": {
+    "__unknown": true,
+    "reason": "not_supplied_by_the_server"
+  },
+  "verified_source": {
+    "__unknown": true,
+    "reason": "not_supplied_by_the_server"
+  },
   "attestation_outcome": null,
   "commit_review": {
     "__unknown": true,
-    "reason": "server_facts_unavailable"
+    "reason": "not_supplied_by_the_server"
   },
-  "apply_job_facts": null,
+  "apply_job_details": null,
   "apply_job_timing": null,
   "replan_check": null
 }

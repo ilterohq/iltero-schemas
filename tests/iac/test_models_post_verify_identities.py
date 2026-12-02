@@ -76,7 +76,12 @@ def _files(identities: dict[str, bytes]) -> KeptFiles:
         served_exceptions={},
         inputs={},
         identities=identities,
+        build_metadata={},
         served_bundles={},
+        platform_manifests={},
+        package_counts={},
+        vulnerability_database_metadata={},
+        image_indexes={},
     )
 
 

@@ -12,7 +12,8 @@ from iltero_schemas.canonical import digest
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.run_statement import RunClosePredicate, StatementSubject
 from iltero_schemas.models.common.verification import PRE_DEPLOY_RESULT_ORDER, RUN_STATEMENT, VerificationReport
-from iltero_schemas.statement import RunStatementError, run_statement_payload
+from iltero_schemas.statement import RecordComparison, RunStatementError, StatementDifference, run_statement_payload
+from iltero_schemas.statement.reasons import REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED
 from iltero_schemas.trust import OPERATOR_TRUST_FILE_KIND, parse_operator_signing_keys, read_trust_file
 from iltero_schemas.vectors.vector_reports import (
     REPORT_VERIFIED_AT,
@@ -27,6 +28,7 @@ from iltero_schemas.vectors.vector_signing_keys import (
 )
 from iltero_schemas.verifier import verification_report
 from iltero_schemas.verifier.record_results import SERVED_EXCEPTION_RELIED_ON
+from iltero_schemas.verifier.statement_results import failed_by_differences
 from tests.server_runs import verify_es256
 from tests.statements import Signer, statement_parts
 
@@ -62,6 +64,18 @@ def test_a_record_its_run_statement_holds_for_is_policy_enforced_and_names_its_s
     )
     assert report.trust_root.trust_data_digest == digest(VECTOR_SIGNING_KEYS_FILE.read_bytes())
     assert report.run_statement.digest is not None and report.run_statement.listed_as == "subject"
+
+
+def test_the_source_identity_a_statement_holds_for_names_the_pipeline_definition_the_jobs_ran_from() -> None:
+    held = vector_report("iac", WITH_ITS_STATEMENT, verify_es256).properties.source_identity
+    assert (held.state, held.reason) == ("verified", "run_statement")
+    assert held.detail is not None and held.detail.endswith(
+        "the pipeline definition the CI system's identity token named for each job: "
+        "example/payments/.github/workflows/deploy.yml at refs/heads/main "
+        "(commit c84e7a1000000000000000000000000000000000)"
+    )
+    unread = vector_report("iac", DEPLOYED, verify_es256).properties.source_identity
+    assert unread.detail is None
 
 
 def test_a_tracked_run_read_with_no_statement_is_self_attested_and_names_no_trust_root() -> None:
@@ -118,7 +132,52 @@ def test_the_report_names_how_the_run_ended_from_its_statement() -> None:
     report = vector_report("iac", WITH_ITS_STATEMENT, verify_es256)
     assert report.run_statement is not None and report.run_statement.run is not None
     ended = report.run_statement.run
-    assert (ended.ending, ended.unanswered_results, ended.stages_never_accepted) == ("abandoned", 0, 1)
+    assert (ended.ending, ended.unanswered_results, ended.stages_never_accepted, ended.documents_never_accepted) == (
+        "abandoned",
+        0,
+        1,
+        0,
+    )
+
+
+def test_the_report_names_the_upload_that_exceeded_the_run_upload_budget_from_its_statement() -> None:
+    within = vector_report("iac", WITH_ITS_STATEMENT, verify_es256).run_statement
+    assert within is not None and within.run is not None and within.run.upload_budget_exceeded is None
+    case = {"record": {"run_statement_case": "image/statement_naming_the_upload_that_exceeded_the_run_upload_budget"}}
+    report = vector_report("image", case, verify_es256)
+    assert report.trust_level.level == "policy_enforced"
+    assert report.run_statement is not None and report.run_statement.run is not None
+    exceeded = report.run_statement.run.upload_budget_exceeded
+    assert exceeded is not None
+    assert (exceeded.stage, exceeded.unit, exceeded.received_at) == ("plan", None, report.run_statement.run.ended_at)
+
+
+def test_a_document_never_accepted_fails_the_stage_completeness_of_a_subject_and_leaves_its_trust_level() -> None:
+    case = {"record": {"run_statement_case": "iac/statement_of_a_closed_run_naming_a_document_never_received"}}
+    report = vector_report("iac", case, verify_es256)
+    assert report.trust_level.level == "policy_enforced"
+    assert report.run_statement is not None and report.run_statement.run is not None
+    assert report.run_statement.run.documents_never_accepted == 1
+    found = report.properties.stage_completeness
+    assert (found.state, found.reason) == ("failed", "documents_never_accepted")
+    assert found.detail is not None and found.detail.endswith(": 1 document never accepted")
+
+
+def test_a_required_result_the_record_left_out_that_its_statement_does_not_list_fails_stage_completeness() -> None:
+    sentence = "the post_verify stage left out required assertions that the run statement does not list as unanswered"
+    difference = StatementDifference(REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED, sentence)
+    comparison = RecordComparison("sha256:" + "0" * 64, "subject", None, [difference], [], [])
+    found = failed_by_differences(comparison)
+    assert list(found) == ["stage_completeness"]
+    assert (
+        found["stage_completeness"].state,
+        found["stage_completeness"].reason,
+        found["stage_completeness"].detail,
+    ) == (
+        "failed",
+        "required_results_left_out_not_listed",
+        sentence,
+    )
 
 
 def test_the_report_shows_the_trust_data_each_stage_names() -> None:
@@ -232,3 +291,31 @@ def test_a_statement_that_did_not_verify_names_no_part_not_compared() -> None:
     case = {"record": {"run_statement_case": "iac/statement_signed_with_a_revoked_key"}}
     report = vector_report("iac", case, verify_es256)
     assert report.run_statement is not None and report.run_statement.not_compared == []
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "scanner_requirements_differ",
+        "vulnerability_database_differs",
+        "vulnerability_database_age_limit_differs",
+        "scanner_pin_differs",
+    ],
+)
+def test_other_scan_settings_than_the_run_statement_signs_fail_scanner_reports_only(code: str) -> None:
+    sentence = (
+        "the plan stage names a Trivy vulnerability database whose build time is not the one the run's settings name"
+    )
+    comparison = RecordComparison("sha256:" + "0" * 64, "subject", None, [StatementDifference(code, sentence)], [], [])
+    found = failed_by_differences(comparison)
+    assert list(found) == ["scanner_reports"]
+    assert (found["scanner_reports"].state, found["scanner_reports"].reason) == ("failed", code)
+
+
+def test_the_report_names_how_many_units_the_run_was_held_to() -> None:
+    held = vector_report("iac", WITH_ITS_STATEMENT, verify_es256).run_statement
+    assert held is not None and held.run is not None and held.run.units == 1
+    case = {"record": {"run_statement_case": "iac/statement_of_a_closed_run_that_received_no_upload"}}
+    none = vector_report("iac", case, verify_es256).run_statement
+    assert none is not None and none.run is not None
+    assert (none.run.ending, none.run.units) == ("closed", 0)

@@ -22,18 +22,20 @@ from iltero_schemas.statement import (
     read_envelope,
     verify_run_statement,
 )
+from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.vector_run_statements import (
     PACKAGED_RECORD,
-    TRUST_SET_NAMES,
+    VERIFIED_CI_FIELDS,
+    case_inputs,
     case_record,
-    run_statement_trust_sets,
-    run_statement_vector_keys,
+    server_reply,
     tracked_records,
 )
+from iltero_schemas.vectors.vector_trust_sets import RUN_STATEMENT_TRUST_SETS, vector_trust_sets
 from tests.conftest import CHANGE_TYPES, VECTORS
 from tests.server_runs import verify_es256
 
-TRUST_SETS = run_statement_trust_sets(run_statement_vector_keys())
+TRUST_SETS = vector_trust_sets(RUN_STATEMENT_TRUST_SETS)
 CASES = [
     (folder, case)
     for folder in ("run_statements_invalid", "run_statements_valid")
@@ -60,11 +62,32 @@ def test_each_statement_verifies_and_names_its_record_as_the_record_is_now(name:
     verified = verify_run_statement(
         (VECTORS / "run_statements" / name).read_bytes(), TRUST_SETS["development"], verify_es256
     )
-    found = compare_record(case_record({"record": name}), verified, TRUST_SETS["development"])
+    found = compare_record(
+        case_record({"record": name}), verified, TRUST_SETS["development"], case_inputs({"record": name})
+    )
     assert (found.listed_as, found.differences, found.notes, found.not_compared) == ("subject", [], [], [])
     assert [subject.record_digest for subject in verified.statement.subject] == [
         digest((VECTORS / "records" / name).read_bytes())
     ]
+
+
+@pytest.mark.parametrize("name", tracked_records())
+def test_each_statement_stage_names_the_reply_and_the_ci_job_the_server_served_it(name: str) -> None:
+    # A stage names a server reply exactly when it took the server's time or its inputs carry parts only the server
+    # served, and its CI job and commit are the ones the served verified source names, where one was served.
+    car = case_record({"record": name})
+    kept = kept_files_by_digest(name)
+    verified = verify_run_statement(
+        (VECTORS / "run_statements" / name).read_bytes(), TRUST_SETS["development"], verify_es256
+    )
+    for signed in verified.statement.predicate.units[0].stages:
+        stage = next(record for key, record in car.stages.items() if key.value == signed.stage)
+        served = server_reply(car, signed.stage, kept)
+        assert (signed.reply is not None) == (stage.reference_time.source == "server" or bool(served))
+        if "verified_source" in served:
+            fields = (*VERIFIED_CI_FIELDS, "commit")
+            job = signed.ci_job.model_dump(mode="json")
+            assert {field: job[field] for field in fields} == {f: served["verified_source"][f] for f in fields}
 
 
 @pytest.mark.parametrize("name", tracked_records())
@@ -75,11 +98,39 @@ def test_a_record_file_is_its_canonical_json_so_its_file_digest_is_its_digest(na
 
 def test_the_cases_name_known_trust_sets_and_codes() -> None:
     for _folder, case in CASES:
-        assert case["trust_set"] in TRUST_SET_NAMES
+        assert case["trust_set"] in TRUST_SETS
         if "refused" in case:
             assert case["refused"] in NOT_A_RUN_STATEMENT | RUN_STATEMENT_DOES_NOT_HOLD
         else:
             assert set(case["differences"]) <= RECORD_DIFFERENCES and set(case["notes"]) <= RECORD_NOTES
+
+
+def test_every_trust_set_the_vectors_define_for_run_statements_is_named_by_a_case() -> None:
+    assert {case["trust_set"] for _, case in CASES} == set(TRUST_SETS)
+
+
+def test_the_statement_signed_with_the_development_audit_package_key_is_refused_as_of_another_purpose() -> None:
+    (case,) = [case for _, case in CASES if case["name"] == "statement_signed_with_an_audit_package_key"]
+    trust = TRUST_SETS[case["trust_set"]]
+    assert trust[case["envelope"]["signatures"][0]["keyid"]].purpose == "audit_package"
+    with pytest.raises(RunStatementError) as refused:
+        verify_run_statement(_envelope(case), trust, verify_es256)
+    assert refused.value.reason == case["refused"] == "key_of_another_purpose"
+    assert str(refused.value) == "the run statement's key is trusted for another purpose than run statements"
+
+
+def test_the_reissued_statements_verify_only_with_the_key_they_replace_revoked() -> None:
+    valid = {case["name"]: case for folder, case in CASES if folder == "run_statements_valid"}
+    for name in (
+        "statement_reissued_after_its_key_was_revoked",
+        "statement_reissued_again_after_the_key_that_reissued_it_was_revoked",
+    ):
+        case = valid[name]
+        trust = TRUST_SETS[case["trust_set"]]
+        verified = verify_run_statement(_envelope(case), trust, verify_es256)
+        replaces = verified.statement.predicate.replaces
+        assert replaces is not None and trust[replaces.key_id].status == "revoked"
+        assert verified.key.key_id != replaces.key_id
 
 
 def test_the_valid_cases_list_no_difference_and_the_invalid_ones_a_refusal_or_a_difference() -> None:
@@ -96,7 +147,7 @@ def test_each_case_gives_the_refusal_or_the_comparison_it_names(folder: str, cas
         assert refused.value.reason == case["refused"]
         return
     verified = verify_run_statement(_envelope(case), trust, verify_es256)
-    found = compare_record(case_record(case), verified, trust, case.get("unpackaged_paths"))
+    found = compare_record(case_record(case), verified, trust, case_inputs(case), case.get("unpackaged_paths"))
     assert [difference.reason for difference in found.differences] == case["differences"]
     assert (found.listed_as, found.replaced_by) == (case["listed_as"], case["replaced_by"])
     assert [note.reason for note in found.notes] == case["notes"]
@@ -121,5 +172,35 @@ def test_a_packaged_record_matches_the_statement_of_the_record_it_was_packaged_f
     verified = verify_run_statement(_envelope(case), TRUST_SETS["development"], verify_es256)
     car = case_record(case)
     trust = TRUST_SETS["development"]
-    assert compare_record(car, verified, trust, case["unpackaged_paths"]).listed_as == "subject"
-    assert compare_record(car, verified, trust).listed_as == "not_listed"
+    assert compare_record(car, verified, trust, case_inputs(case), case["unpackaged_paths"]).listed_as == "subject"
+    assert compare_record(car, verified, trust, case_inputs(case)).listed_as == "not_listed"
+
+
+BUILD = "image/tracked_run_build.json"
+
+
+def test_the_served_parts_of_a_stage_need_every_input_its_evaluations_name() -> None:
+    car = case_record({"record": BUILD})
+    kept = kept_files_by_digest(BUILD)
+    named = car.events[0].provenance.input_digest
+    with pytest.raises(ValueError, match="names an evaluation input .* its record did not keep"):
+        server_reply(car, "plan", {key: data for key, data in kept.items() if key != named})
+
+
+def test_the_served_parts_of_a_stage_are_refused_when_two_of_its_inputs_disagree() -> None:
+    car = case_record({"record": BUILD})
+    kept = dict(kept_files_by_digest(BUILD))
+    named = car.events[0].provenance.input_digest
+    assert named is not None
+    context = json.loads(kept[named])
+    context["verified_source"] = {**context["verified_source"], "repository": "acme/other"}
+    kept[named] = json.dumps(context).encode("utf-8")
+    with pytest.raises(ValueError, match="carry different values for verified_source"):
+        server_reply(car, "plan", kept)
+
+
+def test_each_case_folder_names_each_case_once() -> None:
+    for folder in ("run_statements_invalid", "run_statements_valid"):
+        for change_type in ("iac", "image"):
+            names = [case["name"] for case in json.loads((VECTORS / folder / change_type / "cases.json").read_bytes())]
+            assert len(names) == len(set(names)), f"{folder}/{change_type}"

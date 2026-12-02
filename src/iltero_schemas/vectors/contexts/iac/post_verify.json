@@ -20,7 +20,15 @@
     },
     "environment": {
       "name": "production",
-      "production": true
+      "production": true,
+      "allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
     }
   },
   "reference_time": {
@@ -139,11 +147,11 @@
   "assurance": null,
   "artifact": null,
   "tests": null,
-  "scans": null,
+  "vulnerability_findings": null,
   "verified_source": null,
   "attestation_outcome": null,
   "commit_review": null,
-  "apply_job_facts": null,
+  "apply_job_details": null,
   "apply_job_timing": null,
   "replan_check": null
 }

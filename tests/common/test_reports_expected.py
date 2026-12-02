@@ -10,12 +10,13 @@ import pytest
 
 from iltero_schemas.change_types import ACTIVITIES
 from iltero_schemas.change_types.iac.change import IacChange
+from iltero_schemas.change_types.image.build import ImageBuild
+from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.event import AssuranceEvent
-from iltero_schemas.models.common.facts import ServerFactsUnavailable
 from iltero_schemas.models.common.pinned_evaluator import evaluator_binary_result
-from iltero_schemas.models.common.scanner_evaluator import ScannerEvaluator
+from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.common.verification import (
     APPLY_JOB_RESULT_ORDER,
     PRE_DEPLOY_RESULT_ORDER,
@@ -23,9 +24,9 @@ from iltero_schemas.models.common.verification import (
     VerificationState,
     first_that_holds,
 )
-from iltero_schemas.models.iac.apply_job_facts import (
+from iltero_schemas.models.iac.apply_job_details import (
     ONE_JOB_FLOW,
-    ApplyJobFacts,
+    ApplyJobDetails,
     PlanFileNotSent,
     RenderedPlan,
     RenderedPlanNotSent,
@@ -34,6 +35,7 @@ from iltero_schemas.models.iac.apply_job_facts import (
 )
 from iltero_schemas.models.iac.apply_job_results import apply_job_results
 from iltero_schemas.models.iac.replan_check import ReplanCheck
+from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 from iltero_schemas.statement.reasons import RECORD_DIFFERENCES
 from iltero_schemas.vectors.paths import HAND_MADE_RECORDS
 from iltero_schemas.vectors.vector_reports import report_source, run_statement_case, vector_report
@@ -56,6 +58,9 @@ CASES: list[dict[str, Any]] = [
     for case in json.loads((VECTORS / "reports_expected" / change_type / "cases.json").read_text(encoding="utf-8"))
 ]
 
+# The record of a case may be the packaged one, which cites the package's paths.
+PACKAGED = {SKIP_INTEGRITY_CHECKS: True}
+
 
 def _record(case: dict[str, Any]) -> dict[str, Any]:
     if "run_statement_case" in case["record"]:
@@ -70,17 +75,31 @@ def _record(case: dict[str, Any]) -> dict[str, Any]:
 
 @pytest.mark.parametrize("case", CASES, ids=[case["name"] for case in CASES])
 def test_an_expected_result_is_one_a_verifier_gives_its_property_for_a_record_that_holds(case: dict[str, Any]) -> None:
-    car = CAR.model_validate(_record(case))
+    car = CAR.model_validate(_record(case), context=PACKAGED)
     assert (case["state"], case["reason"]) in PROPERTY_RESULTS[case["property"]]
     if (case["state"], case["reason"]) == ("not_performed", "run_opened_locally"):
         assert car.run.opened_by != "server"
-    if case["reason"] == "server_facts_unavailable":
+    if case["property"] == "scanner_reports" and case["reason"] == "no_scanner_report":
+        _names_no_scanner_report(car)
+    if case["reason"] == "not_supplied_by_the_server":
         assert car.run.opened_by == "server"
-    _the_fact_its_reason_rests_on_holds(car, case["property"], case["state"], case["reason"])
+    _the_value_its_reason_rests_on_holds(car, case["property"], case["state"], case["reason"])
 
 
-def _the_fact_its_reason_rests_on_holds(car: CAR, property_name: str, state: str, reason: str | None) -> None:
-    """The fact in the record a result's reason rests on, so a later edit of the record leaves no stale case."""
+def _names_no_scanner_report(car: CAR) -> None:
+    """No stage of ``car`` names a kept scanner report: an IaC stage names no report, an image build no scan that kept
+    one, and an image deploy's accepted build no scan."""
+    change = car.change
+    assert not any(stage.scanners and stage.scanners.reports for stage in car.stages.values())
+    if isinstance(change, ImageBuild):
+        scans = change.vulnerability_scans
+        assert scans is None or all(scan.report_evidence_ref is None for scan in scans.scans)
+    if isinstance(change, ImageDeploy):
+        assert change.build is None or change.build.vulnerability_scans is None
+
+
+def _the_value_its_reason_rests_on_holds(car: CAR, property_name: str, state: str, reason: str | None) -> None:
+    """The value in the record a result's reason rests on, so a later edit of the record leaves no stale case."""
     pre_deploy = car.stages.get(Stage.PRE_DEPLOY)
     activity = ACTIVITIES[car.change.activity]
     if reason == "pre_deploy_pending":
@@ -88,9 +107,13 @@ def _the_fact_its_reason_rests_on_holds(car: CAR, property_name: str, state: str
     if reason == "pre_deploy_out_of_scope":
         assert any(item.stage == Stage.PRE_DEPLOY and item.reason != "needs_the_server" for item in car.out_of_scope)
     if reason == "not_in_activity" and property_name == "scanner_reports":
-        assert not activity.stages_that_read_scanner_reports
+        # An image activity gives no_scanner_report, never not_in_activity.
+        assert not activity.stages_that_keep_scanner_reports and car.change.activity == "iac_change"
     elif reason == "not_in_activity" and property_name == "exceptions":
-        assert activity.stage_that_applies_served_exceptions is None and not activity.stages_that_read_scanner_reports
+        assert (
+            activity.stage_that_applies_served_exceptions is None
+            and not activity.stages_whose_checks_scanner_results_decide
+        )
     elif reason == "not_in_activity" and property_name in APPLY_JOB_RESULT_ORDER:
         # An image deploy has a pre-deploy stage: these properties are about an infrastructure change's apply job.
         assert car.change.activity != "iac_change"
@@ -109,17 +132,17 @@ def _the_fact_its_reason_rests_on_holds(car: CAR, property_name: str, state: str
         assert any(
             stage.served_exceptions and stage.served_exceptions.excepted_failures for stage in car.stages.values()
         )
-    if reason == "server_facts_unavailable":
+    if reason == "not_supplied_by_the_server":
         read = {
             "approval_identity": "approvals",
             "commit_review": "commit_review",
             "apply_job_approval_order": "approvals",
         }
         assert pre_deploy is not None and isinstance(
-            getattr(pre_deploy, read.get(property_name, "apply_job_facts")), ServerFactsUnavailable
+            getattr(pre_deploy, read.get(property_name, "apply_job_details")), NotSuppliedByTheServer
         )
     if property_name in APPLY_JOB_RESULT_ORDER:
-        _the_apply_job_fact_holds(car, reason)
+        _the_apply_job_detail_holds(car, reason)
     if reason == "approvals_listed":
         assert pre_deploy is not None and isinstance(pre_deploy.approvals, list) and pre_deploy.approvals
     if reason == "reviewed":
@@ -154,7 +177,9 @@ def _alone(case: dict[str, Any]) -> bool:
     "case", [c for c in CASES if c["property"] == "reference_time" and _alone(c)], ids=lambda c: c["name"]
 )
 def test_the_expected_reference_time_is_the_weakest_source_the_record_states(case: dict[str, Any]) -> None:
-    sources = {stage.reference_time.source for stage in CAR.model_validate(_record(case)).stages.values()}
+    sources = {
+        stage.reference_time.source for stage in CAR.model_validate(_record(case), context=PACKAGED).stages.values()
+    }
     assert case["reason"] == ("runner_clock" if "runner_clock" in sources else "server")
 
 
@@ -180,21 +205,21 @@ def test_the_first_result_that_holds_wins_and_none_leaves_the_stages_own() -> No
     assert first_that_holds(set()) is None
 
 
-def _the_apply_job_fact_holds(car: CAR, reason: str | None) -> None:
-    """The fact of the apply job's facts, or of change.replan_check, one of the six properties' reasons rests on."""
+def _the_apply_job_detail_holds(car: CAR, reason: str | None) -> None:
+    """The value of the apply job's details, or of change.replan_check, one of the six properties' reasons rests on."""
     pre_deploy = car.stages.get(Stage.PRE_DEPLOY)
-    facts = pre_deploy.apply_job_facts if pre_deploy is not None else None
-    if not isinstance(facts, ApplyJobFacts) or not isinstance(car.change, IacChange):
+    details = pre_deploy.apply_job_details if pre_deploy is not None else None
+    if not isinstance(details, ApplyJobDetails) or not isinstance(car.change, IacChange):
         return
     assert pre_deploy is not None
     plan, replan = car.change.plan, car.change.replan_check
-    timing = apply_job_timing(facts, pre_deploy.approvals) if isinstance(pre_deploy.approvals, list) else None
+    timing = apply_job_timing(details, pre_deploy.approvals) if isinstance(pre_deploy.approvals, list) else None
     age = timing.plan_age_seconds if timing is not None else None
     holds = {
-        "plan_age_within_limit": isinstance(age, int) and age <= facts.plan_age_limit.seconds,
-        "plan_older_than_limit": isinstance(age, int) and age > facts.plan_age_limit.seconds,
-        "plan_and_apply_in_one_job": facts.flow == ONE_JOB_FLOW,
-        "approval_not_required": not facts.approval_requirement.required,
+        "plan_age_within_limit": isinstance(age, int) and age <= details.plan_age_limit.seconds,
+        "plan_older_than_limit": isinstance(age, int) and age > details.plan_age_limit.seconds,
+        "plan_and_apply_in_one_job": details.flow == ONE_JOB_FLOW,
+        "approval_not_required": not details.approval_requirement.required,
         "approved_before_plan_stage_record_accepted": timing is not None
         and bool(timing.approvals_given_before_plan_stage_record_accepted),
         "no_approval_after_plan_stage_record_accepted": timing is not None
@@ -202,18 +227,18 @@ def _the_apply_job_fact_holds(car: CAR, reason: str | None) -> None:
         "approved_after_plan_stage_record_accepted": timing is not None
         and timing.approvals_given_before_plan_stage_record_accepted == 0
         and bool(timing.approvals_given_after_plan_stage_record_accepted),
-        "plan_file_not_sent": isinstance(facts.received_plan_file_digest, PlanFileNotSent),
-        "received_plan_file_differs": isinstance(facts.received_plan_file_digest, str)
-        and facts.received_plan_file_digest != plan.artifact_digest,
-        "received_plan_file_matches": facts.received_plan_file_digest == plan.artifact_digest,
-        "rendered_plan_not_sent": isinstance(facts.rendered_plan, RenderedPlanNotSent),
-        "rendered_plan_differs": isinstance(facts.rendered_plan, RenderedPlan)
-        and not rendered_plan_matches(facts.rendered_plan, plan.digest, plan.digest_version, plan.tool),
+        "plan_file_not_sent": isinstance(details.received_plan_file_digest, PlanFileNotSent),
+        "received_plan_file_differs": isinstance(details.received_plan_file_digest, str)
+        and details.received_plan_file_digest != plan.artifact_digest,
+        "received_plan_file_matches": details.received_plan_file_digest == plan.artifact_digest,
+        "rendered_plan_not_sent": isinstance(details.rendered_plan, RenderedPlanNotSent),
+        "rendered_plan_differs": isinstance(details.rendered_plan, RenderedPlan)
+        and not rendered_plan_matches(details.rendered_plan, plan.digest, plan.digest_version, plan.tool),
         "rendered_plan_matches": rendered_plan_matches(
-            facts.rendered_plan, plan.digest, plan.digest_version, plan.tool
+            details.rendered_plan, plan.digest, plan.digest_version, plan.tool
         ),
-        "plan_differs_from_pinned_plan": facts.pinned_plan_digest != plan.digest,
-        "evaluated_plan_is_pinned_plan": facts.pinned_plan_digest == plan.digest,
+        "plan_differs_from_pinned_plan": details.pinned_plan_digest != plan.digest,
+        "evaluated_plan_is_pinned_plan": details.pinned_plan_digest == plan.digest,
         "replan_not_compared": not isinstance(replan, ReplanCheck),
         "resource_actions_differ": isinstance(replan, ReplanCheck) and replan.differences_count > 0,
         "same_resource_actions": isinstance(replan, ReplanCheck) and replan.differences_count == 0,
@@ -226,7 +251,7 @@ def _the_apply_job_fact_holds(car: CAR, reason: str | None) -> None:
     "case", [c for c in CASES if c["property"] in APPLY_JOB_RESULT_ORDER and _alone(c)], ids=lambda case: case["name"]
 )
 def test_the_expected_apply_job_result_is_the_one_the_contract_gives(case: dict[str, Any]) -> None:
-    result = apply_job_results(CAR.model_validate(_record(case)))[case["property"]]
+    result = apply_job_results(CAR.model_validate(_record(case), context=PACKAGED))[case["property"]]
     assert (result.state, result.reason) == (case["state"], case["reason"])
 
 
@@ -276,6 +301,7 @@ STATEMENT_RESULTS = (
         ("stage_completeness", "verified", "run_statement"),
         ("stage_completeness", "failed", "run_abandoned"),
         ("stage_completeness", "failed", "required_results_unanswered"),
+        ("stage_completeness", "failed", "documents_never_accepted"),
         ("stage_completeness", "not_assessed", "later_record_holds_the_later_stages"),
         ("check_after_deployment", "not_assessed", "later_record_holds_the_later_stages"),
         ("bundle_signature", "verified", "bundle_signature_checked"),
@@ -284,7 +310,27 @@ STATEMENT_RESULTS = (
 )
 
 
+# The results whose case needs a record the Iltero CLI writes of an image build with vulnerability scans, or of a deploy
+# of such a build, which no record vector holds until a stage of an image activity keeps scanner reports;
+# ``tests/common/test_statement_scan_settings.py`` covers each on a record built in the test.
+WITHOUT_A_SCANNED_IMAGE_RECORD = frozenset(
+    {
+        ("scanner_reports", "failed", "scanner_report_written_before_token_issued"),
+        ("scanner_reports", "failed", "vulnerability_database_differs"),
+        ("scanner_reports", "failed", "vulnerability_database_age_limit_differs"),
+        ("scanner_reports", "failed", "scanner_pin_differs"),
+    }
+)
+# The results whose case needs a record a stage of which holds no evaluation of a required assertion, which no record
+# vector of a tracked run holds; ``tests/common/test_verifier_report.py`` covers each from the comparison that finds it.
+WITHOUT_A_RECORD_LEAVING_OUT_A_REQUIRED_ASSERTION = frozenset(
+    {("stage_completeness", "failed", "required_results_left_out_not_listed")}
+)
+
+
 def test_every_result_a_run_statement_or_the_bundle_signature_gives_has_a_case() -> None:
     shown = {(case["property"], case["state"], case["reason"]) for case in CASES}
-    assert STATEMENT_RESULTS - shown == set()
+    assert (
+        STATEMENT_RESULTS - shown == WITHOUT_A_SCANNED_IMAGE_RECORD | WITHOUT_A_RECORD_LEAVING_OUT_A_REQUIRED_ASSERTION
+    )
     assert set(FAILED_BY_DIFFERENCE) <= RECORD_DIFFERENCES

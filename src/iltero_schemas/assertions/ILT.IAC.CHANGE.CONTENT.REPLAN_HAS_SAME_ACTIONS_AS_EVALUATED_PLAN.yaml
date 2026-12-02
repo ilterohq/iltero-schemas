@@ -11,7 +11,7 @@ spec:
   target:
     kind: change
   when:
-    path: apply_job_facts.flow
+    path: apply_job_details.flow
     not_equal: plan_and_apply_in_one_job
   assert:
     path: replan_check.differences_count

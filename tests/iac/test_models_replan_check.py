@@ -11,8 +11,8 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.change_types.iac.apply_job import replan_check_status
-from iltero_schemas.models.common.facts import ServerFactsUnavailable
-from iltero_schemas.models.iac.apply_job_facts import ApplyJobFacts
+from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
+from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails
 from iltero_schemas.models.iac.replan_check import (
     COUNT_NOT_LISTED,
     DEPOSED_KEY_SHAPE,
@@ -33,16 +33,16 @@ CONTEXT: dict[str, Any] = json.loads(
     (VECTORS / "contexts" / "iac" / "pre_deploy_apply_in_a_later_job.json").read_text(encoding="utf-8")
 )
 REPLAN: dict[str, Any] = CONTEXT["replan_check"]
-LATER_JOB = ApplyJobFacts.model_validate(CONTEXT["apply_job_facts"])
-ONE_JOB = ApplyJobFacts.model_validate(
+LATER_JOB = ApplyJobDetails.model_validate(CONTEXT["apply_job_details"])
+ONE_JOB = ApplyJobDetails.model_validate(
     {
-        **CONTEXT["apply_job_facts"],
+        **CONTEXT["apply_job_details"],
         "flow": "plan_and_apply_in_one_job",
         "received_plan_file_digest": None,
         "rendered_plan": None,
     }
 )
-MARKER = ServerFactsUnavailable.model_validate({"__unknown": True, "reason": "server_facts_unavailable"})
+MARKER = NotSuppliedByTheServer.model_validate({"__unknown": True, "reason": "not_supplied_by_the_server"})
 NOT_COMPARED = ReplanNotCompared(outcome="not_compared")
 
 
@@ -141,7 +141,7 @@ def test_a_replan_time_is_read_no_later_than_an_event_at_its_own_precision() -> 
     assert not read_no_later_than("2026-09-22T00:05:00.901Z", "2026-09-22T00:05:00.900Z")
 
 
-def test_the_replan_check_status_follows_the_facts_and_the_replan() -> None:
+def test_the_replan_check_status_follows_the_details_and_the_replan() -> None:
     same = ReplanCheck.model_validate(REPLAN)
     other = ReplanCheck.model_validate(_replan(differences=[_difference("a.x", "actions_changed")]))
     assert replan_check_status(LATER_JOB, same) == "pass"

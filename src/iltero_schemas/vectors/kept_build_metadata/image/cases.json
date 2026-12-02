@@ -1,0 +1,156 @@
+[
+  {
+    "name": "tracked_build_given_its_kept_metadata",
+    "vector": "image/tracked_run_build.json",
+    "set": {},
+    "metadata": "kept",
+    "problems": []
+  },
+  {
+    "name": "build_commit_not_the_one_the_kept_metadata_names",
+    "vector": "image/tracked_run_build.json",
+    "set": {
+      "/change/build_commit/commit": "dddddddddddddddddddddddddddddddddddddddd",
+      "/coverage/subjects_in_scope/source_digest": "sha256:14cada0ed7c77b3d1d1fd14311682802e37aee6702ddc4945f29f133b1319825",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:14cada0ed7c77b3d1d1fd14311682802e37aee6702ddc4945f29f133b1319825"
+    },
+    "metadata": "kept",
+    "problems": [
+      [
+        "change.build_commit.evidence_ref",
+        "the build commit is the one the build tool's metadata file names, and only that"
+      ]
+    ]
+  },
+  {
+    "name": "tracked_build_given_no_metadata",
+    "vector": "image/tracked_run_build.json",
+    "set": {},
+    "metadata": "none",
+    "problems": [
+      [
+        "change.build_commit.evidence_ref",
+        "names a build tool's metadata file that is not given, or one whose bytes have another digest"
+      ]
+    ]
+  },
+  {
+    "name": "local_build_given_its_kept_metadata",
+    "vector": "image/local_run_build.json",
+    "set": {},
+    "metadata": "kept",
+    "problems": []
+  },
+  {
+    "name": "record_naming_no_commit_given_a_file_that_names_one",
+    "vector": "image/tracked_run_build.json",
+    "set": {
+      "/change/build_commit": null,
+      "/coverage/subjects_in_scope/source_digest": "sha256:0c3925184a04f4705d1487764fe996aa8eeee6ea51009e1e8192164a79106ac1",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:0c3925184a04f4705d1487764fe996aa8eeee6ea51009e1e8192164a79106ac1",
+      "/events/1/evaluation": {
+        "activity": "image_build",
+        "observations": {
+          "predicates": [
+            {
+              "actual": null,
+              "clause": "assert",
+              "expected": {
+                "ref": "verified_source.commit"
+              },
+              "index": 0,
+              "op": "equal",
+              "path": "artifact.build_commit",
+              "resolved": "522bcd2faf422c60b9d20e64d7cd6d56600aec97",
+              "status": "unknown"
+            }
+          ],
+          "unknown": {
+            "path": "artifact.build_commit",
+            "reason": "not_reported_by_tool"
+          },
+          "when": null
+        },
+        "policy_reason": "artifact.build_commit: not_reported_by_tool",
+        "stage": "plan",
+        "status": "unknown",
+        "status_detail": null,
+        "status_reason": "not_reported_by_tool"
+      }
+    },
+    "metadata": "kept",
+    "problems": [
+      [
+        "change.image.tag_resolution.read_from_evidence_ref",
+        "the build commit is the one the build tool's metadata file names, and only that"
+      ]
+    ]
+  },
+  {
+    "name": "file_naming_another_image_digest",
+    "vector": "image/tracked_run_build.json",
+    "set": {},
+    "metadata": {
+      "set": {
+        "/containerimage.digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+        "/containerimage.descriptor/digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+      },
+      "register_follows": true
+    },
+    "problems": [
+      [
+        "change.build_commit.evidence_ref",
+        "the build tool's metadata file names the image's digest"
+      ]
+    ]
+  },
+  {
+    "name": "file_without_the_records_tag",
+    "vector": "image/tracked_run_build.json",
+    "set": {},
+    "metadata": {
+      "set": {
+        "/image.name": "127.0.0.1:5000/acme/hello:another"
+      },
+      "register_follows": true
+    },
+    "problems": [
+      [
+        "change.build_commit.evidence_ref",
+        "the build tool's metadata file names the image's repository with its tag"
+      ]
+    ]
+  },
+  {
+    "name": "other_bytes_under_the_register_digest",
+    "vector": "image/tracked_run_build.json",
+    "set": {},
+    "metadata": {
+      "set": {
+        "/image.name": "127.0.0.1:5000/acme/hello:another"
+      },
+      "register_follows": false
+    },
+    "problems": [
+      [
+        "change.build_commit.evidence_ref",
+        "names a build tool's metadata file that is not given, or one whose bytes have another digest"
+      ]
+    ]
+  },
+  {
+    "name": "file_the_parser_refuses_for_a_duplicate_key",
+    "vector": "image/tracked_run_build.json",
+    "set": {},
+    "metadata": {
+      "text": "{\n  \"image.name\": \"127.0.0.1:5000/acme/hello:attested\",\n  \"buildx.build.provenance\": {\n    \"builder\": {\n      \"id\": \"\"\n    },\n    \"buildType\": \"https://mobyproject.org/buildkit@v1\",\n    \"materials\": [\n      {\n        \"uri\": \"https://github.com/docker-library/hello-world.git#master\",\n        \"digest\": {\n          \"sha1\": \"522bcd2faf422c60b9d20e64d7cd6d56600aec97\"\n        }\n      }\n    ],\n    \"invocation\": {\n      \"configSource\": {\n        \"uri\": \"https://github.com/docker-library/hello-world.git#master:amd64\",\n        \"digest\": {\n          \"sha1\": \"522bcd2faf422c60b9d20e64d7cd6d56600aec97\"\n        },\n        \"entryPoint\": \"Dockerfile\"\n      },\n      \"parameters\": {\n        \"frontend\": \"dockerfile.v0\",\n        \"secrets\": [\n          {\n            \"id\": \"GIT_AUTH_HEADER\",\n            \"optional\": true\n          },\n          {\n            \"id\": \"GIT_AUTH_TOKEN\",\n            \"optional\": true\n          }\n        ]\n      },\n      \"environment\": {\n        \"dockerfileVersion\": \"1.29.0\",\n        \"platform\": \"linux/arm64\",\n        \"targetPlatform\": \"linux/amd64\"\n      }\n    }\n  },\n  \"buildx.build.ref\": \"iltero-capture/iltero-capture0/yw6u2nm867jrdvao77kavbasn\",\n  \"containerimage.descriptor\": {\n    \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n    \"digest\": \"sha256:ce6e14d85925a3af1a69a1ad71b2add0e89c28c79aacc70e7d4a966e31e0bd6e\",\n    \"size\": 855\n  },\n  \"containerimage.digest\": \"sha256:ce6e14d85925a3af1a69a1ad71b2add0e89c28c79aacc70e7d4a966e31e0bd6e\",\n  \"image.name\": \"127.0.0.1:5000/acme/hello:attested\"\n}",
+      "register_follows": true
+    },
+    "problems": [
+      [
+        "change.build_commit.evidence_ref",
+        "a Buildx metadata file names each key once"
+      ]
+    ]
+  }
+]

@@ -29,7 +29,15 @@ SPLIT_LAYERS = {
     PACKAGE / "models": {"providers"},
     PACKAGE / "scanner_check_mappings": set(),
     PACKAGE / "scanners": set(),
-    ROOT / "tests": {"baseline", "conftest.py", "exceptions.py", "records.py", "server_runs.py", "statements.py"},
+    ROOT / "tests": {
+        "baseline",
+        "bundles.py",
+        "conftest.py",
+        "exceptions.py",
+        "records.py",
+        "server_runs.py",
+        "statements.py",
+    },
 }
 # Vector folders of one kind of document, such as Sigstore attestations: a file name inside them, like
 # image_signature, describes the document, not a change type.
@@ -73,14 +81,32 @@ def test_a_layer_split_by_change_type_keeps_its_shared_code_in_its_common_folder
     assert sorted(held - allowed) == []
 
 
-def test_the_iac_tool_list_imports_nothing_from_the_package() -> None:
-    # ``canonical`` reads the tool list and ``models`` reads ``canonical``, so the list must stand alone.
-    module = ast.parse((PACKAGE / "models" / "iac" / "tool_names.py").read_text(encoding="utf-8"))
+# The lists of names other modules build on, which must stand alone: ``canonical`` reads the IaC tool list and
+# ``models`` reads ``canonical``, and the list of every scanner in ``models/common`` is built from each change type's.
+LEAF_NAME_MODULES = [
+    PACKAGE / "models" / "common" / "document_names.py",
+    PACKAGE / "models" / "iac" / "tool_names.py",
+    PACKAGE / "models" / "iac" / "scanner_tools.py",
+    PACKAGE / "models" / "image" / "scanner_tools.py",
+]
+# Scanner modules of one change type, which live in its folder and never in ``common``.
+IAC_SCANNER_MODULES = ["stage_scanners.py", "scanner_evaluator.py"]
+
+
+@pytest.mark.parametrize("path", LEAF_NAME_MODULES, ids=lambda p: str(p.relative_to(PACKAGE)))
+def test_a_list_of_names_imports_nothing_from_the_package(path: Path) -> None:
+    module = ast.parse(path.read_text(encoding="utf-8"))
     imported = [
         *(node.module for node in ast.walk(module) if isinstance(node, ast.ImportFrom) and node.module),
         *(alias.name for node in ast.walk(module) if isinstance(node, ast.Import) for alias in node.names),
     ]
     assert not [name for name in imported if name.startswith("iltero_schemas")]
+
+
+@pytest.mark.parametrize("name", IAC_SCANNER_MODULES)
+def test_a_scanner_module_of_an_iac_change_is_in_the_iac_folder(name: str) -> None:
+    assert (PACKAGE / "models" / "iac" / name).is_file()
+    assert not (PACKAGE / "models" / COMMON_FOLDER / name).exists()
 
 
 def _names_a_change_type(path: Path) -> bool:

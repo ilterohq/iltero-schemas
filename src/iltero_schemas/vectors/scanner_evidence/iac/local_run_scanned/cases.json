@@ -89,8 +89,8 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
-            "input_digest": "sha256:41ca4a8dc6a2c7c83f284678b9b91d3cbd3e5e26fdb5d0dae0de5dc6723f77a6",
+            "served_by": null,
+            "input_digest": "sha256:1eebe98f03a1491d4a2e616c1ce19e581d2d8b8d84f089a5013af843ddb352f4",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
               "unit": "root"
@@ -186,8 +186,8 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
-            "input_digest": "sha256:7fa736164f4ed147460e85f970304c310eec65ffd334571c7e6c2f443c04a488",
+            "served_by": null,
+            "input_digest": "sha256:b00dfe6a455bf00c5d5940ca433c31839b02bccac3852ca955d04777ef99d612",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
               "unit": "root"
@@ -257,7 +257,7 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
+            "served_by": null,
             "input_digest": "sha256:537aff4b21bee6e55a92e6ddffb7b7281d6c1fb6645e6474d2ad4aa0bdb0db53",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
@@ -330,7 +330,7 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
+            "served_by": null,
             "input_digest": "sha256:822a333698c1314770058cfd3f7ae6432b3ee2fe6781361cd83148fdfff3fd62",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
@@ -416,15 +416,15 @@
               ],
               "unknown": {
                 "path": "organization_scope.environment.production",
-                "reason": "server_facts_unavailable"
+                "reason": "not_supplied_by_the_server"
               },
               "when": "unknown"
             },
-            "policy_reason": "organization_scope.environment.production: server_facts_unavailable",
+            "policy_reason": "organization_scope.environment.production: not_supplied_by_the_server",
             "stage": "plan",
             "status": "unknown",
             "status_detail": null,
-            "status_reason": "server_facts_unavailable"
+            "status_reason": "not_supplied_by_the_server"
           },
           "observed_at": "2026-09-22T13:00:13.568Z",
           "provenance": {
@@ -471,8 +471,8 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
-            "input_digest": "sha256:b8f0535851c960514ff226f76afcd41808ee72668543d179e6dae95967de7be7",
+            "served_by": null,
+            "input_digest": "sha256:73b45673944ab1c426c822d9a474fdce7e16df8e52a4f5708581194152b852ef",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
               "unit": "root"
@@ -568,8 +568,8 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
-            "input_digest": "sha256:a2801a98b291b005a7454dc10c7fffdaecbf5ac362c43b1d6ae6a56ab90a046d",
+            "served_by": null,
+            "input_digest": "sha256:9f1daa130e8c88d9ce4238c961ff581ca3ef0dadf79ac9d2d3273a9475c7d5fd",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
               "unit": "root"
@@ -639,7 +639,7 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
+            "served_by": null,
             "input_digest": "sha256:537aff4b21bee6e55a92e6ddffb7b7281d6c1fb6645e6474d2ad4aa0bdb0db53",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
@@ -712,7 +712,7 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
+            "served_by": null,
             "input_digest": "sha256:822a333698c1314770058cfd3f7ae6432b3ee2fe6781361cd83148fdfff3fd62",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
@@ -815,8 +815,8 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
-            "input_digest": "sha256:6e43ed1c0c5013c5abb0783bf4c3c8acf556b9f4c4ee76a32787b73ae8e95237",
+            "served_by": null,
+            "input_digest": "sha256:22975249411cc10ca53b5df31e5b5fb69778c3bf8875c2b698f427f207bfa7ce",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
               "unit": "root"
@@ -974,11 +974,11 @@
     "problems": [
       [
         "stages.plan.scanners.reports.0",
-        "names observations of a plan other than the one the stage kept"
+        "names observations of a plan that is not given"
       ],
       [
         "stages.plan.scanners.reports.1",
-        "names observations of a plan other than the one the stage kept"
+        "names observations of a plan that is not given"
       ],
       [
         "events.2.provenance.input_digest",

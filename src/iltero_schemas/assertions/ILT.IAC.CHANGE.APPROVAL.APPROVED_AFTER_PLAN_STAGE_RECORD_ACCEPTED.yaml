@@ -12,9 +12,9 @@ spec:
     kind: change
   when:
     all:
-      - path: apply_job_facts.flow
+      - path: apply_job_details.flow
         not_equal: plan_and_apply_in_one_job
-      - path: apply_job_facts.approval_requirement.required
+      - path: apply_job_details.approval_requirement.required
         equal: true
   assert:
     all:

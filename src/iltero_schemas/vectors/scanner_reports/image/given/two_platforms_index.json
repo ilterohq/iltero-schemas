@@ -1,0 +1,45 @@
+{
+   "schemaVersion": 2,
+   "mediaType": "application/vnd.oci.image.index.v1+json",
+   "manifests": [
+      {
+         "mediaType": "application/vnd.oci.image.manifest.v1+json",
+         "size": 1022,
+         "digest": "sha256:9db2934886712d877c932e07249c75a59e6ca27adfbccc05261987a17bef2d63",
+         "annotations": {
+            "com.docker.official-images.bashbrew.arch": "amd64",
+            "org.opencontainers.image.base.name": "scratch",
+            "org.opencontainers.image.created": "2026-11-05T18:00:41Z",
+            "org.opencontainers.image.revision": "4e376baa03cfee6fbebd5ca593e980899807e975",
+            "org.opencontainers.image.source": "https://github.com/alpinelinux/docker-alpine.git#4e376baa03cfee6fbebd5ca593e980899807e975:x86_64",
+            "org.opencontainers.image.url": "https://hub.docker.com/_/alpine",
+            "org.opencontainers.image.version": "3.22.8"
+         },
+         "platform": {
+            "architecture": "amd64",
+            "os": "linux"
+         },
+         "artifactType": "application/vnd.oci.image.config.v1+json"
+      },
+      {
+         "mediaType": "application/vnd.oci.image.manifest.v1+json",
+         "size": 1025,
+         "digest": "sha256:e233f2058b0628266762f745a2c17e623b418e0090f47d223909d1f9a7d4367e",
+         "annotations": {
+            "com.docker.official-images.bashbrew.arch": "arm64v8",
+            "org.opencontainers.image.base.name": "scratch",
+            "org.opencontainers.image.created": "2026-11-05T18:00:44Z",
+            "org.opencontainers.image.revision": "4e376baa03cfee6fbebd5ca593e980899807e975",
+            "org.opencontainers.image.source": "https://github.com/alpinelinux/docker-alpine.git#4e376baa03cfee6fbebd5ca593e980899807e975:aarch64",
+            "org.opencontainers.image.url": "https://hub.docker.com/_/alpine",
+            "org.opencontainers.image.version": "3.22.8"
+         },
+         "platform": {
+            "architecture": "arm64",
+            "os": "linux",
+            "variant": "v8"
+         },
+         "artifactType": "application/vnd.oci.image.config.v1+json"
+      }
+   ]
+}

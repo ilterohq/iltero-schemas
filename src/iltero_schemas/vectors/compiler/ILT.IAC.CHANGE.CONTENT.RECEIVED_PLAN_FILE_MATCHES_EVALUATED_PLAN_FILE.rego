@@ -8,13 +8,13 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:27532e88c4872a673f7e0327f8db9055c79319cb312a05e4b89ce743cc6664f9"
+assertion_source_digest := "sha256:aa7cb85a879031715a9e426b1872fccffd799d290fda9e63eea171af4e3bc652"
 
 _has_when := true
 
-_guard := predicate("not_equal", lookup("apply_job_facts.flow"), literal("plan_and_apply_in_one_job"))
+_guard := predicate("not_equal", lookup("apply_job_details.flow"), literal("plan_and_apply_in_one_job"))
 
-_check := predicate("equal", lookup("apply_job_facts.received_plan_file_digest"), lookup("plan.artifact_digest"))
+_check := predicate("equal", lookup("apply_job_details.received_plan_file_digest"), lookup("plan.artifact_digest"))
 
 # Runtime shared by every compiled assertion. It is copied verbatim into each
 # generated module after the assertion's own rules, so a module is complete

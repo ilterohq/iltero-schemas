@@ -8,13 +8,13 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:5877f3486acb8eece34b9744c0d15a0930f6b0bb3625144e4071fc1d173f4f20"
+assertion_source_digest := "sha256:92047ef93483fb993ba400d0d673558acb96df56c1875af969550fbffe8e5647"
 
 _has_when := false
 
 _guard := _true
 
-_check := predicate("equal", lookup("apply_job_facts.pinned_plan_digest"), lookup("plan.digest"))
+_check := predicate("equal", lookup("apply_job_details.pinned_plan_digest"), lookup("plan.digest"))
 
 # Runtime shared by every compiled assertion. It is copied verbatim into each
 # generated module after the assertion's own rules, so a module is complete

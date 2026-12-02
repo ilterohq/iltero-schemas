@@ -2,7 +2,7 @@
   "assert": {
     "predicate": {
       "op": "equal",
-      "path": "apply_job_facts.received_plan_file_digest",
+      "path": "apply_job_details.received_plan_file_digest",
       "ref": "plan.artifact_digest"
     }
   },
@@ -20,7 +20,7 @@
     "predicate": {
       "literal": "plan_and_apply_in_one_job",
       "op": "not_equal",
-      "path": "apply_job_facts.flow"
+      "path": "apply_job_details.flow"
     }
   }
 }

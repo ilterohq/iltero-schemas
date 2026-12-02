@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter
 
 from iltero_schemas.ast import AssertionSyntaxError, parse, source_digest, to_json
 from iltero_schemas.ast.parse import parse_document
@@ -39,7 +39,7 @@ from iltero_schemas.canonical import (
     required_assertion_digest,
 )
 from iltero_schemas.compiler import COMPILER_VERSION, RUNTIME_REGO, compile, package_of
-from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.event import AssuranceEvent, events_file_bytes
 from iltero_schemas.models.common.pinned_evaluator import evaluator_binary_result
@@ -56,6 +56,7 @@ from iltero_schemas.models.iac.scanner_reports.trivy import read_trivy
 from iltero_schemas.vectors import VECTORS as PACKAGED_VECTORS
 from iltero_schemas.vectors.run_digest_key import vector_run_digest_key
 from iltero_schemas.vectors.vector_reports import REPORT_VECTORS, report_source, vector_report
+from iltero_schemas.vectors.vector_run_statements import PACKAGED_RECORD
 from tests.conftest import (
     CHANGE_TYPES,
     SPLIT_CASE_FOLDERS,
@@ -83,7 +84,9 @@ GIVEN_FILE_DIGEST_CASES = json.loads(
 ASSERTION_SET_CASES = json.loads((VECTORS / "canonical" / "assertion_set_cases.json").read_text(encoding="utf-8"))
 CHANGE_DIGEST_CASES = json.loads((VECTORS / "canonical" / "change_digest_cases.json").read_text(encoding="utf-8"))
 EVALUATION_CASES = json.loads((VECTORS / "evaluation" / "cases.json").read_text(encoding="utf-8"))
-FACTS_UNKNOWN = json.loads((VECTORS / "evaluation" / "facts_unknown.json").read_text(encoding="utf-8"))
+SERVER_HELD_PARTS_UNKNOWN = json.loads(
+    (VECTORS / "evaluation" / "server_held_parts_unknown.json").read_text(encoding="utf-8")
+)
 APPROVALS = json.loads((VECTORS / "evaluation" / "approvals.json").read_text(encoding="utf-8"))
 INVALID_EXPECTED = json.loads((VECTORS / "assertions_invalid" / "expected.json").read_text(encoding="utf-8"))
 # Each folder holds one kind of document.
@@ -104,6 +107,9 @@ DOCUMENT_MODELS: dict[str, type[BaseModel]] = {
 # Folders whose digests.json refresh_vectors.py writes without a document model: the run statements, whose digests are
 # those of their payloads.
 DIGESTED_WITHOUT_A_MODEL = frozenset({"run_statements"})
+# The one file a split folder holds beside its change types' subfolders, where its cases of every change type share it:
+# the trust sets the kept-bundle cases name, and those the run statement cases name.
+SHARED_FILES = {"kept_bundles": "trust_sets.json", "run_statements_valid": "trust_sets.json"}
 SPLIT_FOLDERS = {
     folder: set(CHANGE_TYPES)
     for folder in (
@@ -116,6 +122,7 @@ SPLIT_FOLDERS = {
         "run_statements",
         "run_statements_invalid",
         "run_statements_valid",
+        "scanner_reports",
         *SPLIT_CASE_FOLDERS,
     )
 } | {
@@ -129,7 +136,6 @@ SPLIT_FOLDERS = {
         "scanner_check_mapping_descriptors",
         "scanner_check_mapping_descriptors_invalid",
         "scanner_observations",
-        "scanner_reports",
         "scanner_evidence",
     )
 }
@@ -276,11 +282,17 @@ def test_every_invalid_document_is_listed() -> None:
     assert {p.stem for p in (VECTORS / "assertions_invalid").glob("*.yaml")} == set(INVALID_EXPECTED)
 
 
+def _context(path: str | Path) -> dict[str, bool] | None:
+    """How a record vector is read: the packaged record cites package-root paths, so it is read as a reader reads a
+    packaged record, without the checks that hold only for a record as uploaded."""
+    return {SKIP_INTEGRITY_CHECKS: True} if Path(path).name == Path(PACKAGED_RECORD).name else None
+
+
 @pytest.mark.parametrize(("folder", "path"), DOCUMENT_FILES, ids=str)
 def test_document_vector_validates_and_its_digest_is_reproduced(folder: str, path: str) -> None:
     file = VECTORS / folder / path
     document = json.loads(file.read_text(encoding="utf-8"))
-    DOCUMENT_MODELS[folder].model_validate(document)
+    DOCUMENT_MODELS[folder].model_validate(document, context=_context(path))
     digests = json.loads((VECTORS / folder / DIGESTS_FILE).read_text(encoding="utf-8"))
     assert digest_of(document) == digests[path]
 
@@ -289,7 +301,9 @@ def test_document_vector_validates_and_its_digest_is_reproduced(folder: str, pat
 def test_document_vector_is_written_as_its_model_dumps_it(folder: str, path: str) -> None:
     # One form per document: every optional field written, null when it has no value.
     document = json.loads((VECTORS / folder / path).read_text(encoding="utf-8"))
-    dumped = DOCUMENT_MODELS[folder].model_validate(document).model_dump(mode="json", by_alias=True)
+    dumped = (
+        DOCUMENT_MODELS[folder].model_validate(document, context=_context(path)).model_dump(mode="json", by_alias=True)
+    )
     assert canonical_bytes(document) == canonical_bytes(dumped)
 
 
@@ -321,7 +335,7 @@ def test_a_report_vectors_evaluator_binary_is_the_one_its_record_gives(report: s
 
 @pytest.mark.parametrize("path", documents("records"), ids=lambda path: path.name)
 def test_each_stage_names_its_events_file_by_the_digest_of_its_events(path: Path) -> None:
-    record = CAR.model_validate(json.loads(path.read_text(encoding="utf-8")))
+    record = CAR.model_validate(json.loads(path.read_text(encoding="utf-8")), context=_context(path.name))
     register = {ref.path: ref for ref in record.evidence_refs}
     for stage, kept in record.stages.items():
         data = events_file_bytes([event for event in record.events if event.evaluation.stage is stage])
@@ -340,6 +354,12 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
     folders = {path.name for path in visible(VECTORS) if path.is_dir() and path.name != "__pycache__"}
     known = {
         "apply_job_timing",
+        "audit_package_archives",
+        "audit_package_reissues",
+        "audit_package_runs",
+        "audit_packages",
+        "audit_packages_invalid",
+        "audit_packages_valid",
         "assertions",
         "assertions_invalid",
         "attestations",
@@ -367,6 +387,7 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "local_exceptions_invalid",
         "served_exceptions_invalid",
         "served_exceptions_kept",
+        "kept_build_metadata",
         "kept_bundles",
         "kept_identities",
         "kept_inputs",
@@ -381,15 +402,17 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "replan_recounts",
         "reports_expected",
         "reports_invalid",
+        "run_statement_reissues",
         "run_statements",
         "run_statements_invalid",
         "run_statements_valid",
-        "scan_coverage",
         "kept_files",
         "scanner_evidence",
         "scanner_reports",
         "scanner_verdicts",
         "subjects",
+        "vulnerability_exceptions",
+        "vulnerability_findings",
     }
     assert folders == known | set(DOCUMENT_MODELS)
 
@@ -400,6 +423,7 @@ def test_a_split_folder_holds_only_its_change_types_subfolders(folder: str) -> N
         path
         for path in visible(VECTORS / folder)
         if not ((folder in DOCUMENT_MODELS or folder in DIGESTED_WITHOUT_A_MODEL) and path.name == DIGESTS_FILE)
+        and path.name != SHARED_FILES.get(folder)
     ]
     assert {path.name for path in entries} == SPLIT_FOLDERS[folder]
     assert all(path.is_dir() for path in entries)
@@ -509,6 +533,20 @@ def test_an_evaluation_input_states_each_reference_time_as_a_record_does(case: d
         ReferenceTime.model_validate(time)
 
 
+# The parts of a build's input, whose shapes no other activity shares: an evaluation case that gives one gives it whole.
+BUILD_PARTS = ("artifact", "tests", "vulnerability_findings")
+
+
+@pytest.mark.parametrize("case", EVALUATION_CASES, ids=[c["name"] for c in EVALUATION_CASES])
+def test_each_build_part_an_evaluation_case_gives_is_one_an_input_may_carry(case: dict[str, Any]) -> None:
+    # Most cases give only what their check reads, so only the parts a build's input carries whole are validated, each
+    # against its own field of the input: a field the contract no longer has is refused.
+    given = case["input"] if isinstance(case["input"], dict) else {}
+    for part in BUILD_PARTS:
+        if given.get(part) is not None:
+            TypeAdapter(AssuranceContext.model_fields[part].annotation).validate_python(given[part])
+
+
 @pytest.mark.parametrize("case", EVALUATION_CASES, ids=[c["name"] for c in EVALUATION_CASES])
 def test_evaluation_vector_is_reproduced(opa: Path, capabilities: Path, case: dict[str, Any]) -> None:
     module = COMPILER / f"{case['assertion']}.rego"
@@ -542,12 +580,14 @@ def test_evaluation_vector_is_reproduced(opa: Path, capabilities: Path, case: di
         assert result["observations"]["predicates"] == expected["predicates"]
 
 
-@pytest.mark.parametrize("case", FACTS_UNKNOWN["cases"], ids=[c["name"] for c in FACTS_UNKNOWN["cases"]])
-def test_missing_server_facts_are_unknown_never_fail(opa: Path, capabilities: Path, case: dict[str, Any]) -> None:
-    context = json.loads((VECTORS / "contexts" / FACTS_UNKNOWN["context"]).read_text(encoding="utf-8"))
+@pytest.mark.parametrize(
+    "case", SERVER_HELD_PARTS_UNKNOWN["cases"], ids=[c["name"] for c in SERVER_HELD_PARTS_UNKNOWN["cases"]]
+)
+def test_missing_server_held_parts_are_unknown_never_fail(opa: Path, capabilities: Path, case: dict[str, Any]) -> None:
+    context = json.loads((VECTORS / "contexts" / SERVER_HELD_PARTS_UNKNOWN["context"]).read_text(encoding="utf-8"))
     context["evaluation"]["assertion"]["id"] = case["assertion"]
-    assert case["facts"] in ("unknown_marker", "empty_list")
-    if case["facts"] == "empty_list":
+    assert case["server_held_parts"] in ("unknown_marker", "empty_list")
+    if case["server_held_parts"] == "empty_list":
         for part in ("evaluations", "approvals"):
             context[part] = []
     result = evaluate_with_opa(
@@ -648,7 +688,7 @@ spec:
 """
 
 
-def test_a_fact_the_apply_log_lost_is_unknown_to_a_check_that_reads_it_and_nothing_to_one_that_does_not(
+def test_a_value_the_apply_log_lost_is_unknown_to_a_check_that_reads_it_and_nothing_to_one_that_does_not(
     opa: Path, capabilities: Path, tmp_path: Path
 ) -> None:
     context = json.loads((VECTORS / "contexts" / "iac" / "post_deploy.json").read_text(encoding="utf-8"))

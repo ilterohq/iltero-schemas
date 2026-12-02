@@ -29,14 +29,15 @@ from iltero_schemas.models.common.coverage import StageOutcome, stage_outcome, s
 from iltero_schemas.models.common.coverage_gaps import StateNotReadGap
 from iltero_schemas.models.common.event import events_file_bytes
 from iltero_schemas.models.common.evidence_status import STATE_REASON
-from iltero_schemas.models.common.facts import NotReadByTheStage, ServerFactsUnavailable
 from iltero_schemas.models.common.fields import parse_timestamp
+from iltero_schemas.models.common.member_paths import check_cited_paths
 from iltero_schemas.models.common.record_coverage import combine_in_order, record_evidence_status
 from iltero_schemas.models.common.record_redaction import check_one_redaction_policy
 from iltero_schemas.models.common.redaction import RedactedKind, check_value_changes
 from iltero_schemas.models.common.register import check_register
 from iltero_schemas.models.common.stage_counts import count_problems
 from iltero_schemas.models.common.stage_scope import check_scope
+from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
 from iltero_schemas.models.common.verdicts import stage_scanner_requirements
 from iltero_schemas.models.iac.postponed_checks import check_postponed_checks, open_postponed_checks
 from iltero_schemas.models.iac.scanner_results import check_scanner_results
@@ -81,11 +82,11 @@ def scope_counted_from(activity: Activity, stage: Stage, kinds: set[TargetKind])
 
 # The stages whose gate may run in advisory mode: those before the deployment.
 ADVISORY_STAGES = (Stage.PLAN, Stage.PRE_DEPLOY)
-# What each stage of a record redacts before its checks read it: what the plan stage observed, the facts the
+# What each stage of a record redacts before its checks read it: what the plan stage observed, the parts the
 # pre-deploy stage was given, the deployment the post-deploy stage read, and the drift check the post-verify stage read.
 REDACTED_INPUT_KIND: dict[Stage, RedactedKind] = {
     Stage.PLAN: "observation",
-    Stage.PRE_DEPLOY: "facts",
+    Stage.PRE_DEPLOY: "given_parts",
     Stage.POST_DEPLOY: "deployment",
     Stage.POST_VERIFY: "drift_check",
 }
@@ -108,37 +109,37 @@ def _assertions_of(car: CAR, stage: Stage) -> set[str]:
     return {f"{e.assertion.id}@{e.assertion.version}" for e in car.events if e.evaluation.stage is stage}
 
 
-def _results_read_server_facts(car: CAR, stage: Stage) -> bool:
-    """Whether any of a stage's results read facts from the server."""
-    return any(e.evaluation.stage is stage and e.provenance.facts_source == "server" for e in car.events)
+def _results_read_server_held_parts(car: CAR, stage: Stage) -> bool:
+    """Whether any of a stage's results read values from the server."""
+    return any(e.evaluation.stage is stage and e.provenance.served_by == "server" for e in car.events)
 
 
-def _inputs_carry_server_facts(car: CAR, stage: Stage) -> bool:
-    """Whether any of a stage's evaluations ran over an input that carries the server's facts, supplied or not."""
+def _inputs_carry_server_held_parts(car: CAR, stage: Stage) -> bool:
+    """Whether any of a stage's evaluations ran over an input that carries the server's reply, supplied or not."""
     return any(
-        e.evaluation.stage is stage and e.provenance.facts_source is not None and e.provenance.input_digest is not None
+        e.evaluation.stage is stage and e.provenance.served_by is not None and e.provenance.input_digest is not None
         for e in car.events
     )
 
 
 def _check_approvals(car: CAR, stage: Stage, record: StageRecord) -> None:
     """A stage keeps the approvals its evaluations read, or the unknown marker the input held in their place: the
-    marker when its results read no facts from the server. It lists each approval once, each of a change or of this
+    marker when its results read no values from the server. It lists each approval once, each of a change or of this
     record's run.
 
-    Which change is an integrity check (``change_digest_problems``). Whether a stage whose results read facts from
+    Which change is an integrity check (``change_digest_problems``). Whether a stage whose results read values from
     the server kept the list or the marker its input held is decided by replaying that input.
     """
     if record.approvals is not None and (
-        isinstance(record.approvals, NotReadByTheStage) == _inputs_carry_server_facts(car, stage)
+        isinstance(record.approvals, NotReadByTheStage) == _inputs_carry_server_held_parts(car, stage)
     ):
         raise ValueError(
             f"the {stage.value} stage keeps the marker that it read no approvals exactly when none of its "
             "evaluations read an input that carries them"
         )
-    if isinstance(record.approvals, list) and not _results_read_server_facts(car, stage):
+    if isinstance(record.approvals, list) and not _results_read_server_held_parts(car, stage):
         raise ValueError(
-            f"the {stage.value} stage keeps the unknown marker for its approvals when its results read no facts from "
+            f"the {stage.value} stage keeps the unknown marker for its approvals when its results read no values from "
             "the server"
         )
     approvals = record.listed_approvals
@@ -157,7 +158,7 @@ _NOT_AN_OUTCOME_OF: dict[str, str] = {
 
 def _check_commit_review(car: CAR, activity: Activity, stage: Stage, record: StageRecord) -> None:
     """A stage whose input carries a commit review keeps it, or the unknown marker the input held in its place: the
-    marker when its results read no facts from the server, or when its check of the commits could not read one, and
+    marker when its results read no values from the server, or when its check of the commits could not read one, and
     the review when that check passed or failed. It evaluates that check at most once, and the review is reviewed
     exactly when the check passed.
 
@@ -165,7 +166,7 @@ def _check_commit_review(car: CAR, activity: Activity, stage: Stage, record: Sta
     server verified: for an infrastructure change, its head commit is the record's source commit unless the outcome
     says it is not; for an image deploy, its head commit and repository are the accepted build's verified commit and
     repository, and it says the build named another commit exactly when it did. Whether a stage whose results read
-    facts from the server kept the review or the marker its input held is decided by replaying that input.
+    values from the server kept the review or the marker its input held is decided by replaying that input.
     """
     review = record.commit_review
     if (review is not None) != reads_part(activity.name, stage, "commit_review"):
@@ -179,33 +180,33 @@ def _check_commit_review(car: CAR, activity: Activity, stage: Stage, record: Sta
         raise ValueError(
             f"the {stage.value} stage evaluates {COMMITS_REVIEWED_ID} at most once, so it keeps one reading"
         )
-    from_server = _results_read_server_facts(car, stage)
-    if isinstance(review, NotReadByTheStage) == _inputs_carry_server_facts(car, stage):
+    from_server = _results_read_server_held_parts(car, stage)
+    if isinstance(review, NotReadByTheStage) == _inputs_carry_server_held_parts(car, stage):
         raise ValueError(
             f"the {stage.value} stage keeps the marker that it read no commit review exactly when none of its "
             "evaluations read an input that carries it"
         )
     if isinstance(review, NotReadByTheStage):
         return
-    marker = isinstance(review, ServerFactsUnavailable)
+    marker = isinstance(review, NotSuppliedByTheServer)
     if not marker and not from_server:
         raise ValueError(
-            f"the {stage.value} stage keeps the unknown marker for its commit review when its results read no facts "
+            f"the {stage.value} stage keeps the unknown marker for its commit review when its results read no values "
             "from the server"
         )
-    # A check that passed or failed without facts from the server is refused by the record's provenance rules.
+    # A check that passed or failed without values from the server is refused by the record's provenance rules.
     if marker and from_server and any(check.status in ("pass", "fail") for check in checks):
         raise ValueError(
             f"the {stage.value} stage keeps the commit review its {COMMITS_REVIEWED_ID} check decided from"
         )
     if not marker and any(
-        check.status == "unknown" and check.status_reason == "server_facts_unavailable" for check in checks
+        check.status == "unknown" and check.status_reason == "not_supplied_by_the_server" for check in checks
     ):
         raise ValueError(
             f"the {stage.value} stage keeps the unknown marker when its {COMMITS_REVIEWED_ID} check could not read a "
             "commit review"
         )
-    if isinstance(review, ServerFactsUnavailable):  # as ``marker``, written so the type checker narrows ``review``
+    if isinstance(review, NotSuppliedByTheServer):  # as ``marker``, written so the type checker narrows ``review``
         return
     decided = [check.status for check in checks if check.status in ("pass", "fail")]
     if any((status == "pass") != (review.outcome == "reviewed") for status in decided):
@@ -293,6 +294,12 @@ def _check_redacts_nothing(stage: Stage, record: StageRecord) -> None:
         raise ValueError(f"the {stage.value} stage redacts nothing: the part it counts is kept as it is")
 
 
+def _check_hides_no_given_part(record: StageRecord) -> None:
+    """The pre-deploy stage's redaction report lists no path: every input holds the given parts as given."""
+    if record.redaction.redacted or record.redaction.unknown or record.redaction.exempted:
+        raise ValueError("the pre-deploy stage's redaction report hides no value in the given parts its inputs hold")
+
+
 def check_structure(car: CAR) -> None:
     """Raise ``ValueError`` unless the stages hold together, whatever values they carry."""
     activity = ACTIVITIES[car.change.activity]
@@ -307,6 +314,7 @@ def check_structure(car: CAR) -> None:
     _check_always_evaluated(car, activity)
     check_one_redaction_policy(car)
     check_register(car)
+    check_cited_paths(car)
     for stage, record in car.stages.items():
         if record.stage is not stage:
             raise ValueError(f"the {stage.value} stage record names itself {record.stage.value}")
@@ -322,6 +330,8 @@ def check_structure(car: CAR) -> None:
             raise ValueError(f"the {stage.value} stage's redaction report is of the {read.replace('_', ' ')} it read")
         if stage in STAGES_THAT_REDACT_NOTHING:
             _check_redacts_nothing(stage, record)
+        if stage is Stage.PRE_DEPLOY:
+            _check_hides_no_given_part(record)
         check_value_changes(record.redaction)
         if record.enforcement_mode == "advisory" and stage not in ADVISORY_STAGES:
             raise ValueError(f"the {stage.value} stage comes after the deployment, so its gate is enforcing")
@@ -329,11 +339,11 @@ def check_structure(car: CAR) -> None:
             raise ValueError(
                 f"the {stage.value} stage keeps approvals, or the unknown marker, exactly where its input carries them"
             )
-        server_carries_them = car.run.opened_by == "server" and reads_part(activity.name, stage, "apply_job_facts")
-        if (record.apply_job_facts is not None) != server_carries_them:
+        server_carries_them = car.run.opened_by == "server" and reads_part(activity.name, stage, "apply_job_details")
+        if (record.apply_job_details is not None) != server_carries_them:
             raise ValueError(
-                f"the {stage.value} stage keeps the apply job's facts, or the unknown marker, exactly where its input "
-                "carries them: at the pre-deploy stage of an infrastructure change in a run the server opened"
+                f"the {stage.value} stage keeps the apply job's details, or the unknown marker, exactly where its "
+                "input carries them: at the pre-deploy stage of an infrastructure change in a run the server opened"
             )
         _check_approvals(car, stage, record)
         _check_commit_review(car, activity, stage, record)

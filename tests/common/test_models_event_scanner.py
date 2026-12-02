@@ -1,5 +1,5 @@
 """The event contract for an evaluation from a scanner's results: about a resource, one of the scanner outcomes, no
-facts from the server, and only what its report decided."""
+values from the server, and only what its report decided."""
 
 from __future__ import annotations
 
@@ -12,14 +12,14 @@ from pydantic import ValidationError
 from iltero_schemas.assertions.paths import NOT_DECIDED_BY_SCANNERS
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.fields import Identity
-from iltero_schemas.models.common.scanner_evaluator import (
+from iltero_schemas.models.common.subjects import subject_key
+from iltero_schemas.models.iac.scanner_evaluator import (
     NO_RESULT_IN_THE_REPORT,
     NO_RESULT_OF_THE_MAPPED_CHECKS,
     SCANNER_NOT_RUN,
     SCANNER_OUTCOMES,
     SCANNER_VERSION_NOT_ALLOWED,
 )
-from iltero_schemas.models.common.subjects import subject_key
 from tests.common.test_models_event import FROM_SCANNER, _event, _from_scanner
 
 
@@ -93,9 +93,9 @@ def test_a_scanners_result_is_about_a_resource() -> None:
         AssuranceEvent.model_validate(_from_scanner(**changes))
 
 
-def test_a_scanners_result_reads_no_facts_from_the_server() -> None:
-    with pytest.raises(ValidationError, match="an evaluation from a scanner's result reads no facts from the server"):
-        AssuranceEvent.model_validate(_from_scanner(**{"provenance.facts_source": "server"}))
+def test_a_scanners_result_reads_no_values_from_the_server() -> None:
+    with pytest.raises(ValidationError, match="an evaluation from a scanner's result reads no values from the server"):
+        AssuranceEvent.model_validate(_from_scanner(**{"provenance.served_by": "server"}))
 
 
 @pytest.mark.parametrize(

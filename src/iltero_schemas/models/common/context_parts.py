@@ -25,7 +25,6 @@ from iltero_schemas.models.common.base import StageValue, StrictModel, TargetKin
 from iltero_schemas.models.common.change_type import (
     ActivityName,
 )
-from iltero_schemas.models.common.facts import NotReported, ServerFactsUnavailable
 from iltero_schemas.models.common.fields import (
     MAX_SUBJECT_IDENTITIES,
     Action,
@@ -41,7 +40,9 @@ from iltero_schemas.models.common.fields import (
     Uuid,
     check_artifact_digest,
 )
+from iltero_schemas.models.common.pipeline_definitions import AllowedPipelineDefinitions
 from iltero_schemas.models.common.redaction import MaybeRedacted, MaybeRedactedAddress
+from iltero_schemas.models.common.unknown_markers import NotReported, NotSuppliedByTheServer
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import RelatedToolData, ResourceToolData, check_tool_data
 
@@ -73,14 +74,29 @@ class RunRef(StrictModel):
 
 
 class Environment(StrictModel):
-    """The environment the change is for: its name, and whether the policy it runs under treats it as production.
+    """The environment the change is for: its name, whether the policy it runs under treats it as production, and the
+    pipeline definitions it allows a run's job to come from (``models.common.pipeline_definitions``; an empty list
+    sets no restriction).
 
-    ``production`` comes from the server's policy for the environment; a run the server did not open cannot know
-    it, so it holds the unknown marker and a condition that reads it is ``unknown``, never false.
+    ``production`` and ``allowed_pipeline_definitions`` come from the server's policy for the environment; a run the
+    server did not open cannot know them, so both hold the unknown marker and a condition that reads one is
+    ``unknown``, never false.
     """
 
     name: Identifier
-    production: bool | ServerFactsUnavailable
+    production: bool | NotSuppliedByTheServer
+    allowed_pipeline_definitions: AllowedPipelineDefinitions | NotSuppliedByTheServer
+
+    @model_validator(mode="after")
+    def _both_from_the_server(self) -> Environment:
+        if isinstance(self.production, NotSuppliedByTheServer) != isinstance(
+            self.allowed_pipeline_definitions, NotSuppliedByTheServer
+        ):
+            raise ValueError(
+                "an environment's allowed pipeline definitions hold the unknown marker exactly when its production "
+                "flag does: both come from the server"
+            )
+        return self
 
 
 class OrganizationScope(StrictModel):

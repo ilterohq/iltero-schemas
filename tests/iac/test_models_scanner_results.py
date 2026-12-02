@@ -18,13 +18,13 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.coverage_gaps import EvaluatorDidNotDecideGap
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.models.common.scanner_evaluator import ScannerEvaluator
 from iltero_schemas.models.common.scanners import ILTERO_CLI
 from iltero_schemas.models.common.verdicts import stage_scanner_requirements, stage_verdicts
 from iltero_schemas.models.iac.exception_evidence import local_exception_problems
-from iltero_schemas.models.iac.scanner_results import scanner_evidence_problems
+from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
+from iltero_schemas.models.iac.scanner_result_problems import scanner_evidence_problems
 from iltero_schemas.scanner_check_mappings.iac.descriptor import descriptor_digest, kept_descriptor
-from iltero_schemas.scanners.iac.runs import scanner_configuration_digest
+from iltero_schemas.scanners.iac.runs import iac_scanner_configuration_digest
 from iltero_schemas.vectors.plans import set_pointer
 from tests.conftest import VECTORS
 from tests.records import (
@@ -102,7 +102,12 @@ def kept_files(record: dict[str, Any], folder: Path = KEPT) -> dict[str, Any]:
         "served_exceptions": {},
         "inputs": {},
         "identities": {},
+        "build_metadata": {},
         "served_bundles": {},
+        "platform_manifests": {},
+        "package_counts": {},
+        "vulnerability_database_metadata": {},
+        "image_indexes": {},
     }
 
 
@@ -161,7 +166,7 @@ def test_a_scanner_requirements_version_its_scanner_checks_entry_does_not_allow_
 def test_a_redacted_trivy_result_leaves_its_subjects_unknown_in_a_sample_record() -> None:
     car = CAR.model_validate(_record("local_run_scanned_redacted_result"))
     report = next(r for r in car.stages[next(iter(car.stages))].scanners.reports if r.tool == "trivy")  # type: ignore[union-attr]
-    assert report.unreadable_results >= 1 and report.redacted_values
+    assert (report.redacted_results, report.malformed_results) == (1, 0) and report.redacted_values
     outcomes = {(e.evaluation.status, e.evaluation.status_reason) for e in car.events if e.engine == "trivy"}
     assert ("unknown", "scanner_report_incomplete") in outcomes
     assert ("not_evaluated", "tool_reports_only_failures") not in outcomes
@@ -451,7 +456,7 @@ def test_a_scanner_report_that_names_another_platform_than_its_stages_other_eval
     record = copy.deepcopy(SCANNED)
     ran_by_the_cli(record)
     trivy = next(r for r in record["stages"]["plan"]["scanners"]["reports"] if r["tool"] == "trivy")
-    trivy["platform"] = "windows-x86_64"
+    trivy["scanner_platform"] = "windows-x86_64"
     with pytest.raises(ValidationError, match="names the platform it ran on names the same one"):
         CAR.model_validate(record, context={SKIP_INTEGRITY_CHECKS: True})
 
@@ -464,7 +469,7 @@ def _tracked_scanned() -> tuple[dict[str, Any], dict[str, Any]]:
     files = kept_files(record)
     for observations in files["observations"].values():
         observations.update(
-            ran_by=ILTERO_CLI, configuration_digest=scanner_configuration_digest(observations["tool"], "plan")
+            ran_by=ILTERO_CLI, configuration_digest=iac_scanner_configuration_digest(observations["tool"], "plan")
         )
     return record, files
 

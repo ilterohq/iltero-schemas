@@ -123,7 +123,7 @@ def _program(entry: dict[str, Any], download_url: str, folder: Path) -> Path:
 
 def run_trivy(pin: dict[str, Any], run: dict[str, Any], work: Path) -> list[list[str]]:
     """Trivy's outcome of each check on the sample plan, as sorted (check, status) pairs."""
-    entry = pin["programs"][platform_key()]
+    entry = pin["platforms"][platform_key()]
     program = _program(entry, pin["download_url"], work)
     values = _folders(work, "trivy")
     own = Path(values.pop("own"))
@@ -207,7 +207,7 @@ def main(argv: list[str]) -> int:
     runs = json.loads(RUNS.read_text(encoding="utf-8"))
     with tempfile.TemporaryDirectory() as scratch:
         work = Path(scratch)
-        trivy = run_trivy(pin["trivy"], runs["trivy"]["plan"], work)
+        trivy = run_trivy(pin["programs"]["trivy"], runs["trivy"]["plan"], work)
         lock, checkov = run_checkov(pin["checkov"], runs["checkov"]["plan"], work)
     results = {"trivy": trivy, "checkov": checkov}
     if argv[1:] == ["--write-expected"]:

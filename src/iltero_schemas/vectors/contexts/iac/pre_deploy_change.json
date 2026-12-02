@@ -20,7 +20,15 @@
     },
     "environment": {
       "name": "production",
-      "production": true
+      "production": true,
+      "allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
     }
   },
   "reference_time": {
@@ -105,11 +113,11 @@
   },
   "evaluations": {
     "__unknown": true,
-    "reason": "server_facts_unavailable"
+    "reason": "not_supplied_by_the_server"
   },
   "approvals": {
     "__unknown": true,
-    "reason": "server_facts_unavailable"
+    "reason": "not_supplied_by_the_server"
   },
   "run": {
     "id": "5b0d7a2e-4f1c-4c8e-9a3d-2f6b1e8c7a90"
@@ -120,8 +128,11 @@
   "assurance": null,
   "artifact": null,
   "tests": null,
-  "scans": null,
-  "verified_source": null,
+  "vulnerability_findings": null,
+  "verified_source": {
+    "__unknown": true,
+    "reason": "not_supplied_by_the_server"
+  },
   "attestation_outcome": null,
   "commit_review": {
     "outcome": "not_reviewed",
@@ -160,22 +171,22 @@
     ],
     "commits_not_reviewed_list_complete": true
   },
-  "apply_job_facts": {
+  "apply_job_details": {
     "__unknown": true,
-    "reason": "server_facts_unavailable"
+    "reason": "not_supplied_by_the_server"
   },
   "apply_job_timing": {
     "plan_age_seconds": {
       "__unknown": true,
-      "reason": "server_facts_unavailable"
+      "reason": "not_supplied_by_the_server"
     },
     "approvals_given_before_plan_stage_record_accepted": {
       "__unknown": true,
-      "reason": "server_facts_unavailable"
+      "reason": "not_supplied_by_the_server"
     },
     "approvals_given_after_plan_stage_record_accepted": {
       "__unknown": true,
-      "reason": "server_facts_unavailable"
+      "reason": "not_supplied_by_the_server"
     }
   },
   "replan_check": null

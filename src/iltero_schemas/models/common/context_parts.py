@@ -76,7 +76,7 @@ class RunRef(StrictModel):
 class Environment(StrictModel):
     """The environment the change is for: its name, whether the policy it runs under treats it as production, and the
     pipeline definitions it allows a run's job to come from (``models.common.pipeline_definitions``; an empty list
-    allows any).
+    sets no restriction).
 
     ``production`` and ``allowed_pipeline_definitions`` come from the server's policy for the environment; a run the
     server did not open cannot know them, so both hold the unknown marker and a condition that reads one is

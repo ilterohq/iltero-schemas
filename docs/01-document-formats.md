@@ -126,7 +126,7 @@ OPA program.
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `apiVersion`, `kind` | string | `iltero.com/v1` and `TechnicalAssertion`. |
-| `metadata.id` | string | The assertion's id, which says in fixed places what kind of check it is (see [Assertion ids](#assertion-ids)). The namespace `ILT` is Iltero's alone. The first segment must not be a Windows device name (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`): "id must not start with a name Windows reserves for a device", at `metadata`. |
+| `metadata.id` | string | The assertion's id, which says in fixed places what kind of check it is (see [Assertion ids](#assertion-ids)). The namespace `ILT` is Iltero's alone. The first segment must not be a Windows device name (`CON`, `PRN`, `AUX`, `NUL`, `COM0`–`COM9`, `LPT0`–`LPT9`): "an assertion id must not start with a name Windows reserves for a device", at `metadata`. |
 | `metadata.version` | string | A semantic version `X.Y.Z`, at most 18 characters (`VERSION_MAX_LENGTH`). Evidence cites the assertion's digest, not this version. |
 | `metadata.title` | string | One line, at most 200 characters. |
 | `metadata.remediation` | string | Optional; when absent, the key is left out, never `null`. What a person does to make a failing subject meet the assertion. One line, at most 300 characters. |
@@ -604,10 +604,10 @@ An environment's policy lists the definitions it allows, in `allowed_pipeline_de
 `repository`, a `path`, and exactly one of a `ref` or a `commit` ("an allowed pipeline definition names exactly one of a
 Git reference or a commit"). The list is sorted by repository, path, Git reference and commit, an absent reference or
 commit first, each entry once ("a list of allowed pipeline definitions is sorted by repository, path, Git reference and
-commit, each entry once"), and holds at most 256 entries (`MAX_ALLOWED_PIPELINE_DEFINITIONS`). An empty list allows
-any definition. A job's definition matches an entry when the repository and the path are the same and the entry's
-reference, or its commit, is the definition's. Repository and path are compared exactly, in the identity token's own
-spelling.
+commit, each entry once"), and holds at most 256 entries (`MAX_ALLOWED_PIPELINE_DEFINITIONS`). An empty list sets no
+restriction, and the starter that checks it fails a job of an environment that lists none. A job's definition matches an
+entry when the repository and the path are the same and the entry's reference, or its commit, is the definition's.
+Repository and path are compared exactly, in the identity token's own spelling.
 
 - A shared definition's repository is named by its name, which its owner can rename or hand over. An entry for a
   shared definition should pin a commit.
@@ -4740,7 +4740,7 @@ A unit name is 1 to 64 lowercase letters, digits, `_` and `-`, not starting with
 | Each unit is named once. | "a units file names each unit once" |
 | `depends_on` lists at most 64 names, sorted by Unicode code point, each once. | "a unit's dependencies are sorted by name and name each unit once" |
 | A unit does not depend on itself. | "a unit does not depend on itself" |
-| A unit name is not one Windows reserves for a device: `con`, `prn`, `aux`, `nul`, `com1` to `com9` and `lpt1` to `lpt9`. | "a unit name is not a name Windows reserves for a device" |
+| A unit name is not one Windows reserves for a device: `con`, `prn`, `aux`, `nul`, `com0` to `com9` and `lpt0` to `lpt9`. | "a unit name is not a name Windows reserves for a device" |
 | A unit depends only on units the file declares. | "a unit depends only on units the units file declares" |
 | A unit comes after every unit it depends on. | "a unit comes after every unit it depends on, in deploy order" |
 | Each unit names its `directory`, by the directory rule (see [Change Assurance Record](#change-assurance-record-car)). | "Field required", or the directory rule's message |
@@ -7140,7 +7140,7 @@ unit, closed or abandoned, accepted no record and names no subject: its statemen
 | `vulnerability_databases` | list | The vulnerability databases it served the run's scans (`ServedVulnerabilityDatabase`, below), sorted by `tool`, then `database`, each pair once: at most 3. Empty when it served none. Only an `image_build` names any (see below). |
 | `vulnerability_database_age_limit` | object or null | The age limit the vulnerability databases are measured against (`VulnerabilityDatabaseAgeLimit`, below). `null` for an `iac_change`. |
 | `enforcement_mode` | string | The enforcement mode of the stages before the deployment. Every stage after it enforces. |
-| `allowed_pipeline_definitions` | list | The [pipeline definitions](#pipeline-definitions) the environment allows a run's job to come from, sorted, each once; an empty list allows any. A run of no environment, an `image_build`, names none: "a run of no environment names no allowed pipeline definitions". |
+| `allowed_pipeline_definitions` | list | The [pipeline definitions](#pipeline-definitions) the environment allows a run's job to come from, sorted, each once; an empty list sets no restriction. A run of no environment, an `image_build`, names none: "a run of no environment names no allowed pipeline definitions". |
 | `policy_digest` | digest | The digest of the environment's policy, which only the server reads. |
 
 What the settings name of vulnerability databases depends on the run's activity
@@ -7884,7 +7884,7 @@ A statement that breaks a rule is refused while it is read (`AuditPackageStateme
 | The sizes come to at most `MAX_AUDIT_PACKAGE_UNPACKED_BYTES` (2 GiB). | "an audit package's files come to at most 2147483648 bytes" |
 | A path is relative and each of its parts is a plain name of 1 to 255 ASCII letters, digits and `.`, `_`, `@`, `-`, other than `.` and `..`. | "a listed path is a relative path of plain names, with no '..' and no leading '/'" |
 | The path fits a ustar name (`USTAR_NAME_BYTES` 100, `USTAR_PREFIX_BYTES` 155): it is at most 100 bytes, or it has a `/` with at most 155 bytes before it and at most 100 after it. So a path is at most `MAX_AUDIT_PACKAGE_PATH_BYTES` (256) bytes. | "a listed path is at most 100 bytes, or split at a '/' into at most 155 bytes before it and at most 100 after it" |
-| No part is a name Windows reserves for a device, with or without an extension and in any case (`con`, `prn`, `aux`, `nul`, `com1` to `com9`, `lpt1` to `lpt9`), or ends in a dot. | "a listed path holds a name Windows reserves for a device, or a part that ends in a dot" |
+| No part is a name Windows reserves for a device, with or without an extension and in any case (`con`, `prn`, `aux`, `nul`, `com0` to `com9`, `lpt0` to `lpt9`), or ends in a dot. | "a listed path holds a name Windows reserves for a device, or a part that ends in a dot" |
 | No two paths differ only by letter case. | "two listed paths differ only by letter case" |
 | No path is the folder of another path, in any case. | "a listed path is the folder of another listed path" |
 | The statement does not list itself, or any path whose first part is its name, in any case. | "an audit package does not list its own statement" |
@@ -7893,7 +7893,7 @@ A statement that breaks a rule is refused while it is read (`AuditPackageStateme
 | The package is issued after its period ends (`issued_at` is no earlier than `period_end`). | "an audit package is issued after its period ends" |
 
 A unit name (`UnitName`) is held to the same device-name rule: "a unit name is not a name Windows reserves for a
-device". Windows reserves `com0` and `lpt0` too.
+device".
 
 ### The envelope
 

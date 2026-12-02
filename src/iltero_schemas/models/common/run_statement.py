@@ -147,8 +147,9 @@ class RunSettings(StrictModel):
     groups of scanners it requires; the vulnerability databases it served the run's scans (empty when it served none)
     and the age limit they are measured with; the enforcement mode of the stages before the deployment (every stage
     after it enforces); the pipeline definitions the environment allows a run's job to come from
-    (``models.common.pipeline_definitions``: sorted, each once, an empty list allowing any, and empty for an image
-    build, which is of no environment); and the digest of the environment's policy, which only the server can read.
+    (``models.common.pipeline_definitions``: sorted, each once, an empty list setting no restriction, and empty for an
+    image build, which is of no environment); and the digest of the environment's policy, which only the server can
+    read.
 
     ``required_assertion_digests`` names every expected stage and no other, a stage the server required no assertion of
     by the digest of the empty set.

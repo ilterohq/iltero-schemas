@@ -7,7 +7,8 @@ when the job pinned it to a commit), and the commit it was read at.
 
 An **allowed pipeline definition** is one entry of an environment's list: a repository and a path, and exactly one of a
 Git reference or a commit. A job's definition matches an entry when the repository and the path are the same and the
-entry's reference, or its commit, is the definition's. An empty list allows any definition.
+entry's reference, or its commit, is the definition's. An empty list sets no restriction, and the starter assertion
+``ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION`` fails a job of an environment that lists none.
 """
 
 from __future__ import annotations
@@ -65,7 +66,7 @@ def _sorted_each_once(entries: list[AllowedPipelineDefinition]) -> list[AllowedP
     return entries
 
 
-# An environment's allowed pipeline definitions, sorted, each once; an empty list allows any definition.
+# An environment's allowed pipeline definitions, sorted, each once; an empty list sets no restriction.
 AllowedPipelineDefinitions = Annotated[
     list[AllowedPipelineDefinition],
     Field(max_length=MAX_ALLOWED_PIPELINE_DEFINITIONS),

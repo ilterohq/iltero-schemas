@@ -113,7 +113,7 @@ def test_a_build_whose_findings_do_not_follow_from_its_kept_files_names_the_find
 
 def test_a_build_that_names_no_scan_has_no_scanner_report_and_never_not_in_activity() -> None:
     car, kept = _vector("local_run_build.json")
-    assert not IMAGE_BUILD.stages_that_keep_scanner_reports
+    assert IMAGE_BUILD.stages_that_keep_scanner_reports
     found = scanner_reports_result(car, kept)
     assert (found.state, found.reason) == NO_REPORT
 

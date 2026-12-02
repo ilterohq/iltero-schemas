@@ -97,7 +97,7 @@ The first release of `iltero-schemas`, the contract every Iltero tool shares.
 - Evaluations from Checkov and Trivy reports, checked again from the files a stage kept.
 - A scanner report counts the results a stage could not read in three counts: malformed, hidden by redaction, and
   about inputs no check reads.
-- The scanner pin: the Checkov and Trivy releases the Iltero CLI runs, and how it runs them.
+- The scanner pin: the Checkov, Grype and Trivy releases the Iltero CLI runs, and how it runs them.
 - Scanner check mappings, the shipped starter mapping, and mappings read from a project's files.
 - A record's or run statement's scanner requirements name only the scanners of its change type.
 - The pin records the values the signing certificate states for each scanner release it holds.
@@ -120,7 +120,8 @@ The first release of `iltero-schemas`, the contract every Iltero tool shares.
 - The evaluation input part `vulnerability_findings`, of an image build and of an image deploy at its pre-deploy stage:
   what the vulnerability scans of each platform image found, with markers for what they could not decide.
 - The Iltero CLI's Grype settings, compared where they can change what a kept Grype report shows.
-- No stage of an image build or deploy keeps vulnerability scans: a record that names one is refused.
+- Vulnerability scans are kept: by an image build at its plan stage and by an image deploy at its pre-deploy stage.
+- A record that names a vulnerability scan the Iltero CLI ran on a platform other than Linux or macOS is refused.
 - The vulnerability scans an image build record can name, one per scanner and platform image, with the rules a record
   that names them must hold.
 - A reader's check of an image build's vulnerability scans against the files its plan stage kept.

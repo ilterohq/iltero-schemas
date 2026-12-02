@@ -309,9 +309,7 @@ IMAGE_DEPLOY = Activity(
     scanner_tools=frozenset(IMAGE_SCANNER_TOOLS),
     scanner_runs=IMAGE_SCANNER_RUNS,
     recorded_scanner_runs=_recorded_scanner_runs,
-    # No stage keeps scanner reports: a record whose accepted build names vulnerability scans is refused
-    # (``check_cited_scans``).
-    stages_that_keep_scanner_reports=frozenset(),
+    stages_that_keep_scanner_reports=frozenset({Stage.PRE_DEPLOY}),
     kept_scanner_report_problems=_kept_scanner_report_problems,
     scanner_reports_results=_scanner_reports_results,
     stated_scan_settings=_stated_scan_settings,

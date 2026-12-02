@@ -4,6 +4,7 @@ unscanned, a scanner group the build did not meet, and a database too old at the
 
 from __future__ import annotations
 
+import dataclasses
 from typing import Any
 
 import pytest
@@ -18,8 +19,9 @@ from iltero_schemas.change_types.image.cited_scan_checks import (
 from iltero_schemas.change_types.image.cited_scan_problems import OTHER_DEPLOY_FINDINGS_PART, cited_scan_problems
 from iltero_schemas.change_types.image.scan_files import NOT_GIVEN, OTHER_DATABASE, OTHER_SCANNER
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.car import CAR, EvidenceRef
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS, EvidenceRef
 from iltero_schemas.models.common.pinned_scanner import recorded_scanner_run_problems
+from iltero_schemas.scanners.common.pin import SCANNER_PIN
 from iltero_schemas.vectors.reader_files import image_scan_files
 from tests.image.cited_scan_records import (
     COUNTS,
@@ -28,7 +30,6 @@ from tests.image.cited_scan_records import (
     MANIFEST,
     NOT_SCANNED,
     PLATFORM,
-    SCANNING_DEPLOY,
     TRIVY,
     UNSCANNED,
     cited,
@@ -39,14 +40,14 @@ from tests.image.cited_scan_records import (
     settings,
     with_kept_input,
 )
-from tests.image.vulnerability_scan_records import GRYPE_PINNED
+from tests.image.vulnerability_scan_records import honest_record_document
 
 CITED = "change.build.vulnerability_scans"
 
 
 def _check(car: CAR) -> None:
     assert isinstance(car.change, ImageDeploy)
-    check_cited_scans(car, car.change, SCANNING_DEPLOY)
+    check_cited_scans(car, car.change, IMAGE_DEPLOY)
 
 
 def _problems(car: CAR, part: Any = None, **changed: dict[str, bytes]) -> list[tuple[str, str]]:
@@ -81,11 +82,25 @@ def test_a_deploy_whose_build_names_no_scan_states_its_settings_and_has_no_scan_
     assert cited_scan_problems(car, change, deploy_files()) == []
 
 
-def test_cited_scans_are_refused_until_the_pre_deploy_stage_of_an_image_deploy_keeps_scanner_reports() -> None:
+def test_cited_scans_are_refused_for_an_activity_whose_pre_deploy_stage_keeps_no_scanner_report() -> None:
     car = scanned_deploy()
-    assert isinstance(car.change, ImageDeploy) and not IMAGE_DEPLOY.stages_that_keep_scanner_reports
+    assert isinstance(car.change, ImageDeploy) and Stage.PRE_DEPLOY in IMAGE_DEPLOY.stages_that_keep_scanner_reports
+    keeping_none = dataclasses.replace(IMAGE_DEPLOY, stages_that_keep_scanner_reports=frozenset())
     with pytest.raises(ValueError, match="the pre-deploy stage of an image_deploy record keeps no vulnerability scan"):
-        check_cited_scans(car, car.change, IMAGE_DEPLOY)
+        check_cited_scans(car, car.change, keeping_none)
+
+
+@pytest.mark.parametrize("platform", ["windows-x86_64", "windows-aarch64"])
+def test_a_deploy_whose_build_cites_a_scan_the_iltero_cli_ran_on_windows_is_refused(platform: str) -> None:
+    scans = scans_of()
+    scans[0]["scans"][0]["run_details"]["scanner_platform"] = platform
+    with pytest.raises(ValueError, match="names a platform image scans do not run on, such as Windows"):
+        _check(scanned_deploy(scans))
+
+
+def test_a_deploy_whose_build_cites_honest_scans_is_accepted_by_the_whole_record_check() -> None:
+    document = honest_record_document(scanned_deploy(), IMAGE_DEPLOY)
+    CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
 
 def test_the_scan_settings_are_named_exactly_when_the_server_opened_the_run_and_accepted_a_build() -> None:
@@ -93,12 +108,12 @@ def test_the_scan_settings_are_named_exactly_when_the_server_opened_the_run_and_
     assert isinstance(car.change, ImageDeploy) and car.change.build is not None
     message = "names the vulnerability scan settings its environment holds it to exactly when the server opened its run"
     with pytest.raises(ValueError, match=message):
-        check_cited_scans(car, car.change.model_copy(update={"vulnerability_scan_settings": None}), SCANNING_DEPLOY)
+        check_cited_scans(car, car.change.model_copy(update={"vulnerability_scan_settings": None}), IMAGE_DEPLOY)
     with pytest.raises(ValueError, match=message):
-        check_cited_scans(car, car.change.model_copy(update={"build": None}), SCANNING_DEPLOY)
+        check_cited_scans(car, car.change.model_copy(update={"build": None}), IMAGE_DEPLOY)
     local = car.model_copy(update={"run": car.run.model_copy(update={"opened_by": "local"})})
     with pytest.raises(ValueError, match=message):
-        check_cited_scans(local, car.change, SCANNING_DEPLOY)
+        check_cited_scans(local, car.change, IMAGE_DEPLOY)
 
 
 def test_a_group_naming_a_scanner_of_another_change_type_is_refused() -> None:
@@ -135,8 +150,8 @@ def test_the_deploy_names_the_run_details_of_each_cited_scan_and_they_hold_again
     runs = recorded_cited_scanner_runs(car.change)
     assert [run.where for run in runs] == [f"{CITED}.1.scans.0.run_details", f"{CITED}.1.scans.1.run_details"]
     assert {(run.run, run.run_field) for run in runs} == {("container_image", "tool")}
-    deploy = SCANNING_DEPLOY
-    assert recorded_scanner_run_problems(car, deploy, GRYPE_PINNED) == []
+    deploy = IMAGE_DEPLOY
+    assert recorded_scanner_run_problems(car, deploy, SCANNER_PIN) == []
     assert IMAGE_DEPLOY.recorded_scanner_runs(car) == runs
 
 

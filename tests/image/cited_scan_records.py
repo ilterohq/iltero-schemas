@@ -2,20 +2,17 @@
 reports of the ``wolfi_base`` image (both scanners read it; Grype found four vulnerabilities), until the CLI writes such
 records.
 
-No stage of a shipped image deploy keeps scanner reports until the run statement compares what the server served, so a
-record built here is read unchecked (``model_copy``) and its rules are called with ``SCANNING_DEPLOY``, the image deploy
-activity with its pre-deploy stage keeping them.
+A record built here is read unchecked (``model_copy``), since no record written by the CLI cites such scans yet.
 """
 
 from __future__ import annotations
 
 import copy
-import dataclasses
 import json
 from typing import Any
 
 from iltero_schemas.canonical import canonical_bytes, digest
-from iltero_schemas.change_types import IMAGE_DEPLOY, ImageDeploy
+from iltero_schemas.change_types import ImageDeploy
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS, EvidenceRef
 from iltero_schemas.models.common.kept_files import KeptFiles
@@ -32,8 +29,6 @@ from tests.conftest import VECTORS
 from tests.image.vulnerability_scan_records import entry, run_details
 from tests.server_runs import SERVED_ALLOWED_PIPELINE_DEFINITIONS
 
-# The image deploy activity once its pre-deploy stage keeps scanner reports.
-SCANNING_DEPLOY = dataclasses.replace(IMAGE_DEPLOY, stages_that_keep_scanner_reports=frozenset({Stage.PRE_DEPLOY}))
 REPORTS = VECTORS / "scanner_reports" / "image"
 # The deploy's reference time: a day after the captured databases were built.
 REFERENCE_TIME = "2026-11-26T12:00:00Z"

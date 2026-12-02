@@ -1388,8 +1388,8 @@ nor the Iltero CLI, and in a run the tool opened a report the Iltero CLI ran cla
 | --- | --- |
 | `stages.<stage>.scanners.reports.<index>.tool` | "names `<tool>`, which the scanner pin holds no release of"; nothing else of the report is compared |
 | `stages.<stage>.scanners.reports.<index>.tool_version` | "is not the pinned `<tool>` release `<version>`" |
-| `stages.<stage>.scanners.reports.<index>.scanner_platform` | "is not a platform the pinned trivy release covers", or for Checkov "is not a platform and Python version the pinned checkov release covers" |
-| `stages.<stage>.scanners.reports.<index>.scanner_digest` | "is not a digest the pinned trivy release gives for its platform", or for Checkov "is not a digest the pinned checkov release gives for its platform and Python version" |
+| `stages.<stage>.scanners.reports.<index>.scanner_platform` | "is not a platform the pinned `<tool>` release covers", or for Checkov "is not a platform and Python version the pinned checkov release covers" |
+| `stages.<stage>.scanners.reports.<index>.scanner_digest` | "is not a digest the pinned `<tool>` release gives for its platform", or for Checkov "is not a digest the pinned checkov release gives for its platform and Python version" |
 | `stages.<stage>.scanners.reports.<index>.input_kinds` | "is not one input kind a pinned `<tool>` run reads: ['plan']" |
 | `stages.<stage>.scanners.reports.<index>.configuration_digest` | "is not the digest of the pinned `<tool>` run over what it read" |
 | `stages.<stage>.scanners.reports.<index>.outbound_network` | "is not `<network>`, as the pinned `<tool>` run requires", for a run whose reviewed run names a network |
@@ -3135,7 +3135,7 @@ activity declares how its records are checked (`iltero_schemas.change_types.ACTI
 | `enforced_in_advisory_mode` | The five checks of the apply job and the re-plan check. | None. | None. |
 | `reads_a_state_after_the_apply` | `True`: its records read the IaC tool's state after the apply, which can go unread (see [When the state after the apply was not read](#apply-with-the-state-not-read)). | `False`. | `False`. |
 | `scanner_tools` | The scanners its records may name: `checkov` and `trivy` (`iltero_schemas.models.iac.scanner_tools.IacScannerTool`). | `grype` and `trivy` (`iltero_schemas.models.image.scanner_tools.ImageScannerTool`). | `grype` and `trivy`. |
-| `stages_that_keep_scanner_reports` | `plan`: the only stage that keeps scanner reports. | None, so a record that names [vulnerability scans](#vulnerability-scans) is refused. | None, so a record whose accepted build [cites scans](#cited-vulnerability-scans) is refused. |
+| `stages_that_keep_scanner_reports` | `plan`: the only stage that keeps scanner reports. | `plan`, which keeps the [vulnerability scans](#vulnerability-scans). | `pre_deploy`, which keeps the scans its accepted build [cites](#cited-vulnerability-scans). |
 | `kept_scanner_report_problems(record, files)` | Each scanner verdict, against the files its stages kept (`scanner_evidence_problems`, see [The check a reader runs](#the-check-a-reader-runs)). | Its vulnerability scans, against the files its plan stage kept (`image_scan_problems`, see [Checking the scans against the kept files](#checking-the-scans-against-the-kept-files)). | The scans its accepted build cites, against the files its `pre_deploy` stage kept (`cited_scan_problems`, see [Cited vulnerability scans](#cited-vulnerability-scans)). |
 | `scanner_reports_results(record, files)` | The [`scanner_reports`](#verificationreport) results that hold, from its scanner evaluations (`iltero_schemas.models.iac.scanner_reports_results`). | The results that hold, from its vulnerability scans (`iltero_schemas.change_types.image.scanner_reports_results`). | The results that hold, from the scans its accepted build cites (`iltero_schemas.change_types.image.scanner_reports_results`). |
 | `stated_scan_settings(record, stage)` | What a stage says it was held to for its scanners, which a reader compares with a run statement's settings (see [Comparing a record with its run statement](#comparing-a-record-with-its-run-statement)): at `plan`, the scanner groups it requires, none when it names no scanners. Nothing at any other stage. | At `plan`, the scanner groups its scans require, none when it names no scans, and, when it names scans, the database age limit they were measured with, each database they matched against and the scanner pin they ran under. Nothing at any other stage. | At `pre_deploy`, whenever the deploy names `vulnerability_scan_settings`: the environment's scanner groups and age limit, each database the cited scans matched against, and the scanner pin the build's scans ran under. Nothing at any other stage. |
@@ -3760,10 +3760,9 @@ run. It also names the vulnerability databases the scan matched against, and the
 the platform image (see [The scan outcome rules](#the-scan-outcome-rules)), which a reader works out again from the
 kept files.
 
-No stage of an image build keeps scanner reports (`stages_that_keep_scanner_reports` of
-[`image_build`](#change-types-and-activities) is empty). A record that names scans is refused with "the plan stage of
-an image_build record keeps no vulnerability scan", so every record names `vulnerability_scans: null`. The rules below
-are those a record that names scans must also hold.
+The `plan` stage of an image build keeps scanner reports (`stages_that_keep_scanner_reports` of
+[`image_build`](#change-types-and-activities)). A build that names no scan has `vulnerability_scans: null`. The rules
+below are those a record that names scans must also hold.
 
 - **Model:** `iltero_schemas.models.image.vulnerability_scans.VulnerabilityScans`
 - **Record rules:** `iltero_schemas.change_types.image.vulnerability_scan_checks.check_vulnerability_scans(car, build,
@@ -3862,7 +3861,7 @@ The record check refuses a record whose scans break one of these rules, in this 
 
 | Rule | Refused with |
 | --- | --- |
-| The plan stage keeps scanner reports. No stage of an image build does. | "the plan stage of an image_build record keeps no vulnerability scan" |
+| The activity's plan stage keeps scanner reports: an activity whose plan stage keeps none refuses any scan. | "the plan stage of an image_build record keeps no vulnerability scan" |
 | The scanner requirements name only `grype` and `trivy`. | "the scanner requirements of the plan stage of an image_build record may name only scanners of its activity: grype, trivy" |
 | The scans cover every platform image of the image (those `platform_digests` lists, or the image itself for an image pushed as a single manifest) with every scanner the stage ran or requires, and nothing else. | "the vulnerability scans name one scan of every platform image of the image by every scanner the stage ran or requires, and no other" |
 | Every file a scan names is in `evidence_refs`. | "a scan's report_evidence_ref names a file of the record's evidence register", and the same for `platform_manifest_evidence_ref`, `package_counts_evidence_ref`, `vulnerability_database.metadata_evidence_ref` and `java_database.metadata_evidence_ref` |
@@ -3873,6 +3872,7 @@ The record check refuses a record whose scans break one of these rules, in this 
 | Each kept report and package counts document is named by one scan only, or, in one role, by scans of one scanner that each give the same one reason: all `scan_names_another_image` or all `scanned_image_not_confirmed`, never both. No file is named as both a report and a package counts document. A Trivy report is matched to a platform image only through the manifest the stage kept for that image. | "a kept report or package counts document is the file of one scan, unless every scan that names it is of one scanner and gives the same one reason, scan_names_another_image or scanned_image_not_confirmed" |
 | A package counts document named by several scans is named only by scans whose one reason is `scan_names_another_image`. Several scans may name one refused package list (`refused_package_counts`), since none of them keeps a package counts document. | "a package counts document named by several scans is named only by scans whose one reason is scan_names_another_image" |
 | The scans that name one refused report, by its digest, are of one scanner. | "a refused report is named by the scans of one scanner only" |
+| No scan the Iltero CLI ran (one with `run_details`) names a `scanner_platform` other than Linux or macOS, such as Windows. | "a vulnerability scan the Iltero CLI ran names a platform image scans do not run on, such as Windows: image scans run on Linux and macOS only" |
 | Every scan's `run_details.scanner_platform` and every OPA evaluation's `limits.platform` of the plan stage name the same platform. | "every vulnerability scan and evaluation of the plan stage that names the platform it ran on names the same one" |
 | In a run the tool opened, no `scanner_pin_digest`. | "only the vulnerability scans of a tracked run name the scanner pin they ran under" |
 | In a run the tool opened, a Trivy database's build time is stated exactly when the stage kept its metadata file. | "in a local run, a Trivy database's build time is stated exactly when the stage kept its metadata file" |
@@ -3897,9 +3897,11 @@ The run details of each scan with a kept report are compared with the scanner pi
 its scanner.
 
 The contract's image scanner runs are for Linux and macOS only: `filled_image_scanner_run` refuses any other platform,
-such as Windows, with "image scans run on Linux and macOS only, not on `<platform>`". Since only the Iltero CLI runs the
-scans a tracked build names, they run on Linux or macOS. Reading a kept report has no such limit: a run the tool
-opened may keep the report of a scanner the pipeline ran on any system.
+such as Windows, with "image scans run on Linux and macOS only, not on `<platform>`". A record is refused with
+"a vulnerability scan the Iltero CLI ran names a platform image scans do not run on, such as Windows: image scans run
+on Linux and macOS only" when the `scanner_platform` of a scan's run details, or of a scan its accepted build cites,
+names another platform. Reading a kept report has no such limit: a run the tool opened may keep the report of a scanner
+the pipeline ran on any system.
 
 A scan of one platform image by Trivy, in a run the tool opened (digests shortened):
 
@@ -4417,12 +4419,10 @@ only when `scanner_pin_digest` is the digest of the pin this package ships (`SCA
 another pin were compared with that pin when the build's record was read, and the run statement signs the accepted
 build that names it.
 
-No stage of an image deploy keeps scanner reports (`stages_that_keep_scanner_reports` of
-[`image_deploy`](#change-types-and-activities) is empty). A record whose accepted build names scans is refused with "the
-pre-deploy stage of an image_deploy record keeps no vulnerability scan", so every record's accepted build
-names `vulnerability_scans: null`; a deploy of a run Iltero Platform opened still names its
-`vulnerability_scan_settings`. The rules below are those a record that names them
-must also hold.
+The `pre_deploy` stage of an image deploy keeps scanner reports (`stages_that_keep_scanner_reports` of
+[`image_deploy`](#change-types-and-activities)). A deploy of a run Iltero Platform opened names its
+`vulnerability_scan_settings`, whether or not its accepted build names scans. The rules below are those a record that
+names them must also hold.
 
 - **Models:** `iltero_schemas.models.image.cited_scans.PlatformImageScans`, `CitedScan` and `CitedFile`;
   `iltero_schemas.models.image.deploy.VulnerabilityScanSettings`
@@ -4479,8 +4479,9 @@ The models refuse a document that breaks one of these rules:
 | Rule | Refused with |
 | --- | --- |
 | The deploy names its settings exactly when Iltero Platform opened its run and accepted a build of the image. | "a deploy names the vulnerability scan settings its environment holds it to exactly when the server opened its run and accepted a build of the image" |
-| The `pre_deploy` stage keeps scanner reports. | "the pre-deploy stage of an image_deploy record keeps no vulnerability scan" |
+| The activity's `pre_deploy` stage keeps scanner reports: an activity whose stage keeps none refuses any cited scan. | "the pre-deploy stage of an image_deploy record keeps no vulnerability scan" |
 | The settings' groups name only image scanners. | "the scanner requirements of the pre-deploy stage of an image_deploy record may name only scanners of its activity: grype, trivy" |
+| No cited scan the Iltero CLI ran names a platform other than Linux or macOS, such as Windows. | "a vulnerability scan the Iltero CLI ran names a platform image scans do not run on, such as Windows: image scans run on Linux and macOS only" |
 | In a run Iltero Platform opened, the `pre_deploy` stage took its reference time from Iltero Platform. | "In a tracked run, a pre_deploy stage that holds vulnerability scans takes its reference time from the server, since a vulnerability database's age is measured against it." |
 | Every cited file is an entry of the record's evidence register. | "every file the accepted build's vulnerability scans cite is an entry of the record's evidence register with the same digest, media type and size" |
 | A cited report and package counts document are kept as canonical JSON. | "a cited kept report is kept as canonical JSON (RFC8785), a file of type application/json", "a cited package counts document is kept as canonical JSON (RFC8785), a file of type application/json" |

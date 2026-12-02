@@ -49,13 +49,6 @@ VALUES = {
 ALL_RUNS = sorted((tool, kind) for tool, runs in REQUIRED_SCANNER_SETTINGS.items() for kind in runs)
 
 
-@pytest.fixture(autouse=True)
-def _grype_pinned(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Fill runs as the pin will once it holds Grype, so these tests hold before and after its release is pinned."""
-    programs = {"grype": SCANNER_PIN.programs["trivy"], **SCANNER_PIN.programs}
-    monkeypatch.setattr(image_runs, "SCANNER_PIN", dataclasses.replace(SCANNER_PIN, programs=programs))
-
-
 def _values(tool: str, kind: str, **changed: str) -> dict[str, str]:
     needed = IMAGE_SCANNER_RUNS[tool][kind].placeholders(windows=False)
     return {name: value for name, value in {**VALUES, **changed}.items() if name in needed}

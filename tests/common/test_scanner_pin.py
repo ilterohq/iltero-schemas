@@ -169,9 +169,11 @@ def test_a_release_pinned_early_records_the_reason_and_one_with_no_reason_waits_
 
 
 def test_a_checkov_release_or_cut_off_less_than_14_days_before_it_was_pinned_is_refused() -> None:
+    pinned_at = datetime.fromisoformat(RAW["checkov"]["pinned_at"].replace("Z", "+00:00"))
+    one_day_before = (pinned_at - timedelta(days=1)).isoformat().replace("+00:00", "Z")
     for field in ("published_at", "resolved_before"):
         raw = copy.deepcopy(RAW["checkov"])
-        raw[field] = "2026-11-10T00:00:00Z"
+        raw[field] = one_day_before
         with pytest.raises(ValueError, match=f"checkov.{field} is less than 14 days before pinned_at"):
             pin._checkov(raw, pin._file)
 

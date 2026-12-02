@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 
 from iltero_schemas.change_types.common.scanner_requirements import check_scanner_requirements
 from iltero_schemas.change_types.image.scan_files import check_kept_document, check_kept_manifest
-from iltero_schemas.change_types.image.vulnerability_scan_checks import check_server_time
+from iltero_schemas.change_types.image.vulnerability_scan_checks import check_scanner_platforms, check_server_time
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.fields import OPENED_BY_THE_SERVER
 from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
@@ -73,6 +73,7 @@ def check_cited_scans(car: CAR, deploy: ImageDeploy, activity: Activity) -> None
         return
     if Stage.PRE_DEPLOY not in activity.stages_that_keep_scanner_reports:
         raise ValueError(f"the pre-deploy stage of an {activity.name} record keeps no vulnerability scan")
+    check_scanner_platforms(scan.run_details.scanner_platform for _, _, scan in cited_scans(scans))
     if car.run.opened_by == OPENED_BY_THE_SERVER:
         check_server_time(car, Stage.PRE_DEPLOY)
     for cited in cited_files(scans):

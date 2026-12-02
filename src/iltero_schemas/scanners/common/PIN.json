@@ -1,5 +1,77 @@
 {
   "programs": {
+    "grype": {
+      "version": "0.122.1",
+      "release_tag": "v0.122.1",
+      "release_commit": "8f3ddeddc4a4ed6314248aaf0a7c510f98db8882",
+      "published_at": "2026-11-18T14:14:20Z",
+      "pinned_at": "2026-12-02T16:23:09Z",
+      "pinned_early_reason": null,
+      "download_url": "https://github.com/anchore/grype/releases/download/v0.122.1",
+      "checksums_file": "grype_0.122.1_checksums.txt",
+      "signature": {
+        "bundle_file": "grype_0.122.1_checksums.txt.sigstore.json",
+        "certificate_identity": "https://github.com/anchore/grype/.github/workflows/release.yaml@refs/heads/main",
+        "certificate_oidc_issuer": "https://token.actions.githubusercontent.com",
+        "source_repository": "https://github.com/anchore/grype",
+        "source_repository_id": "267054247",
+        "source_repository_owner_id": "16208487",
+        "source_repository_ref": "refs/heads/main",
+        "source_commit": "8f3ddeddc4a4ed6314248aaf0a7c510f98db8882",
+        "build_signer_digest": "8f3ddeddc4a4ed6314248aaf0a7c510f98db8882",
+        "workflow_trigger": "workflow_dispatch",
+        "runner_environment": "github-hosted",
+        "token_subject": "repo:anchore/grype:environment:release",
+        "transparency_log_index": 3970731808
+      },
+      "platforms": {
+        "darwin-aarch64": {
+          "archive": "grype_0.122.1_darwin_arm64.tar.gz",
+          "archive_format": "tar.gz",
+          "archive_sha256": "8bbb3c01695d1e954875cf9f7403c5d3cdb652caf763867955fad520e3cd6c00",
+          "archive_size_bytes": 29481244,
+          "program": "grype",
+          "program_sha256": "df8effdd7d4069cfd8762516aa37ddc9e5bf026469f4f509daae2ef730c517f1",
+          "program_size_bytes": 87616827
+        },
+        "darwin-x86_64": {
+          "archive": "grype_0.122.1_darwin_amd64.tar.gz",
+          "archive_format": "tar.gz",
+          "archive_sha256": "8063aef11b52e6da342068aa6980e92f40b28849eff990c8375a0a8e6b6dfbc5",
+          "archive_size_bytes": 32272846,
+          "program": "grype",
+          "program_sha256": "ca82c975f0788c9fa5a882c5eaa4b848e9d2c7c7d28d20519eadfe3cdc9a22f4",
+          "program_size_bytes": 93861097
+        },
+        "linux-aarch64": {
+          "archive": "grype_0.122.1_linux_arm64.tar.gz",
+          "archive_format": "tar.gz",
+          "archive_sha256": "819e5be3d9516432fedb7b6b56df7306c3a16607606dfc05826eefbb00e471da",
+          "archive_size_bytes": 29818267,
+          "program": "grype",
+          "program_sha256": "bd313717cfe7fa6807fed57942b661b02aa1709c77faaf3079a9b217b3a3d98c",
+          "program_size_bytes": 88211616
+        },
+        "linux-x86_64": {
+          "archive": "grype_0.122.1_linux_amd64.tar.gz",
+          "archive_format": "tar.gz",
+          "archive_sha256": "f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538",
+          "archive_size_bytes": 32723797,
+          "program": "grype",
+          "program_sha256": "322a7839c1c9f6c1b6ac0aa6b61a7d94139b7f24780b82a05b63caab56d4286b",
+          "program_size_bytes": 95482016
+        },
+        "windows-x86_64": {
+          "archive": "grype_0.122.1_windows_amd64.zip",
+          "archive_format": "zip",
+          "archive_sha256": "24e19d6378782d2da343b80c632e342bcdd3bd1bf44e415a0ff81cf85ce1043a",
+          "archive_size_bytes": 31617376,
+          "program": "grype.exe",
+          "program_sha256": "663d5d39c88013ef043a159f7ccc3bf6a17a1bb1346edfc2272e2b7e241daf27",
+          "program_size_bytes": 92897280
+        }
+      }
+    },
     "trivy": {
       "version": "0.76.2",
       "release_tag": "v0.76.2",

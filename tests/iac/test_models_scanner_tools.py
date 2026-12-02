@@ -15,7 +15,7 @@ from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY
-from iltero_schemas.models.common.server_facts import ENGINES, Engine
+from iltero_schemas.models.common.server_held_parts import ENGINES, Engine
 from iltero_schemas.models.iac import scanner_results
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerChecks
 from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator

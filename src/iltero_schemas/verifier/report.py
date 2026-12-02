@@ -32,6 +32,7 @@ from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.report_trust import (
     AssignedTrustLevel,
     PartNotCompared,
+    ReportedReplacement,
     ReportedRunEnd,
     RunStatementFindings,
     StatementFinding,
@@ -72,9 +73,11 @@ def _findings(
     statement: bytes,
     keys: Mapping[str, TrustedKey],
     signature_check: SignatureCheck,
+    inputs: Mapping[str, bytes],
     unpackaged_paths: Mapping[str, str] | None,
 ) -> tuple[RunStatementFindings, VerifiedRunStatement[TrustedKey] | None, RecordComparison | None]:
-    """What reading ``statement`` with ``car`` found, the statement when it verified, and the comparison."""
+    """What reading ``statement`` with ``car``, whose kept evaluation inputs are ``inputs``, found, the statement when
+    it verified, and the comparison."""
     try:
         verified = verify_run_statement(statement, keys, signature_check)
     except RunStatementError as error:
@@ -82,25 +85,33 @@ def _findings(
             raise
         problem = StatementFinding(reason=error.reason, sentence=str(error))
         findings = RunStatementFindings(
-            digest=None, listed_as=None, run=None, problems=[problem], notes=[], not_compared=[]
+            digest=None, listed_as=None, run=None, replaces=None, problems=[problem], notes=[], not_compared=[]
         )
         return findings, None, None
-    comparison = compare_record(car, verified, keys, unpackaged_paths)
+    comparison = compare_record(car, verified, keys, inputs, unpackaged_paths)
     predicate = verified.statement.predicate
     run = ReportedRunEnd(
         ending=predicate.run.ending,
         ending_reason=predicate.run.ending_reason,
         ended_at=predicate.run.ended_at,
+        units=len(predicate.run.units),
         unanswered_results=len(predicate.gaps.unanswered_results),
         stages_never_accepted=len(predicate.gaps.stages_never_accepted),
         documents_never_accepted=len(predicate.gaps.documents_never_accepted),
+        upload_budget_exceeded=predicate.gaps.upload_budget_exceeded,
     )
     # A statement of another run says nothing of this record's run, its ending included.
     of_another_run = any(found.reason == ANOTHER_RUN for found in comparison.differences)
+    replaces, reissued_at = predicate.replaces, predicate.reissued_at
     findings = RunStatementFindings(
         digest=verified.digest,
         listed_as=comparison.listed_as,
         run=None if of_another_run else run,
+        replaces=None
+        if replaces is None or reissued_at is None
+        else ReportedReplacement(
+            digest=replaces.digest, key_id=replaces.key_id, reason=replaces.reason, reissued_at=reissued_at
+        ),
         problems=[
             StatementFinding(reason=found.reason, sentence=found.problem)
             for found in comparison.differences
@@ -209,7 +220,9 @@ def verification_report(
     held_trust_data = trust_data_digest(iltero.file_digest, None if operator is None else operator.file_digest)
     integrity_holds = reader_checks_hold and not kept_file_problems(car, files, keys, signature_check)
     findings, verified, comparison = (
-        (None, None, None) if statement is None else _findings(car, statement, keys, signature_check, unpackaged_paths)
+        (None, None, None)
+        if statement is None
+        else _findings(car, statement, keys, signature_check, files.inputs, unpackaged_paths)
     )
     level = _trust_level(car, integrity_holds, findings)
     # A packaged record is finished, and so is the record a statement that holds names as its unit's subject: the run

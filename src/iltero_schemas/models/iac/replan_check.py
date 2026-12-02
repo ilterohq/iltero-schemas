@@ -21,7 +21,6 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel
-from iltero_schemas.models.common.facts import ServerFactsUnavailable
 from iltero_schemas.models.common.fields import (
     MAX_RESOURCES,
     Count,
@@ -32,7 +31,8 @@ from iltero_schemas.models.common.fields import (
     parse_timestamp,
 )
 from iltero_schemas.models.common.redaction import MaybeRedactedAddress
-from iltero_schemas.models.iac.apply_job_facts import ONE_JOB_FLOW, ApplyJobFacts
+from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
+from iltero_schemas.models.iac.apply_job_details import ONE_JOB_FLOW, ApplyJobDetails
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import DEPOSED_KEY_PATTERNS
 
@@ -134,27 +134,27 @@ def read_no_later_than(reading_at: str, event_at: str) -> bool:
     return reading <= (event if "." in reading_at else (event[0], 0))
 
 
-def check_replan_presence(facts: ApplyJobFacts | ServerFactsUnavailable | None, replan: Replan | None) -> None:
-    """Raise ``ValueError`` unless ``replan`` is present as the apply job's facts say: named in a run that does not plan
-    and apply in one job, absent in one that does, and either when the facts are the unknown marker or absent."""
-    if facts is None or isinstance(facts, ServerFactsUnavailable):
+def check_replan_presence(details: ApplyJobDetails | NotSuppliedByTheServer | None, replan: Replan | None) -> None:
+    """Raise ``ValueError`` unless ``replan`` is present as the apply job's details say: named in a run that does not
+    plan and apply in one job, absent in one that does, and either when the details are the unknown marker or absent."""
+    if details is None or isinstance(details, NotSuppliedByTheServer):
         return
-    if facts.flow == ONE_JOB_FLOW and replan is not None:
+    if details.flow == ONE_JOB_FLOW and replan is not None:
         raise ValueError(ONE_JOB_NAMES_NO_REPLAN)
-    if facts.flow != ONE_JOB_FLOW and replan is None:
+    if details.flow != ONE_JOB_FLOW and replan is None:
         raise ValueError(LATER_JOB_NAMES_ITS_REPLAN)
 
 
 def check_input_replan(
-    facts: ApplyJobFacts | ServerFactsUnavailable | None,
+    details: ApplyJobDetails | NotSuppliedByTheServer | None,
     replan: Replan | None,
     run_id: str | None,
     change_digest: str | None,
     tool: IacTool | None,
 ) -> None:
-    """Raise ``ValueError`` unless an evaluation input carries ``replan_check`` as its apply job's facts say, and a
+    """Raise ``ValueError`` unless an evaluation input carries ``replan_check`` as its apply job's details say, and a
     re-plan check it carries is for the input's run, change and IaC tool."""
-    check_replan_presence(facts, replan)
+    check_replan_presence(details, replan)
     if isinstance(replan, ReplanCheck) and (replan.run_id, replan.change_digest, replan.tool) != (
         run_id,
         change_digest,

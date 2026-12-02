@@ -66,6 +66,18 @@ def test_a_record_its_run_statement_holds_for_is_policy_enforced_and_names_its_s
     assert report.run_statement.digest is not None and report.run_statement.listed_as == "subject"
 
 
+def test_the_source_identity_a_statement_holds_for_names_the_pipeline_definition_the_jobs_ran_from() -> None:
+    held = vector_report("iac", WITH_ITS_STATEMENT, verify_es256).properties.source_identity
+    assert (held.state, held.reason) == ("verified", "run_statement")
+    assert held.detail is not None and held.detail.endswith(
+        "the pipeline definition the CI system's identity token named for each job: "
+        "example/payments/.github/workflows/deploy.yml at refs/heads/main "
+        "(commit c84e7a1000000000000000000000000000000000)"
+    )
+    unread = vector_report("iac", DEPLOYED, verify_es256).properties.source_identity
+    assert unread.detail is None
+
+
 def test_a_tracked_run_read_with_no_statement_is_self_attested_and_names_no_trust_root() -> None:
     report = vector_report("iac", DEPLOYED, verify_es256)
     assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "no_statement_given")
@@ -126,6 +138,18 @@ def test_the_report_names_how_the_run_ended_from_its_statement() -> None:
         1,
         0,
     )
+
+
+def test_the_report_names_the_upload_that_exceeded_the_run_upload_budget_from_its_statement() -> None:
+    within = vector_report("iac", WITH_ITS_STATEMENT, verify_es256).run_statement
+    assert within is not None and within.run is not None and within.run.upload_budget_exceeded is None
+    case = {"record": {"run_statement_case": "image/statement_naming_the_upload_that_exceeded_the_run_upload_budget"}}
+    report = vector_report("image", case, verify_es256)
+    assert report.trust_level.level == "policy_enforced"
+    assert report.run_statement is not None and report.run_statement.run is not None
+    exceeded = report.run_statement.run.upload_budget_exceeded
+    assert exceeded is not None
+    assert (exceeded.stage, exceeded.unit, exceeded.received_at) == ("plan", None, report.run_statement.run.ended_at)
 
 
 def test_a_document_never_accepted_fails_the_stage_completeness_of_a_subject_and_leaves_its_trust_level() -> None:
@@ -286,3 +310,12 @@ def test_other_scan_settings_than_the_run_statement_signs_fail_scanner_reports_o
     found = failed_by_differences(comparison)
     assert list(found) == ["scanner_reports"]
     assert (found["scanner_reports"].state, found["scanner_reports"].reason) == ("failed", code)
+
+
+def test_the_report_names_how_many_units_the_run_was_held_to() -> None:
+    held = vector_report("iac", WITH_ITS_STATEMENT, verify_es256).run_statement
+    assert held is not None and held.run is not None and held.run.units == 1
+    case = {"record": {"run_statement_case": "iac/statement_of_a_closed_run_that_received_no_upload"}}
+    none = vector_report("iac", case, verify_es256).run_statement
+    assert none is not None and none.run is not None
+    assert (none.run.ending, none.run.units) == ("closed", 0)

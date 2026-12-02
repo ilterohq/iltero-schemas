@@ -166,7 +166,7 @@ def test_a_scanner_requirements_version_its_scanner_checks_entry_does_not_allow_
 def test_a_redacted_trivy_result_leaves_its_subjects_unknown_in_a_sample_record() -> None:
     car = CAR.model_validate(_record("local_run_scanned_redacted_result"))
     report = next(r for r in car.stages[next(iter(car.stages))].scanners.reports if r.tool == "trivy")  # type: ignore[union-attr]
-    assert report.unreadable_results >= 1 and report.redacted_values
+    assert (report.redacted_results, report.malformed_results) == (1, 0) and report.redacted_values
     outcomes = {(e.evaluation.status, e.evaluation.status_reason) for e in car.events if e.engine == "trivy"}
     assert ("unknown", "scanner_report_incomplete") in outcomes
     assert ("not_evaluated", "tool_reports_only_failures") not in outcomes

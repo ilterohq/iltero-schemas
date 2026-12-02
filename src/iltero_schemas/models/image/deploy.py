@@ -20,10 +20,10 @@ from typing import Annotated, Literal, NamedTuple
 from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
-from iltero_schemas.models.common.facts import NotReported, ServerFactsUnavailable
 from iltero_schemas.models.common.fields import Commit, Count, Digest, Identifier, Uuid
 from iltero_schemas.models.common.git import GitRepository
 from iltero_schemas.models.common.scanners import MAX_SCANNER_REQUIREMENTS, ScannerRequirement
+from iltero_schemas.models.common.unknown_markers import NotReported, NotSuppliedByTheServer
 from iltero_schemas.models.image.cited_scans import PlatformImageScans
 from iltero_schemas.models.image.kubernetes import KubernetesRollout, KubernetesWorkload, StatefulSetRollout
 from iltero_schemas.models.image.naming import (
@@ -142,7 +142,7 @@ class ImageChange(StrictModel):
     digest: Digest
     image: DeployedImageRef
     # Null when the server accepted no build of the image; the unknown marker when no server opened the run.
-    build: AcceptedBuild | ServerFactsUnavailable | None
+    build: AcceptedBuild | NotSuppliedByTheServer | None
 
     @model_validator(mode="after")
     def _platforms(self) -> ImageChange:

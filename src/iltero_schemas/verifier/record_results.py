@@ -11,10 +11,10 @@ from typing import TYPE_CHECKING
 
 from iltero_schemas.change_types import ACTIVITIES
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.facts import NotReadByTheStage, ServerFactsUnavailable
 from iltero_schemas.models.common.pinned_evaluator import evaluator_binary_result
 from iltero_schemas.models.common.pre_deploy_results import pre_deploy_holding
 from iltero_schemas.models.common.report_results import exception_results, scanner_reports_result
+from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
 from iltero_schemas.models.common.verification import (
     COMMIT_REVIEW_RESULTS,
     PropertyResult,
@@ -38,10 +38,10 @@ def result(state: VerificationState, reason: str | None, detail: str | None = No
     return PropertyResult(state=state, reason=reason, detail=detail)
 
 
-def _marker(marker: ServerFactsUnavailable | NotReadByTheStage) -> PropertyResult:
-    """The result of a fact the pre-deploy stage kept a marker for in place of the fact itself."""
-    if isinstance(marker, ServerFactsUnavailable):
-        return result("could_not_decide", "server_facts_unavailable")
+def _marker(marker: NotSuppliedByTheServer | NotReadByTheStage) -> PropertyResult:
+    """The result of a value the pre-deploy stage kept a marker for in place of the value itself."""
+    if isinstance(marker, NotSuppliedByTheServer):
+        return result("could_not_decide", "not_supplied_by_the_server")
     return result("not_assessed", "not_read_by_the_stage")
 
 
@@ -50,7 +50,7 @@ def _approvals(car: CAR) -> PropertyResult:
     if first is not None:
         return result(*first)
     stage = car.stages[Stage.PRE_DEPLOY]
-    if isinstance(stage.approvals, ServerFactsUnavailable | NotReadByTheStage):
+    if isinstance(stage.approvals, NotSuppliedByTheServer | NotReadByTheStage):
         return _marker(stage.approvals)
     if stage.listed_approvals:
         return result("claimed_by_record", "approvals_listed")
@@ -62,11 +62,11 @@ def _commit_review(car: CAR) -> PropertyResult:
     if first is not None:
         return result(*first)
     review = car.stages[Stage.PRE_DEPLOY].commit_review
-    if isinstance(review, ServerFactsUnavailable | NotReadByTheStage):
+    if isinstance(review, NotSuppliedByTheServer | NotReadByTheStage):
         return _marker(review)
     if review is None:
         # A stage of a run the server opened that kept no review at all has no answer to give.
-        return result("could_not_decide", "server_facts_unavailable")
+        return result("could_not_decide", "not_supplied_by_the_server")
     return result(*COMMIT_REVIEW_RESULTS[review.outcome])
 
 

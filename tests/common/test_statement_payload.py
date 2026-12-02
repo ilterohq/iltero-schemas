@@ -10,9 +10,9 @@ from pydantic import ValidationError
 
 from iltero_schemas.canonical import canonical_bytes, digest, digest_of
 from iltero_schemas.models.common.run_statement import RunClosePredicate, ServedPartDigests, StatementSubject
-from iltero_schemas.models.iac.apply_job_facts import ApplyJobFacts
+from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails
 from iltero_schemas.statement import (
-    apply_job_facts_digest,
+    apply_job_details_digest,
     dsse_signing_input,
     kept_served_parts,
     read_run_statement,
@@ -49,10 +49,10 @@ def test_a_served_part_digest_is_the_digest_of_its_canonical_json() -> None:
     assert served_part_digest([{"b": 1, "a": "x"}]) == digest(b'[{"a":"x","b":1}]')
 
 
-def test_the_apply_job_facts_digest_is_over_the_facts_as_the_record_keeps_them() -> None:
+def test_the_apply_job_details_digest_is_over_the_details_as_the_record_keeps_them() -> None:
     document = json.loads(record_of(DEPLOYED)[0].model_dump_json(by_alias=True))
-    facts = document["stages"]["pre_deploy"]["apply_job_facts"]
-    assert apply_job_facts_digest(ApplyJobFacts.model_validate(facts)) == digest_of(facts)
+    details = document["stages"]["pre_deploy"]["apply_job_details"]
+    assert apply_job_details_digest(ApplyJobDetails.model_validate(details)) == digest_of(details)
 
 
 def test_the_served_parts_a_stage_keeps_are_digested_as_the_record_keeps_them() -> None:
@@ -64,15 +64,15 @@ def test_the_served_parts_a_stage_keeps_are_digested_as_the_record_keeps_them() 
         approvals=digest_of(document["pre_deploy"]["approvals"]),
         commit_review=digest_of(document["pre_deploy"]["commit_review"]),
         served_exceptions=None,
-        apply_job_facts=digest_of(document["pre_deploy"]["apply_job_facts"]),
+        apply_job_details=digest_of(document["pre_deploy"]["apply_job_details"]),
     )
     served = document["plan"]["served_exceptions"]["digest"]
     assert kept_served_parts(plan) == ServedPartDigests(
-        approvals=None, commit_review=None, served_exceptions=served, apply_job_facts=None
+        approvals=None, commit_review=None, served_exceptions=served, apply_job_details=None
     )
 
 
 def test_a_stage_that_keeps_markers_in_place_of_served_parts_keeps_no_copy() -> None:
-    car, _ = record_of("iac/tracked_run_deployed_without_server_facts.json")
+    car, _ = record_of("iac/tracked_run_deployed_without_server_reply.json")
     pre_deploy = next(stage for key, stage in car.stages.items() if key.value == "pre_deploy")
     assert set(kept_served_parts(pre_deploy).model_dump().values()) == {None}

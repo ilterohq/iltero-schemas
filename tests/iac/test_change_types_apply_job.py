@@ -1,4 +1,4 @@
-"""How a record of an infrastructure change holds the server's facts about the job that applies it."""
+"""How a record of an infrastructure change holds the details of the job that applies it."""
 
 from __future__ import annotations
 
@@ -33,12 +33,12 @@ from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.checked_content import CheckedPlan, checked_plan
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.event import RENDERED_PLAN_NOT_SENT
-from iltero_schemas.models.common.facts import NotReadByTheStage, ServerFactsUnavailable
 from iltero_schemas.models.common.setting_sources import ENVIRONMENT_POLICY_SOURCE
-from iltero_schemas.models.iac.apply_job_facts import (
+from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
+from iltero_schemas.models.iac.apply_job_details import (
     LATER_JOB_FLOW,
     ONE_JOB_FLOW,
-    ApplyJobFacts,
+    ApplyJobDetails,
     RenderedPlan,
     RenderedPlanNotSent,
 )
@@ -50,7 +50,7 @@ DEPLOYED = CAR.model_validate(
 )
 WITHOUT_SERVER_FACTS = CAR.model_validate(
     json.loads(
-        (VECTORS / "records" / "iac" / "tracked_run_deployed_without_server_facts.json").read_text(encoding="utf-8")
+        (VECTORS / "records" / "iac" / "tracked_run_deployed_without_server_reply.json").read_text(encoding="utf-8")
     )
 )
 
@@ -66,21 +66,23 @@ def _with_pre_deploy(car: CAR, **changes: Any) -> CAR:
     return car.model_copy(update={"stages": stages})
 
 
-def test_a_record_of_a_run_the_server_opened_keeps_the_apply_jobs_facts_at_its_pre_deploy_stage() -> None:
-    facts = DEPLOYED.stages[Stage.PRE_DEPLOY].apply_job_facts
-    assert facts is not None and not isinstance(facts, ServerFactsUnavailable)
-    assert facts.accepted_plan_stage_record.run_id == DEPLOYED.run.id
-    assert all(stage.apply_job_facts is None for name, stage in DEPLOYED.stages.items() if name is not Stage.PRE_DEPLOY)
+def test_a_record_of_a_run_the_server_opened_keeps_the_apply_jobs_details_at_its_pre_deploy_stage() -> None:
+    details = DEPLOYED.stages[Stage.PRE_DEPLOY].apply_job_details
+    assert details is not None and not isinstance(details, NotSuppliedByTheServer)
+    assert details.accepted_plan_stage_record.run_id == DEPLOYED.run.id
+    assert all(
+        stage.apply_job_details is None for name, stage in DEPLOYED.stages.items() if name is not Stage.PRE_DEPLOY
+    )
 
 
-def test_facts_the_server_could_not_supply_hold_the_record_to_no_time_of_theirs() -> None:
+def test_details_the_server_could_not_supply_hold_the_record_to_no_time_of_theirs() -> None:
     pre_deploy = WITHOUT_SERVER_FACTS.stages[Stage.PRE_DEPLOY]
-    assert isinstance(pre_deploy.apply_job_facts, ServerFactsUnavailable)
+    assert isinstance(pre_deploy.apply_job_details, NotSuppliedByTheServer)
     assert pre_deploy.reference_time.source == "runner_clock"
     check_apply_job(WITHOUT_SERVER_FACTS, _change(WITHOUT_SERVER_FACTS))
 
 
-def test_a_pre_deploy_stage_that_keeps_the_apply_jobs_facts_keeps_the_approvals_they_are_counted_from() -> None:
+def test_a_pre_deploy_stage_that_keeps_the_apply_jobs_details_keeps_the_approvals_they_are_counted_from() -> None:
     car = _with_pre_deploy(
         DEPLOYED, approvals=NotReadByTheStage.model_validate({"__unknown": True, "reason": "not_read_by_the_stage"})
     )
@@ -89,14 +91,14 @@ def test_a_pre_deploy_stage_that_keeps_the_apply_jobs_facts_keeps_the_approvals_
 
 
 def test_a_run_that_does_not_plan_and_apply_in_one_job_names_no_re_plan() -> None:
-    facts = DEPLOYED.stages[Stage.PRE_DEPLOY].apply_job_facts
-    assert facts is not None and not isinstance(facts, ServerFactsUnavailable) and facts.flow == LATER_JOB_FLOW
+    details = DEPLOYED.stages[Stage.PRE_DEPLOY].apply_job_details
+    assert details is not None and not isinstance(details, NotSuppliedByTheServer) and details.flow == LATER_JOB_FLOW
     change = _change(DEPLOYED)
     assert change.deployment is not None
     replanned = change.deployment.model_copy(update={"superseded_by": Superseded(reason="dependency_replanned")})
     with pytest.raises(ValueError, match="a run that does not plan and apply in one job applies no re-plan"):
         check_apply_job(DEPLOYED, change.model_copy(update={"deployment": replanned}))
-    one_job = _with_pre_deploy(DEPLOYED, apply_job_facts=facts.model_copy(update={"flow": ONE_JOB_FLOW}))
+    one_job = _with_pre_deploy(DEPLOYED, apply_job_details=details.model_copy(update={"flow": ONE_JOB_FLOW}))
     check_apply_job(one_job, change.model_copy(update={"deployment": replanned}))
 
 
@@ -115,11 +117,13 @@ def _case_context(case: dict[str, Any]) -> dict[str, Any]:
 
 
 def _statuses(context: AssuranceContext) -> dict[str, str]:
-    assert context.apply_job_facts is not None and context.approvals is not None and context.plan is not None
+    assert context.apply_job_details is not None and context.approvals is not None and context.plan is not None
     plan = checked_plan(context.plan.digest, context.plan.digest_version, context.plan.tool)
-    statuses = apply_job_check_statuses(context.apply_job_facts, context.approvals, plan, context.plan.artifact_digest)
+    statuses = apply_job_check_statuses(
+        context.apply_job_details, context.approvals, plan, context.plan.artifact_digest
+    )
     statuses[REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID] = replan_check_status(
-        context.apply_job_facts, context.replan_check
+        context.apply_job_details, context.replan_check
     )
     return statuses
 
@@ -133,7 +137,7 @@ def test_an_infrastructure_change_evaluates_the_six_pre_deploy_checks_and_enforc
 
 
 @pytest.mark.parametrize("case", APPLY_JOB_CASES, ids=[c["name"] for c in APPLY_JOB_CASES])
-def test_each_check_of_the_apply_job_has_the_status_its_facts_approvals_and_plan_give(case: dict[str, Any]) -> None:
+def test_each_check_of_the_apply_job_has_the_status_its_details_approvals_and_plan_give(case: dict[str, Any]) -> None:
     context = AssuranceContext.model_validate(_case_context(case))
     assert _statuses(context)[case["assertion"]] == case["expected"]["status"]
 
@@ -156,12 +160,14 @@ def test_the_pinned_evaluator_gives_each_check_of_the_apply_job_the_status_the_c
 ANY_PLAN = checked_plan("sha256:" + "a" * 64, "redacted-1", "terraform")
 
 
-def test_the_facts_the_server_could_not_supply_leave_every_check_of_the_apply_job_unknown() -> None:
-    marker = ServerFactsUnavailable.model_validate({"__unknown": True, "reason": "server_facts_unavailable"})
+def test_the_details_the_server_could_not_supply_leave_every_check_of_the_apply_job_unknown() -> None:
+    marker = NotSuppliedByTheServer.model_validate({"__unknown": True, "reason": "not_supplied_by_the_server"})
     assert apply_job_check_statuses(marker, [], ANY_PLAN, None) == dict.fromkeys(APPLY_JOB_CHECKS, "unknown")
 
 
-def test_a_record_of_a_run_that_applies_later_holds_each_check_of_the_apply_job_to_the_status_its_facts_give() -> None:
+def test_a_record_of_a_run_that_applies_later_holds_each_check_of_the_apply_job_to_the_status_its_details_give() -> (
+    None
+):
     expected = apply_job_expected_statuses(DEPLOYED, _change(DEPLOYED))
     assert expected == dict.fromkeys(PRE_DEPLOY_BUILT_INS, "pass")
     found = {e.assertion.id: e.evaluation.status for e in DEPLOYED.events if e.assertion.id in PRE_DEPLOY_BUILT_INS}
@@ -189,7 +195,9 @@ def test_a_pre_deploy_stage_of_a_run_the_server_opened_evaluates_each_check_of_t
 
 
 @pytest.mark.parametrize("assertion_id", sorted(PRE_DEPLOY_BUILT_INS))
-def test_a_check_of_the_apply_job_is_found_not_to_apply_only_where_its_facts_say_it_does_not(assertion_id: str) -> None:
+def test_a_check_of_the_apply_job_is_found_not_to_apply_only_where_its_details_say_it_does_not(
+    assertion_id: str,
+) -> None:
     document = copy.deepcopy(DEPLOYED_DOCUMENT)
     document["events"][_event_index(document, assertion_id)]["evaluation"].update(
         status="not_applicable", status_reason="when_guard_excluded"
@@ -207,7 +215,7 @@ NOT_REQUIRED: dict[str, Any] = {
 
 def test_a_record_for_a_production_environment_requires_an_approval_of_the_apply_job() -> None:
     document = copy.deepcopy(DEPLOYED_DOCUMENT)
-    document["stages"]["pre_deploy"]["apply_job_facts"]["approval_requirement"] = dict(NOT_REQUIRED)
+    document["stages"]["pre_deploy"]["apply_job_details"]["approval_requirement"] = dict(NOT_REQUIRED)
     with pytest.raises(
         ValidationError, match="a production environment's policy requires an approval of the apply job"
     ):
@@ -215,29 +223,29 @@ def test_a_record_for_a_production_environment_requires_an_approval_of_the_apply
 
 
 def test_the_order_check_does_not_apply_where_the_environments_policy_requires_no_approval() -> None:
-    facts = ApplyJobFacts.model_validate(
-        {**DEPLOYED_DOCUMENT["stages"]["pre_deploy"]["apply_job_facts"], "approval_requirement": NOT_REQUIRED}
+    details = ApplyJobDetails.model_validate(
+        {**DEPLOYED_DOCUMENT["stages"]["pre_deploy"]["apply_job_details"], "approval_requirement": NOT_REQUIRED}
     )
-    statuses = apply_job_check_statuses(facts, [], ANY_PLAN, None)
+    statuses = apply_job_check_statuses(details, [], ANY_PLAN, None)
     assert statuses[APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED_ID] == "not_applicable"
-    required = facts.model_copy(
-        update={"approval_requirement": facts.approval_requirement.model_copy(update={"required": True})}
+    required = details.model_copy(
+        update={"approval_requirement": details.approval_requirement.model_copy(update={"required": True})}
     )
     assert (
         apply_job_check_statuses(required, [], ANY_PLAN, None)[APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED_ID] == "fail"
     )
 
 
-# The sample record's facts, and the plan it evaluated, as the rendered-plan check reads them.
-SAMPLE_FACTS = ApplyJobFacts.model_validate(DEPLOYED_DOCUMENT["stages"]["pre_deploy"]["apply_job_facts"])
+# The sample record's details, and the plan it evaluated, as the rendered-plan check reads them.
+SAMPLE_DETAILS = ApplyJobDetails.model_validate(DEPLOYED_DOCUMENT["stages"]["pre_deploy"]["apply_job_details"])
 EVALUATED = checked_plan(
     _change(DEPLOYED).plan.digest, _change(DEPLOYED).plan.digest_version, _change(DEPLOYED).plan.tool
 )
 
 
 def _rendered_status(rendered: RenderedPlan | RenderedPlanNotSent | None, flow: str = LATER_JOB_FLOW) -> str:
-    facts = SAMPLE_FACTS.model_copy(update={"rendered_plan": rendered, "flow": flow})
-    return apply_job_check_statuses(facts, [], EVALUATED, _change(DEPLOYED).plan.artifact_digest)[
+    details = SAMPLE_DETAILS.model_copy(update={"rendered_plan": rendered, "flow": flow})
+    return apply_job_check_statuses(details, [], EVALUATED, _change(DEPLOYED).plan.artifact_digest)[
         RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID
     ]
 
@@ -281,18 +289,18 @@ def _with_rendered_event(car: CAR, status: str, reason: str | None) -> CAR:
     return car.model_copy(update={"events": events})
 
 
-def test_the_rendered_plan_check_names_a_rendered_plan_not_sent_exactly_when_the_apply_jobs_facts_do() -> None:
+def test_the_rendered_plan_check_names_a_rendered_plan_not_sent_exactly_when_the_apply_jobs_details_do() -> None:
     not_sent = _with_pre_deploy(
         DEPLOYED,
-        apply_job_facts=SAMPLE_FACTS.model_copy(update={"rendered_plan": RenderedPlanNotSent(outcome="not_sent")}),
+        apply_job_details=SAMPLE_DETAILS.model_copy(update={"rendered_plan": RenderedPlanNotSent(outcome="not_sent")}),
     )
     index = next(n for n, e in enumerate(DEPLOYED.events) if e.assertion.id == RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID)
     where = f"events.{index}.evaluation.status_reason"
     assert rendered_plan_reason_problems(_with_rendered_event(not_sent, "unknown", RENDERED_PLAN_NOT_SENT)) == []
     assert rendered_plan_reason_problems(_with_rendered_event(not_sent, "unknown", "path_missing")) == [
-        (where, "is not rendered_plan_not_sent, what the apply job's facts give")
+        (where, "is not rendered_plan_not_sent, what the apply job's details give")
     ]
     assert rendered_plan_reason_problems(_with_rendered_event(DEPLOYED, "unknown", RENDERED_PLAN_NOT_SENT)) == [
-        (where, "is rendered_plan_not_sent, but the apply job's facts name a rendered plan")
+        (where, "is rendered_plan_not_sent, but the apply job's details name a rendered plan")
     ]
     assert rendered_plan_reason_problems(DEPLOYED) == []

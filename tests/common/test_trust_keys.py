@@ -22,8 +22,10 @@ from iltero_schemas.trust import (
     TRUST_FILE_KIND,
     KeyNotHeldError,
     KeyOfAnotherPurposeError,
+    KeyPurpose,
     TrustFileError,
     key_of_purpose,
+    key_valid_at,
     parse_signing_keys,
 )
 from tests.conftest import ROOT
@@ -132,6 +134,18 @@ def test_a_checker_refuses_a_key_of_another_purpose() -> None:
         key_of_purpose(keys, "k1", "check_definitions")
 
 
+def test_an_audit_package_key_is_read_and_taken_for_audit_packages() -> None:
+    keys = parse_signing_keys(_file(_entry("k1", purpose="audit_package")), development=False)
+    assert key_of_purpose(keys, "k1", "audit_package") is keys["k1"]
+
+
+@pytest.mark.parametrize("purpose", ["check_definitions", "run_statement"])
+def test_a_checker_of_another_purpose_refuses_an_audit_package_key(purpose: KeyPurpose) -> None:
+    keys = parse_signing_keys(_file(_entry("k1", purpose="audit_package")), development=False)
+    with pytest.raises(KeyOfAnotherPurposeError):
+        key_of_purpose(keys, "k1", purpose)
+
+
 @pytest.mark.parametrize(
     ("fields", "can_sign", "can_verify"),
     [
@@ -222,7 +236,10 @@ def test_a_development_tool_reads_its_own_development_keys() -> None:
             "in that order",
         ),
         (_entry("k1", status=["active"]), "must be one of"),
-        (_entry("k1", purpose="period_package"), "purpose: must be one of check_definitions, run_statement"),
+        (
+            _entry("k1", purpose="period_package"),
+            "purpose: must be one of audit_package, check_definitions, run_statement",
+        ),
         (_entry("k1", purpose=None), "purpose: must be one of"),
         (_entry("k1", server=""), "server: must be a lower-case host name of at most 253 characters"),
         (_entry("k1", server=".".join(["a" * 63] * 3 + ["a" * 62])), "server: must be a lower-case host name"),
@@ -374,3 +391,31 @@ def test_the_published_key_id_pattern_is_the_form_the_trust_file_accepts(key_id:
 
 def test_every_key_iltero_ships_has_an_id_under_the_prefix_kept_for_iltero() -> None:
     assert all(key_id.startswith(ILTERO_KEY_PREFIX) for key_id in SIGNING_KEYS)
+
+
+_RETIRED_AT = "2026-10-01T00:00:00Z"
+
+
+def _retired_key() -> Any:
+    return parse_signing_keys(_file(_entry("k1", status="retired", retired_at=_RETIRED_AT)), development=False)["k1"]
+
+
+def test_a_key_is_valid_at_the_moment_its_status_began() -> None:
+    assert key_valid_at(_retired_key(), VALID_FROM)
+
+
+def test_a_key_is_not_valid_one_nanosecond_before_its_status_began() -> None:
+    assert not key_valid_at(_retired_key(), "2026-08-31T23:59:59.999999999Z")
+
+
+def test_a_retired_key_is_valid_at_the_moment_it_was_retired() -> None:
+    assert key_valid_at(_retired_key(), _RETIRED_AT)
+
+
+def test_a_retired_key_is_not_valid_one_nanosecond_after_it_was_retired() -> None:
+    assert not key_valid_at(_retired_key(), "2026-10-01T00:00:00.000000001Z")
+
+
+def test_an_active_key_is_valid_at_any_moment_from_its_start() -> None:
+    key = parse_signing_keys(_file(_entry("k1")), development=False)["k1"]
+    assert key_valid_at(key, "2030-01-01T00:00:00Z")

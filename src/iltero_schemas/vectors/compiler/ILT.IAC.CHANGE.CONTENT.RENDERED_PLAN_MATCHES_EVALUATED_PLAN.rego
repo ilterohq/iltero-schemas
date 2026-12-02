@@ -8,16 +8,16 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:3e78a3c6469ffab2f663c273c2504251d7b5db820025b9cb135c78e9aa40a9a1"
+assertion_source_digest := "sha256:51b2efd10277730580414076f50d89d8beb6f1ae8f951bd4e7090baab359235a"
 
 _has_when := true
 
-_guard := predicate("not_equal", lookup("apply_job_facts.flow"), literal("plan_and_apply_in_one_job"))
+_guard := predicate("not_equal", lookup("apply_job_details.flow"), literal("plan_and_apply_in_one_job"))
 
 _check := all_of([
-	predicate("equal", lookup("apply_job_facts.rendered_plan.digest"), lookup("plan.digest")),
-	predicate("equal", lookup("apply_job_facts.rendered_plan.digest_version"), lookup("plan.digest_version")),
-	predicate("equal", lookup("apply_job_facts.rendered_plan.tool"), lookup("plan.tool")),
+	predicate("equal", lookup("apply_job_details.rendered_plan.digest"), lookup("plan.digest")),
+	predicate("equal", lookup("apply_job_details.rendered_plan.digest_version"), lookup("plan.digest_version")),
+	predicate("equal", lookup("apply_job_details.rendered_plan.tool"), lookup("plan.tool")),
 ])
 
 # Runtime shared by every compiled assertion. It is copied verbatim into each

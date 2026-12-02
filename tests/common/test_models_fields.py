@@ -9,6 +9,7 @@ import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from iltero_schemas.models.common.assertion import CONTROL_CHARACTERS
+from iltero_schemas.models.common.device_names import is_windows_device_name
 from iltero_schemas.models.common.fields import (
     DirectoryPath,
     FileName,
@@ -186,3 +187,13 @@ def test_a_git_object_id_of_another_length_or_not_in_lowercase_hex_is_refused(va
 )
 def test_the_time_between_two_timestamps_is_exact_to_the_nanosecond(earlier: str, later: str, nanoseconds: int) -> None:
     assert nanoseconds_between(earlier, later) == nanoseconds
+
+
+@pytest.mark.parametrize("value", ["con", "CON", "Nul.txt", "com1.tar.gz", "LPT9", "aux.", "prn.a.b", "com0", "LPT0"])
+def test_a_name_windows_reserves_for_a_device_is_one_in_any_case_with_or_without_an_extension(value: str) -> None:
+    assert is_windows_device_name(value)
+
+
+@pytest.mark.parametrize("value", ["", "a", "com10", "console", "lpt", "xcon", "a.con", "conn.txt"])
+def test_a_name_that_is_not_reserved_for_a_device_is_not_one(value: str) -> None:
+    assert not is_windows_device_name(value)

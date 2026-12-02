@@ -39,8 +39,8 @@ if TYPE_CHECKING:
 # ``build``, a run that builds an artifact, in no environment.
 RunType = Literal["change", "build"]
 # The time a run statement signs for a stage that a server reference time is bound to: when the server issued the
-# stage's token, or when it issued the facts it served the stage.
-ServerReferenceTime = Literal["token_issued_at", "facts_issued_at"]
+# stage's token, or when it issued the reply it served the stage.
+ServerReferenceTime = Literal["token_issued_at", "reply_issued_at"]
 # What a run statement's settings name of the vulnerability databases a run's scans are measured against
 # (``RunSettings``): the databases the server served the run, with the age limit they are measured with and the scanner
 # pin, for a run that downloads them; the age limit alone, for a run that reads scans whose databases another run's
@@ -179,9 +179,12 @@ class Activity:
     # served to it. None exactly when the activity applies no served exception.
     served_exception_scope_kind: ScopeKind | None
     # The time the server signs that a stage which takes its reference time from the server took, by stage: when it
-    # issued the stage's token (``token_issued_at``) or the facts it served the stage (``facts_issued_at``). A stage
+    # issued the stage's token (``token_issued_at``) or the reply it served the stage (``reply_issued_at``). A stage
     # left out never takes its reference time from the server.
     server_reference_times: Mapping[Stage, ServerReferenceTime]
+    # Whether every upload token the server issues a run of the activity names a unit. When it does, a record the server
+    # refused is stated under that unit; when it does not, under the record's own unit only if the run holds it.
+    upload_tokens_name_a_unit: bool
 
 
 @dataclass(frozen=True)

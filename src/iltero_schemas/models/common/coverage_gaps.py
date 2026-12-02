@@ -22,14 +22,14 @@ from iltero_schemas.models.common.evidence_status import (
     UNREVIEWED_SOURCE_REASON,
     GapReasonValue,
 )
-from iltero_schemas.models.common.facts import NotReported
 from iltero_schemas.models.common.fields import (
     MAX_RESOURCES,
     Count,
     Identifier,
     RunStage,
 )
-from iltero_schemas.models.common.server_facts import ENGINES, Engine
+from iltero_schemas.models.common.server_held_parts import ENGINES, Engine
+from iltero_schemas.models.common.unknown_markers import NotReported
 
 # The reasons that are also gaps: a resource left out for its identity is a gap in what the stage could check.
 IdentityReason = Literal["identity_redacted", "identity_unnameable"]

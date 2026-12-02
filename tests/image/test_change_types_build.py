@@ -29,7 +29,7 @@ from iltero_schemas.change_types import (
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.checked_content import CheckedImage
-from iltero_schemas.models.common.server_facts import AttestationNotSent, VerifiedAttestation
+from iltero_schemas.models.common.server_held_parts import AttestationNotSent, VerifiedAttestation
 from iltero_schemas.vectors import kept_files_of
 from tests.conftest import VECTORS
 from tests.records import (
@@ -201,21 +201,21 @@ def test_a_local_build_never_decides_its_signed_provenance(status: str, reason: 
         CAR.model_validate(_with_provenance_event(status, reason), context={SKIP_INTEGRITY_CHECKS: True})
 
 
-def test_a_local_build_leaves_its_signed_provenance_unknown_for_want_of_the_servers_facts() -> None:
+def test_a_local_build_leaves_its_signed_provenance_unknown_for_want_of_the_servers_reply() -> None:
     CAR.model_validate(
-        _with_provenance_event("unknown", "server_facts_unavailable"), context={SKIP_INTEGRITY_CHECKS: True}
+        _with_provenance_event("unknown", "not_supplied_by_the_server"), context={SKIP_INTEGRITY_CHECKS: True}
     )
-    with pytest.raises(ValidationError, match="is unknown with reason server_facts_unavailable"):
+    with pytest.raises(ValidationError, match="is unknown with reason not_supplied_by_the_server"):
         CAR.model_validate(_with_provenance_event("unknown", "path_missing"), context={SKIP_INTEGRITY_CHECKS: True})
 
 
 def _opened_by_server(record: dict[str, Any]) -> dict[str, Any]:
-    """``record`` as a record of a run the server opened, whose evaluations read the server's facts."""
+    """``record`` as a record of a run the server opened, whose evaluations read the server's reply."""
     record["run"]["opened_by"] = "server"
     for coverage in (record["coverage"], record["stages"]["plan"]["coverage"]):
         coverage["assertions_required"]["origin"] = "server_pinned"
     for event in record["events"]:
-        event["provenance"]["facts_source"] = "server"
+        event["provenance"]["served_by"] = "server"
     from_the_servers_bundle(record)
     keep_events_files(record)
     return record

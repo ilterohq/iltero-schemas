@@ -170,7 +170,7 @@ def _opened_by_server(car: CAR) -> bool:
 
 def _check_accepted_build_check(car: CAR) -> None:
     """The accepted build check did not run, or ended in an error, only for a fault of the evaluator, since it always
-    has the change; on a run the tool opened it is unknown for want of the server's facts."""
+    has the change; on a run the tool opened it is unknown for want of the server's reply."""
     opened_by_tool = not _opened_by_server(car)
     for event in car.events:
         if event.assertion.id != BUILD_ACCEPTED_FOR_ENVIRONMENT_ID:
@@ -180,11 +180,11 @@ def _check_accepted_build_check(car: CAR) -> None:
             if reason not in EVALUATOR_FAULT_REASONS[status]:
                 raise ValueError(
                     f"{BUILD_ACCEPTED_FOR_ENVIRONMENT_ID} is {status} only for a fault of the evaluator, "
-                    "never for want of the change or its facts"
+                    "never for want of the change or its reply"
                 )
-        elif opened_by_tool and (status, reason) != ("unknown", "server_facts_unavailable"):
+        elif opened_by_tool and (status, reason) != ("unknown", "not_supplied_by_the_server"):
             raise ValueError(
-                f"{BUILD_ACCEPTED_FOR_ENVIRONMENT_ID} is unknown with reason server_facts_unavailable on a run the "
+                f"{BUILD_ACCEPTED_FOR_ENVIRONMENT_ID} is unknown with reason not_supplied_by_the_server on a run the "
                 "tool opened: only the server accepts a build for the environment"
             )
 
@@ -323,7 +323,8 @@ IMAGE_DEPLOY = Activity(
     served_exception_coverage=_served_exception_coverage,
     project_exception_results=no_project_exception_results,
     served_exception_scope_kind="vulnerability_findings",
-    server_reference_times=MappingProxyType({Stage.PRE_DEPLOY: "facts_issued_at"}),
+    server_reference_times=MappingProxyType({Stage.PRE_DEPLOY: "reply_issued_at"}),
+    upload_tokens_name_a_unit=False,
     carried_out_matches_checked=(REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID, Stage.POST_DEPLOY),
     always_evaluated=MappingProxyType(
         {

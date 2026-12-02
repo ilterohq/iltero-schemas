@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:d373f5fdcfc300c4780dddcaa9978a9a7de43d0b55be0911a03bca00f892a6e5"
+    "digest": "sha256:369fe7ed521a59d06a81c3b625d47a1d8b35b50e6def0651f987bd7cc59197d0"
   },
   "trust_level": {
     "level": "self_attested",
@@ -23,16 +23,19 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:f49fae2c91867c0be953155af8d6b6579f3ca296d87aeaee61fdd818020220c1",
+    "digest": "sha256:74027a78bc84f812d67422109b11ec5870db648e36c69934d1dcb86ecce6d451",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
-      "ending_reason": "no_upload_before_the_idle_limit",
+      "ending_reason": "idle",
       "ended_at": "2026-11-25T06:45:00.000Z",
+      "units": 1,
       "unanswered_results": 0,
       "stages_never_accepted": 1,
-      "documents_never_accepted": 0
+      "documents_never_accepted": 0,
+      "upload_budget_exceeded": null
     },
+    "replaces": null,
     "problems": [
       {
         "reason": "served_part_differs",
@@ -121,7 +124,7 @@
     "plan_age": {
       "state": "claimed_by_record",
       "reason": "plan_age_within_limit",
-      "detail": "210 seconds passed between the server receiving the plan-stage record and issuing the facts; the limit is 604800 seconds"
+      "detail": "210 seconds passed between the server receiving the plan-stage record and issuing the details; the limit is 604800 seconds"
     },
     "apply_job_approval_order": {
       "state": "failed",

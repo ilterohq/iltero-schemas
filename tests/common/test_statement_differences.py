@@ -3,19 +3,21 @@ in the order the function documents, the notes, and the served parts not compare
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 import pytest
 
-from iltero_schemas.canonical import digest_of
+from iltero_schemas.canonical import canonical_bytes, digest, digest_of
 from iltero_schemas.change_types import ACTIVITIES
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.run_statement import ServedPartDigests
+from iltero_schemas.models.common.run_statement import CI_JOB_OF_THE_EVALUATION_INPUTS, ServedPartDigests
 from iltero_schemas.statement import (
     ServedPartDiffers,
     kept_served_parts,
 )
+from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.vector_run_statements import (
     OPERATOR_RUN_STATEMENT_KEY_ID,
 )
@@ -82,7 +84,11 @@ def test_a_statement_of_another_run_lists_that_difference_only() -> None:
 
 
 def test_a_record_of_a_run_the_server_did_not_open_differs() -> None:
-    assert differences_of(lambda _s, _p: None, "iac/local_run.json") == ["run_not_opened_by_the_server"]
+    # Its environment holds the unknown marker for the pipeline definitions it allows: never the settings' list.
+    assert differences_of(lambda _s, _p: None, "iac/local_run.json") == [
+        "run_not_opened_by_the_server",
+        "allowed_pipeline_definitions_differ",
+    ]
 
 
 def test_a_statement_of_another_activity_or_environment_lists_each() -> None:
@@ -152,14 +158,14 @@ def test_a_record_that_counts_at_an_earlier_stage_is_listed_with_the_subject_tha
     assert (found.listed_as, found.replaced_by, found.differences, found.notes) == ("counting_record", OTHER, [], [])
 
 
-@pytest.mark.parametrize("part", ["approvals", "commit_review", "apply_job_facts"])
+@pytest.mark.parametrize("part", ["approvals", "commit_review", "apply_job_details"])
 def test_a_served_part_the_record_keeps_whose_digest_is_not_the_signed_one_differs(part: str) -> None:
     for signed in (OTHER, None):
         edit = sets_in_predicate(["units", 0, "stages", PRE_DEPLOY, "served_parts", part], signed)
         assert differences_of(edit) == ["served_part_differs"]
 
 
-@pytest.mark.parametrize("part", ["approvals", "commit_review", "apply_job_facts"])
+@pytest.mark.parametrize("part", ["approvals", "commit_review", "apply_job_details"])
 def test_a_served_part_that_differs_names_its_stage_and_part(part: str) -> None:
     (found,) = compare_with_statement(
         sets_in_predicate(["units", 0, "stages", PRE_DEPLOY, "served_parts", part], OTHER)
@@ -173,12 +179,41 @@ def test_served_exceptions_the_record_keeps_are_compared_by_the_digest_of_its_co
 
 
 def test_a_part_the_server_signed_that_the_record_keeps_no_copy_of_is_returned_as_not_compared() -> None:
-    name = "iac/tracked_run_deployed_without_server_facts.json"
+    name = "iac/tracked_run_deployed_without_server_reply.json"
     found = compare_with_statement(
         sets_in_predicate(["units", 0, "stages", PRE_DEPLOY, "served_parts", "approvals"], OTHER), name
     )
     assert found.differences == []
     assert [(n.stage, n.part) for n in found.not_compared] == [("pre_deploy", "approvals")]
+
+
+def test_the_ci_job_of_the_evaluation_inputs_is_not_compared_when_a_kept_input_is_not_given() -> None:
+    found = compare_with_statement(lambda _subjects, _predicate: None, inputs={})
+    assert found.differences == []
+    assert {part.part for part in found.not_compared} == {CI_JOB_OF_THE_EVALUATION_INPUTS}
+    assert {part.stage for part in found.not_compared} >= {"pre_deploy"}
+
+
+def test_a_differing_input_before_a_missing_one_still_leaves_the_ci_job_not_compared() -> None:
+    car, _ = record_of()
+    last = max(
+        event.provenance.input_digest
+        for event in car.events
+        if event.evaluation.stage.value == "pre_deploy"
+        and event.provenance.input_digest is not None
+        and event.provenance.scanner_checks is None
+    )
+    kept = {name: data for name, data in kept_files_by_digest(DEPLOYED).items() if name != last}
+    edit = sets_in_predicate(
+        ["units", 0, "stages", PRE_DEPLOY, "ci_job", "commit"], "a1b2c3d000000000000000000000000000000000"
+    )
+    found = compare_with_statement(edit, inputs=kept)
+    assert "verified_source_differs" in [difference.reason for difference in found.differences]
+    assert ("pre_deploy", CI_JOB_OF_THE_EVALUATION_INPUTS) in [(part.stage, part.part) for part in found.not_compared]
+
+
+def test_the_ci_job_of_the_evaluation_inputs_is_compared_when_every_kept_input_is_given() -> None:
+    assert compare_with_statement(lambda _subjects, _predicate: None).not_compared == []
 
 
 def test_the_served_parts_compared_are_the_fields_a_statement_signs() -> None:
@@ -191,7 +226,8 @@ def test_the_record_commit_is_compared_with_the_ci_job_of_each_stage() -> None:
     edit = sets_in_predicate(
         ["units", 0, "stages", PRE_DEPLOY, "ci_job", "commit"], "a1b2c3d000000000000000000000000000000000"
     )
-    assert differences_of(edit) == ["ci_job_differs"]
+    # The stage's inputs name the commit the server verified, so they name another CI job than the one signed too.
+    assert differences_of(edit) == ["ci_job_differs", "verified_source_differs"]
 
 
 def test_the_repository_is_compared_only_when_the_record_names_one() -> None:
@@ -213,6 +249,56 @@ def test_required_assertions_and_expected_stages_are_compared_with_the_settings(
     assert differences_of(fewer) == ["expected_stages_differ"]
 
 
+PINNED_DEFINITION = {
+    "repository": "example/payments",
+    "path": ".github/workflows/deploy.yml",
+    "ref": None,
+    "commit": "a1b2c3d000000000000000000000000000000000",
+}
+
+
+def test_the_pipeline_definitions_the_records_environment_allows_are_compared_with_the_settings() -> None:
+    assert differences_of(lambda _s, _p: None) == []
+    assert differences_of(sets_in_predicate(["settings", "allowed_pipeline_definitions"], [PINNED_DEFINITION])) == [
+        "allowed_pipeline_definitions_differ"
+    ]
+    assert differences_of(sets_in_predicate(["settings", "allowed_pipeline_definitions"], [])) == [
+        "allowed_pipeline_definitions_differ"
+    ]
+
+
+def test_a_kept_input_naming_another_job_definition_than_the_signed_ci_job_differs() -> None:
+    """A pre-deploy input that names another allowed definition than the one the statement signs for the stage's CI job
+    fails the record's source identity: that property rests on the input's verified source."""
+    car, _ = record_of(DEPLOYED)
+    kept = kept_files_by_digest(DEPLOYED)
+    named = {e.provenance.input_digest for e in car.events if e.evaluation.stage is Stage.PRE_DEPLOY}
+    inputs = dict(kept)
+    document = car.model_dump(mode="json", by_alias=True)
+    for old in sorted(d for d in named if d is not None):
+        context = json.loads(kept[old])
+        if not isinstance(context.get("verified_source"), dict) or "commit" not in context["verified_source"]:
+            continue
+        context["verified_source"]["job_definition"]["path"] = ".github/workflows/deploy-hotfix.yml"
+        data = canonical_bytes(context)
+        inputs[digest(data)] = data
+        for event in document["events"]:
+            if event["provenance"]["input_digest"] == old:
+                event["provenance"]["input_digest"] = digest(data)
+        for ref in document["evidence_refs"]:
+            if ref["digest"] == old:
+                ref.update(digest=digest(data), size_bytes=len(data))
+    changed = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    found = compare_with_statement(lambda _s, _p: None, car=changed, inputs=inputs)
+    # The changed record is not the one the statement names, so it is not listed either.
+    assert [difference.reason for difference in found.differences] == ["record_not_listed", "verified_source_differs"]
+    assert found.differences[1].problem == (
+        "the pre_deploy stage's evaluation input names another CI job identity than the one the run statement signs "
+        "for that stage"
+    )
+    assert differences_of(lambda _s, _p: None) == []
+
+
 def test_a_stage_of_the_record_the_statement_does_not_list_differs() -> None:
     def drop_plan(_subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         predicate["units"][0]["stages"].pop(0)
@@ -225,23 +311,23 @@ def test_a_plan_stage_on_the_servers_time_is_compared_with_when_the_server_issue
     assert differences_of(sets_in_predicate(["units", 0, "stages", 0, "token_issued_at"], "2026-09-16T18:29:00Z")) == [
         "reference_time_differs"
     ]
-    assert differences_of(sets_in_predicate(["units", 0, "stages", 0, "facts", "issued_at"], LATER)) == []
+    assert differences_of(sets_in_predicate(["units", 0, "stages", 0, "reply", "issued_at"], LATER)) == []
 
 
-def test_a_pre_deploy_stage_on_the_servers_time_is_compared_with_when_the_server_issued_its_facts() -> None:
+def test_a_pre_deploy_stage_on_the_servers_time_is_compared_with_when_the_server_issued_its_reply() -> None:
     stage: list[str | int] = ["units", 0, "stages", PRE_DEPLOY]
-    assert differences_of(sets_in_predicate([*stage, "facts", "issued_at"], LATER)) == ["reference_time_differs"]
-    assert differences_of(sets_in_predicate([*stage, "facts"], None)) == ["reference_time_differs"]
+    assert differences_of(sets_in_predicate([*stage, "reply", "issued_at"], LATER)) == ["reference_time_differs"]
+    assert differences_of(sets_in_predicate([*stage, "reply"], None)) == ["reference_time_differs"]
     assert differences_of(sets_in_predicate([*stage, "token_issued_at"], "2026-09-16T18:29:00Z")) == []
 
 
-def test_facts_the_statement_says_the_server_issued_a_stage_before_its_token_differ() -> None:
+def test_a_reply_the_statement_says_the_server_issued_a_stage_before_its_token_differs() -> None:
     stage: list[str | int] = ["units", 0, "stages", PRE_DEPLOY]
     found = compare_with_statement(sets_in_predicate([*stage, "token_issued_at"], LATER)).differences
     assert [(d.reason, d.problem) for d in found] == [
         (
-            "facts_issued_before_token_issued",
-            "the run statement says the server issued the pre_deploy stage its facts before it issued the stage's "
+            "reply_issued_before_token_issued",
+            "the run statement says the server issued the pre_deploy stage its reply before it issued the stage's "
             "token",
         )
     ]
@@ -250,9 +336,9 @@ def test_facts_the_statement_says_the_server_issued_a_stage_before_its_token_dif
 
 def test_every_server_reference_time_an_activity_binds_is_a_stage_of_the_activity() -> None:
     assert {name: dict(activity.server_reference_times) for name, activity in ACTIVITIES.items()} == {
-        "iac_change": {Stage.PLAN: "token_issued_at", Stage.PRE_DEPLOY: "facts_issued_at"},
+        "iac_change": {Stage.PLAN: "token_issued_at", Stage.PRE_DEPLOY: "reply_issued_at"},
         "image_build": {Stage.PLAN: "token_issued_at"},
-        "image_deploy": {Stage.PRE_DEPLOY: "facts_issued_at"},
+        "image_deploy": {Stage.PRE_DEPLOY: "reply_issued_at"},
     }
 
 
@@ -364,7 +450,7 @@ def test_every_difference_is_listed_in_the_documented_order() -> None:
         predicate["gaps"]["stages_never_accepted"] = []
         predicate["settings"]["required_assertion_digests"]["plan"] = OTHER
         predicate["units"][0]["stages"][PRE_DEPLOY]["served_parts"]["approvals"] = OTHER
-        predicate["units"][0]["stages"][PRE_DEPLOY]["facts"]["issued_at"] = LATER
+        predicate["units"][0]["stages"][PRE_DEPLOY]["reply"]["issued_at"] = LATER
 
     assert differences_of(many, DEPLOYED, _left_out(DEPLOYED, Stage.POST_DEPLOY)) == [
         "another_environment",
@@ -375,3 +461,70 @@ def test_every_difference_is_listed_in_the_documented_order() -> None:
         "reference_time_differs",
         "required_results_left_out_not_listed",
     ]
+
+
+def test_a_record_listed_as_refused_has_no_other_unit_difference_whatever_its_unit() -> None:
+    def refused_with_no_unit(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        digest = "sha256:" + subjects.pop()["digest"]["sha256"]
+        predicate["run"]["units"] = []
+        predicate["units"] = []
+        expected = predicate["settings"]["expected_stages"]
+        predicate["gaps"]["stages_never_accepted"] = [{"unit": None, "stage": stage} for stage in expected]
+        refusal = {"unit": None, "stage": "plan", "digest": digest, "reason": "record_not_accepted"}
+        predicate["gaps"]["refused_records"] = [{**refusal, "contract_version": CONTRACT_VERSION}]
+
+    found = compare_with_statement(refused_with_no_unit, IMAGE_BUILD_RECORD)
+    assert (found.listed_as, [d.reason for d in found.differences]) == ("refused", ["record_refused_by_the_server"])
+
+
+def _budget_exceeded(received_digest: str | None) -> Edit:
+    """Another record counts at the record's last stage, and the upload of ``received_digest`` (the record's own for
+    None) exceeded the run's upload budget."""
+
+    def edit(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        digest = received_digest or "sha256:" + subjects[0]["digest"]["sha256"]
+        received_at = predicate["run"]["ended_at"]
+        predicate["gaps"]["upload_budget_exceeded"] = {
+            "stage": "plan",
+            "unit": "root",
+            "received_at": received_at,
+            "received_digest": digest,
+        }
+        _final_is(OTHER)(subjects, predicate)
+
+    return edit
+
+
+def test_a_record_not_listed_of_a_run_that_exceeded_its_upload_budget_may_have_been_refused_for_it() -> None:
+    found = compare_with_statement(_budget_exceeded("sha256:" + "0" * 63 + "2"))
+    assert found.listed_as == "not_listed"
+    assert [d.reason for d in found.differences] == ["record_not_listed"]
+    assert [(note.reason, note.problem) for note in found.notes] == [
+        (
+            "record_may_have_been_refused_for_the_upload_budget",
+            "the run exceeded its upload budget and the server refused every later upload without listing it, so this "
+            "record may have been refused for the budget",
+        )
+    ]
+
+
+def test_the_record_whose_upload_exceeded_the_upload_budget_is_noted_and_still_not_listed() -> None:
+    found = compare_with_statement(_budget_exceeded(None))
+    assert found.listed_as == "not_listed"
+    assert [d.reason for d in found.differences] == ["record_not_listed"]
+    assert [(note.reason, note.problem) for note in found.notes] == [
+        ("record_exceeded_the_upload_budget", "this record's upload is the one that exceeded the run's upload budget")
+    ]
+
+
+def test_the_upload_budget_note_is_for_a_record_not_listed_only() -> None:
+    def budget_only(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        predicate["gaps"]["upload_budget_exceeded"] = {
+            "stage": "plan",
+            "unit": "root",
+            "received_at": predicate["run"]["ended_at"],
+            "received_digest": OTHER,
+        }
+
+    found = compare_with_statement(budget_only)
+    assert (found.listed_as, found.differences, found.notes) == ("subject", [], [])

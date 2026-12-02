@@ -17,6 +17,12 @@ from pydantic import AfterValidator, Field
 
 from iltero_schemas.canonical.common.encoding import INT_MAX, CanonicalizationError, canonical_bytes
 from iltero_schemas.compiler.limits import OBSERVATIONS_MAX_BYTES, OBSERVATIONS_MAX_DEPTH, nesting_depth
+from iltero_schemas.models.common.archive_names import (
+    RUNS_FOLDER,
+    USTAR_NAME_BYTES,
+    USTAR_PREFIX_BYTES,
+    fits_ustar_name,
+)
 from iltero_schemas.models.common.assertion import (
     CONTROL_CHARACTERS,
     ID_MAX_LENGTH,
@@ -25,6 +31,7 @@ from iltero_schemas.models.common.assertion import (
     VERSION_PATTERN,
 )
 from iltero_schemas.models.common.base import StrictModel
+from iltero_schemas.models.common.device_names import is_windows_device_name
 
 # Every digest: ``sha256:`` and 64 lowercase hex digits.
 DIGEST_PATTERN = r"^sha256:[0-9a-f]{64}$"
@@ -40,6 +47,8 @@ TIMESTAMP_PATTERN = r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[
 GIT_OBJECT_ID_PATTERN = r"^[0-9a-f]{40}([0-9a-f]{24})?$"
 # A UUID in its lowercase hyphenated form.
 UUID_PATTERN = r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+# The length of a UUID in that form, which is a run id's.
+RUN_ID_LENGTH = 36
 # An environment's key: short, lowercase, the same in every place it is named.
 ENVIRONMENT_KEY_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,49}$"
 IDENTIFIER_MAX_LENGTH = 256
@@ -135,7 +144,8 @@ def nanoseconds_between(earlier: str, later: str) -> int:
 
 
 # A component of a path inside a record's directory: a file or directory name, bounded, with no separator in it.
-_COMPONENT = re.compile(r"[A-Za-z0-9._@-]{1,255}")
+PATH_COMPONENT_PATTERN = r"[A-Za-z0-9._@-]{1,255}"
+_COMPONENT = re.compile(PATH_COMPONENT_PATTERN)
 # Deep enough for a run's own layout (``units/<unit>/<stage>/contexts/<file>``), shallow enough to state.
 MAX_PATH_COMPONENTS = 6
 MAX_PATH_LENGTH = 1024
@@ -164,13 +174,29 @@ def _file_name(value: str) -> str:
     return plain_text(value)
 
 
+# The longest `runs/<run id>/`: where an audit package keeps a record's cited files. A cited path is checked placed
+# under it, so the names of a record that passes fit an audit package; the zeros stand for the run id.
+LONGEST_RUN_FOLDER_PATH = f"{RUNS_FOLDER}/{'0' * RUN_ID_LENGTH}/"
+
+
 def _member_path(value: str) -> str:
-    """A path inside the record's directory: relative, of plain names, and bounded."""
+    """A path inside the record's directory: relative, of plain names, bounded, none a name Windows reserves for a
+    device or ending in a dot, and one that fits a ustar name once placed in an audit package."""
     parts = value.split("/")
     if len(parts) > MAX_PATH_COMPONENTS:
         raise ValueError(f"must be at most {MAX_PATH_COMPONENTS} components deep")
     if any(part in _NOT_A_COMPONENT or not _COMPONENT.fullmatch(part) for part in parts):
         raise ValueError("must be a relative path of plain names, with no '..' and no leading '/'")
+    if any(is_windows_device_name(part) for part in parts):
+        raise ValueError("must not hold a name Windows reserves for a device")
+    if any(part.endswith(".") for part in parts):
+        raise ValueError("must not hold a name that ends in a dot")
+    if not fits_ustar_name(LONGEST_RUN_FOLDER_PATH + value):
+        raise ValueError(
+            f"must fit a file name of an audit package once placed under the run's folder: at most {USTAR_NAME_BYTES} "
+            f"bytes, or split at a '/' into at most {USTAR_PREFIX_BYTES} bytes before it and at most "
+            f"{USTAR_NAME_BYTES} after it"
+        )
     return value
 
 
@@ -264,8 +290,17 @@ FileName = Annotated[str, Field(min_length=1), AfterValidator(_file_name)]
 ProjectPath = Annotated[str, Field(min_length=1, max_length=MAX_PATH_LENGTH), AfterValidator(_project_path)]
 # A directory relative to another (the repository's root, or the project's directory): ``.`` for that one itself.
 DirectoryPath = Annotated[str, Field(min_length=1, max_length=MAX_PATH_LENGTH), AfterValidator(_directory_path)]
-# A unit's name as a units file declares it: lowercase letters, digits, "_" and "-", starting with a letter or digit.
-UnitName = Annotated[str, Field(pattern=r"^[a-z0-9_][a-z0-9_-]{0,63}$")]
+
+
+def _unit_name(value: str) -> str:
+    if is_windows_device_name(value):
+        raise ValueError("a unit name is not a name Windows reserves for a device")
+    return value
+
+
+# A unit's name as a units file declares it: lowercase letters, digits, "_" and "-", starting with a letter or digit,
+# and not a name Windows reserves for a device.
+UnitName = Annotated[str, Field(pattern=r"^[a-z0-9_][a-z0-9_-]{0,63}$"), AfterValidator(_unit_name)]
 
 
 # A subject's identities: its local identity and, at runtime, its cloud identity.

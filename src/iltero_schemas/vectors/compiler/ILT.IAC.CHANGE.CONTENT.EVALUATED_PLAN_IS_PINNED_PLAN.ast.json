@@ -2,7 +2,7 @@
   "assert": {
     "predicate": {
       "op": "equal",
-      "path": "apply_job_facts.pinned_plan_digest",
+      "path": "apply_job_details.pinned_plan_digest",
       "ref": "plan.digest"
     }
   },

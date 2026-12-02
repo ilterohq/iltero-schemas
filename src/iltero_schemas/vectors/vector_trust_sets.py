@@ -3,7 +3,8 @@
 A trust sets file maps each set's name to its definition: ``trust_files``, the paths under the vectors folder of the
 development trust files whose keys the set holds, and ``set_on_keys``, the fields set on a key, by its key id, before
 its file is read. Each file is read as a development trust file, so every key is a ``dev-`` key.
-``KEPT_BUNDLE_TRUST_SETS`` and ``RUN_STATEMENT_TRUST_SETS`` are the two files; ``vector_trust_sets`` reads one.
+``KEPT_BUNDLE_TRUST_SETS``, ``RUN_STATEMENT_TRUST_SETS`` and ``AUDIT_PACKAGE_TRUST_SETS`` are the three files;
+``vector_trust_sets`` reads one.
 """
 
 from __future__ import annotations
@@ -17,9 +18,11 @@ from iltero_schemas.trust import SigningKey, parse_signing_keys
 from iltero_schemas.vectors.kept_files import is_inside_its_folder
 from iltero_schemas.vectors.paths import VECTORS
 
-# The trust sets the kept-bundle cases name, and those the run statement cases name.
+# The trust sets the kept-bundle cases name, those the run statement cases name, and those the audit package statements
+# are checked under.
 KEPT_BUNDLE_TRUST_SETS = VECTORS / "kept_bundles" / "trust_sets.json"
 RUN_STATEMENT_TRUST_SETS = VECTORS / "run_statements_valid" / "trust_sets.json"
+AUDIT_PACKAGE_TRUST_SETS = VECTORS / "audit_packages" / "trust_sets.json"
 # The fields of a trust set's definition.
 DEFINITION_FIELDS = frozenset({"trust_files", "set_on_keys"})
 

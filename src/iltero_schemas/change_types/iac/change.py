@@ -37,7 +37,6 @@ from iltero_schemas.models.common.coverage import state_not_read_reason_problem
 from iltero_schemas.models.common.coverage_gaps import PlanFlagGap, StateNotReadGap
 from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.evidence_status import STATE_REASON
-from iltero_schemas.models.common.facts import NotReported
 from iltero_schemas.models.common.fields import (
     ArtifactDigestSource,
     Digest,
@@ -50,6 +49,7 @@ from iltero_schemas.models.common.fields import (
 )
 from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
 from iltero_schemas.models.common.stated_scan_settings import StatedScanSettings
+from iltero_schemas.models.common.unknown_markers import NotReported
 from iltero_schemas.models.iac.deployment import Deployment, check_superseded, check_tool
 from iltero_schemas.models.iac.drift_check import (
     TOOLS_WITH_DRIFT_READER,
@@ -267,7 +267,7 @@ def _check_record(car: CAR) -> None:
 
 def _change_digest_problems(car: CAR) -> list[tuple[str, str]]:
     """The change digest is the digest of the unit's plan in the record's environment, and the drift check, the
-    pre-deploy stage, the apply job's facts and every approval of a change name it."""
+    pre-deploy stage, the apply job's details and every approval of a change name it."""
     change = _body(car)
     problems: list[tuple[str, str]] = []
     checked = _checked_content(car).model_dump(mode="json")
@@ -284,7 +284,7 @@ def _change_digest_problems(car: CAR) -> list[tuple[str, str]]:
 
 
 def _expected_statuses(car: CAR) -> dict[str, str]:
-    """The status each built-in check must have, recomputed from what the record holds: what the apply job's facts
+    """The status each built-in check must have, recomputed from what the record holds: what the apply job's details
     give, whether the applied plan is the evaluated one, and whether the reading after the apply found no resource
     that differed."""
     change = _body(car)
@@ -305,7 +305,7 @@ def _expected_statuses(car: CAR) -> dict[str, str]:
 def _integrity_problems(car: CAR) -> list[tuple[str, str]]:
     """The record's own plan and deployment give its gaps: the plan stage lists the gaps the plan's flags call for,
     and the post-deploy stage the gap of a state not read; the rendered-plan check names a rendered plan not sent
-    exactly when the apply job's facts do, and the re-plan check names a re-plan not compared exactly when the record
+    exactly when the apply job's details do, and the re-plan check names a re-plan not compared exactly when the record
     does. Its built-in checks' statuses are ``expected_statuses``."""
     return (
         _plan_flag_problems(car)
@@ -411,6 +411,7 @@ IAC_CHANGE = Activity(
     served_exception_coverage=resource_failures_covered,
     project_exception_results=iac_project_exception_results,
     served_exception_scope_kind="resources",
-    # The plan stage takes the time the server issued its token; the pre-deploy stage the time it issued its facts.
-    server_reference_times=MappingProxyType({Stage.PLAN: "token_issued_at", Stage.PRE_DEPLOY: "facts_issued_at"}),
+    # The plan stage takes the time the server issued its token; the pre-deploy stage the time it issued its reply.
+    server_reference_times=MappingProxyType({Stage.PLAN: "token_issued_at", Stage.PRE_DEPLOY: "reply_issued_at"}),
+    upload_tokens_name_a_unit=True,
 )

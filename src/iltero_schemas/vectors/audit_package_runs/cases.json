@@ -1,0 +1,1313 @@
+{
+  "packaged_runs": [
+    {
+      "name": "the_sample_package",
+      "listed_paths": [
+        "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
+        "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+        "server-file-1.json",
+        "server-file-2.bin"
+      ],
+      "runs": [
+        {
+          "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+          "statement_path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+          "record_paths": {
+            "root": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json"
+          },
+          "other_file_paths": []
+        }
+      ],
+      "server_files": [
+        "server-file-1.json",
+        "server-file-2.bin"
+      ]
+    },
+    {
+      "name": "a_package_that_holds_no_run",
+      "listed_paths": [
+        "server-file-1.json",
+        "server-file-2.bin"
+      ],
+      "runs": [],
+      "server_files": [
+        "server-file-1.json",
+        "server-file-2.bin"
+      ]
+    },
+    {
+      "name": "a_run_folder_with_no_run_statement_and_a_file_a_record_cites",
+      "listed_paths": [
+        "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/artifacts/sha256-aa",
+        "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json"
+      ],
+      "runs": [
+        {
+          "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+          "statement_path": null,
+          "record_paths": {
+            "root": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json"
+          },
+          "other_file_paths": [
+            "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/artifacts/sha256-aa"
+          ]
+        }
+      ],
+      "server_files": []
+    },
+    {
+      "name": "two_runs",
+      "listed_paths": [
+        "runs/a-run/run-statement.json",
+        "runs/a-run/units/a/car.json",
+        "runs/a-run/units/b/car.json",
+        "runs/a-run/units/b/other.json",
+        "runs/a-run/units/car.json",
+        "runs/b-run/plan/report.json",
+        "server-file-1.json"
+      ],
+      "runs": [
+        {
+          "run_id": "a-run",
+          "statement_path": "runs/a-run/run-statement.json",
+          "record_paths": {
+            "a": "runs/a-run/units/a/car.json",
+            "b": "runs/a-run/units/b/car.json"
+          },
+          "other_file_paths": [
+            "runs/a-run/units/b/other.json",
+            "runs/a-run/units/car.json"
+          ]
+        },
+        {
+          "run_id": "b-run",
+          "statement_path": null,
+          "record_paths": {},
+          "other_file_paths": [
+            "runs/b-run/plan/report.json"
+          ]
+        }
+      ],
+      "server_files": [
+        "server-file-1.json"
+      ]
+    }
+  ],
+  "run_problems": [
+    {
+      "name": "a_run_that_holds",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {},
+      "listed_records": {
+        "root": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "subject",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": []
+    },
+    {
+      "name": "a_run_ended_exactly_at_the_start_of_the_period",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {
+        "period_start": "2026-10-29T02:35:00.000Z"
+      },
+      "listed_records": {
+        "root": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "subject",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": []
+    },
+    {
+      "name": "a_run_ended_when_the_start_of_the_period_has_no_fraction",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {
+        "period_start": "2026-10-29T02:35:00Z"
+      },
+      "listed_records": {
+        "root": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "subject",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": []
+    },
+    {
+      "name": "a_run_ended_one_nanosecond_before_the_end_of_the_period",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {
+        "period_end": "2026-10-29T02:35:00.000000001Z"
+      },
+      "listed_records": {
+        "root": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "subject",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": []
+    },
+    {
+      "name": "a_run_folder_with_no_run_statement",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": false,
+      "package": {},
+      "listed_records": {
+        "root": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "subject",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": [
+        {
+          "reason": "run_statement_missing",
+          "problem": "the run folder holds no run statement"
+        }
+      ]
+    },
+    {
+      "name": "a_run_folder_not_named_by_the_run",
+      "run_folder": "another-run",
+      "has_run_statement": true,
+      "package": {},
+      "listed_records": {
+        "root": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "subject",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": [
+        {
+          "reason": "run_folder_not_named_by_the_run",
+          "problem": "the run folder is not named by the run id its run statement names"
+        }
+      ]
+    },
+    {
+      "name": "a_run_that_ended_before_the_period_started",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {
+        "period_start": "2026-10-29T02:35:00.001Z"
+      },
+      "listed_records": {
+        "root": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "subject",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": [
+        {
+          "reason": "run_ended_outside_the_period",
+          "problem": "the run ended at 2026-10-29T02:35:00.000Z, outside the audit package's period, which starts at 2026-10-29T02:35:00.001Z, a time it includes, and ends at 2026-11-01T00:00:00Z, a time it does not"
+        }
+      ]
+    },
+    {
+      "name": "a_run_that_ended_exactly_at_the_end_of_the_period",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {
+        "period_end": "2026-10-29T02:35:00.000Z"
+      },
+      "listed_records": {
+        "root": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "subject",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": [
+        {
+          "reason": "run_ended_outside_the_period",
+          "problem": "the run ended at 2026-10-29T02:35:00.000Z, outside the audit package's period, which starts at 2026-10-01T00:00:00Z, a time it includes, and ends at 2026-10-29T02:35:00.000Z, a time it does not"
+        }
+      ]
+    },
+    {
+      "name": "a_run_of_another_server",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {
+        "server": "another.server.example"
+      },
+      "listed_records": {
+        "root": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "subject",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": [
+        {
+          "reason": "run_of_another_server",
+          "problem": "the run statement's server is not the audit package's server"
+        }
+      ]
+    },
+    {
+      "name": "the_record_of_a_unit_in_the_folder_of_another_unit",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {},
+      "listed_records": {
+        "other": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+      },
+      "records": {
+        "other": {
+          "unit": "root",
+          "listed_as": "subject",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": [
+        {
+          "reason": "unit_folder_not_named_by_its_unit",
+          "problem": "the unit folder other is not named by the unit of the record it holds, root"
+        },
+        {
+          "reason": "accepted_record_not_packaged",
+          "problem": "the run statement lists an accepted record of unit root that the package does not hold"
+        }
+      ]
+    },
+    {
+      "name": "an_earlier_copy_of_a_unit_in_the_folder_of_another_unit",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {},
+      "listed_records": {
+        "other": "sha256:2022427913a6fa61cdd495a8ed9e954de6e8a3a39b2dd65776b0598ef632f908"
+      },
+      "records": {
+        "other": {
+          "unit": "root",
+          "listed_as": "earlier_copy",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": [
+        {
+          "reason": "unit_folder_not_named_by_its_unit",
+          "problem": "the unit folder other is not named by the unit of the record it holds, root"
+        },
+        {
+          "reason": "accepted_record_not_packaged",
+          "problem": "the run statement lists an accepted record of unit root that the package does not hold"
+        }
+      ]
+    },
+    {
+      "name": "an_accepted_record_the_package_does_not_hold",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {},
+      "listed_records": {},
+      "records": {},
+      "other_files": [],
+      "problems": [
+        {
+          "reason": "accepted_record_not_packaged",
+          "problem": "the run statement lists an accepted record of unit root that the package does not hold"
+        }
+      ]
+    },
+    {
+      "name": "an_earlier_copy_of_the_record_that_counts",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {},
+      "listed_records": {
+        "root": "sha256:2022427913a6fa61cdd495a8ed9e954de6e8a3a39b2dd65776b0598ef632f908"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "earlier_copy",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": [
+        {
+          "reason": "accepted_record_not_packaged",
+          "problem": "the run statement lists an accepted record of unit root that the package does not hold"
+        }
+      ]
+    },
+    {
+      "name": "a_record_whose_file_is_not_the_one_the_statement_names",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {},
+      "listed_records": {
+        "root": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "subject",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": [
+        {
+          "reason": "accepted_record_not_packaged",
+          "problem": "the run statement lists an accepted record of unit root that the package does not hold"
+        }
+      ]
+    },
+    {
+      "name": "a_record_the_run_statement_does_not_list_as_accepted",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {},
+      "listed_records": {
+        "root": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "not_listed",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": [
+        {
+          "reason": "record_not_listed_as_accepted",
+          "problem": "the record in the unit folder root is not one the run statement lists as accepted for unit root"
+        },
+        {
+          "reason": "accepted_record_not_packaged",
+          "problem": "the run statement lists an accepted record of unit root that the package does not hold"
+        }
+      ]
+    },
+    {
+      "name": "a_unit_folder_for_a_unit_the_statement_does_not_list",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {},
+      "listed_records": {
+        "ghost": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "records": {
+        "ghost": {
+          "unit": "ghost",
+          "listed_as": "not_listed",
+          "cited_paths": []
+        }
+      },
+      "other_files": [],
+      "problems": [
+        {
+          "reason": "record_not_listed_as_accepted",
+          "problem": "the record in the unit folder ghost is not one the run statement lists as accepted for unit ghost"
+        },
+        {
+          "reason": "accepted_record_not_packaged",
+          "problem": "the run statement lists an accepted record of unit root that the package does not hold"
+        }
+      ]
+    },
+    {
+      "name": "a_record_that_could_not_be_read",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {},
+      "listed_records": {
+        "root": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+      },
+      "records": {
+        "root": {
+          "not_read": true
+        }
+      },
+      "other_files": [
+        "stray.json"
+      ],
+      "problems": [
+        {
+          "reason": "record_not_read",
+          "problem": "the record in the unit folder root could not be read"
+        }
+      ]
+    },
+    {
+      "name": "a_file_a_record_cites",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {},
+      "listed_records": {
+        "root": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "subject",
+          "cited_paths": [
+            "units/root/artifacts/sha256-aa"
+          ]
+        }
+      },
+      "other_files": [
+        "units/root/artifacts/sha256-aa"
+      ],
+      "problems": []
+    },
+    {
+      "name": "a_file_cited_by_no_record",
+      "run_folder": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      "has_run_statement": true,
+      "package": {},
+      "listed_records": {
+        "root": "sha256:b725e69bbebdebcf1a5c8a90b5eca98c089a752604eba3d161d4e10313562937"
+      },
+      "records": {
+        "root": {
+          "unit": "root",
+          "listed_as": "subject",
+          "cited_paths": [
+            "units/root/artifacts/sha256-aa"
+          ]
+        }
+      },
+      "other_files": [
+        "units/root/artifacts/sha256-aa",
+        "units/root/artifacts/sha256-bb"
+      ],
+      "problems": [
+        {
+          "reason": "file_cited_by_no_record",
+          "problem": "the file runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/artifacts/sha256-bb in the run folder is cited by no record of the run"
+        }
+      ]
+    }
+  ],
+  "cited_files": [
+    {
+      "name": "every_cited_file_in_the_package",
+      "left_out": [],
+      "changed": {},
+      "problems": [],
+      "not_packaged": [],
+      "listing": ""
+    },
+    {
+      "name": "every_cited_file_left_out",
+      "left_out": "all",
+      "changed": {},
+      "problems": [],
+      "not_packaged": [
+        {
+          "path": "units/root/artifacts/sha256-740364c662aea5ddc293ca7b472973f259fc15faab4f1a852982a2dbd041588a",
+          "digest": "sha256:740364c662aea5ddc293ca7b472973f259fc15faab4f1a852982a2dbd041588a",
+          "size": 16301
+        },
+        {
+          "path": "units/root/plan/sha256-9a0cab9e3780ed7a05399642de6bed920431c7f1d8611054f7d6febcf4a79bdd",
+          "digest": "sha256:9a0cab9e3780ed7a05399642de6bed920431c7f1d8611054f7d6febcf4a79bdd",
+          "size": 14200
+        },
+        {
+          "path": "units/root/plan/bundle.tar.gz",
+          "digest": "sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027",
+          "size": 11586
+        },
+        {
+          "path": "units/root/plan/redaction-policy.json",
+          "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+          "size": 2229
+        },
+        {
+          "path": "units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.yaml",
+          "digest": "sha256:df1f968a05bac6609d45f3815276fa8791de1aa68b066a10a20d4f7922a3dc20",
+          "size": 1007
+        },
+        {
+          "path": "units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.rego",
+          "digest": "sha256:79e6c5591d20d8fe74c9993b777d8b627d50836e9b170618c8a1d873e7a0c3fd",
+          "size": 13295
+        },
+        {
+          "path": "units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.ast.json",
+          "digest": "sha256:96eb8a93f2f806fbb0d5e3fdfef6e4123de724c326bb8c5067fd0eca420c058e",
+          "size": 1639
+        },
+        {
+          "path": "units/root/plan/assertions/compiled.json",
+          "digest": "sha256:7b2ec06f1e3975956a5f48a56617a8c5477344cce8cc8e39a2c51f41fe128db8",
+          "size": 1261
+        },
+        {
+          "path": "units/root/plan/events.json",
+          "digest": "sha256:f7f8e9dd6ba36651abcf1dac3f9dffcb0f7794403a55c2bb121c46fb84a6c9f0",
+          "size": 2004
+        },
+        {
+          "path": "units/root/plan/served-exceptions.json",
+          "digest": "sha256:f9c5db21d30fae556a00dcd04ab923cb7ed9c643003d940fde082d444b7a9005",
+          "size": 157
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-2b97ccb8f725bb92ef25cf86eb75fd9238e1ff857505d2eb0678238b075d6cb4",
+          "digest": "sha256:2b97ccb8f725bb92ef25cf86eb75fd9238e1ff857505d2eb0678238b075d6cb4",
+          "size": 2547
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-9be7a5c76a24e50e9fff617bb3eee3da1f9b9ffceac13cc3540248aff14003a0",
+          "digest": "sha256:9be7a5c76a24e50e9fff617bb3eee3da1f9b9ffceac13cc3540248aff14003a0",
+          "size": 2542
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-63fe70e9b8de5e99c5d3321f45a99db6e9d6911e5fec24b13f4ca3f359d4de49",
+          "digest": "sha256:63fe70e9b8de5e99c5d3321f45a99db6e9d6911e5fec24b13f4ca3f359d4de49",
+          "size": 2566
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-11a46a1850078a623267a5c39186bf5e85a8d72fe1e9942118dfee9b5162cf32",
+          "digest": "sha256:11a46a1850078a623267a5c39186bf5e85a8d72fe1e9942118dfee9b5162cf32",
+          "size": 2550
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-c3696c9e4abeebc49bc5837eabf04fc1f7d0bd22f0b1068573c9ae87a4433a09",
+          "digest": "sha256:c3696c9e4abeebc49bc5837eabf04fc1f7d0bd22f0b1068573c9ae87a4433a09",
+          "size": 2553
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-f7e2d099fe6e501dd2e4876524b23f7d081ca83005e7675522592a0c3ad9e99b",
+          "digest": "sha256:f7e2d099fe6e501dd2e4876524b23f7d081ca83005e7675522592a0c3ad9e99b",
+          "size": 2570
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-2169a743b50c1e5588b29f8a12198595b9bb56f678f126815f15cc1982049cd5",
+          "digest": "sha256:2169a743b50c1e5588b29f8a12198595b9bb56f678f126815f15cc1982049cd5",
+          "size": 2560
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-5ac9f2277d8f5ebe7eecb5ac731b5b5cb3e4d5e5d59c112bf532582b729bbbf9",
+          "digest": "sha256:5ac9f2277d8f5ebe7eecb5ac731b5b5cb3e4d5e5d59c112bf532582b729bbbf9",
+          "size": 2565
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-b5d5c8d2f4f5dbcdce0a5dafc7f70072bd1300ffe70892c6691a5c2ab06bcd40",
+          "digest": "sha256:b5d5c8d2f4f5dbcdce0a5dafc7f70072bd1300ffe70892c6691a5c2ab06bcd40",
+          "size": 2544
+        },
+        {
+          "path": "units/root/pre_deploy/bundle.tar.gz",
+          "digest": "sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027",
+          "size": 11586
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.yaml",
+          "digest": "sha256:7e723a764f9271738729353cd8e2e1e0e0c3c52b1940c064029e837b6da18823",
+          "size": 1248
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego",
+          "digest": "sha256:c05ae70a8fcde52181e3c53d14ef659557e36ea7d72fb4b92c883104e38260bb",
+          "size": 13563
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.ast.json",
+          "digest": "sha256:60fa3d90f5672f93c7dbec7f5fdf85d62d69e60cdde0c5f9a1934538e9ae6a8d",
+          "size": 2291
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.yaml",
+          "digest": "sha256:8f1cec109642167fe992de5fdbb31f8561da1a3ea899c8e65615d02a1d113491",
+          "size": 704
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.rego",
+          "digest": "sha256:e6e6c86aa30e7d3ccc5a2b63361010d2f9b14818879ef21d3f6f84cbb6a1557a",
+          "size": 12655
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.ast.json",
+          "digest": "sha256:6fb6000a33f9f0fa50f208d270ec3e33f0af5e17a42e93bea203e850e826331d",
+          "size": 376
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.yaml",
+          "digest": "sha256:ca63896645af5b5ea538916d3f1774e90c4f8e48228894f25e731cc8a53941c0",
+          "size": 947
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.rego",
+          "digest": "sha256:39144c442d185ec8c655d399b09b69d732694b4f318bd3458b882598c1a06a6c",
+          "size": 13076
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.ast.json",
+          "digest": "sha256:e59a9a889e879025c996f918c7b58e0e35f8561f65a10ab196473385b8d3c89b",
+          "size": 1061
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.yaml",
+          "digest": "sha256:f67a89c3bb4d3b5208caa37f1b04b15dfdec7ee20ee6b9c7876be688ab02f017",
+          "size": 1680
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.rego",
+          "digest": "sha256:4a4a3c796c4b7555000df5a4b53d0335cf410442dd5aeb8562c6c44ace2d3b6f",
+          "size": 14043
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.ast.json",
+          "digest": "sha256:bf8ce20da34d60a69717317719b6ee4b1b5db7c004aa43ea665b63aa31cf3693",
+          "size": 2704
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.yaml",
+          "digest": "sha256:aed83e806f7867466b2d4a95f07e9a9c3fe247a3c3154445ce14ec4e65880c03",
+          "size": 455
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.rego",
+          "digest": "sha256:e36a529264b72b02b15b845d200de28008dc85fb3584846f0208ae47ad84af34",
+          "size": 12694
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.ast.json",
+          "digest": "sha256:6b675d6b072ff410696de358b298ce9dafcc707b050761f6e98bbe24fc7dff08",
+          "size": 409
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.yaml",
+          "digest": "sha256:9e199ae65aac609ebf7f916a17c4106fd0a59e169cb7ca92adaf33480c131bc6",
+          "size": 597
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.rego",
+          "digest": "sha256:8262424631f62ab77b054ab25774efda20ed6043f421b943c3816c292e49b2dd",
+          "size": 12832
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.ast.json",
+          "digest": "sha256:a37217b319d94fe225b26f1b91641d4d84f4252f198e1b35100d6da36d56619f",
+          "size": 578
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+          "digest": "sha256:f81cf581d428c2d1245451d40890b9b9e9ea00ad7c991a9e688b9313a008b330",
+          "size": 845
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+          "digest": "sha256:eeebbdb9fedbfa66ef0d08d812ad53640b92c0caf9539b65e05acb874413deb6",
+          "size": 13012
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+          "digest": "sha256:6674aaa3d808b412172b7d43705f34028e0b13d51e00cc2ae94e372bc5d5f5a3",
+          "size": 953
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.yaml",
+          "digest": "sha256:17e8e2a4260c304023b8f214af965bc4e9936e49446372e3a6787d97a60d4aed",
+          "size": 600
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.rego",
+          "digest": "sha256:9fc42249edf2e136b7555275b33281bd7c8a1147b5e100d382fd4549d78bbc8b",
+          "size": 12789
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.ast.json",
+          "digest": "sha256:85d7945142f1b9861aa20effbe476ab2f7663ec64ee4a84df77db4bcb9150d98",
+          "size": 543
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.yaml",
+          "digest": "sha256:ab4bd82b64239989caba65b7cf182bfd51803ea6f7bebb84de26cceb0787b53c",
+          "size": 520
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.rego",
+          "digest": "sha256:7e65f0bfe768f16f98757732e1750da8b7f218a441b0c0aa7a8cea00ebee78e3",
+          "size": 12715
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.ast.json",
+          "digest": "sha256:9f2d7dc73f4dee1b5a0fa9f7a0425adecdb8daf218cede01a9974c4d2f1392c8",
+          "size": 439
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/compiled.json",
+          "digest": "sha256:0cfc9ae96bee83103f3cb7a705206b347bd55375b755cd2e9dfbcc19770a05a0",
+          "size": 10508
+        },
+        {
+          "path": "units/root/pre_deploy/events.json",
+          "digest": "sha256:be75cfde3694b70c77d7c99e95e9293262dcf250561095c97d6c9e5678b8c064",
+          "size": 24094
+        },
+        {
+          "path": "units/root/artifacts/sha256-dd8b2e889961ed5513bd8e8bd6bb2fb27aab76fe61ba6398e86ab6ec708d4b33",
+          "digest": "sha256:dd8b2e889961ed5513bd8e8bd6bb2fb27aab76fe61ba6398e86ab6ec708d4b33",
+          "size": 2355
+        },
+        {
+          "path": "units/root/post_deploy/contexts/sha256-058723e3e5cca589153d8615e13915f9adace3632e5385d3096aba5bce5d20fb",
+          "digest": "sha256:058723e3e5cca589153d8615e13915f9adace3632e5385d3096aba5bce5d20fb",
+          "size": 4951
+        },
+        {
+          "path": "units/root/post_deploy/bundle.tar.gz",
+          "digest": "sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027",
+          "size": 11586
+        },
+        {
+          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+          "digest": "sha256:741d762691dbc18a45454f1e7faef58855c9c3e0e9627304cd92028ebb67ac90",
+          "size": 672
+        },
+        {
+          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+          "digest": "sha256:fea3ec6c560381f77d3466b696bdb3e62124f550fd27de31410c86dd1b2491c0",
+          "size": 12920
+        },
+        {
+          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+          "digest": "sha256:ae831be1a7676912aa6dd519efd4654ac3c421ef6ad942dd4bc65595642c3dab",
+          "size": 815
+        },
+        {
+          "path": "units/root/post_deploy/assertions/compiled.json",
+          "digest": "sha256:ee67013333d1d9e4a5ee628c341ac916f0c56001c77465dbe86de37b9782f591",
+          "size": 1384
+        },
+        {
+          "path": "units/root/post_deploy/events.json",
+          "digest": "sha256:c7ad0dbe07aacc57a6ed09f155b2753bcdbda8ea8a915e05c9e9b363156445e2",
+          "size": 2922
+        },
+        {
+          "path": "units/root/post_verify/contexts/sha256-2c9a2c836268ada53119d136b6912a6210e34dfb24d8c6282b7d2f3597ffe258",
+          "digest": "sha256:2c9a2c836268ada53119d136b6912a6210e34dfb24d8c6282b7d2f3597ffe258",
+          "size": 4868
+        },
+        {
+          "path": "units/root/post_verify/bundle.tar.gz",
+          "digest": "sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027",
+          "size": 11586
+        },
+        {
+          "path": "units/root/post_verify/resource-identities.json",
+          "digest": "sha256:44c0d4056dc8a3449fc3439857b98fc5dff1119397ccf67b27e050c2ea7b97b5",
+          "size": 1363
+        },
+        {
+          "path": "units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.yaml",
+          "digest": "sha256:c1adc5a64be294bb4e55eec92930521ed9f02358f41a8deb94b5223ddcf75743",
+          "size": 478
+        },
+        {
+          "path": "units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.rego",
+          "digest": "sha256:f02125d07d79897aba035723a7d8469cb11a956ddfa8a609d23ee9652b667f2e",
+          "size": 12662
+        },
+        {
+          "path": "units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.ast.json",
+          "digest": "sha256:f305049707bd0a5aff172b59003c466b17f119899d507f4add4aa143266d7232",
+          "size": 392
+        },
+        {
+          "path": "units/root/post_verify/assertions/compiled.json",
+          "digest": "sha256:861b3ca622268db73d23b8a62bdb67cb2eac9e04cb08d693b1fca8748abc53fc",
+          "size": 1297
+        },
+        {
+          "path": "units/root/post_verify/events.json",
+          "digest": "sha256:5eb2f3a5f0756b2830104cbcba576e587177b855de8396b532dd29239ac55683",
+          "size": 2347
+        }
+      ],
+      "listing": "units/root/artifacts/sha256-740364c662aea5ddc293ca7b472973f259fc15faab4f1a852982a2dbd041588a sha256:740364c662aea5ddc293ca7b472973f259fc15faab4f1a852982a2dbd041588a 16301, units/root/plan/sha256-9a0cab9e3780ed7a05399642de6bed920431c7f1d8611054f7d6febcf4a79bdd sha256:9a0cab9e3780ed7a05399642de6bed920431c7f1d8611054f7d6febcf4a79bdd 14200, units/root/plan/bundle.tar.gz sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027 11586, units/root/plan/redaction-policy.json sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913 2229, units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.yaml sha256:df1f968a05bac6609d45f3815276fa8791de1aa68b066a10a20d4f7922a3dc20 1007, units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.rego sha256:79e6c5591d20d8fe74c9993b777d8b627d50836e9b170618c8a1d873e7a0c3fd 13295, units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.ast.json sha256:96eb8a93f2f806fbb0d5e3fdfef6e4123de724c326bb8c5067fd0eca420c058e 1639, units/root/plan/assertions/compiled.json sha256:7b2ec06f1e3975956a5f48a56617a8c5477344cce8cc8e39a2c51f41fe128db8 1261, units/root/plan/events.json sha256:f7f8e9dd6ba36651abcf1dac3f9dffcb0f7794403a55c2bb121c46fb84a6c9f0 2004, units/root/plan/served-exceptions.json sha256:f9c5db21d30fae556a00dcd04ab923cb7ed9c643003d940fde082d444b7a9005 157, units/root/pre_deploy/contexts/sha256-2b97ccb8f725bb92ef25cf86eb75fd9238e1ff857505d2eb0678238b075d6cb4 sha256:2b97ccb8f725bb92ef25cf86eb75fd9238e1ff857505d2eb0678238b075d6cb4 2547, units/root/pre_deploy/contexts/sha256-9be7a5c76a24e50e9fff617bb3eee3da1f9b9ffceac13cc3540248aff14003a0 sha256:9be7a5c76a24e50e9fff617bb3eee3da1f9b9ffceac13cc3540248aff14003a0 2542, units/root/pre_deploy/contexts/sha256-63fe70e9b8de5e99c5d3321f45a99db6e9d6911e5fec24b13f4ca3f359d4de49 sha256:63fe70e9b8de5e99c5d3321f45a99db6e9d6911e5fec24b13f4ca3f359d4de49 2566, units/root/pre_deploy/contexts/sha256-11a46a1850078a623267a5c39186bf5e85a8d72fe1e9942118dfee9b5162cf32 sha256:11a46a1850078a623267a5c39186bf5e85a8d72fe1e9942118dfee9b5162cf32 2550, units/root/pre_deploy/contexts/sha256-c3696c9e4abeebc49bc5837eabf04fc1f7d0bd22f0b1068573c9ae87a4433a09 sha256:c3696c9e4abeebc49bc5837eabf04fc1f7d0bd22f0b1068573c9ae87a4433a09 2553, units/root/pre_deploy/contexts/sha256-f7e2d099fe6e501dd2e4876524b23f7d081ca83005e7675522592a0c3ad9e99b sha256:f7e2d099fe6e501dd2e4876524b23f7d081ca83005e7675522592a0c3ad9e99b 2570, units/root/pre_deploy/contexts/sha256-2169a743b50c1e5588b29f8a12198595b9bb56f678f126815f15cc1982049cd5 sha256:2169a743b50c1e5588b29f8a12198595b9bb56f678f126815f15cc1982049cd5 2560, units/root/pre_deploy/contexts/sha256-5ac9f2277d8f5ebe7eecb5ac731b5b5cb3e4d5e5d59c112bf532582b729bbbf9 sha256:5ac9f2277d8f5ebe7eecb5ac731b5b5cb3e4d5e5d59c112bf532582b729bbbf9 2565, units/root/pre_deploy/contexts/sha256-b5d5c8d2f4f5dbcdce0a5dafc7f70072bd1300ffe70892c6691a5c2ab06bcd40 sha256:b5d5c8d2f4f5dbcdce0a5dafc7f70072bd1300ffe70892c6691a5c2ab06bcd40 2544, units/root/pre_deploy/bundle.tar.gz sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027 11586, units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.yaml sha256:7e723a764f9271738729353cd8e2e1e0e0c3c52b1940c064029e837b6da18823 1248, units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego sha256:c05ae70a8fcde52181e3c53d14ef659557e36ea7d72fb4b92c883104e38260bb 13563, units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.ast.json sha256:60fa3d90f5672f93c7dbec7f5fdf85d62d69e60cdde0c5f9a1934538e9ae6a8d 2291, units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.yaml sha256:8f1cec109642167fe992de5fdbb31f8561da1a3ea899c8e65615d02a1d113491 704, units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.rego sha256:e6e6c86aa30e7d3ccc5a2b63361010d2f9b14818879ef21d3f6f84cbb6a1557a 12655, units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.ast.json sha256:6fb6000a33f9f0fa50f208d270ec3e33f0af5e17a42e93bea203e850e826331d 376, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.yaml sha256:ca63896645af5b5ea538916d3f1774e90c4f8e48228894f25e731cc8a53941c0 947, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.rego sha256:39144c442d185ec8c655d399b09b69d732694b4f318bd3458b882598c1a06a6c 13076, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.ast.json sha256:e59a9a889e879025c996f918c7b58e0e35f8561f65a10ab196473385b8d3c89b 1061, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.yaml sha256:f67a89c3bb4d3b5208caa37f1b04b15dfdec7ee20ee6b9c7876be688ab02f017 1680, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.rego sha256:4a4a3c796c4b7555000df5a4b53d0335cf410442dd5aeb8562c6c44ace2d3b6f 14043, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.ast.json sha256:bf8ce20da34d60a69717317719b6ee4b1b5db7c004aa43ea665b63aa31cf3693 2704, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.yaml sha256:aed83e806f7867466b2d4a95f07e9a9c3fe247a3c3154445ce14ec4e65880c03 455, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.rego sha256:e36a529264b72b02b15b845d200de28008dc85fb3584846f0208ae47ad84af34 12694, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.ast.json sha256:6b675d6b072ff410696de358b298ce9dafcc707b050761f6e98bbe24fc7dff08 409, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.yaml sha256:9e199ae65aac609ebf7f916a17c4106fd0a59e169cb7ca92adaf33480c131bc6 597, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.rego sha256:8262424631f62ab77b054ab25774efda20ed6043f421b943c3816c292e49b2dd 12832, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.ast.json sha256:a37217b319d94fe225b26f1b91641d4d84f4252f198e1b35100d6da36d56619f 578, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml sha256:f81cf581d428c2d1245451d40890b9b9e9ea00ad7c991a9e688b9313a008b330 845, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego sha256:eeebbdb9fedbfa66ef0d08d812ad53640b92c0caf9539b65e05acb874413deb6 13012, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json sha256:6674aaa3d808b412172b7d43705f34028e0b13d51e00cc2ae94e372bc5d5f5a3 953, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.yaml sha256:17e8e2a4260c304023b8f214af965bc4e9936e49446372e3a6787d97a60d4aed 600, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.rego sha256:9fc42249edf2e136b7555275b33281bd7c8a1147b5e100d382fd4549d78bbc8b 12789, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.ast.json sha256:85d7945142f1b9861aa20effbe476ab2f7663ec64ee4a84df77db4bcb9150d98 543, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.yaml sha256:ab4bd82b64239989caba65b7cf182bfd51803ea6f7bebb84de26cceb0787b53c 520, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.rego sha256:7e65f0bfe768f16f98757732e1750da8b7f218a441b0c0aa7a8cea00ebee78e3 12715, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.ast.json sha256:9f2d7dc73f4dee1b5a0fa9f7a0425adecdb8daf218cede01a9974c4d2f1392c8 439, units/root/pre_deploy/assertions/compiled.json sha256:0cfc9ae96bee83103f3cb7a705206b347bd55375b755cd2e9dfbcc19770a05a0 10508, units/root/pre_deploy/events.json sha256:be75cfde3694b70c77d7c99e95e9293262dcf250561095c97d6c9e5678b8c064 24094, units/root/artifacts/sha256-dd8b2e889961ed5513bd8e8bd6bb2fb27aab76fe61ba6398e86ab6ec708d4b33 sha256:dd8b2e889961ed5513bd8e8bd6bb2fb27aab76fe61ba6398e86ab6ec708d4b33 2355, units/root/post_deploy/contexts/sha256-058723e3e5cca589153d8615e13915f9adace3632e5385d3096aba5bce5d20fb sha256:058723e3e5cca589153d8615e13915f9adace3632e5385d3096aba5bce5d20fb 4951, units/root/post_deploy/bundle.tar.gz sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027 11586, units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml sha256:741d762691dbc18a45454f1e7faef58855c9c3e0e9627304cd92028ebb67ac90 672, units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego sha256:fea3ec6c560381f77d3466b696bdb3e62124f550fd27de31410c86dd1b2491c0 12920, units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json sha256:ae831be1a7676912aa6dd519efd4654ac3c421ef6ad942dd4bc65595642c3dab 815, units/root/post_deploy/assertions/compiled.json sha256:ee67013333d1d9e4a5ee628c341ac916f0c56001c77465dbe86de37b9782f591 1384, units/root/post_deploy/events.json sha256:c7ad0dbe07aacc57a6ed09f155b2753bcdbda8ea8a915e05c9e9b363156445e2 2922, units/root/post_verify/contexts/sha256-2c9a2c836268ada53119d136b6912a6210e34dfb24d8c6282b7d2f3597ffe258 sha256:2c9a2c836268ada53119d136b6912a6210e34dfb24d8c6282b7d2f3597ffe258 4868, units/root/post_verify/bundle.tar.gz sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027 11586, units/root/post_verify/resource-identities.json sha256:44c0d4056dc8a3449fc3439857b98fc5dff1119397ccf67b27e050c2ea7b97b5 1363, units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.yaml sha256:c1adc5a64be294bb4e55eec92930521ed9f02358f41a8deb94b5223ddcf75743 478, units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.rego sha256:f02125d07d79897aba035723a7d8469cb11a956ddfa8a609d23ee9652b667f2e 12662, units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.ast.json sha256:f305049707bd0a5aff172b59003c466b17f119899d507f4add4aa143266d7232 392, units/root/post_verify/assertions/compiled.json sha256:861b3ca622268db73d23b8a62bdb67cb2eac9e04cb08d693b1fca8748abc53fc 1297, units/root/post_verify/events.json sha256:5eb2f3a5f0756b2830104cbcba576e587177b855de8396b532dd29239ac55683 2347"
+    },
+    {
+      "name": "one_cited_file_in_the_package_and_the_others_left_out",
+      "left_out": [
+        "units/root/plan/sha256-9a0cab9e3780ed7a05399642de6bed920431c7f1d8611054f7d6febcf4a79bdd",
+        "units/root/plan/bundle.tar.gz",
+        "units/root/plan/redaction-policy.json",
+        "units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.yaml",
+        "units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.rego",
+        "units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.ast.json",
+        "units/root/plan/assertions/compiled.json",
+        "units/root/plan/events.json",
+        "units/root/plan/served-exceptions.json",
+        "units/root/pre_deploy/contexts/sha256-2b97ccb8f725bb92ef25cf86eb75fd9238e1ff857505d2eb0678238b075d6cb4",
+        "units/root/pre_deploy/contexts/sha256-9be7a5c76a24e50e9fff617bb3eee3da1f9b9ffceac13cc3540248aff14003a0",
+        "units/root/pre_deploy/contexts/sha256-63fe70e9b8de5e99c5d3321f45a99db6e9d6911e5fec24b13f4ca3f359d4de49",
+        "units/root/pre_deploy/contexts/sha256-11a46a1850078a623267a5c39186bf5e85a8d72fe1e9942118dfee9b5162cf32",
+        "units/root/pre_deploy/contexts/sha256-c3696c9e4abeebc49bc5837eabf04fc1f7d0bd22f0b1068573c9ae87a4433a09",
+        "units/root/pre_deploy/contexts/sha256-f7e2d099fe6e501dd2e4876524b23f7d081ca83005e7675522592a0c3ad9e99b",
+        "units/root/pre_deploy/contexts/sha256-2169a743b50c1e5588b29f8a12198595b9bb56f678f126815f15cc1982049cd5",
+        "units/root/pre_deploy/contexts/sha256-5ac9f2277d8f5ebe7eecb5ac731b5b5cb3e4d5e5d59c112bf532582b729bbbf9",
+        "units/root/pre_deploy/contexts/sha256-b5d5c8d2f4f5dbcdce0a5dafc7f70072bd1300ffe70892c6691a5c2ab06bcd40",
+        "units/root/pre_deploy/bundle.tar.gz",
+        "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.yaml",
+        "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego",
+        "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.ast.json",
+        "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.yaml",
+        "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.rego",
+        "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.ast.json",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.yaml",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.rego",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.ast.json",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.yaml",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.rego",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.ast.json",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.yaml",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.rego",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.ast.json",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.yaml",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.rego",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.ast.json",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.yaml",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.rego",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.ast.json",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.yaml",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.rego",
+        "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.ast.json",
+        "units/root/pre_deploy/assertions/compiled.json",
+        "units/root/pre_deploy/events.json",
+        "units/root/artifacts/sha256-dd8b2e889961ed5513bd8e8bd6bb2fb27aab76fe61ba6398e86ab6ec708d4b33",
+        "units/root/post_deploy/contexts/sha256-058723e3e5cca589153d8615e13915f9adace3632e5385d3096aba5bce5d20fb",
+        "units/root/post_deploy/bundle.tar.gz",
+        "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+        "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+        "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+        "units/root/post_deploy/assertions/compiled.json",
+        "units/root/post_deploy/events.json",
+        "units/root/post_verify/contexts/sha256-2c9a2c836268ada53119d136b6912a6210e34dfb24d8c6282b7d2f3597ffe258",
+        "units/root/post_verify/bundle.tar.gz",
+        "units/root/post_verify/resource-identities.json",
+        "units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.yaml",
+        "units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.rego",
+        "units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.ast.json",
+        "units/root/post_verify/assertions/compiled.json",
+        "units/root/post_verify/events.json"
+      ],
+      "changed": {},
+      "problems": [],
+      "not_packaged": [
+        {
+          "path": "units/root/plan/sha256-9a0cab9e3780ed7a05399642de6bed920431c7f1d8611054f7d6febcf4a79bdd",
+          "digest": "sha256:9a0cab9e3780ed7a05399642de6bed920431c7f1d8611054f7d6febcf4a79bdd",
+          "size": 14200
+        },
+        {
+          "path": "units/root/plan/bundle.tar.gz",
+          "digest": "sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027",
+          "size": 11586
+        },
+        {
+          "path": "units/root/plan/redaction-policy.json",
+          "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+          "size": 2229
+        },
+        {
+          "path": "units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.yaml",
+          "digest": "sha256:df1f968a05bac6609d45f3815276fa8791de1aa68b066a10a20d4f7922a3dc20",
+          "size": 1007
+        },
+        {
+          "path": "units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.rego",
+          "digest": "sha256:79e6c5591d20d8fe74c9993b777d8b627d50836e9b170618c8a1d873e7a0c3fd",
+          "size": 13295
+        },
+        {
+          "path": "units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.ast.json",
+          "digest": "sha256:96eb8a93f2f806fbb0d5e3fdfef6e4123de724c326bb8c5067fd0eca420c058e",
+          "size": 1639
+        },
+        {
+          "path": "units/root/plan/assertions/compiled.json",
+          "digest": "sha256:7b2ec06f1e3975956a5f48a56617a8c5477344cce8cc8e39a2c51f41fe128db8",
+          "size": 1261
+        },
+        {
+          "path": "units/root/plan/events.json",
+          "digest": "sha256:f7f8e9dd6ba36651abcf1dac3f9dffcb0f7794403a55c2bb121c46fb84a6c9f0",
+          "size": 2004
+        },
+        {
+          "path": "units/root/plan/served-exceptions.json",
+          "digest": "sha256:f9c5db21d30fae556a00dcd04ab923cb7ed9c643003d940fde082d444b7a9005",
+          "size": 157
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-2b97ccb8f725bb92ef25cf86eb75fd9238e1ff857505d2eb0678238b075d6cb4",
+          "digest": "sha256:2b97ccb8f725bb92ef25cf86eb75fd9238e1ff857505d2eb0678238b075d6cb4",
+          "size": 2547
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-9be7a5c76a24e50e9fff617bb3eee3da1f9b9ffceac13cc3540248aff14003a0",
+          "digest": "sha256:9be7a5c76a24e50e9fff617bb3eee3da1f9b9ffceac13cc3540248aff14003a0",
+          "size": 2542
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-63fe70e9b8de5e99c5d3321f45a99db6e9d6911e5fec24b13f4ca3f359d4de49",
+          "digest": "sha256:63fe70e9b8de5e99c5d3321f45a99db6e9d6911e5fec24b13f4ca3f359d4de49",
+          "size": 2566
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-11a46a1850078a623267a5c39186bf5e85a8d72fe1e9942118dfee9b5162cf32",
+          "digest": "sha256:11a46a1850078a623267a5c39186bf5e85a8d72fe1e9942118dfee9b5162cf32",
+          "size": 2550
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-c3696c9e4abeebc49bc5837eabf04fc1f7d0bd22f0b1068573c9ae87a4433a09",
+          "digest": "sha256:c3696c9e4abeebc49bc5837eabf04fc1f7d0bd22f0b1068573c9ae87a4433a09",
+          "size": 2553
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-f7e2d099fe6e501dd2e4876524b23f7d081ca83005e7675522592a0c3ad9e99b",
+          "digest": "sha256:f7e2d099fe6e501dd2e4876524b23f7d081ca83005e7675522592a0c3ad9e99b",
+          "size": 2570
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-2169a743b50c1e5588b29f8a12198595b9bb56f678f126815f15cc1982049cd5",
+          "digest": "sha256:2169a743b50c1e5588b29f8a12198595b9bb56f678f126815f15cc1982049cd5",
+          "size": 2560
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-5ac9f2277d8f5ebe7eecb5ac731b5b5cb3e4d5e5d59c112bf532582b729bbbf9",
+          "digest": "sha256:5ac9f2277d8f5ebe7eecb5ac731b5b5cb3e4d5e5d59c112bf532582b729bbbf9",
+          "size": 2565
+        },
+        {
+          "path": "units/root/pre_deploy/contexts/sha256-b5d5c8d2f4f5dbcdce0a5dafc7f70072bd1300ffe70892c6691a5c2ab06bcd40",
+          "digest": "sha256:b5d5c8d2f4f5dbcdce0a5dafc7f70072bd1300ffe70892c6691a5c2ab06bcd40",
+          "size": 2544
+        },
+        {
+          "path": "units/root/pre_deploy/bundle.tar.gz",
+          "digest": "sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027",
+          "size": 11586
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.yaml",
+          "digest": "sha256:7e723a764f9271738729353cd8e2e1e0e0c3c52b1940c064029e837b6da18823",
+          "size": 1248
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego",
+          "digest": "sha256:c05ae70a8fcde52181e3c53d14ef659557e36ea7d72fb4b92c883104e38260bb",
+          "size": 13563
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.ast.json",
+          "digest": "sha256:60fa3d90f5672f93c7dbec7f5fdf85d62d69e60cdde0c5f9a1934538e9ae6a8d",
+          "size": 2291
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.yaml",
+          "digest": "sha256:8f1cec109642167fe992de5fdbb31f8561da1a3ea899c8e65615d02a1d113491",
+          "size": 704
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.rego",
+          "digest": "sha256:e6e6c86aa30e7d3ccc5a2b63361010d2f9b14818879ef21d3f6f84cbb6a1557a",
+          "size": 12655
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.ast.json",
+          "digest": "sha256:6fb6000a33f9f0fa50f208d270ec3e33f0af5e17a42e93bea203e850e826331d",
+          "size": 376
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.yaml",
+          "digest": "sha256:ca63896645af5b5ea538916d3f1774e90c4f8e48228894f25e731cc8a53941c0",
+          "size": 947
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.rego",
+          "digest": "sha256:39144c442d185ec8c655d399b09b69d732694b4f318bd3458b882598c1a06a6c",
+          "size": 13076
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.ast.json",
+          "digest": "sha256:e59a9a889e879025c996f918c7b58e0e35f8561f65a10ab196473385b8d3c89b",
+          "size": 1061
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.yaml",
+          "digest": "sha256:f67a89c3bb4d3b5208caa37f1b04b15dfdec7ee20ee6b9c7876be688ab02f017",
+          "size": 1680
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.rego",
+          "digest": "sha256:4a4a3c796c4b7555000df5a4b53d0335cf410442dd5aeb8562c6c44ace2d3b6f",
+          "size": 14043
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.ast.json",
+          "digest": "sha256:bf8ce20da34d60a69717317719b6ee4b1b5db7c004aa43ea665b63aa31cf3693",
+          "size": 2704
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.yaml",
+          "digest": "sha256:aed83e806f7867466b2d4a95f07e9a9c3fe247a3c3154445ce14ec4e65880c03",
+          "size": 455
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.rego",
+          "digest": "sha256:e36a529264b72b02b15b845d200de28008dc85fb3584846f0208ae47ad84af34",
+          "size": 12694
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.ast.json",
+          "digest": "sha256:6b675d6b072ff410696de358b298ce9dafcc707b050761f6e98bbe24fc7dff08",
+          "size": 409
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.yaml",
+          "digest": "sha256:9e199ae65aac609ebf7f916a17c4106fd0a59e169cb7ca92adaf33480c131bc6",
+          "size": 597
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.rego",
+          "digest": "sha256:8262424631f62ab77b054ab25774efda20ed6043f421b943c3816c292e49b2dd",
+          "size": 12832
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.ast.json",
+          "digest": "sha256:a37217b319d94fe225b26f1b91641d4d84f4252f198e1b35100d6da36d56619f",
+          "size": 578
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+          "digest": "sha256:f81cf581d428c2d1245451d40890b9b9e9ea00ad7c991a9e688b9313a008b330",
+          "size": 845
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+          "digest": "sha256:eeebbdb9fedbfa66ef0d08d812ad53640b92c0caf9539b65e05acb874413deb6",
+          "size": 13012
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+          "digest": "sha256:6674aaa3d808b412172b7d43705f34028e0b13d51e00cc2ae94e372bc5d5f5a3",
+          "size": 953
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.yaml",
+          "digest": "sha256:17e8e2a4260c304023b8f214af965bc4e9936e49446372e3a6787d97a60d4aed",
+          "size": 600
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.rego",
+          "digest": "sha256:9fc42249edf2e136b7555275b33281bd7c8a1147b5e100d382fd4549d78bbc8b",
+          "size": 12789
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.ast.json",
+          "digest": "sha256:85d7945142f1b9861aa20effbe476ab2f7663ec64ee4a84df77db4bcb9150d98",
+          "size": 543
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.yaml",
+          "digest": "sha256:ab4bd82b64239989caba65b7cf182bfd51803ea6f7bebb84de26cceb0787b53c",
+          "size": 520
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.rego",
+          "digest": "sha256:7e65f0bfe768f16f98757732e1750da8b7f218a441b0c0aa7a8cea00ebee78e3",
+          "size": 12715
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.ast.json",
+          "digest": "sha256:9f2d7dc73f4dee1b5a0fa9f7a0425adecdb8daf218cede01a9974c4d2f1392c8",
+          "size": 439
+        },
+        {
+          "path": "units/root/pre_deploy/assertions/compiled.json",
+          "digest": "sha256:0cfc9ae96bee83103f3cb7a705206b347bd55375b755cd2e9dfbcc19770a05a0",
+          "size": 10508
+        },
+        {
+          "path": "units/root/pre_deploy/events.json",
+          "digest": "sha256:be75cfde3694b70c77d7c99e95e9293262dcf250561095c97d6c9e5678b8c064",
+          "size": 24094
+        },
+        {
+          "path": "units/root/artifacts/sha256-dd8b2e889961ed5513bd8e8bd6bb2fb27aab76fe61ba6398e86ab6ec708d4b33",
+          "digest": "sha256:dd8b2e889961ed5513bd8e8bd6bb2fb27aab76fe61ba6398e86ab6ec708d4b33",
+          "size": 2355
+        },
+        {
+          "path": "units/root/post_deploy/contexts/sha256-058723e3e5cca589153d8615e13915f9adace3632e5385d3096aba5bce5d20fb",
+          "digest": "sha256:058723e3e5cca589153d8615e13915f9adace3632e5385d3096aba5bce5d20fb",
+          "size": 4951
+        },
+        {
+          "path": "units/root/post_deploy/bundle.tar.gz",
+          "digest": "sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027",
+          "size": 11586
+        },
+        {
+          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+          "digest": "sha256:741d762691dbc18a45454f1e7faef58855c9c3e0e9627304cd92028ebb67ac90",
+          "size": 672
+        },
+        {
+          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+          "digest": "sha256:fea3ec6c560381f77d3466b696bdb3e62124f550fd27de31410c86dd1b2491c0",
+          "size": 12920
+        },
+        {
+          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+          "digest": "sha256:ae831be1a7676912aa6dd519efd4654ac3c421ef6ad942dd4bc65595642c3dab",
+          "size": 815
+        },
+        {
+          "path": "units/root/post_deploy/assertions/compiled.json",
+          "digest": "sha256:ee67013333d1d9e4a5ee628c341ac916f0c56001c77465dbe86de37b9782f591",
+          "size": 1384
+        },
+        {
+          "path": "units/root/post_deploy/events.json",
+          "digest": "sha256:c7ad0dbe07aacc57a6ed09f155b2753bcdbda8ea8a915e05c9e9b363156445e2",
+          "size": 2922
+        },
+        {
+          "path": "units/root/post_verify/contexts/sha256-2c9a2c836268ada53119d136b6912a6210e34dfb24d8c6282b7d2f3597ffe258",
+          "digest": "sha256:2c9a2c836268ada53119d136b6912a6210e34dfb24d8c6282b7d2f3597ffe258",
+          "size": 4868
+        },
+        {
+          "path": "units/root/post_verify/bundle.tar.gz",
+          "digest": "sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027",
+          "size": 11586
+        },
+        {
+          "path": "units/root/post_verify/resource-identities.json",
+          "digest": "sha256:44c0d4056dc8a3449fc3439857b98fc5dff1119397ccf67b27e050c2ea7b97b5",
+          "size": 1363
+        },
+        {
+          "path": "units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.yaml",
+          "digest": "sha256:c1adc5a64be294bb4e55eec92930521ed9f02358f41a8deb94b5223ddcf75743",
+          "size": 478
+        },
+        {
+          "path": "units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.rego",
+          "digest": "sha256:f02125d07d79897aba035723a7d8469cb11a956ddfa8a609d23ee9652b667f2e",
+          "size": 12662
+        },
+        {
+          "path": "units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.ast.json",
+          "digest": "sha256:f305049707bd0a5aff172b59003c466b17f119899d507f4add4aa143266d7232",
+          "size": 392
+        },
+        {
+          "path": "units/root/post_verify/assertions/compiled.json",
+          "digest": "sha256:861b3ca622268db73d23b8a62bdb67cb2eac9e04cb08d693b1fca8748abc53fc",
+          "size": 1297
+        },
+        {
+          "path": "units/root/post_verify/events.json",
+          "digest": "sha256:5eb2f3a5f0756b2830104cbcba576e587177b855de8396b532dd29239ac55683",
+          "size": 2347
+        }
+      ],
+      "listing": "units/root/plan/sha256-9a0cab9e3780ed7a05399642de6bed920431c7f1d8611054f7d6febcf4a79bdd sha256:9a0cab9e3780ed7a05399642de6bed920431c7f1d8611054f7d6febcf4a79bdd 14200, units/root/plan/bundle.tar.gz sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027 11586, units/root/plan/redaction-policy.json sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913 2229, units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.yaml sha256:df1f968a05bac6609d45f3815276fa8791de1aa68b066a10a20d4f7922a3dc20 1007, units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.rego sha256:79e6c5591d20d8fe74c9993b777d8b627d50836e9b170618c8a1d873e7a0c3fd 13295, units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.ast.json sha256:96eb8a93f2f806fbb0d5e3fdfef6e4123de724c326bb8c5067fd0eca420c058e 1639, units/root/plan/assertions/compiled.json sha256:7b2ec06f1e3975956a5f48a56617a8c5477344cce8cc8e39a2c51f41fe128db8 1261, units/root/plan/events.json sha256:f7f8e9dd6ba36651abcf1dac3f9dffcb0f7794403a55c2bb121c46fb84a6c9f0 2004, units/root/plan/served-exceptions.json sha256:f9c5db21d30fae556a00dcd04ab923cb7ed9c643003d940fde082d444b7a9005 157, units/root/pre_deploy/contexts/sha256-2b97ccb8f725bb92ef25cf86eb75fd9238e1ff857505d2eb0678238b075d6cb4 sha256:2b97ccb8f725bb92ef25cf86eb75fd9238e1ff857505d2eb0678238b075d6cb4 2547, units/root/pre_deploy/contexts/sha256-9be7a5c76a24e50e9fff617bb3eee3da1f9b9ffceac13cc3540248aff14003a0 sha256:9be7a5c76a24e50e9fff617bb3eee3da1f9b9ffceac13cc3540248aff14003a0 2542, units/root/pre_deploy/contexts/sha256-63fe70e9b8de5e99c5d3321f45a99db6e9d6911e5fec24b13f4ca3f359d4de49 sha256:63fe70e9b8de5e99c5d3321f45a99db6e9d6911e5fec24b13f4ca3f359d4de49 2566, units/root/pre_deploy/contexts/sha256-11a46a1850078a623267a5c39186bf5e85a8d72fe1e9942118dfee9b5162cf32 sha256:11a46a1850078a623267a5c39186bf5e85a8d72fe1e9942118dfee9b5162cf32 2550, units/root/pre_deploy/contexts/sha256-c3696c9e4abeebc49bc5837eabf04fc1f7d0bd22f0b1068573c9ae87a4433a09 sha256:c3696c9e4abeebc49bc5837eabf04fc1f7d0bd22f0b1068573c9ae87a4433a09 2553, units/root/pre_deploy/contexts/sha256-f7e2d099fe6e501dd2e4876524b23f7d081ca83005e7675522592a0c3ad9e99b sha256:f7e2d099fe6e501dd2e4876524b23f7d081ca83005e7675522592a0c3ad9e99b 2570, units/root/pre_deploy/contexts/sha256-2169a743b50c1e5588b29f8a12198595b9bb56f678f126815f15cc1982049cd5 sha256:2169a743b50c1e5588b29f8a12198595b9bb56f678f126815f15cc1982049cd5 2560, units/root/pre_deploy/contexts/sha256-5ac9f2277d8f5ebe7eecb5ac731b5b5cb3e4d5e5d59c112bf532582b729bbbf9 sha256:5ac9f2277d8f5ebe7eecb5ac731b5b5cb3e4d5e5d59c112bf532582b729bbbf9 2565, units/root/pre_deploy/contexts/sha256-b5d5c8d2f4f5dbcdce0a5dafc7f70072bd1300ffe70892c6691a5c2ab06bcd40 sha256:b5d5c8d2f4f5dbcdce0a5dafc7f70072bd1300ffe70892c6691a5c2ab06bcd40 2544, units/root/pre_deploy/bundle.tar.gz sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027 11586, units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.yaml sha256:7e723a764f9271738729353cd8e2e1e0e0c3c52b1940c064029e837b6da18823 1248, units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego sha256:c05ae70a8fcde52181e3c53d14ef659557e36ea7d72fb4b92c883104e38260bb 13563, units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.ast.json sha256:60fa3d90f5672f93c7dbec7f5fdf85d62d69e60cdde0c5f9a1934538e9ae6a8d 2291, units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.yaml sha256:8f1cec109642167fe992de5fdbb31f8561da1a3ea899c8e65615d02a1d113491 704, units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.rego sha256:e6e6c86aa30e7d3ccc5a2b63361010d2f9b14818879ef21d3f6f84cbb6a1557a 12655, units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.ast.json sha256:6fb6000a33f9f0fa50f208d270ec3e33f0af5e17a42e93bea203e850e826331d 376, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.yaml sha256:ca63896645af5b5ea538916d3f1774e90c4f8e48228894f25e731cc8a53941c0 947, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.rego sha256:39144c442d185ec8c655d399b09b69d732694b4f318bd3458b882598c1a06a6c 13076, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.ast.json sha256:e59a9a889e879025c996f918c7b58e0e35f8561f65a10ab196473385b8d3c89b 1061, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.yaml sha256:f67a89c3bb4d3b5208caa37f1b04b15dfdec7ee20ee6b9c7876be688ab02f017 1680, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.rego sha256:4a4a3c796c4b7555000df5a4b53d0335cf410442dd5aeb8562c6c44ace2d3b6f 14043, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.ast.json sha256:bf8ce20da34d60a69717317719b6ee4b1b5db7c004aa43ea665b63aa31cf3693 2704, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.yaml sha256:aed83e806f7867466b2d4a95f07e9a9c3fe247a3c3154445ce14ec4e65880c03 455, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.rego sha256:e36a529264b72b02b15b845d200de28008dc85fb3584846f0208ae47ad84af34 12694, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.ast.json sha256:6b675d6b072ff410696de358b298ce9dafcc707b050761f6e98bbe24fc7dff08 409, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.yaml sha256:9e199ae65aac609ebf7f916a17c4106fd0a59e169cb7ca92adaf33480c131bc6 597, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.rego sha256:8262424631f62ab77b054ab25774efda20ed6043f421b943c3816c292e49b2dd 12832, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.ast.json sha256:a37217b319d94fe225b26f1b91641d4d84f4252f198e1b35100d6da36d56619f 578, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml sha256:f81cf581d428c2d1245451d40890b9b9e9ea00ad7c991a9e688b9313a008b330 845, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego sha256:eeebbdb9fedbfa66ef0d08d812ad53640b92c0caf9539b65e05acb874413deb6 13012, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json sha256:6674aaa3d808b412172b7d43705f34028e0b13d51e00cc2ae94e372bc5d5f5a3 953, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.yaml sha256:17e8e2a4260c304023b8f214af965bc4e9936e49446372e3a6787d97a60d4aed 600, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.rego sha256:9fc42249edf2e136b7555275b33281bd7c8a1147b5e100d382fd4549d78bbc8b 12789, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.ast.json sha256:85d7945142f1b9861aa20effbe476ab2f7663ec64ee4a84df77db4bcb9150d98 543, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.yaml sha256:ab4bd82b64239989caba65b7cf182bfd51803ea6f7bebb84de26cceb0787b53c 520, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.rego sha256:7e65f0bfe768f16f98757732e1750da8b7f218a441b0c0aa7a8cea00ebee78e3 12715, units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.ast.json sha256:9f2d7dc73f4dee1b5a0fa9f7a0425adecdb8daf218cede01a9974c4d2f1392c8 439, units/root/pre_deploy/assertions/compiled.json sha256:0cfc9ae96bee83103f3cb7a705206b347bd55375b755cd2e9dfbcc19770a05a0 10508, units/root/pre_deploy/events.json sha256:be75cfde3694b70c77d7c99e95e9293262dcf250561095c97d6c9e5678b8c064 24094, units/root/artifacts/sha256-dd8b2e889961ed5513bd8e8bd6bb2fb27aab76fe61ba6398e86ab6ec708d4b33 sha256:dd8b2e889961ed5513bd8e8bd6bb2fb27aab76fe61ba6398e86ab6ec708d4b33 2355, units/root/post_deploy/contexts/sha256-058723e3e5cca589153d8615e13915f9adace3632e5385d3096aba5bce5d20fb sha256:058723e3e5cca589153d8615e13915f9adace3632e5385d3096aba5bce5d20fb 4951, units/root/post_deploy/bundle.tar.gz sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027 11586, units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml sha256:741d762691dbc18a45454f1e7faef58855c9c3e0e9627304cd92028ebb67ac90 672, units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego sha256:fea3ec6c560381f77d3466b696bdb3e62124f550fd27de31410c86dd1b2491c0 12920, units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json sha256:ae831be1a7676912aa6dd519efd4654ac3c421ef6ad942dd4bc65595642c3dab 815, units/root/post_deploy/assertions/compiled.json sha256:ee67013333d1d9e4a5ee628c341ac916f0c56001c77465dbe86de37b9782f591 1384, units/root/post_deploy/events.json sha256:c7ad0dbe07aacc57a6ed09f155b2753bcdbda8ea8a915e05c9e9b363156445e2 2922, units/root/post_verify/contexts/sha256-2c9a2c836268ada53119d136b6912a6210e34dfb24d8c6282b7d2f3597ffe258 sha256:2c9a2c836268ada53119d136b6912a6210e34dfb24d8c6282b7d2f3597ffe258 4868, units/root/post_verify/bundle.tar.gz sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027 11586, units/root/post_verify/resource-identities.json sha256:44c0d4056dc8a3449fc3439857b98fc5dff1119397ccf67b27e050c2ea7b97b5 1363, units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.yaml sha256:c1adc5a64be294bb4e55eec92930521ed9f02358f41a8deb94b5223ddcf75743 478, units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.rego sha256:f02125d07d79897aba035723a7d8469cb11a956ddfa8a609d23ee9652b667f2e 12662, units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.ast.json sha256:f305049707bd0a5aff172b59003c466b17f119899d507f4add4aa143266d7232 392, units/root/post_verify/assertions/compiled.json sha256:861b3ca622268db73d23b8a62bdb67cb2eac9e04cb08d693b1fca8748abc53fc 1297, units/root/post_verify/events.json sha256:5eb2f3a5f0756b2830104cbcba576e587177b855de8396b532dd29239ac55683 2347"
+    },
+    {
+      "name": "a_cited_file_with_another_digest",
+      "left_out": [],
+      "changed": {
+        "units/root/artifacts/sha256-740364c662aea5ddc293ca7b472973f259fc15faab4f1a852982a2dbd041588a": {
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      },
+      "problems": [
+        {
+          "reason": "cited_file_differs",
+          "problem": "a file the record cites is not the file the record names",
+          "path": "units/root/artifacts/sha256-740364c662aea5ddc293ca7b472973f259fc15faab4f1a852982a2dbd041588a"
+        }
+      ],
+      "not_packaged": [],
+      "listing": ""
+    },
+    {
+      "name": "a_cited_file_with_another_size",
+      "left_out": [],
+      "changed": {
+        "units/root/plan/sha256-9a0cab9e3780ed7a05399642de6bed920431c7f1d8611054f7d6febcf4a79bdd": {
+          "size": 1
+        }
+      },
+      "problems": [
+        {
+          "reason": "cited_file_differs",
+          "problem": "a file the record cites is not the file the record names",
+          "path": "units/root/plan/sha256-9a0cab9e3780ed7a05399642de6bed920431c7f1d8611054f7d6febcf4a79bdd"
+        }
+      ],
+      "not_packaged": [],
+      "listing": ""
+    }
+  ]
+}

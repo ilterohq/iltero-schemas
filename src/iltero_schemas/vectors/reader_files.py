@@ -19,7 +19,7 @@ from iltero_schemas.change_types.image.build import ImageBuild
 from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.change_types.image.kept_build_metadata import build_metadata_reference
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.iac.post_verify_identities import POST_VERIFY_IDENTITIES_REF_ID
 from iltero_schemas.models.image.cited_scans import cited_files
@@ -174,7 +174,7 @@ def reader_kept_files(document: Mapping[str, Any], by_path: Mapping[str, bytes])
     """The files a reader gives the checks of the record ``document``, from the files it kept ``by_path``: whatever
     path its register names each by, as a packaged record names them too. A file the record cites but did not keep is
     not given, so the checks that read it report it missing."""
-    record = CAR.model_validate(document)
+    record = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     kept = {ref.digest: by_path[ref.path] for ref in record.evidence_refs if ref.path in by_path}
     # An image build or deploy keeps no IaC scanner report, so its kept reports are its scans'.
     return dataclasses.replace(

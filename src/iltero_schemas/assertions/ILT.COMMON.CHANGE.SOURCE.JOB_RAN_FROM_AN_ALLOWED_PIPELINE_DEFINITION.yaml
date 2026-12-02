@@ -1,0 +1,55 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION
+  version: "1.0.0"
+  title: The job that deploys the change ran from a pipeline definition its environment lists, and the environment lists some
+  remediation: List the pipeline definitions the environment allows, each pinned to a commit where it is shared, and run the change from one of them.
+spec:
+  change_type: null
+  stage: pre_deploy
+  target:
+    kind: change
+  assert:
+    exists:
+      in: organization_scope.environment.allowed_pipeline_definitions
+      where:
+        any:
+          - all:
+              - path: item.repository
+                equal:
+                  path: verified_source.job_definition.repository
+              - path: item.path
+                equal:
+                  path: verified_source.job_definition.path
+              - any:
+                  - all:
+                      - path: item.ref
+                        not_equal: null
+                      - path: item.ref
+                        equal:
+                          path: verified_source.job_definition.ref
+                  - all:
+                      - path: item.commit
+                        not_equal: null
+                      - path: item.commit
+                        equal:
+                          path: verified_source.job_definition.commit
+          - all:
+              - path: verified_source.job_definition_admitted_by_protected_tag
+                not_equal: null
+              - path: verified_source.job_definition_admitted_by_protected_tag.repository
+                equal:
+                  path: verified_source.job_definition.repository
+              - path: verified_source.job_definition_admitted_by_protected_tag.path
+                equal:
+                  path: verified_source.job_definition.path
+              - path: item.repository
+                equal:
+                  path: verified_source.job_definition.repository
+              - path: item.path
+                equal:
+                  path: verified_source.job_definition.path
+              - path: item.ref
+                equal:
+                  path: verified_source.job_definition_admitted_by_protected_tag.ref

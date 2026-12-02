@@ -20,7 +20,7 @@ from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.change_type import IAC_CHANGE_TYPE
 from iltero_schemas.models.common.exception_terms import FailureOrder, NotInForceReason, ScopeKey
 from iltero_schemas.models.common.fields import AssertionRef, Identifier, Identity
-from iltero_schemas.models.common.server_facts import Engine
+from iltero_schemas.models.common.server_held_parts import Engine
 from iltero_schemas.models.common.subjects import ADDRESS_IDENTITY_SCHEMES
 
 if TYPE_CHECKING:

@@ -8,11 +8,11 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:8df71992e1129c4dae6b3750918e1d189e922dd6ae72db49199fafb83831b5c3"
+assertion_source_digest := "sha256:095ed3fdeff7ea6583e046a5ffb52b2b14e495c0c045c40edb56e7ce47608ac3"
 
 _has_when := true
 
-_guard := predicate("not_equal", lookup("apply_job_facts.flow"), literal("plan_and_apply_in_one_job"))
+_guard := predicate("not_equal", lookup("apply_job_details.flow"), literal("plan_and_apply_in_one_job"))
 
 _check := predicate("equal", lookup("replan_check.differences_count"), literal(0))
 

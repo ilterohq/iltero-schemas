@@ -1,6 +1,6 @@
 {
-  "description": "Each case gives the apply job's facts (the facts below with set applied by JSON Pointer, or its own facts) and the approvals, and the apply_job_timing every reader works out from them: the plan's age in whole seconds rounded up, and the approvals of the apply job given before, and at or after, the plan-stage record was accepted.",
-  "facts": {
+  "description": "Each case gives the apply job's details (the details below with set applied by JSON Pointer, or its own details) and the approvals, and the apply_job_timing every reader works out from them: the plan's age in whole seconds rounded up, and the approvals of the apply job given before, and at or after, the plan-stage record was accepted.",
+  "details": {
     "flow": "apply_in_a_later_job",
     "apply_job": {
       "ci_run_id": "9876543",
@@ -14,7 +14,7 @@
       "artifact_digest": "sha256:5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
     },
     "plan_stage_record_accepted_at": "2026-09-21T00:00:00Z",
-    "facts_issued_at": "2026-09-22T00:00:00Z",
+    "reply_issued_at": "2026-09-22T00:00:00Z",
     "plan_age_limit": {
       "seconds": 86400,
       "source": "server_default",
@@ -47,7 +47,7 @@
     {
       "name": "plan_age_one_nanosecond_over_the_limit",
       "set": {
-        "/facts_issued_at": "2026-09-22T00:00:00.000000001Z"
+        "/reply_issued_at": "2026-09-22T00:00:00.000000001Z"
       },
       "approvals": [],
       "expected": {
@@ -60,7 +60,7 @@
       "name": "plan_age_from_times_of_one_and_nine_fraction_digits",
       "set": {
         "/plan_stage_record_accepted_at": "2026-09-21T00:00:00.5Z",
-        "/facts_issued_at": "2026-09-22T00:00:00.123456789Z"
+        "/reply_issued_at": "2026-09-22T00:00:00.123456789Z"
       },
       "approvals": [],
       "expected": {
@@ -187,7 +187,7 @@
       }
     },
     {
-      "name": "approval_of_the_apply_job_timed_exactly_when_the_facts_were_issued",
+      "name": "approval_of_the_apply_job_timed_exactly_when_the_details_were_issued",
       "set": {},
       "approvals": [
         {
@@ -253,24 +253,24 @@
       }
     },
     {
-      "name": "apply_job_facts_the_server_could_not_supply",
-      "facts": {
+      "name": "apply_job_details_the_server_could_not_supply",
+      "details": {
         "__unknown": true,
-        "reason": "server_facts_unavailable"
+        "reason": "not_supplied_by_the_server"
       },
       "approvals": [],
       "expected": {
         "plan_age_seconds": {
           "__unknown": true,
-          "reason": "server_facts_unavailable"
+          "reason": "not_supplied_by_the_server"
         },
         "approvals_given_before_plan_stage_record_accepted": {
           "__unknown": true,
-          "reason": "server_facts_unavailable"
+          "reason": "not_supplied_by_the_server"
         },
         "approvals_given_after_plan_stage_record_accepted": {
           "__unknown": true,
-          "reason": "server_facts_unavailable"
+          "reason": "not_supplied_by_the_server"
         }
       }
     },
@@ -279,17 +279,17 @@
       "set": {},
       "approvals": {
         "__unknown": true,
-        "reason": "server_facts_unavailable"
+        "reason": "not_supplied_by_the_server"
       },
       "expected": {
         "plan_age_seconds": 86400,
         "approvals_given_before_plan_stage_record_accepted": {
           "__unknown": true,
-          "reason": "server_facts_unavailable"
+          "reason": "not_supplied_by_the_server"
         },
         "approvals_given_after_plan_stage_record_accepted": {
           "__unknown": true,
-          "reason": "server_facts_unavailable"
+          "reason": "not_supplied_by_the_server"
         }
       }
     }

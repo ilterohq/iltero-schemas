@@ -4,21 +4,21 @@
       {
         "predicate": {
           "op": "equal",
-          "path": "apply_job_facts.rendered_plan.digest",
+          "path": "apply_job_details.rendered_plan.digest",
           "ref": "plan.digest"
         }
       },
       {
         "predicate": {
           "op": "equal",
-          "path": "apply_job_facts.rendered_plan.digest_version",
+          "path": "apply_job_details.rendered_plan.digest_version",
           "ref": "plan.digest_version"
         }
       },
       {
         "predicate": {
           "op": "equal",
-          "path": "apply_job_facts.rendered_plan.tool",
+          "path": "apply_job_details.rendered_plan.tool",
           "ref": "plan.tool"
         }
       }
@@ -38,7 +38,7 @@
     "predicate": {
       "literal": "plan_and_apply_in_one_job",
       "op": "not_equal",
-      "path": "apply_job_facts.flow"
+      "path": "apply_job_details.flow"
     }
   }
 }

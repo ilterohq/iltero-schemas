@@ -22,7 +22,7 @@ Rules enforced when a mapping is read rather than when a run uses it:
 * a tool's check is used once per stage across the whole mapping;
 * an entry reads input its stage stands for (``STAGE_INPUT_KINDS``): a result about the configuration never
   decides anything the plan settles, and only deployed resources decide a running state;
-* no entry decides an assertion in ``NOT_DECIDED_BY_SCANNERS``: a built-in, or one decided from facts no scanner
+* no entry decides an assertion in ``NOT_DECIDED_BY_SCANNERS``: a built-in, or one decided from values no scanner
   reports.
 
 That an entry's stage is one of the assertion's stages needs the assertion's

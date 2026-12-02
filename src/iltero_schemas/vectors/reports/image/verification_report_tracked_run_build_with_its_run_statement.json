@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:32858d5a4b5b2f1d2cad620baf653022bcd73de2d874cec6e3367389f7f7c8b6"
+    "digest": "sha256:bbf996df5d3e790949d6520e1b859c248170f6b726f9752cf14b57cc83f35213"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,16 +23,19 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:06ba1a81b2c9b663948e5d34734fdd0b2511eca371c53b0da8d053cbd920d6df",
+    "digest": "sha256:a17c96d93a3321ba32135223e7647b872e9b7a2c5ab0962773b37b32498b64cb",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
-      "ending_reason": "closed_by_the_pipeline",
+      "ending_reason": "completed",
       "ended_at": "2026-11-10T08:30:00.000Z",
+      "units": 1,
       "unanswered_results": 0,
       "stages_never_accepted": 0,
-      "documents_never_accepted": 0
+      "documents_never_accepted": 0,
+      "upload_budget_exceeded": null
     },
+    "replaces": null,
     "problems": [],
     "notes": [],
     "not_compared": []
@@ -49,7 +52,7 @@
     "source_identity": {
       "state": "verified",
       "reason": "run_statement",
-      "detail": "the record names no repository, so only its commit is verified"
+      "detail": "the record names no repository, so only its commit is verified; the pipeline definition the CI system's identity token named for each job: acme/app/.github/workflows/build.yml at refs/heads/main (commit 522bcd2faf422c60b9d20e64d7cd6d56600aec97)"
     },
     "approval_identity": {
       "state": "not_assessed",

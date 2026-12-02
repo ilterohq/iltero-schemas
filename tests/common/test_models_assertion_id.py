@@ -65,7 +65,13 @@ def test_an_id_of_the_positional_form_is_accepted(
         ("ILT.IAC.RESOURCE.GCP.RDS.X", "iac_change", "resource", "aws", "fourth segment must be AWS"),
         ("ILT.COMMON.CHANGE.WINDOW.X", None, "change", None, "area must be one of"),
         ("A." + "B" * SEGMENT_MAX_LENGTH + "X.CHANGE.TEST.X", None, "change", None, "each segment"),
-        ("ACME.COMMON.CHANGE.TEST." + "X" * ASSERTION_ID_MAX_LENGTH, None, "change", None, "at most 96"),
+        (
+            "ACME.COMMON.CHANGE.TEST." + "X" * ASSERTION_ID_MAX_LENGTH,
+            None,
+            "change",
+            None,
+            f"at most {ASSERTION_ID_MAX_LENGTH}",
+        ),
     ],
 )
 def test_an_id_that_does_not_say_what_it_checks_is_refused(

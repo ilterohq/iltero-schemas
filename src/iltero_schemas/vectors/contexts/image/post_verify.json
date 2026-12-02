@@ -18,7 +18,11 @@
       "name": "production",
       "production": {
         "__unknown": true,
-        "reason": "server_facts_unavailable"
+        "reason": "not_supplied_by_the_server"
+      },
+      "allowed_pipeline_definitions": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
       }
     }
   },
@@ -35,7 +39,7 @@
     },
     "build": {
       "__unknown": true,
-      "reason": "server_facts_unavailable"
+      "reason": "not_supplied_by_the_server"
     }
   },
   "plan": null,
@@ -140,7 +144,7 @@
   "verified_source": null,
   "attestation_outcome": null,
   "commit_review": null,
-  "apply_job_facts": null,
+  "apply_job_details": null,
   "apply_job_timing": null,
   "replan_check": null
 }

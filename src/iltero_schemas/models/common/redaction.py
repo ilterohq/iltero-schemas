@@ -167,9 +167,9 @@ class RedactionPolicyDocument(StrictModel):
     exempt_paths: Annotated[list[ExemptPathRule], Field(max_length=MAX_POLICY_PATHS)]
 
 
-# What a stage redacted: what the plan stage observed, the facts the pre-deploy stage was given, the deployment the
+# What a stage redacted: what the plan stage observed, the parts the pre-deploy stage was given, the deployment the
 # post-deploy stage read, or the drift check the post-verify stage read.
-RedactedKind = Literal["observation", "facts", "deployment", "drift_check", "post_apply_resources"]
+RedactedKind = Literal["observation", "given_parts", "deployment", "drift_check", "post_apply_resources"]
 
 
 class RedactedInput(StrictModel):
@@ -275,6 +275,6 @@ def check_value_changes(report: RedactionReport) -> None:
             )
 
 
-# A name that may have been redacted: a redacted name is still a fact about the resource.
+# A name that may have been redacted: a redacted name is still a value about the resource.
 MaybeRedacted = Identifier | RedactedMarker
 MaybeRedactedAddress = Address | RedactedMarker

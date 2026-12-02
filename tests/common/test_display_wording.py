@@ -13,7 +13,7 @@ import pytest
 from iltero_schemas.display import DISPLAY_WORDS, render
 from iltero_schemas.display.model import Word
 
-COMPLIANCE = "A record states facts; it never establishes compliance with a framework."
+COMPLIANCE = "A record says what was checked and how it came out; it never establishes compliance with a framework."
 LOCAL_RUN = "opened by the CLI, not by a server"
 
 
@@ -51,6 +51,8 @@ def _sentence_paths(node: Any, path: str = "") -> Iterator[str]:
 
 
 SENTENCE_PATHS = list(_sentence_paths(DUMPED))
+# The two lines of an audit package report printed after a name or a path, which are phrases and not sentences.
+REPORT_LINES = {"/audit_package/no_run", "/audit_package/server_file"}
 
 
 def test_the_file_holds_text() -> None:
@@ -175,7 +177,7 @@ def test_one_icon_has_one_plain_mark_everywhere() -> None:
 
 def test_every_sentence_is_a_full_sentence() -> None:
     assert len(SENTENCE_PATHS) > 200
-    for path in SENTENCE_PATHS:
+    for path in set(SENTENCE_PATHS) - REPORT_LINES:
         text = TEXTS[path]
         assert text[0].isupper() and text.endswith("."), path
 

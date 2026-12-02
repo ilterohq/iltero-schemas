@@ -6,11 +6,12 @@ from __future__ import annotations
 import copy
 import json
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Literal
 
 import pytest
 
 from iltero_schemas.canonical import canonical_bytes, digest
+from iltero_schemas.models.common import kept_inputs
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import MAX_INPUT_BYTES
 from iltero_schemas.models.common.kept_input_reader import (
@@ -22,18 +23,25 @@ from iltero_schemas.models.common.kept_input_reader import (
 from iltero_schemas.models.common.kept_inputs import (
     ANOTHER_APPLY_JOB,
     ANOTHER_CHANGE,
+    ANOTHER_COMMIT_REVIEW,
     ANOTHER_DEPLOYMENT,
     ANOTHER_DRIFT_CHECK,
     ANOTHER_ENVIRONMENT,
     GIVEN_FILE_DIGESTS_OF_ANOTHER_RUN,
+    PRE_DEPLOY_GIVEN_PARTS_DIGEST_NOT_OF_THE_INPUTS,
+    PRE_DEPLOY_INPUT_LACKS_A_GIVEN_PART,
+    PRE_DEPLOY_INPUTS_HOLD_DIFFERENT_GIVEN_PARTS,
     REPORT_NOT_KEPT,
     kept_input_problems,
 )
+from iltero_schemas.profiles.stage import pre_deploy_given_parts
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from tests.conftest import VECTORS
 from tests.records import keep_events_files
+from tests.server_runs import SERVED_ALLOWED_PIPELINE_DEFINITIONS
 
 RECORD: dict[str, Any] = json.loads((VECTORS / "records" / "iac" / "local_run.json").read_text(encoding="utf-8"))
+ACTIVITY: Literal["iac_change"] = "iac_change"
 CONTEXT: dict[str, Any] = json.loads((VECTORS / "contexts" / "iac" / "plan_resource.json").read_text(encoding="utf-8"))
 
 
@@ -226,7 +234,7 @@ def test_an_input_naming_the_reports_the_records_build_names_has_no_problem() ->
 
 
 def test_an_input_that_says_otherwise_whether_the_environment_is_production_is_listed() -> None:
-    context = _about_the_record(production=True)
+    context = _about_the_record(production=True, allowed_pipeline_definitions=SERVED_ALLOWED_PIPELINE_DEFINITIONS)
     assert _problems(context) == _everywhere(context, ANOTHER_ENVIRONMENT)
 
 
@@ -237,7 +245,9 @@ def test_an_input_about_another_change_is_listed() -> None:
 
 
 def test_one_kept_input_named_by_several_evaluations_is_listed_at_each() -> None:
-    problems = _problems(_about_the_record(production=False))
+    problems = _problems(
+        _about_the_record(production=False, allowed_pipeline_definitions=SERVED_ALLOWED_PIPELINE_DEFINITIONS)
+    )
     assert len(problems) > 1 and {what for _, what in problems} == {ANOTHER_ENVIRONMENT}
 
 
@@ -248,12 +258,118 @@ def test_an_input_larger_than_an_input_may_be_is_listed_unread() -> None:
     assert kept_input_problems(car, {named: b" " * (MAX_INPUT_BYTES + 1)}) == _everywhere(context, INPUT_TOO_LARGE)
 
 
-def test_an_input_whose_apply_job_facts_or_approvals_are_not_the_ones_its_stage_kept_is_listed() -> None:
+def test_an_input_whose_apply_job_details_or_approvals_are_not_the_ones_its_stage_kept_is_listed() -> None:
     name = "iac/tracked_run_deployed"
     record = json.loads((VECTORS / "records" / f"{name}.json").read_text(encoding="utf-8"))
     kept = kept_files_by_digest(name)
     assert kept_input_problems(CAR.model_validate(record), kept) == []
-    record["stages"]["pre_deploy"]["apply_job_facts"]["plan_age_limit"]["seconds"] = 3600
+    record["stages"]["pre_deploy"]["apply_job_details"]["plan_age_limit"]["seconds"] = 3600
     pre_deploy = [index for index, event in enumerate(record["events"]) if event["evaluation"]["stage"] == "pre_deploy"]
     problems = kept_input_problems(CAR.model_validate(record, context={SKIP_INTEGRITY_CHECKS: True}), kept)
     assert problems == [(f"events.{index}.provenance.input_digest", ANOTHER_APPLY_JOB) for index in pre_deploy]
+
+
+def _record_with_one_pre_deploy_input_holding_another_ci_run_attempt() -> tuple[CAR, dict[str, bytes]]:
+    """The tracked infrastructure change whose first pre-deploy evaluation names an input naming another attempt of the
+    CI job, beside the others that name the first, with the files kept by digest."""
+    name = "iac/tracked_run_deployed"
+    record = json.loads((VECTORS / "records" / f"{name}.json").read_text(encoding="utf-8"))
+    kept = kept_files_by_digest(name)
+    first = next(event for event in record["events"] if event["evaluation"]["stage"] == "pre_deploy")
+    context = json.loads(kept[first["provenance"]["input_digest"]])
+    context["verified_source"]["ci_run_attempt"] = 2
+    data = canonical_bytes(context)
+    old = next(ref for ref in record["evidence_refs"] if ref["digest"] == first["provenance"]["input_digest"])
+    first["provenance"]["input_digest"] = digest(data)
+    hex_digest = digest(data).removeprefix("sha256:")
+    record["evidence_refs"].append(
+        {
+            **old,
+            "digest": digest(data),
+            "size_bytes": len(data),
+            "ref_id": f"sha256-{hex_digest}",
+            "path": f"units/root/pre_deploy/contexts/sha256-{hex_digest}",
+        }
+    )
+    keep_events_files(record)
+    return CAR.model_validate(record, context={SKIP_INTEGRITY_CHECKS: True}), {**kept, digest(data): data}
+
+
+def test_pre_deploy_inputs_that_hold_different_given_parts_are_listed_as_one_problem() -> None:
+    car, kept = _record_with_one_pre_deploy_input_holding_another_ci_run_attempt()
+    problems = kept_input_problems(car, kept)
+    assert problems == [("stages.pre_deploy.redaction.input.digest", PRE_DEPLOY_INPUTS_HOLD_DIFFERENT_GIVEN_PARTS)]
+
+
+@pytest.mark.parametrize("name", ["iac/tracked_run_deployed", "image/tracked_run_deploy_rolled_out"])
+def test_a_pre_deploy_stage_naming_a_digest_of_other_given_parts_is_listed(name: str) -> None:
+    record = json.loads((VECTORS / "records" / f"{name}.json").read_text(encoding="utf-8"))
+    kept = kept_files_by_digest(name)
+    assert kept_input_problems(CAR.model_validate(record), kept) == []
+    record["stages"]["pre_deploy"]["redaction"]["input"]["digest"] = "sha256:" + "0" * 64
+    car = CAR.model_validate(record, context={SKIP_INTEGRITY_CHECKS: True})
+    where = "stages.pre_deploy.redaction.input.digest"
+    assert kept_input_problems(car, kept) == [(where, PRE_DEPLOY_GIVEN_PARTS_DIGEST_NOT_OF_THE_INPUTS)]
+
+
+@pytest.mark.parametrize("name", ["iac/tracked_run_deployed", "image/tracked_run_deploy_rolled_out"])
+def test_an_input_whose_commit_review_is_not_the_one_its_stage_kept_is_listed(name: str) -> None:
+    record = json.loads((VECTORS / "records" / f"{name}.json").read_text(encoding="utf-8"))
+    kept = kept_files_by_digest(name)
+    record["stages"]["pre_deploy"]["commit_review"]["host_reading_id"] = "5c2e3d4f-6a71-4829-9b0c-1d2e3f4a5b6c"
+    car = CAR.model_validate(record, context={SKIP_INTEGRITY_CHECKS: True})
+    pre_deploy = [index for index, event in enumerate(record["events"]) if event["evaluation"]["stage"] == "pre_deploy"]
+    problems = kept_input_problems(car, kept)
+    assert problems == [(f"events.{index}.provenance.input_digest", ANOTHER_COMMIT_REVIEW) for index in pre_deploy]
+
+
+def _record_whose_first_pre_deploy_evaluation_names_a_post_deploy_input(
+    edit: Callable[[dict[str, Any]], None],
+) -> tuple[CAR, dict[str, bytes], int]:
+    """The tracked infrastructure change whose first pre-deploy evaluation names the input of its post-deploy stage,
+    written without the parts a pre-deploy stage is given, then changed by
+    ``edit``, with the files kept by digest and the index of that evaluation."""
+    name = "iac/tracked_run_deployed"
+    record = json.loads((VECTORS / "records" / f"{name}.json").read_text(encoding="utf-8"))
+    kept = kept_files_by_digest(name)
+    first = next(index for index, event in enumerate(record["events"]) if event["evaluation"]["stage"] == "pre_deploy")
+    post_deploy = next(event for event in record["events"] if event["evaluation"]["stage"] == "post_deploy")
+    context = json.loads(kept[post_deploy["provenance"]["input_digest"]])
+    for part in pre_deploy_given_parts(ACTIVITY):
+        del context[part]
+    edit(context)
+    data = canonical_bytes(context)
+    old = next(ref for ref in record["evidence_refs"] if ref["digest"] == post_deploy["provenance"]["input_digest"])
+    record["events"][first]["provenance"]["input_digest"] = digest(data)
+    hex_digest = digest(data).removeprefix("sha256:")
+    if digest(data) != old["digest"]:
+        record["evidence_refs"].append(
+            {
+                **old,
+                "digest": digest(data),
+                "size_bytes": len(data),
+                "ref_id": f"sha256-{hex_digest}",
+                "path": f"units/root/pre_deploy/contexts/sha256-{hex_digest}",
+            }
+        )
+    keep_events_files(record)
+    return CAR.model_validate(record, context={SKIP_INTEGRITY_CHECKS: True}), {**kept, digest(data): data}, first
+
+
+def test_a_pre_deploy_input_that_omits_a_given_part_is_listed_and_does_not_stop_the_check(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The input is written for another stage, so its re-plan check would be listed first; this test is of what follows.
+    monkeypatch.setattr(kept_inputs, "_problem", lambda _car, _stage, _context: None)
+    car, kept, first = _record_whose_first_pre_deploy_evaluation_names_a_post_deploy_input(_unchanged)
+    problems = kept_input_problems(car, kept)
+    assert (f"events.{first}.provenance.input_digest", PRE_DEPLOY_INPUT_LACKS_A_GIVEN_PART) in problems
+
+
+def test_a_pre_deploy_input_with_another_problem_is_not_compared_for_its_given_parts() -> None:
+    car, kept, first = _record_whose_first_pre_deploy_evaluation_names_a_post_deploy_input(
+        _set("organization_scope.environment.production", not RECORD["subject"]["environment"]["production"])
+    )
+    problems = kept_input_problems(car, kept)
+    assert (f"events.{first}.provenance.input_digest", ANOTHER_ENVIRONMENT) in problems
+    assert PRE_DEPLOY_INPUT_LACKS_A_GIVEN_PART not in {what for _, what in problems}

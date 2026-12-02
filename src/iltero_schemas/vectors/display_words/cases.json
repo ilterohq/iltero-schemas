@@ -4,7 +4,7 @@
       "name": "compliance_sentence",
       "entry": "/always_shown/compliance",
       "values": {},
-      "text": "A record states facts; it never establishes compliance with a framework."
+      "text": "A record says what was checked and how it came out; it never establishes compliance with a framework."
     },
     {
       "name": "served_exception",
@@ -151,6 +151,16 @@
       "text": "The run statement is signed by Example Corp's server, key example-run-statements-1, which the operator trust file ops/trust.json lists (sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597); Iltero did not sign it."
     },
     {
+      "name": "reissued_run_statement",
+      "entry": "/reissued_run_statement/signing_key_revoked",
+      "values": {
+        "reissued_at": "2026-11-27T12:00:00Z",
+        "replaced_digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "replaced_key_id": "iltero-run-statements-2026"
+      },
+      "text": "This run statement replaces the statement sha256:abababababababababababababababababababababababababababababababab, whose key iltero-run-statements-2026 was revoked: the server re-issued it at 2026-11-27T12:00:00Z by the server's clock, after the run ended, signed with another key than iltero-run-statements-2026. It shows what the server's records said when it was re-issued. The verifier did not compare it with the statement it replaces."
+    },
+    {
       "name": "result_status_word",
       "entry": "/result_statuses/fail/sentence",
       "values": {},
@@ -166,7 +176,7 @@
       "name": "status_reason_group",
       "entry": "/status_reason_groups/not_supplied/sentence",
       "values": {},
-      "text": "A fact the rule needs was not supplied."
+      "text": "A value the rule needs was not supplied."
     },
     {
       "name": "verdict_reason",
@@ -420,6 +430,67 @@
         "exception": ""
       },
       "refused": "the value for exception is empty, and a sentence never shows a gap"
+    },
+    {
+      "name": "audit_package_checks",
+      "entry": "/audit_package/checks",
+      "values": {},
+      "text": "Verifying an audit package checks that its list of files is signed by a key trusted for audit packages, that the archive holds exactly the listed files with their digests and sizes, and, for each run, that its run statement verifies, its run ended inside the package's period and was opened by the package's server, and each unit folder holds the record the statement names for that unit. A run or record is shown to hold only where its own lines report no problem."
+    },
+    {
+      "name": "audit_package_does_not_prove_every_run",
+      "entry": "/audit_package/does_not_prove/0",
+      "values": {},
+      "text": "Verifying an audit package does not show that the package holds every run of the period."
+    },
+    {
+      "name": "audit_package_does_not_prove_compliance",
+      "entry": "/audit_package/does_not_prove/4",
+      "values": {},
+      "text": "It does not show that any change met its checks: a record says what was checked and how it came out; it never establishes compliance with a framework."
+    },
+    {
+      "name": "audit_package_does_not_prove_earlier_records",
+      "entry": "/audit_package/does_not_prove/5",
+      "values": {},
+      "text": "The package holds only the record that counts for each unit; earlier stage records and refused uploads appear only as digests in the run statement."
+    },
+    {
+      "name": "audit_package_record_with_its_cited_files",
+      "entry": "/audit_package/record_with_its_cited_files",
+      "values": {},
+      "text": "Every file this record cites is in the audit package and is the file the record names."
+    },
+    {
+      "name": "audit_package_record_without_its_cited_files",
+      "entry": "/audit_package/record_without_its_cited_files",
+      "values": {
+        "unit": "root",
+        "files": "units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12",
+        "record_verify_command": "the verify command of your Iltero tool"
+      },
+      "text": "This record is the one the run statement names for unit root, and it differs from the statement in nothing that could be compared without its cited files; the comparisons that need those files were not made. It was given no trust level and no properties, because these files it cites are not in the package: units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12. The package does not say whether or where they are kept. To finish the check, get them and verify this record with its run statement using the verify command of your Iltero tool."
+    },
+    {
+      "name": "audit_package_record_without_its_cited_files_no_unit_refused",
+      "entry": "/audit_package/record_without_its_cited_files",
+      "values": {
+        "files": "a b 1",
+        "record_verify_command": "verify"
+      },
+      "refused": "the sentence needs a value for its placeholder unit"
+    },
+    {
+      "name": "audit_package_no_run",
+      "entry": "/audit_package/no_run",
+      "values": {},
+      "text": "the audit package holds no run"
+    },
+    {
+      "name": "audit_package_server_file",
+      "entry": "/audit_package/server_file",
+      "values": {},
+      "text": "a file the server added; verify checks its digest and size only"
     }
   ]
 }

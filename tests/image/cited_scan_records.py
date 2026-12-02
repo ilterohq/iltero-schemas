@@ -30,6 +30,7 @@ from iltero_schemas.redaction.common.policy import BUILT_IN_REDACTION_POLICY
 from iltero_schemas.scanners import SCANNER_PIN_DIGEST
 from tests.conftest import VECTORS
 from tests.image.vulnerability_scan_records import entry, run_details
+from tests.server_runs import SERVED_ALLOWED_PIPELINE_DEFINITIONS
 
 # The image deploy activity once its pre-deploy stage keeps scanner reports.
 SCANNING_DEPLOY = dataclasses.replace(IMAGE_DEPLOY, stages_that_keep_scanner_reports=frozenset({Stage.PRE_DEPLOY}))
@@ -181,7 +182,11 @@ def with_kept_input(car: CAR, part: Any) -> tuple[CAR, dict[str, bytes]]:
     assert isinstance(car.change, ImageDeploy) and car.change.build is not None
     context = json.loads((VECTORS / "contexts" / "image" / "pre_deploy_change.json").read_bytes())
     context["change"]["build"] = car.change.build.model_dump(mode="json")
-    context["organization_scope"]["environment"] = {"name": "production", "production": True}
+    context["organization_scope"]["environment"] = {
+        "name": "production",
+        "production": True,
+        "allowed_pipeline_definitions": SERVED_ALLOWED_PIPELINE_DEFINITIONS,
+    }
     context.update(evaluations=[], approvals=[], vulnerability_findings=part)
     data = canonical_bytes(context)
     index = next(i for i, event in enumerate(car.events) if event.evaluation.stage is Stage.PRE_DEPLOY)

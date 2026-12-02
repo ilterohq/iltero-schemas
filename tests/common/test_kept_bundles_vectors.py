@@ -69,6 +69,13 @@ def test_the_kept_bundle_check_lists_the_problems_each_case_names(case: dict[str
     assert problems_of(case) == case["problems"]
 
 
+def test_a_tarball_pinned_with_an_audit_package_key_is_refused_as_not_for_signing_assertion_bundles() -> None:
+    (case,) = [case for case in CASES if case["name"] == "tarball_pinned_with_an_audit_package_key"]
+    assert {key.purpose for key in TRUST_SETS[case["trust_set"]].values()} == {"audit_package"}
+    refused = "is the stage's served bundle tarball, and the key the stage names is not for signing assertion bundles"
+    assert {message for _, message in problems_of(case)} == {refused}
+
+
 def test_every_change_type_has_a_record_whose_kept_bundles_hold_every_module_its_events_ran() -> None:
     assert {case["vector"].split("/")[0] for case in CASES if case["problems"] == []} == set(CHANGE_TYPES)
 

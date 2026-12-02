@@ -184,6 +184,8 @@
   "tool": "checkov",
   "tool_parsing_errors": 0,
   "tool_version": "3.3.8",
-  "unreadable_results": 0,
+  "malformed_results": 0,
+  "redacted_results": 0,
+  "results_about_other_inputs": 0,
   "written_configuration_results": 0
 }

@@ -219,6 +219,26 @@ class PropertyWords(StrictModel):
         return self
 
 
+class AuditPackageWords(StrictModel):
+    """The sentences a reader prints when it verifies an audit package (``audit_package.runs`` and
+    ``audit_package.cited_files``).
+
+    ``checks``: what verifying checks. ``does_not_prove``: what it does not show, one sentence each, printed after
+    ``checks``. ``record_with_its_cited_files``: a record whose cited files are all in the package.
+    ``record_without_its_cited_files``: a record whose cited files are not, with the placeholders ``unit``, ``files``
+    (each file as its path, digest and size, separated by commas) and ``record_verify_command`` (the command of the
+    reader's own tool that verifies a record with its run statement: the contract names none). ``no_run``: a package
+    that holds no run. ``server_file``: printed after each file the server added.
+    """
+
+    checks: Text
+    does_not_prove: list[Text]
+    record_with_its_cited_files: Text
+    record_without_its_cited_files: Text
+    no_run: Text
+    server_file: Text
+
+
 class DisplayWords(StrictModel):
     """The display words file's shape. That it has exactly one entry for each code the contract defines, and none
     extra, is ``complete.completeness_problems``, which ``words.read_display_words`` applies."""
@@ -233,7 +253,11 @@ class DisplayWords(StrictModel):
     notes: Notes
     trust_levels: dict[str, TrustLevelWords]
     signed_by: dict[str, Text]
+    # Beside a run statement that verified and replaces another, the sentence for why the server re-issued it
+    # (``run_statement.RunStatementReissueReason``).
+    reissued_run_statement: dict[str, Text]
     placeholder_words: PlaceholderWords
     verification_states: dict[str, Word]
     verification_properties: dict[str, PropertyWords]
     process_outcomes: dict[str, ProcessOutcomeWords]
+    audit_package: AuditPackageWords

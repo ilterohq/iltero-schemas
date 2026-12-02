@@ -14,7 +14,7 @@ from iltero_schemas.canonical import digest_of
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.commit_review import CommitReviewOutcome
-from iltero_schemas.models.common.facts import NotReadByTheStage, ServerFactsUnavailable
+from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
 from iltero_schemas.models.common.verification import (
     API_VERSION,
     BUNDLE_SIGNATURE_CHECKED,
@@ -279,7 +279,7 @@ def test_the_commit_review_report_names_its_record_and_gives_the_result_of_the_k
     report = VerificationReport.model_validate(NOT_REVIEWED_REPORT)
     assert (report.record.uuid, report.record.digest) == (document["metadata"]["uuid"], digest_of(document))
     review = CAR.model_validate(document).stages[Stage.PRE_DEPLOY].commit_review
-    assert review is not None and not isinstance(review, ServerFactsUnavailable | NotReadByTheStage)
+    assert review is not None and not isinstance(review, NotSuppliedByTheServer | NotReadByTheStage)
     result = report.properties.commit_review
     assert (result.state, result.reason) == COMMIT_REVIEW_RESULTS[review.outcome] == ("failed", "not_reviewed")
 
@@ -288,10 +288,10 @@ def test_the_commit_review_report_names_its_record_and_gives_the_result_of_the_k
     ("name", "result"),
     [
         ("approval_identity", ("not_performed", "run_opened_locally")),
-        ("approval_identity", ("could_not_decide", "server_facts_unavailable")),
+        ("approval_identity", ("could_not_decide", "not_supplied_by_the_server")),
         ("approval_identity", ("not_assessed", "not_read_by_the_stage")),
         ("commit_review", ("not_performed", "run_opened_locally")),
-        ("commit_review", ("could_not_decide", "server_facts_unavailable")),
+        ("commit_review", ("could_not_decide", "not_supplied_by_the_server")),
         ("commit_review", ("not_assessed", "not_read_by_the_stage")),
         ("exceptions", ("claimed_by_record", "project_exception_relied_on")),
         ("exceptions", ("claimed_by_record", "project_exceptions_file_not_relied_on")),
@@ -310,15 +310,15 @@ def test_a_verifier_says_what_it_could_and_could_not_assess(name: str, result: t
     ("name", "result"),
     [
         ("exceptions", ("not_assessed", "not_read_by_the_stage")),
-        ("approval_identity", ("not_performed", "server_facts_unavailable")),
+        ("approval_identity", ("not_performed", "not_supplied_by_the_server")),
         ("reference_time", ("verified", "server")),
         ("reference_time", ("claimed_by_record", "timestamp_authority")),
         ("reference_time", ("claimed_by_record", "runner_clock")),
-        ("exceptions", ("could_not_decide", "server_facts_unavailable")),
+        ("exceptions", ("could_not_decide", "not_supplied_by_the_server")),
     ],
     ids=[
         "a stage keeps no exceptions",
-        "a tool-opened run is not missing facts",
+        "a tool-opened run is not missing values",
         "unsigned",
         "no such source",
         "a runner's clock is no trusted source",

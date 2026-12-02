@@ -47,7 +47,7 @@ than ``MAX_COMMITS_CHECKED`` commits since the reading counted from is still
   head commit that is ``counted_since.commit`` has no commits to check.
 - ``head_commit`` and ``repository`` are what the server verified, never what the
   input names: for an infrastructure change, the commit and repository it
-  verified from the CI system's identity for the job that opened the run; for an
+  verified from the CI system's identity for the stage's own job; for an
   image deploy, the accepted build's.
 - ``decided_at`` is when Iltero decided the outcome from the reading named by
   ``host_reading_id``, which keeps when the host was read. With no review starting
@@ -78,10 +78,10 @@ from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY, IMAGE_DEPLOY_ACTIVITY, ActivityName
-from iltero_schemas.models.common.facts import ServerFactsUnavailable
 from iltero_schemas.models.common.fields import Commit, Count, Digest, Timestamp, Uuid, parse_timestamp
 from iltero_schemas.models.common.git import GitRepository
-from iltero_schemas.models.common.server_facts import Actor, Text
+from iltero_schemas.models.common.server_held_parts import Actor, Text
+from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.image.deploy import AcceptedBuild
 
 # The most commits not reviewed one commit review lists; the server stops listing after this many.
@@ -309,7 +309,7 @@ class HeadCommitBeforeReviewStartingPoint(_FromStartingPoint):
 
 
 class SourceCommitNotVerifiedCommit(_Reading):
-    """The input's source commit is not the commit the server verified for the job that opened the run, so a review of
+    """The input's source commit is not the commit the server verified for the stage's own job, so a review of
     the verified commit says nothing about the change; ``head_commit`` is the verified commit."""
 
     outcome: Literal["source_commit_not_verified_commit"]
@@ -336,11 +336,11 @@ CommitReview = Annotated[
 
 
 def check_commit_review(
-    review: CommitReview | ServerFactsUnavailable | None,
+    review: CommitReview | NotSuppliedByTheServer | None,
     activity: ActivityName,
     source_commit: str | None,
-    production: bool | ServerFactsUnavailable | None,
-    build: AcceptedBuild | ServerFactsUnavailable | None,
+    production: bool | NotSuppliedByTheServer | None,
+    build: AcceptedBuild | NotSuppliedByTheServer | None,
 ) -> None:
     """Raise ``ValueError`` unless an input's commit review is of the change it carries.
 
@@ -350,10 +350,10 @@ def check_commit_review(
     An image deploy's is served only with an accepted build, from its verified commit and repository, and says the
     image was not built from that commit exactly when it was not.
     """
-    if review is None or isinstance(review, ServerFactsUnavailable):
+    if review is None or isinstance(review, NotSuppliedByTheServer):
         return
     if activity == IAC_CHANGE_ACTIVITY:
-        if production is None or isinstance(production, ServerFactsUnavailable):
+        if production is None or isinstance(production, NotSuppliedByTheServer):
             raise ValueError(
                 "commit_review holds the unknown marker when the input names no environment or its production flag "
                 "is the marker: only a server that opened the run reviews its commits"

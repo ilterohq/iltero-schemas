@@ -43,7 +43,7 @@ from iltero_schemas.models.common.checked_content import CheckedImage, checked_i
 from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.fields import Commit, Digest, Identifier
 from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
-from iltero_schemas.models.common.server_facts import AttestationNotSent, AttestationOutcome
+from iltero_schemas.models.common.server_held_parts import AttestationNotSent, AttestationOutcome
 from iltero_schemas.models.image.build_reports import MAX_REPORTS, REPORT_MEDIA_TYPES_OF, ReportFormat, TestReport
 from iltero_schemas.models.image.buildx import build_metadata_of
 from iltero_schemas.models.image.naming import (
@@ -258,30 +258,30 @@ def reports_named_by_the_build(car: CAR, build: ImageBuild, reports: Sequence[Te
     return all((report.file_digest, report.format, report.image_digest) in named for report in reports)
 
 
-def _check_facts_source(car: CAR, build: ImageBuild) -> None:
+def _check_served_by(car: CAR, build: ImageBuild) -> None:
     """A build's verified commit and attestation come only from the server: its evaluations say the server gave their
-    facts exactly when the server opened the run, and that none were given otherwise. On a run the tool opened, no
-    attestation was sent to the server, and the signed provenance check is unknown for want of the server's facts; on
-    any run, it passes only for an attestation the record keeps and sent the server. The commit check never passes or
-    fails without a build commit to compare, or on a run the tool opened: when it was evaluated, it is unknown for
-    want of the build commit, or of the server's facts."""
+    parts only the server holds exactly when the server opened the run, and that none were given otherwise. On a run
+    the tool opened, no attestation was sent to the server, and the signed provenance check is unknown for want of the
+    server's reply; on any run, it passes only for an attestation the record keeps and sent the server. The commit check
+    never passes or fails without a build commit to compare, or on a run the tool opened: when it was evaluated, it is
+    unknown for want of the build commit, or of the server's reply."""
     opened_by = car.run.opened_by
     expected_source = "server" if opened_by == "server" else "none"
-    if any(event.provenance.facts_source != expected_source for event in car.events):
+    if any(event.provenance.served_by != expected_source for event in car.events):
         raise ValueError(
-            f"every evaluation of a build whose run was opened by {opened_by} reads its facts from {expected_source}"
+            f"every evaluation of a build whose run was opened by {opened_by} names served_by {expected_source}"
         )
     if expected_source == "none" and _sent_to_server(build):
         raise ValueError("a run the tool opened sent the server no attestation")
     provenance = [event for event in car.events if event.assertion.id == SIGNED_PROVENANCE_MATCHES_RUN_ID]
     if expected_source == "none" and any(
         event.evaluation.status in ("pass", "fail", "not_applicable")
-        or (event.evaluation.status == "unknown" and event.evaluation.status_reason != "server_facts_unavailable")
+        or (event.evaluation.status == "unknown" and event.evaluation.status_reason != "not_supplied_by_the_server")
         for event in provenance
     ):
         raise ValueError(
-            f"{SIGNED_PROVENANCE_MATCHES_RUN_ID} is unknown with reason server_facts_unavailable, never pass, fail or "
-            "not_applicable, on a run the tool opened: only the server checks an attestation"
+            f"{SIGNED_PROVENANCE_MATCHES_RUN_ID} is unknown with reason not_supplied_by_the_server, never pass, "
+            "fail or not_applicable, on a run the tool opened: only the server checks an attestation"
         )
     if not _sent_to_server(build) and any(event.evaluation.status == "pass" for event in provenance):
         raise ValueError(
@@ -291,7 +291,7 @@ def _check_facts_source(car: CAR, build: ImageBuild) -> None:
     if build.build_commit is None:
         reason, why = "not_reported_by_tool", "when the build names no commit"
     elif expected_source == "none":
-        reason, why = "server_facts_unavailable", "on a run the tool opened: only the server verifies the commit"
+        reason, why = "not_supplied_by_the_server", "on a run the tool opened: only the server verifies the commit"
     else:
         return
     if any(
@@ -369,7 +369,7 @@ def _check_record(car: CAR) -> None:
     if car.subject.environment is not None:
         raise ValueError("a build belongs to no environment")
     _check_evidence(car, build)
-    _check_facts_source(car, build)
+    _check_served_by(car, build)
     scope = car.stages[Stage.PLAN].coverage.subjects_in_scope
     if scope.source_digest != digest_of(build.model_dump(mode="json", by_alias=True)):
         raise ValueError("the plan stage counts the one image the build describes, by its digest")
@@ -434,4 +434,5 @@ IMAGE_BUILD = Activity(
     project_exception_results=no_project_exception_results,
     served_exception_scope_kind=None,
     server_reference_times=MappingProxyType({Stage.PLAN: "token_issued_at"}),
+    upload_tokens_name_a_unit=False,
 )

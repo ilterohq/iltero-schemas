@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:bd6c1a8a64e741d82fcbde256f3d5961920379ab363ec938c84804d80bf2bebb"
+    "digest": "sha256:23fda62664d9b4c4a9d4e0e58a2c89d65b859b8866f602c90a203227881a8c93"
   },
   "trust_level": {
     "level": "self_attested",
@@ -97,7 +97,7 @@
     "plan_age": {
       "state": "claimed_by_record",
       "reason": "plan_age_within_limit",
-      "detail": "210 seconds passed between the server receiving the plan-stage record and issuing the facts; the limit is 604800 seconds"
+      "detail": "210 seconds passed between the server receiving the plan-stage record and issuing the details; the limit is 604800 seconds"
     },
     "apply_job_approval_order": {
       "state": "claimed_by_record",

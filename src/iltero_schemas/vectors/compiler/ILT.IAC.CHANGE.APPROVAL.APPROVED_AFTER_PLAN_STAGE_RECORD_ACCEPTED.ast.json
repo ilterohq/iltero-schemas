@@ -33,14 +33,14 @@
         "predicate": {
           "literal": "plan_and_apply_in_one_job",
           "op": "not_equal",
-          "path": "apply_job_facts.flow"
+          "path": "apply_job_details.flow"
         }
       },
       {
         "predicate": {
           "literal": true,
           "op": "equal",
-          "path": "apply_job_facts.approval_requirement.required"
+          "path": "apply_job_details.approval_requirement.required"
         }
       }
     ]

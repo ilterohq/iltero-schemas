@@ -55,7 +55,7 @@ from iltero_schemas.models.common.fields import (
     RawText,
     Status,
 )
-from iltero_schemas.models.common.server_facts import Engine
+from iltero_schemas.models.common.server_held_parts import Engine
 
 STATUSES: tuple[Status, ...] = ("pass", "fail", "unknown", "not_applicable", "not_evaluated", "error")
 # A verdict: every required check passed or did not apply (``met``); a required check failed (``not_met``); a

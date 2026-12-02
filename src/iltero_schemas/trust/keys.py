@@ -2,8 +2,9 @@
 
 Each key has one purpose. A ``check_definitions`` key signs the check definitions the server serves, assertion bundles
 and scanner check mappings; each signature names the kind of document it is over, so one is never accepted for the
-other. A ``run_statement`` key signs the statement the server makes when a run ends. Every checker refuses a key of
-another purpose than the one it checks. Each key names the server it belongs to; the checkers do not tell servers
+other. A ``run_statement`` key signs the statement the server makes when a run ends. An ``audit_package`` key signs
+the list of files of an audit package, the files a server gathers for an audit of one period. Every checker refuses a
+key of another purpose than the one it checks. Each key names the server it belongs to; the checkers do not tell servers
 apart, and the trust data's digest a stage records shows which keys were used. A tool checks a signature against the
 keys listed in ``signing-keys.json`` next to this module. The list ships inside the package,
 so a tool that pins one exact package version also pins which keys it trusts,
@@ -44,7 +45,7 @@ from typing import Any, Literal, cast, get_args
 
 from iltero_schemas.canonical.common.encoding import digest
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
-from iltero_schemas.models.common.fields import DIGEST_PATTERN, TIMESTAMP_PATTERN
+from iltero_schemas.models.common.fields import DIGEST_PATTERN, TIMESTAMP_PATTERN, nanoseconds_between
 from iltero_schemas.models.common.strict_json import strict_json
 
 TRUST_FILE_KIND = "SigningKeys"
@@ -52,9 +53,9 @@ TRUST_FILE_KIND = "SigningKeys"
 DEVELOPMENT_KEY_PREFIX = "dev-"
 KeyStatus = Literal["active", "retired", "revoked"]
 _STATUSES: frozenset[str] = frozenset(get_args(KeyStatus))
-# What a key signs: check definitions (assertion bundles and scanner check mappings), or the statement a server makes
-# when a run ends.
-KeyPurpose = Literal["check_definitions", "run_statement"]
+# What a key signs: check definitions (assertion bundles and scanner check mappings), the statement a server makes when
+# a run ends, or the list of files of an audit package.
+KeyPurpose = Literal["check_definitions", "run_statement", "audit_package"]
 _PURPOSES: frozenset[str] = frozenset(get_args(KeyPurpose))
 # The longest server name: that of the longest host name, since a server is named by its host.
 MAX_SERVER_NAME_LENGTH = 253
@@ -126,7 +127,8 @@ class SigningKey:
 
     @property
     def can_sign(self) -> bool:
-        """Whether a new bundle or scanner check mapping may be signed with this key."""
+        """Whether a new document of the key's purpose may be signed with this key: a bundle or a scanner check
+        mapping, a run statement, or an audit package's list of files."""
         return self.status == "active"
 
     @property
@@ -147,6 +149,14 @@ def key_of_purpose(keys: Mapping[str, SigningKey], key_id: str, purpose: KeyPurp
     if key.purpose != purpose:
         raise KeyOfAnotherPurposeError(key_id)
     return key
+
+
+def key_valid_at(key: SigningKey, moment: str) -> bool:
+    """Whether ``moment`` is no earlier than ``key``'s status began and, for a retired key, no later than it was
+    retired."""
+    return nanoseconds_between(key.valid_from, moment) >= 0 and (
+        key.retired_at is None or nanoseconds_between(moment, key.retired_at) >= 0
+    )
 
 
 def key_history_problems(before: SigningKey, after: SigningKey) -> list[str]:

@@ -8,13 +8,13 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:3a29758669700413284537f785ace8b48cf86750b0ca46d2ab939105c72a2aee"
+assertion_source_digest := "sha256:36a58433be3e5ce1c4ebc31d8015e447548a8a241441aa06b5639ac9e7ab44c2"
 
 _has_when := true
 
 _guard := all_of([
-	predicate("not_equal", lookup("apply_job_facts.flow"), literal("plan_and_apply_in_one_job")),
-	predicate("equal", lookup("apply_job_facts.approval_requirement.required"), literal(true)),
+	predicate("not_equal", lookup("apply_job_details.flow"), literal("plan_and_apply_in_one_job")),
+	predicate("equal", lookup("apply_job_details.approval_requirement.required"), literal(true)),
 ])
 
 _check := all_of([

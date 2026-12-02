@@ -89,8 +89,8 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
-            "input_digest": "sha256:b48e0e01fb1278e8d5f716a46a9dc3b09aeb7e837b68ef64d22bb9468b4cf966",
+            "served_by": null,
+            "input_digest": "sha256:1eebe98f03a1491d4a2e616c1ce19e581d2d8b8d84f089a5013af843ddb352f4",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
               "unit": "root"
@@ -186,8 +186,8 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
-            "input_digest": "sha256:bf320ac759ef8cb2988ff823d91131e2ddfba55be8c771f8aa126ce6be03a110",
+            "served_by": null,
+            "input_digest": "sha256:b00dfe6a455bf00c5d5940ca433c31839b02bccac3852ca955d04777ef99d612",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
               "unit": "root"
@@ -257,7 +257,7 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
+            "served_by": null,
             "input_digest": "sha256:537aff4b21bee6e55a92e6ddffb7b7281d6c1fb6645e6474d2ad4aa0bdb0db53",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
@@ -330,7 +330,7 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
+            "served_by": null,
             "input_digest": "sha256:822a333698c1314770058cfd3f7ae6432b3ee2fe6781361cd83148fdfff3fd62",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
@@ -416,15 +416,15 @@
               ],
               "unknown": {
                 "path": "organization_scope.environment.production",
-                "reason": "server_facts_unavailable"
+                "reason": "not_supplied_by_the_server"
               },
               "when": "unknown"
             },
-            "policy_reason": "organization_scope.environment.production: server_facts_unavailable",
+            "policy_reason": "organization_scope.environment.production: not_supplied_by_the_server",
             "stage": "plan",
             "status": "unknown",
             "status_detail": null,
-            "status_reason": "server_facts_unavailable"
+            "status_reason": "not_supplied_by_the_server"
           },
           "observed_at": "2026-09-22T13:00:13.568Z",
           "provenance": {
@@ -471,8 +471,8 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
-            "input_digest": "sha256:e908f8e0d13aa1b3bd046b19f477bcd0e3bf16dfde705a0778b8c5ee44720fea",
+            "served_by": null,
+            "input_digest": "sha256:73b45673944ab1c426c822d9a474fdce7e16df8e52a4f5708581194152b852ef",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
               "unit": "root"
@@ -568,8 +568,8 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
-            "input_digest": "sha256:e5945ef3be29c12bed8bbf26057c90f19fde7c4bcf2610fbb423fe31e4e1f35a",
+            "served_by": null,
+            "input_digest": "sha256:9f1daa130e8c88d9ce4238c961ff581ca3ef0dadf79ac9d2d3273a9475c7d5fd",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
               "unit": "root"
@@ -639,7 +639,7 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
+            "served_by": null,
             "input_digest": "sha256:537aff4b21bee6e55a92e6ddffb7b7281d6c1fb6645e6474d2ad4aa0bdb0db53",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
@@ -712,7 +712,7 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
+            "served_by": null,
             "input_digest": "sha256:822a333698c1314770058cfd3f7ae6432b3ee2fe6781361cd83148fdfff3fd62",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
@@ -815,8 +815,8 @@
               "provider": "local",
               "type": "human"
             },
-            "facts_source": null,
-            "input_digest": "sha256:a5dd89ebe765f88160b394770b7c4f0d3e272fd9728de43b1367cfcc0f4a744f",
+            "served_by": null,
+            "input_digest": "sha256:22975249411cc10ca53b5df31e5b5fb69778c3bf8875c2b698f427f207bfa7ce",
             "run": {
               "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
               "unit": "root"

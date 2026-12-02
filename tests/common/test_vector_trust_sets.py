@@ -11,8 +11,12 @@ from pathlib import Path
 import pytest
 
 from iltero_schemas.vectors.vector_run_statements import (
+    AUDIT_PACKAGE_KEY_ID,
     OPERATOR_RUN_STATEMENT_KEY_ID,
     RUN_STATEMENT_KEY_ID,
+    SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID,
+    SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
+    SUCCESSOR_RUN_STATEMENT_KEY_ID,
     run_statement_vector_keys,
 )
 from iltero_schemas.vectors.vector_signing_keys import vector_signing_keys
@@ -39,6 +43,9 @@ def test_the_kept_bundle_trust_sets_are_the_development_keys_as_they_are_revoked
         "development": keys,
         "development_key_of_another_purpose": {
             key_id: dataclasses.replace(key, purpose="run_statement") for key_id, key in keys.items()
+        },
+        "development_key_for_audit_packages": {
+            key_id: dataclasses.replace(key, purpose="audit_package") for key_id, key in keys.items()
         },
         "development_key_revoked": {
             key_id: dataclasses.replace(
@@ -87,7 +94,14 @@ def test_a_trust_file_given_in_place_of_the_vectors_one_is_read_instead(tmp_path
     defined = {"trust_files": ["signing_keys/development.json"], "set_on_keys": {}}
     given = {"signing_keys/development.json": (VECTORS / "signing_keys" / "run_statements.json").read_bytes()}
     named = vector_trust_sets(_written(tmp_path, defined), given)["named"]
-    assert set(named) == {RUN_STATEMENT_KEY_ID, OPERATOR_RUN_STATEMENT_KEY_ID}
+    assert set(named) == {
+        RUN_STATEMENT_KEY_ID,
+        OPERATOR_RUN_STATEMENT_KEY_ID,
+        AUDIT_PACKAGE_KEY_ID,
+        SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
+        SUCCESSOR_RUN_STATEMENT_KEY_ID,
+        SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID,
+    }
 
 
 @pytest.mark.parametrize(

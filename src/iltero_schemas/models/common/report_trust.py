@@ -17,12 +17,16 @@ from pydantic import AfterValidator, Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import RUN_STAGES, Digest, ReasonCode, RunStage, Timestamp, plain_text
+from iltero_schemas.models.common.replacement import KeyId
 from iltero_schemas.models.common.run_statement import (
     ACCEPTED_LISTINGS,
+    CI_JOB_OF_THE_EVALUATION_INPUTS,
     RecordListing,
     RunEnding,
+    RunStatementReissueReason,
     ServedPartDigests,
 )
+from iltero_schemas.models.common.run_statement_gaps import UploadBudgetExceeded
 from iltero_schemas.models.common.verification_states import (
     BUNDLE_SIGNATURE_CHECKED,
     INTEGRITY_FAILED,
@@ -37,7 +41,6 @@ from iltero_schemas.statement.reasons import (
     RECORD_REFUSED_BY_THE_SERVER,
     RUN_STATEMENT_DOES_NOT_HOLD,
 )
-from iltero_schemas.trust.keys import KEY_ID_PATTERN
 from iltero_schemas.trust.operator import MAX_OPERATOR_NAME_LENGTH, ListedIn
 
 TrustLevel = Literal["policy_enforced", "self_attested"]
@@ -63,7 +66,6 @@ STATEMENT_PROBLEM_MAX_LENGTH = 1024
 # The differences a report lists as problems: every one but a refusal, which the integrity property and the trust
 # level report instead.
 STATEMENT_PROBLEMS = RUN_STATEMENT_DOES_NOT_HOLD | (RECORD_DIFFERENCES - {RECORD_REFUSED_BY_THE_SERVER})
-KeyId = Annotated[str, Field(pattern=KEY_ID_PATTERN)]
 Sentence = Annotated[str, Field(min_length=1, max_length=STATEMENT_PROBLEM_MAX_LENGTH), AfterValidator(plain_text)]
 OperatorName = Annotated[str, Field(min_length=1, max_length=MAX_OPERATOR_NAME_LENGTH), AfterValidator(plain_text)]
 
@@ -107,29 +109,48 @@ class StatementFinding(StrictModel):
 
 
 class ReportedRunEnd(StrictModel):
-    """How the run ended, as its statement says: closed or abandoned, why, when by the server's clock, and how many
-    results it required that no accepted record answered, how many expected stages accepted no record, and how many
-    documents its stages were to send beside their records the server never accepted."""
+    """How the run ended, as its statement says: closed or abandoned, why, when by the server's clock, how many units
+    the run was held to (0 for a run that held none, which accepted no record), how many results it required that no
+    accepted record answered, how many expected stages accepted no record, how many documents its stages were to send
+    beside their records the server never accepted, and the upload that exceeded the run's upload budget (its stage,
+    unit, when the server received it and the digest of the bytes received; null when no upload did). The server
+    refused that upload and every later upload of the run, and listed none of them."""
 
     ending: RunEnding
     ending_reason: ReasonCode
     ended_at: Timestamp
+    units: Annotated[int, Field(ge=0)]
     unanswered_results: Annotated[int, Field(ge=0)]
     stages_never_accepted: Annotated[int, Field(ge=0)]
     documents_never_accepted: Annotated[int, Field(ge=0)]
+    upload_budget_exceeded: UploadBudgetExceeded | None
 
 
-# The parts a run statement signs for a stage, by their names in ``ServedPartDigests``, in its order.
-ServedPartName = Literal["approvals", "commit_review", "served_exceptions", "apply_job_facts"]
-SERVED_PART_NAMES: tuple[str, ...] = tuple(ServedPartDigests.model_fields)
+class ReportedReplacement(StrictModel):
+    """What a re-issued run statement says it replaces, in the server's signed words: the digest of the statement it
+    replaces and the id of the key that signed it, why the server re-issued it, and when, by the server's clock."""
+
+    digest: Digest
+    key_id: KeyId
+    reason: RunStatementReissueReason
+    reissued_at: Timestamp
+
+
+# The parts a record may not be compared on, by stage: the parts a run statement signs for a stage, by their names in
+# ``ServedPartDigests``, in its order, then the CI job the stage's evaluation inputs name.
+ComparedPartName = Literal[
+    "approvals", "commit_review", "served_exceptions", "apply_job_details", "ci_job_of_the_evaluation_inputs"
+]
+COMPARED_PART_NAMES: tuple[str, ...] = (*ServedPartDigests.model_fields, CI_JOB_OF_THE_EVALUATION_INPUTS)
 
 
 class PartNotCompared(StrictModel):
-    """A part the run statement signs for a stage that the record keeps no copy of (it keeps a marker or nothing), so
-    the verifier could not compare it: the stage, and the part's name in ``ServedPartDigests``."""
+    """A part the run statement signs for a stage that the verifier could not compare: the record keeps no copy of it
+    (it keeps a marker or nothing), or, for ``ci_job_of_the_evaluation_inputs``, a kept evaluation input of the stage
+    is not given or cannot be read. The stage, and the part's name in ``ServedPartDigests`` or that one."""
 
     stage: RunStage
-    part: ServedPartName
+    part: ComparedPartName
 
 
 class RunStatementFindings(StrictModel):
@@ -142,15 +163,17 @@ class RunStatementFindings(StrictModel):
     differences of ``statement.compare_record`` but a refusal), ``notes`` what the comparison says that is not a
     problem, and ``not_compared`` the parts the statement signs that the record keeps no copy of, by stage in the order
     of the lifecycle, then part in the order of ``ServedPartDigests``, each once; empty when the statement did not
-    verify.
+    verify. ``replaces`` is what a re-issued statement that verified replaces, and null for any other statement; a
+    re-issue neither raises nor lowers the record's trust level.
     """
 
     digest: Digest | None
     listed_as: RecordListing | None
     run: ReportedRunEnd | None
+    replaces: ReportedReplacement | None
     problems: list[StatementFinding]
     notes: list[StatementFinding]
-    not_compared: Annotated[list[PartNotCompared], Field(max_length=len(RUN_STAGES) * len(SERVED_PART_NAMES))]
+    not_compared: Annotated[list[PartNotCompared], Field(max_length=len(RUN_STAGES) * len(COMPARED_PART_NAMES))]
 
     @model_validator(mode="after")
     def _consistent(self) -> RunStatementFindings:
@@ -162,13 +185,15 @@ class RunStatementFindings(StrictModel):
                 "a run statement that verified names its digest, how it lists the record and, unless it is the "
                 "statement of another run, how the run ended"
             )
+        if self.replaces is not None and not verified:
+            raise ValueError("a run statement's findings name what it replaces only when it verified")
         if not verified and (len(reasons) != 1 or reasons[0] not in RUN_STATEMENT_DOES_NOT_HOLD):
             raise ValueError("a run statement that did not verify has exactly one problem, why it does not hold")
         if verified and not set(reasons) <= STATEMENT_PROBLEMS - RUN_STATEMENT_DOES_NOT_HOLD:
             raise ValueError("the problems of a run statement that verified are differences from the record")
         if not {note.reason for note in self.notes} <= RECORD_NOTES:
             raise ValueError("a run statement's notes are notes of a record comparison")
-        keys = [(RUN_STAGES.index(part.stage), SERVED_PART_NAMES.index(part.part)) for part in self.not_compared]
+        keys = [(RUN_STAGES.index(part.stage), COMPARED_PART_NAMES.index(part.part)) for part in self.not_compared]
         if not verified and keys:
             raise ValueError("a run statement that did not verify names no part it could not compare")
         if not all(earlier < later for earlier, later in zip(keys, keys[1:], strict=False)):

@@ -124,15 +124,18 @@ def compare_with_statement(
     *,
     key: SigningKey = KEYS[RUN_STATEMENT_KEY_ID],
     keys: Mapping[str, SigningKey] = KEYS,
+    inputs: Mapping[str, bytes] | None = None,
 ) -> RecordComparison:
     """``car`` (the record vector ``name`` by default) compared with its statement changed by ``edit``, as if ``key``
-    signed it and verified against ``keys``."""
+    signed it and verified against ``keys``, its stages' evaluation inputs read from ``inputs`` (the files the record
+    vector ``name`` kept by default)."""
     subjects, predicate = copy.deepcopy(statement_parts(name))
     predicate["run"]["server"] = key.server
     edit(subjects, predicate)
     statement = RunStatement.model_validate(statement_document(subjects, predicate))
     verified = VerifiedRunStatement(statement, b"", "sha256:" + "0" * 64, key)
-    return compare_record(car or record_of(name)[0], verified, keys)
+    kept = kept_files_by_digest(name) if inputs is None else inputs
+    return compare_record(car or record_of(name)[0], verified, keys, kept)
 
 
 def differences_of(edit: Edit, name: str = DEPLOYED, car: CAR | None = None) -> list[str]:

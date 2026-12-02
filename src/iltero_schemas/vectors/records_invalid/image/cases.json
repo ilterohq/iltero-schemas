@@ -176,7 +176,11 @@
         "name": "production",
         "production": {
           "__unknown": true,
-          "reason": "server_facts_unavailable"
+          "reason": "not_supplied_by_the_server"
+        },
+        "allowed_pipeline_definitions": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
         }
       }
     },
@@ -201,7 +205,7 @@
     "vector": "image/local_run_build.json",
     "set": {
       "/events/0/evaluation/activity": "iac_change",
-      "/events/0/provenance/facts_source": null,
+      "/events/0/provenance/served_by": null,
       "/evidence_refs/12/digest": "sha256:e6be666d7ce1fd0233867fda7ecd05c969a6a9c100ea19df0f5459d8132e22cc",
       "/evidence_refs/12/size_bytes": 6576,
       "/stages/plan/events": {
@@ -281,10 +285,10 @@
     "message": "the plan stage keeps approvals, or the unknown marker, exactly where its input carries them"
   },
   {
-    "name": "image_build_event_without_its_facts_source",
+    "name": "image_build_event_without_its_served_by",
     "vector": "image/local_run_build.json",
     "set": {
-      "/events/0/provenance/facts_source": null,
+      "/events/0/provenance/served_by": null,
       "/evidence_refs/12/digest": "sha256:d3162dc005cd8052928cea20e12cb761ec9379ac477a7c51a07f353ad72b2ed9",
       "/evidence_refs/12/size_bytes": 6577,
       "/stages/plan/events": {
@@ -294,7 +298,7 @@
       }
     },
     "remove": [],
-    "message": "facts_source is present exactly when the evaluation's input reads server facts"
+    "message": "served_by is present exactly when the evaluation's input reads server-held parts"
   },
   {
     "name": "image_repository_with_the_default_port",
@@ -433,13 +437,13 @@
       },
       "/events/1/assertion/id": "ACME.IMAGE.ARTIFACT.SOURCE.COMMIT",
       "/events/1/provenance/assertion_source": "local",
-      "/evidence_refs/14/digest": "sha256:be503c9ca80fb7e62bffe78ba1255def02ec672c819c24d397885c3a114f428d",
+      "/evidence_refs/14/digest": "sha256:fe9db8ffd81e8c0a9b74f641bb09a6ffe210fe13d11a1b02779526a994f5aeee",
       "/evidence_refs/14/size_bytes": 4459,
       "/stages/plan/coverage/subjects_per_assertion": {
         "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN@1.0.0": 1,
         "ACME.IMAGE.ARTIFACT.SOURCE.COMMIT@1.0.0": 1
       },
-      "/stages/plan/events/digest": "sha256:be503c9ca80fb7e62bffe78ba1255def02ec672c819c24d397885c3a114f428d"
+      "/stages/plan/events/digest": "sha256:fe9db8ffd81e8c0a9b74f641bb09a6ffe210fe13d11a1b02779526a994f5aeee"
     },
     "remove": [],
     "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is evaluated once, at the plan stage, once it has reported"
@@ -463,18 +467,18 @@
       "/coverage/status_counts/unknown": 0,
       "/events/1/evaluation/status": "pass",
       "/events/1/evaluation/status_reason": null,
-      "/evidence_refs/14/digest": "sha256:2e311bf1a66c51b9af33864555700904442416489d35e596391b893b6b458ef5",
-      "/evidence_refs/14/size_bytes": 4474,
+      "/evidence_refs/14/digest": "sha256:9251cac05e9de147f6b977f6b94dde067bfbc655344b8f7c311683495f65d217",
+      "/evidence_refs/14/size_bytes": 4472,
       "/stages/plan/coverage/evaluator_status_counts/opa/pass": 2,
       "/stages/plan/coverage/evaluator_status_counts/opa/unknown": 0,
       "/stages/plan/coverage/status_counts/pass": 2,
       "/stages/plan/coverage/status_counts/unknown": 0,
-      "/stages/plan/events/digest": "sha256:2e311bf1a66c51b9af33864555700904442416489d35e596391b893b6b458ef5",
+      "/stages/plan/events/digest": "sha256:9251cac05e9de147f6b977f6b94dde067bfbc655344b8f7c311683495f65d217",
       "/stages/plan/verdict/value": "met",
       "/verdict/value": "met"
     },
     "remove": [],
-    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is unknown with reason server_facts_unavailable, never pass or fail, on a run the tool opened: only the server verifies the commit"
+    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is unknown with reason not_supplied_by_the_server, never pass or fail, on a run the tool opened: only the server verifies the commit"
   },
   {
     "name": "image_build_of_a_local_run_whose_commit_check_failed",
@@ -486,30 +490,30 @@
       "/coverage/status_counts/unknown": 0,
       "/events/1/evaluation/status": "fail",
       "/events/1/evaluation/status_reason": null,
-      "/evidence_refs/14/digest": "sha256:c0b1be0896a515a329486e6d22c967334ce82743eb54dc557f43f2188c00815d",
-      "/evidence_refs/14/size_bytes": 4474,
+      "/evidence_refs/14/digest": "sha256:26f4e3a7b99d511ff81376f330b2e4e7dcf49256ce7c504e060fa4caa8cc5e23",
+      "/evidence_refs/14/size_bytes": 4472,
       "/stages/plan/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/plan/coverage/evaluator_status_counts/opa/unknown": 0,
       "/stages/plan/coverage/status_counts/fail": 1,
       "/stages/plan/coverage/status_counts/unknown": 0,
-      "/stages/plan/events/digest": "sha256:c0b1be0896a515a329486e6d22c967334ce82743eb54dc557f43f2188c00815d",
+      "/stages/plan/events/digest": "sha256:26f4e3a7b99d511ff81376f330b2e4e7dcf49256ce7c504e060fa4caa8cc5e23",
       "/stages/plan/verdict/value": "not_met",
       "/verdict/value": "not_met"
     },
     "remove": [],
-    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is unknown with reason server_facts_unavailable, never pass or fail, on a run the tool opened: only the server verifies the commit"
+    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is unknown with reason not_supplied_by_the_server, never pass or fail, on a run the tool opened: only the server verifies the commit"
   },
   {
     "name": "image_build_of_a_local_run_whose_commit_check_is_unknown_for_another_reason",
     "vector": "image/local_run_build_with_a_build_commit.json",
     "set": {
       "/events/1/evaluation/status_reason": "path_missing",
-      "/evidence_refs/14/digest": "sha256:51e531b5f12a1dc8d3ca629d441c859e00111816769a468d8badd4ed626cc745",
-      "/evidence_refs/14/size_bytes": 4487,
-      "/stages/plan/events/digest": "sha256:51e531b5f12a1dc8d3ca629d441c859e00111816769a468d8badd4ed626cc745"
+      "/evidence_refs/14/digest": "sha256:9c8a280da036988296fceaaf755a91885d91629bcad511543dd75b5a83e9702a",
+      "/evidence_refs/14/size_bytes": 4485,
+      "/stages/plan/events/digest": "sha256:9c8a280da036988296fceaaf755a91885d91629bcad511543dd75b5a83e9702a"
     },
     "remove": [],
-    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is unknown with reason server_facts_unavailable, never pass or fail, on a run the tool opened: only the server verifies the commit"
+    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is unknown with reason not_supplied_by_the_server, never pass or fail, on a run the tool opened: only the server verifies the commit"
   },
   {
     "name": "image_build_whose_match_check_did_not_apply",
@@ -521,13 +525,13 @@
       "/coverage/status_counts/unknown": 0,
       "/events/1/evaluation/status": "not_applicable",
       "/events/1/evaluation/status_reason": "when_guard_excluded",
-      "/evidence_refs/14/digest": "sha256:0aaf84331a5bc9f1216622c131bef9bb364b83e64d4e3c578f5044b3af77cb1c",
-      "/evidence_refs/14/size_bytes": 4501,
+      "/evidence_refs/14/digest": "sha256:87245ee7c53c7d985f323f0bf06ea803cc2fae3bc658ab3a2973a81ffba7f30f",
+      "/evidence_refs/14/size_bytes": 4499,
       "/stages/plan/coverage/evaluator_status_counts/opa/not_applicable": 1,
       "/stages/plan/coverage/evaluator_status_counts/opa/unknown": 0,
       "/stages/plan/coverage/status_counts/not_applicable": 1,
       "/stages/plan/coverage/status_counts/unknown": 0,
-      "/stages/plan/events/digest": "sha256:0aaf84331a5bc9f1216622c131bef9bb364b83e64d4e3c578f5044b3af77cb1c",
+      "/stages/plan/events/digest": "sha256:87245ee7c53c7d985f323f0bf06ea803cc2fae3bc658ab3a2973a81ffba7f30f",
       "/stages/plan/verdict/value": "met",
       "/verdict/value": "met"
     },
@@ -565,17 +569,17 @@
     "message": "a junit report is a file of type application/xml or text/xml"
   },
   {
-    "name": "image_build_of_a_local_run_claiming_facts_from_the_server",
+    "name": "image_build_of_a_local_run_claiming_values_from_the_server",
     "vector": "image/local_run_build_with_a_build_commit.json",
     "set": {
-      "/events/0/provenance/facts_source": "server",
-      "/events/1/provenance/facts_source": "server",
-      "/evidence_refs/14/digest": "sha256:2baa7db9024ccf823036507979a6bced7a21cb8b16419408ae46303cbe5fc1c0",
+      "/events/0/provenance/served_by": "server",
+      "/events/1/provenance/served_by": "server",
+      "/evidence_refs/14/digest": "sha256:2e4effe2e83f2d00cabb92ad671a91792ae17167d0194557534e4c5f6a2db430",
       "/evidence_refs/14/size_bytes": 4503,
-      "/stages/plan/events/digest": "sha256:2baa7db9024ccf823036507979a6bced7a21cb8b16419408ae46303cbe5fc1c0"
+      "/stages/plan/events/digest": "sha256:2e4effe2e83f2d00cabb92ad671a91792ae17167d0194557534e4c5f6a2db430"
     },
     "remove": [],
-    "message": "every evaluation of a build whose run was opened by local reads its facts from none"
+    "message": "every evaluation of a build whose run was opened by local names served_by none"
   },
   {
     "name": "image_build_commit_read_from_another_file_than_the_tag",
@@ -620,8 +624,8 @@
       "/evidence_refs/5/path": "units/api/plan/contexts/sha256-975a3c2f6136c104b5039747192077c413dc800fc0709af98cf4c8900f31f38e",
       "/evidence_refs/5/ref_id": "sha256-975a3c2f6136c104b5039747192077c413dc800fc0709af98cf4c8900f31f38e",
       "/evidence_refs/5/size_bytes": 1867,
-      "/evidence_refs/14/digest": "sha256:89b680f3bd3dd42c2f9ef591f9ca95f0b1e786c2ba1501c144fde300d178cb07",
-      "/stages/plan/events/digest": "sha256:89b680f3bd3dd42c2f9ef591f9ca95f0b1e786c2ba1501c144fde300d178cb07",
+      "/evidence_refs/14/digest": "sha256:577dde92ef63e3de5145041cd291fcc7e3b21217dee59fac0feed4d0995e8d96",
+      "/stages/plan/events/digest": "sha256:577dde92ef63e3de5145041cd291fcc7e3b21217dee59fac0feed4d0995e8d96",
       "/stages/plan/redaction/input/digest": "sha256:2a021d984a97b9dff50d7bfdd0ca1f5e6c1e6a92c78496b998d9f69373877c1e"
     },
     "remove": [],
@@ -1172,7 +1176,7 @@
     "vector": "image/local_run_deploy_rolled_out.json",
     "set": {
       "/events/0/evaluation/activity": "image_build",
-      "/stages/pre_deploy/events/digest": "sha256:9dd0bf5215a94202dcc0db688ff13ee348e81801af3ef098785903ae99ab3da5",
+      "/stages/pre_deploy/events/digest": "sha256:3628b2354ef37b79b465dcc61e8d01d4f3dbcfed8bf5d695821e19b3bd1b9eef",
       "/evidence_refs/25/digest": "sha256:5f7ec984b2f7a57039b30b020aa6400da53d0d22db2b77808dee8b04e4778a21",
       "/evidence_refs/25/size_bytes": 4972
     },
@@ -1234,7 +1238,7 @@
       },
       "/events/2/provenance/compiled_digest": "sha256:fea3ec6c560381f77d3466b696bdb3e62124f550fd27de31410c86dd1b2491c0",
       "/events/2/provenance/assertion_source_digest": "sha256:d3a7802bf6a7b97e55e8da557e949a5224c12cbfc98428a50f4c1d6f4185993f",
-      "/stages/post_deploy/events/digest": "sha256:3988e240124755fb3a5576f9b3b802adb4cd0bb8ae353259ac2ecdbaba4796b6",
+      "/stages/post_deploy/events/digest": "sha256:4b2c27771b688bff4536b03d34aec2d7c393a828e3297c1c28930f0f689dd9be",
       "/evidence_refs/5/digest": "sha256:e1998221c6a4dd1408418dbe5be1bc13591ee59c7abc8e50f41134a9f3a9b721",
       "/evidence_refs/5/size_bytes": 2629
     },
@@ -1260,11 +1264,11 @@
     "set": {
       "/events/3/assertion/id": "ACME.IMAGE.DEPLOYMENT.DRIFT.RUNNING",
       "/events/3/provenance/assertion_source": "local",
-      "/evidence_refs/11/digest": "sha256:69d211d557428576248e9b1c9a77dc4caf8586ded7a0cda36ac493e66bbec30e",
-      "/evidence_refs/11/size_bytes": 2897,
+      "/evidence_refs/11/digest": "sha256:7edb5b5b3029458382e4df01c983b7b153084363c4d6ee3ec1ef241eefcd03b0",
+      "/evidence_refs/11/size_bytes": 1733,
       "/stages/post_verify/events": {
         "path": "units/api/post_verify/events.json",
-        "digest": "sha256:69d211d557428576248e9b1c9a77dc4caf8586ded7a0cda36ac493e66bbec30e",
+        "digest": "sha256:7edb5b5b3029458382e4df01c983b7b153084363c4d6ee3ec1ef241eefcd03b0",
         "count": 1
       }
     },
@@ -1315,24 +1319,24 @@
           "unknown": 1
         }
       },
-      "/stages/pre_deploy/events/digest": "sha256:04b81a645aaaf375da7e68e2fd578d209852d0e095f8c324a0c39628e0a3de05",
-      "/evidence_refs/10/digest": "sha256:04b81a645aaaf375da7e68e2fd578d209852d0e095f8c324a0c39628e0a3de05",
-      "/evidence_refs/10/size_bytes": 4956
+      "/stages/pre_deploy/events/digest": "sha256:d97f65de7bfc8ffbd43cca670f0a53fb1c2ed3fbdba543a06ba6ab6e13b81dc4",
+      "/evidence_refs/10/digest": "sha256:d97f65de7bfc8ffbd43cca670f0a53fb1c2ed3fbdba543a06ba6ab6e13b81dc4",
+      "/evidence_refs/10/size_bytes": 4960
     },
     "remove": [],
-    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is unknown with reason server_facts_unavailable on a run the tool opened: only the server accepts a build for the environment"
+    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is unknown with reason not_supplied_by_the_server on a run the tool opened: only the server accepts a build for the environment"
   },
   {
     "name": "image_deploy_of_a_local_run_whose_build_check_is_unknown_for_another_reason",
     "vector": "image/local_run_deploy_rolled_out.json",
     "set": {
       "/events/1/evaluation/status_reason": "path_missing",
-      "/stages/pre_deploy/events/digest": "sha256:53c94f3ada914c27cf9111cec0b7b2decdf17ee87e86affa82d027ff284ff9c9",
-      "/evidence_refs/10/digest": "sha256:53c94f3ada914c27cf9111cec0b7b2decdf17ee87e86affa82d027ff284ff9c9",
-      "/evidence_refs/10/size_bytes": 4969
+      "/stages/pre_deploy/events/digest": "sha256:0f04f97e9db45e82fc38db851d191e2be6dc41103241a313f5292b68d87b5d83",
+      "/evidence_refs/10/digest": "sha256:0f04f97e9db45e82fc38db851d191e2be6dc41103241a313f5292b68d87b5d83",
+      "/evidence_refs/10/size_bytes": 4973
     },
     "remove": [],
-    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is unknown with reason server_facts_unavailable on a run the tool opened: only the server accepts a build for the environment"
+    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is unknown with reason not_supplied_by_the_server on a run the tool opened: only the server accepts a build for the environment"
   },
   {
     "name": "image_deploy_whose_build_check_did_not_run_for_want_of_its_subject",
@@ -1368,11 +1372,11 @@
           "unknown": 1
         }
       },
-      "/stages/pre_deploy/events/digest": "sha256:f1dd5a3a7fe35d4575658eb2c6ccf79cd3c635e574fcb5483c112deef826a42a",
-      "/evidence_refs/10/digest": "sha256:f1dd5a3a7fe35d4575658eb2c6ccf79cd3c635e574fcb5483c112deef826a42a"
+      "/stages/pre_deploy/events/digest": "sha256:b537d7bbf81d5353f58824ef3e4dbc1e10e2f6ec143fb509e3526d1dd6c5045b",
+      "/evidence_refs/10/digest": "sha256:b537d7bbf81d5353f58824ef3e4dbc1e10e2f6ec143fb509e3526d1dd6c5045b"
     },
     "remove": [],
-    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is not_evaluated only for a fault of the evaluator, never for want of the change or its facts"
+    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is not_evaluated only for a fault of the evaluator, never for want of the change or its reply"
   },
   {
     "name": "image_deploy_whose_build_check_did_not_apply",
@@ -1384,7 +1388,7 @@
       "/events/1/evaluation/status_reason": "when_guard_excluded",
       "/coverage/status_counts/unknown": 1,
       "/coverage/status_counts/not_applicable": 1,
-      "/stages/pre_deploy/events/digest": "sha256:a4264ed0a89c4cb2903d277333ff43af7f6d32f54832c50e69f409e88131860b",
+      "/stages/pre_deploy/events/digest": "sha256:ddfa7be27fa2d0b296a7c4bea6e08c50582f01a6dd520590418df1feb906bf55",
       "/evidence_refs/25/digest": "sha256:f4c52aa437fff7fd6d57fc8206850441b127010aeb99874401a428794800a50d",
       "/evidence_refs/25/size_bytes": 4975,
       "/stages/pre_deploy/coverage/evaluator_status_counts": {
@@ -1441,12 +1445,12 @@
           "unknown": 1
         }
       },
-      "/stages/pre_deploy/events/digest": "sha256:6f63178ad8a1adf2ba300798505e75f690983e4927f806ba286ecb0cace443c8",
-      "/evidence_refs/10/digest": "sha256:6f63178ad8a1adf2ba300798505e75f690983e4927f806ba286ecb0cace443c8",
-      "/evidence_refs/10/size_bytes": 4956
+      "/stages/pre_deploy/events/digest": "sha256:fd2ec3077faf149ba11ccffa083a8eb62ab93867526933484cd210a77a84cbac",
+      "/evidence_refs/10/digest": "sha256:fd2ec3077faf149ba11ccffa083a8eb62ab93867526933484cd210a77a84cbac",
+      "/evidence_refs/10/size_bytes": 4960
     },
     "remove": [],
-    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is unknown with reason server_facts_unavailable on a run the tool opened: only the server accepts a build for the environment"
+    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is unknown with reason not_supplied_by_the_server on a run the tool opened: only the server accepts a build for the environment"
   },
   {
     "name": "image_deploy_whose_build_check_errored_reading_a_scanner_report",
@@ -1502,18 +1506,18 @@
           "unknown": 1
         }
       },
-      "/stages/pre_deploy/events/digest": "sha256:9179df43d3ed1b2d35351f2e4bdeac64f62d348c607db8f561bab47c69c7dce8",
-      "/evidence_refs/10/digest": "sha256:9179df43d3ed1b2d35351f2e4bdeac64f62d348c607db8f561bab47c69c7dce8",
-      "/evidence_refs/10/size_bytes": 4976
+      "/stages/pre_deploy/events/digest": "sha256:96dbdc6d556a2e5f1796015fcf6959ed292bc80d41d4308f34b4f94797a1b1bd",
+      "/evidence_refs/10/digest": "sha256:96dbdc6d556a2e5f1796015fcf6959ed292bc80d41d4308f34b4f94797a1b1bd",
+      "/evidence_refs/10/size_bytes": 4980
     },
     "remove": [],
-    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is error only for a fault of the evaluator, never for want of the change or its facts"
+    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is error only for a fault of the evaluator, never for want of the change or its reply"
   },
   {
     "name": "image_deploy_without_its_build_check",
     "vector": "image/local_run_deploy_rolled_out.json",
     "set": {
-      "/stages/pre_deploy/events/digest": "sha256:4e1b92d905da02dfd7a99b8f3e6575ddbd5a9b0fa5060619adec3910525229c9",
+      "/stages/pre_deploy/events/digest": "sha256:dc944cdbe2265b17950c73cbd9ef82ac750c6289267b44506bf4b834ce8fe183",
       "/evidence_refs/25/digest": "sha256:b40a181134765ea67951bc08ec22d54f86a1f40c824293e273f3edb254aef25f",
       "/evidence_refs/25/size_bytes": 2686,
       "/stages/pre_deploy/coverage/evaluator_status_counts": {
@@ -1577,12 +1581,12 @@
         }
       },
       "/events/0/provenance/assertion_source": "contract_starter",
-      "/stages/pre_deploy/events/digest": "sha256:682ce3eb83a5cae28e92df96f87d96af701f463d2ed71ef07c417a0922bbb49f",
-      "/evidence_refs/10/digest": "sha256:682ce3eb83a5cae28e92df96f87d96af701f463d2ed71ef07c417a0922bbb49f",
-      "/evidence_refs/10/size_bytes": 4961
+      "/stages/pre_deploy/events/digest": "sha256:061bb4a4392e616504d68cb62376f7d60ce793cf2fb24ccb8ff1a44950ceee75",
+      "/evidence_refs/10/digest": "sha256:061bb4a4392e616504d68cb62376f7d60ce793cf2fb24ccb8ff1a44950ceee75",
+      "/evidence_refs/10/size_bytes": 4965
     },
     "remove": [],
-    "message": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED is unknown with reason server_facts_unavailable, never pass, fail or not_applicable, on a run the tool opened"
+    "message": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED is unknown with reason not_supplied_by_the_server, never pass, fail or not_applicable, on a run the tool opened"
   },
   {
     "name": "image_record_of_a_local_run_whose_commit_review_check_failed",
@@ -1619,12 +1623,12 @@
         }
       },
       "/events/0/provenance/assertion_source": "contract_starter",
-      "/stages/pre_deploy/events/digest": "sha256:8f6783e2c75ff8815c961f5f62c57f074cfdcedfa34e1e975f156b6d5076f44c",
-      "/evidence_refs/10/digest": "sha256:8f6783e2c75ff8815c961f5f62c57f074cfdcedfa34e1e975f156b6d5076f44c",
-      "/evidence_refs/10/size_bytes": 4961
+      "/stages/pre_deploy/events/digest": "sha256:d50b65d527e234c0ca9a78759a1c18794a3ebdab4e9542172fe06b0afb248f7e",
+      "/evidence_refs/10/digest": "sha256:d50b65d527e234c0ca9a78759a1c18794a3ebdab4e9542172fe06b0afb248f7e",
+      "/evidence_refs/10/size_bytes": 4965
     },
     "remove": [],
-    "message": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED is unknown with reason server_facts_unavailable, never pass, fail or not_applicable, on a run the tool opened"
+    "message": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED is unknown with reason not_supplied_by_the_server, never pass, fail or not_applicable, on a run the tool opened"
   },
   {
     "name": "image_record_of_a_local_run_keeping_a_commit_review",
@@ -1658,7 +1662,7 @@
       }
     },
     "remove": [],
-    "message": "the pre_deploy stage keeps the unknown marker for its commit review when its results read no facts from the server"
+    "message": "the pre_deploy stage keeps the unknown marker for its commit review when its results read no values from the server"
   },
   {
     "name": "image_record_keeping_a_commit_review_after_the_deployment",
@@ -1748,41 +1752,41 @@
     "name": "image_deploy_record_keeping_a_commit_review_its_check_could_not_read",
     "vector": "image/tracked_run_deploy_rolled_out.json",
     "set": {
-      "/coverage/evaluator_status_counts/opa/pass": 4,
+      "/coverage/evaluator_status_counts/opa/pass": 5,
       "/coverage/evaluator_status_counts/opa/unknown": 3,
-      "/coverage/status_counts/pass": 4,
+      "/coverage/status_counts/pass": 5,
       "/coverage/status_counts/unknown": 3,
       "/events/1/evaluation/observations/predicates/0/actual": null,
       "/events/1/evaluation/observations/predicates/0/status": "unknown",
       "/events/1/evaluation/observations/unknown": {
         "path": "commit_review.outcome",
-        "reason": "server_facts_unavailable"
+        "reason": "not_supplied_by_the_server"
       },
-      "/events/1/evaluation/policy_reason": "commit_review.outcome: server_facts_unavailable",
+      "/events/1/evaluation/policy_reason": "commit_review.outcome: not_supplied_by_the_server",
       "/events/1/evaluation/status": "unknown",
-      "/events/1/evaluation/status_reason": "server_facts_unavailable",
-      "/evidence_refs/23/digest": "sha256:517fc1200f1be9a7b810c66c70b71bd0d762d945c379b2f62edbf36da0d8188d",
-      "/evidence_refs/23/size_bytes": 12298,
-      "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 2,
+      "/events/1/evaluation/status_reason": "not_supplied_by_the_server",
+      "/evidence_refs/27/digest": "sha256:6f226146d8d55e357d10b48035d21022f254e29b40cdccc64b844c41f0ed92ad",
+      "/evidence_refs/27/size_bytes": 14670,
+      "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 3,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 3,
-      "/stages/pre_deploy/coverage/status_counts/pass": 2,
+      "/stages/pre_deploy/coverage/status_counts/pass": 3,
       "/stages/pre_deploy/coverage/status_counts/unknown": 3,
-      "/stages/pre_deploy/events/digest": "sha256:517fc1200f1be9a7b810c66c70b71bd0d762d945c379b2f62edbf36da0d8188d"
+      "/stages/pre_deploy/events/digest": "sha256:6f226146d8d55e357d10b48035d21022f254e29b40cdccc64b844c41f0ed92ad"
     },
     "remove": [],
     "message": "the pre_deploy stage keeps the unknown marker when its ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED check could not read a commit review"
   },
   {
-    "name": "image_deploy_record_whose_commit_review_check_passed_without_facts_from_the_server",
+    "name": "image_deploy_record_whose_commit_review_check_passed_without_values_from_the_server",
     "vector": "image/tracked_run_deploy_rolled_out.json",
     "set": {
-      "/events/1/provenance/facts_source": "none",
-      "/evidence_refs/23/digest": "sha256:98a22074300359c0c7154d8ebb0581f91344ee78e2ad91bf43abc66a4b43eb98",
-      "/evidence_refs/23/size_bytes": 12175,
-      "/stages/pre_deploy/events/digest": "sha256:98a22074300359c0c7154d8ebb0581f91344ee78e2ad91bf43abc66a4b43eb98"
+      "/events/1/provenance/served_by": "none",
+      "/evidence_refs/27/digest": "sha256:f3d89de916dbe4fe59ef73aae2fb1de9ffaf9daf7cdfdd3ca48f0be81d362b8f",
+      "/evidence_refs/27/size_bytes": 14541,
+      "/stages/pre_deploy/events/digest": "sha256:f3d89de916dbe4fe59ef73aae2fb1de9ffaf9daf7cdfdd3ca48f0be81d362b8f"
     },
     "remove": [],
-    "message": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED passes or fails only on facts read from the server"
+    "message": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED passes or fails only on values read from the server"
   },
   {
     "name": "image_deploy_record_keeping_a_commit_review_of_another_repository",
@@ -1797,23 +1801,24 @@
     "name": "image_deploy_record_keeping_a_commit_review_of_an_infrastructure_change_source_commit",
     "vector": "image/tracked_run_deploy_rolled_out.json",
     "set": {
-      "/coverage/assertions_evaluated": 6,
-      "/coverage/assertions_required/required_assertion_digest": "sha256:1881bbdf268bc1d5c28178ae58dc2736c587152bbf8caef74b2102213a826dbd",
-      "/coverage/assertions_required/value": 6,
-      "/coverage/evaluations": 6,
-      "/coverage/evaluator_status_counts/opa/pass": 4,
-      "/coverage/status_counts/pass": 4,
+      "/coverage/assertions_evaluated": 7,
+      "/coverage/assertions_required/required_assertion_digest": "sha256:f45f7d3e8d142c1581d3d2498875be8fc568567f635fc29e1d8d9c8e80b2313d",
+      "/coverage/assertions_required/value": 7,
+      "/coverage/evaluations": 7,
+      "/coverage/evaluator_status_counts/opa/pass": 5,
+      "/coverage/status_counts/pass": 5,
       "/coverage/subjects_per_assertion": {
         "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0": 1,
+        "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION@1.0.0": 1,
         "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT@1.0.0": 1,
         "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH@1.0.0": 1,
         "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE@1.0.0": 1,
         "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0": 1,
         "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE@1.0.0": 1
       },
-      "/evidence_refs/23/digest": "sha256:e60d573da80bfb5a499910d606d66cb1d6e29a53fcd22cfd6a6e8e09a4441b90",
-      "/evidence_refs/23/size_bytes": 9881,
-      "/stages/pre_deploy/assertions/count": 4,
+      "/evidence_refs/27/digest": "sha256:cf869e1c855bb4c2787a23d1cefa1e43fc05f45614d4acf3d54475a2425670e0",
+      "/evidence_refs/27/size_bytes": 12250,
+      "/stages/pre_deploy/assertions/count": 5,
       "/stages/pre_deploy/commit_review": {
         "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
         "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
@@ -1826,26 +1831,27 @@
         "head_commit": "c84e7a1000000000000000000000000000000000",
         "outcome": "source_commit_not_verified_commit"
       },
-      "/stages/pre_deploy/coverage/assertions_evaluated": 4,
-      "/stages/pre_deploy/coverage/assertions_required/required_assertion_digest": "sha256:12651442d8397bd69679021cc10005c58a9e9be2c8904a1f1917f3eab869748f",
-      "/stages/pre_deploy/coverage/assertions_required/value": 4,
-      "/stages/pre_deploy/coverage/evaluations": 4,
-      "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 2,
-      "/stages/pre_deploy/coverage/status_counts/pass": 2,
+      "/stages/pre_deploy/coverage/assertions_evaluated": 5,
+      "/stages/pre_deploy/coverage/assertions_required/required_assertion_digest": "sha256:25d2384e1511640dbb2e55ababd4684e328df50f13269f5c8afb2ef5212f4d99",
+      "/stages/pre_deploy/coverage/assertions_required/value": 5,
+      "/stages/pre_deploy/coverage/evaluations": 5,
+      "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 3,
+      "/stages/pre_deploy/coverage/status_counts/pass": 3,
       "/stages/pre_deploy/coverage/subjects_per_assertion": {
         "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0": 1,
+        "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION@1.0.0": 1,
         "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT@1.0.0": 1,
         "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH@1.0.0": 1,
         "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE@1.0.0": 1
       },
-      "/stages/pre_deploy/events/count": 4,
-      "/stages/pre_deploy/events/digest": "sha256:e60d573da80bfb5a499910d606d66cb1d6e29a53fcd22cfd6a6e8e09a4441b90"
+      "/stages/pre_deploy/events/count": 5,
+      "/stages/pre_deploy/events/digest": "sha256:cf869e1c855bb4c2787a23d1cefa1e43fc05f45614d4acf3d54475a2425670e0"
     },
     "remove": [
       "/events/1",
+      "/evidence_refs/13",
       "/evidence_refs/12",
       "/evidence_refs/11",
-      "/evidence_refs/10",
       "/evidence_refs/2"
     ],
     "message": "a record of image_deploy keeps no commit review that is source_commit_not_verified_commit"
@@ -1865,7 +1871,7 @@
     "set": {
       "/stages/pre_deploy/commit_review": {
         "__unknown": true,
-        "reason": "server_facts_unavailable"
+        "reason": "not_supplied_by_the_server"
       }
     },
     "remove": [],
@@ -1961,7 +1967,7 @@
     "name": "image_deploy_of_a_run_the_server_opened_naming_a_reading_by_no_digest",
     "vector": "image/tracked_run_deploy_rolled_out.json",
     "set": {
-      "/evidence_refs/31/source/digest": null
+      "/evidence_refs/36/source/digest": null
     },
     "remove": [],
     "message": "a record of a run the server opened names every file it keeps redacted, or never keeps, by its keyed digest"

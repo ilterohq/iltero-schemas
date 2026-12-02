@@ -60,13 +60,23 @@ def observations_problem(
         return None, None, "names observations of another report"
     counts = (
         report.results_read,
-        report.unreadable_results,
+        report.malformed_results,
+        report.redacted_results,
+        report.results_about_other_inputs,
         report.written_configuration_results,
         report.tool_parsing_errors,
         report.results_not_listed,
     )
-    held = (len(observed.results), observed.unreadable_results, observed.written_configuration_results)
-    if (*held, observed.tool_parsing_errors, observed.results_not_listed) != counts:
+    held = (
+        len(observed.results),
+        observed.malformed_results,
+        observed.redacted_results,
+        observed.results_about_other_inputs,
+        observed.written_configuration_results,
+        observed.tool_parsing_errors,
+        observed.results_not_listed,
+    )
+    if held != counts:
         return None, None, "does not count what its observations hold"
     plan = files.plans.get(observed.kept_plan_digest)
     if observed.kept_plan_digest in register and plan is None:

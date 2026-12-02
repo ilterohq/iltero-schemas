@@ -44,7 +44,7 @@ DOCUMENT_KINDS = frozenset(
 )
 # The kinds of the run's exchange with a server, which never become documents of the contract.
 EXCHANGE_KINDS = frozenset(
-    {"RunToken", "RunClosure", "AssuranceFacts", "AssuranceEventBatch", "SubmissionOutcome", "PostDeployRefusal"}
+    {"RunToken", "RunClosure", "AssuranceReply", "AssuranceEventBatch", "SubmissionOutcome", "PostDeployRefusal"}
 )
 MODULES = sorted(info.name for info in pkgutil.walk_packages(iltero_schemas.__path__, "iltero_schemas."))
 

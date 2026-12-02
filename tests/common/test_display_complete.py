@@ -59,6 +59,11 @@ MISSING: list[tuple[str, Change, str]] = [
     ),
     ("signer", lambda d: d["signed_by"].pop("operator"), "signed_by has no entry for operator"),
     (
+        "reissue_reason",
+        lambda d: d["reissued_run_statement"].pop("signing_key_revoked"),
+        "reissued_run_statement has no entry for signing_key_revoked",
+    ),
+    (
         "verification_state",
         lambda d: d["verification_states"].pop("claimed_by_record"),
         "verification_states has no entry for claimed_by_record",
@@ -138,6 +143,11 @@ EXTRA: list[tuple[str, Change, str]] = [
         "notes.vulnerability_database_age.limit has an entry for not_set",
     ),
     ("signer", lambda d: d["signed_by"].update(stray=SENTENCE), "signed_by has an entry for stray"),
+    (
+        "reissue_reason",
+        lambda d: d["reissued_run_statement"].update(rebuilt=SENTENCE),
+        "reissued_run_statement has an entry for rebuilt",
+    ),
     (
         "verification_result",
         lambda d: d["verification_properties"]["integrity"]["results"].append(

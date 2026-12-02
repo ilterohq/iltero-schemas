@@ -35,7 +35,7 @@ from iltero_schemas.models.common.fields import (
     ProjectPath,
     Timestamp,
 )
-from iltero_schemas.models.common.server_facts import MAX_FACT_ITEMS, Actor, Text
+from iltero_schemas.models.common.server_held_parts import MAX_SERVED_ITEMS, Actor, Text
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.models.iac.resource_exceptions import (
     MAX_EXCEPTION_RESOURCES,
@@ -97,7 +97,7 @@ class LocalExceptionsSpec(StrictModel):
     """The exceptions, each id once, and at most one exception for an assertion, environment and resource at any
     time, so the one that covers a result is never a choice. Empty for a project that has none yet."""
 
-    exceptions: Annotated[list[LocalException], Field(max_length=MAX_FACT_ITEMS)]
+    exceptions: Annotated[list[LocalException], Field(max_length=MAX_SERVED_ITEMS)]
 
     @model_validator(mode="after")
     def _one_exception_at_a_time(self) -> LocalExceptionsSpec:

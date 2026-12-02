@@ -3,8 +3,9 @@
 Every set is taken from the contract's own constants: the result statuses and their reasons (``event.STATUS_REASONS``),
 the verdicts and their reasons (``coverage.VERDICT_RANKING``), the reasons a served exception does not cover a result
 an exception was about (``served_exceptions.NoServedExceptionReason``), the trust levels and their reasons
-(``report_trust.TRUST_LEVEL_RESULTS``), the trust files a signing key is listed in (``trust.operator.ListedIn``), the
-verification states, the vulnerability scan reasons the note ``vulnerability_gap_from_the_build`` is shown beside
+(``report_trust.TRUST_LEVEL_RESULTS``), the trust files a signing key is listed in (``trust.operator.ListedIn``), why a
+server re-issued a run statement (``run_statement.RunStatementReissueReason``), the verification states, the
+vulnerability scan reasons the note ``vulnerability_gap_from_the_build`` is shown beside
 (``vulnerability_markers.FROM_THE_BUILD_AT_A_DEPLOY``), the sources of a vulnerability database age limit
 (``setting_sources.SettingSource`` and ``model.DISPLAY_ONLY_AGE_LIMIT_KEYS``), and each property's results
 (``verification.PROPERTY_RESULTS``, with the result of a record whose integrity failed).
@@ -25,6 +26,7 @@ from iltero_schemas.models.common.coverage import VERDICT_RANKING, VerdictValue
 from iltero_schemas.models.common.event import STATUS_REASONS
 from iltero_schemas.models.common.fields import Status
 from iltero_schemas.models.common.report_trust import TRUST_LEVEL_RESULTS, TrustLevel
+from iltero_schemas.models.common.run_statement import RunStatementReissueReason
 from iltero_schemas.models.common.served_exceptions import NoServedExceptionReason
 from iltero_schemas.models.common.setting_sources import SettingSource
 from iltero_schemas.models.common.verification import COULD_NOT_DECIDE, INTEGRITY_FAILED, PROPERTY_RESULTS
@@ -141,6 +143,7 @@ def completeness_problems(words: DisplayWords) -> list[str]:
         *_difference("trust_levels", words.trust_levels, literal_values(TrustLevel)),
         *_reason_problems(words),
         *_difference("signed_by", words.signed_by, literal_values(ListedIn)),
+        *_difference("reissued_run_statement", words.reissued_run_statement, literal_values(RunStatementReissueReason)),
         *_difference("verification_states", words.verification_states, literal_values(VerificationState)),
         *_property_problems(words),
         *_difference("process_outcomes", words.process_outcomes, literal_values(ProcessOutcome)),

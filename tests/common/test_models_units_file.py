@@ -124,3 +124,16 @@ def test_a_unit_names_its_directory_relative_to_the_project(directory: str) -> N
 def test_a_unit_directory_outside_the_project_or_not_in_its_plain_form_is_refused(directory: str) -> None:
     with pytest.raises(ValidationError, match="must be '.' or a relative path"):
         UnitsFile.model_validate({**FILE, "units": [{"name": "app", "directory": directory, "depends_on": []}]})
+
+
+@pytest.mark.parametrize("name", ["con", "prn", "aux", "nul", "com0", "com1", "com9", "lpt0", "lpt1", "lpt9"])
+def test_a_unit_name_is_not_a_name_windows_reserves_for_a_device(name: str) -> None:
+    with pytest.raises(ValidationError, match="a unit name is not a name Windows reserves for a device"):
+        UnitsFile.model_validate({**FILE, "units": _units(name)})
+    with pytest.raises(ValidationError, match="a unit name is not a name Windows reserves for a device"):
+        UnitsFile.model_validate({**FILE, "units": [_unit("app", name)]})
+
+
+@pytest.mark.parametrize("name", ["com10", "console", "lpt", "aux1", "con-1", "nul_"])
+def test_a_unit_name_that_only_looks_like_a_device_name_is_accepted(name: str) -> None:
+    UnitsFile.model_validate({**FILE, "units": _units(name)})

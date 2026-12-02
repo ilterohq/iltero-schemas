@@ -38,7 +38,7 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.event import AssuranceEvent
     from iltero_schemas.models.common.kept_files import KeptFiles
-    from iltero_schemas.models.common.server_facts import Engine
+    from iltero_schemas.models.common.server_held_parts import Engine
 
 NOT_KEPT = "the record does not keep an exceptions file with the digest the stage names"
 NOT_READABLE = "is not a project's exceptions file the contract can read"

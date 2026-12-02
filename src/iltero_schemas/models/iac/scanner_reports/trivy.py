@@ -50,7 +50,7 @@ def _read(entry: object, input_word: object) -> Read | None:
         connected_scanner_address=None,
         evaluated_keys=None,
         suppressed=entry.get("Status") == "EXCEPTION",
-        consistent=True,
+        list_outcome=None,
     )
 
 

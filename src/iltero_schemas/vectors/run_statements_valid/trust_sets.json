@@ -31,5 +31,43 @@
         "revocation_reason": "key_compromised"
       }
     }
+  },
+  "development_key_and_its_successor_revoked": {
+    "trust_files": [
+      "signing_keys/development.json",
+      "signing_keys/run_statements.json"
+    ],
+    "set_on_keys": {
+      "dev-run-statements": {
+        "status": "revoked",
+        "retired_at": "2026-11-26T00:00:00Z",
+        "revoked_at": "2026-11-27T00:00:00Z",
+        "revocation_reason": "key_compromised"
+      },
+      "dev-run-statements-successor": {
+        "status": "revoked",
+        "retired_at": "2026-11-28T00:00:00Z",
+        "revoked_at": "2026-11-29T00:00:00Z",
+        "revocation_reason": "key_compromised"
+      }
+    }
+  },
+  "development_key_revoked_and_its_successor_retired": {
+    "trust_files": [
+      "signing_keys/development.json",
+      "signing_keys/run_statements.json"
+    ],
+    "set_on_keys": {
+      "dev-run-statements": {
+        "status": "revoked",
+        "retired_at": "2026-11-26T00:00:00Z",
+        "revoked_at": "2026-11-27T00:00:00Z",
+        "revocation_reason": "key_compromised"
+      },
+      "dev-run-statements-successor": {
+        "status": "retired",
+        "retired_at": "2026-11-28T00:00:00Z"
+      }
+    }
   }
 }

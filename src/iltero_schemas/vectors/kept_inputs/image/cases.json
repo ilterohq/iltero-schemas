@@ -136,10 +136,6 @@
       [
         "events.5.provenance.input_digest",
         "names an evaluation input whose commit review is not the one its stage kept"
-      ],
-      [
-        "stages.pre_deploy.redaction.input.digest",
-        "the pre-deploy stage's redaction report names a digest that is not the digest of the given parts its evaluation inputs hold"
       ]
     ]
   }

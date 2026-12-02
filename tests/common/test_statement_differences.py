@@ -194,6 +194,24 @@ def test_the_ci_job_of_the_evaluation_inputs_is_not_compared_when_a_kept_input_i
     assert {part.stage for part in found.not_compared} >= {"pre_deploy"}
 
 
+def test_a_differing_input_before_a_missing_one_still_leaves_the_ci_job_not_compared() -> None:
+    car, _ = record_of()
+    last = max(
+        event.provenance.input_digest
+        for event in car.events
+        if event.evaluation.stage.value == "pre_deploy"
+        and event.provenance.input_digest is not None
+        and event.provenance.scanner_checks is None
+    )
+    kept = {name: data for name, data in kept_files_by_digest(DEPLOYED).items() if name != last}
+    edit = sets_in_predicate(
+        ["units", 0, "stages", PRE_DEPLOY, "ci_job", "commit"], "a1b2c3d000000000000000000000000000000000"
+    )
+    found = compare_with_statement(edit, inputs=kept)
+    assert "verified_source_differs" in [difference.reason for difference in found.differences]
+    assert ("pre_deploy", CI_JOB_OF_THE_EVALUATION_INPUTS) in [(part.stage, part.part) for part in found.not_compared]
+
+
 def test_the_ci_job_of_the_evaluation_inputs_is_compared_when_every_kept_input_is_given() -> None:
     assert compare_with_statement(lambda _subjects, _predicate: None).not_compared == []
 

@@ -28,7 +28,8 @@ def verified_source_differences(
 ) -> tuple[list[tuple[str, str]], bool]:
     """The difference, as a code of ``reasons`` and a sentence, when an evaluation input of the stage ``signed`` is
     about names a verified source other than the CI job the statement signs for it, and whether an input the
-    evaluations name is not given or cannot be read, so the comparison could not be made on it; ``inputs`` are the
+    evaluations name is not given or cannot be read, so the comparison could not be made on it (every input is
+    checked, so that answer does not depend on the order of their digests); ``inputs`` are the
     record's kept evaluation inputs, by the digest each evaluation names its input by."""
     named = {
         event.provenance.input_digest
@@ -38,6 +39,7 @@ def verified_source_differences(
         and event.provenance.scanner_checks is None
     }
     unread = False
+    found: list[tuple[str, str]] = []
     for digest in sorted(named):
         context = read_kept_input(inputs.get(digest), digest)
         if not isinstance(context, AssuranceContext):
@@ -45,7 +47,7 @@ def verified_source_differences(
             continue
         if not isinstance(context.verified_source, VerifiedSource):
             continue
-        if any(
+        if not found and any(
             getattr(context.verified_source, field) != getattr(signed.ci_job, field)
             for field in VerifiedSource.model_fields
         ):
@@ -53,5 +55,5 @@ def verified_source_differences(
                 f"the {signed.stage} stage's evaluation input names another CI job identity than the one the run "
                 "statement signs for that stage"
             )
-            return [(VERIFIED_SOURCE_DIFFERS, sentence)], unread
-    return [], unread
+            found = [(VERIFIED_SOURCE_DIFFERS, sentence)]
+    return found, unread

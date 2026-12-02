@@ -2618,6 +2618,7 @@ for each evaluation whose input fails a check, with the message of the first che
 | "names an evaluation input whose drift check is not the one the post-verify stage counts" | `ANOTHER_DRIFT_CHECK` |
 | "names an evaluation input whose re-plan check is not the record's" (a `pre_deploy` input whose `replan_check` is not `change.replan_check`) | `ANOTHER_REPLAN_CHECK` |
 | "names an evaluation input that names a test report the record's build does not name" | `REPORT_NOT_KEPT` |
+| "names an evaluation input that does not hold every part a pre-deploy stage is given" (a `pre_deploy` input) | `PRE_DEPLOY_INPUT_LACKS_A_GIVEN_PART` |
 
 It also returns problems of the stage rather than of one evaluation, at `stages.pre_deploy.redaction.input.digest`, when
 the pre-deploy stage kept a readable input (see the stage redaction report above):

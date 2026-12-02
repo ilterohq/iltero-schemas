@@ -60,6 +60,9 @@ PRE_DEPLOY_GIVEN_PARTS_DIGEST_NOT_OF_THE_INPUTS = (
     "the pre-deploy stage's redaction report names a digest that is not the digest of the given parts its evaluation "
     "inputs hold"
 )
+PRE_DEPLOY_INPUT_LACKS_A_GIVEN_PART = (
+    "names an evaluation input that does not hold every part a pre-deploy stage is given"
+)
 REPORT_NOT_KEPT = "names an evaluation input that names a test report the record's build does not name"
 
 
@@ -118,8 +121,9 @@ def _pre_deploy_given_parts_problems(car: CAR, given_parts_of_inputs: list[dict[
 def kept_input_problems(car: CAR, inputs: Mapping[str, bytes]) -> list[tuple[str, str]]:
     """Every evaluation of ``car`` the policy evaluator decided whose input, as ``inputs`` holds it by digest (the
     bytes of each stage's kept copy), is missing or not about the record's environment and change, as (where, what)
-    pairs, each at the event that names the input. It also lists, at ``stages.pre_deploy.redaction.input.digest``, a
-    pre-deploy stage whose readable inputs do not all hold the same given parts, or whose report names another digest
+    pairs, each at the event that names the input. A pre-deploy input that holds no other problem but lacks a part
+    the stage is given is listed there too. It also lists, at ``stages.pre_deploy.redaction.input.digest``, a
+    pre-deploy stage whose compared inputs do not all hold the same given parts, or whose report names another digest
     than that of the given parts they hold. Each distinct input is read once."""
     read: dict[tuple[str, Stage], str | None] = {}
     inputs_given_parts: list[dict[str, Any]] = []
@@ -132,10 +136,12 @@ def kept_input_problems(car: CAR, inputs: Mapping[str, bytes]) -> list[tuple[str
         if key not in read:
             context = read_kept_input_document(inputs.get(named), named)
             read[key] = context if isinstance(context, str) else _problem(car, event.evaluation.stage, context[0])
-            if not isinstance(context, str) and key[1] is Stage.PRE_DEPLOY:
-                inputs_given_parts.append(
-                    pre_deploy_given_parts_of(context[1], pre_deploy_given_parts(car.change.activity))
-                )
+            if read[key] is None and key[1] is Stage.PRE_DEPLOY and not isinstance(context, str):
+                parts = pre_deploy_given_parts(car.change.activity)
+                if parts.issubset(context[1]):
+                    inputs_given_parts.append(pre_deploy_given_parts_of(context[1], parts))
+                else:
+                    read[key] = PRE_DEPLOY_INPUT_LACKS_A_GIVEN_PART
         if read[key] is not None:
             problems.append((f"events.{index}.provenance.input_digest", str(read[key])))
     return problems + _pre_deploy_given_parts_problems(car, inputs_given_parts)

@@ -57,7 +57,7 @@ from typing import Any
 from audit_package_archive_cases import audit_package_archive_vectors
 from audit_package_invalid_cases import cases as audit_package_invalid_cases
 from audit_package_run_cases import cases as audit_package_run_cases
-from audit_package_vector_builders import digests_of
+from audit_package_vector_builders import check_cited_files_statement, digests_of
 from es256 import verify_es256
 from pydantic import BaseModel
 
@@ -119,6 +119,7 @@ RAW_STATES = VECTORS / "raw_states"
 REPLAN_VECTORS = VECTORS / "replan_differences" / "iac"
 RUN_STATEMENT_VECTORS = VECTORS / "run_statements"
 AUDIT_PACKAGE_VECTORS = VECTORS / "audit_packages"
+AUDIT_PACKAGE_WITH_CITED_FILES_VECTORS = VECTORS / "audit_package_with_cited_files"
 AUDIT_PACKAGE_INVALID_VECTORS = VECTORS / "audit_packages_invalid"
 AUDIT_PACKAGE_ARCHIVE_VECTORS = VECTORS / "audit_package_archives"
 AUDIT_PACKAGE_RUN_VECTORS = VECTORS / "audit_package_runs"
@@ -421,8 +422,11 @@ def audit_package_vectors() -> dict[Path, bytes]:
     ``audit_packages_invalid`` holds, each with the message the model refuses it with; and the archives of
     ``audit_package_archives`` with what reading each gives."""
     digests = digests_of(AUDIT_PACKAGE_VECTORS)
+    with_cited_files = check_cited_files_statement(AUDIT_PACKAGE_WITH_CITED_FILES_VECTORS, AUDIT_PACKAGE_VECTORS)
     return {
         AUDIT_PACKAGE_VECTORS / "digests.json": json.dumps(digests, indent=2).encode("utf-8") + b"\n",
+        AUDIT_PACKAGE_WITH_CITED_FILES_VECTORS / "digests.json": json.dumps(with_cited_files, indent=2).encode("utf-8")
+        + b"\n",
         AUDIT_PACKAGE_INVALID_VECTORS / "cases.json": _dump(audit_package_invalid_cases(AUDIT_PACKAGE_VECTORS)),
         AUDIT_PACKAGE_RUN_VECTORS / "cases.json": _dump(audit_package_run_cases()),
     } | audit_package_archive_vectors(AUDIT_PACKAGE_VECTORS, AUDIT_PACKAGE_ARCHIVE_VECTORS)

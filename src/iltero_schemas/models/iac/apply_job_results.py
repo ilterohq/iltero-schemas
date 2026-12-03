@@ -35,12 +35,8 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.checked_content import checked_plan
 from iltero_schemas.models.common.pre_deploy_results import pre_deploy_holding
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
-from iltero_schemas.models.common.verification import (
-    APPLY_JOB_RESULT_ORDER,
-    PropertyResult,
-    VerificationState,
-    first_that_holds,
-)
+from iltero_schemas.models.common.verification import PropertyResult, VerificationState
+from iltero_schemas.models.common.verification_results import APPLY_JOB_RESULT_ORDER, first_that_holds
 from iltero_schemas.models.iac.apply_job_details import (
     ONE_JOB_FLOW,
     ApplyJobDetails,

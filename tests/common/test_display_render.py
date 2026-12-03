@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from iltero_schemas.display import DISPLAY_WORDS, Text, render
+from iltero_schemas.display import DISPLAY_WORDS, Text, render, render_with_code_values
 from iltero_schemas.vectors.vector_display_words import rendered_case
 from tests.conftest import VECTORS
 
@@ -86,6 +86,8 @@ def test_the_vectors_cover_every_note_and_both_signers() -> None:
         "incomplete_stopped",
         "vulnerability_finding_not_excepted",
         "vulnerability_finding_excepted",
+        "vulnerability_findings_not_all_listed/findings_not_read",
+        "vulnerability_findings_not_all_listed/too_many_to_list",
         "vulnerability_database_age/age",
         "vulnerability_database_age/downloaded_from_a_mirror",
         "scan_names_another_image/manifest",
@@ -107,3 +109,63 @@ def test_the_vector_of_a_finding_with_no_version_or_platform_uses_the_placeholde
         words.version_not_stated,
         words.platform_not_named,
     )
+
+
+FINDING = DISPLAY_WORDS.notes.vulnerability_finding_not_excepted
+FINDING_VALUES = {
+    "vulnerability_id": "CVE-2026-1001",
+    "package_name": "openssl",
+    "installed_version": "3.3.2-r1",
+    "platform": "linux/arm64",
+}
+
+
+def test_a_finding_line_shows_each_value_as_a_markdown_code_span() -> None:
+    assert render_with_code_values(FINDING, FINDING_VALUES, "markdown") == (
+        "Vulnerability `CVE-2026-1001` in `openssl` `3.3.2-r1` (`linux/arm64`): not met, no exception covers it."
+    )
+
+
+def test_a_finding_line_shows_each_value_as_an_html_code_element() -> None:
+    assert render_with_code_values(FINDING, FINDING_VALUES, "html") == (
+        "Vulnerability <code>CVE-2026-1001</code> in <code>openssl</code> <code>3.3.2-r1</code> "
+        "(<code>linux/arm64</code>): not met, no exception covers it."
+    )
+
+
+@pytest.mark.parametrize(
+    ("value", "span"),
+    [
+        ("a", "`a`"),
+        ("a`b", "``a`b``"),
+        ("a``b`c", "```a``b`c```"),
+        ("`a", "`` `a ``"),
+        (" a", "`  a `"),
+        ("a b", "`a b`"),
+    ],
+    ids=["plain", "one backtick", "longer runs", "starts with a backtick", "starts with a space", "inner space"],
+)
+def test_a_markdown_value_is_fenced_by_more_backticks_than_it_holds_and_set_off_where_a_span_would_swallow_it(
+    value: str, span: str
+) -> None:
+    entry = Text.model_validate({"text": "Value {value}.", "placeholders": ["value"]})
+    assert render_with_code_values(entry, {"value": value}, "markdown") == f"Value {span}."
+
+
+def test_an_html_value_and_the_sentences_own_text_are_escaped_and_a_value_is_never_filled_again() -> None:
+    entry = Text.model_validate({"text": "A & B: {value}.", "placeholders": ["value"]})
+    assert render_with_code_values(entry, {"value": '<b>"x" & {value}</b>'}, "html") == (
+        "A &amp; B: <code>&lt;b&gt;&quot;x&quot; &amp; {value}&lt;/b&gt;</code>."
+    )
+
+
+def test_delimited_values_are_refused_as_a_sentence_refuses_them() -> None:
+    for values, message in (
+        ({**FINDING_VALUES, "platform": ""}, "the value for platform is empty"),
+        ({**FINDING_VALUES, "platform": "a\nb"}, "the value for platform holds a control character"),
+        ({"vulnerability_id": "CVE"}, "the sentence needs a value for its placeholder installed_version"),
+        ({**FINDING_VALUES, "reviewer": "B"}, "the sentence has no placeholder named reviewer"),
+    ):
+        for markup in ("markdown", "html"):
+            with pytest.raises(ValueError, match=message):
+                render_with_code_values(FINDING, values, markup)

@@ -16,5 +16,11 @@
   },
   "type": "process",
   "version": "1.0.0",
-  "when": null
+  "when": {
+    "predicate": {
+      "literal": null,
+      "op": "equal",
+      "path": "change.accepted_external_image"
+    }
+  }
 }

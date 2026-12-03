@@ -48,6 +48,7 @@ from iltero_schemas.models.common.assurance import Assurance
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.change_type import (
+    EXTERNAL_IMAGE_SCAN_ACTIVITY,
     IAC_CHANGE_ACTIVITY,
     IAC_CHANGE_TYPE,
     IMAGE_BUILD_ACTIVITY,
@@ -79,7 +80,7 @@ from iltero_schemas.models.common.server_held_parts import (
     VerifiedSource,
 )
 from iltero_schemas.models.common.subjects import ADDRESS_IDENTITY_SCHEMES, check_subject, local_identity, unit_of
-from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
+from iltero_schemas.models.common.unknown_markers import NotReported, NotSuppliedByTheServer
 from iltero_schemas.models.iac.apply_job_details import (
     AcceptedPlanStageRecord,
     ApplyJobDetails,
@@ -190,6 +191,16 @@ class AssuranceContext(StrictModel):
             return handler(value)
         return shapes[_SHAPED_PARTS.index(info.field_name)].model_validate(value)
 
+    def _check_scan_makes_no_build_claims(self) -> None:
+        """A scan of an external image builds nothing, so its input holds no test reports, no attestation outcome and
+        no build commit."""
+        if self.tests is not None:
+            raise ValueError("a scan's input holds no test reports: a scan of an external image builds nothing")
+        if self.attestation_outcome is not None:
+            raise ValueError("a scan's input holds no attestation outcome: a scan of an external image has no build")
+        if self.artifact is not None and not isinstance(self.artifact.build_commit, NotReported):
+            raise ValueError("a scan's input holds no build commit: artifact.build_commit is the not-reported marker")
+
     def _check_image_change(self, change: ImageChange, local: Identity) -> None:
         """A deployed image's change digest is of its image in its unit and environment, and what the deployment
         and the reading after it name is that change."""
@@ -259,6 +270,10 @@ class AssuranceContext(StrictModel):
             check_against_deployment(self.drift_check, self.deployment)
         if self.evaluation.activity == IMAGE_BUILD_ACTIVITY and self.organization_scope.environment is not None:
             raise ValueError("a build's input names no environment: a build belongs to none")
+        if self.evaluation.activity == EXTERNAL_IMAGE_SCAN_ACTIVITY and self.organization_scope.environment is not None:
+            raise ValueError("a scan's input names no environment: a scan of an external image belongs to none")
+        if self.evaluation.activity == EXTERNAL_IMAGE_SCAN_ACTIVITY:
+            self._check_scan_makes_no_build_claims()
         if self.evaluation.activity == IMAGE_DEPLOY_ACTIVITY and self.organization_scope.environment is None:
             raise ValueError("a deploy's input names its environment: a deploy is to one")
         environment = self.organization_scope.environment

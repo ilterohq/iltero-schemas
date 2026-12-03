@@ -31,6 +31,7 @@ from iltero_schemas.audit_package import (
 )
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.models.common.audit_package import AuditPackagePredicate, PackageFile
+from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.vector_run_statements import (
     AUDIT_PACKAGE_KEY_ID,
     SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
@@ -65,6 +66,15 @@ def package_content(run_statement: Mapping[str, Any]) -> dict[str, bytes]:
         record_path(car.run.id, car.unit): canonical_bytes(car.model_dump(mode="json", by_alias=True)),
         **SERVER_FILES,
     }
+
+
+def content_with_cited_files(content: Mapping[str, bytes]) -> dict[str, bytes]:
+    """``content`` without the server's files, and with every file the record of ``RUN_RECORD`` cites, from the files
+    that record kept, each at its path under its run's folder."""
+    car = case_record({"record": RUN_RECORD})
+    kept = kept_files_of(RUN_RECORD)
+    cited = {f"runs/{car.run.id}/{ref.path}": kept[ref.path] for ref in car.evidence_refs}
+    return {**{path: data for path, data in content.items() if path not in SERVER_FILES}, **cited}
 
 
 def listed_files(content: Mapping[str, bytes]) -> list[PackageFile]:
@@ -121,6 +131,11 @@ class SamplePackage:
         files = listed_files(self.content if content is None else content)
         payload = audit_package_payload(files, _predicate(issued_at, replaces, **fields)).payload
         return envelope(payload, key_id=key_id, signature=signer.signature(payload))
+
+    def with_cited_files(self) -> bytes:
+        """The envelope of the statement of a package that holds the run, its record and every file the record cites
+        (``content_with_cited_files``), signed by ``AUDIT_PACKAGE_KEY_ID``."""
+        return self.signed(self.signer, AUDIT_PACKAGE_KEY_ID, ISSUED_AT, content=content_with_cited_files(self.content))
 
     def replacing(
         self, reason: str, digest_replaced: str | None = None, key_id: str = AUDIT_PACKAGE_KEY_ID
@@ -250,6 +265,17 @@ def check_statements(folder: Path) -> dict[str, str]:
             raise ValueError(f"the statement {path.name} does not list exactly the files of the sample package")
         digests[f"statements/{path.name}"] = digest(payload)
     return digests
+
+
+def check_cited_files_statement(folder: Path, sample: Path) -> dict[str, str]:
+    """The digest of the statement ``statement.json`` of ``folder`` (``vectors/audit_package_with_cited_files``), by its
+    name, after checking that it lists exactly the files of ``content_with_cited_files`` of the files of ``sample``
+    (``vectors/audit_packages``)."""
+    content = {path.relative_to(sample / "files").as_posix(): path.read_bytes() for path in _files(sample / "files")}
+    payload = read_envelope((folder / "statement.json").read_bytes()).payload
+    if read_audit_package_statement(payload).subject != listed_files(content_with_cited_files(content)):
+        raise ValueError("the statement does not list exactly the run, its record and every file the record cites")
+    return {"statement.json": digest(payload)}
 
 
 def _files(folder: Path) -> list[Path]:

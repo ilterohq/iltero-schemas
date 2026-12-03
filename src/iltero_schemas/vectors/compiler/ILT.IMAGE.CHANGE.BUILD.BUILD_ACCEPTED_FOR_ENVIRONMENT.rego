@@ -8,11 +8,11 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:703748a3409565d3f8a245def640e98bd61860f444ef37ce278f997110f0a865"
+assertion_source_digest := "sha256:3d058cb4c8dc941be99ac72e7f7254a83c7bfbba77dc8e1489955118136a7ea2"
 
-_has_when := false
+_has_when := true
 
-_guard := _true
+_guard := predicate("equal", lookup("change.accepted_external_image"), literal(null))
 
 _check := predicate("not_equal", lookup("change.build"), literal(null))
 

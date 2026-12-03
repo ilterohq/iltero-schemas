@@ -27,6 +27,7 @@ from iltero_schemas.assertions.paths import BUILD_COMMIT_MATCHES_VERIFIED_COMMIT
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.change_types.common.activity import Activity, no_project_exception_results
 from iltero_schemas.change_types.common.evidence import JSON_MEDIA_TYPE, given_file_digest
+from iltero_schemas.change_types.image.scan_files import check_raw_index
 from iltero_schemas.change_types.image.scanner_reports_results import build_scanner_reports_results
 from iltero_schemas.change_types.image.stated_scan_settings import build_stated_scan_settings
 from iltero_schemas.change_types.image.vulnerability_scan_checks import (
@@ -48,7 +49,7 @@ from iltero_schemas.models.image.build_reports import MAX_REPORTS, REPORT_MEDIA_
 from iltero_schemas.models.image.buildx import build_metadata_of
 from iltero_schemas.models.image.naming import (
     ATTESTATION_MEDIA_TYPES,
-    INDEX_MEDIA_TYPES,
+    IMAGE_INDEX,
     MAX_PLATFORM_DIGESTS,
     ImageRepository,
     ImageTag,
@@ -65,9 +66,6 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.common.stated_scan_settings import StatedScanSettings
     from iltero_schemas.models.common.verification_states import VerificationState
-
-# The raw index of an image built for several platforms, which the plan stage sends with its record.
-IMAGE_INDEX: DocumentName = "image_index"
 
 
 class TagResolution(StrictModel):
@@ -207,16 +205,13 @@ def _check_evidence(car: CAR, build: ImageBuild) -> None:
             "the raw index, the attestation, the build tool's metadata file and each report are different files"
         )
     for ref_id, media_types, what in (
-        (build.index_evidence_ref, INDEX_MEDIA_TYPES, "raw index"),
         (build.attestation.evidence_ref if build.attestation else None, ATTESTATION_MEDIA_TYPES, "attestation"),
         (next(iter(metadata), None), frozenset({JSON_MEDIA_TYPE}), "build tool's metadata file"),
     ):
         if ref_id is not None and refs[ref_id].media_type not in media_types:
             raise ValueError(f"the {what} is a file of type {' or '.join(sorted(media_types))}")
-    if build.index_evidence_ref is not None and refs[build.index_evidence_ref].digest != build.image.digest:
-        raise ValueError("the raw index's digest is the image's digest")
-    if build.index_evidence_ref is not None and refs[build.index_evidence_ref].redaction_policy is not None:
-        raise ValueError("the raw index is kept as the pipeline gave it, so its digest is the image's own")
+    if build.index_evidence_ref is not None:
+        check_raw_index(refs[build.index_evidence_ref], build.image.digest)
     for ref_id in metadata:
         ref = refs[ref_id]
         if ref.redaction_policy is not None or given_file_digest(ref, "the build tool's metadata file") != ref.digest:

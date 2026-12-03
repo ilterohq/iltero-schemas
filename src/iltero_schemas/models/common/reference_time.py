@@ -19,3 +19,9 @@ class ReferenceTime(StrictModel):
 
     value: Timestamp
     source: ReferenceTimeSource
+
+
+def taken_after_the_scans(reference: ReferenceTime) -> bool:
+    """Whether ``reference``, the reference time of a stage that holds vulnerability scans, was taken after the scans
+    ran. A time from the server is not: it is when the server issued the stage's token, before the scans run."""
+    return reference.source != REFERENCE_TIME_FROM_THE_SERVER

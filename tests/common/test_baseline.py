@@ -88,6 +88,20 @@ CHANGED: list[tuple[str, str, Any]] = [
     # A stage names the trust data it checked its bundle against: none for a stage that loads the project's own
     # assertions.
     ("records", "/stages/plan/execution/bundle/trust_data_digest", None),
+    # The checks a stage before the deployment stops on in advisory mode: for a local run of an infrastructure change,
+    # the checks of its apply job and the re-plan check.
+    (
+        "records",
+        "/stages/plan/checks_enforced_in_advisory_mode",
+        [
+            "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+            "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+            "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+            "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+            "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+            "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
+        ],
+    ),
 ]
 # What a record no longer says about itself, which is now the verifier's or the server's to say: its trust level, that
 # it determines no compliance, who opened its run (now ``run.opened_by``), how it is bound together, and how long it is

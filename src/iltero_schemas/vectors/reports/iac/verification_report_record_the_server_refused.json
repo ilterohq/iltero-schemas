@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:369fe7ed521a59d06a81c3b625d47a1d8b35b50e6def0651f987bd7cc59197d0"
+    "digest": "sha256:f6978e073f56df380868ccbccf603a6c5fa699175ed679759abdf51e944f6398"
   },
   "trust_level": {
     "level": "self_attested",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:ed4d7b25930759bc76b5d38608d9fb5e6b4935218bce504a53973b5028bd42c6",
+    "digest": "sha256:da556b7f79b4ad5f2be92a248c9f699c9da974720d2cb52e773bd9ed14cd001b",
     "listed_as": "refused",
     "run": {
       "ending": "abandoned",
@@ -33,9 +33,11 @@
       "unanswered_results": 0,
       "stages_never_accepted": 4,
       "documents_never_accepted": 0,
-      "upload_budget_exceeded": null
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": "recorded"
     },
     "replaces": null,
+    "settings": null,
     "problems": [],
     "notes": [],
     "not_compared": []

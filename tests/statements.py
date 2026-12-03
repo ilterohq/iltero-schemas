@@ -4,6 +4,7 @@ signs them while the test runs."""
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 from collections.abc import Callable, Mapping
 from typing import Any
@@ -14,6 +15,7 @@ from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
 from iltero_schemas.canonical import digest, digest_of
 from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.run_statement import RunClosePredicate, RunStatement, StatementSubject
 from iltero_schemas.signing import SIGNATURE_BYTES, normalized_signature
 from iltero_schemas.statement import (
@@ -25,7 +27,8 @@ from iltero_schemas.statement import (
     run_statement_payload,
 )
 from iltero_schemas.trust import KeyPurpose, SigningKey
-from iltero_schemas.vectors.kept_files import kept_files_by_digest
+from iltero_schemas.vectors.kept_files import kept_files_by_digest, kept_files_of
+from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_run_statements import (
     RUN_STATEMENT_KEY_ID,
     run_statement_vector_keys,
@@ -51,6 +54,13 @@ def statement_parts(name: str = DEPLOYED) -> tuple[list[dict[str, Any]], dict[st
     car, record_digest = record_of(name)
     subjects = [{"name": car.unit, "digest": {"sha256": record_digest.removeprefix("sha256:")}}]
     return subjects, vector_run_statement_predicate(car, record_digest, kept_files_by_digest(name))
+
+
+def statement_files(name: str = DEPLOYED, **changed: Any) -> KeptFiles:
+    """The files a reader gives the checks of the record vector ``name``, with the fields of ``KeptFiles`` in
+    ``changed`` replaced."""
+    document = json.loads((VECTORS / "records" / name).read_bytes())
+    return dataclasses.replace(reader_kept_files(document, kept_files_of(name)), **changed)
 
 
 def statement_document(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> dict[str, Any]:
@@ -124,18 +134,17 @@ def compare_with_statement(
     *,
     key: SigningKey = KEYS[RUN_STATEMENT_KEY_ID],
     keys: Mapping[str, SigningKey] = KEYS,
-    inputs: Mapping[str, bytes] | None = None,
+    files: KeptFiles | None = None,
 ) -> RecordComparison:
     """``car`` (the record vector ``name`` by default) compared with its statement changed by ``edit``, as if ``key``
-    signed it and verified against ``keys``, its stages' evaluation inputs read from ``inputs`` (the files the record
-    vector ``name`` kept by default)."""
+    signed it and verified against ``keys``, read with the kept files ``files`` (those the record vector ``name`` kept
+    by default)."""
     subjects, predicate = copy.deepcopy(statement_parts(name))
     predicate["run"]["server"] = key.server
     edit(subjects, predicate)
     statement = RunStatement.model_validate(statement_document(subjects, predicate))
     verified = VerifiedRunStatement(statement, b"", "sha256:" + "0" * 64, key)
-    kept = kept_files_by_digest(name) if inputs is None else inputs
-    return compare_record(car or record_of(name)[0], verified, keys, kept)
+    return compare_record(car or record_of(name)[0], verified, keys, statement_files(name) if files is None else files)
 
 
 def differences_of(edit: Edit, name: str = DEPLOYED, car: CAR | None = None) -> list[str]:

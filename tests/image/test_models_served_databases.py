@@ -8,10 +8,11 @@ from typing import Any
 import pytest
 
 from iltero_schemas.change_types import ImageDeploy
+from iltero_schemas.models.image.deploy import accepted_image_scans
 from iltero_schemas.models.image.served_databases import (
     ServedVulnerabilityDatabase,
     VulnerabilityDatabaseAgeLimit,
-    served_by_accepted_build,
+    served_by_accepted_scans,
     served_database_difference,
 )
 from iltero_schemas.models.image.vulnerability_scans import VulnerabilityDatabase
@@ -92,7 +93,9 @@ def test_a_served_registry_names_no_user_information_query_string_or_fragment(re
 def test_the_databases_an_accepted_build_cites_are_signed_with_their_scanner() -> None:
     car = scanned_deploy()
     assert isinstance(car.change, ImageDeploy) and car.change.build is not None
-    served = served_by_accepted_build(car.change.build)
+    accepted = accepted_image_scans(car.change)
+    assert accepted is not None
+    served = served_by_accepted_scans(accepted)
     assert [(tool, each.database) for tool, each in served] == [
         ("grype", "vulnerability_database"),
         ("trivy", "vulnerability_database"),

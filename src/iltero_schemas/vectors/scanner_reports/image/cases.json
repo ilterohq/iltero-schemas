@@ -169,6 +169,21 @@
     "refused": null
   },
   {
+    "name": "wolfi_base_grype_database_newer_than_its_report",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/wolfi_base_grype.json",
+    "report": null,
+    "set": {
+      "/descriptor/db/status/built": "2026-11-26T06:22:21Z"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/wolfi_base_grype_database_newer_than_its_report.json",
+    "expected": null,
+    "refused": null
+  },
+  {
     "name": "unknown_settings_grype",
     "document": "scanner_report",
     "tool": "grype",
@@ -1454,6 +1469,66 @@
     "remove": [],
     "repeated": false,
     "kept": "kept/trivy_java_database_metadata.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "trivy_database_metadata_newer_than_the_wolfi_report",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_database_metadata.json",
+    "report": null,
+    "set": {
+      "/UpdatedAt": "2026-11-26T06:22:21Z"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/trivy_database_metadata_newer_than_the_wolfi_report.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "trivy_database_metadata_the_clock_allowance_newer_than_the_wolfi_report",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_database_metadata.json",
+    "report": null,
+    "set": {
+      "/UpdatedAt": "2026-11-26T00:23:56.144434Z"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/trivy_database_metadata_the_clock_allowance_newer_than_the_wolfi_report.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "trivy_database_metadata_a_microsecond_past_the_clock_allowance_newer_than_the_wolfi_report",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_database_metadata.json",
+    "report": null,
+    "set": {
+      "/UpdatedAt": "2026-11-26T00:23:56.144435Z"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/trivy_database_metadata_a_microsecond_past_the_clock_allowance_newer_than_the_wolfi_report.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "trivy_java_database_metadata_newer_than_the_wolfi_report",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_java_database_metadata.json",
+    "report": null,
+    "set": {
+      "/UpdatedAt": "2026-11-26T06:22:21Z"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/trivy_java_database_metadata_newer_than_the_wolfi_report.json",
     "expected": null,
     "refused": null
   },

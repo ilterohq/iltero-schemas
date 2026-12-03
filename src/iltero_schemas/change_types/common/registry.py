@@ -9,12 +9,15 @@ from iltero_schemas.change_types.common.activity import Activity, ChangeType
 from iltero_schemas.change_types.iac.change import IAC_CHANGE
 from iltero_schemas.change_types.image.build import IMAGE_BUILD
 from iltero_schemas.change_types.image.deploy import IMAGE_DEPLOY
+from iltero_schemas.change_types.image.scan import EXTERNAL_IMAGE_SCAN
 from iltero_schemas.models.common.change_type import IAC_CHANGE_TYPE, IMAGE_RELEASE_TYPE, ActivityName, ChangeTypeName
 
 CHANGE_TYPES: Mapping[ChangeTypeName, ChangeType] = MappingProxyType(
     {
         IAC_CHANGE_TYPE: ChangeType(name=IAC_CHANGE_TYPE, activities=(IAC_CHANGE,)),
-        IMAGE_RELEASE_TYPE: ChangeType(name=IMAGE_RELEASE_TYPE, activities=(IMAGE_BUILD, IMAGE_DEPLOY)),
+        IMAGE_RELEASE_TYPE: ChangeType(
+            name=IMAGE_RELEASE_TYPE, activities=(IMAGE_BUILD, IMAGE_DEPLOY, EXTERNAL_IMAGE_SCAN)
+        ),
     }
 )
 ACTIVITIES: Mapping[ActivityName, Activity] = MappingProxyType(

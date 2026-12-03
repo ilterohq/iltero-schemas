@@ -17,15 +17,19 @@ from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.pre_deploy_results import pre_deploy_holding
 from iltero_schemas.models.common.report_results import (
     APPROVED_BY_RUN_STARTER,
+    APPROVER_NOT_LINKED_TO_RUN_STARTER,
     SERVED_EXCEPTION_RELIED_ON,
     exception_results,
     scanner_reports_result,
 )
-from iltero_schemas.models.common.verification import PRE_DEPLOY_RESULT_ORDER, PropertyResult
+from iltero_schemas.models.common.run_statement import ExceptionsApprovedByTheRunStarter
+from iltero_schemas.models.common.verification import PropertyResult
+from iltero_schemas.models.common.verification_results import PRE_DEPLOY_RESULT_ORDER
 from iltero_schemas.models.iac.report_results import plan_apply_match_result
 from iltero_schemas.scanners.common.pin import SCANNER_PIN
 from iltero_schemas.vectors.kept_files import kept_files_by_digest, kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
+from iltero_schemas.vectors.vector_run_statements import case_kept_files, case_record
 from tests.conftest import VECTORS, documents
 from tests.iac.test_models_scanner_results import EVIDENCE, KEPT, SCANNED, _record, _tracked_scanned, kept_files
 from tests.records import every_kept_copy, valid_case_record
@@ -147,13 +151,15 @@ def test_a_scanner_verdict_its_kept_files_do_not_give_fails_and_names_the_first_
 
 def test_a_plan_stage_that_relies_on_no_served_exception_says_so() -> None:
     car = _car(valid_case_record("iac", NOT_RELIED_ON))
-    assert exception_results(car, _served_files()) == {("claimed_by_record", "served_exceptions_not_relied_on"): None}
+    assert exception_results(car, _served_files(), approved_by_the_run_starter=None) == {
+        ("claimed_by_record", "served_exceptions_not_relied_on"): None
+    }
 
 
 def test_a_served_exception_approved_by_the_person_who_started_the_run_is_named() -> None:
     # The case's copy says the person who approved one of the exceptions it relies on started the run.
     car = _car(valid_case_record("iac", RELIED_ON))
-    assert exception_results(car, _served_files()) == {
+    assert exception_results(car, _served_files(), approved_by_the_run_starter=None) == {
         ("claimed_by_record", "served_exception_relied_on"): SERVED_EXCEPTION_RELIED_ON,
         ("claimed_by_record", "served_exception_approved_by_run_starter"): APPROVED_BY_RUN_STARTER,
     }
@@ -175,14 +181,16 @@ def test_a_plan_stage_that_relies_on_a_served_exception_its_copy_gives_is_the_re
             ref.update(digest=digest(data), size_bytes=len(data))
     used["digest"] = digest(data)
     changed = {**files.served_exceptions, digest(data): data}
-    results = exception_results(_car(record), dataclasses.replace(files, served_exceptions=changed))
+    results = exception_results(
+        _car(record), dataclasses.replace(files, served_exceptions=changed), approved_by_the_run_starter=None
+    )
     assert results == {("claimed_by_record", "served_exception_relied_on"): SERVED_EXCEPTION_RELIED_ON}
 
 
 def test_an_excepted_failure_its_kept_copy_does_not_cover_fails() -> None:
     record = valid_case_record("iac", RELIED_ON)
     record["stages"]["plan"]["served_exceptions"]["excepted_failures"][0]["exception_id"] = "exc_9999"
-    results = exception_results(_car(record), _served_files())
+    results = exception_results(_car(record), _served_files(), approved_by_the_run_starter=None)
     assert ("failed", "kept_exceptions_do_not_hold") in results
     # A copy that does not hold is never described as giving the failures the record names.
     assert results[("claimed_by_record", "served_exception_relied_on")] is None
@@ -191,7 +199,9 @@ def test_an_excepted_failure_its_kept_copy_does_not_cover_fails() -> None:
 def test_a_record_that_relied_on_a_project_exception_says_so() -> None:
     record = _record("local_run_suppressed_with_exception")
     files = KeptFiles(**kept_files(record, EVIDENCE / "local_run_suppressed_with_exception"))
-    assert exception_results(_car(record), files) == {("claimed_by_record", "project_exception_relied_on"): None}
+    assert exception_results(_car(record), files, approved_by_the_run_starter=None) == {
+        ("claimed_by_record", "project_exception_relied_on"): None
+    }
 
 
 # The expected results of the ``exceptions`` and ``scanner_reports`` properties of a record read with no run
@@ -243,7 +253,7 @@ def test_each_expected_exception_and_scanner_reports_result_is_the_one_its_recor
         assert (result.state, result.reason) == (case["state"], case["reason"])
         return
     # The verifier reads the exception results in order with the pre-deploy results, which say a run the tool opened.
-    holding = set(exception_results(car, files)) | pre_deploy_holding(car)
+    holding = set(exception_results(car, files, approved_by_the_run_starter=None)) | pre_deploy_holding(car)
     assert (case["state"], case["reason"]) == next(r for r in PRE_DEPLOY_RESULT_ORDER if r in holding)
 
 
@@ -277,3 +287,35 @@ def test_a_record_of_another_activity_has_no_plan_apply_match() -> None:
     document = json.loads((VECTORS / "records" / "image" / "local_run_build.json").read_text(encoding="utf-8"))
     found = plan_apply_match_result(CAR.model_validate(document))
     assert (found.state, found.reason) == ("not_assessed", "not_in_activity")
+
+
+NOT_LINKED: tuple[str, str] = ("claimed_by_record", "served_exception_approver_not_linked_to_run_starter")
+
+
+def _excepted_by(approver: str) -> tuple[CAR, KeptFiles]:
+    """The record of a run whose plan stage relies on served exceptions, read with a copy whose exceptions are all
+    approved by one user the server found to be ``approver`` (``same_user``, ``could_not_tell`` or
+    ``different_users``)."""
+    case = {
+        "record": "iac/tracked_run_every_failure_excepted.json",
+        "served_exceptions_set": {f"/spec/exceptions/{each}/approver_and_run_starter": approver for each in range(5)},
+    }
+    return case_record(case), case_kept_files(case)
+
+
+@pytest.mark.parametrize("setting", ["recorded", "refused", None])
+@pytest.mark.parametrize("approver", ["same_user", "could_not_tell", "different_users"])
+def test_a_relied_on_exception_whose_approver_the_server_could_not_link_is_named_only_when_the_settings_record_it(
+    setting: ExceptionsApprovedByTheRunStarter | None, approver: str
+) -> None:
+    car, files = _excepted_by(approver)
+    holding = exception_results(car, files, approved_by_the_run_starter=setting)
+    assert (NOT_LINKED in holding) == (setting == "recorded" and approver == "could_not_tell")
+    if NOT_LINKED in holding:
+        assert holding[NOT_LINKED] == APPROVER_NOT_LINKED_TO_RUN_STARTER
+
+
+def test_the_result_for_an_approver_the_server_could_not_link_comes_before_the_exception_relied_on() -> None:
+    assert PRE_DEPLOY_RESULT_ORDER.index(NOT_LINKED) < PRE_DEPLOY_RESULT_ORDER.index(
+        ("claimed_by_record", "served_exception_relied_on")
+    )

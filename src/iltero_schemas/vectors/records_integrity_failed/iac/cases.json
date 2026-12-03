@@ -749,10 +749,10 @@
     "vector": "iac/tracked_run.json",
     "set": {
       "/coverage/failed_checks_excepted": 1,
-      "/evidence_refs/26/digest": "sha256:1d0ff9a25346ca25e2fe092cbe2cb1c4f1147d05037d1639c59ecd206a0ab953",
-      "/evidence_refs/26/size_bytes": 1808,
+      "/evidence_refs/26/digest": "sha256:fab52b0c0426f89a02ef37caa37f90c8438f11ed774406aa67220ccc49787ab1",
+      "/evidence_refs/26/size_bytes": 1860,
       "/stages/plan/coverage/failed_checks_excepted": 1,
-      "/stages/plan/served_exceptions/digest": "sha256:1d0ff9a25346ca25e2fe092cbe2cb1c4f1147d05037d1639c59ecd206a0ab953",
+      "/stages/plan/served_exceptions/digest": "sha256:fab52b0c0426f89a02ef37caa37f90c8438f11ed774406aa67220ccc49787ab1",
       "/stages/plan/served_exceptions/excepted_failures/-": {
         "kind": "resources",
         "assertion": {
@@ -785,9 +785,9 @@
     "name": "iac_record_counting_no_failure_excepted_where_a_served_exception_covers_one",
     "vector": "iac/tracked_run.json",
     "set": {
-      "/evidence_refs/26/digest": "sha256:1d0ff9a25346ca25e2fe092cbe2cb1c4f1147d05037d1639c59ecd206a0ab953",
-      "/evidence_refs/26/size_bytes": 1808,
-      "/stages/plan/served_exceptions/digest": "sha256:1d0ff9a25346ca25e2fe092cbe2cb1c4f1147d05037d1639c59ecd206a0ab953",
+      "/evidence_refs/26/digest": "sha256:fab52b0c0426f89a02ef37caa37f90c8438f11ed774406aa67220ccc49787ab1",
+      "/evidence_refs/26/size_bytes": 1860,
+      "/stages/plan/served_exceptions/digest": "sha256:fab52b0c0426f89a02ef37caa37f90c8438f11ed774406aa67220ccc49787ab1",
       "/stages/plan/served_exceptions/excepted_failures/-": {
         "kind": "resources",
         "assertion": {

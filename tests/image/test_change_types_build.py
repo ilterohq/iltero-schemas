@@ -19,6 +19,7 @@ from iltero_schemas.assertions import (
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.change_types import (
     CHANGE_TYPES,
+    EXTERNAL_IMAGE_SCAN,
     IAC_CHANGE,
     IMAGE_BUILD,
     IMAGE_DEPLOY,
@@ -69,9 +70,9 @@ SERVER_BUILD_INPUT: dict[str, Any] = json.loads(
 )
 
 
-def test_an_image_release_is_a_build_then_a_deploy() -> None:
-    assert CHANGE_TYPES["image_release"].activities == (IMAGE_BUILD, IMAGE_DEPLOY)
-    assert IMAGE_BUILD.change_type == IMAGE_DEPLOY.change_type == "image_release"
+def test_an_image_release_is_a_build_a_deploy_and_a_scan_of_an_external_image() -> None:
+    assert CHANGE_TYPES["image_release"].activities == (IMAGE_BUILD, IMAGE_DEPLOY, EXTERNAL_IMAGE_SCAN)
+    assert IMAGE_BUILD.change_type == IMAGE_DEPLOY.change_type == EXTERNAL_IMAGE_SCAN.change_type == "image_release"
     assert (IMAGE_BUILD.name, IMAGE_DEPLOY.name) == ("image_build", "image_deploy")
 
 
@@ -103,6 +104,7 @@ def test_each_activity_names_the_check_that_binds_its_evaluations() -> None:
     assert IMAGE_BUILD.carried_out_matches_checked == (BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID, Stage.PLAN)
     assert IAC_CHANGE.carried_out_matches_checked == (APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID, Stage.POST_DEPLOY)
     for activity in (IMAGE_BUILD, IAC_CHANGE):
+        assert activity.carried_out_matches_checked is not None
         assertion_id, stage = activity.carried_out_matches_checked
         assert assertion_id in activity.always_evaluated[stage]
     assert dict(IMAGE_BUILD.always_evaluated) == {Stage.PLAN: {BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID}}

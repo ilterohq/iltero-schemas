@@ -17,11 +17,11 @@ from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.pinned_evaluator import evaluator_binary_result
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
-from iltero_schemas.models.common.verification import (
+from iltero_schemas.models.common.verification import VerificationState
+from iltero_schemas.models.common.verification_results import (
     APPLY_JOB_RESULT_ORDER,
     PRE_DEPLOY_RESULT_ORDER,
     PROPERTY_RESULTS,
-    VerificationState,
     first_that_holds,
 )
 from iltero_schemas.models.iac.apply_job_details import (
@@ -317,6 +317,7 @@ STATEMENT_RESULTS = (
 WITHOUT_A_SCANNED_IMAGE_RECORD = frozenset(
     {
         ("scanner_reports", "failed", "scanner_report_written_before_token_issued"),
+        ("scanner_reports", "failed", "scanner_report_written_after_run_ended"),
         ("scanner_reports", "failed", "vulnerability_database_differs"),
         ("scanner_reports", "failed", "vulnerability_database_age_limit_differs"),
         ("scanner_reports", "failed", "scanner_pin_differs"),

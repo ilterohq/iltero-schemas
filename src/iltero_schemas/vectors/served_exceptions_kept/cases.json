@@ -116,10 +116,13 @@
               "version": "1.0.0",
               "digest": "sha256:e215309e627f6e36930aa08708cca3800462fe7f4a0b2931a44379ef98be1ff9"
             },
-            "repository": {
-              "host": "github",
-              "instance": "github.com",
-              "repository_id": "7001"
+            "images": {
+              "kind": "builds",
+              "source_repository": {
+                "host": "github",
+                "instance": "github.com",
+                "repository_id": "7001"
+              }
             },
             "environment": "production",
             "excepted_findings": [
@@ -148,7 +151,8 @@
           "approved_at": "2026-10-30T14:12:00Z",
           "requester_and_run_starter": "different_users",
           "approver_and_run_starter": "different_users",
-          "reason": "The fixed package ships in the next base image, due within the month."
+          "reason": "The fixed package ships in the next base image, due within the month.",
+          "tracking_reference": null
         }
       },
       "form": "canonical"

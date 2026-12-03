@@ -1,0 +1,23 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT
+  version: "1.0.0"
+  title: The environment accepted this image by its repository and digest in place of an accepted build
+  remediation: Deploy an image built by a run the server recorded, or have the environment accept this image by its repository and digest.
+spec:
+  change_type: image_release
+  stage: pre_deploy
+  target:
+    kind: change
+  when:
+    path: change.accepted_external_image
+    not_equal: null
+  assert:
+    all:
+      - path: change.accepted_external_image.repository
+        equal:
+          path: change.image.repository
+      - path: change.accepted_external_image.digest
+        equal:
+          path: change.image.digest

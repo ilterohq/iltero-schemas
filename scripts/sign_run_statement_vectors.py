@@ -16,6 +16,8 @@ development server that re-issue statements. It writes them as the keys of the d
   script checks that the package agrees with each case before it writes anything;
 - ``vectors/audit_packages/``: the sample audit package's files (``files/``) and the statements that list them
   (``statements/``), signed with the audit package keys (``audit_package_vector_builders.py``);
+- ``vectors/audit_package_with_cited_files/statement.json``: the statement of a package that holds the run, its record
+  and every file the record cites, signed with ``dev-audit-packages``;
 - ``vectors/audit_packages_invalid/signed_cases.json`` and ``audit_packages_valid/cases.json``: each signed audit
   package statement that is refused or accepted, with the trust set it is checked under
   (``audit_package_vector_verification_cases.py``);
@@ -65,7 +67,7 @@ from iltero_schemas.vectors.vector_run_statements import (
     SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID,
     SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
     SUCCESSOR_RUN_STATEMENT_KEY_ID,
-    case_inputs,
+    case_kept_files,
     case_record,
     tracked_records,
 )
@@ -98,7 +100,7 @@ def outcome(case: Mapping[str, Any], trust_sets: Mapping[str, Mapping[str, Signi
         if error.reason != PAYLOAD_NOT_A_RUN_STATEMENT:
             return {"refused": error.reason}
         return {"refused": error.reason, "payload_rule": payload_rule(data)}
-    found = compare_record(case_record(case), verified, trust, case_inputs(case), case.get("unpackaged_paths"))
+    found = compare_record(case_record(case), verified, trust, case_kept_files(case), case.get("unpackaged_paths"))
     return {
         "differences": [difference.reason for difference in found.differences],
         "listed_as": found.listed_as,
@@ -173,17 +175,30 @@ def main() -> int:
         for case in folder_cases
         if (found := outcome(case, trust_sets)) != _expected(case)
     ]
-    plain: dict[str, Any] = {
-        "differences": [],
-        "listed_as": "subject",
-        "replaced_by": None,
-        "notes": [],
-        "not_compared": [],
-    }
+
+    def plain(name: str) -> dict[str, Any]:
+        """What a statement read with its own record gives: no difference, and the note of a deploy of an external
+        image."""
+        record = json.loads((VECTORS / "records" / name).read_text(encoding="utf-8"))
+        external = record["change"].get("accepted_external_image")
+        note = (
+            "external_image_accepted_by_its_digest"
+            if external and external["scan"] is None
+            else "external_image_scanned"
+        )
+        return {
+            "differences": [],
+            "listed_as": "subject",
+            "replaced_by": None,
+            "notes": [note] if external else [],
+            "not_compared": [],
+        }
+
     wrong += [
         f"run_statements/{name} gives {found}"
         for name, statement in statements.items()
-        if (found := outcome({"envelope": statement, "trust_set": "development", "record": name}, trust_sets)) != plain
+        if (found := outcome({"envelope": statement, "trust_set": "development", "record": name}, trust_sets))
+        != plain(name)
     ]
     wrong += [
         f"run_statement_reissues: {case['name']} gives {differences}"
@@ -207,6 +222,7 @@ def main() -> int:
     sample = SamplePackage(content, audit_package, audit_package_successor)
     for name, signed in sample.statements().items():
         _write(package / "statements" / f"{name}.json", signed)
+    _write(VECTORS / "audit_package_with_cited_files" / "statement.json", json.loads(sample.with_cited_files()))
     _write(VECTORS / "audit_package_reissues" / "cases.json", sample.reissue_cases())
     package_trust_sets = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS, new_keys)
     _write(

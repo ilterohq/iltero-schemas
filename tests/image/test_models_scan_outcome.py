@@ -88,9 +88,17 @@ def outcome(
     *,
     group_counts: PackageCounts | None = None,
     reference_time: str = REFERENCE_TIME,
+    after_the_scans: bool = True,
     limit: int | None = 7,
 ) -> ScanOutcome:
-    return scan_outcome(scan, digest, group_counts=group_counts, reference_time=reference_time, age_limit_days=limit)
+    return scan_outcome(
+        scan,
+        digest,
+        group_counts=group_counts,
+        reference_time=reference_time,
+        reference_time_after_the_scans=after_the_scans,
+        age_limit_days=limit,
+    )
 
 
 def test_row_1_no_report_is_not_scanned() -> None:
@@ -243,16 +251,109 @@ def test_row_13_a_database_build_time_not_stated() -> None:
 
 
 def test_row_14_a_database_whose_build_time_is_after_the_reference_time() -> None:
-    assert outcome(wolfi_trivy(), WOLFI, reference_time="2026-11-25T12:00:00.000Z").reasons == (
+    # The Trivy report was written at 2026-11-26T00:18:56.144434Z, long after this reference time: row 15 also gives.
+    found = outcome(wolfi_trivy(), WOLFI, reference_time="2026-11-25T12:00:00.000Z")
+    assert found.reasons == (
         "vulnerability_database_build_time_after_reference_time",
+        "scanner_report_time_after_reference_time",
     )
 
 
-def test_row_15_no_age_limit_set() -> None:
-    assert outcome(wolfi_grype(), WOLFI, limit=None).reasons == ("vulnerability_database_age_limit_not_set",)
+def test_row_14_a_database_newer_than_a_reference_time_taken_before_the_scans_is_no_gap() -> None:
+    # A server's time is taken when the stage's token is issued: a database rebuilt before the scan is not a gap.
+    before = "2026-11-25T12:00:00.000Z"
+    assert outcome(wolfi_trivy(), WOLFI, reference_time=before, after_the_scans=False).reasons == ()
+    assert outcome(wolfi_grype(), WOLFI, reference_time=before, after_the_scans=False).reasons == ()
+
+
+def test_row_14_a_database_newer_than_the_report_is_still_a_gap_before_the_scans_ran() -> None:
+    later = "kept/trivy_database_metadata_newer_than_the_wolfi_report.json"
+    scan = trivy(
+        _file("kept/wolfi_base_trivy.json"), {"embedded_in": "kept/wolfi_base_grype.json"}, vulnerability_database=later
+    )
+    found = outcome(scan, WOLFI, reference_time="2026-11-25T12:00:00.000Z", after_the_scans=False)
+    assert found.reasons == ("vulnerability_database_build_time_after_report_time",)
+
+
+# The Trivy report of the wolfi image was written at 2026-11-26T00:18:56.144434Z; the clock allowance is 300 seconds.
+@pytest.mark.parametrize(
+    ("reference_time", "gives"),
+    [
+        ("2026-11-26T00:13:56.144434Z", False),
+        ("2026-11-26T00:13:56.144433Z", True),
+        ("2026-11-26T00:18:56.144434Z", False),
+        ("2026-11-26T00:00:00.000Z", True),
+    ],
+    ids=["exactly the allowance", "a microsecond more", "equal times", "well past"],
+)
+def test_row_15_a_report_time_more_than_the_allowance_after_the_reference_time(
+    reference_time: str, gives: bool
+) -> None:
+    expected = ("scanner_report_time_after_reference_time",) if gives else ()
+    assert outcome(wolfi_trivy(), WOLFI, reference_time=reference_time).reasons == expected
+
+
+def test_row_15_a_grype_report_time_after_the_reference_time() -> None:
+    assert outcome(wolfi_grype(), WOLFI, reference_time="2026-11-26T00:00:00.000Z").reasons == (
+        "scanner_report_time_after_reference_time",
+    )
+
+
+def test_row_15_does_not_apply_to_a_reference_time_taken_before_the_scans() -> None:
+    assert outcome(wolfi_trivy(), WOLFI, reference_time="2026-11-26T00:00:00.000Z", after_the_scans=False).reasons == ()
+
+
+def _trivy_built(path: str) -> ToolScan:
+    manifest = {"embedded_in": "kept/wolfi_base_grype.json"}
+    return trivy(_file("kept/wolfi_base_trivy.json"), manifest, vulnerability_database=path)
+
+
+@pytest.mark.parametrize(
+    ("database", "gives"),
+    [
+        ("kept/trivy_database_metadata.json", False),
+        ("kept/trivy_database_metadata_the_clock_allowance_newer_than_the_wolfi_report.json", False),
+        ("kept/trivy_database_metadata_a_microsecond_past_the_clock_allowance_newer_than_the_wolfi_report.json", True),
+        ("kept/trivy_database_metadata_newer_than_the_wolfi_report.json", True),
+    ],
+    ids=["before the report", "exactly the allowance", "a microsecond more", "well past"],
+)
+def test_row_16_a_database_whose_build_time_is_more_than_the_allowance_after_the_report_time(
+    database: str, gives: bool
+) -> None:
+    expected = ("vulnerability_database_build_time_after_report_time",) if gives else ()
+    assert outcome(_trivy_built(database), WOLFI).reasons == expected
+
+
+def test_row_16_a_grype_database_newer_than_its_report() -> None:
+    later = grype(
+        _file("kept/wolfi_base_grype_database_newer_than_its_report.json"),
+        _file("kept/wolfi_base_package_counts.json"),
+    )
+    assert outcome(later, WOLFI).reasons == ("vulnerability_database_build_time_after_report_time",)
 
 
 def test_row_16_the_java_database_counts_only_with_java_packages() -> None:
+    manifest = {"embedded_in": "kept/wolfi_base_grype.json"}
+    newer = "kept/trivy_java_database_metadata_newer_than_the_wolfi_report.json"
+    without = trivy(_file("kept/wolfi_base_trivy.json"), manifest, java_database=newer)
+    with_java = trivy(_file("given/wolfi_base_trivy.json", set=JAVA_RESULT), manifest, java_database=newer)
+    assert outcome(without, WOLFI).reasons == ()
+    assert outcome(with_java, WOLFI).reasons == ("vulnerability_database_build_time_after_report_time",)
+
+
+def test_row_16_a_database_whose_build_time_is_not_stated_is_not_compared_with_the_report_time() -> None:
+    scan = trivy(
+        _file("kept/wolfi_base_trivy.json"), {"embedded_in": "kept/wolfi_base_grype.json"}, vulnerability_database=None
+    )
+    assert outcome(scan, WOLFI).reasons == ("vulnerability_database_build_time_not_stated",)
+
+
+def test_row_17_no_age_limit_set() -> None:
+    assert outcome(wolfi_grype(), WOLFI, limit=None).reasons == ("vulnerability_database_age_limit_not_set",)
+
+
+def test_row_18_the_java_database_counts_only_with_java_packages() -> None:
     manifest = {"embedded_in": "kept/wolfi_base_grype.json"}
     without = trivy(_file("kept/wolfi_base_trivy.json"), manifest, java_database=JAVA_DATABASE)
     with_java = trivy(_file("given/wolfi_base_trivy.json", set=JAVA_RESULT), manifest, java_database=JAVA_DATABASE)
@@ -262,7 +363,7 @@ def test_row_16_the_java_database_counts_only_with_java_packages() -> None:
     )
 
 
-def test_row_17_finding_markers_stand_in_the_findings_not_the_reasons() -> None:
+def test_row_19_finding_markers_stand_in_the_findings_not_the_reasons() -> None:
     result = outcome(
         trivy(_file("kept/distroless_static_trivy.json"), {"embedded_in": "kept/distroless_static_grype.json"}),
         DISTROLESS,
@@ -271,7 +372,7 @@ def test_row_17_finding_markers_stand_in_the_findings_not_the_reasons() -> None:
     assert all(not isinstance(finding.severity, str) for finding in result.findings)
 
 
-def test_row_18_no_packages_read_by_either_scanner() -> None:
+def test_row_20_no_packages_read_by_either_scanner() -> None:
     trivy_result = outcome(
         trivy(_file("kept/osrelease_only_trivy.json"), {"file": "given/osrelease_only_manifest.json"}), OS_RELEASE_ONLY
     )
@@ -283,7 +384,7 @@ def test_row_18_no_packages_read_by_either_scanner() -> None:
         assert (result.scan_read, result.reasons, result.operating_system_read) == (False, ("no_packages_read",), False)
 
 
-def test_row_18_a_trivy_report_with_a_finding_has_read_a_package_though_it_listed_none() -> None:
+def test_row_20_a_trivy_report_with_a_finding_has_read_a_package_though_it_listed_none() -> None:
     scan = trivy(_file("kept/packages_not_listed_trivy.json"), {"file": "given/alpine310_manifest.json"})
     result = outcome(scan, ALPINE)
     assert (result.scan_read, result.operating_system_read) == (True, True)
@@ -292,7 +393,7 @@ def test_row_18_a_trivy_report_with_a_finding_has_read_a_package_though_it_liste
 @pytest.mark.parametrize(
     "edits", [{"remove": ["/Metadata/OS"]}, {"set": {"/Metadata/OS/Family": "none"}}], ids=["no_system", "none"]
 )
-def test_row_19_trivy_names_no_operating_system(edits: dict[str, Any]) -> None:
+def test_row_21_trivy_names_no_operating_system(edits: dict[str, Any]) -> None:
     result = outcome(wolfi_trivy(**edits), WOLFI)
     assert (result.scan_read, result.reasons, result.operating_system_read) == (
         True,
@@ -301,7 +402,7 @@ def test_row_19_trivy_names_no_operating_system(edits: dict[str, Any]) -> None:
     )
 
 
-def test_row_20_grype_counts_name_no_package_of_the_distribution() -> None:
+def test_row_22_grype_counts_name_no_package_of_the_distribution() -> None:
     scan = grype(_file("kept/osrelease_only_grype.json"), _file("kept/only_generic_packages_package_counts.json"))
     result = outcome(scan, OS_RELEASE_ONLY)
     assert (result.scan_read, result.reasons) == (True, ("operating_system_packages_not_read",))
@@ -312,12 +413,12 @@ def test_row_20_grype_counts_name_no_package_of_the_distribution() -> None:
     [{"/operating_system/id": "opensuse-tumbleweed"}, {"/operating_system/id": "debian"}],
     ids=["not_in_the_table", "another_name"],
 )
-def test_row_20_grype_names_a_distribution_outside_the_table_or_by_another_name(edits: dict[str, Any]) -> None:
+def test_row_22_grype_names_a_distribution_outside_the_table_or_by_another_name(edits: dict[str, Any]) -> None:
     counts = _file("kept/wolfi_base_package_counts.json", set=edits)
     assert outcome(wolfi_grype(counts), WOLFI).reasons == ("operating_system_packages_not_read",)
 
 
-def test_row_20_grype_database_without_the_distributions_provider() -> None:
+def test_row_22_grype_database_without_the_distributions_provider() -> None:
     report = wolfi_grype().report
     assert isinstance(report, GrypeReport)
     index = [provider.name for provider in report.database.providers].index("wolfi")
@@ -326,7 +427,7 @@ def test_row_20_grype_database_without_the_distributions_provider() -> None:
     )
 
 
-def test_row_21_read_by_both_and_grype_with_nothing_to_read() -> None:
+def test_row_23_read_by_both_and_grype_with_nothing_to_read() -> None:
     for result in (outcome(wolfi_trivy(), WOLFI), outcome(wolfi_grype(), WOLFI)):
         assert (result.scan_read, result.reasons, result.operating_system_read) == (True, (), True)
     scratch = grype(_file("kept/whoami_scratch_grype.json"), _file("kept/whoami_scratch_package_counts.json"))

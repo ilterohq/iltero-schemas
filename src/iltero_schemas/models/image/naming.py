@@ -23,9 +23,13 @@ from typing import Annotated, Any, Final
 from pydantic import AfterValidator, Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
-from iltero_schemas.models.common.fields import DIGEST_PATTERN, Commit, Digest
+from iltero_schemas.models.common.document_names import DocumentName
+from iltero_schemas.models.common.fields import DIGEST_PATTERN, Commit, Digest, plain_text
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.models.common.unknown_markers import NotReported
+
+# The name of the document that lists the images of an image index.
+IMAGE_INDEX: DocumentName = "image_index"
 
 # The longest repository name a registry accepts.
 REPOSITORY_MAX_LENGTH = 255
@@ -37,6 +41,9 @@ _DIGEST_LENGTH = len("sha256:") + 64
 REFERENCE_MAX_LENGTH = REPOSITORY_MAX_LENGTH + 1 + TAG_MAX_LENGTH + 1 + _DIGEST_LENGTH
 # More platforms than any image is built for.
 MAX_PLATFORM_DIGESTS = 64
+# The longest platform name, such as ``linux/arm/v7``: far more than an operating system, an architecture and a variant
+# need, so a name never grows a line of text.
+MAX_PLATFORM_LENGTH = 128
 # Larger than any image index a build pushes, which a reader refuses before parsing it.
 MAX_INDEX_BYTES = 4_194_304
 # A host name label: at most 63 characters, as DNS allows.
@@ -195,6 +202,29 @@ def check_platform_digests(image_digest: str, platform_digests: list[str]) -> No
         raise ValueError("platform_digests are named once each, in order")
     if image_digest in platform_digests:
         raise ValueError("platform_digests are the index's children, never the index digest itself")
+
+
+def check_platform_name(name: str) -> str:
+    """``name``, the platform an image index names for a platform image, when it is plain text of at most
+    ``MAX_PLATFORM_LENGTH`` characters; raises ``ValueError`` otherwise."""
+    if len(name) > MAX_PLATFORM_LENGTH:
+        raise ValueError(f"a platform name is at most {MAX_PLATFORM_LENGTH} characters")
+    return plain_text(name)
+
+
+class PlatformOfImage(StrictModel):
+    """The platform an image index names for one platform image: ``os/architecture``, with the variant after a third
+    ``/`` when the index names one (``linux/arm/v7``). Null when the index names no platform for it."""
+
+    digest: Digest
+    platform: Annotated[str, Field(min_length=1), AfterValidator(check_platform_name)] | None
+
+
+def check_platforms(platform_digests: list[str], platforms: list[PlatformOfImage]) -> None:
+    """Raise ``ValueError`` unless ``platforms`` name the platform of each of ``platform_digests``, once each, in the
+    same order."""
+    if [entry.digest for entry in platforms] != platform_digests:
+        raise ValueError("platforms name the platform of each of platform_digests, once each, in the same order")
 
 
 class ImageArtifact(StrictModel):

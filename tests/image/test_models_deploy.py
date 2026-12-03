@@ -8,14 +8,25 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.context import AssuranceContext
+from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.image.deploy import (
+    CITED_BY_THE_BUILD,
+    CITED_BY_THE_SCAN_RUN,
     MAX_POD_CONTAINERS,
     MAX_PODS,
     AcceptedBuild,
     ImageDeployment,
     ImageDriftCheck,
+    accepted_image_scans,
+    accepted_scans,
     check_compared,
+)
+from iltero_schemas.models.image.external_images import AcceptedExternalImage
+from iltero_schemas.models.image.images_an_exception_covers import (
+    BuildsOfASourceRepository,
+    ExternalImagesOfAnImageRepository,
 )
 from tests.conftest import VECTORS
 
@@ -27,6 +38,21 @@ READ: list[dict[str, Any]] = CHECK["containers_read"]
 SIDECAR = {"name": "migrate", "role": "init", "image_reference": "ghcr.io/acme/api:1.4.2", "compared": False}
 # A rollout still under way, whose live pods may be of an older template.
 UNFINISHED = {**CHECK["rollout"], "updated_replicas": 1, "complete": False}
+
+
+MARKER = {"__unknown": True, "reason": "not_supplied_by_the_server"}
+
+
+def _record(name: str) -> dict[str, Any]:
+    record: dict[str, Any] = json.loads((VECTORS / "records" / "image" / f"{name}.json").read_text(encoding="utf-8"))
+    return record
+
+
+SCANNED_ACCEPTANCE = _record("tracked_run_deploy_accepted_by_its_digest_with_a_scan")["change"][
+    "accepted_external_image"
+]
+UNSCANNED_ACCEPTANCE = _record("tracked_run_deploy_accepted_by_its_digest")["change"]["accepted_external_image"]
+BUILD = _record("tracked_run_deploy_rolled_out")["change"]["build"]
 
 
 def reading(**changes: Any) -> dict[str, Any]:
@@ -217,6 +243,7 @@ def test_an_accepted_build_names_its_platform_digests_once_each_in_order() -> No
         "run_id": CHECK["run_id"],
         "record_digest": DIGEST,
         "platform_digests": ["sha256:" + "3" * 64],
+        "platforms": [{"digest": "sha256:" + "3" * 64, "platform": "linux/amd64"}],
         "verified_commit": "c84e7a1000000000000000000000000000000000",
         "build_commit": None,
         "repository": {"host": "github", "instance": "github.com", "repository_id": "712400318"},
@@ -225,4 +252,101 @@ def test_an_accepted_build_names_its_platform_digests_once_each_in_order() -> No
     }
     AcceptedBuild.model_validate(build)
     with pytest.raises(ValidationError, match="named once each, in order"):
-        AcceptedBuild.model_validate({**build, "platform_digests": ["sha256:" + "3" * 64, "sha256:" + "2" * 64]})
+        AcceptedBuild.model_validate(
+            {
+                **build,
+                "platform_digests": ["sha256:" + "3" * 64, "sha256:" + "2" * 64],
+                "platforms": [
+                    {"digest": "sha256:" + "3" * 64, "platform": "linux/amd64"},
+                    {"digest": "sha256:" + "2" * 64, "platform": "linux/arm64"},
+                ],
+            }
+        )
+
+
+def _build_of(platform_digests: list[str], platforms: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "run_id": CHECK["run_id"],
+        "record_digest": DIGEST,
+        "platform_digests": platform_digests,
+        "platforms": platforms,
+        "verified_commit": "c84e7a1000000000000000000000000000000000",
+        "build_commit": None,
+        "repository": {"host": "github", "instance": "github.com", "repository_id": "712400318"},
+        "vulnerability_scans": None,
+        "scanner_pin_digest": None,
+    }
+
+
+def test_an_accepted_build_names_the_platform_of_each_platform_digest_once_each_in_the_same_order() -> None:
+    first, second = "sha256:" + "2" * 64, "sha256:" + "3" * 64
+    named = [{"digest": first, "platform": "linux/amd64"}, {"digest": second, "platform": "linux/arm/v7"}]
+    build = AcceptedBuild.model_validate(_build_of([first, second], named))
+    assert [entry.platform for entry in build.platforms] == ["linux/amd64", "linux/arm/v7"]
+    AcceptedBuild.model_validate(_build_of([first], [{"digest": first, "platform": None}]))
+    AcceptedBuild.model_validate(_build_of([], []))
+    message = "platforms name the platform of each of platform_digests, once each, in the same order"
+    for platforms in ([], named[:1], named[::-1], [named[0], named[0]], [named[0], {**named[1], "digest": first}]):
+        with pytest.raises(ValidationError, match=message):
+            AcceptedBuild.model_validate(_build_of([first, second], platforms))
+
+
+@pytest.mark.parametrize("platform", ["", "linux/amd64\n", "linux/\u202eamd64", "x" * 129])
+def test_a_platform_a_build_names_is_plain_text_of_bounded_length(platform: str) -> None:
+    digest = "sha256:" + "2" * 64
+    with pytest.raises(ValidationError):
+        AcceptedBuild.model_validate(_build_of([digest], [{"digest": digest, "platform": platform}]))
+    AcceptedBuild.model_validate(_build_of([digest], [{"digest": digest, "platform": "x" * 128}]))
+
+
+def test_the_scans_a_deploy_reads_are_those_of_its_build_or_of_the_scan_run_its_acceptance_names() -> None:
+    car = CAR.model_validate(_record("tracked_run_deploy_accepted_by_its_digest_with_a_scan"))
+    accepted = accepted_image_scans(car.change)  # type: ignore[arg-type]
+    assert accepted is not None
+    assert accepted.cited_at == CITED_BY_THE_SCAN_RUN
+    assert accepted.platform_digests == []
+    assert accepted.images_an_exception_covers == ExternalImagesOfAnImageRepository(
+        kind="external_images", image_repository=SCANNED_ACCEPTANCE["repository"]
+    )
+    assert accepted.scanner_pin_digest == SCANNED_ACCEPTANCE["scan"]["scanner_pin_digest"]
+    assert (
+        accepted.vulnerability_scans is not None
+        and accepted.vulnerability_scans[0].platform_digest == SCANNED_ACCEPTANCE["digest"]
+    )
+
+
+def test_the_scans_of_an_accepted_build_come_with_the_source_repository_it_was_verified_from() -> None:
+    build = AcceptedBuild.model_validate(BUILD)
+    accepted = accepted_scans(build)
+    assert accepted is not None and accepted.cited_at == CITED_BY_THE_BUILD
+    assert accepted.images_an_exception_covers == BuildsOfASourceRepository(
+        kind="builds", source_repository=build.repository
+    )
+
+
+def test_the_images_an_exception_covers_of_an_acceptance_that_names_no_scan_are_its_image_repository() -> None:
+    external = AcceptedExternalImage.model_validate(UNSCANNED_ACCEPTANCE)
+    accepted = accepted_scans(external)
+    assert accepted is not None
+    assert accepted.images_an_exception_covers == ExternalImagesOfAnImageRepository(
+        kind="external_images", image_repository=external.repository
+    )
+
+
+def test_an_acceptance_that_names_no_scan_has_the_platform_images_and_no_scans() -> None:
+    accepted = accepted_scans(AcceptedExternalImage.model_validate(UNSCANNED_ACCEPTANCE))
+    assert accepted is not None
+    assert (accepted.platform_digests, accepted.vulnerability_scans, accepted.scanner_pin_digest) == (
+        UNSCANNED_ACCEPTANCE["platform_digests"],
+        None,
+        None,
+    )
+
+
+def test_a_deploy_the_server_accepted_neither_a_build_nor_an_external_image_for_has_no_scans_to_read() -> None:
+    assert accepted_scans(None) is None
+
+
+def test_a_run_no_server_opened_has_no_scans_to_read() -> None:
+    marker = NotSuppliedByTheServer.model_validate(MARKER)
+    assert accepted_scans(marker) is None

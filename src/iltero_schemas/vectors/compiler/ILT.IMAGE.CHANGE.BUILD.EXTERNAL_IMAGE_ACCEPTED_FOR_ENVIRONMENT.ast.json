@@ -1,0 +1,37 @@
+{
+  "assert": {
+    "all": [
+      {
+        "predicate": {
+          "op": "equal",
+          "path": "change.accepted_external_image.repository",
+          "ref": "change.image.repository"
+        }
+      },
+      {
+        "predicate": {
+          "op": "equal",
+          "path": "change.accepted_external_image.digest",
+          "ref": "change.image.digest"
+        }
+      }
+    ]
+  },
+  "ast_version": 1,
+  "change_type": "image_release",
+  "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+  "stage": "pre_deploy",
+  "target": {
+    "kind": "change",
+    "resources": []
+  },
+  "type": "process",
+  "version": "1.0.0",
+  "when": {
+    "predicate": {
+      "literal": null,
+      "op": "not_equal",
+      "path": "change.accepted_external_image"
+    }
+  }
+}

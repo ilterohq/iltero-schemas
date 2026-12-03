@@ -44,4 +44,4 @@ spec:
                     path: change.image.digest
                 - path: item.digest
                   not_in:
-                    path: change.build.platform_digests
+                    path: change.platform_digests

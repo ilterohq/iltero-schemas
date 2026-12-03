@@ -33,7 +33,7 @@ from iltero_schemas.vectors.kept_files import kept_files_of, kept_files_of_case
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.record_cases import case_document, valid_case
-from iltero_schemas.vectors.vector_run_statements import case_record, run_statement_vector_keys
+from iltero_schemas.vectors.vector_run_statements import case_kept_files, case_record, run_statement_vector_keys
 from iltero_schemas.vectors.vector_signing_keys import VECTOR_SIGNING_KEYS_FILE
 from iltero_schemas.vectors.vector_trust_sets import RUN_STATEMENT_TRUST_SETS, vector_trust_sets
 from iltero_schemas.verifier.report import verification_report
@@ -74,7 +74,21 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
     "iac/verification_report_run_statement_signing_parts_the_record_keeps_no_copy_of.json": {
         "record": {"run_statement_case": "iac/statement_signing_parts_the_record_keeps_no_copy_of"}
     },
+    "iac/verification_report_run_statement_listing_other_checks_enforced_in_advisory_mode.json": {
+        "record": {
+            "run_statement_case": "iac/statement_listing_a_check_enforced_in_advisory_mode_the_record_does_not_name"
+        }
+    },
+    "iac/verification_report_run_statement_recording_an_approver_not_linked_to_the_run_starter.json": {
+        "record": {"run_statement_case": "iac/statement_recording_an_approver_not_linked_to_the_run_starter"}
+    },
+    "iac/verification_report_run_statement_refusing_exceptions_approved_by_the_run_starter.json": {
+        "record": {"run_statement_case": "iac/statement_refusing_run_starter_approvals_beside_a_copy_holding_one"}
+    },
     "image/verification_report_build.json": {"record": {"vector": "image/local_run_build.json"}},
+    "image/verification_report_build_with_vulnerability_scans.json": {
+        "record": {"vector": "image/local_run_build_scanned.json"}
+    },
     "image/verification_report_run_statement_naming_the_upload_that_exceeded_the_budget.json": {
         "record": {"run_statement_case": "image/statement_naming_the_upload_that_exceeded_the_run_upload_budget"}
     },
@@ -85,6 +99,21 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
     "image/verification_report_tracked_run_deploy_with_its_run_statement.json": {
         "record": {"vector": "image/tracked_run_deploy_rolled_out.json"},
         "run_statement": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+    },
+    "image/verification_report_tracked_run_deploy_accepted_by_its_digest_with_its_run_statement.json": {
+        "record": {"vector": "image/tracked_run_deploy_accepted_by_its_digest.json"},
+        "run_statement": {"vector": "image/tracked_run_deploy_accepted_by_its_digest.json"},
+    },
+    "image/verification_report_tracked_run_deploy_accepted_by_its_digest_with_a_scan_with_its_run_statement.json": {
+        "record": {"vector": "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json"},
+        "run_statement": {"vector": "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json"},
+    },
+    "image/verification_report_local_run_external_scan.json": {
+        "record": {"vector": "image/local_run_external_scan.json"}
+    },
+    "image/verification_report_tracked_run_external_scan_with_its_run_statement.json": {
+        "record": {"vector": "image/tracked_run_external_scan.json"},
+        "run_statement": {"vector": "image/tracked_run_external_scan.json"},
     },
 }
 
@@ -128,7 +157,7 @@ def _statement_case_source(path: str) -> ReportSource:
     """What the report of the record of the run statement case ``path`` is written from, read with its statement."""
     case = run_statement_case(path)
     record = case_record(case)
-    files = reader_kept_files(record.model_dump(mode="json", by_alias=True), kept_files_of(case["record"]))
+    files = case_kept_files(case)
     envelope = json.dumps(case["envelope"]).encode("utf-8")
     trust = vector_trust_sets(RUN_STATEMENT_TRUST_SETS)[case["trust_set"]]
     return ReportSource(record, files, case.get("unpackaged_paths"), envelope, vector_reader_trust_file(trust), None)

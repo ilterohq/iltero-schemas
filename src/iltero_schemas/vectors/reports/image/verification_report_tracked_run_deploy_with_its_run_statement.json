@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:cec15db3f83b02bd7d87afe3f3d64e60c4b5d38419078d7700cc46a1039066ec"
+    "digest": "sha256:34960ede51a93c0d81ba4feade1c88e49e90d47db558a1a7c9167397607f3253"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:c4b38a6c56d39910c5688d17d546dd744020e9f3af92fc3210480ae902b17955",
+    "digest": "sha256:3397ab097ad0c131bce2337cfb2f3c268f34db43c813b2164264363cecd403fa",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
@@ -33,9 +33,47 @@
       "unanswered_results": 0,
       "stages_never_accepted": 0,
       "documents_never_accepted": 0,
-      "upload_budget_exceeded": null
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": "recorded"
     },
     "replaces": null,
+    "settings": {
+      "bundle_content_digest": "sha256:9cb920602d3313e17271aaf40a19e33f03b549381451b76892ce66beabe3280c",
+      "bundle_tarball_digest": "sha256:9facbf63e2924034fd98db059e4d7657ac070e74897530a9b9792674999e9c32",
+      "scanner_check_mapping_descriptor_digest": null,
+      "scanner_pin_digest": null,
+      "required_assertion_digests": {
+        "post_deploy": "sha256:d893f15326d79f191cf4720cfc83515edddf47e1840f78b92ac4fea6ef02df90",
+        "post_verify": "sha256:193f353b97774e8ebed46b63a9295b1ef2c7a63c9aa28c37facdf0a61eb6ace2",
+        "pre_deploy": "sha256:3ae038a4d757ab4432a8e37dac8ca1bfbdea536c26c5a8224db1d648a67809c5"
+      },
+      "excluded_assertions": [],
+      "expected_stages": [
+        "pre_deploy",
+        "post_deploy",
+        "post_verify"
+      ],
+      "scanner_requirements": [],
+      "vulnerability_databases": [],
+      "vulnerability_database_age_limit": {
+        "days": 7,
+        "source": "server_default",
+        "policy_version": null
+      },
+      "enforcement_mode": "enforcing",
+      "checks_enforced_in_advisory_mode": [],
+      "allowed_pipeline_definitions": [
+        {
+          "repository": "acme/app",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ],
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "scanned_image": null,
+      "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390"
+    },
     "problems": [],
     "notes": [],
     "not_compared": []

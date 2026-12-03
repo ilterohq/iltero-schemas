@@ -57,7 +57,7 @@
     "kept_as": "canonical",
     "problems": [
       [
-        "events.2.provenance.input_digest",
+        "events.3.provenance.input_digest",
         "names an evaluation input about another deployment than the record's"
       ]
     ]
@@ -76,7 +76,7 @@
     "kept_as": "canonical",
     "problems": [
       [
-        "events.3.provenance.input_digest",
+        "events.4.provenance.input_digest",
         "names an evaluation input whose drift check is not the one the post-verify stage counts"
       ]
     ]
@@ -135,6 +135,10 @@
       ],
       [
         "events.5.provenance.input_digest",
+        "names an evaluation input whose commit review is not the one its stage kept"
+      ],
+      [
+        "events.6.provenance.input_digest",
         "names an evaluation input whose commit review is not the one its stage kept"
       ]
     ]

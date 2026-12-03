@@ -1,12 +1,13 @@
 """Which failed checks of an image deploy the exceptions the server served its pre-deploy stage cover, as a reader works
-them out from the files the accepted build's scans cite.
+them out from the files the accepted build's or scan run's scans cite.
 
-The records are built in the tests from the captured kept reports of the ``wolfi_base`` image, with one of Grype's
-findings rated high, until the CLI writes a deploy record whose accepted build cites scans.
+The records of builds are built in the tests from the captured kept reports of the ``wolfi_base`` image, with one of
+Grype's findings rated high. The records of accepted external images are the record vectors.
 """
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from typing import Any
 
@@ -17,6 +18,7 @@ from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.change_types.image.excepted_findings import findings_failures_covered
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, EvidenceRef
+from iltero_schemas.models.common.git import GitRepository
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.provenance import check_provenance
 from iltero_schemas.models.common.served_exception_problems import (
@@ -26,11 +28,17 @@ from iltero_schemas.models.common.served_exception_problems import (
 )
 from iltero_schemas.models.common.served_exceptions import ServedExceptions, ServedExceptionsUsed
 from iltero_schemas.models.common.verdicts import excepted_failure_count, stage_scanner_requirements
+from iltero_schemas.models.image.external_images import AcceptedExternalImage
+from iltero_schemas.models.image.images_an_exception_covers import (
+    BuildsOfASourceRepository,
+    ExternalImagesOfAnImageRepository,
+)
 from iltero_schemas.models.image.scanner_reports.common import in_order
 from iltero_schemas.models.image.vulnerability_exceptions import (
     NO_CRITICAL_OR_HIGH_AT_DEPLOY_ID,
     ExceptedFindingsFailure,
 )
+from iltero_schemas.vectors.vector_run_statements import case_kept_files, case_record
 from tests.conftest import VECTORS
 from tests.image.cited_scan_records import GRYPE, PLATFORM, TRIVY, cited, deploy_files, scanned_deploy, scans_of
 from tests.image.vulnerability_scan_records import entry
@@ -50,7 +58,7 @@ COPY_PATH = "units/root/pre_deploy/served-exceptions.json"
 def _served(repository_id: str = "7001", vulnerability_id: str = HIGH) -> bytes:
     document = json.loads((VECTORS / "served_exceptions" / "pre_deploy.json").read_text(encoding="utf-8"))
     exception = document["spec"]["exceptions"][0]
-    exception["scope"]["repository"]["repository_id"] = repository_id
+    exception["scope"]["images"]["source_repository"]["repository_id"] = repository_id
     exception["scope"]["excepted_findings"] = [
         {"vulnerability_id": vulnerability_id, "package_url": GLIBC, "installed_version": "2.44-r26"}
     ]
@@ -155,7 +163,7 @@ def test_a_failed_check_beside_a_platform_image_no_scan_read_is_never_covered() 
     assert served_exception_problems(_deploy(served, [], unscanned=True), _files(served)) == []
 
 
-def test_an_exception_for_the_builds_of_another_repository_covers_nothing() -> None:
+def test_an_exception_for_the_builds_of_another_source_repository_covers_nothing() -> None:
     served = _served(repository_id="7002")
     assert served_exception_problems(_deploy(served, []), _files(served)) == []
 
@@ -176,3 +184,118 @@ def test_an_excepted_failure_about_findings_names_a_failed_check_of_the_stage() 
     ]
     with pytest.raises(ValueError, match="each failed check of findings a served exception covers is a failed result"):
         check_provenance(car.model_copy(update={"events": events}))
+
+
+ACCEPTED_WITH_A_SCAN = "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json"
+ACCEPTED_WITH_AN_EXCEPTED_FINDING = "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json"
+ACCEPTED_WITHOUT_A_SCAN = "image/tracked_run_deploy_accepted_by_its_digest.json"
+
+
+def _external(name: str) -> tuple[CAR, ImageDeploy, KeptFiles]:
+    record = case_record({"record": name})
+    assert isinstance(record.change, ImageDeploy)
+    return record, record.change, case_kept_files({"record": name})
+
+
+def _served_copy(record: CAR, files: KeptFiles) -> list[Any]:
+    used = record.stages[Stage.PRE_DEPLOY].served_exceptions
+    assert used is not None
+    data = files.served_exceptions[used.digest]
+    return ServedExceptions.model_validate_json(data).spec.exceptions
+
+
+def test_an_exception_that_covers_a_failed_check_of_a_build_covers_nothing_on_an_external_image() -> None:
+    served = _served()
+    exceptions = ServedExceptions.model_validate_json(served).spec.exceptions
+    build = _deploy(served, [_failure()])
+    assert isinstance(build.change, ImageDeploy)
+    assert findings_failures_covered(build, build.change, Stage.PRE_DEPLOY, exceptions, _files(served)) != []
+    external, deploy, kept = _external(ACCEPTED_WITH_A_SCAN)
+    assert findings_failures_covered(external, deploy, Stage.PRE_DEPLOY, exceptions, kept) == []
+
+
+def test_an_exception_for_external_images_covers_the_failed_check_of_a_deploy_of_that_image_repository() -> None:
+    record, deploy, kept = _external(ACCEPTED_WITH_AN_EXCEPTED_FINDING)
+    exceptions = _served_copy(record, kept)
+    assert exceptions[0].scope.images.kind == "external_images"
+    covered = findings_failures_covered(record, deploy, Stage.PRE_DEPLOY, exceptions, kept)
+    assert [entry.exception_id for failure in covered for entry in failure.excepted_findings] == ["exc_0101"]
+    assert served_exception_problems(record, kept) == []
+
+
+def _with_scope(exceptions: list[Any], change: dict[str, Any]) -> list[Any]:
+    """``exceptions`` with the first one's scope changed by ``change``."""
+    scope = exceptions[0].scope.model_copy(update=change)
+    return [exceptions[0].model_copy(update={"scope": scope})]
+
+
+def test_an_exception_for_the_external_images_of_another_image_repository_covers_nothing() -> None:
+    record, deploy, kept = _external(ACCEPTED_WITH_AN_EXCEPTED_FINDING)
+    other = ExternalImagesOfAnImageRepository(kind="external_images", image_repository="127.0.0.1:5000/acme/other")
+    exceptions = _with_scope(_served_copy(record, kept), {"images": other})
+    assert findings_failures_covered(record, deploy, Stage.PRE_DEPLOY, exceptions, kept) == []
+
+
+def test_an_exception_for_the_builds_of_a_source_repository_covers_nothing_on_an_external_image_it_would_name() -> None:
+    record, deploy, kept = _external(ACCEPTED_WITH_AN_EXCEPTED_FINDING)
+    builds = BuildsOfASourceRepository(
+        kind="builds", source_repository=GitRepository(host="github", instance="github.com", repository_id="7001")
+    )
+    exceptions = _with_scope(_served_copy(record, kept), {"images": builds})
+    assert findings_failures_covered(record, deploy, Stage.PRE_DEPLOY, exceptions, kept) == []
+
+
+def test_an_acceptance_that_names_no_scan_run_has_nothing_covered_by_an_exception_for_its_image_repository() -> None:
+    """The check of critical or high findings failed and an exception covers the accepted image's repository, so the
+    only reason nothing is covered is that the acceptance names no scan run."""
+    covered, _, kept_with_exception = _external(ACCEPTED_WITH_AN_EXCEPTED_FINDING)
+    nginx = ExternalImagesOfAnImageRepository(kind="external_images", image_repository="docker.io/library/nginx")
+    exceptions = _with_scope(_served_copy(covered, kept_with_exception), {"images": nginx})
+    record, deploy, kept = _external(ACCEPTED_WITHOUT_A_SCAN)
+    assert isinstance(deploy.accepted_external_image, AcceptedExternalImage)
+    assert deploy.accepted_external_image.repository == "docker.io/library/nginx"
+    assert deploy.accepted_external_image.scan is None
+    failed = [
+        event.model_copy(update={"evaluation": event.evaluation.model_copy(update={"status": "fail"})})
+        if event.assertion.id == NO_CRITICAL_OR_HIGH_AT_DEPLOY_ID
+        else event
+        for event in record.events
+    ]
+    record = record.model_copy(update={"events": failed})
+    assert findings_failures_covered(record, deploy, Stage.PRE_DEPLOY, exceptions, kept) == []
+
+
+def _naming_exceptions(record: CAR, kept: KeptFiles, change: dict[str, Any]) -> tuple[CAR, KeptFiles]:
+    """``record`` and ``kept`` with the stage's kept served exceptions changed by ``change`` in the first exception's
+    scope, and the record naming the changed copy."""
+    stage = record.stages[Stage.PRE_DEPLOY]
+    assert stage.served_exceptions is not None
+    document = ServedExceptions.model_validate_json(kept.served_exceptions[stage.served_exceptions.digest])
+    moved = _with_scope(document.spec.exceptions, change)
+    changed = document.model_copy(update={"spec": document.spec.model_copy(update={"exceptions": moved})})
+    data = canonical_bytes(changed.model_dump(mode="json", by_alias=True))
+    used = stage.served_exceptions.model_copy(update={"digest": digest(data)})
+    car = record.model_copy(
+        update={"stages": {**record.stages, Stage.PRE_DEPLOY: stage.model_copy(update={"served_exceptions": used})}}
+    )
+    return car, dataclasses.replace(kept, served_exceptions={digest(data): data})
+
+
+def test_an_excepted_failure_naming_an_exception_for_another_image_repository_is_listed() -> None:
+    record, _, kept = _external(ACCEPTED_WITH_AN_EXCEPTED_FINDING)
+    other = ExternalImagesOfAnImageRepository(kind="external_images", image_repository="127.0.0.1:5000/acme/other")
+    car, files = _naming_exceptions(record, kept, {"images": other})
+    assert served_exception_problems(car, files) == [
+        ("stages.pre_deploy.served_exceptions.excepted_failures", SERVED_NOT_GIVEN)
+    ]
+
+
+def test_an_excepted_failure_claimed_by_an_exception_for_the_builds_of_a_source_repository_is_listed() -> None:
+    record, _, kept = _external(ACCEPTED_WITH_AN_EXCEPTED_FINDING)
+    builds = BuildsOfASourceRepository(
+        kind="builds", source_repository=GitRepository(host="github", instance="github.com", repository_id="7001")
+    )
+    car, files = _naming_exceptions(record, kept, {"images": builds})
+    assert served_exception_problems(car, files) == [
+        ("stages.pre_deploy.served_exceptions.excepted_failures", SERVED_NOT_GIVEN)
+    ]

@@ -12,7 +12,12 @@ from pydantic import ValidationError
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY, IMAGE_BUILD_ACTIVITY, IMAGE_DEPLOY_ACTIVITY
+from iltero_schemas.models.common.change_type import (
+    EXTERNAL_IMAGE_SCAN_ACTIVITY,
+    IAC_CHANGE_ACTIVITY,
+    IMAGE_BUILD_ACTIVITY,
+    IMAGE_DEPLOY_ACTIVITY,
+)
 from iltero_schemas.models.common.provenance import SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.vectors.vector_signing_keys import vector_trust_data_digest
@@ -186,6 +191,7 @@ def test_a_change_applies_served_exceptions_at_its_plan_stage_and_an_image_deplo
         IAC_CHANGE_ACTIVITY: Stage.PLAN,
         IMAGE_BUILD_ACTIVITY: None,
         IMAGE_DEPLOY_ACTIVITY: Stage.PRE_DEPLOY,
+        EXTERNAL_IMAGE_SCAN_ACTIVITY: None,
     }
 
 

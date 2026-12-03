@@ -1,5 +1,4 @@
-"""The run statement vector cases, for ``sign_run_statement_vectors.py``: how each envelope is built from a record
-vector's statement, and what reading it with its record gives."""
+"""The run statement vector cases, for ``sign_run_statement_vectors.py``: each envelope and what reading it gives."""
 
 from __future__ import annotations
 
@@ -9,6 +8,8 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
+from run_statement_vector_acceptance_cases import external_image_cases
+from run_statement_vector_advisory_cases import advisory_cases
 from run_statement_vector_builders import (
     CONTRACT_VERSION,
     DEPLOYED,
@@ -26,15 +27,17 @@ from run_statement_vector_builders import (
     refused,
     sets,
 )
+from run_statement_vector_cited_scan_cases import cited_scan_cases
+from run_statement_vector_exception_cases import exception_setting_cases
+from run_statement_vector_image_cases import image_valid_cases
 from run_statement_vector_reissue_cases import ReissueCases
 from run_statement_vector_rule_cases import image_rule_cases, rule_cases
+from run_statement_vector_scan_cases import scan_cases
 from run_statement_vector_stage_cases import stage_difference_cases
 
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.signing import P256_ORDER
 from iltero_schemas.statement import der_signature
-from iltero_schemas.vectors.kept_files import kept_files_of_case
-from iltero_schemas.vectors.record_cases import case_document, valid_case
 from iltero_schemas.vectors.vector_run_statements import (
     AUDIT_PACKAGE_KEY_ID,
     RETENTION_DAYS,
@@ -443,40 +446,27 @@ def cases(
             differs(),
         ),
     ]
-    # The deploy record of a run the server opened that accepted no build, as its ``records_valid`` case gives it with
-    # the files it kept, and its statement, which names no accepted build either.
-    no_build_case = valid_case("image", "image_deploy_of_a_run_the_server_opened_with_no_accepted_build")
-    no_build = {"record": IMAGE, "record_set": no_build_case["set"]}
-    no_build_files = kept_files_of_case(no_build_case)
-    no_build_kept = {
-        ref["digest"]: no_build_files[ref["path"]]
-        for ref in case_document(no_build_case)["evidence_refs"]
-        if ref["path"] in no_build_files
-    }
-    valid_image: list[Case] = [
-        (
-            "statement_signed_with_a_retired_key",
-            image,
-            signer.envelope(payload_of(image)),
-            "development_key_retired",
-            differs(),
-        ),
-        (
-            "statement_naming_no_accepted_build_for_a_deploy_naming_none",
-            no_build,
-            signer.envelope(payload_of(no_build, kept=no_build_kept)),
-            "development",
-            differs(not_compared=(("pre_deploy", "ci_job_of_the_evaluation_inputs"),)),
-        ),
-    ]
-
+    valid_image = image_valid_cases(signer)
     invalid_rules, valid_rules = rule_cases(signed)
     invalid_reissues, valid_reissues = reissues.verification_cases()
-    invalid_iac += invalid_rules + invalid_reissues
-    valid_iac += valid_rules + valid_reissues
     invalid_image_rules, valid_image_rules = image_rule_cases(signed)
-    invalid_image += invalid_image_rules
-    valid_image += valid_image_rules
+    approvers, advisory = exception_setting_cases(signed), advisory_cases(signed)
+    invalid_external, valid_external = external_image_cases(signed)
+    invalid_scan, valid_scan = scan_cases(signed)
+    invalid_cited, valid_cited = cited_scan_cases(signed)
+    invalid_iac += invalid_rules + invalid_reissues + approvers.iac_invalid + advisory.iac_invalid
+    valid_iac += valid_rules + valid_reissues + approvers.iac_valid
+    invalid_image += (
+        invalid_image_rules
+        + approvers.image_invalid
+        + invalid_external
+        + advisory.image_invalid
+        + invalid_scan
+        + invalid_cited
+    )
+    valid_image += (
+        valid_image_rules + approvers.image_valid + valid_external + advisory.image_valid + valid_scan + valid_cited
+    )
 
     def written(listed: list[Case]) -> list[dict[str, Any]]:
         return [

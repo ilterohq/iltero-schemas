@@ -51,6 +51,14 @@
     "build": {
       "__unknown": true,
       "reason": "not_supplied_by_the_server"
+    },
+    "accepted_external_image": {
+      "__unknown": true,
+      "reason": "not_supplied_by_the_server"
+    },
+    "platform_digests": {
+      "__unknown": true,
+      "reason": "not_supplied_by_the_server"
     }
   },
   "plan": null,

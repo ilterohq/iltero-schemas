@@ -10,6 +10,9 @@ spec:
   stage: pre_deploy
   target:
     kind: change
+  when:
+    path: change.accepted_external_image
+    equal: null
   assert:
     path: change.build
     not_equal: null

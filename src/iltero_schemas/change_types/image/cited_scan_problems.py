@@ -1,22 +1,25 @@
 """Checking an image deploy's cited vulnerability scans against the files its pre-deploy stage kept.
 
-A reader reads every file the accepted build's scans cite (``models.image.cited_scans``) from the copy the deploy's
-evidence register names, as the build's reader does (``vulnerability_scan_problems.ScanReader``): the kept report, the
-platform image's manifest and Grype's package counts document, each within its limits and checked against the record's
-redaction policy. It then checks that each kept report is of the scan's scanner and that a Grype database's schema
-version and build time are those its report names, and works out again, for each evaluation input the pre-deploy stage
-kept, its part ``vulnerability_findings`` (``accepted_build_findings``): from the cited files, at the stage's reference
-time, against the scanner groups and age limit the environment sets (``ImageDeploy.vulnerability_scan_settings``).
+A reader reads every file the scans of the accepted build or scan run cite (``models.image.cited_scans``,
+``accepted_image_scans``) from the copy the deploy's evidence register names, as the reader of the record that made them
+does (``vulnerability_scan_problems.ScanReader``): the kept report, the platform image's manifest and Grype's package
+counts document, each within its limits and checked against the record's redaction policy. It then checks that each
+kept report is of the scan's scanner and that a Grype database's schema version and build time are those its report
+names, and works out again, for each evaluation input the pre-deploy stage kept, its part
+``vulnerability_findings`` (``accepted_image_findings``): from the cited files, at the stage's reference time, against
+the scanner groups and age limit the environment sets (``ImageDeploy.vulnerability_scan_settings``). The age of each
+database is measured at the deploy's own reference time: the cited scans' ``reasons`` hold what the scan showed at its
+own, and are never read here.
 
-The deploy does not check again what the build's record alone decided: the scans' platforms against the build's index,
-the reports' own times, and what each scan showed at the build's reference time (``scan_read`` and ``reasons``).
+The deploy does not check again what the record of the build or scan run alone decided: the scans' platforms against its
+index, the reports' own times, and what each scan showed at its reference time (``scan_read`` and ``reasons``).
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from iltero_schemas.change_types.image.cited_scan_checks import CITED_AT, NOT_IN_THE_REGISTER, register_entry
+from iltero_schemas.change_types.image.cited_scan_checks import NOT_IN_THE_REGISTER, register_entry
 from iltero_schemas.change_types.image.scan_files import (
     OTHER_SCANNER,
     Problems,
@@ -26,8 +29,9 @@ from iltero_schemas.change_types.image.scan_files import (
 )
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.image.cited_scans import cited_scans
+from iltero_schemas.models.image.deploy import accepted_image_scans, accepted_of
 from iltero_schemas.models.image.scan_outcome import ToolScan
-from iltero_schemas.models.image.vulnerability_findings_input import accepted_build_findings
+from iltero_schemas.models.image.vulnerability_findings_input import accepted_image_findings
 
 if TYPE_CHECKING:
     from iltero_schemas.change_types.image.deploy import ImageDeploy
@@ -36,8 +40,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.image.cited_scans import CitedFile, CitedScan
 
 OTHER_DEPLOY_FINDINGS_PART = (
-    "carries a vulnerability_findings part that is not what the files the accepted build's scans cite give at the "
-    "pre-deploy stage"
+    "carries a vulnerability_findings part that is not what the files the accepted build's or scan run's scans cite "
+    "give at the pre-deploy stage"
 )
 
 
@@ -79,17 +83,17 @@ class _CitedScanReader:
 def cited_tool_scans(
     car: CAR, deploy: ImageDeploy, files: KeptFiles, problems: Problems
 ) -> dict[str, list[ToolScan]] | None:
-    """The scans ``deploy``'s accepted build cites, by platform digest, as ``scan_outcome`` reads them from the
-    ``files`` the pre-deploy stage of ``car`` kept, noting each problem with a cited file in ``problems``; None when a
-    cited file does not hold, or the build names no scan."""
-    build = deploy.build
-    if build is None or build.vulnerability_scans is None:
+    """The scans ``deploy``'s accepted build or scan run cites, by platform digest, as ``scan_outcome`` reads them from
+    the ``files`` the pre-deploy stage of ``car`` kept, noting each problem with a cited file in ``problems``; None when
+    a cited file does not hold, or the acceptance names no scan."""
+    accepted = accepted_image_scans(deploy)
+    if accepted is None or accepted.vulnerability_scans is None:
         return None
     reader = _CitedScanReader(car, files, problems)
     scans: dict[str, list[ToolScan]] = {}
     unread = False
-    for where, platform_digest, scan in cited_scans(build.vulnerability_scans):
-        tool_scan = reader.tool_scan(scan, f"{CITED_AT}.{where}")
+    for where, platform_digest, scan in cited_scans(accepted.vulnerability_scans):
+        tool_scan = reader.tool_scan(scan, f"{accepted.cited_at}.{where}")
         unread = unread or tool_scan is None
         if tool_scan is not None:
             scans.setdefault(platform_digest, []).append(tool_scan)
@@ -97,20 +101,20 @@ def cited_tool_scans(
 
 
 def cited_scan_problems(car: CAR, deploy: ImageDeploy, files: KeptFiles) -> Problems:
-    """Every way the scans ``deploy``'s accepted build cites, the body of ``car``, do not follow from the ``files`` its
-    pre-deploy stage kept, as (where, what) pairs (see the module docstring). Call only on a record whose structure
-    holds (``check_structure``)."""
-    build = deploy.build
+    """Every way the scans ``deploy``'s accepted build or scan run cites, the body of ``car``, do not follow from the
+    ``files`` its pre-deploy stage kept, as (where, what) pairs (see the module docstring). Call only on a record whose
+    structure holds (``check_structure``)."""
+    accepted = accepted_image_scans(deploy)
     settings = deploy.vulnerability_scan_settings
-    if build is None or build.vulnerability_scans is None or settings is None:
+    if accepted is None or accepted.vulnerability_scans is None or settings is None:
         return []
     problems: Problems = []
     scans = cited_tool_scans(car, deploy, files, problems)
     if scans is None:
         return problems
-    expected = accepted_build_findings(
+    expected = accepted_image_findings(
         deploy.image.digest,
-        build,
+        accepted_of(deploy),
         scans,
         reference_time=car.stages[Stage.PRE_DEPLOY].reference_time.value,
         age_limit_days=settings.vulnerability_database_age_limit_days,

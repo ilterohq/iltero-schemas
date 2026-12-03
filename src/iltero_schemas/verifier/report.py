@@ -73,10 +73,10 @@ def _findings(
     statement: bytes,
     keys: Mapping[str, TrustedKey],
     signature_check: SignatureCheck,
-    inputs: Mapping[str, bytes],
+    files: KeptFiles,
     unpackaged_paths: Mapping[str, str] | None,
 ) -> tuple[RunStatementFindings, VerifiedRunStatement[TrustedKey] | None, RecordComparison | None]:
-    """What reading ``statement`` with ``car``, whose kept evaluation inputs are ``inputs``, found, the statement when
+    """What reading ``statement`` with ``car``, whose kept files are ``files``, found, the statement when
     it verified, and the comparison."""
     try:
         verified = verify_run_statement(statement, keys, signature_check)
@@ -85,10 +85,17 @@ def _findings(
             raise
         problem = StatementFinding(reason=error.reason, sentence=str(error))
         findings = RunStatementFindings(
-            digest=None, listed_as=None, run=None, replaces=None, problems=[problem], notes=[], not_compared=[]
+            digest=None,
+            listed_as=None,
+            run=None,
+            replaces=None,
+            settings=None,
+            problems=[problem],
+            notes=[],
+            not_compared=[],
         )
         return findings, None, None
-    comparison = compare_record(car, verified, keys, inputs, unpackaged_paths)
+    comparison = compare_record(car, verified, keys, files, unpackaged_paths)
     predicate = verified.statement.predicate
     run = ReportedRunEnd(
         ending=predicate.run.ending,
@@ -99,6 +106,7 @@ def _findings(
         stages_never_accepted=len(predicate.gaps.stages_never_accepted),
         documents_never_accepted=len(predicate.gaps.documents_never_accepted),
         upload_budget_exceeded=predicate.gaps.upload_budget_exceeded,
+        exceptions_approved_by_the_run_starter=predicate.settings.exceptions_approved_by_the_run_starter,
     )
     # A statement of another run says nothing of this record's run, its ending included.
     of_another_run = any(found.reason == ANOTHER_RUN for found in comparison.differences)
@@ -112,6 +120,7 @@ def _findings(
         else ReportedReplacement(
             digest=replaces.digest, key_id=replaces.key_id, reason=replaces.reason, reissued_at=reissued_at
         ),
+        settings=None,
         problems=[
             StatementFinding(reason=found.reason, sentence=found.problem)
             for found in comparison.differences
@@ -222,9 +231,11 @@ def verification_report(
     findings, verified, comparison = (
         (None, None, None)
         if statement is None
-        else _findings(car, statement, keys, signature_check, files.inputs, unpackaged_paths)
+        else _findings(car, statement, keys, signature_check, files, unpackaged_paths)
     )
     level = _trust_level(car, integrity_holds, findings)
+    if findings is not None and verified is not None and level.level == "policy_enforced":
+        findings = findings.model_copy(update={"settings": verified.statement.predicate.settings})
     # A packaged record is finished, and so is the record a statement that holds names as its unit's subject: the run
     # ended, so a stage the record lacks will never be reported.
     finished = unpackaged_paths is not None or (

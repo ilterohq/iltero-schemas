@@ -41,14 +41,17 @@ from pydantic import Field, ValidationInfo, model_validator
 from iltero_schemas.change_types.iac.change import IacChange
 from iltero_schemas.change_types.image.build import ImageBuild
 from iltero_schemas.change_types.image.deploy import ImageDeploy
+from iltero_schemas.change_types.image.scan import ExternalImageScan
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StageValue, StrictModel
+from iltero_schemas.models.common.bundle import MAX_BUNDLE_ASSERTIONS
 from iltero_schemas.models.common.commit_review import CommitReview
 from iltero_schemas.models.common.coverage import Coverage, StageOutcome, Verdict
 from iltero_schemas.models.common.event import AssuranceEvent, Bundle, Compiler
 from iltero_schemas.models.common.evidence_status import EvidenceStatus
 from iltero_schemas.models.common.fields import (
+    AssertionId,
     Count,
     Digest,
     EnforcementMode,
@@ -230,9 +233,13 @@ class StageRecord(StrictModel):
     execution: Execution
     # The mode the stage's gate ran in. With advisory enforcement, a failed or undecided check does not stop the
     # pipeline; a missing check, or a check whose evaluator failed, always does. The Iltero CLI also stops on any result
-    # other than pass or not_applicable of a check the activity enforces in advisory mode
-    # (``Activity.enforced_in_advisory_mode``). A stage after the deployment is always enforcing.
+    # other than pass or not_applicable of a check in ``checks_enforced_in_advisory_mode``. A stage after the deployment
+    # is always enforcing.
     enforcement_mode: EnforcementMode
+    # The checks the stage's gate stops on in advisory mode, by id, sorted, each once: the checks the activity always
+    # enforces there (``Activity.enforced_in_advisory_mode``) and the ones the administrator chose. In a local run,
+    # exactly the activity's. Null at a stage after the deployment.
+    checks_enforced_in_advisory_mode: Annotated[list[AssertionId], Field(max_length=MAX_BUNDLE_ASSERTIONS)] | None
     # The approvals the stage's evaluations read, whatever their source, each of this record's change or run, or the
     # unknown marker the input held in their place; null at a stage whose input carries no approvals.
     approvals: Approvals | NotSuppliedByTheServer | NotReadByTheStage | None
@@ -337,7 +344,7 @@ class CAR(StrictModel):
     unit: UnitName
     subject: RecordSubject
     # The change the record is about: the body of its activity, told apart by ``activity``.
-    change: Annotated[IacChange | ImageBuild | ImageDeploy, Field(discriminator="activity")]
+    change: Annotated[IacChange | ImageBuild | ImageDeploy | ExternalImageScan, Field(discriminator="activity")]
     # The project's units file; null for a project that declares none.
     units_file: UnitsFile | None
     # The redaction policy every stage ran, written out so a reader rebuilds it; each stage names it by digest.

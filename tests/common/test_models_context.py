@@ -22,7 +22,7 @@ from iltero_schemas.models.common.unknown_markers import NotReported, UnknownRea
 from iltero_schemas.models.iac.deployment import Deployment
 from iltero_schemas.models.iac.markers import ApplyLogIncomplete, StateNotRead
 from iltero_schemas.models.image.deploy import AcceptedBuild
-from iltero_schemas.models.image.vulnerability_findings_input import unscanned_build_findings
+from iltero_schemas.models.image.vulnerability_findings_input import unscanned_image_findings
 from iltero_schemas.profiles import PROFILES
 from tests.conftest import POST_DEPLOY, VECTORS
 from tests.server_runs import SERVED_ALLOWED_PIPELINE_DEFINITIONS
@@ -699,14 +699,24 @@ def test_a_deploy_input_names_its_environment() -> None:
 
 def test_a_deploy_input_holds_the_unknown_marker_for_its_build_exactly_in_a_run_no_server_opened() -> None:
     marker = {"__unknown": True, "reason": "not_supplied_by_the_server"}
-    assert DEPLOY["change"]["build"] == marker
+    assert DEPLOY["change"]["build"] == marker == DEPLOY["change"]["accepted_external_image"]
     scope = {**DEPLOY["organization_scope"], "environment": _environment("production", True)}
     message = "change.build holds the unknown marker exactly when the environment's production flag does"
     with pytest.raises(ValidationError, match=message):
         AssuranceContext.model_validate({**DEPLOY, "organization_scope": scope})
     with pytest.raises(ValidationError, match=message):
-        AssuranceContext.model_validate({**DEPLOY, "change": {**DEPLOY["change"], "build": None}})
-    served_none = {**DEPLOY["change"], "build": None}
+        AssuranceContext.model_validate(
+            {
+                **DEPLOY,
+                "change": {
+                    **DEPLOY["change"],
+                    "build": None,
+                    "accepted_external_image": None,
+                    "platform_digests": None,
+                },
+            }
+        )
+    served_none = {**DEPLOY["change"], "build": None, "accepted_external_image": None, "platform_digests": None}
     AssuranceContext.model_validate({**DEPLOY, "organization_scope": scope, "change": served_none})
 
 
@@ -777,6 +787,7 @@ ACCEPTED_BUILD: dict[str, Any] = {
     "run_id": "6f1c2b3a-4d5e-5f60-8a9b-0c1d2e3f4a5b",
     "record_digest": "sha256:" + "5" * 64,
     "platform_digests": [],
+    "platforms": [],
     "verified_commit": "c84e7a1000000000000000000000000000000000",
     "build_commit": "c84e7a1000000000000000000000000000000000",
     "repository": REPOSITORY,
@@ -790,8 +801,13 @@ def _image_review(build: dict[str, Any], review: dict[str, Any]) -> dict[str, An
     review."""
     scope = {**IMAGE_PRE_DEPLOY["organization_scope"], "environment": _environment("production", True)}
     served: dict[str, Any] = {part: [] for part in ("evaluations", "approvals")}
-    change = {**IMAGE_PRE_DEPLOY["change"], "build": build}
-    findings = unscanned_build_findings(change["image"]["digest"], AcceptedBuild.model_validate(build))
+    change = {
+        **IMAGE_PRE_DEPLOY["change"],
+        "build": build,
+        "accepted_external_image": None,
+        "platform_digests": build["platform_digests"],
+    }
+    findings = unscanned_image_findings(change["image"]["digest"], AcceptedBuild.model_validate(build))
     assert isinstance(findings, list)
     return {
         **IMAGE_PRE_DEPLOY,

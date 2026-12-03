@@ -332,7 +332,7 @@ of its own.
 | `SOURCE` | `ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED`, `ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION`, `ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT` |
 | `CONTENT` | `ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN`, `ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE`, `ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE`, `ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN`, `ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN` |
 | `DRIFT` | `ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY`, `ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE` |
-| `BUILD` | `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` |
+| `BUILD` | `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT`, `ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT` |
 | `CHECKS` | `ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN` |
 | `VULNERABILITIES` | `ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED`, `ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH`, `ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH`, `ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE` |
 | `PROVENANCE` | `ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN` |
@@ -406,7 +406,7 @@ inputs](#checking-the-kept-evaluation-inputs)).
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `apiVersion`, `kind` | string | `iltero.com/v1` and `AssuranceContext`. |
-| `evaluation` | object | This evaluation: its `id`, the [`activity`](#change-types-and-activities) it belongs to (`iac_change`, `image_build` or `image_deploy`), its `stage`, the runner's `timestamp`, and the `assertion` (`id`, `version`). |
+| `evaluation` | object | This evaluation: its `id`, the [`activity`](#change-types-and-activities) it belongs to (`iac_change`, `image_build`, `image_deploy` or `external_image_scan`), its `stage`, the runner's `timestamp`, and the `assertion` (`id`, `version`). |
 | `organization_scope` | object | The `organization`, `workspace` and `environment`, each `null` when the run has none. The `environment` has its `name`, `production`: whether Iltero Platform's environment policy treats it as production, and `allowed_pipeline_definitions`: the [pipeline definitions](#pipeline-definitions) the policy allows a run's job to come from. Both hold the unknown marker in a run Iltero Platform did not open, and only then: "an environment's allowed pipeline definitions hold the unknown marker exactly when its production flag does: both come from the server". |
 | `reference_time` | object | The time every expiry and ordering comparison uses (`iltero_schemas.models.common.reference_time.ReferenceTime`): its `value` (timestamp) and its `source`, `server` for the time Iltero Platform gave the run or `runner_clock` for the runner's own clock. Any other source is refused: "Input should be 'server' or 'runner_clock'". The document states the source; a [verification report](#verificationreport) judges how far it can be trusted. Read from the runner's clock, its `value` is the same instant as `evaluation.timestamp`: "an input that reads its runner's clock uses the time of its evaluation". |
 | `source` | object | The code the change comes from: `vcs` (`git`) and the `commit` (`sha`); the `repository` (`name`), `null` for a checkout with no remote; the `ref` (`type`: `branch` or `tag`, and `name`), `null` for a detached head; and the `pull_request` (`id`), `null` for a run outside a pull request. A run on a developer's machine is never a pull request. |
@@ -445,6 +445,7 @@ Key rules:
   | `iac_change` | `post_verify`, about a resource (a [postponed check](#checks-postponed-until-after-the-deployment)) | `subject`, `resource`, `plan`, `deployment` | `source` |
   | `iac_change` | `runtime` | `subject` | `source`, `deployment`, `assurance` |
   | `image_build` | `plan` | `source`, `subject`, `artifact`, `tests`, `vulnerability_findings`, `verified_source`, `attestation_outcome` | none |
+  | `external_image_scan` | `plan` | `source`, `subject`, `artifact`, `vulnerability_findings`, `verified_source` | `tests`, `attestation_outcome` |
   | `image_deploy` | `pre_deploy` | `source`, `change`, `subject`, `evaluations`, `approvals`, `commit_review`, `run`, `verified_source`, `vulnerability_findings` | none |
   | `image_deploy` | `post_deploy` | `source`, `change`, `subject`, `deployment` | none |
   | `image_deploy` | `post_verify` | `change`, `subject`, `deployment`, `drift_check` | `source` |
@@ -457,8 +458,15 @@ Key rules:
   its workload. A field of the wrong shape is refused by its path in the activity's own shape, such as
   `change.resources`.
 
-- An `image_build` input names no environment (`organization_scope.environment` is `null`): "a build's input names
-  no environment: a build belongs to none".
+- An `image_build` input names no environment (`organization_scope.environment` is `null`): "a build's input names no
+  environment: a build belongs to none". So does an `external_image_scan` input: "a scan's input names no environment:
+  a scan of an external image belongs to none". A scan has no test report, no attestation and no build, so its input
+  names `tests` and `attestation_outcome` as `null` and `artifact.build_commit` as the not-reported marker; an
+  assertion about the `image_release` change type reads the same names at `plan` for both. An `external_image_scan`
+  input that holds a test report is refused with "a scan's input holds no test reports: a scan of an external image
+  builds nothing"; one that holds an attestation outcome, with "a scan's input holds no attestation outcome: a scan of
+  an external image has no build"; one whose `artifact.build_commit` names a commit, with "a scan's input holds no
+  build commit: artifact.build_commit is the not-reported marker".
 - A build runs its own tests; the tool reads the JUnit reports they wrote and never runs them. A JUnit report names no
   image, so the image each report is about (`image_digest`) is the pipeline's word. An assertion reads these entries.
 
@@ -476,21 +484,24 @@ Key rules:
   manifest"). It is never a marker: "a build's vulnerability_findings lists its platform images: it is never a
   marker". A build whose record names no vulnerability scan names each platform image with
   `scan_read: false` and the one marker `platform_image_not_scanned`.
-- At an image deploy's `pre_deploy` stage, `vulnerability_findings` follows `change.build`
-  (`vulnerability_findings_input.accepted_build_findings`): the unknown marker
+- At an image deploy's `pre_deploy` stage, `vulnerability_findings` follows what Iltero Platform accepted for the image
+  (`vulnerability_findings_input.accepted_image_findings`, over `deploy.accepted_image_scans`): the unknown marker
   `{"__unknown": true, "reason": "not_supplied_by_the_server"}` when `build` is the marker (a run the tool opened); the
-  marker `{"__unknown": true, "reason": "no_build_accepted"}` when Iltero Platform accepted no build (`build: null`);
-  and otherwise one entry per platform image of the accepted build (its `platform_digests`, or the image itself for an
-  image pushed as a single manifest), each with `platform: null`. When the build names no vulnerability scans
-  (`vulnerability_scans: null`), each entry has `scan_read: false` and the marker `platform_image_not_scanned`; any
-  other part is refused: "an image deploy's vulnerability_findings is the unknown marker when change.build is, the
-  marker no_build_accepted when the server accepted no build, and otherwise names each platform image of the accepted
-  build, none scanned when the build names no vulnerability scan". When it names scans, each entry is what the files
-  they cite give at the deploy (see [Cited vulnerability scans](#cited-vulnerability-scans)), which a reader of the
-  record checks; the input itself refuses a part that does not name each platform image by its digest alone, or names a
-  platform image the build kept no report of otherwise than `platform_image_not_scanned`: "an image deploy's
-  vulnerability_findings names each platform image of the accepted build by its digest alone, and each one the build
-  kept no scanner report of platform_image_not_scanned".
+  marker `{"__unknown": true, "reason": "no_build_accepted"}` when Iltero Platform accepted neither a build nor an
+  [external image](#accepted-external-image) (`build: null` and `accepted_external_image: null`); and otherwise one
+  entry per platform image of the accepted build or external image (its `platform_digests`, or the image itself for an
+  image pushed as a single manifest), each with `platform: null`. When the build, or the scan run the acceptance of an
+  external image names, names no vulnerability scans (`vulnerability_scans: null`, which an acceptance with no scan
+  run always has), each entry has `scan_read: false` and the marker `platform_image_not_scanned`; any other part is
+  refused: "an image deploy's vulnerability_findings is the unknown marker when change.build is, the marker
+  no_build_accepted when the server accepted neither a build nor an external image, and otherwise names each platform
+  image of the accepted build or external image, none scanned when it names no vulnerability scan". When it names
+  scans, each entry is what the files they cite give at the deploy (see [Cited vulnerability
+  scans](#cited-vulnerability-scans)), which a reader of the record checks; the input itself refuses a part that does
+  not name each platform image by its digest alone, or names a platform image the accepted build or external image kept
+  no report of otherwise than `platform_image_not_scanned`: "an image deploy's vulnerability_findings names each
+  platform image of the accepted build or external image by its digest alone, and each one it kept no scanner report of
+  platform_image_not_scanned".
 
 - A subject's `key` is `sha256:` and the hex SHA-256 of the canonical bytes of `{"kind": <kind>, "identity": {"scheme":
   ..., "value": ..., "scope": ...}}`, the local identity with all three fields, `scope` as `null` when it has none,
@@ -573,7 +584,7 @@ served. No input carries an exception: no assertion reads one. Iltero Platform s
 | --- | --- |
 | Approval | `id`, `actor` (`provider`, and `id`: the provider's stable account id, never a login, a name or an address), `roles`, `status` (`approved`), `subject`, `method` (`ci_deployment_review` or `iltero_review`), `independence` (`independent` when the approver neither started the run nor triggered the attempt; `self_permitted_by_policy` otherwise, with the permitting `policy_version`, `null` when independent), `timestamp`: when Iltero received the approval, by its own clock, and `bound_to`: the CI job a CI deployment review approved (`ci_run_id`, `ci_run_attempt`, an integer from 1, and `ci_job_id`, `iltero_schemas.models.common.ci.CiJob`), `null` for a review in Iltero. An approval from a CI deployment review names no role, since none is verified. An approval names its job exactly when a CI deployment review gave it: "an approval names the CI job it approved exactly when a CI deployment review gave it". |
 | Earlier evaluation | `id`, `assertion` (`id`, `version`), `stage`, `subject` (`kind`, `key`), `result`, `checked_content` (the [checked content](#checked-content) it read, or `null`: its kind, or `null`, is one an activity's input carries at that stage (`iltero_schemas.profiles.reads_checked_content`, one kind per activity, `None` for an activity whose input carries none). So `plan` and `container_image` are accepted at `plan`, `pre_deploy` and `post_deploy`; `container_image` or `null` at `post_verify`, where an `image_deploy` input carries the image and an `iac_change` input nothing; and only `null` at `runtime`. Any other is refused: "an earlier evaluation names the content it checked exactly when its stage reads that content"), `observed_at`. One earlier evaluation is the [combined verdict](#how-evaluators-combine) of a stage's evaluations of one assertion about one subject: `result.status` is that verdict, and `result.decided_by` names the engine of each evaluator that reached it (`opa`, `checkov`, `trivy` or `none`), sorted, each once ("decided_by is sorted, each engine once"). |
-| Verified source | `commit`: the commit Iltero Platform verified from the identity the CI system gave the stage's own job, the job that asked for the stage's reply: at `pre_deploy`, the job that applies the change; at an `image_build`'s `plan` stage, the build job. What that identity named: `ci_provider`, the CI system (`github_actions`, from `iltero_schemas.models.common.ci.CI_SYSTEMS`); `ci_instance`, the instance of it by its host name, such as `github.com`; `repository_id`, the repository's id at the CI system, which does not change when the repository is renamed, and `repository`, its name; `ci_run_id` and `ci_run_attempt` (an integer from 1), the CI run and its attempt; `pipeline_definition`, the [pipeline definition](#pipeline-definitions) the CI run started from, and `job_definition`, the one the job's steps came from, the same definition when the job runs no shared one; `job_definition_admitted_by_protected_tag`, `null` or the branch entry of the environment's allowed pipeline definitions by which Iltero Platform admitted a job started by a protected tag (see [Pipeline definitions](#pipeline-definitions)). A CI system's ids are unique only within one instance of it, so each id is read with `ci_provider` and `ci_instance`. |
+| Verified source | `commit`: the commit Iltero Platform verified from the identity the CI system gave the stage's own job, the job that asked for the stage's reply: at `pre_deploy`, the job that applies the change; at an `image_build`'s `plan` stage, the build job. What that identity named: `ci_provider`, the CI system (`github_actions`, from `iltero_schemas.models.common.ci.CI_SYSTEMS`); `ci_instance`, the instance of it by its host name, such as `github.com`; `repository_id`, the repository's id at the CI system, which does not change when the repository is renamed, and `repository`, its name; `ci_run_id` and `ci_run_attempt` (an integer from 1), the CI run and its attempt; `pipeline_definition`, the [pipeline definition](#pipeline-definitions) the CI run started from, and `job_definition`, the one the job's steps came from, the same definition when the job runs no shared one; `job_definition_admitted_by_protected_tag`, the branch entry of the run's allowed pipeline definitions, as they stood when the run opened, by which Iltero Platform admitted a job started by a protected tag, or `null` when it admitted the job's definition by no such entry (see [Pipeline definitions](#pipeline-definitions)). A CI system's ids are unique only within one instance of it, so each id is read with `ci_provider` and `ci_instance`. |
 
 - An approval's `subject` names what it approves: `{kind: change, digest}`, that plan and no other, or `{kind: run,
   id}`, Iltero's run, never a CI run. An approval of a run approves the run, not a plan's content: a CI deployment
@@ -998,6 +1009,7 @@ Key rules:
   the five [checks of the apply job](#the-checks-of-the-apply-job),
   `ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT`,
   `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT`,
+  `ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT`,
   `ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE` and
   `ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE`) as shipped; `BUILT_IN_IDS` is the set of their
   ids. An event that names a built-in is evaluated as shipped, and each rule is refused with its message, where the
@@ -1179,6 +1191,7 @@ Each `stages` entry says what one stage did:
 | `reference_time` | object | The shape and rules of an [AssuranceContext](#assurancecontext)'s `reference_time`. Read from the runner's clock (`source: runner_clock`), its `value` is the same instant as `observed_at`. |
 | `execution` | object | What ran the evaluations: the `evaluator` (`engine: opa`, `version`, binary `digest`) and the `bundle` (`kind`, `tarball_digest`, `content_digest` and `key_id`, with the rules of an event's `bundle`, the `capabilities_digest` its programs were built under, and the `trust_data_digest` its signature was checked against, see below), or, when nothing ran, both `null` and a `reason` (identifier) with an optional `detail`. `reason` is `null` when something ran. The bundle is the writer's claim: nothing compares it with a descriptor. A `local_bundle` has no descriptor. The stage's compiled index (`assertions`) and `coverage.assertions_required.required_assertion_digest` describe what it held; both are the writer's claims, and nothing compares them with the tarball. |
 | `enforcement_mode` | string | The mode the stage's gate ran in: `enforcing` or `advisory` (see the key rules). |
+| `checks_enforced_in_advisory_mode` | list or null | The checks, by assertion id, the Iltero CLI stops on when the stage runs in `advisory` mode: sorted, each once. The writer's claim; a listed check the stage does not evaluate has no effect. `null` at a stage after the deployment (see the key rules). |
 | `approvals` | list, marker or null | The approvals the stage's evaluations read, in the shape of the [approval item](#assurancecontext), whatever their source, at most 256, each listed once and of the record's change or run, or the unknown marker `{"__unknown": true, "reason": "not_supplied_by_the_server"}` the input held in their place, or the marker `{"__unknown": true, "reason": "not_read_by_the_stage"}` (`iltero_schemas.models.common.unknown_markers.NotReadByTheStage`) when none of the stage's evaluations read an input that carries them (an event with a `provenance.served_by` and an `input_digest`), so the stage keeps no copy. Present exactly at a stage whose input carries approvals (the `pre_deploy` stage of an `iac_change` or an `image_deploy`), `null` at every other: "the post_deploy stage keeps approvals, or the unknown marker, exactly where its input carries them". A stage keeps the `not_read_by_the_stage` marker exactly then: "the pre_deploy stage keeps the marker that it read no approvals exactly when none of its evaluations read an input that carries them". Otherwise, a stage none of whose events read its reply from Iltero Platform (`provenance.served_by: server`) keeps the unknown marker: "the pre_deploy stage keeps the unknown marker for its approvals when its results read no values from the server". One whose events did keeps the list or the unknown marker its input held. `StageRecord.listed_approvals` gives the list, empty for a marker or `null`. |
 | `commit_review` | object, marker or null | The [commit review](#commit-review) the stage's evaluations read, as the input carried it (`iltero_schemas.models.common.commit_review.CommitReview`, one shape per outcome), the unknown marker `{"__unknown": true, "reason": "not_supplied_by_the_server"}` the input held in its place, or the `not_read_by_the_stage` marker (see below). `null` at every other stage. |
 | `apply_job_details` | object, marker or null | [The apply job's details](#the-apply-jobs-details) the stage's input carried, or the unknown marker `{"__unknown": true, "reason": "not_supplied_by_the_server"}` it held in their place; never the `not_read_by_the_stage` marker. Present exactly at the `pre_deploy` stage of an `iac_change` record of a run Iltero Platform opened, `null` at every other stage: "the plan stage keeps the apply job's details, or the unknown marker, exactly where its input carries them: at the pre-deploy stage of an infrastructure change in a run the server opened". |
@@ -1860,11 +1873,25 @@ Key rules:
   only"), except that the `post_verify` stage evaluates again the plan-stage assertions whose checks it settles.
 - `enforcement_mode` is the mode the stage's gate ran in. With `advisory` enforcement, a failed or undecided check does
   not stop the pipeline; a missing check, or a check whose evaluator failed, always does. The Iltero CLI also exits with
-  a failure on any result other than `pass` or `not_applicable` of a check the activity enforces in advisory mode
-  (`enforced_in_advisory_mode`: the five [checks of the apply job](#the-checks-of-the-apply-job)). Only the plan and
-  pre-deploy stages can be `advisory`; a stage after the deployment is always `enforcing`. In a run Iltero Platform
-  opened, Iltero Platform's policy sets it; otherwise it is the tool's choice. It is the writer's claim; only the CI
-  job's own result shows what the pipeline did.
+  a failure on any result other than `pass` or `not_applicable` of a check in `checks_enforced_in_advisory_mode`. Only
+  the plan and pre-deploy stages can be `advisory`; a stage after the deployment is always `enforcing`. In a run Iltero
+  Platform opened, Iltero Platform's policy sets it; otherwise it is the tool's choice. It is the writer's claim; only
+  the CI job's own result shows what the pipeline did.
+- `checks_enforced_in_advisory_mode` is a list at the plan and pre-deploy stages and `null` at every stage after the
+  deployment: "the `<stage>` stage names the checks it enforces in advisory mode exactly when it comes before the
+  deployment". Both stages before the deployment name the same list: "the stages before the deployment name the same
+  checks enforced in advisory mode". The list is sorted, names each check once and holds every check the activity always
+  enforces in advisory mode (`enforced_in_advisory_mode`: the five [checks of the apply job](#the-checks-of-the-apply-job)
+  and the re-plan check of an `iac_change`, none for an image build or deploy). The record only names the checks the
+  Iltero CLI stops on when the stage runs in advisory mode: it is the writer's claim, and a listed check the stage does
+  not evaluate has no effect. In a run Iltero Platform opened, the administrator's policy may add checks, for example
+  `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` and
+  `ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT` to an image deploy; Iltero Platform checks, when an
+  administrator sets the policy, that each listed check is required at a stage before the deployment, which the
+  contract cannot. In a local run the list is exactly the activity's. Each rule has its own message: "a record names its
+  checks enforced in advisory mode sorted by id, each once, and `<id>` is not after the id before it"; "a record names
+  every check its activity always enforces in advisory mode: `<id>` is missing"; "a local run enforces exactly the
+  checks its activity always enforces in advisory mode, not `<id>`".
 - A stage that could not read an input, such as the state of a unit it reads from, lists each replaced input once in
   `coverage.substituted_inputs`: `kind: upstream_state` and the input's `source`, the tool's address of the input (for
   a Terraform configuration, its module path and data source, with no instance key). A stage lists at most 256, sorted
@@ -3107,41 +3134,41 @@ change type is made of one or more activities. A record's `change` is the body o
 | Change type | What it changes | Activities |
 | --- | --- | --- |
 | `iac_change` | Infrastructure, through an IaC tool, whichever tool. | `iac_change` |
-| `image_release` | A container image, built once and released to environments. | `image_build`: the build of the image. `image_deploy`: the deployment of a built image to one environment. |
+| `image_release` | A container image, built once and released to environments. | `image_build`: the build of the image. `image_deploy`: the deployment of a built image to one environment. `external_image_scan`: the scan of an image another party built, such as a vendor's, in no environment. |
 
 `iltero_schemas.models.common.change_type` names them (`IAC_CHANGE_TYPE`, `IAC_CHANGE_ACTIVITY`, `IMAGE_RELEASE_TYPE`,
-`IMAGE_BUILD_ACTIVITY`, `IMAGE_DEPLOY_ACTIVITY`), and `CHANGE_TYPE_OF` gives the change type of each activity. Each
-activity declares how its records are checked (`iltero_schemas.change_types.ACTIVITIES`, and the change types in
-`CHANGE_TYPES`):
+`IMAGE_BUILD_ACTIVITY`, `IMAGE_DEPLOY_ACTIVITY`, `EXTERNAL_IMAGE_SCAN_ACTIVITY`), and `CHANGE_TYPE_OF` gives the
+change type of each activity. Each activity declares how its records are checked
+(`iltero_schemas.change_types.ACTIVITIES`, and the change types in `CHANGE_TYPES`):
 
-| Declaration | `iac_change` (`iltero_schemas.change_types.IAC_CHANGE`) | `image_build` (`iltero_schemas.change_types.IMAGE_BUILD`) | `image_deploy` (`iltero_schemas.change_types.IMAGE_DEPLOY`) |
-| --- | --- | --- | --- |
-| `run_type` | `change`: a run of a project's unit in an environment. | `build`: a run that builds an artifact, in no environment. | `change`. |
-| `stages` | `plan`, `pre_deploy`, `post_deploy`, `post_verify`, in the order they run. A record starts at the first. | `plan` only: the image is produced and checked before any deployment uses it. | `pre_deploy`, `post_deploy`, `post_verify`: the image was checked when it was built, so the record starts where the change is approved. |
-| `project_may_leave_out` | `post_verify`: whether a change is approved before its apply is the environment's policy, never the project's. | None. | `post_verify`. |
-| `environment_policy_may_leave_out` | `pre_deploy`, `post_verify`. | None. | `post_verify`. |
-| `stages_that_need_the_server` | `pre_deploy`: the approvals and the commit review it reads come only from Iltero Platform. | None. | None. |
-| `not_supported(record)` | `post_verify` when the record's IaC tool has no drift reader; none for `terraform`. | None. | `post_verify`, whatever the record: the workload may be of a kind no reader reads, such as one a cloud's own service runs. |
-| `required_documents` | The record at every stage, and the [resource identities](#resourceidentities) document (`resource_identities`) at `post_deploy` as well. A record whose state after the apply was not read names no identities; the `post_deploy` stage must still keep the document. | The record at `plan`. | The record at every stage. |
-| `named_documents(record)` | In a run Iltero Platform opened, for each stage that reads scanner reports, the [files it sends with its record](#the-files-a-stage-sends-with-its-record): `redacted_plan`, `scanner_report` and `scanner_observations`. None for a run the tool opened, or for a record whose stages read no scanner report. | At `plan`, `image_index`, the raw index, only when the change's `index_evidence_ref` names one, by its `ref_id` in `evidence_refs`. In a run Iltero Platform opened, also the files of its [vulnerability scans](#vulnerability-scans): `image_scanner_report`, each kept report, `platform_manifest`, each platform image's manifest once, and `package_counts`, each package counts document, in the order of the scans. A stage never has to keep the build tool's metadata file or the reports `reports` names. | None. |
-| `documents_a_stage_may_send` | `redacted_plan`, `scanner_report` and `scanner_observations` at `plan`: every document a stage may send beyond its required documents, which `named_documents` may name, whatever the record. | `image_index`, `image_scanner_report`, `platform_manifest` and `package_counts` at `plan`. | None. |
-| `server_reference_times` | `plan`, bound to `token_issued_at`; `pre_deploy`, bound to `reply_issued_at` (see [Comparing a record with its run statement](#comparing-a-record-with-its-run-statement)). | `plan`, bound to `token_issued_at`. | `pre_deploy`, bound to `reply_issued_at`. |
-| `upload_tokens_name_a_unit` | `true`: every upload token names a unit, so every refused record in a [run statement](#run-statement) names one. | `false`: a refused record names its own unit only when the run's units hold it, and otherwise none. | `false`, as for `image_build`. |
-| `checked_content` | The record's plan (see [Checked content](#checked-content)). | The record's image. | The record's image. |
-| `input_parts_of_the_record(record, stage)` | At `pre_deploy`, `replan_check`: each kept input carries the record's `change.replan_check` (see [Checking the kept evaluation inputs](#checking-the-kept-evaluation-inputs)). | None. | None. |
-| `carried_out_matches_checked` | `ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN` at `post_deploy`. | `ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT` at `plan`. | `ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE` at `post_deploy`. |
-| `always_evaluated` | The five [checks of the apply job](#the-checks-of-the-apply-job) and the [re-plan check](#the-re-plan-check) at `pre_deploy` (`PRE_DEPLOY_BUILT_INS`), `ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN` at `post_deploy`, `ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY` at `post_verify`. | `ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT` at `plan`. | `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` at `pre_deploy`, `ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE` at `post_deploy`, `ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE` at `post_verify`. |
-| `expected_statuses(record)` | The status each built-in check must have: the five checks of the apply job from the details the `pre_deploy` stage kept, the re-plan check from those details and `change.replan_check`, `APPLIED_PLAN_MATCHES_EVALUATED_PLAN` from the deployment, `NO_DRIFT_AFTER_APPLY` from the drift check. | None. | `BUILD_ACCEPTED_FOR_ENVIRONMENT`, `REPORTED_IMAGE_MATCHES_CHECKED_IMAGE` and `RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE` from the record's build, deployment and reading. |
-| `enforced_in_advisory_mode` | The five checks of the apply job and the re-plan check. | None. | None. |
-| `reads_a_state_after_the_apply` | `True`: its records read the IaC tool's state after the apply, which can go unread (see [When the state after the apply was not read](#apply-with-the-state-not-read)). | `False`. | `False`. |
-| `scanner_tools` | The scanners its records may name: `checkov` and `trivy` (`iltero_schemas.models.iac.scanner_tools.IacScannerTool`). | `grype` and `trivy` (`iltero_schemas.models.image.scanner_tools.ImageScannerTool`). | `grype` and `trivy`. |
-| `stages_that_keep_scanner_reports` | `plan`: the only stage that keeps scanner reports. | `plan`, which keeps the [vulnerability scans](#vulnerability-scans). | `pre_deploy`, which keeps the scans its accepted build [cites](#cited-vulnerability-scans). |
-| `kept_scanner_report_problems(record, files)` | Each scanner verdict, against the files its stages kept (`scanner_evidence_problems`, see [The check a reader runs](#the-check-a-reader-runs)). | Its vulnerability scans, against the files its plan stage kept (`image_scan_problems`, see [Checking the scans against the kept files](#checking-the-scans-against-the-kept-files)). | The scans its accepted build cites, against the files its `pre_deploy` stage kept (`cited_scan_problems`, see [Cited vulnerability scans](#cited-vulnerability-scans)). |
-| `scanner_reports_results(record, files)` | The [`scanner_reports`](#verificationreport) results that hold, from its scanner evaluations (`iltero_schemas.models.iac.scanner_reports_results`). | The results that hold, from its vulnerability scans (`iltero_schemas.change_types.image.scanner_reports_results`). | The results that hold, from the scans its accepted build cites (`iltero_schemas.change_types.image.scanner_reports_results`). |
-| `stated_scan_settings(record, stage)` | What a stage says it was held to for its scanners, which a reader compares with a run statement's settings (see [Comparing a record with its run statement](#comparing-a-record-with-its-run-statement)): at `plan`, the scanner groups it requires, none when it names no scanners. Nothing at any other stage. | At `plan`, the scanner groups its scans require, none when it names no scans, and, when it names scans, the database age limit they were measured with, each database they matched against and the scanner pin they ran under. Nothing at any other stage. | At `pre_deploy`, whenever the deploy names `vulnerability_scan_settings`: the environment's scanner groups and age limit, each database the cited scans matched against, and the scanner pin the build's scans ran under. Nothing at any other stage. |
-| `vulnerability_database_settings` | `reads_no_scan`: its run statement's settings name no vulnerability database and no age limit. | `databases_and_age_limit`: the databases served its plan stage and their age limit (see [Run statement](#run-statement)). | `age_limit_only`: the environment's age limit, and no database. |
-| `project_exception_results(record, files)` | The `exceptions` results the project's own exceptions files give (`iltero_schemas.models.iac.exception_results`). | None. | None. |
-| `stages_whose_checks_scanner_results_decide` | `plan`: the only stage that keeps `scanners` and whose evaluations may stand on a scanner's results. With none, and no stage that applies served exceptions, the `exceptions` result is `not_in_activity`. | None. | None. |
+| Declaration | `iac_change` (`iltero_schemas.change_types.IAC_CHANGE`) | `image_build` (`iltero_schemas.change_types.IMAGE_BUILD`) | `image_deploy` (`iltero_schemas.change_types.IMAGE_DEPLOY`) | `external_image_scan` (`iltero_schemas.change_types.EXTERNAL_IMAGE_SCAN`) |
+| --- | --- | --- | --- | --- |
+| `run_type` | `change`: a run of a project's unit in an environment. | `build`: a run that builds an artifact, in no environment. | `change`. | `scan`: a run that scans an artifact another party built, in no environment. |
+| `stages` | `plan`, `pre_deploy`, `post_deploy`, `post_verify`, in the order they run. A record starts at the first. | `plan` only: the image is produced and checked before any deployment uses it. | `pre_deploy`, `post_deploy`, `post_verify`: the image was checked when it was built, so the record starts where the change is approved. | `plan` only, as for `image_build`. |
+| `project_may_leave_out` | `post_verify`: whether a change is approved before its apply is the environment's policy, never the project's. | None. | `post_verify`. | None. |
+| `environment_policy_may_leave_out` | `pre_deploy`, `post_verify`. | None. | `post_verify`. | None. |
+| `stages_that_need_the_server` | `pre_deploy`: the approvals and the commit review it reads come only from Iltero Platform. | None. | None. | None. |
+| `not_supported(record)` | `post_verify` when the record's IaC tool has no drift reader; none for `terraform`. | None. | `post_verify`, whatever the record: the workload may be of a kind no reader reads, such as one a cloud's own service runs. | None. |
+| `required_documents` | The record at every stage, and the [resource identities](#resourceidentities) document (`resource_identities`) at `post_deploy` as well. A record whose state after the apply was not read names no identities; the `post_deploy` stage must still keep the document. | The record at `plan`. | The record at every stage. | The record at `plan`. |
+| `named_documents(record)` | In a run Iltero Platform opened, for each stage that reads scanner reports, the [files it sends with its record](#the-files-a-stage-sends-with-its-record): `redacted_plan`, `scanner_report` and `scanner_observations`. None for a run the tool opened, or for a record whose stages read no scanner report. | At `plan`, `image_index`, the raw index, only when the change's `index_evidence_ref` names one, by its `ref_id` in `evidence_refs`. In a run Iltero Platform opened, also the files of its [vulnerability scans](#vulnerability-scans): `image_scanner_report`, each kept report, `platform_manifest`, each platform image's manifest once, and `package_counts`, each package counts document, in the order of the scans. A stage never has to keep the build tool's metadata file or the reports `reports` names. | None. | As `image_build`: `image_index` only when the change names a raw index, and, in a run Iltero Platform opened, the files of its [vulnerability scans](#vulnerability-scans). |
+| `documents_a_stage_may_send` | `redacted_plan`, `scanner_report` and `scanner_observations` at `plan`: every document a stage may send beyond its required documents, which `named_documents` may name, whatever the record. | `image_index`, `image_scanner_report`, `platform_manifest` and `package_counts` at `plan`. | None. | `image_index`, `image_scanner_report`, `platform_manifest` and `package_counts` at `plan`. |
+| `server_reference_times` | `plan`, bound to `token_issued_at`; `pre_deploy`, bound to `reply_issued_at` (see [Comparing a record with its run statement](#comparing-a-record-with-its-run-statement)). | `plan`, bound to `token_issued_at`. | `pre_deploy`, bound to `reply_issued_at`. | `plan`, bound to `token_issued_at`. |
+| `upload_tokens_name_a_unit` | `true`: every upload token names a unit, so every refused record in a [run statement](#run-statement) names one. | `false`: a refused record names its own unit only when the run's units hold it, and otherwise none. | `false`, as for `image_build`. | `false`, as for `image_build`. |
+| `checked_content` | The record's plan (see [Checked content](#checked-content)). | The record's image. | The record's image. | The record's image. |
+| `input_parts_of_the_record(record, stage)` | At `pre_deploy`, `replan_check`: each kept input carries the record's `change.replan_check` (see [Checking the kept evaluation inputs](#checking-the-kept-evaluation-inputs)). | None. | None. | None. |
+| `carried_out_matches_checked` | `ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN` at `post_deploy`. | `ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT` at `plan`. | `ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE` at `post_deploy`. | None: the scan changes nothing, so no check ties its evaluations to what was carried out. A verifier shows that check as not applicable (`plan_apply_match` is `not_assessed`, `not_in_activity`), never as passed, and no report property stands on the missing check. Only an activity whose `run_type` is `scan` may name none. |
+| `always_evaluated` | The five [checks of the apply job](#the-checks-of-the-apply-job) and the [re-plan check](#the-re-plan-check) at `pre_deploy` (`PRE_DEPLOY_BUILT_INS`), `ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN` at `post_deploy`, `ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY` at `post_verify`. | `ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT` at `plan`. | `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` at `pre_deploy`, `ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE` at `post_deploy`, `ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE` at `post_verify`. | None: the `plan` stage evaluates no built-in assertion, and a record that evaluates one of another activity is refused. |
+| `expected_statuses(record)` | The status each built-in check must have: the five checks of the apply job from the details the `pre_deploy` stage kept, the re-plan check from those details and `change.replan_check`, `APPLIED_PLAN_MATCHES_EVALUATED_PLAN` from the deployment, `NO_DRIFT_AFTER_APPLY` from the drift check. | None. | `BUILD_ACCEPTED_FOR_ENVIRONMENT` and `EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT` from the record's build and accepted external image, `REPORTED_IMAGE_MATCHES_CHECKED_IMAGE` and `RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE` from its deployment and reading. | None. |
+| `enforced_in_advisory_mode` | The five checks of the apply job and the re-plan check. | None. | None. | None. |
+| `reads_a_state_after_the_apply` | `True`: its records read the IaC tool's state after the apply, which can go unread (see [When the state after the apply was not read](#apply-with-the-state-not-read)). | `False`. | `False`. | `False`. |
+| `scanner_tools` | The scanners its records may name: `checkov` and `trivy` (`iltero_schemas.models.iac.scanner_tools.IacScannerTool`). | `grype` and `trivy` (`iltero_schemas.models.image.scanner_tools.ImageScannerTool`). | `grype` and `trivy`. | `grype` and `trivy`. |
+| `stages_that_keep_scanner_reports` | `plan`: the only stage that keeps scanner reports. | `plan`, which keeps the [vulnerability scans](#vulnerability-scans). | `pre_deploy`, which keeps the scans its accepted build [cites](#cited-vulnerability-scans). | `plan`, which keeps the [vulnerability scans](#vulnerability-scans). |
+| `kept_scanner_report_problems(record, files)` | Each scanner verdict, against the files its stages kept (`scanner_evidence_problems`, see [The check a reader runs](#the-check-a-reader-runs)). | Its vulnerability scans, against the files its plan stage kept (`image_scan_problems`, see [Checking the scans against the kept files](#checking-the-scans-against-the-kept-files)). | The scans its accepted build cites, against the files its `pre_deploy` stage kept (`cited_scan_problems`, see [Cited vulnerability scans](#cited-vulnerability-scans)). | Its vulnerability scans, against the files its plan stage kept (`image_scan_problems`). |
+| `scanner_reports_results(record, files)` | The [`scanner_reports`](#verificationreport) results that hold, from its scanner evaluations (`iltero_schemas.models.iac.scanner_reports_results`). | The results that hold, from its vulnerability scans (`iltero_schemas.change_types.image.scanner_reports_results`). | The results that hold, from the scans its accepted build cites (`iltero_schemas.change_types.image.scanner_reports_results`). | The results that hold, from its vulnerability scans (`iltero_schemas.change_types.image.scanner_reports_results`). |
+| `stated_scan_settings(record, stage)` | What a stage says it was held to for its scanners, which a reader compares with a run statement's settings (see [Comparing a record with its run statement](#comparing-a-record-with-its-run-statement)): at `plan`, the scanner groups it requires, none when it names no scanners. Nothing at any other stage. | At `plan`, the scanner groups its scans require, none when it names no scans, and, when it names scans, the database age limit they were measured with, each database they matched against and the scanner pin they ran under. Nothing at any other stage. | At `pre_deploy`, whenever the deploy names `vulnerability_scan_settings`: the environment's scanner groups and age limit, each database the cited scans matched against, and the scanner pin the build's scans ran under. Nothing at any other stage. | As `image_build`: at `plan`, the scanner groups its scans require, and the database age limit, each database and the scanner pin its scans were measured against. |
+| `vulnerability_database_settings` | `reads_no_scan`: its run statement's settings name no vulnerability database and no age limit. | `databases_and_age_limit`: the databases served its plan stage and their age limit (see [Run statement](#run-statement)). | `age_limit_only`: the environment's age limit, and no database. | `databases_and_age_limit`, as for `image_build`. |
+| `project_exception_results(record, files)` | The `exceptions` results the project's own exceptions files give (`iltero_schemas.models.iac.exception_results`). | None. | None. | None. |
+| `stages_whose_checks_scanner_results_decide` | `plan`: the only stage that keeps `scanners` and whose evaluations may stand on a scanner's results. With none, and no stage that applies served exceptions, the `exceptions` result is `not_in_activity`. | None. | None. | None. |
 
 `required_documents` and `named_documents` name the documents a stage sends Iltero Platform with its record
 (`iltero_schemas.models.common.document_names.DocumentName`): `record`, `resource_identities`, `image_index`,
@@ -3152,7 +3179,9 @@ names stays in the pipeline's own store, and the record keeps its digest.
 
 `carried_out_matches_checked` is the built-in assertion that checks that what the pipeline carried out matches what was
 checked, with the stage it is evaluated at: it ties a record's evaluations to its checked content. No policy leaves it
-out. `always_evaluated` lists every built-in assertion of the activity by the stage it belongs to,
+out. It is `None` only for an activity whose `run_type` is `scan`, which changes nothing (`external_image_scan`): a
+verifier shows the check as not applicable for such a record, and never counts it among the checks that passed.
+`always_evaluated` lists every built-in assertion of the activity by the stage it belongs to,
 `carried_out_matches_checked` among them. Once that stage has reported, as a stage the record expects, the record
 evaluates each assertion exactly once, at that stage only, and never as `not_applicable`, since it always has the
 stage's one subject, unless `expected_statuses` gives it `not_applicable`:
@@ -3352,8 +3381,9 @@ evaluated, or `None`.
 
 An evaluation that ended in an `error` is not compared. The Iltero CLI exits with a failure on any result of these five,
 or of the re-plan check, other than `pass` or `not_applicable`, also when the stage runs in `advisory` mode
-(`enforced_in_advisory_mode`); the record still accepts the stages after it. As with `enforcement_mode`, the record
-states the mode; only the CI job's own result shows what the pipeline did.
+(`enforced_in_advisory_mode`, held in each stage's `checks_enforced_in_advisory_mode`); the record still accepts the
+stages after it. As with `enforcement_mode`, the record states the mode; only the CI job's own result shows what the
+pipeline did.
 
 #### The re-plan check
 
@@ -3761,8 +3791,11 @@ the platform image (see [The scan outcome rules](#the-scan-outcome-rules)), whic
 kept files.
 
 The `plan` stage of an image build keeps scanner reports (`stages_that_keep_scanner_reports` of
-[`image_build`](#change-types-and-activities)). A build that names no scan has `vulnerability_scans: null`. The rules
-below are those a record that names scans must also hold.
+[`image_build`](#change-types-and-activities)), and so does that of an
+[`external_image_scan`](#the-external_image_scan-body), which always names its scans. A build that names no scan has
+`vulnerability_scans: null`. The rules below are those a record that names scans must also hold, whichever of the two
+activities it is of: the scan rules take the four fields the two bodies share (`image.digest`, `platform_digests`,
+`index_evidence_ref` and `vulnerability_scans`, `iltero_schemas.change_types.image.scan_body.ScannedImage`).
 
 - **Model:** `iltero_schemas.models.image.vulnerability_scans.VulnerabilityScans`
 - **Record rules:** `iltero_schemas.change_types.image.vulnerability_scan_checks.check_vulnerability_scans(car, build,
@@ -3812,9 +3845,12 @@ A refused file (`RefusedScannerFile`), never kept:
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `name` | string | The file's name as it was given, without its directories. |
-| `digest` | digest | The SHA-256 of the file's bytes as they were given. |
-| `size_bytes` | integer | The size of those bytes. |
+| `size_bytes` | integer | The size of the file's bytes as they were given. |
 | `refusal` | string | The sentence the reader refused the file with: a `ReportError` for a report, a `PackageCountsError` for a package list. At most 1,024 characters (`MAX_REFUSAL_LENGTH`), with no control character. |
+
+A refused file is named only in a run the tool opened, and the record keeps no digest of it. A Trivy database's
+metadata file given beside a refused report is not recorded: the scan names no database, and no file of the register
+keeps it.
 
 A database (`VulnerabilityDatabase`):
 
@@ -3871,7 +3907,6 @@ The record check refuses a record whose scans break one of these rules, in this 
 | The manifest's digest is the scan's `platform_digest`. | "a scan names the manifest of the platform image it scanned, whose digest is the image's own" |
 | Each kept report and package counts document is named by one scan only, or, in one role, by scans of one scanner that each give the same one reason: all `scan_names_another_image` or all `scanned_image_not_confirmed`, never both. No file is named as both a report and a package counts document. A Trivy report is matched to a platform image only through the manifest the stage kept for that image. | "a kept report or package counts document is the file of one scan, unless every scan that names it is of one scanner and gives the same one reason, scan_names_another_image or scanned_image_not_confirmed" |
 | A package counts document named by several scans is named only by scans whose one reason is `scan_names_another_image`. Several scans may name one refused package list (`refused_package_counts`), since none of them keeps a package counts document. | "a package counts document named by several scans is named only by scans whose one reason is scan_names_another_image" |
-| The scans that name one refused report, by its digest, are of one scanner. | "a refused report is named by the scans of one scanner only" |
 | No scan the Iltero CLI ran (one with `run_details`) names a `scanner_platform` other than Linux or macOS, such as Windows. | "a vulnerability scan the Iltero CLI ran names a platform image scans do not run on, such as Windows: image scans run on Linux and macOS only" |
 | Every scan's `run_details.scanner_platform` and every OPA evaluation's `limits.platform` of the plan stage name the same platform. | "every vulnerability scan and evaluation of the plan stage that names the platform it ran on names the same one" |
 | In a run the tool opened, no `scanner_pin_digest`. | "only the vulnerability scans of a tracked run name the scanner pin they ran under" |
@@ -4071,6 +4106,49 @@ and run from the certificate the CI system's identity was issued, never from the
 - A private repository's build signed with the public Sigstore service writes its repository and workflow names to
   a public transparency log.
 
+### The `external_image_scan` body
+
+The `change` of a record whose activity is `external_image_scan`: the image a run scanned, an image another party built,
+such as a vendor's, and the vulnerability scans of each of its platform images. An organization runs it to read what
+the scanners find in one digest. It builds nothing and deploys nothing, belongs to no environment, and has no change
+digest and nothing to approve.
+
+The record is not a build: it names no tag, no build tool's metadata file, no commit, no attestation and no test
+report, since nothing ties any of them to an image this run did not build. It says what the scanners found in that digest
+on the day of the scan, never who built the image or from what. A server never takes such a record for a build: an
+acceptance of an external image cites only records of this activity, and an accepted build only records of
+`image_build`.
+
+- **Model:** `iltero_schemas.change_types.ExternalImageScan`
+- **Declaration:** `iltero_schemas.change_types.EXTERNAL_IMAGE_SCAN` (see [Change types and
+  activities](#change-types-and-activities))
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `activity` | string | `external_image_scan`. |
+| `image` | object | The image (`DeployedImageRef`): its `repository` and its `digest` (the index digest for an image of several platforms). No tag. |
+| `platform_digests` | list | As for an [`image_build`](#the-image_build-body): the digest of each platform's image the index lists, at most 64, sorted, each once. Empty exactly for an image pushed as a single manifest. |
+| `index_evidence_ref` | identifier or null | The raw index the pipeline pushed, by its `ref_id` in `evidence_refs`. `null` exactly when `platform_digests` is empty. |
+| `vulnerability_scans` | object | The vulnerability scans the plan stage kept (`VulnerabilityScans`, see [Vulnerability scans](#vulnerability-scans)). Always present: a run that ran no scanner lists each platform image with the reason `platform_image_not_scanned`. |
+
+Every rule of the vulnerability scans, of the kept files and of the scan outcomes is that of an `image_build`'s
+(see [Vulnerability scans](#vulnerability-scans)). The `plan` stage of a record has `run_type: scan`, takes its
+reference time from the server in a run Iltero Platform opened, and evaluates the two
+`ILT.IMAGE.ARTIFACT.VULNERABILITIES.*` starters, never the starters that read a build's test reports, commit or
+attestation. A server chooses which starters it requires of a scan run. Its run statement names the image the run was
+opened for in its settings (`scanned_image`, see [Run statement](#run-statement)). The record rules, beside those of
+the scans:
+
+| Rule | Refusal |
+| --- | --- |
+| The body has none of the fields of an `image_build` that are not in the table above, and its `image` has no `tag_resolution`. | "Extra inputs are not permitted" (the field's path) |
+| An image pushed as an index names both its raw index and its platform digests; an image pushed as one manifest names neither. | "an image pushed as an index names both its raw index and its platform digests; an image pushed as one manifest names neither" |
+| The raw index is an entry of the evidence register, of an index type, kept as the pipeline gave it, and its digest is the image's. | "change.index_evidence_ref names a file of the record's evidence register"; "the raw index is a file of type application/vnd.docker.distribution.manifest.list.v2+json or application/vnd.oci.image.index.v1+json"; "the raw index's digest is the image's digest"; "the raw index is kept as the pipeline gave it, so its digest is the image's own" |
+| The record names no environment. | "a scan of an external image belongs to no environment" |
+| The `plan` stage counts the one image (`counted_from: artifact_unit`), with the digest of the record's `change` as its `source_digest`. | "the plan stage counts the one image the scan describes, by its digest" |
+| Every event's `served_by` is `server` when Iltero Platform opened the run, and `none` when the tool opened it. | "every evaluation of a scan whose run was opened by server names served_by server" (the run's opener and the value are the record's) |
+| The `plan` stage evaluates no built-in assertion of another activity. | "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is a built-in assertion of another activity, not of external_image_scan" (the id is the assertion's) |
+
 ### The `image_deploy` body
 
 The `change` of a record whose activity is `image_deploy`: one deployment of a built container image to one
@@ -4084,6 +4162,14 @@ The record keeps what each party reported:
   accepted build sources. The record copies the build as Iltero Platform served it (`build`), and never names a build a
   pipeline chose. A record of a run the tool opened names none. At `pre_deploy`,
   `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` checks that there is one (see the built-in assertions below).
+- **An external image.** An environment can accept an image by its repository and digest in place of an accepted
+  build, such as a vendor's image. One person asks for the acceptance and a different person approves it. The record
+  copies the acceptance as Iltero Platform served it (`accepted_external_image`), and it never names both a build and an
+  acceptance. At `pre_deploy`, `ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT` checks that the
+  acceptance is of the deployed image, and `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` is then not
+  applicable. The acceptance stands in for the build check only. It names the scan run of the digest that Iltero
+  Platform chose, when the organization ran one, and the vulnerability checks read the findings of that scan; with no
+  scan run they read `unknown` (see [Accepted external image](#accepted-external-image)).
 - **The deployment.** The Iltero CLI talks to no cluster and no deploy tool. The pipeline declares the repository
   and digest it deployed. The deployment, and when it happened, are the pipeline's word: the record names no time for
   it, and the `post_deploy` stage was observed no earlier than the pipeline reported it.
@@ -4115,7 +4201,8 @@ The record keeps what each party reported:
 | `digest` | digest | The [change digest](#the-change-digest). Approvals bind to it. |
 | `image` | object | The image the change deploys, in the shape of an `image_build` record's `image` (`ImageRef`): its `repository`, its `digest` (the index digest for an image of several platforms) and `tag_resolution`, the tag the pipeline gave, or `null`. |
 | `build` | object or null | The build Iltero Platform accepted for the environment (`AcceptedBuild`, see below). `null` in a run the tool opened, and when Iltero Platform accepted no build of the image. In the evaluation input of a run the tool opened, `build` is the unknown marker with reason `not_supplied_by_the_server`. |
-| `vulnerability_scan_settings` | object or null | The scanner groups and database age limit the environment holds the deploy's vulnerability checks to (`VulnerabilityScanSettings`, see [Cited vulnerability scans](#cited-vulnerability-scans)). Set exactly when Iltero Platform opened the run and accepted a build of the image, whether or not the build names scans: the environment's groups, possibly none, and its age limit. `null` for a run the tool opened and for a deploy with no accepted build. |
+| `accepted_external_image` | object or null | The external image the environment accepted by its repository and digest, in place of an accepted build (`AcceptedExternalImage`, see [Accepted external image](#accepted-external-image)). `null` in a run the tool opened, when Iltero Platform accepted none, and always beside a `build`. In the evaluation input of a run the tool opened, it is the unknown marker with reason `not_supplied_by_the_server`, exactly when `build` is. |
+| `vulnerability_scan_settings` | object or null | The scanner groups and database age limit the environment holds the deploy's vulnerability checks to (`VulnerabilityScanSettings`, see [Cited vulnerability scans](#cited-vulnerability-scans)). Set exactly when Iltero Platform opened the run and accepted a build or an external image for the image, whether or not it names scans: the environment's groups, possibly none, and its age limit. `null` for a run the tool opened and for a deploy with neither. |
 | `deployment` | object or null | The image the pipeline reports it deployed (`ImageDeployment`, see below). Present exactly when the `post_deploy` stage has reported. |
 | `drift_check` | object or null | What one reading of the workload found (`ImageDriftCheck`, see below). Present exactly when the `post_verify` stage has reported. |
 
@@ -4126,11 +4213,128 @@ The record keeps what each party reported:
 | `run_id` | UUID | The run that built the image. |
 | `record_digest` | digest | The digest of that build's record. |
 | `platform_digests` | list | The digest of each platform's image the build's index lists: at most 64, sorted, each once, and never the image's own digest. |
+| `platforms` | list | The platform the build's index names for each of `platform_digests`, in the same order (`PlatformOfImage`, below). Empty exactly when `platform_digests` is. |
 | `verified_commit` | commit | The commit Iltero Platform verified for the build: the `verified_source.commit` it served in the build's evaluation input. |
 | `build_commit` | commit or null | The commit the image's build metadata names, `null` when it names none. Accepting a build does not require it to be `verified_commit`, so a review of the verified commit speaks for the image only when the two agree (see [Commit review](#commit-review)). |
 | `repository` | object | The repository the build's verified source names, as its git host names it (see [Git repository](#git-repository)). Iltero Platform maps the CI system's repository to the git host's. |
 | `vulnerability_scans` | list or null | The vulnerability scans of each platform image of the build, as the build's record names them (see [Cited vulnerability scans](#cited-vulnerability-scans)): one entry per platform image, sorted by digest, those `platform_digests` lists, or the image itself for an image pushed as a single manifest. `null` when the build names no such scans. |
 | `scanner_pin_digest` | digest or null | The [scanner pin digest](02-conformance-vectors.md#the-scanner-pin-digest) the build's scans ran under, as the build's record names it. Set exactly when `vulnerability_scans` is. |
+
+A platform image's platform (`PlatformOfImage`, `iltero_schemas.models.image.naming`):
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `digest` | digest | The platform image: one of the `platform_digests` beside it. |
+| `platform` | string or null | `os/architecture`, with the variant after a third `/` (`linux/arm/v7`), as the image's index names it; at most 128 characters (`MAX_PLATFORM_LENGTH`) with no control character. `null` when the index names no platform for the platform image. |
+
+A reader reads the platform of each platform image from here, never from the digest. A platform an index names that is
+not plain text of at most 128 characters is refused when the index is read (`platform_images_of`): "must not contain
+control characters", "a platform name is at most 128 characters".
+
+#### Accepted external image
+
+An environment accepts an image by its repository and digest in place of an accepted build. The server serves the
+latest acceptance in force for one digest in one environment. The acceptance is a policy choice of this contract, so
+each one is reviewed at least once a year: it holds at most 365 days from its approval, the longest an exception holds.
+
+- **Model:** `iltero_schemas.models.image.external_images.AcceptedExternalImage`
+
+`accepted_external_image` (`AcceptedExternalImage`):
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `id` | identifier | Names the approval, so an auditor can ask Iltero Platform for it. |
+| `repository`, `digest` | string, digest | The accepted image, the repository in its one spelling. They are the deployed image's. |
+| `platform_digests` | list | The digest of each platform's image the image's index lists, as Iltero Platform read them from the registry when the acceptance was approved: at most 64, sorted, each once, never the image's own digest. Empty for an image pushed as a single manifest. The pipeline never names them. |
+| `platforms` | list | The platform of each of `platform_digests`, in the same order, as the image's index names it (`PlatformOfImage`, above). |
+| `reason` | text | Why the environment accepts the image. |
+| `requested_by`, `approved_by` | object | Who asked for the acceptance and who approved it, each an Iltero user by the pseudonym Iltero issued them (`Pseudonym`: `provider`, always `iltero_pseudonym`, and `id`, a UUID). |
+| `approved_at`, `expires_at` | timestamp | When the acceptance was approved, and when it expires. |
+| `approver_and_run_starter` | string | Whether the approver is the run's starter, as an exception's field of the same name says: `same_user`, `different_users` or `could_not_tell`. The requester is never judged. |
+| `scan_runs` | object | How many scan runs of the digest the organization had opened when the deploy run opened, and the digest of their ids (`ScanRunsOfTheImage`, below). Always present. |
+| `scan` | object or null | The scan run Iltero Platform named for the deploy (`ExternalImageScanRun`, below). `null` when no scan run of the digest was accepted, and always when `scan_runs.count` is 0. |
+
+The scan runs of the digest (`ScanRunsOfTheImage`, `iltero_schemas.models.image.external_images`):
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `count` | integer | How many scan runs of the accepted repository and digest the organization had opened when the deploy run opened, 0 or more. It counts every one, including a run opened but never recorded and one whose record Iltero Platform refused. |
+| `run_ids_digest` | digest | The digest of the canonical JSON list of the ids of those runs, sorted (`scan_run_ids_digest`). Iltero Platform lists the same ids beside the acceptance, so an auditor recomputes the digest and sees that the list is whole. For a `count` of 0 it is the digest of the empty list. |
+
+The scan run the deploy cites (`ExternalImageScanRun`):
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `run_id` | UUID | The scan run. |
+| `record_digest` | digest | The digest of its plan-stage record. That this record is of an `external_image_scan` run that Iltero Platform accepted is a rule of Iltero Platform: the scan run names no activity, so a verifier checks it only by reading the record `record_digest` names. |
+| `repository`, `digest` | string, digest | The image the scan run's settings named (`RunSettings.scanned_image`). They are the acceptance's. |
+| `verified_source` | object | The CI repository and the pipeline definitions that ran the scan, as the scan run's statement signs them (the Verified source item of the evaluation input, `VerifiedSource`). |
+| `scanned_at` | timestamp | When the scan was made: the `token_issued_at` of its plan stage, as the scan run's statement signs it. |
+| `vulnerability_scans` | list | The cited scans of each platform image, exactly as `AcceptedBuild.vulnerability_scans` names them (see [Cited vulnerability scans](#cited-vulnerability-scans)): one entry for each of the acceptance's `platform_digests`, or for the image itself when it was pushed as a single manifest. |
+| `scanner_pin_digest` | digest | The [scanner pin digest](02-conformance-vectors.md#the-scanner-pin-digest) the scans ran under. |
+
+A scan run is a tracked run of the `external_image_scan` activity, of no environment. That only a pipeline the
+acceptance or the environment allows opens a scan run is a rule of Iltero Platform: the contract signs the scan run's
+verified source so that an auditor sees which repository and pipeline definition ran the scan. A run statement refuses
+allowed pipeline definitions for a run of no environment, so a scan run's verified source is never admitted by a
+protected tag. An acceptance cites only records of `external_image_scan` runs, and an accepted build only records of
+`image_build` runs, so a build of the same digest is never cited as the scan, nor a scan as a build.
+
+**Which scan run is cited.** `iltero_schemas.models.image.scan_run_choice.scan_run_to_cite(candidates)` chooses among
+the scan runs Iltero Platform accepted of the digest (it read the plan-stage record and kept it), each a
+`ScanRunCandidate` of a run id (a lowercase UUID), its `scanned_at` and `read_every_platform_image_decided`.
+`iltero_schemas.models.image.scan_run_choice.read_every_platform_image_decided(platform_images)` derives it from the
+run's `vulnerability_scans`, so Iltero Platform and a verifier compute it alike: every platform image has a kept scan
+(none holds the marker `platform_image_not_scanned`), and no kept scan gives a reason nothing fills (a reason of the kind
+`cannot decide`). It cites the most recent run that read every platform image without an undecided result, and only
+when none did, the most recent accepted run; it cites none when there is no candidate. The most recent is by
+`scanned_at`, Iltero Platform's own time, never by the order the records arrived in; of two scans made at the same
+time, the greater run id counts as the more recent. No approval, starter result or choice of the pipeline decides which
+run is cited, so running a scan again cannot make Iltero Platform name a better one, and a scan that is empty or broke
+cannot hide one that read every platform image. The conformance vectors `scan_run_choice/cases.json` hold cases of the
+choice, of the derivation and of the digest of the ids.
+
+**What the deploy reads.** The deploy's vulnerability checks read the cited scan's findings at the deploy's own
+reference time, against the environment's scanner groups and database age limit, as they read an accepted build's (see
+[Cited vulnerability scans](#cited-vulnerability-scans)). No limit on a scan's age exists beyond the database age limit:
+a database is built before the scan that uses it, so a scan older than the environment's
+`vulnerability_database_age_limit_days` has a database older than the limit, its platform images read
+`vulnerability_database_older_than_limit`, and the checks are `unknown`. A served exception covers the findings of an
+external image when it is [about findings](#an-exception-about-findings) for the external images of the image's
+repository, the repository the server accepted the image from. Without one, a failed vulnerability check on an
+accepted external image cannot be waived: deploy a new image, run in advisory mode, or do not deploy.
+`iltero_schemas.models.image.database_age.scan_age_days(scanned_at, reference_time)` gives a scan's age in whole days,
+rounded down as a database's is.
+
+| Rule | Refused with |
+| --- | --- |
+| The requester and the approver are two Iltero users. | "an external image is accepted by someone other than who asked for it" |
+| `expires_at` is after `approved_at`, and at most 365 days after it (the rule of an exception, held by one function, `exception_terms.duration_problem`). | "an accepted external image expires after it is approved", "an accepted external image holds at most 365 days from its approval" |
+| In an evaluation input, `platform_digests` are those of the accepted build or of the accepted external image, `null` when the server accepted neither, and the unknown marker exactly when `build` is. | "change.platform_digests are those of the accepted build or of the accepted external image, null when the server accepted neither, and the unknown marker exactly when change.build is" |
+| The platform digests are sorted, each once, and none is the image's digest. | "platform_digests are named once each, in order", "platform_digests are the index's children, never the index digest itself" |
+| `platforms` name the platform of each platform digest, once each, in the same order. | "platforms name the platform of each of platform_digests, once each, in the same order" |
+| The acceptance is of the deployed image. | "an accepted external image names the repository and digest of the deployed image" |
+| A count of 0 names the digest of the empty list of ids, and a count of 1 or more never does. | "no scan run of the image holds the digest of the empty list of ids", "scan runs of the image are not the digest of the empty list of ids" |
+| A scan run is named only when the organization ran one. | "an accepted external image names a scan run only when the organization ran one" |
+| The scan run is of the acceptance's repository and digest. | "the scan run an accepted external image names is of its repository and digest" |
+| The scan run names each platform image of the acceptance once, sorted by digest, or the image itself for an image pushed as a single manifest. | "vulnerability_scans names each platform image once, sorted by digest: those platform_digests lists, or the image itself for an image pushed as a single manifest" |
+| The scan run's verified source is not admitted by a protected tag: a scan run belongs to no environment and lists no allowed pipeline definitions, so its `job_definition_admitted_by_protected_tag` is `null`. | "a scan run of an external image names no allowed pipeline definition, so its verified source is not admitted by a protected tag" |
+| A record and an evaluation input never name an accepted build and an accepted external image. | "an image deploy names an accepted build or an accepted external image, never both" |
+| In an evaluation input, `build` and `accepted_external_image` hold the unknown marker together. | "change.build and change.accepted_external_image hold the unknown marker together: both hold it only in a run no server opened" |
+| A run the tool opened names no accepted external image. | "a run the tool opened names no build and no accepted external image: only the server accepts one for the environment" |
+
+The run statement signs the acceptance in the unit (`accepted_external_image`), in force when the run opened. An
+environment's policy can refuse an acceptance approved by the run's starter (see the setting
+[`exceptions_approved_by_the_run_starter`](#run-statement)). A record that names an acceptance has the note
+`external_image_accepted_by_its_digest` when it names no scan and is compared with a run statement that signs the same
+acceptance: "The deployed image was accepted by its digest in place of an accepted build, and no scan of it can be
+read." One that names a scan has the note `external_image_scanned`: "The deployed image was accepted by its digest in
+place of an accepted build. Its vulnerability checks read the most recent scan run of this digest that read every
+platform image without an undecided result, or the most recent one when none did, run by the organization's pipeline
+with the Iltero CLI. A scan shows what the scanners found in that digest on
+that day, not who built it or from what." The record names no time the run opened, so a record alone is not held to the
+acceptance being in force; the run statement signs the run's opening and holds it (`approved_at` no later than
+`run.opened_at`, `expires_at` after it, and `scan.scanned_at` no later than `run.opened_at`, equal counting).
 
 `deployment` (`ImageDeployment`):
 
@@ -4229,6 +4433,7 @@ Key rules:
 | --- | --- |
 | A record of a run the tool opened (`run.opened_by: local`) has `build: null`. | "a run the tool opened names no build: only the server accepts one for the environment" |
 | `build.platform_digests` are sorted, each once, and none is the image's digest. | "platform_digests are named once each, in order", "platform_digests are the index's children, never the index digest itself" |
+| `build.platforms` name the platform of each platform digest, once each, in the same order. | "platforms name the platform of each of platform_digests, once each, in the same order" |
 | `image.repository` and `deployment.repository` follow the image repository rules of the [`image_build` body](#the-image_build-body). | "an image repository starts with its registry host, such as docker.io/library/nginx", and the other messages of that table |
 | A tag's metadata file is in `evidence_refs`. | "change.image.tag_resolution.read_from_evidence_ref names a file of the record's evidence register" |
 | `deployment` is set exactly when the `post_deploy` stage has reported. | "a record describes the deployment exactly when its post-deploy stage has reported" |
@@ -4259,9 +4464,9 @@ Key rules:
 | No file is the tag's metadata file (`image.tag_resolution.read_from_evidence_ref`). | "the workload read before the pods were listed is not the tag's metadata file", or the same for each other file |
 | Every container, in `template_containers` or in `containers_read`, whose `image_reference` names `change.image.repository`, in its one spelling, is `compared`. | "a reading compares every container whose image is from the deployed repository" |
 | An `image_reference`'s digest is `sha256:` and 64 lower-case hexadecimal characters, its tag is one a registry accepts, and its repository is at most 255 characters and follows the image repository rules. | "an image reference's digest is sha256: and 64 lower-case hexadecimal characters", "an image reference's tag is one a registry accepts", "an image reference's repository is at most 255 characters", or a message of the image repository rules |
-| The `pre_deploy` stage evaluates `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT`, the `post_deploy` stage `ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE`, and the `post_verify` stage `ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE`, each exactly once and never as `not_applicable` (see `always_evaluated` above). | "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is evaluated once, at the pre_deploy stage, once it has reported", or the same for the others; a `not_applicable` event: "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT always applies to the pre_deploy stage's one subject" |
-| An `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` event that was not evaluated, or that ended in `error`, gives a fault of the evaluator as its reason: `timeout` or `evaluator_unavailable` for `not_evaluated`; `evaluator_crash`, `evaluator_timeout`, `evaluator_memory_limit`, `output_overflow`, `output_contract_violation`, `bundle_verification_failed` or `compile_failure` for `error`, never `adapter_parse_failure` (`iltero_schemas.models.common.event.EVALUATOR_FAULT_REASONS`). | "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is not_evaluated only for a fault of the evaluator, never for want of the change or its reply", or the same with `error` |
-| On a run the tool opened, any other `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` event is `unknown` with `not_supplied_by_the_server`. | "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is unknown with reason not_supplied_by_the_server on a run the tool opened: only the server accepts a build for the environment" |
+| The `pre_deploy` stage evaluates `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` and `ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT`, the `post_deploy` stage `ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE`, and the `post_verify` stage `ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE`, each exactly once and never as `not_applicable`, except the two checks of how the environment accepted the image, of which the one that does not apply is `not_applicable` (see `always_evaluated` above and `expected_statuses`). | "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is evaluated once, at the pre_deploy stage, once it has reported", or the same for the others; a `not_applicable` event the record's change does not give: "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT always applies to the pre_deploy stage's one subject", or the same for `ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT` |
+| An event of `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` or `ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT` that was not evaluated, or that ended in `error`, gives a fault of the evaluator as its reason: `timeout` or `evaluator_unavailable` for `not_evaluated`; `evaluator_crash`, `evaluator_timeout`, `evaluator_memory_limit`, `output_overflow`, `output_contract_violation`, `bundle_verification_failed` or `compile_failure` for `error`, never `adapter_parse_failure` (`iltero_schemas.models.common.event.EVALUATOR_FAULT_REASONS`). | "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is not_evaluated only for a fault of the evaluator, never for want of the change or its reply", or the same with `error` |
+| On a run the tool opened, any other event of either check is `unknown` with `not_supplied_by_the_server`. | "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is unknown with reason not_supplied_by_the_server on a run the tool opened: only the server accepts a build or an external image for the environment" |
 
 The `post_verify` stage's redaction report (`redaction`) describes one input, the drift check (`input.kind:
 drift_check`); it does not list what redaction hid in the files the reading was taken from. For each of those files the
@@ -4278,7 +4483,10 @@ The integrity checks recompute `change.digest` from the record's change type, un
 the digest of the change type, unit, environment and image" and "change.drift_check.change_digest is not change.digest".
 They also recompute the status each built-in check must have from the record's own image, deployment, reading and build,
 with the rules of the three assertions below: on a run Iltero Platform opened,
-`ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` passes with a `build` and fails without one;
+`ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` passes with a `build`, fails with neither a `build` nor an
+`accepted_external_image`, and is `not_applicable` with an `accepted_external_image`;
+`ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT` passes with an `accepted_external_image` and is
+`not_applicable` without one;
 `ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE` passes or fails; and
 `ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE` passes, fails or is `unknown` as its row in the table
 below says. An event of any of them whose status is `pass`, `fail`, `unknown` or `not_applicable` and not the recomputed
@@ -4395,14 +4603,18 @@ target. Two starters a project adds read what the scans of the deployed build fo
 
 | Assertion | Title | Passes when |
 | --- | --- | --- |
-| `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` | The server accepted a build of the image for the environment | At `pre_deploy` (`iltero_schemas.assertions.BUILD_ACCEPTED_FOR_ENVIRONMENT`): `change.build` is not `null`. It fails when Iltero Platform opened the run and accepted no build of the image for the environment (`build: null`), and is `unknown` with `not_supplied_by_the_server` in a run the tool opened, where `build` is the unknown marker. So the `pre_deploy` stage of an image deploy in a run the tool opened is never `met`: with nothing else wrong, it is `undecided`. Its remediation: "Deploy an image built by a run the server recorded, from a source the environment accepts." |
+| `ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT` | The server accepted a build of the image for the environment | At `pre_deploy` (`iltero_schemas.assertions.BUILD_ACCEPTED_FOR_ENVIRONMENT`), when `change.accepted_external_image` is `null`: `change.build` is not `null`. It is `not_applicable` when the environment accepted an external image. It fails when Iltero Platform opened the run and accepted neither a build nor an external image of the image for the environment (`build: null` and `accepted_external_image: null`), and is `unknown` with `not_supplied_by_the_server` in a run the tool opened, where `build` is the unknown marker. So the `pre_deploy` stage of an image deploy in a run the tool opened is never `met`: with nothing else wrong, it is `undecided`. Its remediation: "Deploy an image built by a run the server recorded, from a source the environment accepts." |
+| `ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT` | The environment accepted this image by its repository and digest in place of an accepted build | At `pre_deploy` (`iltero_schemas.assertions.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT`), when `change.accepted_external_image` is not `null`: its `repository` and `digest` equal `change.image.repository` and `change.image.digest`. It is `not_applicable` otherwise, and `unknown` with `not_supplied_by_the_server` in a run the tool opened. An acceptance replaces the build check only: the vulnerability checks read the scan run the acceptance names, and are `unknown` when it names none. Its remediation: "Deploy an image built by a run the server recorded, or have the environment accept this image by its repository and digest." |
 | `ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE` | The image the pipeline reports it deployed is the image the deploy checked | At `post_deploy`: `deployment.repository` equals `change.image.repository`, and `deployment.digest` equals `change.image.digest`. The activity's `carried_out_matches_checked` check (`iltero_schemas.assertions.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE`). |
-| `ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE` | After its rollout finished, every live pod of the workload runs the deployed image, or one of its platform images, in every compared container | At `post_verify` (`iltero_schemas.assertions.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE`): `drift_check.rollout.complete` is `true`; `drift_check.live_pods_read` equals `drift_check.rollout.expected_live_pods`; at least one `template_containers` entry is compared; at least one `containers_read` entry is a compared container of a live pod; and every compared container of a live pod runs `change.image.digest` or one of `change.build.platform_digests`. It fails when the rollout had not finished, when the live pods read are not the number the rollout calls for, when the template compares no container, when no live pod has a compared container (so a workload scaled to zero fails, having no live pod to check), or when the change names an accepted build and a compared container of a live pod runs a digest that is neither the image's nor one of that build's platform digests. It is `unknown` when such a container's `digest` is the `not_reported_by_tool` marker, or when the change names no accepted build (`build` is `null`, or the unknown marker in a run the tool opened) and such a container runs a digest other than the image's, since there is no platform digest to compare it with. A failure decides before an unknown. Iltero Platform recomputes the same status from a record (`iltero_schemas.change_types.image.deploy.running_image_status`). Terminating and finished pods, and containers not compared, never decide it. |
+| `ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE` | After its rollout finished, every live pod of the workload runs the deployed image, or one of its platform images, in every compared container | At `post_verify` (`iltero_schemas.assertions.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE`): `drift_check.rollout.complete` is `true`; `drift_check.live_pods_read` equals `drift_check.rollout.expected_live_pods`; at least one `template_containers` entry is compared; at least one `containers_read` entry is a compared container of a live pod; and every compared container of a live pod runs `change.image.digest` or one of `change.platform_digests`, which are the platform digests of the accepted build or, with no build, of the accepted external image. It fails when the rollout had not finished, when the live pods read are not the number the rollout calls for, when the template compares no container, when no live pod has a compared container (so a workload scaled to zero fails, having no live pod to check), or when the change names an accepted build or an accepted external image and a compared container of a live pod runs a digest that is neither the image's nor one of its platform digests. It is `unknown` when such a container's `digest` is the `not_reported_by_tool` marker, or when the change names no accepted build and no accepted external image (`platform_digests` is `null`, or the unknown marker in a run the tool opened) and such a container runs a digest other than the image's, since there is no platform digest to compare it with. A failure decides before an unknown. Iltero Platform recomputes the same status from a record (`iltero_schemas.change_types.image.deploy.running_image_status`). Terminating and finished pods, and containers not compared, never decide it. |
 
 #### Cited vulnerability scans
 
-`change.build.vulnerability_scans` names the vulnerability scans of the accepted build, as the build's record names them
-(see [Vulnerability scans](#vulnerability-scans)). For each platform image of the build, it names every scan of it that
+`change.build.vulnerability_scans`, or, for an external image the environment accepted,
+`change.accepted_external_image.scan.vulnerability_scans`, names the vulnerability scans of the accepted build or of the
+scan run, as its record names them (see [Vulnerability scans](#vulnerability-scans)); `deploy.accepted_image_scans(change)`
+gives them from whichever the server accepted, and each reader below reads them through it. Where this section says the
+build, it means the scan run as well. For each platform image of the build, it names every scan of it that
 kept a report, each file the build kept of the scan **cited** by its digest, media type and size, or the build's gap
 reason when the build kept no report of the platform image; `change.build.scanner_pin_digest` names the scanner pin the
 scans ran under. A cited scan must have the shape the scans of a tracked build's record that Iltero Platform checked
@@ -4460,30 +4672,30 @@ The models refuse a document that breaks one of these rules:
 | Rule | Refused with |
 | --- | --- |
 | A cited scan's run details are of its scanner. | "a cited scan's run details are of the scan's own scanner" |
-| The Iltero CLI ran the scan. | "a cited scan is one the Iltero CLI ran in a tracked build" |
+| The Iltero CLI ran the scan. | "a cited scan is one the Iltero CLI ran in a tracked run" |
 | A Grype scan, and only a Grype scan, cites a package counts document. | "a cited scan cites a package counts document exactly when it is a Grype scan" |
 | The manifest is an image manifest. | "a cited platform image's manifest is a file of type application/vnd.docker.distribution.manifest.v2+json or application/vnd.oci.image.manifest.v1+json" |
 | The scan names its scanner's vulnerability database first and, for Trivy, its Java database after it, each once. | "a scan names its scanner's vulnerability database and, for Trivy, its Java database, in that order, each once" |
 | Every database is named as a tracked run names it. | "every database a cited scan matched against is named by its registry, digest, size, schema version and build time, none read from a metadata file" |
 | The reasons are each written once, in order. | "a scan's reasons are each written once, in the order of their reasons" |
-| No reason is `platform_image_not_scanned`, `scan_names_another_image`, `findings_hidden_by_scanner_ignore_rules` or `scanner_run_with_other_settings`. | "a cited scan kept its report, and gives no reason a tracked build's record is refused for: scan_names_another_image, findings_hidden_by_scanner_ignore_rules, scanner_run_with_other_settings" |
+| No reason is `platform_image_not_scanned`, `scan_names_another_image`, `findings_hidden_by_scanner_ignore_rules` or `scanner_run_with_other_settings`. | "a cited scan kept its report, and gives no reason a tracked run's record is refused for: scan_names_another_image, findings_hidden_by_scanner_ignore_rules, scanner_run_with_other_settings" |
 | The marker of a platform image with no scan is `platform_image_not_scanned`. | "a platform image the build kept no report of holds the marker platform_image_not_scanned" |
 | A platform image's scans are sorted by scanner, one per scanner. | "a platform image's cited scans are sorted by scanner, one per scanner" |
 | Each scan cites the manifest of its platform image. | "a cited scan cites the manifest of its platform image, whose digest is the image's own" |
 | The build names the scanner pin exactly when it names scans. | "an accepted build names the scanner pin its vulnerability scans ran under exactly when it names them" |
-| The scans name each platform image of the build once, sorted: those `platform_digests` lists, or, for an image pushed as a single manifest, the deployed image (`check_accepted_build`). | "vulnerability_scans names each platform image of the build once, sorted by digest: those platform_digests lists, or the image itself for an image pushed as a single manifest" |
+| The scans name each platform image of the build once, sorted: those `platform_digests` lists, or, for an image pushed as a single manifest, the deployed image (`check_accepted_build`). | "vulnerability_scans names each platform image once, sorted by digest: those platform_digests lists, or the image itself for an image pushed as a single manifest" |
 | The settings' groups are sorted, each scanner in one at most. | "the scanner requirements are sorted by their members", "a scanner is a member of one scanner requirement at most" |
 
 `check_cited_scans(car, deploy, activity)` refuses a record that breaks one of these rules:
 
 | Rule | Refused with |
 | --- | --- |
-| The deploy names its settings exactly when Iltero Platform opened its run and accepted a build of the image. | "a deploy names the vulnerability scan settings its environment holds it to exactly when the server opened its run and accepted a build of the image" |
+| The deploy names its settings exactly when Iltero Platform opened its run and accepted a build or an external image for the image. | "a deploy names the vulnerability scan settings its environment holds it to exactly when the server opened its run and accepted a build or an external image for the image" |
 | The activity's `pre_deploy` stage keeps scanner reports: an activity whose stage keeps none refuses any cited scan. | "the pre-deploy stage of an image_deploy record keeps no vulnerability scan" |
 | The settings' groups name only image scanners. | "the scanner requirements of the pre-deploy stage of an image_deploy record may name only scanners of its activity: grype, trivy" |
 | No cited scan the Iltero CLI ran names a platform other than Linux or macOS, such as Windows. | "a vulnerability scan the Iltero CLI ran names a platform image scans do not run on, such as Windows: image scans run on Linux and macOS only" |
 | In a run Iltero Platform opened, the `pre_deploy` stage took its reference time from Iltero Platform. | "In a tracked run, a pre_deploy stage that holds vulnerability scans takes its reference time from the server, since a vulnerability database's age is measured against it." |
-| Every cited file is an entry of the record's evidence register. | "every file the accepted build's vulnerability scans cite is an entry of the record's evidence register with the same digest, media type and size" |
+| Every cited file is an entry of the record's evidence register. | "every file the vulnerability scans of the accepted build or scan run cite is an entry of the record's evidence register with the same digest, media type and size" |
 | A cited report and package counts document are kept as canonical JSON. | "a cited kept report is kept as canonical JSON (RFC8785), a file of type application/json", "a cited package counts document is kept as canonical JSON (RFC8785), a file of type application/json" |
 | A cited manifest is kept as the registry gave it. | "a platform image's manifest is kept as the registry gave it, with nothing redacted" |
 
@@ -4491,18 +4703,20 @@ The models refuse a document that breaks one of these rules:
 [`image_scan_problems`](#vulnerability-scans) reads a build's: each kept report (`files.reports`), manifest
 (`files.platform_manifests`) and package counts document (`files.package_counts`), by digest, within its limits and
 against the record's redaction policy. It then works out, for each `pre_deploy` evaluation input the stage kept, the
-part the cited files give at the deploy (`vulnerability_findings_input.accepted_build_findings(image_digest, build,
+part the cited files give at the deploy (`vulnerability_findings_input.accepted_image_findings(image_digest, accepted,
 scans, *, reference_time, age_limit_days, scanner_requirements)`): at the stage's reference time, against the
 environment's age limit and scanner groups. It does not check again what the build's record alone decided: the reports'
-platforms against the build's index, the reports' own times, and each scan's outcome at the build. It returns
-`(where, what)` pairs, `<cited>` standing for `change.build.vulnerability_scans.<index>.scans.<index>`:
+platforms against the build's index, the 300-second rule on the reports' own times against the token (a deploy
+has no token to compare), and each scan's outcome at the build; row 15 does apply at the deploy. It returns
+`(where, what)` pairs, `<cited>` standing for `change.build.vulnerability_scans.<index>.scans.<index>`, or the same
+under `change.accepted_external_image.scan` for an external image:
 
 | Where | What | Constant |
 | --- | --- | --- |
 | `<cited>.report`, `<cited>.platform_manifest`, `<cited>.package_counts` | "names a file that is not given, or one whose bytes are not its register entry's", or the reader's own sentence for a file it refuses | `NOT_GIVEN` |
 | `<cited>.report` | "is a kept report of another scanner than the scan's" | `OTHER_SCANNER` |
 | `<cited>.databases.<index>` | "names a database whose schema version or build time is not the one the scan's kept files name": Grype's report | `OTHER_DATABASE` |
-| `events.<index>.provenance.input_digest` | "carries a vulnerability_findings part that is not what the files the accepted build's scans cite give at the pre-deploy stage" | `OTHER_DEPLOY_FINDINGS_PART` |
+| `events.<index>.provenance.input_digest` | "carries a vulnerability_findings part that is not what the files the accepted build's or scan run's scans cite give at the pre-deploy stage" | `OTHER_DEPLOY_FINDINGS_PART` |
 
 A cited file not given or refused, or a report of another scanner, ends the check before any part is compared.
 
@@ -4839,9 +5053,10 @@ The verifier gives the first reason that holds, in this order (`iltero_schemas.v
 | --- | --- | --- |
 | `digest` | digest or null | The statement's digest, the SHA-256 of its payload; `null` when it did not verify. |
 | `listed_as` | string or null | How the statement lists the record: a [`RecordListing`](#comparing-a-record-with-its-run-statement). `null` when it did not verify. |
-| `run` | object or null | How the run ended, as the statement says (`ReportedRunEnd`): `ending`, `ending_reason`, `ended_at`; `units`, how many units the run was held to (0 for a run that held none and so accepted no record); the counts of `unanswered_results`, `stages_never_accepted` and `documents_never_accepted` over the whole run; and `upload_budget_exceeded`, the upload that exceeded the run's upload budget as the statement names it (`stage`, `unit`, `received_at` and `received_digest`), or `null` when none did. After that upload, the server refused every upload of the run and listed none of them. `null` when the statement did not verify, or is the statement of another run. |
+| `run` | object or null | How the run ended, as the statement says (`ReportedRunEnd`): `ending`, `ending_reason`, `ended_at`; `units`, how many units the run was held to (0 for a run that held none and so accepted no record); the counts of `unanswered_results`, `stages_never_accepted` and `documents_never_accepted` over the whole run; and `upload_budget_exceeded`, the upload that exceeded the run's upload budget as the statement names it (`stage`, `unit`, `received_at` and `received_digest`), or `null` when none did (after that upload, the server refused every upload of the run and listed none of them); and `exceptions_approved_by_the_run_starter`, what the run's settings do with an exception approved by the person who started the run (`recorded` or `refused`), `null` for a run that applies no served exception. The row is `null` when the statement did not verify, or is the statement of another run. |
 | `problems` | list | Why the statement does not verify, one reason of [`RUN_STATEMENT_DOES_NOT_HOLD`](#verifying-a-run-statement), or every way it does not hold for the record, the [differences](#comparing-a-record-with-its-run-statement) of `compare_record` but `record_refused_by_the_server`, which the trust level and `integrity` report instead. Each is a `reason` and a `sentence` of 1 to 1024 characters. |
-| `notes` | list | What the comparison says that is not a problem, in the same shape, such as `record_not_the_one_that_counts` or `record_may_have_been_refused_for_the_upload_budget`. |
+| `notes` | list | What the comparison says that is not a problem, in the same shape, such as `record_not_the_one_that_counts`, `record_may_have_been_refused_for_the_upload_budget`, `external_image_accepted_by_its_digest` or `external_image_scanned`. |
+| `settings` | object or null | What the server held the run to, as the statement signs it (`RunSettings`, see [Run statement](#run-statement)): `null` unless the trust level is `policy_enforced`, so a reader takes a setting only from a statement that holds for the record and never parses the statement again. |
 | `replaces` | object or null | What a re-issued statement replaces, as the server signed it (`ReportedReplacement`): `digest`, the digest of the statement it replaces; `key_id`, the key that signed it; `reason`, why the server re-issued it; and `reissued_at`, when, by the server's clock. `null` when the statement replaces none or did not verify. A re-issue neither raises nor lowers the trust level. |
 | `not_compared` | list | Each part of a stage the verifier could not compare (`PartNotCompared`): one the statement signs and the record keeps no copy of (it keeps a marker or nothing), or the CI job of the stage's evaluation inputs when a kept input is not given or cannot be read. `stage` and `part`, one of `approvals`, `commit_review`, `served_exceptions`, `apply_job_details` and `ci_job_of_the_evaluation_inputs`. At most 20, each once, sorted by stage in the order of the lifecycle, then by part in that order. Empty when the statement did not verify. |
 
@@ -4856,6 +5071,7 @@ The model refuses a report whose trust parts disagree (`trust_level_problem`):
 | A trust root is named exactly when a statement verified. | "a report names a trust root exactly when a run statement verified" |
 | An operator is named exactly when an operator's file lists the key. | "a trust root names an operator exactly when an operator's trust file lists its key" |
 | A statement that verified names its digest, its listing and, unless it is of another run, how the run ended. | "a run statement that verified names its digest, how it lists the record and, unless it is the statement of another run, how the run ended" |
+| The settings are shown exactly when the trust level is `policy_enforced`. | "a report shows a run statement's settings exactly when its trust level is policy_enforced" |
 | A statement that did not verify names nothing it replaces. | "a run statement's findings name what it replaces only when it verified" |
 | A statement that did not verify has one problem, a reason it does not hold. | "a run statement that did not verify has exactly one problem, why it does not hold" |
 | The problems of a statement that verified are differences from the record. | "the problems of a run statement that verified are differences from the record" |
@@ -4963,6 +5179,10 @@ Key rules:
   | `approval_identity`, `exceptions`, `commit_review` | `failed` | `served_part_differs` | The stage's copy of the part is not the one the run statement signs. |
   | `exceptions` | `failed` | `kept_exceptions_do_not_hold` | An exceptions file a stage kept, the project's own or the [one Iltero Platform served](#servedexceptions), does not give the exceptions the record names, or was served to another run, stage or environment. |
   | `exceptions` | `claimed_by_record` | `served_exception_approved_by_run_starter` | As `served_exception_relied_on`, and the kept copy says the person who approved one of those exceptions [started the run](#the-runs-starter). |
+  | `exceptions` | `claimed_by_record` | `served_exception_approver_not_linked_to_run_starter` | A run statement that holds for the record signs the kept copy and its settings say `recorded`, and the copy says Iltero Platform could not tell whether the person who approved one of the exceptions the record relies on [started the run](#the-runs-starter). Not given without such a statement, or when the settings say `refused`. |
+  | `exceptions` | `claimed_by_record` | `accepted_external_image_approved_by_run_starter` | The deployed image was accepted by its digest in place of an accepted build, and the acceptance the record names says the person who approved it [started the run](#the-runs-starter). Without a run statement that holds, only the server confirms that it served the acceptance and who approved it. |
+  | `exceptions` | `claimed_by_record` | `accepted_external_image_approver_not_linked_to_run_starter` | As above, for an acceptance whose approver Iltero Platform could not tell apart from the run's starter: given only beside a run statement that holds for the record and whose settings say `recorded`. |
+  | `exceptions` | `failed` | `exception_the_settings_refuse_served` | The run statement says the run's settings `refused` an exception approved by the person who started the run, or by someone Iltero Platform could not tell apart from them, and a stage's kept copy of its served exceptions holds one, relied on or not |
   | `exceptions` | `claimed_by_record` | `served_exception_relied_on` | The plan stage names a failed result that an exception Iltero Platform served covers, and the kept copy gives that exception. With no run statement that holds, only the server confirms that it served that copy and who approved each exception. Whether an exception was revoked after the server served the copy stays the server's to confirm, with or without a run statement. |
   | `exceptions` | `claimed_by_record` | `served_exceptions_not_relied_on` | The stage that applies served exceptions applied those Iltero Platform served, and names no failed result they cover. |
   | `exceptions` | `claimed_by_record` | `project_exception_relied_on` | An event names an exception from the [project's own exceptions file](#localexceptions): the project's own word. |
@@ -5013,6 +5233,7 @@ Key rules:
   | `scanner_reports` | `failed` | `other_scanner_named` | A report of a scanner the Iltero CLI ran names a release, platform or digest the [scanner pin](02-conformance-vectors.md#the-pinned-scanner-releases) does not give, or another input kind or configuration than its [pinned run](02-conformance-vectors.md#the-pinned-scanner-runs). |
   | `scanner_reports` | `failed` | `scanner_check_mapping_differs` | A stage applied another served scanner check mapping than the run statement's settings. |
   | `scanner_reports` | `failed` | `scanner_report_written_before_token_issued` | A scanner report of an image build's plan stage was written more than 300 seconds before the run statement says the stage's token was issued. |
+  | `scanner_reports` | `failed` | `scanner_report_written_after_run_ended` | A scanner report of an image build's plan stage was written more than 300 seconds after the run ended, as the run statement says. |
   | `scanner_reports` | `failed` | `another_build` | An image deploy names another build than the one the run statement says the server accepted, so the vulnerability scans its checks read may not be the ones the server served. |
   | `scanner_reports` | `failed` | `scanner_requirements_differ` | A stage names other groups of scanners than the run statement's settings. |
   | `scanner_reports` | `failed` | `vulnerability_database_differs` | A vulnerability database a stage's scans matched against is not one the run statement says the server served, in its settings or, for an image deploy, in the accepted build: its registry, digest, size, schema version or build time differs, or none of its scanner and role was served. |
@@ -5025,7 +5246,7 @@ Key rules:
   | `scanner_reports` | `claimed_by_record` | `vulnerability_database_stated_by_record` | A scan of the image kept a report in a run the tool opened: no server served the vulnerability databases it matched against, so only the record says which they were and when they were built. |
   | `scanner_reports` | `claimed_by_record` | `ran_by_pipeline` | A kept scanner report says the pipeline ran it: the pipeline's word. |
   | `scanner_reports` | `claimed_by_record` | `ran_by_iltero_cli` | Every kept scanner report says the Iltero CLI ran it, each naming the pinned release: the record's word. |
-  | `scanner_reports` | `not_assessed` | `not_in_activity` | The record's activity gives no `scanner_reports` result and keeps no scanner report at any stage. No activity of this contract gives it: an image build and an image deploy read their vulnerability scans. |
+  | `scanner_reports` | `not_assessed` | `not_in_activity` | The record's activity gives no `scanner_reports` result and keeps no scanner report at any stage. No activity of this contract gives it: an image build, an image deploy and an external image scan read their vulnerability scans. |
   | `scanner_reports` | `not_assessed` | `no_scanner_report` | No stage read a scanner report, and none requires one: also an image build that names no vulnerability scan, or whose scans kept no report, and an image deploy of a tracked run whose accepted build names no scan and whose environment requires no scanner group. In a run Iltero Platform opened, only Iltero Platform confirms that its stages required none. |
 
 - For the six properties about the job that applies an infrastructure change,
@@ -5092,15 +5313,18 @@ Key rules:
   | --- | --- | --- | --- |
   | 1 | `failed` | `kept_exceptions_do_not_hold` | `exceptions` |
   | 2 | `claimed_by_record` | `served_exception_approved_by_run_starter` | `exceptions` |
-  | 3 | `claimed_by_record` | `served_exception_relied_on` | `exceptions` |
-  | 4 | `claimed_by_record` | `project_exception_relied_on` | `exceptions` |
-  | 5 | `verified` | `run_statement` | `exceptions` |
-  | 6 | `claimed_by_record` | `served_exceptions_not_relied_on` | `exceptions` |
-  | 7 | `claimed_by_record` | `project_exceptions_file_not_relied_on` | `exceptions` |
-  | 8 | `not_assessed` | `not_in_activity` | `approval_identity`, `exceptions`, `commit_review` |
-  | 9 | `not_assessed` | `pre_deploy_out_of_scope` | `approval_identity`, `exceptions`, `commit_review` |
-  | 10 | `not_performed` | `run_opened_locally` | `approval_identity`, `exceptions`, `commit_review` |
-  | 11 | `not_assessed` | `pre_deploy_pending` | `approval_identity`, `exceptions`, `commit_review` |
+  | 3 | `claimed_by_record` | `served_exception_approver_not_linked_to_run_starter` | `exceptions` |
+  | 4 | `claimed_by_record` | `accepted_external_image_approved_by_run_starter` | `exceptions` |
+  | 5 | `claimed_by_record` | `accepted_external_image_approver_not_linked_to_run_starter` | `exceptions` |
+  | 6 | `claimed_by_record` | `served_exception_relied_on` | `exceptions` |
+  | 7 | `claimed_by_record` | `project_exception_relied_on` | `exceptions` |
+  | 8 | `verified` | `run_statement` | `exceptions` |
+  | 9 | `claimed_by_record` | `served_exceptions_not_relied_on` | `exceptions` |
+  | 10 | `claimed_by_record` | `project_exceptions_file_not_relied_on` | `exceptions` |
+  | 11 | `not_assessed` | `not_in_activity` | `approval_identity`, `exceptions`, `commit_review` |
+  | 12 | `not_assessed` | `pre_deploy_out_of_scope` | `approval_identity`, `exceptions`, `commit_review` |
+  | 13 | `not_performed` | `run_opened_locally` | `approval_identity`, `exceptions`, `commit_review` |
+  | 14 | `not_assessed` | `pre_deploy_pending` | `approval_identity`, `exceptions`, `commit_review` |
 
   The exception results come first, and a kept exceptions file that does not hold comes before any of them. The plan
   stage applies exceptions, so a pre-deploy stage that is not in the activity, is out of scope or is still pending does
@@ -5111,11 +5335,14 @@ Key rules:
   A run the tool opened that leaves its pre-deploy stage out as `needs_the_server` gets `run_opened_locally`, not
   `pre_deploy_out_of_scope`: no server will serve that run its approvals. A verifier passes `first_that_holds` only
   results the property can take: an exception result given for `approval_identity` is refused when the report is read.
-- `iltero_schemas.models.common.report_results.exception_results(car, files)` gives each exception result that holds
-  for a record, with its detail, from the record and the files its stages kept (a
+- `iltero_schemas.models.common.report_results.exception_results(car, files, *, approved_by_the_run_starter)` gives
+  each exception result that holds for a record, with its detail, from the record and the files its stages kept (a
   [`KeptFiles`](#the-check-a-reader-runs)): those the exceptions Iltero Platform served give, then those the project's
   own exceptions files give, as the record's activity reads them (`Activity.project_exception_results`: an
-  `iac_change`'s own exceptions, `iltero_schemas.models.iac.exception_results`; none for an image build or deploy). A
+  `iac_change`'s own exceptions, `iltero_schemas.models.iac.exception_results`; none for an image build or deploy).
+  `approved_by_the_run_starter` is required: the setting a run statement that holds for the record signs, or `None`
+  when none is given; only `recorded` adds `served_exception_approver_not_linked_to_run_starter` and
+  `accepted_external_image_approver_not_linked_to_run_starter`. A
   verifier passes these, with the pre-deploy results that hold
   (`iltero_schemas.models.common.pre_deploy_results.pre_deploy_holding`), to `first_that_holds`. The served results
   apply only to a run Iltero Platform opened. `not_in_activity` holds when the record's activity applies no exception
@@ -5132,8 +5359,9 @@ Key rules:
 - `iltero_schemas.models.common.report_results.scanner_reports_result(car, files)` gives the `scanner_reports`
   result the record alone gives: the first of `iltero_schemas.models.common.verification.SCANNER_REPORTS_RESULT_ORDER`
   that holds, in the order of the table above, the results only a run statement gives (`scanner_check_mapping_differs`,
-  `scanner_report_written_before_token_issued`, `another_build`, `scanner_requirements_differ`,
-  `vulnerability_database_differs`, `vulnerability_database_age_limit_differs`, `scanner_pin_differs`) aside. The
+  `scanner_report_written_before_token_issued`, `scanner_report_written_after_run_ended`, `another_build`,
+  `scanner_requirements_differ`, `vulnerability_database_differs`, `vulnerability_database_age_limit_differs`,
+  `scanner_pin_differs`) aside. The
   results that hold come from the record's activity (`Activity.scanner_reports_results`), with `other_scanner_named`
   beside them. An activity that gives none gets `not_in_activity` when its stages keep no scanner report, and
   `no_scanner_report` otherwise. The `other_scanner_named` detail is the first problem `pinned_scanner_problems`
@@ -5172,8 +5400,15 @@ Key rules:
   served that copy, who approved each exception and whether one was revoked, and whether an exception was in force
   rests on the stage's reference time". The
   `served_exception_approved_by_run_starter` detail is `report_results.APPROVED_BY_RUN_STARTER`: "the kept copy says the
-  person who approved an exception the record relies on started the run; " followed by that sentence. Both stand only
-  beside kept copies that hold: when `local_exception_problems` or `served_exception_problems` list a problem, these
+  person who approved an exception the record relies on started the run, and gives each failure the record names as
+  excepted; unless a run statement that holds signs this copy, only the server that opened the run confirms that it
+  served it and who approved each exception, and only that server confirms whether an exception was revoked after it
+  served the copy". The
+  `served_exception_approver_not_linked_to_run_starter` detail is `report_results.APPROVER_NOT_LINKED_TO_RUN_STARTER`:
+  "the run's settings say such exceptions are recorded, and the copy the run statement signs says the server could not
+  tell whether the person who approved an exception the record relies on started the run; whether an exception was
+  revoked after the server served it stays the server's to confirm". The three stand only beside kept copies that hold:
+  when `local_exception_problems` or `served_exception_problems` list a problem, these
   results carry no detail, and `kept_exceptions_do_not_hold` comes first anyway. The `scanner_requirement_not_met`
   detail names the stage and the group's scanners, sorted, such as "in the plan stage, the required group of checkov,
   trivy gave only gaps for a check". A detail never holds a value from a kept file.
@@ -5220,7 +5455,8 @@ record alone gives it.
 | `bundle_differs` | `bundle_used` |
 | `bundle_of_another_server` | `bundle_signature` |
 | `expected_stages_differ`, `stage_not_listed`, `required_assertions_differ`, `required_results_left_out_not_listed` | `stage_completeness` |
-| `scanner_check_mapping_differs`, `scanner_requirements_differ`, `vulnerability_database_differs`, `vulnerability_database_age_limit_differs`, `scanner_pin_differs`, `scanner_report_written_before_token_issued`, `another_build` | `scanner_reports` |
+| `scanner_check_mapping_differs`, `scanner_requirements_differ`, `vulnerability_database_differs`, `vulnerability_database_age_limit_differs`, `scanner_pin_differs`, `scanner_report_written_before_token_issued`, `scanner_report_written_after_run_ended`, `another_build` | `scanner_reports` |
+| `exception_the_settings_refuse_served` | `exceptions` |
 
 | Served part that differs | Fails, as `served_part_differs` (`FAILED_BY_SERVED_PART`) |
 | --- | --- |
@@ -5229,10 +5465,13 @@ record alone gives it.
 | `served_exceptions` | `exceptions` |
 | `apply_job_details` | Every property about the apply job |
 
-The differences that fail no property, another run, unit, activity, environment, enforcement mode or allowed pipeline
-definitions, a run the server did not open, and a record the statement does not list as accepted, show only in the
-trust level and the statement's problems. A record the statement lists as refused fails `integrity` with
-`refused_by_server`.
+An exception the settings refuse (`exception_the_settings_refuse_served`) fails `exceptions`. A statement that signs an
+accepted external image the settings refuse is refused (see the run statement rules), so it has no difference. The
+differences that fail no property, another run, unit,
+activity, environment, another external image than the one the server accepted, enforcement mode, checks enforced in
+advisory mode or allowed pipeline definitions, a run the server did not open, and a record the statement does not list
+as accepted, show only in the trust level and the statement's problems. A record the statement lists as refused fails
+`integrity` with `refused_by_server`.
 
 ### Writing a report
 
@@ -5940,14 +6179,15 @@ platform image.
 
 - **Model:** `iltero_schemas.models.image.vulnerability_findings_input.VulnerabilityFindings`, a list of
   `PlatformImageFindings`
-- **Function:** `vulnerability_findings_input(platform_images, scans, *, reference_time, age_limit_days,
-  scanner_requirements)` gives the part from the image's platform images
+- **Function:** `vulnerability_findings_input(platform_images, scans, *, reference_time, reference_time_after_the_scans,
+  age_limit_days, scanner_requirements)` gives the part from the image's platform images
   (`report_matches_platform.platform_images_of(image_digest, index)`), each platform image's scans
   (`scan_outcome.ToolScan`: the kept report, the platform image's kept manifest, the counts of Grype's package list,
   the build times stated for Trivy's databases, and whether the reader refused a report or a Grype package list given
-  for the scan), the stage's reference time, the age limit in days (`null` when
-  none is set), and the groups of scanners (`ScannerRequirement`, none for no group). It is a pure function: every
-  reader gives the same part from the same kept files.
+  for the scan), the stage's reference time and whether it was taken after the scans ran
+  (`reference_time_after_the_scans`), the age limit in days (`null` when none is set), and the groups of scanners
+  (`ScannerRequirement`, none for no group). It is a pure function: every reader gives the same part from the same
+  kept files.
 
 Grype's **package list** is the CycloneDX file (a standard list of a program's packages) Grype writes in the same run;
 a stage keeps only its [package counts](#packagecounts).
@@ -6042,12 +6282,14 @@ above the finding reasons first, then the findings, then the others. The row is 
 | 12 | `scanner_run_with_other_settings` | cannot decide | | `scan_incomplete` |
 | 13 | `vulnerability_database_build_time_not_stated` | cannot decide | | `not_supplied` |
 | 14 | `vulnerability_database_build_time_after_reference_time` | cannot decide | | `input_incomplete` |
-| 15 | `vulnerability_database_age_limit_not_set` | cannot decide | | `not_supplied` |
-| 16 | `vulnerability_database_older_than_limit` | cannot decide | | `out_of_date` |
-| 17 | `severity_not_rated` (in a finding's `severity`) | cannot decide | | `not_supplied` |
-| 17 | `fix_state_not_stated` (in a finding's `fix_state`) | cannot decide | | `not_supplied` |
-| 18 | `no_packages_read` | not read | a member that read the platform image | `scan_incomplete` |
-| 19, 20 | `operating_system_packages_not_read` | not read | a member whose operating-system test passes, or a Grype member whose package list shows the image holds nothing to read | `scan_incomplete` |
+| 15 | `scanner_report_time_after_reference_time` | cannot decide | | `input_incomplete` |
+| 16 | `vulnerability_database_build_time_after_report_time` | cannot decide | | `input_incomplete` |
+| 17 | `vulnerability_database_age_limit_not_set` | cannot decide | | `not_supplied` |
+| 18 | `vulnerability_database_older_than_limit` | cannot decide | | `out_of_date` |
+| 19 | `severity_not_rated` (in a finding's `severity`) | cannot decide | | `not_supplied` |
+| 19 | `fix_state_not_stated` (in a finding's `fix_state`) | cannot decide | | `not_supplied` |
+| 20 | `no_packages_read` | not read | a member that read the platform image | `scan_incomplete` |
+| 21, 22 | `operating_system_packages_not_read` | not read | a member whose operating-system test passes, or a Grype member whose package list shows the image holds nothing to read | `scan_incomplete` |
 
 At an image deploy every reason but `vulnerability_database_older_than_limit` and
 `vulnerability_database_age_limit_not_set` comes from the build's scans; the display words hold the note
@@ -6093,7 +6335,7 @@ matches a findings starter fails it whatever reason stands beside it.
 | --- | --- | --- | --- |
 | `platform_image_not_scanned`, `scanner_report_refused`, `package_list_not_supplied`, `package_list_refused`, `no_packages_read` | `fail`: a read by the scanner's group, or by any scanner for one no group names, fills them, and an unmet group leaves the platform image unread | `unknown` | `unknown` |
 | `scan_names_another_image`, `scanned_image_not_confirmed`, `package_list_does_not_match_report` | `fail` when no other scanner read the platform image, or a scanner group is left unmet; otherwise `pass` | `unknown` | `unknown` |
-| `operating_system_packages_not_read`, and every other reason of rows 5 to 16 of the scan outcome rules | does not change it: the scan read the platform image | `unknown` | `unknown` |
+| `operating_system_packages_not_read`, and every other reason of rows 5 to 18 of the scan outcome rules | does not change it: the scan read the platform image | `unknown` | `unknown` |
 | `severity_not_rated`, in a finding | does not change it | `unknown`, unless the vendor says the package is not affected: then the finding does not count | `unknown` when its fix state is `fix_available`; otherwise the finding does not count |
 | `fix_state_not_stated`, in a critical or high finding | does not change it | `fail`: the finding is critical or high | `unknown` |
 | `not_supplied_by_the_server`, `no_build_accepted`, in place of a deploy's whole part | a build's starter, never run at a deploy | `unknown` | `unknown` |
@@ -6105,9 +6347,9 @@ cases of these results.
 ### The scan outcome rules
 
 `iltero_schemas.models.image.scan_outcome.scan_outcome(scan, platform_digest, *, group_counts, reference_time,
-age_limit_days)` gives one member's `scan_read`, its reasons, the findings that count, and whether it read the
-operating system's packages. Rows 1 to 4 end the member's reading. Rows 5 to 17 each add their reason when they match.
-Rows 18 to 21 come after them; the first that matches gives the member's read.
+reference_time_after_the_scans, age_limit_days)` gives one member's `scan_read`, its reasons, the findings that
+count, and whether it read the operating system's packages. Rows 1 to 4 end the member's reading. Rows 5 to 19 each
+add their reason when they match. Rows 20 to 23 come after them; the first that matches gives the member's read.
 
 1. Either scanner: no report: `platform_image_not_scanned`; or a report was given that the reader refused:
    `scanner_report_refused`.
@@ -6135,17 +6377,28 @@ Rows 18 to 21 come after them; the first that matches gives the member's read.
 12. Grype: a setting other than the Iltero CLI's (below): `scanner_run_with_other_settings`.
 13. Either: no build time is stated for Trivy's vulnerability database: `vulnerability_database_build_time_not_stated`.
 14. Either: a database states a build time after the stage's reference time:
-    `vulnerability_database_build_time_after_reference_time`.
-15. Either: no age limit is set: `vulnerability_database_age_limit_not_set`.
-16. Either: the oldest database the member used is older than the limit: `vulnerability_database_older_than_limit`.
-17. Either: a finding with no severity rating gets the marker `severity_not_rated` in its `severity`, and a critical or
+    `vulnerability_database_build_time_after_reference_time`. This compares with the reference time only when it was
+    taken after the scans ran (`reference_time_after_the_scans`). The plan stage of a record of a run Iltero Platform
+    opened takes its reference time when the server issues the stage's token, before the scans run: there a database
+    built since is not a gap, its age counts as zero, and row 16 compares its build time with the report's own time.
+15. Either: the report's own time, the time the report states it was produced, is more than 300 seconds
+    (`RUNNER_CLOCK_ALLOWANCE_SECONDS`, for the runner's clock) after the stage's reference time:
+    `scanner_report_time_after_reference_time`. It compares with the reference time only when it was taken after the
+    scans ran, so it does not apply to the plan stage of a run Iltero Platform opened; a deploy's reference time is
+    always after the build's scans, so it applies there.
+16. Either: a database states a build time more than 300 seconds after the report's own time:
+    `vulnerability_database_build_time_after_report_time`. It compares with the report's own time in every stage. A
+    database whose build time is not stated is not compared.
+17. Either: no age limit is set: `vulnerability_database_age_limit_not_set`.
+18. Either: the oldest database the member used is older than the limit: `vulnerability_database_older_than_limit`.
+19. Either: a finding with no severity rating gets the marker `severity_not_rated` in its `severity`, and a critical or
     high one whose fix state is unknown the marker `fix_state_not_stated` in its `fix_state`.
-18. Either: no package read (Trivy listed no package and found nothing, a result Trivy listed no packages for counting
+20. Either: no package read (Trivy listed no package and found nothing, a result Trivy listed no packages for counting
     as none; Grype's package list counts none): `no_packages_read`. A member with a finding has read a package.
-19. Trivy: its operating-system test fails: `operating_system_packages_not_read`.
-20. Grype: its operating-system test fails, and its package list does not show the image holds nothing to read:
+21. Trivy: its operating-system test fails: `operating_system_packages_not_read`.
+22. Grype: its operating-system test fails, and its package list does not show the image holds nothing to read:
     `operating_system_packages_not_read`.
-21. Otherwise: read.
+23. Otherwise: read.
 
 **Trivy's operating-system test:** Trivy names an operating system whose `Family` is neither empty nor `none`, and its
 `os-pkgs` result of that family lists at least one package or holds a finding. A distribution Trivy reads as another,
@@ -6385,7 +6638,8 @@ served exceptions cover in full, with nothing else open, is `not_met` with the r
         "approved_at": "2026-10-30T14:12:00Z",
         "requester_and_run_starter": "different_users",
         "approver_and_run_starter": "different_users",
-        "reason": "The database is reached through a private link added in the next change."
+        "reason": "The database is reached through a private link added in the next change.",
+        "tracking_reference": "CHG-20418"
       }
     ]
   }
@@ -6418,6 +6672,7 @@ reader of a kept copy does (see [Checking the kept copy](#checking-the-kept-copy
 | `requester_and_run_starter` | string | Whether the requester is the [run's starter](#the-runs-starter), as Iltero Platform found: `same_user`, when Iltero Platform links the starter's account to this Iltero user; `different_users`, only when Iltero Platform linked both to Iltero users and they differ, which shows two Iltero users, not two people; or `could_not_tell`, when it could not link them. `could_not_tell` never means they are different people, so no reader treats it as a sign that the two are independent. Any other value, `true` and `false` included, is refused: "Input should be 'same_user', 'different_users' or 'could_not_tell'". |
 | `approver_and_run_starter` | string | Whether the approver is the run's starter, with the same values, meaning and refusal as `requester_and_run_starter`. |
 | `reason` | string | Why the exception was granted: 1 to 1,024 characters. |
+| `tracking_reference` | string or null | The reference the requester gave, to their own ticket or change request, with the request the approver approved; `null` when they gave none. Plain text of 1 to 256 characters (counted in Unicode code points) with no control character and no whitespace at either end, so an empty or blank string is refused: only `null` means none. Iltero does not check it against any ticketing system. The record keeps it, so it should hold no personal data. A reader shows it as given, as plain text, never as a link. |
 
 A served exception follows every rule of a [project's exception](#localexceptions): an id of its own, no two covering
 the same assertion, environment and resource or finding at the same time, at most 365 days long, ending after it
@@ -6454,10 +6709,10 @@ names an assertion of a change made with an IaC tool: its id's second segment is
 ### An exception about findings
 
 A scope of `kind: vulnerability_findings` (`iltero_schemas.models.image.vulnerability_exceptions.VulnerabilityFindingsScope`)
-waives one of the two image deploy checks that read the findings of the deployed build's vulnerability scans
+waives one of the two image deploy checks that read the findings of the deployed image's vulnerability scans
 (`EXCEPTED_FINDINGS_ASSERTIONS`), `ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH` and
-`ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE`, for the findings it names, in the builds of
-one source repository.
+`ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE`, for the findings it names, for the images it
+covers: the builds of one source repository, or the external images accepted from one image repository.
 
 ```json
 {
@@ -6467,7 +6722,10 @@ one source repository.
     "version": "1.0.0",
     "digest": "sha256:e215309e627f6e36930aa08708cca3800462fe7f4a0b2931a44379ef98be1ff9"
   },
-  "repository": {"host": "github", "instance": "github.com", "repository_id": "7001"},
+  "images": {
+    "kind": "builds",
+    "source_repository": {"host": "github", "instance": "github.com", "repository_id": "7001"}
+  },
   "environment": "production",
   "excepted_findings": [
     {"vulnerability_id": "CVE-2026-1001", "package_url": "pkg:apk/wolfi/openssl", "installed_version": "3.5.0-r0"}
@@ -6475,9 +6733,15 @@ one source repository.
 }
 ```
 
+The same exception for the external images of one image repository names `images` as:
+
+```json
+{"kind": "external_images", "image_repository": "docker.io/library/nginx"}
+```
+
 | Scope field | Type | Meaning |
 | --- | --- | --- |
-| `repository` | object | The source repository whose builds the exception covers, as the git host names it (`host`, `instance`, `repository_id`). It is compared with the `repository` of the build Iltero Platform accepted for the deploy (`change.build.repository`), never with a repository the pipeline names. |
+| `images` | object | The images the exception covers (`ImagesAnExceptionCovers`), told apart by `kind`: `builds` or `external_images`. Any other kind is refused. The server's accepted image decides which images a deploy has, never a repository the pipeline names. |
 | `excepted_findings` | list | 1 to 256 findings (`MAX_EXCEPTED_FINDINGS`), each an `ExceptedFinding`, sorted by `vulnerability_id`, `package_url` and `installed_version`, each once. |
 
 | Excepted finding field | Type | Meaning |
@@ -6486,12 +6750,23 @@ one source repository.
 | `package_url` | string | The package by its package URL without its version or qualifiers, its subpath kept, as a [finding](#vulnerability-findings) writes it. |
 | `installed_version` | string | The installed version of the package. |
 
-Each field is compared exactly as written, with no change of case. One excepted finding covers every copy of that
-package version in the image, wherever it was found.
+| Images field | Kind | Type | Meaning |
+| --- | --- | --- | --- |
+| `kind` | both | string | `builds` or `external_images`. |
+| `source_repository` | `builds` | object | The source repository whose builds the exception covers, as the git host names it (`host`, `instance`, `repository_id`). It is compared with the `repository` of the build Iltero Platform accepted for the deploy (`change.build.repository`). |
+| `image_repository` | `external_images` | string | The image repository whose accepted external images the exception covers, in its one spelling (`docker.io/library/nginx`, never a tag, a digest, upper case or another spelling of Docker Hub). It is compared with the `repository` of the external image Iltero Platform accepted for the deploy (`change.accepted_external_image.repository`). |
+
+Each field is compared exactly as written, with no change of case, and an image repository only by equality:
+`docker.io/library/nginx` does not cover `docker.io/library/nginx-unprivileged`. One excepted finding covers every copy
+of that package version in the image, wherever it was found. An exception for an image repository covers every accepted
+digest of it for the findings it names, and a new digest with other findings is covered only for those it names. An
+exception for builds never covers an external image, nor one for external images a build. Exceptions of the two kinds
+for the same finding, environment and time are served together; two for the same source repository, or two for the
+same image repository, that overlap in time are refused.
 
 | Rule | Refused with |
 | --- | --- |
-| `scope.assertion.id` is one of `EXCEPTED_FINDINGS_ASSERTIONS`. A built-in assertion, or a check of the built image, is refused. | "an exception about findings names one of the image deploy checks that read the findings of the deployed build: ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH, ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE" |
+| `scope.assertion.id` is one of `EXCEPTED_FINDINGS_ASSERTIONS`. A built-in assertion, or a check of the built image, is refused. | "an exception about findings names one of the image deploy checks that read the findings of the deployed image: ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH, ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE" |
 | `package_url` starts with `pkg:` and holds no version (`@`) or qualifiers (`?`) before its subpath (`#`). | "an excepted finding names its package by its package URL without version or qualifiers" |
 | `excepted_findings` is sorted, each once. | "excepted_findings is sorted by vulnerability id, package URL and installed version, each once" |
 
@@ -6503,7 +6778,12 @@ the requester and the approver are each the run's starter, or that it could not 
 Platform links that account to this Iltero user. The fields do not cover who triggered a later attempt of the run; the
 the CI run and attempt the record names show who triggered each attempt.
 
-A requester or an approver found to be the run's starter (`same_user`) is recorded, not refused; a reader judges it.
+A requester found to be the run's starter is never refused; a reader judges it. What Iltero Platform does with an
+approver found to be the run's starter (`same_user`), or one it could not tell from the run's starter
+(`could_not_tell`), is the run's setting [`exceptions_approved_by_the_run_starter`](#run-statement): `recorded`, it
+serves the exception and a reader judges it; `refused`, it serves none. An acceptance of an external image is held to
+the same setting (see [Accepted external image](#accepted-external-image)).
+
 Separation of duties rests on Iltero Platform and on a reader that checks these fields. The model reads the fields as
 Iltero Platform's claims and does not check them.
 
@@ -6531,7 +6811,7 @@ A failed result about a resource (`kind: resources`, `iltero_schemas.models.iac.
 | `engine` | string | The evaluator that gave the result, such as `opa` or `checkov`. |
 | `exception_id` | identifier | The `id` of the served exception that covers it. |
 
-A failed check of the deployed build's findings (`kind: vulnerability_findings`,
+A failed check of the deployed image's findings (`kind: vulnerability_findings`,
 `iltero_schemas.models.image.vulnerability_exceptions.ExceptedFindingsFailure`):
 
 | Excepted failure field | Type | Meaning |
@@ -6558,7 +6838,7 @@ The model refuses a record that breaks one of these rules (`iltero_schemas.model
 | Each excepted failure about findings is a `fail` event of the stage with that assertion and `engine`. | "each failed check of findings a served exception covers is a failed result of the stage, by its assertion and engine" |
 | `excepted_failures` is sorted by assertion id, kind, resource and engine, each once. | "excepted_failures is sorted by assertion id, kind, resource and engine, each once" |
 | An excepted failure about a resource names it by its address, scoped by its unit and nothing else. | "an excepted failed result names its resource by its address, scoped by its unit" |
-| An excepted failure about findings is a failed result of one of `EXCEPTED_FINDINGS_ASSERTIONS`. | "an excepted failed result about findings is one of the image deploy checks that read the findings of the deployed build" |
+| An excepted failure about findings is a failed result of one of `EXCEPTED_FINDINGS_ASSERTIONS`. | "an excepted failed result about findings is one of the image deploy checks that read the findings of the deployed image" |
 | An excepted failure about findings lists them sorted, each once. | "an excepted failed result lists its excepted findings sorted by platform digest and finding, each once" |
 
 ### When a served exception covers a failed result
@@ -6615,7 +6895,8 @@ findings (`NoFindingExceptionReason`):
 | Reason | When |
 | --- | --- |
 | `no_exception_for_the_assertion_and_finding` | No exception is about the check and the finding, by its id or its alias. |
-| `for_another_repository` | No exception is about the check and the finding for the accepted build's repository, and one is for another repository's builds. |
+| `for_builds_of_another_source_repository` | No exception is about the check and the finding for the accepted images, and the closest is for the builds of a source repository the deployed image was not built from. |
+| `for_external_images_of_another_image_repository` | No exception is about the check and the finding for the accepted images, and the closest is for the external images of another image repository, or the deployed image is a build. |
 
 ### Checking the kept copy
 
@@ -6637,8 +6918,11 @@ whose `served_exceptions` holds the bytes of each copy. For each such stage it c
   gives each `fail` event of the stage whose subject has an identity in the address scheme of the plan's IaC tool
   (`iltero_schemas.models.iac.exception_evidence.resource_failures_covered`); for an `image_deploy`, what
   `excepted_findings_failure` gives each failed check of `EXCEPTED_FINDINGS_ASSERTIONS`, from the part and the related
-  ids the files the accepted build's scans cite give (`iltero_schemas.change_types.image.excepted_findings`). A deploy
-  whose cited files do not hold has no failure covered.
+  ids the files the accepted build's or scan run's scans cite give
+  (`iltero_schemas.change_types.image.excepted_findings`). A deploy whose cited files do not hold has no failure
+  covered, and neither has one whose acceptance names no scan run. The accepted images the exceptions are matched
+  with are the build's source repository or the external image's image repository as the server accepted them
+  (`AcceptedImageScans.images_an_exception_covers`).
 
 It returns `(where, what)` pairs:
 
@@ -7160,10 +7444,13 @@ unit, closed or abandoned, accepted no record and names no subject: its statemen
 | `excluded_assertions` | list | The assertions the server excluded from the run, sorted by id, each once: `id`; `reason`, `excluded_by_policy`, the environment's policy excluded it; `reason_text_digest`, the digest of the reason the policy gives in its own words, or `null` when it gives none; and `ends_at` (timestamp or null for no end). |
 | `expected_stages` | list | The stages the run expects, each once, in the order of the lifecycle. |
 | `scanner_requirements` | list | The groups of scanners it requires, in the shape of a stage's [`scanner_requirements`](#change-assurance-record-car). |
-| `vulnerability_databases` | list | The vulnerability databases it served the run's scans (`ServedVulnerabilityDatabase`, below), sorted by `tool`, then `database`, each pair once: at most 3. Empty when it served none. Only an `image_build` names any (see below). |
+| `vulnerability_databases` | list | The vulnerability databases it served the run's scans (`ServedVulnerabilityDatabase`, below), sorted by `tool`, then `database`, each pair once: at most 3. Empty when it served none. Only an `image_build` and an `external_image_scan` name any (see below). |
 | `vulnerability_database_age_limit` | object or null | The age limit the vulnerability databases are measured against (`VulnerabilityDatabaseAgeLimit`, below). `null` for an `iac_change`. |
 | `enforcement_mode` | string | The enforcement mode of the stages before the deployment. Every stage after it enforces. |
-| `allowed_pipeline_definitions` | list | The [pipeline definitions](#pipeline-definitions) the environment allows a run's job to come from, sorted, each once; an empty list sets no restriction. A run of no environment, an `image_build`, names none: "a run of no environment names no allowed pipeline definitions". |
+| `checks_enforced_in_advisory_mode` | list | The checks, by assertion id, that stop the pipeline when those stages run in `advisory` mode, set by the environment's policy (the build policy for an image build): sorted, each once, at most 1024. It holds every check the activity always enforces in advisory mode (`enforced_in_advisory_mode`), and no excluded assertion. Empty for an image deploy whose administrator chose none. The statement signs the required assertions of a stage by digest, so the contract cannot refuse a check that is not required at a stage before the deployment: the server checks it when an administrator sets the policy. The record only names the list; a listed check the stage does not evaluate has no effect. "a run's settings name each check enforced in advisory mode once, sorted by id"; "the settings of a run statement of an `<activity>` run list every check the activity always enforces in advisory mode, and `<id>` is missing"; "the settings of a run statement list only checks the run requires, and `<id>` is excluded". |
+| `allowed_pipeline_definitions` | list | The [pipeline definitions](#pipeline-definitions) the environment allows a run's job to come from, sorted, each once; an empty list sets no restriction. A run of no environment, an `image_build` or an `external_image_scan`, names none: "a run of no environment names no allowed pipeline definitions". |
+| `exceptions_approved_by_the_run_starter` | string or null | What the server did with a served exception whose `approver_and_run_starter` is `same_user` or `could_not_tell`. `recorded`: it serves it, and a verification report flags one the record relies on. `refused`: it serves none, and accepts no external image either whose approver is the run's starter, so a `could_not_tell` approver, whom the server could not link to the run's starter, is dropped too; the requester is not judged, since the person who asks is often the one who runs the change. `null` exactly when the run's activity applies no served exception (an `image_build`); otherwise it is one of the two: "the settings of a run statement of an `<activity>` run say whether exceptions approved by the run's starter are recorded or refused: the run applies served exceptions" and, for a run that applies none, "say nothing of exceptions approved by the run's starter: the run applies no served exception". |
+| `scanned_image` | object or null | The image the run was opened to scan (`DeployedImageRef`: `repository` and `digest`). Set exactly for an `external_image_scan` run, `null` for every other run. The scan's record names the image it scanned, and a record that names another image than this one differs from the statement (`another_scanned_image`, below), so the statement never holds for a scan of a substituted image. |
 | `policy_digest` | digest | The digest of the environment's policy, which only the server reads. |
 
 What the settings name of vulnerability databases depends on the run's activity
@@ -7172,7 +7459,8 @@ What the settings name of vulnerability databases depends on the run's activity
 | Activity | `vulnerability_database_settings` | What the settings name |
 | --- | --- | --- |
 | `image_build` | `databases_and_age_limit` | The databases the server served the build's plan stage, together with their age limit, set by the server's default or its build policy, since a build is of no environment. Settings that name databases name `scanner_pin_digest` too: the pin the build ran its scans under. |
-| `image_deploy` | `age_limit_only` | No database: a deploy downloads none. The age limit, set by the server's default or the environment's policy, is the one the pre-deploy stage measures the accepted build's databases against, and `scanner_requirements` are the environment's groups. The databases and the scanner pin are those of the accepted build's scans, which the statement signs in the unit's `accepted_build`. |
+| `external_image_scan` | `databases_and_age_limit` | As for an `image_build`: a scan of no environment names the databases the server served its plan stage, their age limit and the scanner pin. |
+| `image_deploy` | `age_limit_only` | No database: a deploy downloads none. The age limit, set by the server's default or the environment's policy, is the one the pre-deploy stage measures the databases of the accepted build's or scan run's scans against, and `scanner_requirements` are the environment's groups. The databases and the scanner pin are those of the accepted build's scans, which the statement signs in the unit's `accepted_build`, or of the scan run an accepted external image names, which it signs in the unit's `accepted_external_image`. |
 | `iac_change` | `reads_no_scan` | No database and no age limit. |
 
 An age limit (`VulnerabilityDatabaseAgeLimit`):
@@ -7251,6 +7539,7 @@ Each `predicate.units` entry (`UnitStatement`), one per unit of the run, in the 
 | `unit` | unit name | The unit. |
 | `stages` | list | Each stage of the unit the run expects, at most once, in the order of the lifecycle (`StageStatement`, below). |
 | `accepted_build` | object or null | For an `image_deploy`, the build the server accepted for the environment, in the shape of a record's [`change.build`](#the-image_deploy-body); `null` when it accepted no build for the unit, which a record of the deploy names as `null` too, and for every other activity. |
+| `accepted_external_image` | object or null | For an `image_deploy`, the external image the environment accepted by its digest, in the shape of a record's `change.accepted_external_image` ([Accepted external image](#accepted-external-image)); `null` when it accepted none for the unit, which a record of the deploy names as `null` too, and for every other activity. Never beside an `accepted_build`. |
 
 Each `stages` entry (`StageStatement`):
 
@@ -7373,7 +7662,13 @@ The model refuses a statement that breaks any of these rules:
 | `settings_digest` is the digest of `settings`. | "settings_digest is the digest of the run's settings" |
 | `units` names every unit of the run once, in the order of `run.units`. | "a run statement names every unit of the run once, in the order of run.units" |
 | A unit names an accepted build only when the run is an `image_deploy`. | "a unit names an accepted build only when the run is an image deploy" |
-| The run names an environment exactly when it is not an `image_build`. | "a run names an environment exactly when it is not an image build" |
+| A unit names an accepted external image only when the run is an `image_deploy`. | "a unit names an accepted external image only when the run is an image deploy" |
+| A unit names an accepted build or an accepted external image, never both. | "a unit names an accepted build or an accepted external image, never both" |
+| A unit's accepted external image was approved no later than the run opened (`run.opened_at`), and expires after it. | "a unit's accepted external image was approved no later than the run opened, and expires after it" |
+| A unit's accepted external image names a scan run scanned no later than the run opened (`run.opened_at`); a scan made at that very time counts. | "a unit's accepted external image names a scan run scanned no later than the run opened" |
+| When the settings refuse an approval by the run's starter, a unit's accepted external image is approved by neither the run's starter nor someone the server could not tell from them. | "the settings of a run statement refuse an approval by the run's starter, so a unit's accepted external image is approved by neither the run's starter nor someone the server could not tell from them" |
+| The run names an environment exactly when its activity changes something in one. | "a run names an environment exactly when its activity changes something in one" |
+| The settings name `scanned_image` exactly when the run is an `external_image_scan`. | "the settings of a run statement of an external_image_scan run name the image the run was opened to scan"; for any other run, "the settings of a run statement of an `<activity>` run name no scanned image: the run scans no image" |
 | The settings' `scanner_requirements` name only scanners of the run's activity (`scanner_tools` of its [activity](#change-types-and-activities)). | "the scanner requirements of the settings of a run statement of an iac_change run may name only scanners of its activity: checkov, trivy" |
 | A unit's stages are stages the run expects. | "a unit's stages are stages the run expects" |
 | Every gap, and the upload that exceeded the upload budget, names a stage the run expects and a unit of the run; a refused record, a refused upload, the upload that exceeded the budget and a stage never accepted of a run that held no unit may name no unit. | "a run statement's gaps name units of the run and stages it expects only" |
@@ -7498,9 +7793,10 @@ verification report does not.
 
 ### Comparing a record with its run statement
 
-`iltero_schemas.statement.compare_record(car, verified, keys, inputs, unpackaged_paths=None)` compares a record with a
-statement `verify_run_statement` verified against the trust set `keys`, reading the evaluation inputs its stages kept
-from `inputs`, by the digest each evaluation names its input by (`KeptFiles.inputs`). It computes the record's digest
+`iltero_schemas.statement.compare_record(car, verified, keys, files, unpackaged_paths=None)` compares a record with a
+statement `verify_run_statement` verified against the trust set `keys`, reading the files its stages kept from `files`
+(`KeptFiles`): the evaluation inputs (`KeptFiles.inputs`) and the exceptions the server served
+(`KeptFiles.served_exceptions`). It computes the record's digest
 itself: of the record's canonical JSON, or, for a packaged record given with its `unpackaged_paths`, of the record it
 was [packaged](#a-packaged-record) from. It never raises for a difference, and returns a `RecordComparison`. It raises
 `PackagedRecordError` when the `unpackaged_paths` given do not rebuild the record it was packaged from.
@@ -7528,7 +7824,11 @@ listed: the note `record_exceeded_the_upload_budget`, "this record's upload is t
 budget", for the record whose digest is its `received_digest`; and the note
 `record_may_have_been_refused_for_the_upload_budget`, "the run exceeded its upload budget and the server refused every
 later upload without listing it, so this record may have been refused for the budget", for any other record listed as
-`not_listed`. `RECORD_NOTES` holds the three notes.
+`not_listed`. A record of an image deploy that names an accepted external image has the note
+`external_image_accepted_by_its_digest`, "the deployed image was accepted by its digest in place of an accepted
+build, and no scan of it can be read", when the statement signs the record's acceptance too; one whose acceptance names
+a scan run has the note `external_image_scanned` instead (see [Accepted external image](#accepted-external-image)).
+`RECORD_NOTES` holds the five notes.
 
 The first three list the record as accepted (`ACCEPTED_LISTINGS`). `compare_record` lists the differences in this
 order; `RECORD_DIFFERENCES` is the set of their codes:
@@ -7555,14 +7855,19 @@ order; `RECORD_DIFFERENCES` is the set of their codes:
 | 6 | `bundle_differs` | "the `<stage>` stage loaded another bundle than the one the run's settings name" |
 | 6 | `bundle_of_another_server` | "the `<stage>` stage loaded a bundle signed by a key that is not one of the server that opened the run": its `key_id` names no key of the trust set, or a key of another server than the run's |
 | 6 | `enforcement_mode_differs` | "the `<stage>` stage ran in another enforcement mode than the run's settings", at the `plan` and `pre_deploy` stages only |
+| 6 | `checks_enforced_in_advisory_mode_differ` | "the `<stage>` stage was held to other checks enforced in advisory mode than the run's settings list", at the `plan` and `pre_deploy` stages only |
 | 6 | `scanner_check_mapping_differs` | "the `<stage>` stage applied another served scanner check mapping than the run's settings" |
 | 6 | `scanner_requirements_differ` | "the `<stage>` stage names other scanner groups than the run's settings" |
 | 6 | `vulnerability_database_differs` | "the `<stage>` stage names a `<scanner>` `<database>` whose `<part>` differs from the one in `<source>`", one for each database the stage's scans matched against that is none of the served entries of its scanner and role: the scanner `Trivy` or `Grype`, the database `vulnerability database` or `Java database`, and the first part that differs from the first such entry, in the order `registry`, `digest`, `size`, `schema version`, `build time`. Build times are compared as instants, so another spelling of the same instant is no difference; a build time the record could not state differs. When no entry of that scanner and role is served: "the `<stage>` stage names a `<scanner>` `<database>` that is not in `<source>`" |
 | 6 | `vulnerability_database_age_limit_differs` | "the `<stage>` stage measured its vulnerability databases with another age limit than the run's settings" |
 | 6 | `scanner_pin_differs` | "the `<stage>` stage's scans ran under another scanner pin than `<source>`" |
-| 6 | `scanner_report_written_before_token_issued` | "A scanner report of a tracked stage was written before the run's token was issued, allowing 300 seconds for the runner's clock: run the scan again in this stage." At the `plan` stage of an `image_build` only: a scan's `report_time` more than 300 seconds (`RUNNER_CLOCK_ALLOWANCE_SECONDS`) before the stage's `token_issued_at`, compared to the nanosecond in UTC. The statement does not sign when the token expires, so there is no later bound. |
+| 6 | `scanner_report_written_before_token_issued` | "A scanner report of a tracked stage was written before the run's token was issued, allowing 300 seconds for the runner's clock: run the scan again in this stage." At the `plan` stage of an `image_build` only: a scan's `report_time` more than 300 seconds (`RUNNER_CLOCK_ALLOWANCE_SECONDS`) before the stage's `token_issued_at`, compared to the nanosecond in UTC. The statement does not sign when the token expires, so the later bound is the end of the run (`scanner_report_written_after_run_ended`). |
+| 6 | `scanner_report_written_after_run_ended` | "A scanner report of a tracked stage was written after the run ended, allowing 300 seconds for the runner's clock, so it cannot be a report of this run's stage." At the `plan` stage of an `image_build` only: a scan's `report_time` more than 300 seconds (`RUNNER_CLOCK_ALLOWANCE_SECONDS`) after the statement's `run.ended_at`, compared to the nanosecond in UTC. |
+| 6 | `exception_the_settings_refuse_served` | "the run's settings refuse an exception approved by the person who started the run, or by someone the server could not tell apart from them, but the `<stage>` stage's kept copy of its served exceptions holds one": the settings say `refused`, and the stage's kept copy of its served exceptions holds an exception whose `approver_and_run_starter` is `same_user` or `could_not_tell`, relied on or not. A copy that is not kept or does not hold is left to `kept_exceptions_do_not_hold`. |
 | 6 | `reply_issued_before_token_issued` | "the run statement says the server issued the `<stage>` stage its reply before it issued the stage's token": the stage's `reply.issued_at` is before its `token_issued_at`, which the server never signs, since the Iltero CLI asks for a stage's reply with its token |
 | 7 | `another_build` | "the record's build is not the one the server accepted", for an `image_deploy` |
+| 7 | `another_external_image` | "the record's accepted external image is not the one the server accepted", for an `image_deploy` |
+| 7 | `another_scanned_image` | "the record's scanned image is not the one the run was opened to scan", for an `external_image_scan`: its `image` is not the settings' `scanned_image` |
 
 The step 6 differences are listed for each stage of the record, in the order of the lifecycle, and in the order shown
 within a stage. A `served_part_differs` difference is a `ServedPartDiffers`, which also names its `stage` and `part`.
@@ -7571,8 +7876,10 @@ within a stage. A `served_part_differs` difference is a `ServedPartDiffers`, whi
 `scanner_pin_differs` compare what a stage says it was held to for its scanners (`Activity.stated_scan_settings`, see
 [Change types and activities](#change-types-and-activities)) with what the statement signs. Scanner groups and the
 age limit are compared with the run's settings. Databases and the scanner pin are compared with `<source>`: "the
-run's settings", or, for a unit that names the build the server accepted, "the accepted build", whose cited scans'
-databases (`served_by_accepted_build`) and `scanner_pin_digest` the statement signs in the unit's `accepted_build`.
+run's settings", or, for a unit that names the build the server accepted, "the accepted build", or the external image it
+accepted, "the scan run of the accepted external image", whose cited scans' databases (`served_by_accepted_scans`) and
+`scanner_pin_digest` the statement signs in the unit's `accepted_build` or in the `scan` of its
+`accepted_external_image`.
 The pin in an image deploy's settings is not compared. A stage that states nothing is not compared:
 
 | Activity | Stage | Compared |
@@ -7862,7 +8169,10 @@ one accepted.
    no problem.
 6. When no cited file is missing and the record has no problem, give the record to `verification_report`, with its run
    statement. When some are missing, the reader prints the record's differences from the statement, if any, then the
-   missing files, and gives it no trust level and no properties.
+   missing files, and gives it no trust level and no properties. Both sentences print only for a record with no
+   problem: a record with differences prints `record_that_differs_without_its_cited_files` after them, and one with
+   none prints `record_without_its_cited_files`. A record with a problem (`cited_file_differs`, or a problem of its
+   run) prints its problems and neither sentence.
 
 The record the package must hold for a unit is the one the run statement names as the unit's subject: the record that
 counts at the latest stage of the unit that accepted one. A unit that accepted none has none. It is checked against the
@@ -7873,9 +8183,19 @@ A reader prints the sentences of the [display words](#displaywords) `audit_packa
 never a count of what verified or one overall "verified": each run and each record has its own result. `checks` says what
 verifying checks, then each sentence of `does_not_prove`. `no_run` is printed for a package that holds no run, and
 `server_file` after each file of `server_files`. For a record whose cited files are missing,
-`record_without_its_cited_files` takes `unit`, `files` (`CitedFiles.listing`: each file as `<path> <digest> <size>`,
-separated by commas) and `record_verify_command`, the command of the reader's own tool that verifies a record with its
-run statement, which the contract does not name.
+`record_without_its_cited_files` (a record that differs from nothing it could be compared with) and
+`record_that_differs_without_its_cited_files` (a record that differs from its run statement in some way, printed after
+the differences) take `unit`, `files` (`CitedFiles.listing`: each file as `<path> <digest> <size>`, separated by
+commas) and `record_verify_command`, the command of the reader's own tool that verifies a record with its run
+statement, which the contract does not name.
+
+`signed_by` says who signed the package, by the trust file that lists the key that signed the statement
+(`TrustedKey.listed_in`, `iltero` or `operator`): its placeholders are `key_id` and `trust_data_digest`, and for an
+operator's key also `operator` and `operator_file`. A package that replaces another prints `replaced_package` for the
+reason in `replaces.reason`, with `replaced_digest` and `replaced_key_id` as the statement gives them. Both reasons say
+the packages were not compared. For `signing_key_revoked`, the key was checked as above (a trusted audit package key of
+the same server, revoked) and the digest was not; for `rebuilt`, nothing about the replaced package or its key was
+checked.
 
 The problems of `run_problems` are the codes of `RUN_PROBLEMS`. A problem does not stop the check of the others, and a
 reader relies on nothing in a run folder it found a problem in.
@@ -7994,7 +8314,7 @@ the contract digest a record names as `compiler.contract_digest` (`iltero_schema
 | `placeholder_words` | object | The words a display puts in a placeholder the record holds no value for: `platform_not_named` ("platform not named") for `{platform}` when the image was pushed as a single manifest or its index names no platform for the platform image, and `version_not_stated` ("version not stated") for `{installed_version}` when the scanner wrote none. |
 | `verification_states` | object | A word for each [verification state](#verificationreport), whose sentence is the state's meaning. |
 | `verification_properties` | object | For each property of a verification report, a `label` and a list of `results`: `state`, `reason` (or `null`) and `sentence`, one for each result a verifier gives it, the result of a record whose integrity failed included. |
-| `audit_package` | object | The sentences a reader prints when it verifies an [audit package](#verifying-an-audit-package): `checks`, `does_not_prove` (a list), `record_with_its_cited_files`, `record_without_its_cited_files` (placeholders `unit`, `files` and `record_verify_command`), `no_run` and `server_file`. |
+| `audit_package` | object | The sentences a reader prints when it verifies an [audit package](#verifying-an-audit-package): `checks`, `does_not_prove` (a list), `record_with_its_cited_files`, `record_without_its_cited_files` and `record_that_differs_without_its_cited_files` (placeholders `unit`, `files` and `record_verify_command`), `signed_by` (`iltero` and `operator`), `replaced_package` (`signing_key_revoked` and `rebuilt`; placeholders `replaced_digest` and `replaced_key_id`), `no_run` and `server_file`. |
 | `process_outcomes` | object | A word for each outcome of the Iltero CLI's process that no record holds: `stopped`, a stage that stopped before it could judge the change. Each outcome also has `reasons`, a sentence with its next step for each reason the Iltero CLI gives it (`iltero_schemas.display.model.PROCESS_OUTCOME_REASONS`): for `stopped`, `vulnerability_database_changed_during_scan`, "The vulnerability database folder changed while the scanner ran; the stage stops and writes no record. Run the stage again on a runner where no other step writes to the CLI's folders." |
 
 A word (`Word`) has five fields:
@@ -8024,23 +8344,48 @@ The vulnerability notes go beside the results of the vulnerability checks of an 
 comes from the record, the files its stage kept, the served exceptions it kept or the run statement; a display never
 fills one in from anywhere else. `{platform}` is the platform the kept image index names for the platform image, as
 `os/architecture`, with the variant after a third `/` (`linux/arm/v7`), never a digest
-(`iltero_schemas.models.image.report_matches_platform.platform_images_of`).
+(`iltero_schemas.models.image.report_matches_platform.platform_images_of`). At a deploy it is the platform the accepted
+build or the accepted external image names for the platform image (`platforms`, see
+[The `image_deploy` body](#the-image_deploy-body)), and `platform not named` when it names none.
 
 | Note | Shown | Sentence |
 | --- | --- | --- |
 | `vulnerability_finding_not_excepted` | At an image deploy, beside a failed check that an exception about vulnerability findings may name: one line for each finding the check fails on that no served exception covers. | "Vulnerability `{vulnerability_id}` in `{package_name}` `{installed_version}` (`{platform}`): not met, no exception covers it." |
 | `vulnerability_finding_excepted` | Beside the same check: one line for each finding a served exception in force names, with the exception's id and when it expires. | "Vulnerability `{vulnerability_id}` in `{package_name}` `{installed_version}` (`{platform}`): not met, excepted by `{exception}` until `{until}`." |
+| `vulnerability_findings_not_all_listed` | Beside a failed vulnerability check at an image deploy whose finding lines cannot explain it alone. | `findings_not_read`: "Not every finding is listed: the findings of one or more platform images could not be read, so the findings of those platform images are not listed." Shown when the part `vulnerability_findings`, or a platform image in it, is an unknown marker; a finding whose severity or fix state is not rated is still listed. `vulnerability_exception_coverage.findings_not_all_listed_reason` decides which applies, or none. `too_many_to_list`: "This check is not met although an exception covers every finding listed: it fails on too many findings for the record to name them as excepted, so the record does not name its failure as excepted." Shown when every finding the check fails on is covered and the failure that names them holds more than `MAX_EXCEPTED_FINDINGS_OF_A_FAILURE` findings or more than `MAX_EXCEPTED_FINDINGS_FAILURE_BYTES` bytes. |
 | `vulnerability_database_age` | Beside the vulnerability checks of every stage whose scans matched against vulnerability databases, whatever the result. | `age`, then a `limit` sentence, then `downloaded_from_a_mirror` for each database served from a mirror (below). |
 | `scan_names_another_image` | Beside a scan whose reason is `scan_names_another_image`, whose own sentence says to scan the platform image by its digest. | `manifest` or `configuration` (below). |
+| `external_image_not_scanned` | At an image deploy of an image the environment accepted by its digest whose acceptance names no scan run, first of the notes. | "The deployed image was accepted by its digest in place of an accepted build, and no scan of it can be read, so its vulnerability checks are undecided. Run a scan of the accepted image." |
+| `external_image_scanned` | At an image deploy of an image the environment accepted by its digest whose acceptance names a scan run. | "The deployed image was accepted by its digest in place of an accepted build. Its vulnerability checks read the most recent scan run of this digest that read every platform image without an undecided result, or the most recent one when none did, run by the organization's pipeline with the Iltero CLI. A scan shows what the scanners found in that digest on that day, not who built it or from what." It never says that Iltero scanned the image or vouches for what its report holds. |
+| `external_image_scan` | Beside the vulnerability checks of the same deploy, from the facts `iltero_schemas.models.image.external_scan_facts.external_image_scan_facts(accepted, reference_time)` gives. | `scan_run`: "The scan run is `{scan_run_id}`, run by the pipeline definition `{pipeline_definition_path}` of `{pipeline_definition_repository}` in the repository `{ci_repository}`. The server counted `{scan_run_count}` scan runs of this digest, including any never recorded or refused (list digest `{run_ids_digest}`)."; `scan_age`: "The scan was made at `{scanned_at}`, `{scan_age_days}` whole days before the check." (beside the age of the oldest vulnerability database that `vulnerability_database_age` gives); `database`, for each database the scan matched against: "The scan matched against the `{scanner}` `{database}` with the digest `{digest}` and schema version `{schema_version}`, built at `{built_at}`." |
 | `scanner_settings_not_checked` | In a local run, beside the vulnerability checks, for each platform image whose kept Trivy report came from a Trivy run by the pipeline, not by the Iltero CLI. | "The `{scanner}` report of `{platform}` came from a scanner the pipeline ran and does not show the settings it ran with, such as the severities or vulnerabilities it left out, so they were not checked." |
 
 Which served exception covers a finding is
 `iltero_schemas.models.image.vulnerability_exception_coverage.served_exception_for_finding`, given the finding's
-related ids from `related_ids_of`. A finding line names an exception only when a served exception in force names that
-finding; the check stays not met unless every finding it fails on is excepted. A failed check's lines list every
-finding no exception covers first, then those an exception covers, each part in the order of
-`sorted_excepted_findings`: by platform digest, then by the finding's key. A `no_exception_in_force` note about a
-finding follows that finding's line. Exceptions match findings by package URL, so two lines may read alike, such as
+related ids from `related_ids_of`. When none does, `served_exception_or_near_miss_for_finding` gives the same answer
+with the exception a `no_exception_in_force` note names (`NoServedException`: its `reason`, and its `exception`, from
+which the note shows the environment and the dates; `null` when no exception is about the finding). The exception a
+note names, by the reason:
+
+| Reason | The exception the note names |
+| --- | --- |
+| `expired` | Of the environment, the one that ended last. |
+| `not_yet_in_force` | Of the environment, the one that starts next after the reference time. |
+| `approved_for_another_document_of_the_assertion`, `approved_after_the_reference_time` | The exception in force. |
+| `for_builds_of_another_source_repository`, `for_external_images_of_another_image_repository` | The one with the smallest id among those that name the finding for other images; the reason is the kind of images that exception covers. |
+| `for_another_environment`, `run_names_no_environment` | The one with the smallest id (`exception_terms.near_miss_exception`). |
+
+A finding line names an
+exception only when a served exception in force names that finding; the check stays not met unless every finding it
+fails on is excepted. A failed check's lines list every finding no exception covers first, then those an exception
+covers, each part ordered by platform digest, then by the finding's key: `finding_line_order(platform_digest,
+finding_key)` for the first part, `sorted_excepted_findings` for the second. A `no_exception_in_force` note about a
+finding follows that finding's line.
+
+A display delimits each value of a finding line as code, so a value never reads as the sentence's own words:
+`iltero_schemas.display.render_with_code_values(entry, values, markup)` fills the sentence with each value in a
+Markdown code span (`markdown`) or an HTML `code` element with the sentence's text and every value escaped (`html`);
+the examples above show the Markdown form. Exceptions match findings by package URL, so two lines may read alike, such as
 two copies of one package at two places; the kept files tell them apart.
 
 `vulnerability_database_age` holds these sentences:
@@ -8063,12 +8408,14 @@ a tie: `iltero_schemas.models.image.database_age.oldest_counted_database_age`, w
 
 `{limit_days}` is always the record's own limit: the build's `vulnerability_scans.vulnerability_database_age_limit_days`
 or the deploy's `vulnerability_scan_settings.vulnerability_database_age_limit_days`. The source, and every mirror
-sentence, come only from a run statement that verified and whose comparison with the record lists neither
-`vulnerability_database_age_limit_differs` nor `vulnerability_database_differs`: the source is its settings'
-`vulnerability_database_age_limit.source`. A tracked run with no such statement shows `limit.source_not_shown` and no
-mirror sentence. A deploy's run statement names no served database, so a deploy shows no mirror sentence. A local run
-given no limit shows no limit sentence: the status reason `vulnerability_database_age_limit_not_set` says so beside the
-same checks.
+sentence, come only from the settings of a run statement that holds for the record: the report's trust level is
+`policy_enforced`, so its comparison with the record lists no difference, `vulnerability_database_age_limit_differs` and
+`vulnerability_database_differs` among them. A reader takes them from `run_statement.settings` of the verification
+report, which is `null` otherwise, and never parses the statement again. The source is
+`settings.vulnerability_database_age_limit.source`. A tracked run with no such statement shows
+`limit.source_not_shown` and no mirror sentence. A deploy's run statement names no served database, so a deploy
+shows no mirror sentence. A local run given no limit shows no limit sentence: the status reason
+`vulnerability_database_age_limit_not_set` says so beside the same checks.
 
 `scan_names_another_image` holds two sentences:
 
@@ -8094,6 +8441,10 @@ fails:
 | A value is text. | "the value for `<name>` is not text" |
 | A value is not empty. | "the value for `<name>` is empty, and a sentence never shows a gap" |
 | A value holds no control character, so it never starts a line of its own or hides text. | "the value for `<name>` holds a control character, which a sentence never shows" |
+
+`iltero_schemas.display.render_with_code_values(entry, values, markup)` fills a sentence the same way and refuses the
+same values, with each value delimited as code: `markup` is `markdown` (a code span, fenced by one more backtick than the
+value's longest run of backticks) or `html` (a `code` element, the sentence's own text and the value escaped).
 
 `iltero_schemas.display.result_sentence(words, name, state, reason)` gives the sentence for a property's result. It
 raises `ValueError` with "the display words give no property named `<name>`", or "the display words give `<name>` no

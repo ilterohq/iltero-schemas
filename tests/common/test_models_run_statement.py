@@ -187,6 +187,73 @@ def test_an_image_deploy_unit_the_server_accepted_no_build_for_names_none() -> N
     assert statement.predicate.units[0].accepted_build is None
 
 
+EXTERNAL_IMAGE = "image/tracked_run_deploy_accepted_by_its_digest.json"
+
+
+def test_a_unit_names_an_accepted_external_image_only_when_the_run_is_an_image_deploy() -> None:
+    acceptance = statement_parts(EXTERNAL_IMAGE)[1]["units"][0]["accepted_external_image"]
+    _refused(
+        lambda _s, p: p["units"][0].update(accepted_external_image=acceptance),
+        "names an accepted external image only when",
+    )
+
+
+def test_a_unit_names_an_accepted_build_or_an_accepted_external_image_never_both() -> None:
+    build = statement_parts(IMAGE_DEPLOY)[1]["units"][0]["accepted_build"]
+    _refused(
+        lambda _s, p: p["units"][0].update(accepted_build=build),
+        "an accepted build or an accepted external image, never both",
+        EXTERNAL_IMAGE,
+    )
+
+
+def test_a_unit_names_the_accepted_external_image_the_run_opened_between_its_approval_and_its_expiry() -> None:
+    def hold(approved_at: str, expires_at: str) -> Edit:
+        def edit(_s: list[dict[str, Any]], p: dict[str, Any]) -> None:
+            p["units"][0]["accepted_external_image"].update(approved_at=approved_at, expires_at=expires_at)
+
+        return edit
+
+    opened = statement_parts(EXTERNAL_IMAGE)[1]["run"]["opened_at"]
+    assert _read(hold(opened, days_after(opened, 1)), EXTERNAL_IMAGE).predicate.run.opened_at == opened
+    rule = "approved no later than the run opened, and expires after it"
+    _refused(hold(days_after(opened, 1), days_after(opened, 2)), rule, EXTERNAL_IMAGE)
+    _refused(hold(days_after(opened, -2), days_after(opened, -1)), rule, EXTERNAL_IMAGE)
+    # The acceptance expires after the run opened, not at the moment it opened.
+    _refused(hold(days_after(opened, -1), opened), rule, EXTERNAL_IMAGE)
+
+
+SCANNED_EXTERNAL_IMAGE = "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json"
+
+
+def test_a_unit_names_a_scan_run_scanned_no_later_than_the_run_opened_and_a_scan_made_when_it_opened_counts() -> None:
+    def scanned(at: str) -> Edit:
+        def edit(_s: list[dict[str, Any]], p: dict[str, Any]) -> None:
+            p["units"][0]["accepted_external_image"]["scan"]["scanned_at"] = at
+
+        return edit
+
+    opened = statement_parts(SCANNED_EXTERNAL_IMAGE)[1]["run"]["opened_at"]
+    assert _read(scanned(opened), SCANNED_EXTERNAL_IMAGE).predicate.run.opened_at == opened
+    assert _read(scanned(days_after(opened, -1)), SCANNED_EXTERNAL_IMAGE).predicate.run.opened_at == opened
+    _refused(
+        scanned(days_after(opened, 1)),
+        "names a scan run scanned no later than the run opened",
+        SCANNED_EXTERNAL_IMAGE,
+    )
+
+
+@pytest.mark.parametrize("finding", ["same_user", "could_not_tell"])
+def test_settings_that_refuse_an_approval_by_the_run_starter_hold_no_acceptance_the_run_starter_approved(
+    finding: str,
+) -> None:
+    def edit(_s: list[dict[str, Any]], p: dict[str, Any]) -> None:
+        p["settings"]["exceptions_approved_by_the_run_starter"] = "refused"
+        p["units"][0]["accepted_external_image"]["approver_and_run_starter"] = finding
+
+    _refused(edit, "refuse an approval by the run's starter", EXTERNAL_IMAGE)
+
+
 def test_settings_name_a_served_scanner_check_mapping_and_pin_when_the_run_requires_no_scanner() -> None:
     def served(_s: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         predicate["settings"].update(
@@ -603,3 +670,83 @@ def test_the_statement_a_reissue_replaces_is_named_by_a_digest_and_a_key_id(fiel
     _refused(
         lambda _s, p: p.update(replaces=replaces, reissued_at="2026-11-27T12:00:00Z"), "String should match pattern"
     )
+
+
+SETTING = "exceptions_approved_by_the_run_starter"
+
+
+def _setting(value: str | None) -> Edit:
+    return lambda _s, p: p["settings"].update({SETTING: value})
+
+
+@pytest.mark.parametrize("value", ["recorded", "refused"])
+def test_a_run_that_applies_served_exceptions_says_whether_it_records_or_refuses_those_the_run_starter_approved(
+    value: str,
+) -> None:
+    for name in (DEPLOYED, IMAGE_DEPLOY):
+        assert getattr(_read(_setting(value), name).predicate.settings, SETTING) == value
+
+
+@pytest.mark.parametrize("name", [DEPLOYED, IMAGE_DEPLOY])
+def test_a_run_that_applies_served_exceptions_cannot_leave_out_what_to_do_with_the_run_starters_approvals(
+    name: str,
+) -> None:
+    _refused(_setting(None), "say whether exceptions approved by the run's starter are recorded or refused", name)
+
+
+def test_a_run_that_applies_no_served_exception_names_nothing_of_the_run_starters_approvals() -> None:
+    assert getattr(_read(_setting(None), BUILD).predicate.settings, SETTING) is None
+    _refused(_setting("recorded"), "say nothing of exceptions approved by the run's starter", BUILD)
+
+
+def test_a_setting_for_the_run_starters_approvals_other_than_recorded_or_refused_is_refused() -> None:
+    _refused(_setting("served"), "Input should be 'recorded' or 'refused'")
+
+
+ADVISORY = "checks_enforced_in_advisory_mode"
+ACCEPTANCE_CHECKS = [
+    "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+    "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+]
+
+
+def _lists(checks: list[str], *, excluding: list[str] | None = None) -> Edit:
+    def edit(_s: list[dict[str, Any]], p: dict[str, Any]) -> None:
+        p["settings"][ADVISORY] = checks
+        p["settings"]["excluded_assertions"] = [
+            {"id": each, "reason": "excluded_by_policy", "reason_text_digest": None, "ends_at": None}
+            for each in excluding or []
+        ]
+
+    return edit
+
+
+def test_settings_list_every_check_the_activity_always_enforces_in_advisory_mode() -> None:
+    always = statement_parts(DEPLOYED)[1]["settings"][ADVISORY]
+    assert len(always) > 1
+    _refused(_lists(always[1:]), f"list every check the activity always enforces in advisory mode, and {always[0]}")
+    _refused(_lists([]), "list every check the activity always enforces in advisory mode")
+
+
+def test_settings_list_the_checks_enforced_in_advisory_mode_sorted_and_each_once() -> None:
+    always = statement_parts(DEPLOYED)[1]["settings"][ADVISORY]
+    _refused(_lists(always[::-1]), "each check enforced in advisory mode once, sorted by id")
+    _refused(_lists([always[0], *always]), "each check enforced in advisory mode once, sorted by id")
+    _refused(_lists(ACCEPTANCE_CHECKS[::-1]), "each check enforced in advisory mode once, sorted by id", IMAGE_DEPLOY)
+
+
+def test_settings_list_no_check_they_exclude_from_the_run() -> None:
+    always = statement_parts(DEPLOYED)[1]["settings"][ADVISORY]
+    chosen = "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC"
+    _refused(
+        _lists(sorted([*always, chosen]), excluding=[chosen]), f"only checks the run requires, and {chosen} is excluded"
+    )
+    assert _read(_lists(sorted([*always, chosen]))).predicate.settings.checks_enforced_in_advisory_mode == sorted(
+        [*always, chosen]
+    )
+
+
+def test_an_administrator_enforces_the_acceptance_checks_of_an_image_deploy_in_advisory_mode() -> None:
+    assert statement_parts(IMAGE_DEPLOY)[1]["settings"][ADVISORY] == []
+    settings = _read(_lists(ACCEPTANCE_CHECKS), IMAGE_DEPLOY).predicate.settings
+    assert settings.checks_enforced_in_advisory_mode == ACCEPTANCE_CHECKS

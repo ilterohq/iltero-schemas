@@ -26,7 +26,7 @@ from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.vector_run_statements import (
     PACKAGED_RECORD,
     VERIFIED_CI_FIELDS,
-    case_inputs,
+    case_kept_files,
     case_record,
     server_reply,
     tracked_records,
@@ -63,9 +63,23 @@ def test_each_statement_verifies_and_names_its_record_as_the_record_is_now(name:
         (VECTORS / "run_statements" / name).read_bytes(), TRUST_SETS["development"], verify_es256
     )
     found = compare_record(
-        case_record({"record": name}), verified, TRUST_SETS["development"], case_inputs({"record": name})
+        case_record({"record": name}), verified, TRUST_SETS["development"], case_kept_files({"record": name})
     )
-    assert (found.listed_as, found.differences, found.notes, found.not_compared) == ("subject", [], [], [])
+    # A deploy of an image accepted by its digest has the note that no scan of it can be read, or what its scan shows.
+    accepted = json.loads((VECTORS / "records" / name).read_text(encoding="utf-8"))["change"].get(
+        "accepted_external_image"
+    )
+    notes = (
+        []
+        if accepted is None
+        else ["external_image_accepted_by_its_digest" if accepted["scan"] is None else "external_image_scanned"]
+    )
+    assert (found.listed_as, found.differences, [n.reason for n in found.notes], found.not_compared) == (
+        "subject",
+        [],
+        notes,
+        [],
+    )
     assert [subject.record_digest for subject in verified.statement.subject] == [
         digest((VECTORS / "records" / name).read_bytes())
     ]
@@ -147,7 +161,7 @@ def test_each_case_gives_the_refusal_or_the_comparison_it_names(folder: str, cas
         assert refused.value.reason == case["refused"]
         return
     verified = verify_run_statement(_envelope(case), trust, verify_es256)
-    found = compare_record(case_record(case), verified, trust, case_inputs(case), case.get("unpackaged_paths"))
+    found = compare_record(case_record(case), verified, trust, case_kept_files(case), case.get("unpackaged_paths"))
     assert [difference.reason for difference in found.differences] == case["differences"]
     assert (found.listed_as, found.replaced_by) == (case["listed_as"], case["replaced_by"])
     assert [note.reason for note in found.notes] == case["notes"]
@@ -172,8 +186,8 @@ def test_a_packaged_record_matches_the_statement_of_the_record_it_was_packaged_f
     verified = verify_run_statement(_envelope(case), TRUST_SETS["development"], verify_es256)
     car = case_record(case)
     trust = TRUST_SETS["development"]
-    assert compare_record(car, verified, trust, case_inputs(case), case["unpackaged_paths"]).listed_as == "subject"
-    assert compare_record(car, verified, trust, case_inputs(case)).listed_as == "not_listed"
+    assert compare_record(car, verified, trust, case_kept_files(case), case["unpackaged_paths"]).listed_as == "subject"
+    assert compare_record(car, verified, trust, case_kept_files(case)).listed_as == "not_listed"
 
 
 BUILD = "image/tracked_run_build.json"

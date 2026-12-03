@@ -65,9 +65,18 @@ def test_no_text_names_the_server_by_the_product_name(path: str) -> None:
     assert "the platform" not in TEXTS[path].lower(), path
 
 
-def test_iltero_is_named_only_as_the_holder_of_a_signing_key() -> None:
-    named = sorted(path for path, text in TEXTS.items() if "Iltero" in text)
-    assert named == ["/signed_by/iltero", "/signed_by/operator"]
+# The program that ran a scan is named, which does not vouch for its report.
+PROGRAM_NAME = "the Iltero CLI"
+
+
+def test_iltero_is_named_only_as_the_holder_of_a_signing_key_or_as_the_program_that_ran_a_scan() -> None:
+    named = sorted(path for path, text in TEXTS.items() if "Iltero" in text.replace(PROGRAM_NAME, ""))
+    assert named == [
+        "/audit_package/signed_by/iltero",
+        "/audit_package/signed_by/operator",
+        "/signed_by/iltero",
+        "/signed_by/operator",
+    ]
 
 
 def test_a_run_statement_an_operator_signed_names_the_operators_server_and_says_iltero_did_not_sign_it() -> None:
@@ -83,6 +92,17 @@ def test_a_signer_signs_the_run_statement_never_the_record() -> None:
     for sentence in DISPLAY_WORDS.signed_by.values():
         assert sentence.text.startswith("The run statement is signed by")
         assert "sign this record" not in sentence.text
+
+
+def test_a_signer_of_an_audit_package_signs_the_package_and_an_operators_key_is_not_iltero_signing() -> None:
+    for sentence in DISPLAY_WORDS.audit_package.signed_by.values():
+        assert sentence.text.startswith("The audit package is signed by")
+    assert DISPLAY_WORDS.audit_package.signed_by["operator"].text.endswith("Iltero did not sign it.")
+
+
+def test_the_signers_of_an_audit_package_and_of_a_run_statement_take_the_same_placeholders() -> None:
+    for listed_in, sentence in DISPLAY_WORDS.signed_by.items():
+        assert DISPLAY_WORDS.audit_package.signed_by[listed_in].placeholders == sentence.placeholders
 
 
 # Whose word a result the record claims rests on.
@@ -248,3 +268,32 @@ def test_a_scan_of_another_image_shows_both_digests_and_leaves_the_next_step_to_
     reason = DISPLAY_WORDS.status_reasons["unknown"]["scan_names_another_image"].sentence.text
     assert "scan that platform image by its digest" in reason
     assert all("by its digest" not in text for text in (notes.manifest.text, notes.configuration.text))
+
+
+EXTERNAL_IMAGE_NOTES = (
+    "/notes/external_image_not_scanned",
+    "/notes/external_image_scanned",
+    "/notes/external_image_scan/scan_run",
+    "/notes/external_image_scan/scan_age",
+    "/notes/external_image_scan/database",
+)
+
+
+@pytest.mark.parametrize("path", EXTERNAL_IMAGE_NOTES)
+def test_no_note_of_an_external_image_speaks_of_a_build_policy(path: str) -> None:
+    assert "build policy" not in TEXTS[path].lower()
+
+
+def test_an_acceptance_that_names_no_scan_run_leads_with_the_external_image_and_tells_the_remedy() -> None:
+    text = TEXTS["/notes/external_image_not_scanned"]
+    assert text.startswith("The deployed image was accepted by its digest in place of an accepted build")
+    assert "no scan of it can be read" in text and text.endswith("Run a scan of the accepted image.")
+    assert "Deploy an image built by a run the server recorded" not in text
+
+
+def test_a_scan_shows_what_the_scanners_found_and_never_says_iltero_scanned_or_vouches_for_it() -> None:
+    text = TEXTS["/notes/external_image_scanned"]
+    assert "A scan shows what the scanners found in that digest on that day, not who built it or from what." in text
+    assert "the most recent scan run of this digest that read every platform image without an undecided result" in text
+    assert "or the most recent one when none did" in text
+    assert "vouch" not in text.lower() and "Iltero scanned" not in text

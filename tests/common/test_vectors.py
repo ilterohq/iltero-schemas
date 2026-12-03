@@ -354,9 +354,11 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
     folders = {path.name for path in visible(VECTORS) if path.is_dir() and path.name != "__pycache__"}
     known = {
         "apply_job_timing",
+        "scan_run_choice",
         "audit_package_archives",
         "audit_package_reissues",
         "audit_package_runs",
+        "audit_package_with_cited_files",
         "audit_packages",
         "audit_packages_invalid",
         "audit_packages_valid",

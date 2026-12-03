@@ -1,0 +1,79 @@
+"""The sample package that holds every file its record cites: its statement lists the run, its record and each cited
+file, and a reader finds nothing left out and no problem."""
+
+from __future__ import annotations
+
+import json
+
+from iltero_schemas.audit_package import (
+    PackagedRun,
+    RecordRead,
+    cited_files,
+    packaged_runs,
+    run_problems,
+    server_files,
+    verify_audit_package_statement,
+)
+from iltero_schemas.canonical import digest
+from iltero_schemas.statement import compare_record
+from iltero_schemas.vectors.audit_package_run_inputs import (
+    RUN_FOLDER,
+    package_statement_with_cited_files,
+    sample_package_statement,
+    sample_record,
+    sample_run_statement,
+)
+from iltero_schemas.vectors.kept_files import kept_files_of
+from iltero_schemas.vectors.vector_run_statements import case_kept_files, run_statement_vector_keys
+from iltero_schemas.vectors.vector_trust_sets import AUDIT_PACKAGE_TRUST_SETS, vector_trust_sets
+from tests.conftest import VECTORS
+from tests.server_runs import verify_es256
+
+RECORD = "iac/tracked_run_post_verify.json"
+
+
+def _packaged() -> PackagedRun:
+    (run,) = packaged_runs(package_statement_with_cited_files())
+    return run
+
+
+def test_the_statement_verifies_with_the_audit_package_key() -> None:
+    data = (VECTORS / "audit_package_with_cited_files" / "statement.json").read_bytes()
+    keys = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)["development"]
+    assert (
+        verify_audit_package_statement(data, keys, verify_es256).digest == package_statement_with_cited_files().digest
+    )
+
+
+def test_the_statement_lists_the_run_its_record_and_each_file_the_record_cites_and_no_server_file() -> None:
+    listed = {
+        file.name: (file.prefixed_digest, file.size) for file in package_statement_with_cited_files().statement.subject
+    }
+    kept = kept_files_of(RECORD)
+    expected = {f"{RUN_FOLDER}/{ref.path}": (ref.digest, ref.size_bytes) for ref in sample_record().evidence_refs}
+    sample = {file.name: (file.prefixed_digest, file.size) for file in sample_package_statement().statement.subject}
+    for path in (f"{RUN_FOLDER}/run-statement.json", f"{RUN_FOLDER}/units/root/car.json"):
+        expected[path] = sample[path]
+    assert listed == expected
+    assert all(digest(kept[ref.path]) == ref.digest for ref in sample_record().evidence_refs)
+    assert server_files(package_statement_with_cited_files()) == []
+
+
+def test_every_file_the_record_cites_is_in_the_package_and_is_the_file_the_record_names() -> None:
+    found = cited_files(sample_record(), _packaged(), package_statement_with_cited_files())
+    assert found.problems == () and found.not_packaged == ()
+
+
+def test_the_record_is_listed_as_accepted_and_the_run_has_no_problem() -> None:
+    car, run_statement = sample_record(), sample_run_statement()
+    comparison = compare_record(car, run_statement, run_statement_vector_keys(), case_kept_files({"record": RECORD}))
+    assert (comparison.differences, comparison.listed_as) == ([], "subject")
+    packaged = _packaged()
+    verified = package_statement_with_cited_files()
+    problems = run_problems(
+        packaged, run_statement, verified.statement.predicate, {"root": RecordRead.of(car, comparison)}
+    )
+    assert problems == []
+    assert json.loads((VECTORS / "audit_package_with_cited_files" / "digests.json").read_text())["statement.json"] == (
+        verified.digest
+    )

@@ -5286,6 +5286,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -5295,7 +5305,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "deployment": {
         "repository": "ghcr.io/acme/api",
@@ -5356,6 +5371,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -5365,7 +5390,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "deployment": {
         "repository": "ghcr.io/acme/api",
@@ -5426,6 +5456,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -5435,7 +5475,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "deployment": {
         "repository": "ghcr.io/acme/other",
@@ -5496,6 +5541,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -5505,7 +5560,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -5603,7 +5663,11 @@
           "path": "drift_check.containers_read",
           "status": "false"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -5627,6 +5691,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -5636,7 +5710,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -5742,7 +5821,11 @@
           "path": "drift_check.containers_read",
           "status": "false"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -5766,6 +5849,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -5775,7 +5868,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -5881,7 +5979,11 @@
           "path": "drift_check.containers_read",
           "status": "true"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -5905,6 +6007,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -5914,7 +6026,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -6012,7 +6129,11 @@
           "path": "drift_check.containers_read",
           "status": "false"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -6036,6 +6157,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -6045,7 +6176,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -6153,7 +6289,11 @@
           "path": "drift_check.containers_read",
           "status": "false"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -6177,6 +6317,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -6186,7 +6336,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -6284,7 +6439,11 @@
           "path": "drift_check.containers_read",
           "status": "false"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -6308,6 +6467,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -6317,7 +6486,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -6414,7 +6588,11 @@
           "path": "drift_check.containers_read",
           "status": "false"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -6438,6 +6616,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -6447,7 +6635,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -6554,7 +6747,11 @@
           "path": "drift_check.containers_read",
           "status": "false"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -6578,6 +6775,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -6587,7 +6794,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -6699,7 +6911,11 @@
           "path": "drift_check.containers_read",
           "status": "unknown"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -6723,6 +6939,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -6732,7 +6958,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -6833,7 +7064,11 @@
           "path": "drift_check.containers_read",
           "status": "unknown"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -6857,6 +7092,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -6866,7 +7111,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -6975,7 +7225,11 @@
           "path": "drift_check.containers_read",
           "status": "true"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -6999,6 +7253,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -7008,7 +7272,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -7115,7 +7384,11 @@
           "path": "drift_check.containers_read",
           "status": "false"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -7139,6 +7412,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -7148,7 +7431,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -7256,7 +7544,11 @@
           "path": "drift_check.containers_read",
           "status": "false"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -7280,6 +7572,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -7289,7 +7591,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "drift_check": {
         "rollout": {
@@ -7370,7 +7677,11 @@
           "path": "drift_check.containers_read",
           "status": "false"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -7387,7 +7698,9 @@
           "repository": "ghcr.io/acme/api",
           "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
         },
-        "build": null
+        "build": null,
+        "accepted_external_image": null,
+        "platform_digests": null
       },
       "drift_check": {
         "rollout": {
@@ -7421,10 +7734,10 @@
     },
     "expected": {
       "status": "unknown",
-      "reason": "change.build.platform_digests: path_missing",
+      "reason": "change.platform_digests: not_a_list",
       "unknown": {
-        "path": "change.build.platform_digests",
-        "reason": "path_missing"
+        "path": "change.platform_digests",
+        "reason": "not_a_list"
       },
       "when": null,
       "predicates": [
@@ -7488,7 +7801,11 @@
           "path": "drift_check.containers_read",
           "status": "unknown"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -7505,7 +7822,9 @@
           "repository": "ghcr.io/acme/api",
           "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
         },
-        "build": null
+        "build": null,
+        "accepted_external_image": null,
+        "platform_digests": null
       },
       "drift_check": {
         "rollout": {
@@ -7539,10 +7858,10 @@
     },
     "expected": {
       "status": "unknown",
-      "reason": "change.build.platform_digests: path_missing",
+      "reason": "change.platform_digests: not_a_list",
       "unknown": {
-        "path": "change.build.platform_digests",
-        "reason": "path_missing"
+        "path": "change.platform_digests",
+        "reason": "not_a_list"
       },
       "when": null,
       "predicates": [
@@ -7606,7 +7925,11 @@
           "path": "drift_check.containers_read",
           "status": "unknown"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -7623,7 +7946,9 @@
           "repository": "ghcr.io/acme/api",
           "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
         },
-        "build": null
+        "build": null,
+        "accepted_external_image": null,
+        "platform_digests": null
       },
       "drift_check": {
         "rollout": {
@@ -7721,7 +8046,11 @@
           "path": "drift_check.containers_read",
           "status": "false"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -7739,6 +8068,14 @@
           "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
         },
         "build": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
+        },
+        "accepted_external_image": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
+        },
+        "platform_digests": {
           "__unknown": true,
           "reason": "not_supplied_by_the_server"
         }
@@ -7784,9 +8121,9 @@
     },
     "expected": {
       "status": "unknown",
-      "reason": "change.build.platform_digests: not_supplied_by_the_server",
+      "reason": "change.platform_digests: not_supplied_by_the_server",
       "unknown": {
-        "path": "change.build.platform_digests",
+        "path": "change.platform_digests",
         "reason": "not_supplied_by_the_server"
       },
       "when": null,
@@ -7851,7 +8188,339 @@
           "path": "drift_check.containers_read",
           "status": "unknown"
         }
-      ]
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
+    }
+  },
+  {
+    "name": "workload_runs_a_platform_image_of_an_accepted_external_image",
+    "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
+    "input": {
+      "subject": {
+        "kind": "deployment",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "change": {
+        "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+        "image": {
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "build": null,
+        "accepted_external_image": {
+          "id": "external-image-acceptance-1",
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "platform_digests": [
+            "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+          ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
+          "reason": "A vendor's image the environment runs as shipped.",
+          "requested_by": {
+            "provider": "iltero_pseudonym",
+            "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
+          },
+          "approved_by": {
+            "provider": "iltero_pseudonym",
+            "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
+          },
+          "approved_at": "2026-10-01T09:00:00Z",
+          "expires_at": "2027-10-01T09:00:00Z",
+          "approver_and_run_starter": "different_users",
+          "scan_runs": {
+            "count": 0,
+            "run_ids_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "scan": null
+        },
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
+      },
+      "drift_check": {
+        "rollout": {
+          "complete": true,
+          "expected_live_pods": 2
+        },
+        "live_pods_read": 2,
+        "template_containers": [
+          {
+            "name": "api",
+            "compared": true
+          },
+          {
+            "name": "log-shipper",
+            "compared": false
+          }
+        ],
+        "containers_read": [
+          {
+            "name": "api",
+            "compared": true,
+            "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "pod_state": "live",
+            "pods": [
+              "api-1"
+            ]
+          },
+          {
+            "name": "api",
+            "compared": true,
+            "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "pod_state": "live",
+            "pods": [
+              "api-2"
+            ]
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": true,
+          "clause": "assert",
+          "expected": true,
+          "index": 0,
+          "op": "equal",
+          "path": "drift_check.rollout.complete",
+          "status": "true"
+        },
+        {
+          "actual": 2,
+          "clause": "assert",
+          "expected": {
+            "ref": "drift_check.rollout.expected_live_pods"
+          },
+          "index": 1,
+          "op": "equal",
+          "path": "drift_check.live_pods_read",
+          "resolved": 2,
+          "status": "true"
+        },
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 2,
+          "matched": 1,
+          "op": "exists",
+          "path": "drift_check.template_containers",
+          "status": "true"
+        },
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 3,
+          "matched": 2,
+          "op": "exists",
+          "path": "drift_check.containers_read",
+          "status": "true"
+        },
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 4,
+          "matched": 0,
+          "op": "exists",
+          "path": "drift_check.containers_read",
+          "status": "false"
+        }
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
+    }
+  },
+  {
+    "name": "workload_runs_an_image_an_accepted_external_image_does_not_list",
+    "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
+    "input": {
+      "subject": {
+        "kind": "deployment",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "change": {
+        "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+        "image": {
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "build": null,
+        "accepted_external_image": {
+          "id": "external-image-acceptance-1",
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "platform_digests": [
+            "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+          ],
+          "platforms": [
+            {
+              "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+              "platform": "linux/amd64"
+            }
+          ],
+          "reason": "A vendor's image the environment runs as shipped.",
+          "requested_by": {
+            "provider": "iltero_pseudonym",
+            "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
+          },
+          "approved_by": {
+            "provider": "iltero_pseudonym",
+            "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
+          },
+          "approved_at": "2026-10-01T09:00:00Z",
+          "expires_at": "2027-10-01T09:00:00Z",
+          "approver_and_run_starter": "different_users",
+          "scan_runs": {
+            "count": 0,
+            "run_ids_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "scan": null
+        },
+        "platform_digests": [
+          "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+        ]
+      },
+      "drift_check": {
+        "rollout": {
+          "complete": true,
+          "expected_live_pods": 2
+        },
+        "live_pods_read": 2,
+        "template_containers": [
+          {
+            "name": "api",
+            "compared": true
+          },
+          {
+            "name": "log-shipper",
+            "compared": false
+          }
+        ],
+        "containers_read": [
+          {
+            "name": "api",
+            "compared": true,
+            "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "pod_state": "live",
+            "pods": [
+              "api-1"
+            ]
+          },
+          {
+            "name": "api",
+            "compared": true,
+            "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "pod_state": "live",
+            "pods": [
+              "api-2"
+            ]
+          }
+        ]
+      }
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; drift_check.containers_read exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": true,
+          "clause": "assert",
+          "expected": true,
+          "index": 0,
+          "op": "equal",
+          "path": "drift_check.rollout.complete",
+          "status": "true"
+        },
+        {
+          "actual": 2,
+          "clause": "assert",
+          "expected": {
+            "ref": "drift_check.rollout.expected_live_pods"
+          },
+          "index": 1,
+          "op": "equal",
+          "path": "drift_check.live_pods_read",
+          "resolved": 2,
+          "status": "true"
+        },
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 2,
+          "matched": 1,
+          "op": "exists",
+          "path": "drift_check.template_containers",
+          "status": "true"
+        },
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 3,
+          "matched": 2,
+          "op": "exists",
+          "path": "drift_check.containers_read",
+          "status": "true"
+        },
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 4,
+          "matched": 2,
+          "op": "exists",
+          "path": "drift_check.containers_read",
+          "status": "true"
+        }
+      ],
+      "subject": {
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "kind": "deployment"
+      }
     }
   },
   {
@@ -7907,6 +8576,16 @@
             "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "sha256:3333333333333333333333333333333333333333333333333333333333333333"
           ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "c84e7a1000000000000000000000000000000000",
           "repository": {
@@ -7916,7 +8595,12 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
       },
       "plan": null,
       "subject": {
@@ -7949,15 +8633,24 @@
       "status": "pass",
       "reason": "assert: true",
       "unknown": null,
-      "when": null,
+      "when": "true",
       "predicates": [
+        {
+          "actual": null,
+          "clause": "when",
+          "expected": null,
+          "index": 0,
+          "op": "equal",
+          "path": "change.accepted_external_image",
+          "status": "true"
+        },
         {
           "actual": {
             "type": "object"
           },
           "clause": "assert",
           "expected": null,
-          "index": 0,
+          "index": 1,
           "op": "not_equal",
           "path": "change.build",
           "status": "true"
@@ -8015,7 +8708,9 @@
           "repository": "ghcr.io/acme/api",
           "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb"
         },
-        "build": null
+        "build": null,
+        "accepted_external_image": null,
+        "platform_digests": null
       },
       "plan": null,
       "subject": {
@@ -8048,13 +8743,22 @@
       "status": "fail",
       "reason": "assert: false; change.build not_equal is false",
       "unknown": null,
-      "when": null,
+      "when": "true",
       "predicates": [
+        {
+          "actual": null,
+          "clause": "when",
+          "expected": null,
+          "index": 0,
+          "op": "equal",
+          "path": "change.accepted_external_image",
+          "status": "true"
+        },
         {
           "actual": null,
           "clause": "assert",
           "expected": null,
-          "index": 0,
+          "index": 1,
           "op": "not_equal",
           "path": "change.build",
           "status": "false"
@@ -8118,6 +8822,14 @@
         "build": {
           "__unknown": true,
           "reason": "not_supplied_by_the_server"
+        },
+        "accepted_external_image": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
+        },
+        "platform_digests": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
         }
       },
       "plan": null,
@@ -8155,20 +8867,1335 @@
     },
     "expected": {
       "status": "unknown",
-      "reason": "change.build: not_supplied_by_the_server",
+      "reason": "change.accepted_external_image: not_supplied_by_the_server",
       "unknown": {
-        "path": "change.build",
+        "path": "change.accepted_external_image",
         "reason": "not_supplied_by_the_server"
       },
-      "when": null,
+      "when": "unknown",
       "predicates": [
+        {
+          "actual": null,
+          "clause": "when",
+          "expected": null,
+          "index": 0,
+          "op": "equal",
+          "path": "change.accepted_external_image",
+          "status": "unknown"
+        },
         {
           "actual": null,
           "clause": "assert",
           "expected": null,
-          "index": 0,
+          "index": 1,
           "op": "not_equal",
           "path": "change.build",
+          "status": "unknown"
+        }
+      ],
+      "subject": {
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "kind": "change"
+      }
+    }
+  },
+  {
+    "name": "accepted_build_not_applicable_when_an_external_image_was_accepted",
+    "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+    "input": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "AssuranceContext",
+      "evaluation": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c",
+        "activity": "image_deploy",
+        "stage": "pre_deploy",
+        "timestamp": "2026-11-02T09:00:00Z",
+        "assertion": {
+          "id": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+          "version": "1.0.0"
+        }
+      },
+      "organization_scope": {
+        "organization": null,
+        "workspace": null,
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "reference_time": {
+        "value": "2026-11-02T09:00:00Z",
+        "source": "server"
+      },
+      "source": {
+        "vcs": "git",
+        "commit": {
+          "sha": "c84e7a1000000000000000000000000000000000"
+        },
+        "repository": null,
+        "ref": {
+          "type": "branch",
+          "name": "main"
+        },
+        "pull_request": null
+      },
+      "change": {
+        "digest": "sha256:4edd32ab77cfd06df324ec6e843e6b8cd9bfd3a30d530ff3ec9e93555a21e8f2",
+        "image": {
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb"
+        },
+        "build": null,
+        "accepted_external_image": {
+          "id": "external-image-acceptance-1",
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
+          "platform_digests": [
+            "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ],
+          "platforms": [
+            {
+              "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "platform": "linux/arm64"
+            }
+          ],
+          "reason": "A vendor's image the environment runs as shipped.",
+          "requested_by": {
+            "provider": "iltero_pseudonym",
+            "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
+          },
+          "approved_by": {
+            "provider": "iltero_pseudonym",
+            "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
+          },
+          "approved_at": "2026-10-01T09:00:00Z",
+          "expires_at": "2027-10-01T09:00:00Z",
+          "approver_and_run_starter": "different_users",
+          "scan_runs": {
+            "count": 0,
+            "run_ids_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "scan": null
+        },
+        "platform_digests": [
+          "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ]
+      },
+      "plan": null,
+      "subject": {
+        "kind": "change",
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "identities": [
+          {
+            "scheme": "iltero_unit",
+            "value": "api",
+            "scope": null
+          }
+        ]
+      },
+      "resource": null,
+      "deployment": null,
+      "evaluations": [],
+      "approvals": [],
+      "run": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c"
+      },
+      "drift_check": null,
+      "assurance": null,
+      "artifact": null,
+      "tests": null,
+      "scans": null,
+      "verified_source": null,
+      "attestation_outcome": null
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false",
+      "predicates": [
+        {
+          "actual": {
+            "type": "object"
+          },
+          "clause": "when",
+          "expected": null,
+          "index": 0,
+          "op": "equal",
+          "path": "change.accepted_external_image",
+          "status": "false"
+        },
+        {
+          "actual": null,
+          "clause": "assert",
+          "expected": null,
+          "index": 1,
+          "op": "not_equal",
+          "path": "change.build",
+          "status": "false"
+        }
+      ],
+      "subject": {
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "kind": "change"
+      }
+    }
+  },
+  {
+    "name": "accepted_build_fail_when_the_server_accepted_neither_a_build_nor_an_external_image",
+    "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+    "input": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "AssuranceContext",
+      "evaluation": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c",
+        "activity": "image_deploy",
+        "stage": "pre_deploy",
+        "timestamp": "2026-11-02T09:00:00Z",
+        "assertion": {
+          "id": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+          "version": "1.0.0"
+        }
+      },
+      "organization_scope": {
+        "organization": null,
+        "workspace": null,
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "reference_time": {
+        "value": "2026-11-02T09:00:00Z",
+        "source": "server"
+      },
+      "source": {
+        "vcs": "git",
+        "commit": {
+          "sha": "c84e7a1000000000000000000000000000000000"
+        },
+        "repository": null,
+        "ref": {
+          "type": "branch",
+          "name": "main"
+        },
+        "pull_request": null
+      },
+      "change": {
+        "digest": "sha256:4edd32ab77cfd06df324ec6e843e6b8cd9bfd3a30d530ff3ec9e93555a21e8f2",
+        "image": {
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb"
+        },
+        "build": null,
+        "accepted_external_image": null,
+        "platform_digests": null
+      },
+      "plan": null,
+      "subject": {
+        "kind": "change",
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "identities": [
+          {
+            "scheme": "iltero_unit",
+            "value": "api",
+            "scope": null
+          }
+        ]
+      },
+      "resource": null,
+      "deployment": null,
+      "evaluations": [],
+      "approvals": [],
+      "run": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c"
+      },
+      "drift_check": null,
+      "assurance": null,
+      "artifact": null,
+      "tests": null,
+      "scans": null,
+      "verified_source": null,
+      "attestation_outcome": null
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; change.build not_equal is false",
+      "unknown": null,
+      "when": "true",
+      "predicates": [
+        {
+          "actual": null,
+          "clause": "when",
+          "expected": null,
+          "index": 0,
+          "op": "equal",
+          "path": "change.accepted_external_image",
+          "status": "true"
+        },
+        {
+          "actual": null,
+          "clause": "assert",
+          "expected": null,
+          "index": 1,
+          "op": "not_equal",
+          "path": "change.build",
+          "status": "false"
+        }
+      ],
+      "subject": {
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "kind": "change"
+      }
+    }
+  },
+  {
+    "name": "accepted_external_image_pass",
+    "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+    "input": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "AssuranceContext",
+      "evaluation": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c",
+        "activity": "image_deploy",
+        "stage": "pre_deploy",
+        "timestamp": "2026-11-02T09:00:00Z",
+        "assertion": {
+          "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+          "version": "1.0.0"
+        }
+      },
+      "organization_scope": {
+        "organization": null,
+        "workspace": null,
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "reference_time": {
+        "value": "2026-11-02T09:00:00Z",
+        "source": "server"
+      },
+      "source": {
+        "vcs": "git",
+        "commit": {
+          "sha": "c84e7a1000000000000000000000000000000000"
+        },
+        "repository": null,
+        "ref": {
+          "type": "branch",
+          "name": "main"
+        },
+        "pull_request": null
+      },
+      "change": {
+        "digest": "sha256:4edd32ab77cfd06df324ec6e843e6b8cd9bfd3a30d530ff3ec9e93555a21e8f2",
+        "image": {
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb"
+        },
+        "build": null,
+        "accepted_external_image": {
+          "id": "external-image-acceptance-1",
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
+          "platform_digests": [
+            "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ],
+          "platforms": [
+            {
+              "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "platform": "linux/arm64"
+            }
+          ],
+          "reason": "A vendor's image the environment runs as shipped.",
+          "requested_by": {
+            "provider": "iltero_pseudonym",
+            "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
+          },
+          "approved_by": {
+            "provider": "iltero_pseudonym",
+            "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
+          },
+          "approved_at": "2026-10-01T09:00:00Z",
+          "expires_at": "2027-10-01T09:00:00Z",
+          "approver_and_run_starter": "different_users",
+          "scan_runs": {
+            "count": 0,
+            "run_ids_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "scan": null
+        },
+        "platform_digests": [
+          "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ]
+      },
+      "plan": null,
+      "subject": {
+        "kind": "change",
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "identities": [
+          {
+            "scheme": "iltero_unit",
+            "value": "api",
+            "scope": null
+          }
+        ]
+      },
+      "resource": null,
+      "deployment": null,
+      "evaluations": [],
+      "approvals": [],
+      "run": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c"
+      },
+      "drift_check": null,
+      "assurance": null,
+      "artifact": null,
+      "tests": null,
+      "scans": null,
+      "verified_source": null,
+      "attestation_outcome": null
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": "true",
+      "predicates": [
+        {
+          "actual": {
+            "type": "object"
+          },
+          "clause": "when",
+          "expected": null,
+          "index": 0,
+          "op": "not_equal",
+          "path": "change.accepted_external_image",
+          "status": "true"
+        },
+        {
+          "actual": "ghcr.io/acme/api",
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.repository"
+          },
+          "index": 1,
+          "op": "equal",
+          "path": "change.accepted_external_image.repository",
+          "resolved": "ghcr.io/acme/api",
+          "status": "true"
+        },
+        {
+          "actual": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.digest"
+          },
+          "index": 2,
+          "op": "equal",
+          "path": "change.accepted_external_image.digest",
+          "resolved": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
+          "status": "true"
+        }
+      ],
+      "subject": {
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "kind": "change"
+      }
+    }
+  },
+  {
+    "name": "accepted_external_image_pass_for_an_image_pushed_as_a_single_manifest",
+    "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+    "input": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "AssuranceContext",
+      "evaluation": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c",
+        "activity": "image_deploy",
+        "stage": "pre_deploy",
+        "timestamp": "2026-11-02T09:00:00Z",
+        "assertion": {
+          "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+          "version": "1.0.0"
+        }
+      },
+      "organization_scope": {
+        "organization": null,
+        "workspace": null,
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "reference_time": {
+        "value": "2026-11-02T09:00:00Z",
+        "source": "server"
+      },
+      "source": {
+        "vcs": "git",
+        "commit": {
+          "sha": "c84e7a1000000000000000000000000000000000"
+        },
+        "repository": null,
+        "ref": {
+          "type": "branch",
+          "name": "main"
+        },
+        "pull_request": null
+      },
+      "change": {
+        "digest": "sha256:4edd32ab77cfd06df324ec6e843e6b8cd9bfd3a30d530ff3ec9e93555a21e8f2",
+        "image": {
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb"
+        },
+        "build": null,
+        "accepted_external_image": {
+          "id": "external-image-acceptance-1",
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
+          "platform_digests": [],
+          "platforms": [],
+          "reason": "A vendor's image the environment runs as shipped.",
+          "requested_by": {
+            "provider": "iltero_pseudonym",
+            "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
+          },
+          "approved_by": {
+            "provider": "iltero_pseudonym",
+            "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
+          },
+          "approved_at": "2026-10-01T09:00:00Z",
+          "expires_at": "2027-10-01T09:00:00Z",
+          "approver_and_run_starter": "different_users",
+          "scan_runs": {
+            "count": 0,
+            "run_ids_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "scan": null
+        },
+        "platform_digests": []
+      },
+      "plan": null,
+      "subject": {
+        "kind": "change",
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "identities": [
+          {
+            "scheme": "iltero_unit",
+            "value": "api",
+            "scope": null
+          }
+        ]
+      },
+      "resource": null,
+      "deployment": null,
+      "evaluations": [],
+      "approvals": [],
+      "run": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c"
+      },
+      "drift_check": null,
+      "assurance": null,
+      "artifact": null,
+      "tests": null,
+      "scans": null,
+      "verified_source": null,
+      "attestation_outcome": null
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": "true",
+      "predicates": [
+        {
+          "actual": {
+            "type": "object"
+          },
+          "clause": "when",
+          "expected": null,
+          "index": 0,
+          "op": "not_equal",
+          "path": "change.accepted_external_image",
+          "status": "true"
+        },
+        {
+          "actual": "ghcr.io/acme/api",
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.repository"
+          },
+          "index": 1,
+          "op": "equal",
+          "path": "change.accepted_external_image.repository",
+          "resolved": "ghcr.io/acme/api",
+          "status": "true"
+        },
+        {
+          "actual": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.digest"
+          },
+          "index": 2,
+          "op": "equal",
+          "path": "change.accepted_external_image.digest",
+          "resolved": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
+          "status": "true"
+        }
+      ],
+      "subject": {
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "kind": "change"
+      }
+    }
+  },
+  {
+    "name": "accepted_external_image_not_applicable_when_a_build_was_accepted",
+    "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+    "input": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "AssuranceContext",
+      "evaluation": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c",
+        "activity": "image_deploy",
+        "stage": "pre_deploy",
+        "timestamp": "2026-11-02T09:00:00Z",
+        "assertion": {
+          "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+          "version": "1.0.0"
+        }
+      },
+      "organization_scope": {
+        "organization": null,
+        "workspace": null,
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "reference_time": {
+        "value": "2026-11-02T09:00:00Z",
+        "source": "server"
+      },
+      "source": {
+        "vcs": "git",
+        "commit": {
+          "sha": "c84e7a1000000000000000000000000000000000"
+        },
+        "repository": null,
+        "ref": {
+          "type": "branch",
+          "name": "main"
+        },
+        "pull_request": null
+      },
+      "change": {
+        "digest": "sha256:4edd32ab77cfd06df324ec6e843e6b8cd9bfd3a30d530ff3ec9e93555a21e8f2",
+        "image": {
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb"
+        },
+        "build": {
+          "run_id": "6f1c2b3a-4d5e-5f60-8a9b-0c1d2e3f4a5b",
+          "record_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "platform_digests": [
+            "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+          ],
+          "platforms": [
+            {
+              "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+              "platform": "linux/arm64"
+            }
+          ],
+          "verified_commit": "c84e7a1000000000000000000000000000000000",
+          "build_commit": "c84e7a1000000000000000000000000000000000",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "vulnerability_scans": null,
+          "scanner_pin_digest": null
+        },
+        "accepted_external_image": null,
+        "platform_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
+      },
+      "plan": null,
+      "subject": {
+        "kind": "change",
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "identities": [
+          {
+            "scheme": "iltero_unit",
+            "value": "api",
+            "scope": null
+          }
+        ]
+      },
+      "resource": null,
+      "deployment": null,
+      "evaluations": [],
+      "approvals": [],
+      "run": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c"
+      },
+      "drift_check": null,
+      "assurance": null,
+      "artifact": null,
+      "tests": null,
+      "scans": null,
+      "verified_source": null,
+      "attestation_outcome": null
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false",
+      "predicates": [
+        {
+          "actual": null,
+          "clause": "when",
+          "expected": null,
+          "index": 0,
+          "op": "not_equal",
+          "path": "change.accepted_external_image",
+          "status": "false"
+        },
+        {
+          "actual": null,
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.repository"
+          },
+          "index": 1,
+          "op": "equal",
+          "path": "change.accepted_external_image.repository",
+          "resolved": "ghcr.io/acme/api",
+          "status": "unknown"
+        },
+        {
+          "actual": null,
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.digest"
+          },
+          "index": 2,
+          "op": "equal",
+          "path": "change.accepted_external_image.digest",
+          "resolved": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
+          "status": "unknown"
+        }
+      ],
+      "subject": {
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "kind": "change"
+      }
+    }
+  },
+  {
+    "name": "accepted_external_image_not_applicable_when_the_server_accepted_neither",
+    "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+    "input": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "AssuranceContext",
+      "evaluation": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c",
+        "activity": "image_deploy",
+        "stage": "pre_deploy",
+        "timestamp": "2026-11-02T09:00:00Z",
+        "assertion": {
+          "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+          "version": "1.0.0"
+        }
+      },
+      "organization_scope": {
+        "organization": null,
+        "workspace": null,
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "reference_time": {
+        "value": "2026-11-02T09:00:00Z",
+        "source": "server"
+      },
+      "source": {
+        "vcs": "git",
+        "commit": {
+          "sha": "c84e7a1000000000000000000000000000000000"
+        },
+        "repository": null,
+        "ref": {
+          "type": "branch",
+          "name": "main"
+        },
+        "pull_request": null
+      },
+      "change": {
+        "digest": "sha256:4edd32ab77cfd06df324ec6e843e6b8cd9bfd3a30d530ff3ec9e93555a21e8f2",
+        "image": {
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb"
+        },
+        "build": null,
+        "accepted_external_image": null,
+        "platform_digests": null
+      },
+      "plan": null,
+      "subject": {
+        "kind": "change",
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "identities": [
+          {
+            "scheme": "iltero_unit",
+            "value": "api",
+            "scope": null
+          }
+        ]
+      },
+      "resource": null,
+      "deployment": null,
+      "evaluations": [],
+      "approvals": [],
+      "run": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c"
+      },
+      "drift_check": null,
+      "assurance": null,
+      "artifact": null,
+      "tests": null,
+      "scans": null,
+      "verified_source": null,
+      "attestation_outcome": null
+    },
+    "expected": {
+      "status": "not_applicable",
+      "reason": "when: false",
+      "unknown": null,
+      "when": "false",
+      "predicates": [
+        {
+          "actual": null,
+          "clause": "when",
+          "expected": null,
+          "index": 0,
+          "op": "not_equal",
+          "path": "change.accepted_external_image",
+          "status": "false"
+        },
+        {
+          "actual": null,
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.repository"
+          },
+          "index": 1,
+          "op": "equal",
+          "path": "change.accepted_external_image.repository",
+          "resolved": "ghcr.io/acme/api",
+          "status": "unknown"
+        },
+        {
+          "actual": null,
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.digest"
+          },
+          "index": 2,
+          "op": "equal",
+          "path": "change.accepted_external_image.digest",
+          "resolved": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
+          "status": "unknown"
+        }
+      ],
+      "subject": {
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "kind": "change"
+      }
+    }
+  },
+  {
+    "name": "accepted_external_image_fail_for_another_image_repository",
+    "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+    "input": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "AssuranceContext",
+      "evaluation": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c",
+        "activity": "image_deploy",
+        "stage": "pre_deploy",
+        "timestamp": "2026-11-02T09:00:00Z",
+        "assertion": {
+          "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+          "version": "1.0.0"
+        }
+      },
+      "organization_scope": {
+        "organization": null,
+        "workspace": null,
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "reference_time": {
+        "value": "2026-11-02T09:00:00Z",
+        "source": "server"
+      },
+      "source": {
+        "vcs": "git",
+        "commit": {
+          "sha": "c84e7a1000000000000000000000000000000000"
+        },
+        "repository": null,
+        "ref": {
+          "type": "branch",
+          "name": "main"
+        },
+        "pull_request": null
+      },
+      "change": {
+        "digest": "sha256:4edd32ab77cfd06df324ec6e843e6b8cd9bfd3a30d530ff3ec9e93555a21e8f2",
+        "image": {
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb"
+        },
+        "build": null,
+        "accepted_external_image": {
+          "id": "external-image-acceptance-1",
+          "repository": "ghcr.io/acme/other",
+          "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
+          "platform_digests": [
+            "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ],
+          "platforms": [
+            {
+              "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "platform": "linux/arm64"
+            }
+          ],
+          "reason": "A vendor's image the environment runs as shipped.",
+          "requested_by": {
+            "provider": "iltero_pseudonym",
+            "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
+          },
+          "approved_by": {
+            "provider": "iltero_pseudonym",
+            "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
+          },
+          "approved_at": "2026-10-01T09:00:00Z",
+          "expires_at": "2027-10-01T09:00:00Z",
+          "approver_and_run_starter": "different_users",
+          "scan_runs": {
+            "count": 0,
+            "run_ids_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "scan": null
+        },
+        "platform_digests": [
+          "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ]
+      },
+      "plan": null,
+      "subject": {
+        "kind": "change",
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "identities": [
+          {
+            "scheme": "iltero_unit",
+            "value": "api",
+            "scope": null
+          }
+        ]
+      },
+      "resource": null,
+      "deployment": null,
+      "evaluations": [],
+      "approvals": [],
+      "run": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c"
+      },
+      "drift_check": null,
+      "assurance": null,
+      "artifact": null,
+      "tests": null,
+      "scans": null,
+      "verified_source": null,
+      "attestation_outcome": null
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; change.accepted_external_image.repository equal is false",
+      "unknown": null,
+      "when": "true",
+      "predicates": [
+        {
+          "actual": {
+            "type": "object"
+          },
+          "clause": "when",
+          "expected": null,
+          "index": 0,
+          "op": "not_equal",
+          "path": "change.accepted_external_image",
+          "status": "true"
+        },
+        {
+          "actual": "ghcr.io/acme/other",
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.repository"
+          },
+          "index": 1,
+          "op": "equal",
+          "path": "change.accepted_external_image.repository",
+          "resolved": "ghcr.io/acme/api",
+          "status": "false"
+        },
+        {
+          "actual": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.digest"
+          },
+          "index": 2,
+          "op": "equal",
+          "path": "change.accepted_external_image.digest",
+          "resolved": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
+          "status": "true"
+        }
+      ],
+      "subject": {
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "kind": "change"
+      }
+    }
+  },
+  {
+    "name": "accepted_external_image_fail_for_another_digest",
+    "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+    "input": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "AssuranceContext",
+      "evaluation": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c",
+        "activity": "image_deploy",
+        "stage": "pre_deploy",
+        "timestamp": "2026-11-02T09:00:00Z",
+        "assertion": {
+          "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+          "version": "1.0.0"
+        }
+      },
+      "organization_scope": {
+        "organization": null,
+        "workspace": null,
+        "environment": {
+          "name": "production",
+          "production": true
+        }
+      },
+      "reference_time": {
+        "value": "2026-11-02T09:00:00Z",
+        "source": "server"
+      },
+      "source": {
+        "vcs": "git",
+        "commit": {
+          "sha": "c84e7a1000000000000000000000000000000000"
+        },
+        "repository": null,
+        "ref": {
+          "type": "branch",
+          "name": "main"
+        },
+        "pull_request": null
+      },
+      "change": {
+        "digest": "sha256:4edd32ab77cfd06df324ec6e843e6b8cd9bfd3a30d530ff3ec9e93555a21e8f2",
+        "image": {
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb"
+        },
+        "build": null,
+        "accepted_external_image": {
+          "id": "external-image-acceptance-1",
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+          "platform_digests": [
+            "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          ],
+          "platforms": [
+            {
+              "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "platform": "linux/amd64"
+            },
+            {
+              "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "platform": "linux/arm64"
+            }
+          ],
+          "reason": "A vendor's image the environment runs as shipped.",
+          "requested_by": {
+            "provider": "iltero_pseudonym",
+            "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
+          },
+          "approved_by": {
+            "provider": "iltero_pseudonym",
+            "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
+          },
+          "approved_at": "2026-10-01T09:00:00Z",
+          "expires_at": "2027-10-01T09:00:00Z",
+          "approver_and_run_starter": "different_users",
+          "scan_runs": {
+            "count": 0,
+            "run_ids_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "scan": null
+        },
+        "platform_digests": [
+          "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ]
+      },
+      "plan": null,
+      "subject": {
+        "kind": "change",
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "identities": [
+          {
+            "scheme": "iltero_unit",
+            "value": "api",
+            "scope": null
+          }
+        ]
+      },
+      "resource": null,
+      "deployment": null,
+      "evaluations": [],
+      "approvals": [],
+      "run": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c"
+      },
+      "drift_check": null,
+      "assurance": null,
+      "artifact": null,
+      "tests": null,
+      "scans": null,
+      "verified_source": null,
+      "attestation_outcome": null
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; change.accepted_external_image.digest equal is false",
+      "unknown": null,
+      "when": "true",
+      "predicates": [
+        {
+          "actual": {
+            "type": "object"
+          },
+          "clause": "when",
+          "expected": null,
+          "index": 0,
+          "op": "not_equal",
+          "path": "change.accepted_external_image",
+          "status": "true"
+        },
+        {
+          "actual": "ghcr.io/acme/api",
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.repository"
+          },
+          "index": 1,
+          "op": "equal",
+          "path": "change.accepted_external_image.repository",
+          "resolved": "ghcr.io/acme/api",
+          "status": "true"
+        },
+        {
+          "actual": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.digest"
+          },
+          "index": 2,
+          "op": "equal",
+          "path": "change.accepted_external_image.digest",
+          "resolved": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
+          "status": "false"
+        }
+      ],
+      "subject": {
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "kind": "change"
+      }
+    }
+  },
+  {
+    "name": "accepted_external_image_unknown_in_a_run_no_server_opened",
+    "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+    "input": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "AssuranceContext",
+      "evaluation": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c",
+        "activity": "image_deploy",
+        "stage": "pre_deploy",
+        "timestamp": "2026-11-02T09:00:00Z",
+        "assertion": {
+          "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+          "version": "1.0.0"
+        }
+      },
+      "organization_scope": {
+        "organization": null,
+        "workspace": null,
+        "environment": {
+          "name": "production",
+          "production": {
+            "__unknown": true,
+            "reason": "not_supplied_by_the_server"
+          }
+        }
+      },
+      "reference_time": {
+        "value": "2026-11-02T09:00:00Z",
+        "source": "server"
+      },
+      "source": {
+        "vcs": "git",
+        "commit": {
+          "sha": "c84e7a1000000000000000000000000000000000"
+        },
+        "repository": null,
+        "ref": {
+          "type": "branch",
+          "name": "main"
+        },
+        "pull_request": null
+      },
+      "change": {
+        "digest": "sha256:4edd32ab77cfd06df324ec6e843e6b8cd9bfd3a30d530ff3ec9e93555a21e8f2",
+        "image": {
+          "repository": "ghcr.io/acme/api",
+          "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb"
+        },
+        "build": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
+        },
+        "accepted_external_image": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
+        },
+        "platform_digests": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
+        }
+      },
+      "plan": null,
+      "subject": {
+        "kind": "change",
+        "key": "sha256:7c365e0fdd721656a180f517674f781a5c5bc111ecf975862ed0aafa6ed5e355",
+        "identities": [
+          {
+            "scheme": "iltero_unit",
+            "value": "api",
+            "scope": null
+          }
+        ]
+      },
+      "resource": null,
+      "deployment": null,
+      "evaluations": [],
+      "approvals": [],
+      "run": {
+        "id": "7a2d3c4b-5e6f-5071-8b9c-1d2e3f4a5b6c"
+      },
+      "drift_check": null,
+      "assurance": null,
+      "artifact": null,
+      "tests": null,
+      "scans": null,
+      "verified_source": null,
+      "attestation_outcome": null
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "change.accepted_external_image: not_supplied_by_the_server",
+      "unknown": {
+        "path": "change.accepted_external_image",
+        "reason": "not_supplied_by_the_server"
+      },
+      "when": "unknown",
+      "predicates": [
+        {
+          "actual": null,
+          "clause": "when",
+          "expected": null,
+          "index": 0,
+          "op": "not_equal",
+          "path": "change.accepted_external_image",
+          "status": "unknown"
+        },
+        {
+          "actual": null,
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.repository"
+          },
+          "index": 1,
+          "op": "equal",
+          "path": "change.accepted_external_image.repository",
+          "resolved": "ghcr.io/acme/api",
+          "status": "unknown"
+        },
+        {
+          "actual": null,
+          "clause": "assert",
+          "expected": {
+            "ref": "change.image.digest"
+          },
+          "index": 2,
+          "op": "equal",
+          "path": "change.accepted_external_image.digest",
+          "resolved": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb",
           "status": "unknown"
         }
       ],
@@ -10863,6 +12890,7 @@
           "run_id": "6f1c2b3a-4d5e-5f60-8a9b-0c1d2e3f4a5b",
           "record_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
           "platform_digests": [],
+          "platforms": [],
           "verified_commit": "c84e7a1000000000000000000000000000000000",
           "build_commit": "9d0e1f2000000000000000000000000000000000",
           "repository": {
@@ -10872,7 +12900,9 @@
           },
           "vulnerability_scans": null,
           "scanner_pin_digest": null
-        }
+        },
+        "accepted_external_image": null,
+        "platform_digests": []
       },
       "plan": null,
       "subject": {
@@ -12548,6 +14578,14 @@
           "digest": "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb"
         },
         "build": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
+        },
+        "accepted_external_image": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
+        },
+        "platform_digests": {
           "__unknown": true,
           "reason": "not_supplied_by_the_server"
         }
@@ -15951,6 +17989,120 @@
     }
   },
   {
+    "name": "vulnerability_reason_scanner_report_time_after_reference_time",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "scanner_report_time_after_reference_time"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: scanner_report_time_after_reference_time",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "scanner_report_time_after_reference_time"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_reason_vulnerability_database_build_time_after_report_time",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "vulnerability_database_build_time_after_report_time"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0007",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "low",
+              "fix_state": "no_fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: vulnerability_database_build_time_after_report_time",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "vulnerability_database_build_time_after_report_time"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
     "name": "vulnerability_reason_vulnerability_database_age_limit_not_set",
     "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
     "input": {
@@ -16725,6 +18877,114 @@
             {
               "__unknown": true,
               "reason": "vulnerability_database_build_time_after_reference_time"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_scanner_report_time_after_reference_time",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "scanner_report_time_after_reference_time"
+            },
+            {
+              "vulnerability_id": "CVE-2025-0001",
+              "package_url": "pkg:deb/debian/openssl",
+              "package_name": "openssl",
+              "installed_version": "3.0.15-1~deb12u1",
+              "location": null,
+              "severity": "critical",
+              "fix_state": "fix_available",
+              "vendor_says_not_affected": false
+            }
+          ]
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_critical_finding_beside_vulnerability_database_build_time_after_report_time",
+    "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "artifact",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "platform_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "platform": "linux/amd64",
+          "scan_read": true,
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "vulnerability_database_build_time_after_report_time"
             },
             {
               "vulnerability_id": "CVE-2025-0001",
@@ -17756,6 +20016,616 @@
       "unknown": {
         "path": "item.severity",
         "reason": "platform_image_not_scanned"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_deploy_of_an_external_image_with_the_findings_of_its_scan",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "findings": [
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "low",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-100290"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-115819"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-121758"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-124024"
+            }
+          ],
+          "platform": null,
+          "platform_digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+          "scan_read": true
+        }
+      ]
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "false"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_deploy_of_an_external_image_with_a_critical_finding_in_its_scan",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "findings": [
+            {
+              "fix_state": "fix_available",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "critical",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-100290"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-115819"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-121758"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-124024"
+            }
+          ],
+          "platform": null,
+          "platform_digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+          "scan_read": true
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_deploy_of_an_external_image_with_no_scan",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "platform_image_not_scanned"
+            }
+          ],
+          "platform": null,
+          "platform_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scan_read": false
+        },
+        {
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "platform_image_not_scanned"
+            }
+          ],
+          "platform": null,
+          "platform_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "scan_read": false
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: platform_image_not_scanned",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "platform_image_not_scanned"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_deploy_of_an_external_image_whose_scan_has_a_database_older_than_the_limit",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "vulnerability_database_older_than_limit"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "low",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-100290"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-115819"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-121758"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-124024"
+            }
+          ],
+          "platform": null,
+          "platform_digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+          "scan_read": true
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: vulnerability_database_older_than_limit",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "vulnerability_database_older_than_limit"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_fix_available_deploy_of_an_external_image_with_the_findings_of_its_scan",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "findings": [
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "low",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-100290"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-115819"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-121758"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-124024"
+            }
+          ],
+          "platform": null,
+          "platform_digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+          "scan_read": true
+        }
+      ]
+    },
+    "expected": {
+      "status": "pass",
+      "reason": "assert: true",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "false"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_fix_available_deploy_of_an_external_image_with_a_critical_finding_in_its_scan",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "findings": [
+            {
+              "fix_state": "fix_available",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "critical",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-100290"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-115819"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-121758"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-124024"
+            }
+          ],
+          "platform": null,
+          "platform_digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+          "scan_read": true
+        }
+      ]
+    },
+    "expected": {
+      "status": "fail",
+      "reason": "assert: false; vulnerability_findings exists is true, but must be false",
+      "unknown": null,
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 1,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 1,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "true"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_fix_available_deploy_of_an_external_image_with_no_scan",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "platform_image_not_scanned"
+            }
+          ],
+          "platform": null,
+          "platform_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scan_read": false
+        },
+        {
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "platform_image_not_scanned"
+            }
+          ],
+          "platform": null,
+          "platform_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "scan_read": false
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: platform_image_not_scanned",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "platform_image_not_scanned"
+      },
+      "when": null,
+      "predicates": [
+        {
+          "actual": {
+            "count": 2,
+            "type": "array"
+          },
+          "clause": "assert",
+          "expected": null,
+          "index": 0,
+          "matched": 0,
+          "op": "exists",
+          "path": "vulnerability_findings",
+          "status": "unknown"
+        }
+      ]
+    }
+  },
+  {
+    "name": "vulnerability_fix_available_deploy_of_an_external_image_whose_scan_has_a_database_older_than_the_limit",
+    "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+    "input": {
+      "subject": {
+        "kind": "change",
+        "key": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "vulnerability_findings": [
+        {
+          "findings": [
+            {
+              "__unknown": true,
+              "reason": "vulnerability_database_older_than_limit"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "low",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-100290"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-115819"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-121758"
+            },
+            {
+              "fix_state": "fix_state_unknown",
+              "installed_version": "2.44-r26",
+              "location": null,
+              "package_name": "glibc-2.44",
+              "package_url": "pkg:apk/wolfi/glibc-2.44",
+              "severity": "medium",
+              "vendor_says_not_affected": false,
+              "vulnerability_id": "CVE-2026-124024"
+            }
+          ],
+          "platform": null,
+          "platform_digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+          "scan_read": true
+        }
+      ]
+    },
+    "expected": {
+      "status": "unknown",
+      "reason": "item.severity: vulnerability_database_older_than_limit",
+      "unknown": {
+        "path": "item.severity",
+        "reason": "vulnerability_database_older_than_limit"
       },
       "when": null,
       "predicates": [

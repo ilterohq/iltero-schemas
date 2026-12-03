@@ -23,6 +23,7 @@ from iltero_schemas.canonical.common.record import record_uuid
 from iltero_schemas.change_types.common.expected_status import expected_status_problems
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.image.deploy import ImageDeploy
+from iltero_schemas.models.common.advisory_mode_checks import ADVISORY_STAGES, check_checks_enforced_in_advisory_mode
 from iltero_schemas.models.common.assertion import COMBINATIONS, Stage, TargetKind
 from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY, IMAGE_DEPLOY_ACTIVITY
 from iltero_schemas.models.common.coverage import StageOutcome, stage_outcome, state_not_read_reason_problem
@@ -80,8 +81,6 @@ def scope_counted_from(activity: Activity, stage: Stage, kinds: set[TargetKind])
     return SCOPE_COUNTED_FROM[kind]
 
 
-# The stages whose gate may run in advisory mode: those before the deployment.
-ADVISORY_STAGES = (Stage.PLAN, Stage.PRE_DEPLOY)
 # What each stage of a record redacts before its checks read it: what the plan stage observed, the parts the
 # pre-deploy stage was given, the deployment the post-deploy stage read, and the drift check the post-verify stage read.
 REDACTED_INPUT_KIND: dict[Stage, RedactedKind] = {
@@ -315,6 +314,7 @@ def check_structure(car: CAR) -> None:
     check_one_redaction_policy(car)
     check_register(car)
     check_cited_paths(car)
+    check_checks_enforced_in_advisory_mode(car, activity)
     for stage, record in car.stages.items():
         if record.stage is not stage:
             raise ValueError(f"the {stage.value} stage record names itself {record.stage.value}")

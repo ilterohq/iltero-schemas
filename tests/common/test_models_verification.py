@@ -18,12 +18,11 @@ from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotS
 from iltero_schemas.models.common.verification import (
     API_VERSION,
     BUNDLE_SIGNATURE_CHECKED,
-    COMMIT_REVIEW_RESULTS,
-    PROPERTY_RESULTS,
     Properties,
     VerificationReport,
     VerificationState,
 )
+from iltero_schemas.models.common.verification_results import COMMIT_REVIEW_RESULTS, PROPERTY_RESULTS
 from tests.conftest import VECTORS
 from tests.records import valid_case_record
 

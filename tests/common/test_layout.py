@@ -200,3 +200,17 @@ def test_every_file_of_the_repository_has_a_path_short_enough_for_a_checkout_on_
         and len(path.relative_to(ROOT).as_posix()) > MAX_CHECKED_OUT_PATH
     ]
     assert too_long == []
+
+
+# The longest a source or script file is (CLAUDE.md); the tests are exempt.
+MAX_LINES_OF_A_FILE = 500
+
+
+def test_every_source_and_script_file_is_shorter_than_the_longest_a_file_may_be() -> None:
+    too_long = [
+        f"{path.relative_to(ROOT).as_posix()} ({len(path.read_text(encoding='utf-8').splitlines())} lines)"
+        for folder in ("src", "scripts")
+        for path in sorted((ROOT / folder).rglob("*.py"))
+        if "__pycache__" not in path.parts and len(path.read_text(encoding="utf-8").splitlines()) >= MAX_LINES_OF_A_FILE
+    ]
+    assert too_long == []

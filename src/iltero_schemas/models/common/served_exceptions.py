@@ -1,9 +1,10 @@
 """``ServedExceptions``: the exceptions the server serves one stage of a run it opened.
 
 A served exception (``ServedException``) says that an assertion does not have to hold for an environment and what its
-scope names, between two times, why, who asked for it and who approved it in Iltero, and when. It names the assertion's
-document it was approved for by its digest. Its scope is one of two kinds: resources, each by its address
-(``models.iac.resource_exceptions.ResourcesScope``), or findings of the vulnerability scans of the builds of one source
+scope names, between two times, why, who asked for it and who approved it in Iltero, and when, and the requester's own
+reference, if they gave one. It names the assertion's document it was approved for by its digest. Its scope is one of
+two kinds: resources, each by its address (``models.iac.resource_exceptions.ResourcesScope``), or findings of the
+vulnerability scans of the builds of one source repository, or of the external images accepted from one image
 repository (``models.image.vulnerability_exceptions.VulnerabilityFindingsScope``).
 
 The server serves the exceptions in force for one stage of one run as this document. The stage keeps a copy of it and
@@ -19,10 +20,12 @@ that removes Iltero's link only. A pseudonym is the same in every exception of t
 run's own continuous integration (CI) run and attempt, so the person may still be identified without it. The contract
 checks that the two pseudonyms differ: two Iltero users, which does not show they are two people. The server says
 whether the requester and the approver are each the run's starter (``requester_and_run_starter``,
-``approver_and_run_starter``), or that it could not tell. The run's starter is the account of the continuous
-integration system that triggered the run, not necessarily the author of the change, and ``same_user`` means the
-server links that account to this Iltero user. The server says nothing of who triggered a later attempt of the run:
-the record's continuous integration run and attempt say that.
+``approver_and_run_starter``), or that it could not tell. The run's settings say whether the server serves an
+exception whose approver is the run's starter, or whom it could not tell from the run's starter, or refuses it
+(``RunSettings.exceptions_approved_by_the_run_starter``); the requester is never judged. The run's starter is the
+account of the continuous integration system that triggered the run, not necessarily the author of the change, and
+``same_user`` means the server links that account to this Iltero user. The server says nothing of who triggered a
+later attempt of the run: the record's continuous integration run and attempt say that.
 
 The server reads the exceptions in force when it opens a run and serves that one document to every attempt of the stage
 its activity applies them at (``Activity.stage_that_applies_served_exceptions``): the plan stage of a change made with
@@ -33,9 +36,10 @@ of the pipeline. Each attempt still holds an exception to its own reference time
 from __future__ import annotations
 
 from collections.abc import Collection, Iterable
+from dataclasses import dataclass
 from typing import Annotated, Literal
 
-from pydantic import Field, model_validator
+from pydantic import AfterValidator, Field, model_validator
 
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StageValue, StrictModel
@@ -45,6 +49,7 @@ from iltero_schemas.models.common.exception_terms import (
     check_exception_list,
     exception_in_force,
     exceptions_about,
+    near_miss_exception,
     why_not_in_force,
 )
 from iltero_schemas.models.common.fields import (
@@ -55,7 +60,9 @@ from iltero_schemas.models.common.fields import (
     Timestamp,
     Uuid,
     parse_timestamp,
+    plain_text,
 )
+from iltero_schemas.models.common.pseudonym import Pseudonym
 from iltero_schemas.models.common.server_held_parts import MAX_SERVED_ITEMS, Text
 from iltero_schemas.models.iac.resource_exceptions import (
     ExceptedResourceFailure,
@@ -90,22 +97,29 @@ ServedExceptionScope = Annotated[ResourcesScope | VulnerabilityFindingsScope, Fi
 ExceptedFailure = Annotated[ExceptedResourceFailure | ExceptedFindingsFailure, Field(discriminator="kind")]
 
 
+# The longest tracking reference, in characters: room for a ticket or change request number.
+TRACKING_REFERENCE_MAX_LENGTH = 256
+
+
+def _plain_reference(value: str) -> str:
+    """``value`` when it is plain text with no whitespace at either end; raises ``ValueError`` otherwise."""
+    if value.strip() != value:
+        raise ValueError("must not start or end with whitespace, so a blank reference is refused too")
+    return plain_text(value)
+
+
+# The requester's own reference to a ticket or change request, as plain text.
+TrackingReference = Annotated[
+    str, Field(min_length=1, max_length=TRACKING_REFERENCE_MAX_LENGTH), AfterValidator(_plain_reference)
+]
+
 # Whether an Iltero user an exception names is the starter of the run it is served to (``ServedException``).
 SameAsRunStarter = Literal["same_user", "different_users", "could_not_tell"]
 
 
-class Pseudonym(StrictModel):
-    """An Iltero user, by the pseudonym Iltero issued them for the organization: the same for one user in every
-    exception of that organization, and unrelated to the same person's pseudonym in another. Iltero keeps which user it
-    stands for."""
-
-    provider: Literal["iltero_pseudonym"]
-    id: Uuid
-
-
 class ServedException(StrictModel):
     """One exception approved in Iltero: an assertion waived for an environment and what its scope names, between two
-    times, why, who asked for it, who approved it and when."""
+    times, why, who asked for it, who approved it and when, and the requester's own reference, if they gave one."""
 
     id: Identifier
     status: Literal["approved"]
@@ -117,13 +131,18 @@ class ServedException(StrictModel):
     approved_at: Timestamp
     # Whether the requester is the run's starter, as the server found: ``same_user``; ``different_users``,
     # only when the server linked both to Iltero users and they differ, which shows two Iltero users, not two people;
-    # or ``could_not_tell``, when it could not link them, which never means they differ. A requester found to be the
-    # run's starter is recorded, not refused: a reader judges it.
+    # or ``could_not_tell``, when it could not link them, which never means they differ. The requester is never judged:
+    # the person who asks is often the one who runs the change.
     requester_and_run_starter: SameAsRunStarter
-    # The same for the approver. An approver found to be the run's starter is recorded, not refused, because the
-    # exception was approved before the run opened; a reader judges it.
+    # The same for the approver. What the server does with an approver who is the run's starter, or whom it could not
+    # tell from the run's starter, is the run's setting (``RunSettings.exceptions_approved_by_the_run_starter``):
+    # ``recorded``, it serves the exception and a reader judges it; ``refused``, it serves none.
     approver_and_run_starter: SameAsRunStarter
     reason: Text
+    # The reference the requester gave, to their own ticket or change request, with the request the approver approved;
+    # null when they gave none. Iltero does not check it against any ticketing system. It is kept in records, so it
+    # should hold no personal data. A reader shows it as given, as plain text, never as a link.
+    tracking_reference: TrackingReference | None
 
     @model_validator(mode="after")
     def _follows_the_rules_of_a_served_exception(self) -> ServedException:
@@ -176,6 +195,45 @@ class ServedExceptions(StrictModel):
     spec: ServedExceptionsSpec
 
 
+@dataclass(frozen=True)
+class NoServedException:
+    """Why no served exception covers a failed result, and the exception a note about it names: the exception that came
+    closest (``near_miss_exception``), whose environment and times the note shows; None when ``reason`` says that no
+    exception was about the result."""
+
+    reason: NoServedExceptionReason
+    exception: ServedException | None
+
+
+def served_exception_or_near_miss(
+    exceptions: Iterable[ServedException],
+    assertion: AssertionRef,
+    keys: Collection[ScopeKey],
+    environment: str | None,
+    at: str,
+    nothing_close: NoServedExceptionReason,
+) -> ServedException | NoServedException:
+    """The served exception that covers a failed result of ``assertion`` matched by ``keys`` (a resource, or a finding
+    by its own id or its alias), in ``environment``, at the stage's reference time ``at``: one in force then, approved
+    for that assertion's document (its id, version and digest) and approved no later than ``at``. Otherwise why none
+    does, with the exception that came closest: ``nothing_close``, the reason of the result's kind, when none is about
+    its assertion and keys; then the reasons any exception gives; then those only a served exception gives."""
+    about = exceptions_about(exceptions, assertion.id, keys)
+    if not about:
+        return NoServedException(nothing_close, None)
+    reason = why_not_in_force(about, environment, at)
+    if reason is not None:
+        return NoServedException(reason, near_miss_exception(about, reason, environment, at))
+    found = exception_in_force(about, assertion.id, keys, environment, at)
+    if found is None:
+        raise AssertionError("why_not_in_force found an exception in force, so exception_in_force finds it too")
+    if found.scope.assertion != assertion:
+        return NoServedException("approved_for_another_document_of_the_assertion", found)
+    if parse_timestamp(found.approved_at) > parse_timestamp(at):
+        return NoServedException("approved_after_the_reference_time", found)
+    return found
+
+
 def served_exception_for(
     exceptions: Iterable[ServedException],
     assertion: AssertionRef,
@@ -184,25 +242,9 @@ def served_exception_for(
     at: str,
     nothing_close: NoServedExceptionReason,
 ) -> ServedException | NoServedExceptionReason:
-    """The served exception that covers a failed result of ``assertion`` matched by ``keys`` (a resource, or a finding
-    by its own id or its alias), in ``environment``, at the stage's reference time ``at``: one in force then, approved
-    for that assertion's document (its id, version and digest) and approved no later than ``at``. Otherwise why none
-    does: ``nothing_close``, the reason of the result's kind, when none is about its assertion and keys; then the
-    reasons any exception gives; then those only a served exception gives."""
-    about = exceptions_about(exceptions, assertion.id, keys)
-    if not about:
-        return nothing_close
-    reason = why_not_in_force(about, environment, at)
-    if reason is not None:
-        return reason
-    found = exception_in_force(about, assertion.id, keys, environment, at)
-    if found is None:
-        raise AssertionError("why_not_in_force found an exception in force, so exception_in_force finds it too")
-    if found.scope.assertion != assertion:
-        return "approved_for_another_document_of_the_assertion"
-    if parse_timestamp(found.approved_at) > parse_timestamp(at):
-        return "approved_after_the_reference_time"
-    return found
+    """``served_exception_or_near_miss``, giving only the reason when no served exception covers the result."""
+    found = served_exception_or_near_miss(exceptions, assertion, keys, environment, at, nothing_close)
+    return found.reason if isinstance(found, NoServedException) else found
 
 
 class ServedExceptionsUsed(StrictModel):

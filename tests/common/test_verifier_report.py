@@ -11,7 +11,8 @@ import pytest
 from iltero_schemas.canonical import digest
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.run_statement import RunClosePredicate, StatementSubject
-from iltero_schemas.models.common.verification import PRE_DEPLOY_RESULT_ORDER, RUN_STATEMENT, VerificationReport
+from iltero_schemas.models.common.verification import RUN_STATEMENT, VerificationReport
+from iltero_schemas.models.common.verification_results import PRE_DEPLOY_RESULT_ORDER
 from iltero_schemas.statement import RecordComparison, RunStatementError, StatementDifference, run_statement_payload
 from iltero_schemas.statement.reasons import REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED
 from iltero_schemas.trust import OPERATOR_TRUST_FILE_KIND, parse_operator_signing_keys, read_trust_file
@@ -64,6 +65,20 @@ def test_a_record_its_run_statement_holds_for_is_policy_enforced_and_names_its_s
     )
     assert report.trust_root.trust_data_digest == digest(VECTOR_SIGNING_KEYS_FILE.read_bytes())
     assert report.run_statement.digest is not None and report.run_statement.listed_as == "subject"
+
+
+def test_a_report_shows_the_settings_of_a_run_statement_that_holds_for_the_record_and_of_no_other() -> None:
+    held = vector_report("iac", WITH_ITS_STATEMENT, verify_es256)
+    assert held.run_statement is not None and held.run_statement.settings is not None
+    assert held.run_statement.settings.expected_stages
+    for case in (
+        {"record": {"run_statement_case": "iac/statement_of_another_unit"}},
+        {"record": {"run_statement_case": "iac/statement_signed_with_a_revoked_key"}},
+        {"record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"}},
+    ):
+        report = vector_report("iac", case, verify_es256)
+        assert report.run_statement is not None and report.run_statement.settings is None
+    assert vector_report("iac", DEPLOYED, verify_es256).run_statement is None
 
 
 def test_the_source_identity_a_statement_holds_for_names_the_pipeline_definition_the_jobs_ran_from() -> None:
@@ -319,3 +334,37 @@ def test_the_report_names_how_many_units_the_run_was_held_to() -> None:
     none = vector_report("iac", case, verify_es256).run_statement
     assert none is not None and none.run is not None
     assert (none.run.ending, none.run.units) == ("closed", 0)
+
+
+def test_the_report_names_what_the_run_settings_do_with_an_exception_approved_by_the_run_starter() -> None:
+    recorded = vector_report("iac", WITH_ITS_STATEMENT, verify_es256).run_statement
+    assert recorded is not None and recorded.run is not None
+    assert recorded.run.exceptions_approved_by_the_run_starter == "recorded"
+    build = {
+        "record": {"vector": "image/tracked_run_build.json"},
+        "run_statement": {"vector": "image/tracked_run_build.json"},
+    }
+    run = vector_report("image", build, verify_es256).run_statement
+    assert run is not None and run.run is not None and run.run.exceptions_approved_by_the_run_starter is None
+
+
+def test_a_run_statement_that_records_such_exceptions_names_the_relied_on_one_whose_approver_is_not_linked() -> None:
+    case = "iac/statement_recording_an_approver_not_linked_to_the_run_starter"
+    report = vector_report("iac", {"record": {"run_statement_case": case}}, verify_es256)
+    assert report.trust_level.level == "policy_enforced"
+    assert (report.properties.exceptions.state, report.properties.exceptions.reason) == (
+        "claimed_by_record",
+        "served_exception_approver_not_linked_to_run_starter",
+    )
+
+
+def test_a_run_statement_that_refuses_such_exceptions_fails_the_exceptions_of_a_record_whose_copy_holds_one() -> None:
+    case = "iac/statement_refusing_run_starter_approvals_beside_a_copy_holding_one"
+    report = vector_report("iac", {"record": {"run_statement_case": case}}, verify_es256)
+    assert report.trust_level.level == "self_attested"
+    assert (report.properties.exceptions.state, report.properties.exceptions.reason) == (
+        "failed",
+        "exception_the_settings_refuse_served",
+    )
+    assert report.run_statement is not None
+    assert [problem.reason for problem in report.run_statement.problems] == ["exception_the_settings_refuse_served"]

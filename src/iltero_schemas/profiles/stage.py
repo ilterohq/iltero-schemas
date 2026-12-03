@@ -20,6 +20,7 @@ from iltero_schemas.models.common.assertion import COMBINATIONS, Stage, TargetKi
 from iltero_schemas.models.common.change_type import (
     CHANGE_TYPE_OF,
     CHECKED_CONTENT_KIND_OF,
+    EXTERNAL_IMAGE_SCAN_ACTIVITY,
     IAC_CHANGE_ACTIVITY,
     IAC_CHANGE_TYPE,
     IMAGE_BUILD_ACTIVITY,
@@ -118,6 +119,16 @@ IMAGE_POST_VERIFY = Profile(
     "image_post_verify", ALWAYS_REQUIRED_PARTS | {"change", "subject", "deployment", "drift_check"}, _SOURCE
 )
 
+# The input of a scan of an image another party built: the image, what the vulnerability scans of each of its platform
+# images found, and the commit and pipeline the server verified from the scan job's identity. A scan has no test report
+# and no attestation, which only a build has; the profile still allows those two parts, so an assertion about the
+# image release change type reads the same names at this stage for both activities.
+PLAN_SCANNED_IMAGE = Profile(
+    "plan_scanned_image",
+    ALWAYS_REQUIRED_PARTS | _SOURCE | {"subject", "artifact", "vulnerability_findings", "verified_source"},
+    frozenset({"tests", "attestation_outcome"}),
+)
+
 _IAC_BY_STAGE: dict[Stage, Profile] = {
     Stage.PLAN: PLAN_RESOURCE,
     Stage.PRE_DEPLOY: PRE_DEPLOY_CHANGE,
@@ -138,6 +149,7 @@ PROFILES: Mapping[tuple[ActivityName, Stage, TargetKind], Profile] = MappingProx
         # No assertion declares it: an assertion about a resource at plan is evaluated here for a postponed check.
         (IAC_CHANGE_ACTIVITY, Stage.POST_VERIFY, TargetKind.RESOURCE): POST_VERIFY_RESOURCE,
         (IMAGE_BUILD_ACTIVITY, Stage.PLAN, TargetKind.ARTIFACT): PLAN_ARTIFACT,
+        (EXTERNAL_IMAGE_SCAN_ACTIVITY, Stage.PLAN, TargetKind.ARTIFACT): PLAN_SCANNED_IMAGE,
         (IMAGE_DEPLOY_ACTIVITY, Stage.PRE_DEPLOY, TargetKind.CHANGE): IMAGE_PRE_DEPLOY,
         (IMAGE_DEPLOY_ACTIVITY, Stage.POST_DEPLOY, TargetKind.DEPLOYMENT): IMAGE_POST_DEPLOY,
         (IMAGE_DEPLOY_ACTIVITY, Stage.POST_VERIFY, TargetKind.DEPLOYMENT): IMAGE_POST_VERIFY,

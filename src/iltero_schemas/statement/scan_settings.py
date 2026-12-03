@@ -4,11 +4,13 @@
 A stage states its scanner groups and, when it holds vulnerability scans, the age limit, the databases they matched
 against and the scanner pin they ran under (``Activity.stated_scan_settings``). The groups and the age limit are
 compared with the run's settings. The databases and the pin are compared with the settings too, except for a unit that
-names the build the server accepted, an image deploy's: its databases and pin are those of that build, which the
+names the build the server accepted or the external image it accepted in place of a build, an image deploy's: its
+databases and pin are those of the cited scans of that build or of the scan run the acceptance names, which the
 statement signs in the unit. Each difference is a code of ``reasons`` and a sentence, both contract text.
 
-A tracked image build's plan stage, one that keeps scanner reports, also differs when a scan's report was written before
-the stage's token was issued, allowing ``RUNNER_CLOCK_ALLOWANCE_SECONDS`` for the runner's clock.
+The plan stage of a tracked image build or external image scan, which keeps scanner reports, also differs when a scan's
+report was written before the stage's token was issued, or after the run ended, allowing
+``RUNNER_CLOCK_ALLOWANCE_SECONDS`` for the runner's clock.
 """
 
 from __future__ import annotations
@@ -17,17 +19,19 @@ from typing import TYPE_CHECKING
 
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.image.build import ImageBuild
+from iltero_schemas.change_types.image.scan import ExternalImageScan
 from iltero_schemas.models.common.fields import NANOSECONDS_PER_SECOND, nanoseconds_between
 from iltero_schemas.models.image.served_databases import (
     ROLE_WORDS,
     SCANNER_WORDS,
-    served_by_accepted_build,
+    served_by_accepted_scans,
     served_by_settings,
     served_database_difference,
 )
 from iltero_schemas.models.image.vulnerability_scans import RUNNER_CLOCK_ALLOWANCE_SECONDS
 from iltero_schemas.statement.reasons import (
     SCANNER_PIN_DIFFERS,
+    SCANNER_REPORT_WRITTEN_AFTER_RUN_ENDED,
     SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED,
     SCANNER_REQUIREMENTS_DIFFER,
     VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS,
@@ -37,7 +41,7 @@ from iltero_schemas.statement.reasons import (
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR, StageRecord
     from iltero_schemas.models.common.run_statement import RunSettings, StageStatement
-    from iltero_schemas.models.image.deploy import AcceptedBuild
+    from iltero_schemas.models.image.deploy import AcceptedImageScans
 
 # A difference: its code and its sentence.
 Difference = tuple[str, str]
@@ -45,13 +49,18 @@ REPORT_BEFORE_THE_TOKEN = (
     "A scanner report of a tracked stage was written before the run's token was issued, allowing "
     f"{RUNNER_CLOCK_ALLOWANCE_SECONDS} seconds for the runner's clock: run the scan again in this stage."
 )
+REPORT_AFTER_THE_RUN_ENDED = (
+    "A scanner report of a tracked stage was written after the run ended, allowing "
+    f"{RUNNER_CLOCK_ALLOWANCE_SECONDS} seconds for the runner's clock, so it cannot be a report of this run's stage."
+)
 
 
 def scan_settings_differences(
-    car: CAR, stage: StageRecord, settings: RunSettings, build: AcceptedBuild | None
+    car: CAR, stage: StageRecord, settings: RunSettings, accepted: AcceptedImageScans | None
 ) -> list[Difference]:
     """How what ``stage`` says it was held to for its scanners differs from the run's ``settings`` and, for a unit
-    that names the ``build`` the server accepted, from that build's databases and scanner pin, in the order
+    that names the build or external image the server accepted (``accepted``, the scans it cites), from the databases
+    and scanner pin of those scans, in the order
     ``differences`` describes; nothing for a stage that says nothing of them."""
     stated = ACTIVITIES[car.change.activity].stated_scan_settings(car, stage.stage)
     if stated is None:
@@ -65,11 +74,11 @@ def scan_settings_differences(
     scans = stated.vulnerability_scans
     if scans is None:
         return found
-    if build is None:
+    if accepted is None:
         served = served_by_settings(settings.vulnerability_databases)
         pin, where = settings.scanner_pin_digest, "the run's settings"
     else:
-        served, pin, where = served_by_accepted_build(build), build.scanner_pin_digest, "the accepted build"
+        served, pin, where = served_by_accepted_scans(accepted), accepted.scanner_pin_digest, accepted.described_as
     for stated_database in scans.databases:
         database = stated_database.database
         differs = served_database_difference(stated_database.tool, database, served, where)
@@ -89,16 +98,31 @@ def scan_settings_differences(
     return found
 
 
+def _kept_report_times(car: CAR, stage: StageRecord) -> list[str]:
+    """The times the reports kept by ``stage`` say they were written, when it is the stage of an image build or an
+    external image scan that keeps scanner reports; none otherwise."""
+    scans = car.change.vulnerability_scans if isinstance(car.change, ImageBuild | ExternalImageScan) else None
+    if scans is None or stage.stage not in ACTIVITIES[car.change.activity].stages_that_keep_scanner_reports:
+        return []
+    return [scan.report_time for scan in scans.scans if scan.report_time is not None]
+
+
 def scanner_report_before_the_token(car: CAR, stage: StageRecord, signed: StageStatement) -> list[Difference]:
     """The difference of an image build's ``stage``, one that keeps scanner reports, a scan of which kept a report
     written before the stage's token was issued, allowing for the runner's clock, to the nanosecond in UTC; none
     otherwise."""
-    scans = car.change.vulnerability_scans if isinstance(car.change, ImageBuild) else None
-    if scans is None or stage.stage not in ACTIVITIES[car.change.activity].stages_that_keep_scanner_reports:
-        return []
     allowance = RUNNER_CLOCK_ALLOWANCE_SECONDS * NANOSECONDS_PER_SECOND
     early = any(
-        scan.report_time is not None and nanoseconds_between(scan.report_time, signed.token_issued_at) > allowance
-        for scan in scans.scans
+        nanoseconds_between(report_time, signed.token_issued_at) > allowance
+        for report_time in _kept_report_times(car, stage)
     )
     return [(SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED, REPORT_BEFORE_THE_TOKEN)] if early else []
+
+
+def scanner_report_after_the_run_ended(car: CAR, stage: StageRecord, ended_at: str) -> list[Difference]:
+    """The difference of an image build's ``stage``, one that keeps scanner reports, a scan of which kept a report
+    written after the run ended at the timestamp ``ended_at``, allowing for the runner's clock, to the nanosecond in
+    UTC; none otherwise."""
+    allowance = RUNNER_CLOCK_ALLOWANCE_SECONDS * NANOSECONDS_PER_SECOND
+    late = any(nanoseconds_between(ended_at, report_time) > allowance for report_time in _kept_report_times(car, stage))
+    return [(SCANNER_REPORT_WRITTEN_AFTER_RUN_ENDED, REPORT_AFTER_THE_RUN_ENDED)] if late else []

@@ -72,7 +72,7 @@ class CitedScan(StrictModel):
         if self.run_details.tool != self.tool:
             raise ValueError("a cited scan's run details are of the scan's own scanner")
         if self.run_details.ran_by != ILTERO_CLI:
-            raise ValueError("a cited scan is one the Iltero CLI ran in a tracked build")
+            raise ValueError("a cited scan is one the Iltero CLI ran in a tracked run")
         if (self.package_counts is not None) != (self.tool == GRYPE):
             raise ValueError("a cited scan cites a package counts document exactly when it is a Grype scan")
         if self.platform_manifest.media_type not in MANIFEST_MEDIA_TYPES:
@@ -88,7 +88,7 @@ class CitedScan(StrictModel):
         check_reasons_in_order(self.reasons)
         if PLATFORM_IMAGE_NOT_SCANNED in self.reasons or set(self.reasons) & set(REFUSED_IN_A_TRACKED_RUN):
             raise ValueError(
-                "a cited scan kept its report, and gives no reason a tracked build's record is refused for: "
+                "a cited scan kept its report, and gives no reason a tracked run's record is refused for: "
                 f"{', '.join(REFUSED_IN_A_TRACKED_RUN)}"
             )
         return self
@@ -157,3 +157,26 @@ def cited_files(platform_images: Sequence[PlatformImageScans]) -> list[CitedScan
         if scan.package_counts is not None:
             found.append(CitedScanFile(where, "package_counts", scan.package_counts))
     return found
+
+
+SCANNED_PLATFORM_IMAGES = (
+    "vulnerability_scans names each platform image once, sorted by digest: those platform_digests lists, or the image "
+    "itself for an image pushed as a single manifest"
+)
+
+
+def check_scanned_platform_images(
+    platform_digests: Sequence[str], platform_images: Sequence[PlatformImageScans], image_digest: str | None
+) -> None:
+    """Raise ``ValueError`` unless ``platform_images`` name each of ``platform_digests`` once, in that order, or, for an
+    image pushed as a single manifest (no platform digests), one platform image: the image itself when its digest
+    ``image_digest`` is known (None when it is not yet)."""
+    scanned = [entry.platform_digest for entry in platform_images]
+    if platform_digests:
+        names_the_wrong_images = scanned != list(platform_digests)
+    else:
+        names_the_wrong_images = len(scanned) != 1
+    if names_the_wrong_images:
+        raise ValueError(SCANNED_PLATFORM_IMAGES)
+    if image_digest is not None and not platform_digests and scanned[0] != image_digest:
+        raise ValueError(SCANNED_PLATFORM_IMAGES)

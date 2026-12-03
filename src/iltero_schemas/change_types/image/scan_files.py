@@ -1,10 +1,10 @@
-"""Reading the files of an image's vulnerability scans, as both image activities do: an image build's plan stage, which
-keeps them, and an image deploy's pre-deploy stage, which cites the accepted build's.
+"""Reading the files of an image's vulnerability scans, as the image activities do: the plan stage of an image build or
+of an external image scan, which keeps them, and an image deploy's pre-deploy stage, which cites the accepted build's.
 
-``check_kept_document`` and ``check_kept_manifest`` are the register rules a kept report, package counts document and
-platform image's manifest hold. ``ScanReader`` reads each file as the stage sent it, within its limits and against the
-record's redaction policy, noting each problem it meets. ``input_problems`` lists each kept evaluation input of a stage
-whose part ``vulnerability_findings`` is not the one the files give.
+``check_raw_index``, ``check_kept_document`` and ``check_kept_manifest`` are the register rules the raw index, a kept
+report, a package counts document and a platform image's manifest hold. ``ScanReader`` reads each file as the stage sent
+it, within its limits and against the record's redaction policy, noting each problem it meets. ``input_problems``
+lists each kept evaluation input of a stage whose part ``vulnerability_findings`` is not the one the files give.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from iltero_schemas.change_types.common.evidence import JSON_MEDIA_TYPE, given_f
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.fields import OPENED_BY_THE_SERVER, nanoseconds_between
 from iltero_schemas.models.common.kept_input_reader import read_kept_input
+from iltero_schemas.models.image.naming import INDEX_MEDIA_TYPES
 from iltero_schemas.models.image.package_counts import PackageCounts, PackageCountsError, read_package_counts
 from iltero_schemas.models.image.platform_manifest import (
     MANIFEST_MEDIA_TYPES,
@@ -55,6 +56,17 @@ def check_kept_document(ref: EvidenceRef, what: str) -> None:
     JSON."""
     if ref.media_type != JSON_MEDIA_TYPE or ref.canonicalization != CANONICALIZATION:
         raise ValueError(f"{what} is kept as canonical JSON ({CANONICALIZATION}), a file of type {JSON_MEDIA_TYPE}")
+
+
+def check_raw_index(ref: EvidenceRef, image_digest: str) -> None:
+    """Raise ``ValueError`` unless ``ref``, the register entry of the raw index of the image whose digest is
+    ``image_digest``, is an index file kept as the pipeline gave it, whose digest is the image's."""
+    if ref.media_type not in INDEX_MEDIA_TYPES:
+        raise ValueError(f"the raw index is a file of type {' or '.join(sorted(INDEX_MEDIA_TYPES))}")
+    if ref.digest != image_digest:
+        raise ValueError("the raw index's digest is the image's digest")
+    if ref.redaction_policy is not None:
+        raise ValueError("the raw index is kept as the pipeline gave it, so its digest is the image's own")
 
 
 def check_kept_manifest(ref: EvidenceRef, platform_digest: str) -> None:

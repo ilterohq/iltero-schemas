@@ -12,6 +12,7 @@ import pytest
 
 from iltero_schemas.change_types.common.activity import Activity
 from iltero_schemas.change_types.common.registry import ACTIVITIES
+from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.models.common import pinned_scanner
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.pinned_scanner import (
@@ -19,6 +20,8 @@ from iltero_schemas.models.common.pinned_scanner import (
     scanner_pin_coverage_problems,
     unpinned_scanners,
 )
+from iltero_schemas.models.image.cited_scans import cited_scans
+from iltero_schemas.models.image.deploy import accepted_image_scans
 from iltero_schemas.scanners.common.pin import SCANNER_PIN
 from tests.conftest import VECTORS
 from tests.records import ran_by_the_cli
@@ -167,7 +170,7 @@ def test_each_run_is_compared_with_the_runs_of_its_record_s_activity(monkeypatch
 
 def test_a_scanner_only_activities_that_keep_no_scanner_reports_name_may_be_left_unpinned() -> None:
     unpinned = unpinned_scanners(dataclasses.replace(SCANNER_PIN, programs={}), ACTIVITIES)
-    assert unpinned["trivy"] == ("iac_change", "image_build", "image_deploy")
+    assert unpinned["trivy"] == ("external_image_scan", "iac_change", "image_build", "image_deploy")
     assert unpinned_scanners(SCANNER_PIN, ACTIVITIES) == {}
     assert scanner_pin_coverage_problems(SCANNER_PIN, ACTIVITIES) == []
     kept_none = {
@@ -179,14 +182,17 @@ def test_a_scanner_only_activities_that_keep_no_scanner_reports_name_may_be_left
 
 def test_the_pin_holds_every_scanner_an_activity_that_keeps_scanner_reports_may_name() -> None:
     assert scanner_pin_coverage_problems(dataclasses.replace(SCANNER_PIN, programs={}), ACTIVITIES) == [
+        "the scanner pin holds no release of grype, which a record of external_image_scan may name a run of",
         "the scanner pin holds no release of grype, which a record of image_build may name a run of",
         "the scanner pin holds no release of grype, which a record of image_deploy may name a run of",
+        "the scanner pin holds no release of trivy, which a record of external_image_scan may name a run of",
         "the scanner pin holds no release of trivy, which a record of iac_change may name a run of",
         "the scanner pin holds no release of trivy, which a record of image_build may name a run of",
         "the scanner pin holds no release of trivy, which a record of image_deploy may name a run of",
     ]
     without_grype = dataclasses.replace(SCANNER_PIN, programs={"trivy": SCANNER_PIN.programs["trivy"]})
     assert scanner_pin_coverage_problems(without_grype, ACTIVITIES) == [
+        "the scanner pin holds no release of grype, which a record of external_image_scan may name a run of",
         "the scanner pin holds no release of grype, which a record of image_build may name a run of",
         "the scanner pin holds no release of grype, which a record of image_deploy may name a run of",
     ]
@@ -214,6 +220,11 @@ def _hook_finds_every_kept_scanner_report(activity: Activity, car: CAR) -> bool:
     """Whether ``activity``'s hook finds each scanner report the stages of ``car`` keep, so none is left out of the
     pin check."""
     kept = sum(len(record.scanners.reports) for record in car.stages.values() if record.scanners is not None)
+    scans = getattr(car.change, "vulnerability_scans", None)
+    kept += sum(1 for scan in (scans.scans if scans is not None else []) if scan.run_details is not None)
+    # A deploy cites the scans of its accepted build, or of the scan run its acceptance of an external image names.
+    accepted = accepted_image_scans(car.change) if isinstance(car.change, ImageDeploy) else None
+    kept += sum(1 for _ in cited_scans(accepted.vulnerability_scans or [])) if accepted is not None else 0
     return len(activity.recorded_scanner_runs(car)) == kept
 
 

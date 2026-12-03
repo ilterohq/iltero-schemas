@@ -7,7 +7,8 @@ the server found by the digest and accepted for the environment; the record
 keeps what the server served, and a run the tool opened names none. The
 pre-deploy stage checks that there is one: it fails without it in a run the
 server opened, and is unknown in a run the tool opened. When the accepted
-build names the vulnerability scans of its platform images, the pre-deploy
+build names the vulnerability scans of its platform images, or the acceptance
+of an external image names the scan run the server chose (``ExternalImageScanRun``), the pre-deploy
 stage cites their files (``cited_scan_checks``) and works out what they found
 at the deploy (``cited_scan_problems``). After the
 deployment the pipeline reports the image it deployed, and at post-verify what
@@ -23,6 +24,7 @@ from pydantic import model_validator
 
 from iltero_schemas.assertions.paths import (
     BUILD_ACCEPTED_FOR_ENVIRONMENT_ID,
+    EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID,
     REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID,
     RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID,
 )
@@ -51,6 +53,7 @@ from iltero_schemas.models.image.deploy import (
     check_accepted_build,
     check_compared,
 )
+from iltero_schemas.models.image.external_images import AcceptedExternalImage, check_external_image_of
 from iltero_schemas.models.image.scanner_tools import IMAGE_SCANNER_TOOLS
 from iltero_schemas.scanners.image.runs import IMAGE_SCANNER_RUNS
 
@@ -65,6 +68,11 @@ if TYPE_CHECKING:
     from iltero_schemas.models.image.vulnerability_exceptions import ExceptedFindingsFailure
 
 
+# The two built-in checks of how the environment accepted the image: a build Iltero recorded, or an external image
+# accepted by its digest. In a run the server opened, exactly one applies.
+ACCEPTANCE_CHECK_IDS = frozenset({BUILD_ACCEPTED_FOR_ENVIRONMENT_ID, EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID})
+
+
 class ImageDeploy(StrictModel):
     """One deployment of a built image: the image, the build the server accepted, and what the pipeline reported."""
 
@@ -74,9 +82,12 @@ class ImageDeploy(StrictModel):
     image: ImageRef
     # Null when no server opened the run, or the server accepted no build of the image for the environment.
     build: AcceptedBuild | None
+    # The acceptance of an image whose build Iltero did not record, which the server served: null when no server
+    # opened the run, or it served none, which it never does beside a build.
+    accepted_external_image: AcceptedExternalImage | None
     # The scanner groups and database age limit the environment holds the deploy's vulnerability checks to, as the
     # record states them; a reader compares them with the run statement's settings. Set exactly when the server opened
-    # the run and accepted a build of the image, whether or not the build names vulnerability scans
+    # the run and accepted a build of the image or an external image, whether or not it names vulnerability scans
     # (``check_cited_scans``).
     vulnerability_scan_settings: VulnerabilityScanSettings | None
     # Null until the post-deploy stage has reported.
@@ -88,6 +99,10 @@ class ImageDeploy(StrictModel):
     def _build_of_the_image(self) -> ImageDeploy:
         if self.build is not None:
             check_accepted_build(self.image.digest, self.build)
+        if self.accepted_external_image is not None:
+            if self.build is not None:
+                raise ValueError("an image deploy names an accepted build or an accepted external image, never both")
+            check_external_image_of(self.image.repository, self.image.digest, self.accepted_external_image)
         return self
 
 
@@ -168,32 +183,37 @@ def _opened_by_server(car: CAR) -> bool:
     return car.run.opened_by == "server"
 
 
-def _check_accepted_build_check(car: CAR) -> None:
-    """The accepted build check did not run, or ended in an error, only for a fault of the evaluator, since it always
-    has the change; on a run the tool opened it is unknown for want of the server's reply."""
+def _check_accepted_build_checks(car: CAR) -> None:
+    """The two checks of how the environment accepted the image (``_expected_statuses``) did not run, or ended in an
+    error, only for a fault of the evaluator, since they always have the change; on a run the tool opened each is
+    unknown for want of the server's reply."""
     opened_by_tool = not _opened_by_server(car)
     for event in car.events:
-        if event.assertion.id != BUILD_ACCEPTED_FOR_ENVIRONMENT_ID:
+        assertion_id = event.assertion.id
+        if assertion_id not in ACCEPTANCE_CHECK_IDS:
             continue
         status, reason = event.evaluation.status, event.evaluation.status_reason
         if status in EVALUATOR_FAULT_REASONS:
             if reason not in EVALUATOR_FAULT_REASONS[status]:
                 raise ValueError(
-                    f"{BUILD_ACCEPTED_FOR_ENVIRONMENT_ID} is {status} only for a fault of the evaluator, "
+                    f"{assertion_id} is {status} only for a fault of the evaluator, "
                     "never for want of the change or its reply"
                 )
         elif opened_by_tool and (status, reason) != ("unknown", "not_supplied_by_the_server"):
             raise ValueError(
-                f"{BUILD_ACCEPTED_FOR_ENVIRONMENT_ID} is unknown with reason not_supplied_by_the_server on a run the "
-                "tool opened: only the server accepts a build for the environment"
+                f"{assertion_id} is unknown with reason not_supplied_by_the_server on a run the "
+                "tool opened: only the server accepts a build or an external image for the environment"
             )
 
 
 def _check_record(car: CAR) -> None:
     deploy = _body(car)
-    if not _opened_by_server(car) and deploy.build is not None:
-        raise ValueError("a run the tool opened names no build: only the server accepts one for the environment")
-    _check_accepted_build_check(car)
+    if not _opened_by_server(car) and (deploy.build is not None or deploy.accepted_external_image is not None):
+        raise ValueError(
+            "a run the tool opened names no build and no accepted external image: only the server accepts one for the "
+            "environment"
+        )
+    _check_accepted_build_checks(car)
     _check_tag(car, deploy)
     _check_deployment(car, deploy)
     _check_drift_check(car, deploy)
@@ -215,11 +235,11 @@ def _change_digest_problems(car: CAR) -> list[tuple[str, str]]:
 
 def running_image_status(image_digest: str, platform_digests: list[str] | None, check: ImageDriftCheck) -> str:
     """The status ``RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE`` must give, given the deployed image's digest and the accepted
-    build's platform digests (None without an accepted build).
+    build's or accepted external image's platform digests (None without either).
 
     Fail when the rollout had not finished, the live pods read are not the ones it calls for, the template compares
     no container, no live pod has a compared container, or one runs an image the change does not name; unknown when
-    such a digest is not known or there is no accepted build to name the platform images.
+    such a digest is not known or there is no accepted build or external image to name the platform images.
     """
     live = [entry for entry in check.containers_read if entry.pod_state == "live" and entry.compared]
     digests = {entry.digest for entry in live if isinstance(entry.digest, str)} - {image_digest}
@@ -237,6 +257,14 @@ def running_image_status(image_digest: str, platform_digests: list[str] | None, 
     return "pass"
 
 
+def platform_digests_of(deploy: ImageDeploy) -> list[str] | None:
+    """The platform images the deployed image has by the server's word: the accepted build's or the accepted external
+    image's; None when the server accepted neither."""
+    if deploy.build is not None:
+        return deploy.build.platform_digests
+    return deploy.accepted_external_image.platform_digests if deploy.accepted_external_image is not None else None
+
+
 def _expected_statuses(car: CAR) -> dict[str, str]:
     """The status each built-in check must have, recomputed from what the record holds: in a run the server opened,
     whether it accepted a build of the image (a run the tool opened is held to unknown by its structure); whether the
@@ -244,14 +272,18 @@ def _expected_statuses(car: CAR) -> dict[str, str]:
     deploy = _body(car)
     expected: dict[str, str] = {}
     if _opened_by_server(car):
-        expected[BUILD_ACCEPTED_FOR_ENVIRONMENT_ID] = "pass" if deploy.build is not None else "fail"
+        accepted = deploy.accepted_external_image is not None
+        expected[BUILD_ACCEPTED_FOR_ENVIRONMENT_ID] = (
+            "not_applicable" if accepted else "pass" if deploy.build is not None else "fail"
+        )
+        expected[EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID] = "pass" if accepted else "not_applicable"
     if deploy.deployment is not None:
         deployed = (deploy.deployment.repository, deploy.deployment.digest)
         expected[REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID] = (
             "pass" if deployed == (deploy.image.repository, deploy.image.digest) else "fail"
         )
     if deploy.drift_check is not None:
-        platforms = deploy.build.platform_digests if deploy.build is not None else None
+        platforms = platform_digests_of(deploy)
         expected[RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID] = running_image_status(
             deploy.image.digest, platforms, deploy.drift_check
         )
@@ -315,7 +347,7 @@ IMAGE_DEPLOY = Activity(
     stated_scan_settings=_stated_scan_settings,
     vulnerability_database_settings="age_limit_only",
     stages_whose_checks_scanner_results_decide=frozenset(),
-    # The pre-deploy stage applies served exceptions to the failed checks of the deployed build's findings, at the
+    # The pre-deploy stage applies served exceptions to the failed checks of the deployed image's findings, at the
     # server's time.
     stage_that_applies_served_exceptions=Stage.PRE_DEPLOY,
     served_exception_coverage=_served_exception_coverage,
@@ -326,7 +358,7 @@ IMAGE_DEPLOY = Activity(
     carried_out_matches_checked=(REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID, Stage.POST_DEPLOY),
     always_evaluated=MappingProxyType(
         {
-            Stage.PRE_DEPLOY: frozenset({BUILD_ACCEPTED_FOR_ENVIRONMENT_ID}),
+            Stage.PRE_DEPLOY: ACCEPTANCE_CHECK_IDS,
             Stage.POST_DEPLOY: frozenset({REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID}),
             Stage.POST_VERIFY: frozenset({RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID}),
         }

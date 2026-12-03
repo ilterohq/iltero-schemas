@@ -90,6 +90,9 @@ ANOTHER_UNIT: Final = "another_unit"
 ANOTHER_ACTIVITY: Final = "another_activity"
 ANOTHER_ENVIRONMENT: Final = "another_environment"
 ANOTHER_BUILD: Final = "another_build"
+ANOTHER_EXTERNAL_IMAGE: Final = "another_external_image"
+# A record of an external image scan names another image than the one the run was opened to scan.
+ANOTHER_SCANNED_IMAGE: Final = "another_scanned_image"
 RECORD_NOT_LISTED: Final = "record_not_listed"
 RECORD_REFUSED_BY_THE_SERVER: Final = "record_refused_by_the_server"
 RECORD_IS_A_CONFLICTING_UPLOAD: Final = "record_is_a_conflicting_upload"
@@ -97,6 +100,8 @@ RUN_NOT_OPENED_BY_THE_SERVER: Final = "run_not_opened_by_the_server"
 REFERENCE_TIME_DIFFERS: Final = "reference_time_differs"
 BUNDLE_DIFFERS: Final = "bundle_differs"
 ENFORCEMENT_MODE_DIFFERS: Final = "enforcement_mode_differs"
+# A stage names other checks enforced in advisory mode than the run's settings list.
+CHECKS_ENFORCED_IN_ADVISORY_MODE_DIFFER: Final = "checks_enforced_in_advisory_mode_differ"
 SCANNER_CHECK_MAPPING_DIFFERS: Final = "scanner_check_mapping_differs"
 BUNDLE_OF_ANOTHER_SERVER: Final = "bundle_of_another_server"
 STAGE_NOT_LISTED: Final = "stage_not_listed"
@@ -113,6 +118,8 @@ EXPECTED_STAGES_DIFFER: Final = "expected_stages_differ"
 # those the run's settings name.
 ALLOWED_PIPELINE_DEFINITIONS_DIFFER: Final = "allowed_pipeline_definitions_differ"
 SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED: Final = "scanner_report_written_before_token_issued"  # noqa: S105
+# An image build's scanner report was written after the run ended, which no report of the run's stage can be.
+SCANNER_REPORT_WRITTEN_AFTER_RUN_ENDED: Final = "scanner_report_written_after_run_ended"
 # The statement says the server issued a stage its reply before it issued the stage's token, which it never does.
 REPLY_ISSUED_BEFORE_TOKEN_ISSUED: Final = "reply_issued_before_token_issued"  # noqa: S105
 # What a stage says it was held to for its scanners (``Activity.stated_scan_settings``) is not what the run's settings
@@ -122,6 +129,9 @@ SCANNER_REQUIREMENTS_DIFFER: Final = "scanner_requirements_differ"
 VULNERABILITY_DATABASE_DIFFERS: Final = "vulnerability_database_differs"
 VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS: Final = "vulnerability_database_age_limit_differs"
 SCANNER_PIN_DIFFERS: Final = "scanner_pin_differs"
+# The run's settings refuse an exception approved by the person who started the run, or by someone the server could not
+# tell apart from them, and a stage's kept copy of its served exceptions holds one.
+EXCEPTION_THE_SETTINGS_REFUSE_SERVED: Final = "exception_the_settings_refuse_served"
 RECORD_DIFFERENCES: Final = frozenset(
     {
         ANOTHER_RUN,
@@ -129,6 +139,8 @@ RECORD_DIFFERENCES: Final = frozenset(
         ANOTHER_ACTIVITY,
         ANOTHER_ENVIRONMENT,
         ANOTHER_BUILD,
+        ANOTHER_EXTERNAL_IMAGE,
+        ANOTHER_SCANNED_IMAGE,
         RECORD_NOT_LISTED,
         RECORD_REFUSED_BY_THE_SERVER,
         RECORD_IS_A_CONFLICTING_UPLOAD,
@@ -138,6 +150,7 @@ RECORD_DIFFERENCES: Final = frozenset(
         BUNDLE_DIFFERS,
         BUNDLE_OF_ANOTHER_SERVER,
         ENFORCEMENT_MODE_DIFFERS,
+        CHECKS_ENFORCED_IN_ADVISORY_MODE_DIFFER,
         SCANNER_CHECK_MAPPING_DIFFERS,
         SERVED_PART_DIFFERS,
         CI_JOB_DIFFERS,
@@ -147,11 +160,13 @@ RECORD_DIFFERENCES: Final = frozenset(
         EXPECTED_STAGES_DIFFER,
         ALLOWED_PIPELINE_DEFINITIONS_DIFFER,
         SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED,
+        SCANNER_REPORT_WRITTEN_AFTER_RUN_ENDED,
         REPLY_ISSUED_BEFORE_TOKEN_ISSUED,
         SCANNER_REQUIREMENTS_DIFFER,
         VULNERABILITY_DATABASE_DIFFERS,
         VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS,
         SCANNER_PIN_DIFFERS,
+        EXCEPTION_THE_SETTINGS_REFUSE_SERVED,
     }
 )
 
@@ -162,11 +177,19 @@ RECORD_NOT_THE_ONE_THAT_COUNTS: Final = "record_not_the_one_that_counts"
 RECORD_MAY_HAVE_BEEN_REFUSED_FOR_THE_UPLOAD_BUDGET: Final = "record_may_have_been_refused_for_the_upload_budget"
 # The record's upload is the one that exceeded the run's upload budget.
 RECORD_EXCEEDED_THE_UPLOAD_BUDGET: Final = "record_exceeded_the_upload_budget"
+# The record's image was accepted by its digest in place of an accepted build, and no scan of it can be read.
+EXTERNAL_IMAGE_ACCEPTED_BY_ITS_DIGEST: Final = "external_image_accepted_by_its_digest"
+# The record's image was accepted by its digest in place of an accepted build, and its vulnerability checks read the
+# most recent scan run of that digest that read every platform image without an undecided result, or the most recent
+# one when none did.
+EXTERNAL_IMAGE_SCANNED: Final = "external_image_scanned"
 RECORD_NOTES: Final = frozenset(
     {
         RECORD_NOT_THE_ONE_THAT_COUNTS,
         RECORD_MAY_HAVE_BEEN_REFUSED_FOR_THE_UPLOAD_BUDGET,
         RECORD_EXCEEDED_THE_UPLOAD_BUDGET,
+        EXTERNAL_IMAGE_ACCEPTED_BY_ITS_DIGEST,
+        EXTERNAL_IMAGE_SCANNED,
     }
 )
 

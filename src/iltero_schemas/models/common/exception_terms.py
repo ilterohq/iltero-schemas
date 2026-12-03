@@ -78,15 +78,26 @@ class ExceptionTerms(Protocol):
 AnyException = TypeVar("AnyException", bound=ExceptionTerms)
 
 
+def duration_problem(starts: str, ends: str) -> Literal["not_after_the_start", "too_long"] | None:
+    """What is wrong with a time that runs from ``starts`` to ``ends``, whether an exception's or an accepted external
+    image's: it ends no later than it starts, or it lasts more than ``MAX_EXCEPTION_DAYS``; None when it is neither."""
+    first, last = parse_timestamp(starts), parse_timestamp(ends)
+    if last <= first:
+        return "not_after_the_start"
+    if (last[0] - first[0], last[1]) > (MAX_EXCEPTION_DURATION, first[1]):
+        return "too_long"
+    return None
+
+
 def check_exception(exception: ExceptionTerms) -> None:
     """Raise ``ValueError`` unless ``exception`` follows the rules every exception follows: it never covers a built-in
     assertion, and it ends after it starts and at most ``MAX_EXCEPTION_DAYS`` later."""
     if exception.scope.assertion.id in BUILT_IN_IDS:
         raise ValueError("an exception never covers a built-in assertion: what it records is never waived")
-    ends, starts = parse_timestamp(exception.expires_at), parse_timestamp(exception.valid_from)
-    if ends <= starts:
+    problem = duration_problem(exception.valid_from, exception.expires_at)
+    if problem == "not_after_the_start":
         raise ValueError("an exception expires after it starts")
-    if (ends[0] - starts[0], ends[1]) > (MAX_EXCEPTION_DURATION, starts[1]):
+    if problem == "too_long":
         raise ValueError(f"an exception lasts at most {MAX_EXCEPTION_DAYS} days from when it starts")
 
 
@@ -161,3 +172,19 @@ def why_not_in_force(about: Iterable[ExceptionTerms], environment: str | None, a
     if all(parse_timestamp(exception.expires_at) < parse_timestamp(at) for exception in here):
         return "expired"
     return "not_yet_in_force"
+
+
+def near_miss_exception(
+    about: Sequence[AnyException], reason: NotInForceReason, environment: str | None, at: str
+) -> AnyException:
+    """The exception a note about ``reason`` names, among ``about`` (never empty), the exceptions about a result's
+    assertion and what it covers: for ``expired``, the one of ``environment`` that ended last; for ``not_yet_in_force``,
+    the one of ``environment`` that starts next after ``at``; otherwise the one with the smallest id, so the choice
+    never depends on the order they are given in."""
+    here = [exception for exception in about if exception.scope.environment == environment]
+    if reason == "expired":
+        return max(here, key=lambda exception: (parse_timestamp(exception.expires_at), exception.id))
+    if reason == "not_yet_in_force":
+        later = [exception for exception in here if parse_timestamp(exception.valid_from) > parse_timestamp(at)]
+        return min(later, key=lambda exception: (parse_timestamp(exception.valid_from), exception.id))
+    return min(about, key=lambda exception: exception.id)

@@ -30,6 +30,7 @@ from tests.statements import (
     differences_of,
     record_of,
     sets_in_predicate,
+    statement_files,
     statement_parts,
 )
 
@@ -188,7 +189,7 @@ def test_a_part_the_server_signed_that_the_record_keeps_no_copy_of_is_returned_a
 
 
 def test_the_ci_job_of_the_evaluation_inputs_is_not_compared_when_a_kept_input_is_not_given() -> None:
-    found = compare_with_statement(lambda _subjects, _predicate: None, inputs={})
+    found = compare_with_statement(lambda _subjects, _predicate: None, files=statement_files(inputs={}))
     assert found.differences == []
     assert {part.part for part in found.not_compared} == {CI_JOB_OF_THE_EVALUATION_INPUTS}
     assert {part.stage for part in found.not_compared} >= {"pre_deploy"}
@@ -207,7 +208,7 @@ def test_a_differing_input_before_a_missing_one_still_leaves_the_ci_job_not_comp
     edit = sets_in_predicate(
         ["units", 0, "stages", PRE_DEPLOY, "ci_job", "commit"], "a1b2c3d000000000000000000000000000000000"
     )
-    found = compare_with_statement(edit, inputs=kept)
+    found = compare_with_statement(edit, files=statement_files(inputs=kept))
     assert "verified_source_differs" in [difference.reason for difference in found.differences]
     assert ("pre_deploy", CI_JOB_OF_THE_EVALUATION_INPUTS) in [(part.stage, part.part) for part in found.not_compared]
 
@@ -289,7 +290,7 @@ def test_a_kept_input_naming_another_job_definition_than_the_signed_ci_job_diffe
             if ref["digest"] == old:
                 ref.update(digest=digest(data), size_bytes=len(data))
     changed = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
-    found = compare_with_statement(lambda _s, _p: None, car=changed, inputs=inputs)
+    found = compare_with_statement(lambda _s, _p: None, car=changed, files=statement_files(inputs=inputs))
     # The changed record is not the one the statement names, so it is not listed either.
     assert [difference.reason for difference in found.differences] == ["record_not_listed", "verified_source_differs"]
     assert found.differences[1].problem == (
@@ -339,6 +340,7 @@ def test_every_server_reference_time_an_activity_binds_is_a_stage_of_the_activit
         "iac_change": {Stage.PLAN: "token_issued_at", Stage.PRE_DEPLOY: "reply_issued_at"},
         "image_build": {Stage.PLAN: "token_issued_at"},
         "image_deploy": {Stage.PRE_DEPLOY: "reply_issued_at"},
+        "external_image_scan": {Stage.PLAN: "token_issued_at"},
     }
 
 
@@ -405,6 +407,9 @@ def test_the_bundle_enforcement_mode_and_scanner_check_mapping_are_compared_with
         differences_of(sets_in_predicate(["settings", "enforcement_mode"], "advisory"))
         == ["enforcement_mode_differs"] * 2
     )
+    chosen = sorted([*ACTIVITIES["iac_change"].enforced_in_advisory_mode, "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC"])
+    listed = sets_in_predicate(["settings", "checks_enforced_in_advisory_mode"], chosen)
+    assert differences_of(listed) == ["checks_enforced_in_advisory_mode_differ"] * 2
     scanned = "iac/tracked_run_scanned_with_the_served_mapping.json"
     edit = sets_in_predicate(["settings", "scanner_check_mapping_descriptor_digest"], OTHER)
     assert differences_of(edit, scanned) == ["scanner_check_mapping_differs"]

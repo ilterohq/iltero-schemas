@@ -1,5 +1,5 @@
-"""The ``scanner_reports`` results an image build or deploy gives (``Activity.scanner_reports_results``), from its
-vulnerability scans and the files its stages kept.
+"""The ``scanner_reports`` results an image build, an external image scan or a deploy gives
+(``Activity.scanner_reports_results``), from its vulnerability scans and the files its stages kept.
 
 For both, ``kept_files_do_not_give_the_verdicts`` when the vulnerability findings the record holds do not follow from
 the kept scan files (``vulnerability_scan_problems.image_scan_problems``, ``cited_scan_problems.cited_scan_problems``),
@@ -11,12 +11,12 @@ report does not show the settings it ran with, while a Grype report states its o
 the tool opened gives ``vulnerability_database_stated_by_record``: no server served the databases it names. Then
 ``ran_by_pipeline`` or ``ran_by_iltero_cli``, and ``no_scanner_report`` for a build no scan of which kept a report.
 
-A deploy reads the scans of the build the server accepted. In a run the tool opened no server accepted one:
-``run_opened_locally``. Otherwise it is held to its environment's groups whether or not its build names scans: a group
-no member of which read a platform image, every platform image when the build names no scans, gives
-``scanner_requirement_not_met_for_a_platform_image``. Then ``ran_by_iltero_cli`` when the build names a scan that kept a
-report, which only the Iltero CLI runs in a tracked build, and ``no_scanner_report`` when it names none. An image deploy
-never gives ``not_in_activity``.
+A deploy reads the scans of the build the server accepted, or of the scan run its acceptance of an external image
+names. In a run the tool opened no server accepted one: ``run_opened_locally``. Otherwise it is held to its
+environment's groups whether or not the acceptance names scans: a group no member of which read a platform image, every
+platform image when it names no scans, gives ``scanner_requirement_not_met_for_a_platform_image``. Then
+``ran_by_iltero_cli`` when it names a scan that kept a report, which only the Iltero CLI runs in a tracked run, and
+``no_scanner_report`` when it names none. An image deploy never gives ``not_in_activity``.
 """
 
 from __future__ import annotations
@@ -30,11 +30,12 @@ from iltero_schemas.models.common.fields import OPENED_BY_THE_SERVER
 from iltero_schemas.models.common.scanners import PIPELINE
 from iltero_schemas.models.common.verification_states import first_problem_detail
 from iltero_schemas.models.image.cited_scans import PlatformImageScans
+from iltero_schemas.models.image.deploy import accepted_image_scans
 from iltero_schemas.models.image.scanner_tools import TRIVY
 
 if TYPE_CHECKING:
-    from iltero_schemas.change_types.image.build import ImageBuild
     from iltero_schemas.change_types.image.deploy import ImageDeploy
+    from iltero_schemas.change_types.image.scan_body import ScannedImage
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.common.scanners import ScannerRequirement
@@ -69,15 +70,16 @@ def _unmet_requirement(requirements: Sequence[ScannerRequirement], read: dict[st
 
 
 def build_scanner_reports_results(
-    car: CAR, build: ImageBuild, files: KeptFiles
+    car: CAR, scanned: ScannedImage, files: KeptFiles
 ) -> dict[tuple[VerificationState, str], str | None]:
-    """Every ``scanner_reports`` result that holds for ``car``, an image build whose body is ``build``, and the
+    """Every ``scanner_reports`` result that holds for ``car``, an image build or an external image scan whose body is
+    ``scanned``, and the
     ``files`` its plan stage kept, with its detail (see the module docstring)."""
     holding: dict[tuple[VerificationState, str], str | None] = {}
-    problems = image_scan_problems(car, build, files)
+    problems = image_scan_problems(car, scanned, files)
     if problems:
         holding[KEPT_FILES_DO_NOT_GIVE_THE_FINDINGS] = _findings_detail(problems)
-    scans = build.vulnerability_scans
+    scans = scanned.vulnerability_scans
     if scans is None:
         holding[NO_SCANNER_REPORT] = None
         return holding
@@ -106,11 +108,11 @@ def build_scanner_reports_results(
 
 
 def _read_by(platform_images: Sequence[PlatformImageScans] | None, deploy: ImageDeploy) -> dict[str, set[str]]:
-    """The scanners whose cited scan read each platform image of ``deploy``'s accepted build, by its digest: none of
-    any platform image when the build names no scans."""
+    """The scanners whose cited scan read each platform image of ``deploy``'s accepted build or external image, by its
+    digest: none of any platform image when it names no scans."""
     if platform_images is None:
-        build = deploy.build
-        digests = (build.platform_digests if build is not None else []) or [deploy.image.digest]
+        accepted = accepted_image_scans(deploy)
+        digests = (accepted.platform_digests if accepted is not None else []) or [deploy.image.digest]
         return {digest: set() for digest in digests}
     return {
         entry.platform_digest: {scan.tool for scan in entry.scans if scan.scan_read}
@@ -133,10 +135,11 @@ def deploy_scanner_reports_results(
         holding[("not_performed", "run_opened_locally")] = None
         return holding
     settings = deploy.vulnerability_scan_settings
-    if deploy.build is None or settings is None:
+    accepted = accepted_image_scans(deploy)
+    if accepted is None or settings is None:
         holding[NO_SCANNER_REPORT] = None
         return holding
-    platform_images = deploy.build.vulnerability_scans
+    platform_images = accepted.vulnerability_scans
     unmet = _unmet_requirement(settings.scanner_requirements, _read_by(platform_images, deploy))
     if unmet is not None:
         holding[REQUIREMENT_NOT_MET] = unmet

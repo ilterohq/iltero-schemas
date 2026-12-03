@@ -8,7 +8,7 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:77ed273c6fc5031a3382da31102376c8f71cab039c338e4c3e9d212cc94c38f3"
+assertion_source_digest := "sha256:879ae9e663fc60b79a2c08be2d1d43b138771b66565a1408f121e024baa13a8e"
 
 _has_when := false
 
@@ -33,7 +33,7 @@ where_3(item) := all_of([
 	predicate("equal", lookup_item(item, "item.pod_state"), literal("live")),
 	predicate("equal", lookup_item(item, "item.compared"), literal(true)),
 	predicate("not_equal", lookup_item(item, "item.digest"), lookup("change.image.digest")),
-	predicate("not_in", lookup_item(item, "item.digest"), lookup("change.build.platform_digests")),
+	predicate("not_in", lookup_item(item, "item.digest"), lookup("change.platform_digests")),
 ])
 
 # Runtime shared by every compiled assertion. It is copied verbatim into each

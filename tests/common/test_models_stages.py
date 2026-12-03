@@ -550,3 +550,55 @@ def test_a_stage_redacts_what_it_reads(source: dict[str, Any], name: str, kind: 
     document["stages"][name]["redaction"]["input"]["kind"] = kind
     with pytest.raises(ValidationError, match=f"the {name} stage's redaction report is of the"):
         CAR.model_validate(document, context=_READER)
+
+
+ADVISORY = "checks_enforced_in_advisory_mode"
+ALWAYS = sorted(IAC_CHANGE.enforced_in_advisory_mode)
+CHOSEN = "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC"
+
+
+def _refused_with(named: list[str] | None, message: str, *, tracked: bool) -> None:
+    build = served_stage_record if tracked else stage_record
+    with pytest.raises(ValidationError, match=message):
+        CAR.model_validate(build(**{f"stages.plan.{ADVISORY}": named}), context=_READER)
+
+
+def test_a_local_run_enforces_exactly_the_checks_its_activity_always_enforces_in_advisory_mode() -> None:
+    assert RECORD["stages"]["plan"][ADVISORY] == ALWAYS
+    _refused_with(sorted([*ALWAYS, CHOSEN]), f"a local run enforces exactly the checks.*not {CHOSEN}", tracked=False)
+
+
+def test_a_record_names_every_check_its_activity_always_enforces_in_advisory_mode() -> None:
+    for tracked in (False, True):
+        _refused_with(ALWAYS[1:], f"always enforces in advisory mode: {ALWAYS[0]} is missing", tracked=tracked)
+        _refused_with([], f"always enforces in advisory mode: {ALWAYS[0]} is missing", tracked=tracked)
+
+
+def test_a_record_names_its_checks_enforced_in_advisory_mode_sorted_each_once() -> None:
+    _refused_with(ALWAYS[::-1], f"sorted by id, each once, and {ALWAYS[-2]} is not after", tracked=True)
+    _refused_with([ALWAYS[0], *ALWAYS], f"sorted by id, each once, and {ALWAYS[0]} is not after", tracked=True)
+    chosen = sorted([*ALWAYS, CHOSEN])
+    CAR.model_validate(served_stage_record(**{f"stages.plan.{ADVISORY}": chosen}), context=_READER)
+
+
+def test_the_stages_before_the_deployment_name_the_same_checks_enforced_in_advisory_mode() -> None:
+    chosen = sorted([*ALWAYS, CHOSEN])
+    other = {"pre_deploy": {**_stage("pre_deploy"), ADVISORY: chosen}}
+    with pytest.raises(ValidationError, match="name the same checks enforced in advisory mode"):
+        CAR.model_validate(
+            served_stage_record(other, expected_stages=["plan", "pre_deploy", "post_deploy"]), context=_READER
+        )
+    both = {"pre_deploy": {**_stage("pre_deploy"), ADVISORY: chosen}}
+    document = served_stage_record(
+        both, expected_stages=["plan", "pre_deploy", "post_deploy"], **{f"stages.plan.{ADVISORY}": chosen}
+    )
+    assert CAR.model_validate(document, context=_READER).stages[Stage.PLAN].checks_enforced_in_advisory_mode == chosen
+
+
+def test_a_stage_names_the_checks_enforced_in_advisory_mode_exactly_when_it_comes_before_the_deployment() -> None:
+    after = add_built_in(stage_record({"post_deploy": {**_stage("post_deploy"), ADVISORY: []}}), "post_deploy")
+    with pytest.raises(ValidationError, match="the post_deploy stage names the checks it enforces in advisory mode"):
+        CAR.model_validate(after, context=_READER)
+    before = stage_record(**{f"stages.plan.{ADVISORY}": None})
+    with pytest.raises(ValidationError, match="the plan stage names the checks it enforces in advisory mode"):
+        CAR.model_validate(before, context=_READER)

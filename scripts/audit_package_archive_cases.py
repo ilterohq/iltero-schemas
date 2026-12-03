@@ -1,6 +1,8 @@
 """The archives of ``vectors/audit_package_archives`` and what ``read_audit_package`` gives each.
 
-Each archive is built from the sample package's files (``vectors/audit_packages/files/``) and its signed statements
+The archive of the package that holds every file its record cites is built from its statement
+(``vectors/audit_package_with_cited_files/statement.json``) and the files that package lists. Each other archive is
+built from the sample package's files (``vectors/audit_packages/files/``) and its signed statements
 (``vectors/audit_packages/statements/``): the valid ones, and one hand-made fault in each of the others. The archive
 writer (``iltero_schemas.vectors.audit_package_archive_writer``) makes every byte the same on every run, and writes the
 headers a standard tar library will not write. ``cases.json`` names each archive, the trust set its statement verifies
@@ -14,6 +16,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from audit_package_vector_builders import content_with_cited_files
 from es256 import verify_es256
 
 from iltero_schemas.audit_package import (
@@ -23,6 +26,7 @@ from iltero_schemas.audit_package import (
     AuditPackageError,
     read_audit_package,
 )
+from iltero_schemas.models.common.archive_names import USTAR_NAME_BYTES
 from iltero_schemas.vectors.audit_package_archive_writer import (
     BLOCK,
     GNU_MAGIC,
@@ -55,6 +59,10 @@ OTHER_VALID_CASES = {
     "a_path_split_into_prefix_and_name": "valid",
     "plain_files_typed_with_a_nul_byte": "valid",
 }
+# The valid case of the package that holds every file its record cites, its statement's folder under the vectors, and
+# the trust set it verifies under.
+CITED_FILES_CASE = "a_package_with_every_file_its_record_cites"
+CITED_FILES_FOLDER = "audit_package_with_cited_files"
 # The statement each valid case's archive holds.
 VALID_STATEMENTS = {case: statement for statement, case in VALID_CASES.items()} | OTHER_VALID_CASES
 # The largest size a ustar header can give: eleven octal digits.
@@ -85,6 +93,19 @@ UNLISTABLE_PATHS = {
     "a_reserved_device_name": "con",
     "a_part_ending_in_a_dot": "server-file-3.",
 }
+
+
+def _ustar_member(path: str, data: bytes) -> bytes:
+    """A plain file at ``path``; a path longer than a ustar name is split at the first ``/`` that leaves a name that
+    fits, as a ustar header holds it."""
+    if len(path.encode()) <= USTAR_NAME_BYTES:
+        return member(path, data)
+    prefix, _, name = next(
+        (path[:i], "/", path[i + 1 :])
+        for i, char in enumerate(path)
+        if char == "/" and len(path[i + 1 :].encode()) <= USTAR_NAME_BYTES
+    )
+    return member(name, data, prefix=prefix)
 
 
 def _reader_view(data: bytes, keys: Any) -> dict[str, Any]:
@@ -163,6 +184,23 @@ def _cases(folder: Path) -> list[tuple[str, bytes, str, str | None]]:
         for name, data in statements.items()
     ]
     cases += [(name, data, TRUST_SETS["valid"], None) for name, data in other_ways]
+    cited = content_with_cited_files(files)
+    cited_statement = (folder.parent / CITED_FILES_FOLDER / "statement.json").read_bytes()
+    cases.append(
+        (
+            CITED_FILES_CASE,
+            gzipped(
+                archive(
+                    [
+                        member(STATEMENT_FILE_NAME, cited_statement),
+                        *[_ustar_member(path, data) for path, data in sorted(cited.items())],
+                    ]
+                )
+            ),
+            TRUST_SETS["valid"],
+            None,
+        )
+    )
     default = TRUST_SETS["valid"]
     refused: list[tuple[str, bytes, str | None]] = [
         (
@@ -262,7 +300,13 @@ def audit_package_archive_vectors(folder: Path, vectors: Path) -> dict[Path, byt
         if given != expected:
             raise ValueError(f"the archive {name} gives {given}, not {expected}")
         written[vectors / f"{name}.tar.gz"] = data
-        named = {"statement": VALID_STATEMENTS[name]} if "files" in view else {}
+        named = {}
+        if "files" in view:
+            named = (
+                {"statement": "statement", "statement_folder": CITED_FILES_FOLDER}
+                if name == CITED_FILES_CASE
+                else {"statement": VALID_STATEMENTS[name]}
+            )
         described.append({"name": name, "archive": f"{name}.tar.gz", "trust_set": trust_set, **named, **view})
     written[vectors / "cases.json"] = json.dumps(described, indent=2).encode("utf-8") + b"\n"
     return written

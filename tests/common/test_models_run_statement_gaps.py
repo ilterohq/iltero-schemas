@@ -121,6 +121,7 @@ def test_the_documents_a_stage_may_send_beside_its_required_ones_are_every_one_i
         "iac_change": {"plan": ["redacted_plan", "scanner_observations", "scanner_report"]},
         "image_build": {"plan": ["image_index", "image_scanner_report", "package_counts", "platform_manifest"]},
         "image_deploy": {},
+        "external_image_scan": {"plan": ["image_index", "image_scanner_report", "package_counts", "platform_manifest"]},
     }
 
 

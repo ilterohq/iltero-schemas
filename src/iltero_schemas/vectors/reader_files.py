@@ -18,11 +18,13 @@ from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.change_types.image.build import ImageBuild
 from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.change_types.image.kept_build_metadata import build_metadata_reference
+from iltero_schemas.change_types.image.scan import ExternalImageScan
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.iac.post_verify_identities import POST_VERIFY_IDENTITIES_REF_ID
 from iltero_schemas.models.image.cited_scans import cited_files
+from iltero_schemas.models.image.deploy import accepted_image_scans
 from iltero_schemas.vectors.kept_files import kept_served_bundles
 
 
@@ -128,19 +130,19 @@ def _build_metadata(record: CAR, kept: Mapping[str, bytes]) -> dict[str, bytes]:
 
 
 def image_scan_files(record: CAR, kept: Mapping[str, bytes]) -> dict[str, dict[str, bytes]]:
-    """The files of the vulnerability scans an image build kept, and its raw index, or the files the scans of an image
-    deploy's accepted build cite, among the kept files ``kept`` (by register digest), by their field of ``KeptFiles``,
-    each by its register digest; none for any other record."""
+    """The files of the vulnerability scans an image build or an external image scan kept, and its raw index, or the
+    files the scans of an image deploy's accepted build or scan run cite, among the kept files ``kept`` (by register
+    digest), by their field of ``KeptFiles``, each by its register digest; none for any other record."""
     if isinstance(record.change, ImageDeploy):
-        build = record.change.build
-        scans = build.vulnerability_scans if build is not None else None
+        accepted = accepted_image_scans(record.change)
+        scans = accepted.vulnerability_scans if accepted is not None else None
         fields = {"report": "reports", "platform_manifest": "platform_manifests", "package_counts": "package_counts"}
         found: dict[str, dict[str, bytes]] = {name: {} for name in fields.values()}
         for cited in cited_files(scans or []):
             if cited.file.digest in kept:
                 found[fields[cited.field]][cited.file.digest] = kept[cited.file.digest]
         return found
-    if not isinstance(record.change, ImageBuild):
+    if not isinstance(record.change, ImageBuild | ExternalImageScan):
         return {}
     build_change = record.change
     named: dict[str, list[str | None]] = {"image_indexes": [build_change.index_evidence_ref], "reports": []}

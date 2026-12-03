@@ -13,8 +13,9 @@ from anywhere but that location's download base came from a mirror the organizat
 database. Neither publisher signs its databases, so these are the server's statements of what it observed, not proof
 that the publisher made the database.
 
-An image deploy downloads no database: the databases it is compared with are those of its accepted build's cited scans,
-which a run statement signs in the accepted build (``served_by_accepted_build``).
+An image deploy downloads no database: the databases it is compared with are those of the cited scans of its accepted
+build or of the scan run its acceptance of an external image names, which a run statement signs in the unit
+(``served_by_accepted_scans``).
 """
 
 from __future__ import annotations
@@ -29,7 +30,7 @@ from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Address, Count, Digest, Identifier, Timestamp, parse_timestamp
 from iltero_schemas.models.common.setting_sources import SettingSource, names_its_policy_version
 from iltero_schemas.models.image.cited_scans import cited_scans
-from iltero_schemas.models.image.deploy import AcceptedBuild
+from iltero_schemas.models.image.deploy import AcceptedImageScans
 from iltero_schemas.models.image.scanner_tools import GRYPE, TRIVY, ImageScannerTool
 from iltero_schemas.models.image.vulnerability_scans import (
     DATABASES_OF,
@@ -124,11 +125,12 @@ def served_by_settings(databases: Sequence[ServedVulnerabilityDatabase]) -> list
     return [(database.tool, database) for database in databases]
 
 
-def served_by_accepted_build(build: AcceptedBuild) -> list[SignedDatabase]:
-    """Each database the cited scans of ``build`` matched against, with its scanner, as the build's record names it."""
+def served_by_accepted_scans(accepted: AcceptedImageScans) -> list[SignedDatabase]:
+    """Each database the cited scans of ``accepted`` matched against, with its scanner, as the record of the build or
+    scan run that made them names it."""
     return [
         (cited.scan.tool, database)
-        for cited in cited_scans(build.vulnerability_scans or [])
+        for cited in cited_scans(accepted.vulnerability_scans or [])
         for database in cited.scan.databases
     ]
 

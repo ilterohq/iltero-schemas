@@ -17,10 +17,13 @@
             "version": "1.0.0",
             "digest": "sha256:e215309e627f6e36930aa08708cca3800462fe7f4a0b2931a44379ef98be1ff9"
           },
-          "repository": {
-            "host": "github",
-            "instance": "github.com",
-            "repository_id": "7001"
+          "images": {
+            "kind": "builds",
+            "source_repository": {
+              "host": "github",
+              "instance": "github.com",
+              "repository_id": "7001"
+            }
           },
           "environment": "production",
           "excepted_findings": [
@@ -49,7 +52,8 @@
         "approved_at": "2026-10-30T14:12:00Z",
         "requester_and_run_starter": "different_users",
         "approver_and_run_starter": "different_users",
-        "reason": "The fixed package ships in the next base image, due within the month."
+        "reason": "The fixed package ships in the next base image, due within the month.",
+        "tracking_reference": null
       },
       {
         "id": "exc_0102",
@@ -61,10 +65,13 @@
             "version": "1.0.0",
             "digest": "sha256:e215309e627f6e36930aa08708cca3800462fe7f4a0b2931a44379ef98be1ff9"
           },
-          "repository": {
-            "host": "github",
-            "instance": "github.com",
-            "repository_id": "7001"
+          "images": {
+            "kind": "builds",
+            "source_repository": {
+              "host": "github",
+              "instance": "github.com",
+              "repository_id": "7001"
+            }
           },
           "environment": "production",
           "excepted_findings": [
@@ -88,7 +95,8 @@
         "approved_at": "2026-07-30T09:00:00Z",
         "requester_and_run_starter": "different_users",
         "approver_and_run_starter": "different_users",
-        "reason": "The library is loaded only by a tool the service no longer runs."
+        "reason": "The library is loaded only by a tool the service no longer runs.",
+        "tracking_reference": null
       },
       {
         "id": "exc_0103",
@@ -100,10 +108,13 @@
             "version": "1.0.0",
             "digest": "sha256:e215309e627f6e36930aa08708cca3800462fe7f4a0b2931a44379ef98be1ff9"
           },
-          "repository": {
-            "host": "github",
-            "instance": "github.com",
-            "repository_id": "7002"
+          "images": {
+            "kind": "builds",
+            "source_repository": {
+              "host": "github",
+              "instance": "github.com",
+              "repository_id": "7002"
+            }
           },
           "environment": "production",
           "excepted_findings": [
@@ -127,7 +138,8 @@
         "approved_at": "2026-10-30T14:12:00Z",
         "requester_and_run_starter": "different_users",
         "approver_and_run_starter": "different_users",
-        "reason": "The service never calls the affected function."
+        "reason": "The service never calls the affected function.",
+        "tracking_reference": null
       },
       {
         "id": "exc_0104",
@@ -139,10 +151,13 @@
             "version": "1.0.0",
             "digest": "sha256:0ddddbcae03854de65f16c0d1f083c2bcbc21403771e86f8e8f9b81c9077797a"
           },
-          "repository": {
-            "host": "github",
-            "instance": "github.com",
-            "repository_id": "7001"
+          "images": {
+            "kind": "builds",
+            "source_repository": {
+              "host": "github",
+              "instance": "github.com",
+              "repository_id": "7001"
+            }
           },
           "environment": "production",
           "excepted_findings": [
@@ -166,7 +181,91 @@
         "approved_at": "2026-10-30T14:12:00Z",
         "requester_and_run_starter": "different_users",
         "approver_and_run_starter": "different_users",
-        "reason": "The fixed package ships in the next base image, due within the month."
+        "reason": "The fixed package ships in the next base image, due within the month.",
+        "tracking_reference": null
+      },
+      {
+        "id": "exc_0105",
+        "status": "approved",
+        "scope": {
+          "kind": "vulnerability_findings",
+          "assertion": {
+            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+            "version": "1.0.0",
+            "digest": "sha256:e215309e627f6e36930aa08708cca3800462fe7f4a0b2931a44379ef98be1ff9"
+          },
+          "images": {
+            "kind": "external_images",
+            "image_repository": "docker.io/library/nginx"
+          },
+          "environment": "production",
+          "excepted_findings": [
+            {
+              "vulnerability_id": "CVE-2026-1001",
+              "package_url": "pkg:apk/wolfi/openssl",
+              "installed_version": "3.5.0-r0"
+            },
+            {
+              "vulnerability_id": "CVE-2026-5001",
+              "package_url": "pkg:apk/wolfi/libxml2",
+              "installed_version": "2.13.1-r0"
+            }
+          ]
+        },
+        "valid_from": "2026-11-01T00:00:00Z",
+        "expires_at": "2027-02-01T00:00:00Z",
+        "requested_by": {
+          "provider": "iltero_pseudonym",
+          "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
+        },
+        "approved_by": {
+          "provider": "iltero_pseudonym",
+          "id": "3a9e2b7c-1d4f-4c6a-8e5b-9d0c1f2e3a4b"
+        },
+        "approved_at": "2026-10-30T14:12:00Z",
+        "requester_and_run_starter": "different_users",
+        "approver_and_run_starter": "different_users",
+        "reason": "The vendor image is replaced by one built here next quarter.",
+        "tracking_reference": null
+      },
+      {
+        "id": "exc_0106",
+        "status": "approved",
+        "scope": {
+          "kind": "vulnerability_findings",
+          "assertion": {
+            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+            "version": "1.0.0",
+            "digest": "sha256:e215309e627f6e36930aa08708cca3800462fe7f4a0b2931a44379ef98be1ff9"
+          },
+          "images": {
+            "kind": "external_images",
+            "image_repository": "docker.io/library/nginx-unprivileged"
+          },
+          "environment": "production",
+          "excepted_findings": [
+            {
+              "vulnerability_id": "CVE-2026-5002",
+              "package_url": "pkg:apk/wolfi/libxslt",
+              "installed_version": "1.1.42-r0"
+            }
+          ]
+        },
+        "valid_from": "2026-11-01T00:00:00Z",
+        "expires_at": "2027-02-01T00:00:00Z",
+        "requested_by": {
+          "provider": "iltero_pseudonym",
+          "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
+        },
+        "approved_by": {
+          "provider": "iltero_pseudonym",
+          "id": "3a9e2b7c-1d4f-4c6a-8e5b-9d0c1f2e3a4b"
+        },
+        "approved_at": "2026-10-30T14:12:00Z",
+        "requester_and_run_starter": "different_users",
+        "approver_and_run_starter": "different_users",
+        "reason": "The vendor image is replaced by one built here next quarter.",
+        "tracking_reference": null
       }
     ]
   }

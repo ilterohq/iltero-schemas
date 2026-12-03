@@ -14,7 +14,8 @@ from iltero_schemas.display.complete import named, near_miss_reasons, reported_r
 from iltero_schemas.models.common.coverage import VERDICT_RANKING
 from iltero_schemas.models.common.event import STATUS_REASONS
 from iltero_schemas.models.common.report_trust import TRUST_LEVEL_RESULTS
-from iltero_schemas.models.common.verification import COULD_NOT_DECIDE, INTEGRITY_FAILED, PROPERTY_RESULTS, Properties
+from iltero_schemas.models.common.verification import COULD_NOT_DECIDE, INTEGRITY_FAILED, Properties
+from iltero_schemas.models.common.verification_results import PROPERTY_RESULTS
 from tests.common.test_display_model import read_words, words_document
 
 Change = Callable[[dict[str, Any]], None]
@@ -58,6 +59,16 @@ MISSING: list[tuple[str, Change, str]] = [
         "trust_levels.self_attested.reasons has no entry for integrity_failed",
     ),
     ("signer", lambda d: d["signed_by"].pop("operator"), "signed_by has no entry for operator"),
+    (
+        "audit_package_signer",
+        lambda d: d["audit_package"]["signed_by"].pop("operator"),
+        "audit_package.signed_by has no entry for operator",
+    ),
+    (
+        "audit_package_replaced_package",
+        lambda d: d["audit_package"]["replaced_package"].pop("rebuilt"),
+        "audit_package.replaced_package has no entry for rebuilt",
+    ),
     (
         "reissue_reason",
         lambda d: d["reissued_run_statement"].pop("signing_key_revoked"),
@@ -143,6 +154,16 @@ EXTRA: list[tuple[str, Change, str]] = [
         "notes.vulnerability_database_age.limit has an entry for not_set",
     ),
     ("signer", lambda d: d["signed_by"].update(stray=SENTENCE), "signed_by has an entry for stray"),
+    (
+        "audit_package_signer",
+        lambda d: d["audit_package"]["signed_by"].update(stray=SENTENCE),
+        "audit_package.signed_by has an entry for stray",
+    ),
+    (
+        "audit_package_replaced_package",
+        lambda d: d["audit_package"]["replaced_package"].update(stray=SENTENCE),
+        "audit_package.replaced_package has an entry for stray",
+    ),
     (
         "reissue_reason",
         lambda d: d["reissued_run_statement"].update(rebuilt=SENTENCE),
@@ -239,4 +260,20 @@ def test_a_group_holding_reasons_of_two_statuses_is_refused() -> None:
     with pytest.raises(
         ValueError, match=f"^{re.escape(NOT_COMPLETE)}group hidden holds reasons of more than one status$"
     ):
+        read_words(document)
+
+
+@pytest.mark.parametrize("reason", ["findings_not_read", "too_many_to_list"])
+def test_a_words_file_names_a_note_for_each_way_a_vulnerability_check_lists_only_excepted_findings(reason: str) -> None:
+    assert DISPLAY_WORDS.notes.vulnerability_findings_not_all_listed.model_dump().keys() == {
+        "findings_not_read",
+        "too_many_to_list",
+    }
+    document = words_document()
+    document["notes"]["vulnerability_findings_not_all_listed"].pop(reason)
+    with pytest.raises(ValueError, match=reason):
+        read_words(document)
+    document = words_document()
+    document["notes"]["vulnerability_findings_not_all_listed"]["stray"] = {"text": "x", "placeholders": []}
+    with pytest.raises(ValueError, match="stray"):
         read_words(document)

@@ -45,6 +45,13 @@ from iltero_schemas.models.common.fields import (
 from iltero_schemas.models.common.in_toto import StatementType, SubjectDigest
 from iltero_schemas.models.common.pipeline_definitions import AllowedPipelineDefinitions
 from iltero_schemas.models.common.replacement import Replacement, ServerName
+from iltero_schemas.models.common.run_settings_checks import (
+    check_accepted_external_images,
+    check_checks_enforced_in_advisory_mode,
+    check_exception_approver_setting,
+    check_scanned_image_setting,
+    check_vulnerability_database_settings,
+)
 from iltero_schemas.models.common.run_statement_gaps import (
     MAX_UPLOADS_PER_STAGE,
     Gaps,
@@ -53,9 +60,9 @@ from iltero_schemas.models.common.run_statement_gaps import (
 )
 from iltero_schemas.models.common.scanners import MAX_SCANNER_REQUIREMENTS, ScannerRequirement
 from iltero_schemas.models.common.server_held_parts import Text, VerifiedSource
-from iltero_schemas.models.common.setting_sources import BUILD_POLICY_SOURCE, ENVIRONMENT_POLICY_SOURCE
 from iltero_schemas.models.common.units_file import MAX_UNITS
-from iltero_schemas.models.image.deploy import AcceptedBuild
+from iltero_schemas.models.image.deploy import AcceptedBuild, DeployedImageRef
+from iltero_schemas.models.image.external_images import AcceptedExternalImage
 from iltero_schemas.models.image.served_databases import (
     MAX_SERVED_VULNERABILITY_DATABASES,
     ServedVulnerabilityDatabase,
@@ -79,6 +86,12 @@ RunStatementReplacement = Replacement[RunStatementReissueReason]
 # Why the server excluded an assertion from a run: the environment's policy excluded it. The policy's own words stay in
 # the policy, which ``RunSettings.policy_digest`` covers.
 ExclusionReason = Literal["excluded_by_policy"]
+# What a run's settings say to do with a served exception whose approver is the run's starter, or whom the server could
+# not tell from the run's starter: ``recorded``, the server serves it and the verification report flags one the record
+# relies on; ``refused``, the server serves no exception whose ``approver_and_run_starter`` is ``same_user`` or
+# ``could_not_tell``, so it also drops an approver the server could not link to the run's starter. The requester is not
+# judged: the person who asks for an exception is often the one who runs the change.
+ExceptionsApprovedByTheRunStarter = Literal["recorded", "refused"]
 NANOSECONDS_PER_DAY = 24 * 60 * 60 * NANOSECONDS_PER_SECOND
 
 
@@ -148,8 +161,10 @@ class RunSettings(StrictModel):
     and the age limit they are measured with; the enforcement mode of the stages before the deployment (every stage
     after it enforces); the pipeline definitions the environment allows a run's job to come from
     (``models.common.pipeline_definitions``: sorted, each once, an empty list setting no restriction, and empty for an
-    image build, which is of no environment); and the digest of the environment's policy, which only the server can
-    read.
+    image build, which is of no environment); what to do with an exception approved by the run's starter
+    (``ExceptionsApprovedByTheRunStarter``, null exactly when the run's activity applies no served exception, as the
+    image build); the image the run was opened to scan (``scanned_image``, null exactly when the run's activity is not
+    an external image scan); and the digest of the environment's policy, which only the server can read.
 
     ``required_assertion_digests`` names every expected stage and no other, a stage the server required no assertion of
     by the digest of the empty set.
@@ -178,7 +193,13 @@ class RunSettings(StrictModel):
     ]
     vulnerability_database_age_limit: VulnerabilityDatabaseAgeLimit | None
     enforcement_mode: EnforcementMode
+    # The checks that stop the pipeline in advisory mode, by id (``run_settings_checks``): sorted, each once.
+    checks_enforced_in_advisory_mode: Annotated[list[AssertionId], Field(max_length=MAX_BUNDLE_ASSERTIONS)]
     allowed_pipeline_definitions: AllowedPipelineDefinitions
+    exceptions_approved_by_the_run_starter: ExceptionsApprovedByTheRunStarter | None
+    # The image a run of an external image scan was opened for, which its record names as the image it scanned; null for
+    # any other run (``run_settings_checks.check_scanned_image_setting``).
+    scanned_image: DeployedImageRef | None
     policy_digest: Digest
 
     @model_validator(mode="after")
@@ -189,6 +210,8 @@ class RunSettings(StrictModel):
             raise ValueError("a run's settings name each expected stage once, in the order of the lifecycle")
         if set(self.required_assertion_digests) != set(self.expected_stages):
             raise ValueError("a run's settings name the required assertions of every expected stage, and of no other")
+        if not sorted_unique(self.checks_enforced_in_advisory_mode):
+            raise ValueError("a run's settings name each check enforced in advisory mode once, sorted by id")
         check_served_databases(self.vulnerability_databases)
         return self
 
@@ -296,17 +319,22 @@ class StageStatement(StrictModel):
 
 
 class UnitStatement(StrictModel):
-    """One unit of the run: its stages, and for an image deploy the build the server accepted for it, which a record of
-    the deploy names too: null when the server accepted no build for the unit, and for every other activity."""
+    """One unit of the run: its stages, and for an image deploy the build the server accepted for it, or the external
+    image the environment accepted by its digest when Iltero recorded no build of it (``AcceptedExternalImage``), which
+    a record of the deploy names too. Each is null when the server accepted none for the unit, and for every other
+    activity; a unit never names both."""
 
     unit: UnitName
     stages: Annotated[list[StageStatement], Field(max_length=len(RUN_STAGES))]
     accepted_build: AcceptedBuild | None
+    accepted_external_image: AcceptedExternalImage | None
 
     @model_validator(mode="after")
     def _stages_in_order(self) -> UnitStatement:
         if not in_lifecycle_order([stage.stage for stage in self.stages]):
             raise ValueError("a unit names each of its stages once, in the order of the lifecycle")
+        if self.accepted_build is not None and self.accepted_external_image is not None:
+            raise ValueError("a unit names an accepted build or an accepted external image, never both")
         return self
 
     @property
@@ -343,8 +371,11 @@ class RunClosePredicate(StrictModel):
             raise ValueError("a run statement names every unit of the run once, in the order of run.units")
         if self.run.activity != "image_deploy" and any(unit.accepted_build is not None for unit in self.units):
             raise ValueError("a unit names an accepted build only when the run is an image deploy")
-        if (self.run.environment is None) != (self.run.activity == "image_build"):
-            raise ValueError("a run names an environment exactly when it is not an image build")
+        check_accepted_external_images(
+            self.run.activity, self.run.opened_at, self.settings, [unit.accepted_external_image for unit in self.units]
+        )
+        if (self.run.environment is None) != (ACTIVITIES[self.run.activity].run_type != "change"):
+            raise ValueError("a run names an environment exactly when its activity changes something in one")
         if self.run.environment is None and self.settings.allowed_pipeline_definitions:
             raise ValueError("a run of no environment names no allowed pipeline definitions")
         allowed = self.settings.allowed_pipeline_definitions
@@ -363,7 +394,10 @@ class RunClosePredicate(StrictModel):
             self.settings.scanner_requirements,
             f"the settings of a run statement of an {self.run.activity} run",
         )
-        _check_vulnerability_database_settings(self.run.activity, self.run.environment, self.settings)
+        check_vulnerability_database_settings(self.run.activity, self.run.environment, self.settings)
+        check_exception_approver_setting(self.run.activity, self.settings)
+        check_scanned_image_setting(self.run.activity, self.settings)
+        check_checks_enforced_in_advisory_mode(self.run.activity, self.settings)
         retention = self.retention
         days = retention.floor_days + retention.extension_days
         if nanoseconds_between(self.run.ended_at, retention.ends_at) != days * NANOSECONDS_PER_DAY:
@@ -388,42 +422,6 @@ class RunClosePredicate(StrictModel):
             )
         _check_gaps(self)
         return self
-
-
-def _check_vulnerability_database_settings(
-    activity: ActivityName, environment: str | None, settings: RunSettings
-) -> None:
-    """Raise ``ValueError`` unless ``settings`` name what a run of ``activity`` names of the vulnerability databases its
-    scans are measured against (``Activity.vulnerability_database_settings``), its age limit set by the server's
-    default or by the policy a run in ``environment`` (None for none) is held to."""
-    named = ACTIVITIES[activity].vulnerability_database_settings
-    databases, limit = settings.vulnerability_databases, settings.vulnerability_database_age_limit
-    if named == "databases_and_age_limit":
-        if bool(databases) != (limit is not None):
-            raise ValueError(
-                f"the settings of a run statement of an {activity} run name the vulnerability databases its scans are "
-                "measured against exactly when they name the age limit they are measured with"
-            )
-        if databases and settings.scanner_pin_digest is None:
-            raise ValueError(
-                f"the settings of a run statement of an {activity} run that name vulnerability databases name the "
-                "scanner pin too"
-            )
-    elif databases:
-        raise ValueError(
-            f"the settings of a run statement of an {activity} run name no vulnerability database: the run downloads "
-            "none"
-        )
-    if limit is not None and limit.source == (BUILD_POLICY_SOURCE if environment else ENVIRONMENT_POLICY_SOURCE):
-        raise ValueError(
-            "a run's database age limit is set by the server's default, by the build policy for a run of no "
-            "environment, or by the environment's policy"
-        )
-    if named == "reads_no_scan" and limit is not None:
-        raise ValueError(
-            f"the settings of a run statement of an {activity} run name no vulnerability database age limit: the run "
-            "reads no vulnerability scan"
-        )
 
 
 def _check_gaps(predicate: RunClosePredicate) -> None:

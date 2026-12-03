@@ -1,10 +1,10 @@
 """The words every report shows for the codes the contract defines, so the Iltero CLI and the server say the same thing:
 the shipped file and its digest (``words``), its shape (``model``), the check that it covers every code (``complete``),
-and filling a sentence's placeholders (``render``)."""
+and filling a sentence's placeholders (``render``, ``render_with_code_values``)."""
 
 from iltero_schemas.display.complete import completeness_problems
 from iltero_schemas.display.model import DisplayWords, ProcessOutcome, Text, Word
-from iltero_schemas.display.render import render
+from iltero_schemas.display.render import CodeMarkup, render, render_with_code_values
 from iltero_schemas.display.words import (
     DISPLAY_WORDS,
     DISPLAY_WORDS_BYTES,
@@ -14,6 +14,7 @@ from iltero_schemas.display.words import (
 )
 
 __all__ = [
+    "CodeMarkup",
     "DISPLAY_WORDS",
     "DISPLAY_WORDS_BYTES",
     "DISPLAY_WORDS_DIGEST",
@@ -24,5 +25,6 @@ __all__ = [
     "completeness_problems",
     "read_display_words",
     "render",
+    "render_with_code_values",
     "result_sentence",
 ]

@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:369fe7ed521a59d06a81c3b625d47a1d8b35b50e6def0651f987bd7cc59197d0"
+    "digest": "sha256:f6978e073f56df380868ccbccf603a6c5fa699175ed679759abdf51e944f6398"
   },
   "trust_level": {
     "level": "self_attested",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:74027a78bc84f812d67422109b11ec5870db648e36c69934d1dcb86ecce6d451",
+    "digest": "sha256:1e3a556a27ce082ad50ffc01f7d7239bc07f78009b42fb2edbe295e60088aa92",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
@@ -33,9 +33,11 @@
       "unanswered_results": 0,
       "stages_never_accepted": 1,
       "documents_never_accepted": 0,
-      "upload_budget_exceeded": null
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": "recorded"
     },
     "replaces": null,
+    "settings": null,
     "problems": [
       {
         "reason": "served_part_differs",

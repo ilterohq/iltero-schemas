@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from iltero_schemas.models.common.strict_json import strict_json
-from iltero_schemas.models.image.naming import platform_digests_of
+from iltero_schemas.models.image.naming import check_platform_name, platform_digests_of
 from iltero_schemas.models.image.platform_manifest import PlatformManifest
 from iltero_schemas.models.image.scanner_reports.grype import GrypeReport
 from iltero_schemas.models.image.scanner_reports.trivy import TrivyReport
@@ -63,15 +63,15 @@ def _platform(entry: object) -> str | None:
         raise ValueError("an image index names each platform image's platform by its os and architecture")
     if parts[2] is not None and not (isinstance(parts[2], str) and parts[2]):
         raise ValueError("an image index names a platform's variant as text")
-    return _PLATFORM_SEPARATOR.join(part for part in parts if isinstance(part, str))
+    return check_platform_name(_PLATFORM_SEPARATOR.join(part for part in parts if isinstance(part, str)))
 
 
 def platform_images_of(image_digest: str, index: bytes | None) -> list[PlatformImage]:
     """The platform images of the image of ``image_digest``, sorted by digest: those its raw image index ``index``
     lists, without its attestation manifests (``platform_digests_of``), each with the platform the index names for it;
     or, for an image pushed as a single manifest (``index`` None), the image itself, with no platform. Raises
-    ``ValueError`` for an index ``platform_digests_of`` refuses, and for one that names one platform image with two
-    platforms."""
+    ``ValueError`` for an index ``platform_digests_of`` refuses, for one that names one platform image with two
+    platforms, and for a platform whose name is not plain text of at most ``MAX_PLATFORM_LENGTH`` characters."""
     if index is None:
         return [PlatformImage(image_digest, None)]
     digests = platform_digests_of(index)

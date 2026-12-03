@@ -195,6 +195,20 @@ def test_the_findings_of_a_statement_that_did_not_verify_name_nothing_it_replace
         ),
         (
             "verification_report_tracked_run_with_its_run_statement.json",
+            lambda d: d["run_statement"].update(settings=None),
+            "a report shows a run statement's settings exactly when its trust level is policy_enforced",
+        ),
+        (
+            "verification_report_run_statement_signed_with_a_revoked_key.json",
+            lambda d: d["run_statement"].update(
+                settings=_report("verification_report_tracked_run_with_its_run_statement.json")["run_statement"][
+                    "settings"
+                ]
+            ),
+            "a report shows a run statement's settings exactly when its trust level is policy_enforced",
+        ),
+        (
+            "verification_report_tracked_run_with_its_run_statement.json",
             lambda d: d["run_statement"].update(listed_as="conflicting_upload"),
             "a policy_enforced record is one a run statement that verified lists as accepted",
         ),
@@ -222,6 +236,8 @@ def test_the_findings_of_a_statement_that_did_not_verify_name_nothing_it_replace
         "integrity_failed with its files holding",
         "files failing with another trust level reason",
         "refused integrity with another trust level reason",
+        "policy_enforced with no settings shown",
+        "settings shown beside a statement that does not verify",
         "policy_enforced for a conflicting upload",
         "policy_enforced with its integrity claimed",
         "verified beside a statement that does not hold",

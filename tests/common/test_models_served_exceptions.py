@@ -11,13 +11,17 @@ from pydantic import ValidationError
 
 from iltero_schemas.assertions import BUILT_IN_IDS
 from iltero_schemas.models.common.car import MAX_EVENTS
+from iltero_schemas.models.common.exception_terms import near_miss_exception
 from iltero_schemas.models.common.fields import AssertionRef, Identity
 from iltero_schemas.models.common.served_exceptions import (
     MAX_EXCEPTED_FAILURES,
+    TRACKING_REFERENCE_MAX_LENGTH,
+    NoServedException,
     ServedException,
     ServedExceptions,
     ServedExceptionsUsed,
     served_exception_for,
+    served_exception_or_near_miss,
     sorted_excepted_failures,
 )
 from iltero_schemas.models.iac.resource_exceptions import (
@@ -163,6 +167,96 @@ def test_a_served_exception_approved_after_the_stages_time_covers_nothing() -> N
     assert found == "approved_after_the_reference_time"
 
 
+def _near_miss(**change: Any) -> NoServedException:
+    arguments: dict[str, Any] = {
+        "assertion": COVERED.scope.assertion,
+        "environment": "production",
+        "at": IN_FORCE,
+    } | change
+    found = served_exception_or_near_miss(
+        SERVED_TO_THE_PLAN,
+        arguments["assertion"],
+        [resource_scope_key(LOGS)],
+        arguments["environment"],
+        arguments["at"],
+        NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE,
+    )
+    assert isinstance(found, NoServedException)
+    return found
+
+
+def test_a_served_exception_that_does_not_cover_a_failed_result_is_named_with_the_reason_when_one_came_close() -> None:
+    assert (
+        served_exception_or_near_miss(
+            SERVED_TO_THE_PLAN,
+            COVERED.scope.assertion,
+            [resource_scope_key(LOGS)],
+            "production",
+            IN_FORCE,
+            NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE,
+        )
+        == COVERED
+    )
+    for change, reason in (
+        ({"environment": None}, "run_names_no_environment"),
+        ({"environment": "staging"}, "for_another_environment"),
+        ({"at": "2026-08-31T23:59:59Z"}, "not_yet_in_force"),
+        ({"at": "2026-12-01T00:00:01Z"}, "expired"),
+        (
+            {"assertion": COVERED.scope.assertion.model_copy(update={"version": "1.0.1"})},
+            "approved_for_another_document_of_the_assertion",
+        ),
+    ):
+        found = _near_miss(**change)
+        assert (found.reason, found.exception) == (reason, COVERED)
+    other = COVERED.scope.assertion.model_copy(update={"id": "ACME.IAC.RESOURCE.AWS.S3.OTHER"})
+    assert _near_miss(assertion=other) == NoServedException(NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE, None)
+
+
+def test_the_exception_a_note_names_among_several_is_the_last_to_expire_the_next_to_start_or_the_smallest_id() -> None:
+    first = ServedException.model_validate(
+        {
+            **DOCUMENT["spec"]["exceptions"][1],
+            "id": "exc_a",
+            "approved_at": "2025-12-01T00:00:00Z",
+            "valid_from": "2026-01-01T00:00:00Z",
+            "expires_at": "2026-03-01T00:00:00Z",
+        }
+    )
+    second = ServedException.model_validate(
+        {
+            **DOCUMENT["spec"]["exceptions"][1],
+            "id": "exc_b",
+            "approved_at": "2025-12-01T00:00:00Z",
+            "valid_from": "2026-04-01T00:00:00Z",
+            "expires_at": "2026-06-01T00:00:00Z",
+        }
+    )
+    third = ServedException.model_validate(
+        {
+            **DOCUMENT["spec"]["exceptions"][1],
+            "id": "exc_c",
+            "approved_at": "2025-12-01T00:00:00Z",
+            "valid_from": "2027-01-01T00:00:00Z",
+            "expires_at": "2027-03-01T00:00:00Z",
+        }
+    )
+    fourth = ServedException.model_validate(
+        {
+            **DOCUMENT["spec"]["exceptions"][1],
+            "id": "exc_d",
+            "approved_at": "2025-12-01T00:00:00Z",
+            "valid_from": "2027-05-01T00:00:00Z",
+            "expires_at": "2027-07-01T00:00:00Z",
+        }
+    )
+    about = [fourth, second, third, first]
+    assert near_miss_exception(about, "expired", "production", "2028-01-01T00:00:00Z").id == "exc_d"
+    assert near_miss_exception(about, "not_yet_in_force", "production", "2026-07-01T00:00:00Z").id == "exc_c"
+    assert near_miss_exception(about, "for_another_environment", "staging", "2026-07-01T00:00:00Z").id == "exc_a"
+    assert near_miss_exception(about[::-1], "run_names_no_environment", None, "2026-07-01T00:00:00Z").id == "exc_a"
+
+
 def test_the_reasons_any_exception_gives_come_before_those_only_a_served_one_gives() -> None:
     other = COVERED.scope.assertion.model_copy(update={"digest": "sha256:" + "a" * 64})
     assert _for(assertion=other, environment="staging") == "for_another_environment"
@@ -236,3 +330,41 @@ def test_no_two_iltero_users_are_found_to_have_started_one_run() -> None:
     assert first["requested_by"] != second["requested_by"]
     with pytest.raises(ValidationError, match="at most one Iltero user is found to be them"):
         ServedExceptions.model_validate({**DOCUMENT, "spec": {"exceptions": [first, second]}})
+
+
+def test_a_served_exception_may_give_no_tracking_reference() -> None:
+    assert ServedException.model_validate({**EXCEPTION, "tracking_reference": None}).tracking_reference is None
+
+
+def test_a_served_exception_may_give_the_tracking_reference_its_requester_gave() -> None:
+    reference = "x" * TRACKING_REFERENCE_MAX_LENGTH
+    assert (
+        ServedException.model_validate({**EXCEPTION, "tracking_reference": reference}).tracking_reference == reference
+    )
+
+
+def test_a_served_exception_always_says_whether_it_has_a_tracking_reference() -> None:
+    without = {name: value for name, value in EXCEPTION.items() if name != "tracking_reference"}
+    with pytest.raises(ValidationError, match="Field required"):
+        ServedException.model_validate(without)
+
+
+def test_an_empty_tracking_reference_is_refused_so_only_null_means_none() -> None:
+    with pytest.raises(ValidationError, match="at least 1 character"):
+        ServedException.model_validate({**EXCEPTION, "tracking_reference": ""})
+
+
+def test_a_tracking_reference_is_at_most_256_characters() -> None:
+    with pytest.raises(ValidationError, match="at most 256 characters"):
+        ServedException.model_validate({**EXCEPTION, "tracking_reference": "x" * (TRACKING_REFERENCE_MAX_LENGTH + 1)})
+
+
+def test_a_tracking_reference_holds_no_control_character() -> None:
+    with pytest.raises(ValidationError, match="must not contain control characters"):
+        ServedException.model_validate({**EXCEPTION, "tracking_reference": "CHG-1\n2"})
+
+
+@pytest.mark.parametrize("reference", [" CHG-20418", "CHG-20418 ", "   "])
+def test_a_blank_tracking_reference_or_one_with_whitespace_at_either_end_is_refused(reference: str) -> None:
+    with pytest.raises(ValidationError, match="must not start or end with whitespace"):
+        ServedException.model_validate({**EXCEPTION, "tracking_reference": reference})

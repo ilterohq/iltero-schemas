@@ -67,3 +67,28 @@ def test_a_group_of_scanners_names_only_scanners_its_activity_may_name() -> None
     check_scanner_requirements(activity, [ScannerRequirement(any_of=["grype", "trivy"])], "a build")
     with pytest.raises(ValueError, match="the scanner requirements of a build may name only scanners of its activity"):
         check_scanner_requirements(activity, [ScannerRequirement(any_of=["checkov"])], "a build")
+
+
+# The record body of each activity, by the activity it names.
+BODIES = {
+    get_args(body.model_fields["activity"].annotation)[0]: body
+    for body in get_args(CAR.model_fields["change"].annotation)
+}
+
+
+def test_only_an_activity_that_changes_nothing_names_no_check_that_binds_its_evaluations_to_what_was_carried_out() -> (
+    None
+):
+    """Only a scan, whose body has no change digest, may name no such check; any other activity names one, so a reader
+    never takes a missing check for a passed one."""
+    assert set(BODIES) == set(ACTIVITIES)
+    for name, activity in ACTIVITIES.items():
+        if activity.carried_out_matches_checked is None:
+            assert activity.run_type == "scan" and "digest" not in BODIES[name].model_fields, name
+            assert activity.always_evaluated == {}, name
+        else:
+            assertion_id, stage = activity.carried_out_matches_checked
+            assert assertion_id in activity.always_evaluated[stage], name
+    assert [name for name, activity in ACTIVITIES.items() if activity.carried_out_matches_checked is None] == [
+        "external_image_scan"
+    ]

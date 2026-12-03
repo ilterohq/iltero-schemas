@@ -170,6 +170,26 @@
     "why": "The plan stage names failed results exceptions the server served cover, and the kept copy says the person who approved one of them started the run. The exception results come before the pre-deploy stage's pending one, so the pending stage does not hide them."
   },
   {
+    "name": "exceptions_of_a_record_whose_run_statement_records_an_exception_approved_by_someone_the_server_could_not_link_to_the_run_starter",
+    "record": {
+      "run_statement_case": "iac/statement_recording_an_approver_not_linked_to_the_run_starter"
+    },
+    "property": "exceptions",
+    "state": "claimed_by_record",
+    "reason": "served_exception_approver_not_linked_to_run_starter",
+    "why": "The run statement says the run's settings record exceptions approved by the run's starter, and the kept copy says the server could not tell the person who approved an exception the record relies on from the person who started the run. This result comes before the one the run statement upgrades, so the statement does not hide it."
+  },
+  {
+    "name": "exceptions_of_a_record_whose_run_statement_refuses_exceptions_approved_by_the_run_starter_beside_one_the_copy_holds",
+    "record": {
+      "run_statement_case": "iac/statement_refusing_run_starter_approvals_beside_a_copy_holding_one"
+    },
+    "property": "exceptions",
+    "state": "failed",
+    "reason": "exception_the_settings_refuse_served",
+    "why": "The run statement says the run's settings refuse an exception approved by the person who started the run, or by someone the server could not tell apart from them, and the stage's kept copy of its served exceptions holds one."
+  },
+  {
     "name": "scanner_reports_of_a_record_with_no_scanner_report",
     "record": {
       "vector": "iac/local_run.json"

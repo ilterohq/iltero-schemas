@@ -145,6 +145,29 @@ class ScanNamesAnotherImageNotes(StrictModel):
     configuration: Text
 
 
+class NotAllFindingsListedNotes(StrictModel):
+    """Beside a failed vulnerability check whose finding lines cannot explain it alone: ``findings_not_read`` when the
+    findings of one or more platform images could not be read (the part ``vulnerability_findings``, or a platform image
+    in it, holds an unknown marker), so their findings are not listed; ``too_many_to_list`` when an exception covers
+    every finding the check fails on but the failure was too large for the record to name as excepted
+    (``MAX_EXCEPTED_FINDINGS_OF_A_FAILURE`` or ``MAX_EXCEPTED_FINDINGS_FAILURE_BYTES``)."""
+
+    findings_not_read: Text
+    too_many_to_list: Text
+
+
+class ExternalImageScanNotes(StrictModel):
+    """Beside the vulnerability checks of an image deploy that read the scan run of an accepted external image
+    (``external_image_scan_facts``): ``scan_run``, which run it was, who ran it, how many scan runs the server counted
+    of the digest and the digest of the list of their ids; ``scan_age``, when it was made and how old it is at the
+    check, which sits beside the age of the oldest vulnerability database (``vulnerability_database_age.age``);
+    ``database``, one sentence for each database its scans matched against."""
+
+    scan_run: Text
+    scan_age: Text
+    database: Text
+
+
 class PlaceholderWords(StrictModel):
     """The words a display puts in a placeholder the record holds no value for: ``platform_not_named``, for
     ``{platform}`` when the image index names no platform for the platform image, or the image was pushed as a single
@@ -169,9 +192,14 @@ class Notes(StrictModel):
     ``vulnerability_finding_not_excepted`` and ``vulnerability_finding_excepted``: at an image deploy, one line for each
     finding a failed vulnerability check fails on, those no exception covers first, each followed by the
     ``no_exception_in_force`` note about it, if any. ``vulnerability_database_age``: beside the vulnerability checks of
-    every stage whose scans matched against databases. ``scan_names_another_image``: beside a scan of another image.
+    every stage whose scans matched against databases. ``vulnerability_findings_not_all_listed``: beside a failed
+    vulnerability check that can show only the lines of the findings an exception covers.
+    ``scan_names_another_image``: beside a scan of another image.
     ``scanner_settings_not_checked``: beside the vulnerability checks, for each kept report a pipeline ran that does not
-    show the settings it ran with.
+    show the settings it ran with. ``external_image_not_scanned``: at an image deploy of an image accepted by its digest
+    in place of an accepted build whose acceptance names no scan run, it leads the notes, with the remedy.
+    ``external_image_scanned`` and ``external_image_scan``: at one whose acceptance names a scan run, what a scan shows
+    and which run the vulnerability checks read.
     """
 
     served_exception: Text
@@ -186,8 +214,12 @@ class Notes(StrictModel):
     vulnerability_finding_not_excepted: Text
     vulnerability_finding_excepted: Text
     vulnerability_database_age: VulnerabilityDatabaseAgeNotes
+    vulnerability_findings_not_all_listed: NotAllFindingsListedNotes
     scan_names_another_image: ScanNamesAnotherImageNotes
     scanner_settings_not_checked: Text
+    external_image_not_scanned: Text
+    external_image_scanned: Text
+    external_image_scan: ExternalImageScanNotes
 
 
 class TrustLevelWords(StrictModel):
@@ -227,14 +259,22 @@ class AuditPackageWords(StrictModel):
     ``checks``. ``record_with_its_cited_files``: a record whose cited files are all in the package.
     ``record_without_its_cited_files``: a record whose cited files are not, with the placeholders ``unit``, ``files``
     (each file as its path, digest and size, separated by commas) and ``record_verify_command`` (the command of the
-    reader's own tool that verifies a record with its run statement: the contract names none). ``no_run``: a package
-    that holds no run. ``server_file``: printed after each file the server added.
+    reader's own tool that verifies a record with its run statement: the contract names none).
+    ``record_that_differs_without_its_cited_files``: the same, for a record that also differs from its run statement
+    (the differences are printed before it), with the same placeholders. ``signed_by``: who signed the package, with
+    the placeholders of ``DisplayWords.signed_by``, by the trust file that lists the key. ``replaced_package``: for a
+    package that replaces another, by the reason the server gave, with the placeholders ``replaced_digest`` and
+    ``replaced_key_id``. ``no_run``: a package that holds no run. ``server_file``: printed after each file the server
+    added.
     """
 
     checks: Text
     does_not_prove: list[Text]
     record_with_its_cited_files: Text
     record_without_its_cited_files: Text
+    record_that_differs_without_its_cited_files: Text
+    signed_by: dict[str, Text]
+    replaced_package: dict[str, Text]
     no_run: Text
     server_file: Text
 

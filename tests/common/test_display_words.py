@@ -88,6 +88,22 @@ def test_the_words_of_a_record_whose_cited_files_are_missing_name_the_files_and_
     assert not any(word in line.lower() for word in ("confirm", "verified"))
 
 
+def test_the_words_of_a_record_that_differs_and_whose_cited_files_are_missing_follow_its_differences() -> None:
+    words = DISPLAY_WORDS.audit_package.record_that_differs_without_its_cited_files
+    assert words.placeholders == DISPLAY_WORDS.audit_package.record_without_its_cited_files.placeholders
+    line = render(words, {"unit": "root", "files": "a sha256:ab 7", "record_verify_command": "verify"})
+    assert "differs from its run statement in the ways listed before this sentence" in line
+    assert "in nothing" not in line and "given no trust level and no properties" in line
+
+
+def test_a_replaced_audit_package_is_the_servers_statement_and_is_said_not_to_have_been_compared() -> None:
+    values = {"replaced_digest": "sha256:ab", "replaced_key_id": "key-1"}
+    for reason, sentence in DISPLAY_WORDS.audit_package.replaced_package.items():
+        line = render(sentence, values)
+        assert "The server states that this audit package replaces" in line, reason
+        assert "compare the two packages" in line and "sha256:ab" in line and "key-1" in line, reason
+
+
 def test_the_audit_package_words_for_a_package_with_no_run_and_for_a_file_of_the_server() -> None:
     words = DISPLAY_WORDS.audit_package
     assert words.no_run.text == "the audit package holds no run"

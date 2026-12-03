@@ -51,6 +51,37 @@ def test_a_scanner_report_written_before_the_token_was_issued_beyond_the_runners
     )
 
 
+@pytest.mark.parametrize(
+    ("ended", "differs"),
+    [
+        ("2026-11-26T00:13:15.077684Z", False),
+        ("2026-11-26T00:13:15.077683Z", True),
+        ("2026-11-26T00:30:00Z", False),
+    ],
+    ids=["exactly the allowance after", "a microsecond more", "before the run ended"],
+)
+def test_a_scanner_report_written_after_the_run_ended_beyond_the_runners_clock_allowance_differs(
+    ended: str, differs: bool
+) -> None:
+    car = scanned_build(tracked=True)
+    kept_until = ended.replace("2026", "2027")  # the statement keeps records 365 days after the run ended
+
+    def end_the_run(_subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        predicate["run"]["ended_at"] = ended
+        predicate["retention"]["ends_at"] = kept_until
+
+    found = compare_with_statement(end_the_run, IMAGE_BUILD_RECORD, car).differences
+    late = [d for d in found if d.reason == "scanner_report_written_after_run_ended"]
+    assert [d.problem for d in late] == (
+        [
+            "A scanner report of a tracked stage was written after the run ended, allowing 300 seconds for the "
+            "runner's clock, so it cannot be a report of this run's stage."
+        ]
+        if differs
+        else []
+    )
+
+
 def test_a_scanner_report_is_compared_with_the_token_only_at_a_stage_that_keeps_scanner_reports(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -1,6 +1,6 @@
 """The assertions shipped with the package.
 
-``ASSERTIONS`` is the directory they live in. Twelve of them are built in, and
+``ASSERTIONS`` is the directory they live in. Thirteen of them are built in, and
 a runner evaluates each at every stage of its kind, whatever a project's own
 assertions are. At an infrastructure change's pre-deploy stage in a run the
 server opened, five read the apply job's details: ``PLAN_AGE_WITHIN_LIMIT``, that
@@ -22,7 +22,9 @@ post-verify, which checks that no deployed resource drifted after the apply;
 commit the build tool's provenance names is the commit the server verified
 for the run;
 ``BUILD_ACCEPTED_FOR_ENVIRONMENT`` at an image deploy's pre-deploy stage, which checks that the server
-accepted a build of the image for the environment;
+accepted a build of the image for the environment, or ``EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT``, which checks that
+it accepted an image whose build Iltero did not record, by its repository and digest (one applies in a run the server
+opened, the other is not applicable);
 ``REPORTED_IMAGE_MATCHES_CHECKED_IMAGE`` at its post-deploy stage, which checks that the
 deployed image is the one the deploy checked; and ``RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE`` at
 its post-verify stage, which checks that the workload runs that image.
@@ -49,6 +51,8 @@ BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID = "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMI
 BUILD_COMMIT_MATCHES_VERIFIED_COMMIT: Traversable = ASSERTIONS / f"{BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID}.yaml"
 BUILD_ACCEPTED_FOR_ENVIRONMENT_ID = "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT"
 BUILD_ACCEPTED_FOR_ENVIRONMENT: Traversable = ASSERTIONS / f"{BUILD_ACCEPTED_FOR_ENVIRONMENT_ID}.yaml"
+EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID = "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT"
+EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT: Traversable = ASSERTIONS / f"{EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID}.yaml"
 REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID = "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE"
 REPORTED_IMAGE_MATCHES_CHECKED_IMAGE: Traversable = ASSERTIONS / f"{REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID}.yaml"
 RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID = "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE"
@@ -85,6 +89,7 @@ BUILT_IN_DOCUMENTS: Mapping[str, Traversable] = MappingProxyType(
         NO_DRIFT_AFTER_APPLY_ID: NO_DRIFT_AFTER_APPLY,
         BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID: BUILD_COMMIT_MATCHES_VERIFIED_COMMIT,
         BUILD_ACCEPTED_FOR_ENVIRONMENT_ID: BUILD_ACCEPTED_FOR_ENVIRONMENT,
+        EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID: EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT,
         REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID: REPORTED_IMAGE_MATCHES_CHECKED_IMAGE,
         RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID: RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE,
         PLAN_AGE_WITHIN_LIMIT_ID: PLAN_AGE_WITHIN_LIMIT,

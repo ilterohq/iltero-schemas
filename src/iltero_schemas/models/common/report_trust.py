@@ -21,8 +21,10 @@ from iltero_schemas.models.common.replacement import KeyId
 from iltero_schemas.models.common.run_statement import (
     ACCEPTED_LISTINGS,
     CI_JOB_OF_THE_EVALUATION_INPUTS,
+    ExceptionsApprovedByTheRunStarter,
     RecordListing,
     RunEnding,
+    RunSettings,
     RunStatementReissueReason,
     ServedPartDigests,
 )
@@ -114,7 +116,10 @@ class ReportedRunEnd(StrictModel):
     accepted record answered, how many expected stages accepted no record, how many documents its stages were to send
     beside their records the server never accepted, and the upload that exceeded the run's upload budget (its stage,
     unit, when the server received it and the digest of the bytes received; null when no upload did). The server
-    refused that upload and every later upload of the run, and listed none of them."""
+    refused that upload and every later upload of the run, and listed none of them.
+    ``exceptions_approved_by_the_run_starter`` is the run's setting for an exception approved by the person who started
+    the run (``RunSettings.exceptions_approved_by_the_run_starter``); null for a run whose activity applies no served
+    exception."""
 
     ending: RunEnding
     ending_reason: ReasonCode
@@ -124,6 +129,7 @@ class ReportedRunEnd(StrictModel):
     stages_never_accepted: Annotated[int, Field(ge=0)]
     documents_never_accepted: Annotated[int, Field(ge=0)]
     upload_budget_exceeded: UploadBudgetExceeded | None
+    exceptions_approved_by_the_run_starter: ExceptionsApprovedByTheRunStarter | None
 
 
 class ReportedReplacement(StrictModel):
@@ -164,13 +170,16 @@ class RunStatementFindings(StrictModel):
     problem, and ``not_compared`` the parts the statement signs that the record keeps no copy of, by stage in the order
     of the lifecycle, then part in the order of ``ServedPartDigests``, each once; empty when the statement did not
     verify. ``replaces`` is what a re-issued statement that verified replaces, and null for any other statement; a
-    re-issue neither raises nor lowers the record's trust level.
+    re-issue neither raises nor lowers the record's trust level. ``settings`` are what the server held the run to, as
+    the statement signs them, only when the statement holds for the record (the trust level is ``policy_enforced``);
+    null otherwise, so a reader never takes a setting from a statement that does not hold for the record.
     """
 
     digest: Digest | None
     listed_as: RecordListing | None
     run: ReportedRunEnd | None
     replaces: ReportedReplacement | None
+    settings: RunSettings | None
     problems: list[StatementFinding]
     notes: list[StatementFinding]
     not_compared: Annotated[list[PartNotCompared], Field(max_length=len(RUN_STAGES) * len(COMPARED_PART_NAMES))]
@@ -258,6 +267,10 @@ def trust_level_problem(
         (
             (integrity == RUN_STATEMENT) == policy_enforced,
             "a record's integrity is verified by a run statement exactly when its trust level is policy_enforced",
+        ),
+        (
+            (found is not None and found.settings is not None) == policy_enforced,
+            "a report shows a run statement's settings exactly when its trust level is policy_enforced",
         ),
         (not signed or policy_enforced, "a property is verified by a run statement only for a policy_enforced record"),
     )

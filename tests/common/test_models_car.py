@@ -360,6 +360,7 @@ def _post_deploy_stage(plan_stage: dict[str, Any]) -> dict[str, Any]:
     stage = copy.deepcopy(plan_stage)
     stage["stage"] = "post_deploy"
     stage["values_known_after_deployment"] = None
+    stage["checks_enforced_in_advisory_mode"] = None
     stage["observed_at"] = "2026-09-22T14:02:00Z"
     stage["reference_time"] = {**plan_stage["reference_time"], "value": stage["observed_at"]}
     # The plan stage's events file stays named: it is an entry of the record's register.

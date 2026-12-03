@@ -461,8 +461,15 @@ def test_each_archive_vector_gives_what_its_case_names(case: dict[str, Any]) -> 
 def test_each_valid_vector_names_the_statement_it_holds() -> None:
     for case in CASES:
         if "files" in case:
-            payload = json.loads((SAMPLE / "statements" / f"{case['statement']}.json").read_bytes())
+            folder = VECTORS / case["statement_folder"] if "statement_folder" in case else SAMPLE / "statements"
+            payload = json.loads((folder / f"{case['statement']}.json").read_bytes())
             assert case["statement_digest"] == digest(base64.b64decode(payload["payload"]))
+
+
+def test_the_archive_of_the_package_with_every_cited_file_holds_each_file_its_statement_lists() -> None:
+    (case,) = [case for case in CASES if case["name"] == "a_package_with_every_file_its_record_cites"]
+    assert case["files"][0]["path"] == "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json"
+    assert len(case["files"]) == 67 and "refused" not in case
 
 
 def test_the_vector_archives_are_each_one_gzip_stream_with_no_time_and_no_name() -> None:

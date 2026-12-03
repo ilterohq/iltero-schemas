@@ -193,7 +193,8 @@ class VerifiedSource(CiRunSource):
     when the job runs no shared one.
 
     ``job_definition_admitted_by_protected_tag`` is null when the server did not admit the job's definition by a
-    protected tag. When set, it is the entry of the environment's allowed pipeline definitions, read at a
+    protected tag through an entry of the run's allowed pipeline definitions, as they stood when the run opened. When
+    set, it is the entry of the environment's allowed pipeline definitions, read at a
     branch, that the server admitted the job's definition by, because the job started from a protected tag: the entry
     being present is the server's word that the Git host reported the tag protected and that the job's commit is on
     that branch."""

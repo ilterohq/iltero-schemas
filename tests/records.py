@@ -13,6 +13,7 @@ from iltero_schemas.canonical.common import encoding
 from iltero_schemas.canonical.common.assertion_set import required_assertion_digest
 from iltero_schemas.canonical.common.run_digest_key import keyed_given_file_digest
 from iltero_schemas.change_types import IAC_CHANGE, IacChange
+from iltero_schemas.models.common.advisory_mode_checks import ADVISORY_STAGES
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.car import CAR
@@ -108,6 +109,8 @@ def stage(name: str, **changes: Any) -> dict[str, Any]:
     copied = copy.deepcopy(RECORD["stages"]["plan"])
     copied["stage"] = name
     copied["values_known_after_deployment"] = None
+    if Stage(name) not in ADVISORY_STAGES:
+        copied["checks_enforced_in_advisory_mode"] = None
     for part in ("approvals", "commit_review"):
         copied[part] = dict(UNKNOWN) if reads_part(IAC_CHANGE_ACTIVITY, Stage(name), part) else None
     # The plan stage's events file and assertion index stay named: they are entries of the record's register.

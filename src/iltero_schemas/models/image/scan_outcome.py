@@ -1,9 +1,9 @@
 """The scan outcome rules: what one scanner's scan of one platform image shows, from the files a stage kept.
 
 One **member** is one scanner's scan of one platform image (``ToolScan``); the members of one platform image are its
-**group** (``vulnerability_findings_input``). ``scan_outcome`` applies these 21 rows to a member, in this order. Rows 1
-to 4 end the member's reading. Rows 5 to 17 each add their reason when they match: the member read the image, but what
-it found cannot be trusted to be complete or current ("cannot decide"). Rows 18 to 21 come after every "cannot decide"
+**group** (``vulnerability_findings_input``). ``scan_outcome`` applies these 23 rows to a member, in this order. Rows 1
+to 4 end the member's reading. Rows 5 to 19 each add their reason when they match: the member read the image, but what
+it found cannot be trusted to be complete or current ("cannot decide"). Rows 20 to 23 come after every "cannot decide"
 row; the first that matches gives the member's read. Grype's **package list** is the CycloneDX file (a standard list of
 a program's packages) of the same run, which a stage keeps as its package counts document (``package_counts``).
 
@@ -29,20 +29,28 @@ a program's packages) of the same run, which a stage keeps as its package counts
     own: ``findings_hidden_by_scanner_ignore_rules``.
 12. Grype: a setting other than the Iltero CLI's (``grype_settings``): ``scanner_run_with_other_settings``.
 13. Either: a database whose build time is not stated: ``vulnerability_database_build_time_not_stated``.
-14. Either: a database whose build time is after the reference time:
-    ``vulnerability_database_build_time_after_reference_time``.
-15. Either: no age limit set: ``vulnerability_database_age_limit_not_set``.
-16. Either: the oldest database it used is older than the limit: ``vulnerability_database_older_than_limit``. Rows 13
-    to 16 are ``database_age``'s; Trivy's Java database counts in them only when Trivy found Java packages and its
-    build time is stated (without one, row 9 already gives the reason).
-17. Either: one finding with no severity, or a critical or high one with no fix state, gives its finding a marker
+14. Either: a database whose build time is after the reference time, when the reference time was taken after the scans
+    ran: ``vulnerability_database_build_time_after_reference_time``. A tracked run's plan stage takes its reference time
+    when the server issues the stage's token, before the scans run, so a database built since is not a gap there (its
+    age counts as zero); row 16 judges it against the report's own time.
+15. Either: its report's own time is more than ``RUNNER_CLOCK_ALLOWANCE_SECONDS`` after the reference time, when the
+    reference time was taken after the scans ran: ``scanner_report_time_after_reference_time``. A tracked plan stage's
+    reference time was taken before the scans, so the row does not apply to it.
+16. Either: a database whose build time is more than ``RUNNER_CLOCK_ALLOWANCE_SECONDS`` after the report's own time:
+    ``vulnerability_database_build_time_after_report_time``. A database whose build time is not stated is not
+    compared.
+17. Either: no age limit set: ``vulnerability_database_age_limit_not_set``.
+18. Either: the oldest database it used is older than the limit: ``vulnerability_database_older_than_limit``. Rows 13,
+    14, 17 and 18 are ``database_age``'s; Trivy's Java database counts in rows 13 to 18 only when Trivy found Java
+    packages and its build time is stated (without one, row 9 already gives the reason).
+19. Either: one finding with no severity, or a critical or high one with no fix state, gives its finding a marker
     (``vulnerability_findings``).
-18. Either: no package read (Trivy listed none and found nothing; Grype's package list counts none):
+20. Either: no package read (Trivy listed none and found nothing; Grype's package list counts none):
     ``no_packages_read``.
-19. Trivy: its operating-system test fails: ``operating_system_packages_not_read``.
-20. Grype: its operating-system test fails, and its package list does not show the image holds nothing to read:
+21. Trivy: its operating-system test fails: ``operating_system_packages_not_read``.
+22. Grype: its operating-system test fails, and its package list does not show the image holds nothing to read:
     ``operating_system_packages_not_read``.
-21. Otherwise: read.
+23. Otherwise: read.
 
 **Trivy's operating-system test:** Trivy names an operating system whose family is neither empty nor ``none``, and its
 result of that operating system's packages lists at least one package, or holds a finding (a finding shows a package
@@ -61,8 +69,10 @@ a local record.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 
+from iltero_schemas.models.common.fields import NANOSECONDS_PER_SECOND, nanoseconds_between
 from iltero_schemas.models.image.database_age import database_age_reasons
 from iltero_schemas.models.image.distributions import DISTRIBUTIONS
 from iltero_schemas.models.image.package_counts import (
@@ -93,8 +103,11 @@ from iltero_schemas.models.image.vulnerability_markers import (
     SCAN_NAMES_ANOTHER_IMAGE,
     SCANNED_IMAGE_NOT_CONFIRMED,
     SCANNER_REPORT_REFUSED,
+    SCANNER_REPORT_TIME_AFTER_REFERENCE_TIME,
     SCANNER_RUN_WITH_OTHER_SETTINGS,
+    VULNERABILITY_DATABASE_BUILD_TIME_AFTER_REPORT_TIME,
 )
+from iltero_schemas.models.image.vulnerability_scans import RUNNER_CLOCK_ALLOWANCE_SECONDS
 from iltero_schemas.scanners.image.grype_settings import holds_an_ignore_rule_of_its_own, runs_with_the_cli_settings
 
 # The types of Trivy's results of Java packages, and the package URL type a package list gives Java packages.
@@ -209,15 +222,44 @@ def _trivy_reads_operating_system(report: TrivyReport) -> bool:
     return listed or any(finding.package_type == system.family for finding in report.findings)
 
 
+def _report_time_gaps(
+    report_time: str, build_times: Sequence[str | None], reference_time: str, *, reference_time_after_the_scans: bool
+) -> list[str]:
+    """Rows 15 and 16: the report's own time ``report_time`` is more than ``RUNNER_CLOCK_ALLOWANCE_SECONDS`` after
+    ``reference_time`` (only when the reference time was taken after the scans ran), and a database of ``build_times``
+    (None for one whose build time is not stated) was built more than that after the report's own time."""
+    allowance = RUNNER_CLOCK_ALLOWANCE_SECONDS * NANOSECONDS_PER_SECOND
+    reasons = []
+    if reference_time_after_the_scans and nanoseconds_between(reference_time, report_time) > allowance:
+        reasons.append(SCANNER_REPORT_TIME_AFTER_REFERENCE_TIME)
+    if any(built is not None and nanoseconds_between(report_time, built) > allowance for built in build_times):
+        reasons.append(VULNERABILITY_DATABASE_BUILD_TIME_AFTER_REPORT_TIME)
+    return reasons
+
+
 def _trivy_outcome(
-    scan: ToolScan, report: TrivyReport, group_counts: PackageCounts | None, reference_time: str, limit: int | None
+    scan: ToolScan,
+    report: TrivyReport,
+    group_counts: PackageCounts | None,
+    reference_time: str,
+    limit: int | None,
+    *,
+    reference_time_after_the_scans: bool,
 ) -> ScanOutcome:
     findings = vulnerability_findings_of(report)
     # The Java database counts only when Trivy found Java packages, and only with a stated build time: without one,
     # row 9 gives the Java packages' own reason.
     java = [scan.java_database_built] if found_java_packages(report) and scan.java_database_built is not None else []
     databases = [scan.vulnerability_database_built, *java]
-    reasons = _trivy_gaps(scan, report, group_counts) + database_age_reasons(databases, reference_time, limit)
+    reasons = (
+        _trivy_gaps(scan, report, group_counts)
+        + database_age_reasons(
+            databases, reference_time, limit, reference_time_after_the_scans=reference_time_after_the_scans
+        )
+        + _report_time_gaps(
+            report.report_time, databases, reference_time, reference_time_after_the_scans=reference_time_after_the_scans
+        )
+    )
     if not findings and not any((result.package_count or 0) > 0 for result in report.results):
         return _outcome(False, [*reasons, NO_PACKAGES_READ], findings, False)
     if not _trivy_reads_operating_system(report):
@@ -258,9 +300,25 @@ def _nothing_to_read(counts: PackageCounts) -> bool:
     )
 
 
-def _grype_outcome(report: GrypeReport, counts: PackageCounts, reference_time: str, limit: int | None) -> ScanOutcome:
+def _grype_outcome(
+    report: GrypeReport,
+    counts: PackageCounts,
+    reference_time: str,
+    limit: int | None,
+    *,
+    reference_time_after_the_scans: bool,
+) -> ScanOutcome:
     findings = vulnerability_findings_of(report)
-    reasons = _grype_gaps(report) + database_age_reasons([report.database.built], reference_time, limit)
+    built = [report.database.built]
+    reasons = (
+        _grype_gaps(report)
+        + database_age_reasons(
+            built, reference_time, limit, reference_time_after_the_scans=reference_time_after_the_scans
+        )
+        + _report_time_gaps(
+            report.report_time, built, reference_time, reference_time_after_the_scans=reference_time_after_the_scans
+        )
+    )
     if not counts.counts:
         return _outcome(False, [*reasons, NO_PACKAGES_READ], findings, False)
     if _grype_reads_operating_system(report, counts) or _nothing_to_read(counts):
@@ -288,10 +346,12 @@ def scan_outcome(
     *,
     group_counts: PackageCounts | None,
     reference_time: str,
+    reference_time_after_the_scans: bool,
     age_limit_days: int | None,
 ) -> ScanOutcome:
     """What ``scan`` shows of the platform image of ``platform_digest``, at the timestamp ``reference_time`` and against
-    ``age_limit_days`` (None when no limit is set), by the rows the module lists. ``group_counts`` is the counts of the
+    ``age_limit_days`` (None when no limit is set), by the rows the module lists. ``reference_time_after_the_scans``
+    says the reference time was taken after the scans ran, which row 15 needs. ``group_counts`` is the counts of the
     group's Grype member's package list when it is of this platform image (rows 8 and 10 of a Trivy member), or
     None."""
     report = scan.report
@@ -305,10 +365,19 @@ def scan_outcome(
     if match == "not_confirmed":
         return _outcome(False, [SCANNED_IMAGE_NOT_CONFIRMED], [], False)
     if isinstance(report, TrivyReport):
-        return _trivy_outcome(scan, report, group_counts, reference_time, age_limit_days)
+        return _trivy_outcome(
+            scan,
+            report,
+            group_counts,
+            reference_time,
+            age_limit_days,
+            reference_time_after_the_scans=reference_time_after_the_scans,
+        )
     if counts is None:
         reason = PACKAGE_LIST_REFUSED if scan.package_counts_refused else PACKAGE_LIST_NOT_SUPPLIED
         return _outcome(False, [reason], vulnerability_findings_of(report), False)
     if not _counts_every_kind_matched(counts, report):
         return _outcome(False, [PACKAGE_LIST_DOES_NOT_MATCH_REPORT], vulnerability_findings_of(report), False)
-    return _grype_outcome(report, counts, reference_time, age_limit_days)
+    return _grype_outcome(
+        report, counts, reference_time, age_limit_days, reference_time_after_the_scans=reference_time_after_the_scans
+    )

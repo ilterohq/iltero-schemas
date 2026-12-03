@@ -100,3 +100,25 @@ def test_an_index_naming_one_platform_image_with_two_platforms_is_refused() -> N
 def test_an_index_naming_a_platform_without_its_parts_is_refused(platform: dict[str, Any], message: str) -> None:
     with pytest.raises(ValueError, match=message):
         platform_images_of(OTHER, _index(_entry(ARM, platform)))
+
+
+@pytest.mark.parametrize(
+    "platform",
+    [
+        {"os": "linux\n", "architecture": "arm"},
+        {"os": "linux", "architecture": "ar‮m"},
+        {"os": "linux", "architecture": "arm", "variant": "v\x00"},
+        {"os": "l" * 64, "architecture": "a" * 64, "variant": "v"},
+    ],
+    ids=["a new line", "a direction override", "a null character", "a name over the bound"],
+)
+def test_an_index_naming_a_platform_that_is_not_plain_text_of_bounded_length_is_refused(
+    platform: dict[str, Any],
+) -> None:
+    with pytest.raises(ValueError, match="control characters|at most 128 characters"):
+        platform_images_of(OTHER, _index(_entry(ARM, platform)))
+
+
+def test_an_index_naming_a_platform_of_exactly_the_longest_length_is_read() -> None:
+    platform = {"os": "l" * 63, "architecture": "a" * 63}
+    assert platform_images_of(OTHER, _index(_entry(ARM, platform))) == [PlatformImage(ARM, f"{'l' * 63}/{'a' * 63}")]

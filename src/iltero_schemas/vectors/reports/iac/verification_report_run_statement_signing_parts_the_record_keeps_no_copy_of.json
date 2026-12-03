@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:8f792ba86fad10a08b985bfd3a6f781623daf52159cc5aa9d4979c3b11c86df8"
+    "digest": "sha256:ba5f6b94c97ae56d369a5597cc7a3eb60aea25575579755d796da0a335ecd5d9"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:7f8af12e36c4298eef5b9c3bd1a80d07aa3ab011a54fee429d4364975dd20e59",
+    "digest": "sha256:8024c8d7cff7043d0315f7fb3a02606e2f87b322439e2a74e9d322b72511af1d",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
@@ -33,9 +33,52 @@
       "unanswered_results": 0,
       "stages_never_accepted": 1,
       "documents_never_accepted": 0,
-      "upload_budget_exceeded": null
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": "recorded"
     },
     "replaces": null,
+    "settings": {
+      "bundle_content_digest": "sha256:c15c1c4ea14e3a6f2b83174d154b860ae12b319f6bde89c310f589c73efb4661",
+      "bundle_tarball_digest": "sha256:6044a709ca15c5133828662ed4451f70632dfbd3d19b0e20b259b9e3cd150027",
+      "scanner_check_mapping_descriptor_digest": null,
+      "scanner_pin_digest": null,
+      "required_assertion_digests": {
+        "plan": "sha256:6e23b25036ed08f2cd8eb58f2a70698142908440c7798147c1a35a74f2306486",
+        "post_deploy": "sha256:1740b93f01484e6b84da91e4aaea1e0e565ea31ecfef444d1a7880822fc4f274",
+        "post_verify": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "pre_deploy": "sha256:0c0493a1e3703bb62afaf77208b97213e3ea9ade7445b8b8c6b7edf0f2027326"
+      },
+      "excluded_assertions": [],
+      "expected_stages": [
+        "plan",
+        "pre_deploy",
+        "post_deploy",
+        "post_verify"
+      ],
+      "scanner_requirements": [],
+      "vulnerability_databases": [],
+      "vulnerability_database_age_limit": null,
+      "enforcement_mode": "enforcing",
+      "checks_enforced_in_advisory_mode": [
+        "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+        "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+        "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+        "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+        "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+        "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT"
+      ],
+      "allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ],
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "scanned_image": null,
+      "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390"
+    },
     "problems": [],
     "notes": [],
     "not_compared": [

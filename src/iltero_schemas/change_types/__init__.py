@@ -24,12 +24,14 @@ from iltero_schemas.change_types.image.build import (
     check_build_metadata,
 )
 from iltero_schemas.change_types.image.deploy import IMAGE_DEPLOY, ImageDeploy
+from iltero_schemas.change_types.image.scan import EXTERNAL_IMAGE_SCAN, ExternalImageScan
 from iltero_schemas.models.common.change_type import ActivityName, ChangeTypeName
 from iltero_schemas.models.common.document_names import DocumentName
 
 __all__ = [
     "ACTIVITIES",
     "CHANGE_TYPES",
+    "EXTERNAL_IMAGE_SCAN",
     "IAC_CHANGE",
     "IMAGE_BUILD",
     "IMAGE_DEPLOY",
@@ -40,6 +42,7 @@ __all__ = [
     "ChangeType",
     "ChangeTypeName",
     "DocumentName",
+    "ExternalImageScan",
     "IacChange",
     "ImageBuild",
     "ImageDeploy",

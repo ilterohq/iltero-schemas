@@ -13,6 +13,7 @@ from pydantic import ValidationError
 
 from iltero_schemas.assertions import (
     BUILD_ACCEPTED_FOR_ENVIRONMENT_ID,
+    EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID,
     REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID,
     RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID,
 )
@@ -43,13 +44,13 @@ def test_a_deploy_is_a_change_run_approved_deployed_and_read_back() -> None:
     assert IMAGE_DEPLOY.not_supported(CAR.model_validate(DEPLOY)) == {Stage.POST_VERIFY}
 
 
-def test_a_deploy_keeps_its_record_at_every_stage_and_evaluates_its_three_builtin_assertions() -> None:
+def test_a_deploy_keeps_its_record_at_every_stage_and_evaluates_its_builtin_assertions() -> None:
     assert {stage: list(documents) for stage, documents in IMAGE_DEPLOY.required_documents.items()} == {
         stage: ["record"] for stage in IMAGE_DEPLOY.stages
     }
     assert IMAGE_DEPLOY.carried_out_matches_checked == (REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID, Stage.POST_DEPLOY)
     assert dict(IMAGE_DEPLOY.always_evaluated) == {
-        Stage.PRE_DEPLOY: {BUILD_ACCEPTED_FOR_ENVIRONMENT_ID},
+        Stage.PRE_DEPLOY: {BUILD_ACCEPTED_FOR_ENVIRONMENT_ID, EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID},
         Stage.POST_DEPLOY: {REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID},
         Stage.POST_VERIFY: {RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID},
     }
@@ -87,6 +88,7 @@ def test_an_accepted_builds_platform_digests_never_name_the_deployed_image() -> 
         "run_id": "6f1c2b3a-4d5e-5f60-8a9b-0c1d2e3f4a5b",
         "record_digest": "sha256:" + "5" * 64,
         "platform_digests": [image],
+        "platforms": [{"digest": image, "platform": "linux/amd64"}],
         "verified_commit": "c84e7a1000000000000000000000000000000000",
         "build_commit": "c84e7a1000000000000000000000000000000000",
         "repository": {"host": "github", "instance": "github.com", "repository_id": "712400318"},
@@ -107,6 +109,6 @@ def test_the_server_recomputes_the_status_the_reading_check_gives(case: dict[str
         containers_read=[SimpleNamespace(**entry) for entry in check["containers_read"]],
     )
     # Null when the server accepted no build, the unknown marker when no server opened the run: no platform images.
-    platforms = change["build"].get("platform_digests") if change["build"] is not None else None
+    platforms = change["platform_digests"] if isinstance(change["platform_digests"], list) else None
     status = running_image_status(change["image"]["digest"], platforms, cast(ImageDriftCheck, reading))
     assert status == case["expected"]["status"]

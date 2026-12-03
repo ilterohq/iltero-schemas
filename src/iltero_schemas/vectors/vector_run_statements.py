@@ -20,11 +20,16 @@ the reply it issued, its retention rule, and the records each stage before the r
 (``earlier_record_digest``), since the vectors keep only each run's final record. The settings name the required
 assertions of each expected stage the record never reached as the empty set
 (``NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS``), and the pipeline definitions the record's environment allows, none when
-it holds the unknown marker. Each accepted record names the contract version its stage was compiled with.
+it holds the unknown marker, and that the server records an exception approved by the run's starter (none for a run
+whose activity applies no served exception), and the image a scan of an external image was opened for, the record's.
+Each accepted record names the contract version its stage was compiled
+with.
 The trust sets their cases name are defined in ``run_statements_valid/trust_sets.json``
 (``vector_trust_sets.RUN_STATEMENT_TRUST_SETS``).
-``case_record`` reads the record a case names, changed by the JSON Pointers of its ``record_set``, and ``case_inputs``
-the files it kept.
+``case_record`` reads the record a case names, changed by the JSON Pointers of its ``record_set``; a case may also
+change the copy of the exceptions the server served that the record kept, by the JSON Pointers of its
+``served_exceptions_set`` (the record then names the changed copy's digest). ``case_inputs`` gives the files the changed
+record kept by digest, and ``case_kept_files`` the files a reader gives the checks of it.
 """
 
 from __future__ import annotations
@@ -37,19 +42,22 @@ from typing import Any
 from pydantic import ValidationError
 
 from iltero_schemas.canonical.common.assertion_set import required_assertion_digest
-from iltero_schemas.canonical.common.encoding import digest_of
+from iltero_schemas.canonical.common.encoding import canonical_bytes, digest, digest_of
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.image.deploy import ImageDeploy
+from iltero_schemas.change_types.image.scan import ExternalImageScan
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.fields import RUN_STAGES, parse_timestamp
+from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.profiles.stage import SERVER_HELD_PARTS
 from iltero_schemas.scanners.image.database_publishers import DATABASE_PUBLISHERS, from_the_publisher
 from iltero_schemas.statement.differences import kept_served_parts
 from iltero_schemas.trust import SigningKey, parse_signing_keys
-from iltero_schemas.vectors.kept_files import kept_files_by_digest
+from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import set_pointer
+from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, vector_signing_keys
 
 RUN_STATEMENT_KEY_ID = "dev-run-statements"
@@ -122,23 +130,60 @@ def run_statement_vector_keys() -> dict[str, SigningKey]:
     }
 
 
-def case_record(case: Mapping[str, Any]) -> CAR:
-    """The record ``case["record"]`` names, with each JSON Pointer of ``case["record_set"]`` (when given) set first; a
-    changed record is read without its integrity checks, which compare values the change does not touch, and so is the
-    packaged record, which cites the package's paths."""
+def _case_record_and_files(case: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, bytes]]:
+    """The document of the record ``case["record"]`` names, with each JSON Pointer of ``case["record_set"]`` and, in the
+    copy of the exceptions the server served that the record kept, of ``case["served_exceptions_set"]`` (when given)
+    set, and the files the changed record kept, by path. Only the first stage that names served exceptions changes its
+    copy; ``ValueError`` when no stage names any."""
     document = json.loads((RECORDS / case["record"]).read_bytes())
     for pointer, value in case.get("record_set", {}).items():
         set_pointer(document, pointer, value)
+    files = dict(kept_files_of(case["record"]))
+    changes = case.get("served_exceptions_set", {})
+    if changes:
+        used = next(
+            (stage["served_exceptions"] for stage in document["stages"].values() if stage.get("served_exceptions")),
+            None,
+        )
+        if used is None:
+            raise ValueError(f"{case['record']} names no served exceptions for the case to change")
+        copy = json.loads(files[used["copy_path"]])
+        for pointer, value in changes.items():
+            set_pointer(copy, pointer, value)
+        data = canonical_bytes(copy)
+        for ref in document["evidence_refs"]:
+            if ref["digest"] == used["digest"]:
+                ref.update(digest=digest(data), size_bytes=len(data))
+        used["digest"] = digest(data)
+        files[used["copy_path"]] = data
+    return document, files
+
+
+def case_record(case: Mapping[str, Any]) -> CAR:
+    """The record ``case["record"]`` names, with each JSON Pointer of ``case["record_set"]`` (when given) set first, and
+    its served exceptions changed by ``case["served_exceptions_set"]`` (which the record's own checks accept); a record
+    changed by ``record_set`` is read without its integrity checks, which compare values the change does not touch, and
+    so is the packaged record, which cites the package's
+    paths."""
+    document, _files = _case_record_and_files(case)
+    changed = "record_set" in case
     return CAR.model_validate(
-        document,
-        context={SKIP_INTEGRITY_CHECKS: True} if "record_set" in case or case["record"] == PACKAGED_RECORD else None,
+        document, context={SKIP_INTEGRITY_CHECKS: True} if changed or case["record"] == PACKAGED_RECORD else None
     )
 
 
 def case_inputs(case: Mapping[str, Any]) -> dict[str, bytes]:
-    """The files the record ``case["record"]`` names kept, its evaluation inputs among them, by the digest its register
-    names each by: what ``compare_record`` reads the stages' inputs from."""
-    return kept_files_by_digest(case["record"])
+    """The files the record ``case["record"]`` names kept, as the case changes them, by the digest its register names
+    each by: what a statement is made from."""
+    document, files = _case_record_and_files(case)
+    return {ref["digest"]: files[ref["path"]] for ref in document["evidence_refs"] if ref["path"] in files}
+
+
+def case_kept_files(case: Mapping[str, Any]) -> KeptFiles:
+    """The files a reader gives the checks of the record ``case["record"]`` names, as the case changes them: what
+    ``compare_record`` reads the stages' inputs and served exceptions from."""
+    document, files = _case_record_and_files(case)
+    return reader_kept_files(document, files)
 
 
 def days_after(timestamp: str, days: int) -> str:
@@ -317,7 +362,14 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
         "expected_stages": expected,
         **scan_settings,
         "enforcement_mode": first.enforcement_mode,
+        "checks_enforced_in_advisory_mode": sorted(ACTIVITIES[car.change.activity].enforced_in_advisory_mode),
         "allowed_pipeline_definitions": _allowed_pipeline_definitions(car),
+        "exceptions_approved_by_the_run_starter": None
+        if ACTIVITIES[car.change.activity].stage_that_applies_served_exceptions is None
+        else "recorded",
+        "scanned_image": car.change.image.model_dump(mode="json")
+        if isinstance(car.change, ExternalImageScan)
+        else None,
         "policy_digest": digest_of("the environment policy of the conformance vectors' run"),
     }
     ends = days_after(ended_at, RETENTION_DAYS)
@@ -350,6 +402,9 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
                 "stages": [_stage(car, record_digest, name, kept, latest=name == names[-1]) for name in names],
                 "accepted_build": car.change.build.model_dump(mode="json")
                 if isinstance(car.change, ImageDeploy) and car.change.build is not None
+                else None,
+                "accepted_external_image": car.change.accepted_external_image.model_dump(mode="json")
+                if isinstance(car.change, ImageDeploy) and car.change.accepted_external_image is not None
                 else None,
             }
         ],

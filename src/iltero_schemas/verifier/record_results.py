@@ -15,11 +15,8 @@ from iltero_schemas.models.common.pinned_evaluator import evaluator_binary_resul
 from iltero_schemas.models.common.pre_deploy_results import pre_deploy_holding
 from iltero_schemas.models.common.report_results import exception_results, scanner_reports_result
 from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
-from iltero_schemas.models.common.verification import (
-    COMMIT_REVIEW_RESULTS,
-    PropertyResult,
-    first_that_holds,
-)
+from iltero_schemas.models.common.verification import PropertyResult
+from iltero_schemas.models.common.verification_results import COMMIT_REVIEW_RESULTS, first_that_holds
 from iltero_schemas.models.common.verification_states import RUN_STATEMENT, Result, VerificationState
 from iltero_schemas.models.iac.apply_job_results import apply_job_results
 from iltero_schemas.models.iac.report_results import plan_apply_match_result
@@ -27,6 +24,7 @@ from iltero_schemas.models.iac.report_results import plan_apply_match_result
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.common.run_statement import ExceptionsApprovedByTheRunStarter
 
 # The exception result a run statement upgrades: the stage's copy of the exceptions the server served is the one the
 # statement signs.
@@ -70,12 +68,20 @@ def _commit_review(car: CAR) -> PropertyResult:
     return result(*COMMIT_REVIEW_RESULTS[review.outcome])
 
 
-def exceptions_result(car: CAR, files: KeptFiles, *, served_copy_signed: bool) -> PropertyResult:
+def exceptions_result(
+    car: CAR,
+    files: KeptFiles,
+    *,
+    served_copy_signed: bool,
+    approved_by_the_run_starter: ExceptionsApprovedByTheRunStarter | None,
+) -> PropertyResult:
     """The exception results that hold for the record and its kept files, then the pre-deploy results, in the order of
     ``verification.PRE_DEPLOY_RESULT_ORDER``: the first that holds, with its detail. With ``served_copy_signed``, a run
     statement that holds for the record signs the copy of the exceptions the server served, so relying on one is
-    verified."""
-    held: dict[tuple[VerificationState, str], str | None] = dict(exception_results(car, files))
+    verified. ``approved_by_the_run_starter`` is the setting that statement signs (``exception_results``)."""
+    held: dict[tuple[VerificationState, str], str | None] = dict(
+        exception_results(car, files, approved_by_the_run_starter=approved_by_the_run_starter)
+    )
     if served_copy_signed and SERVED_EXCEPTION_RELIED_ON in held:
         del held[SERVED_EXCEPTION_RELIED_ON]
         held[RUN_STATEMENT] = None
@@ -134,7 +140,7 @@ def record_results(car: CAR, files: KeptFiles, *, finished: bool) -> dict[str, P
         "check_after_deployment": _check_after_deployment(car, finished=finished),
         # No reader of one record can know of a deployment that left no record.
         "deployment_coverage": result("not_assessed", None),
-        "exceptions": exceptions_result(car, files, served_copy_signed=False),
+        "exceptions": exceptions_result(car, files, served_copy_signed=False, approved_by_the_run_starter=None),
         "commit_review": _commit_review(car),
         "reference_time": _reference_time(car),
         "evaluator_binary": evaluator_binary_result(car.events),

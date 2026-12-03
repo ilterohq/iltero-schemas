@@ -81,7 +81,7 @@
                   "predicate": {
                     "op": "not_in",
                     "path": "item.digest",
-                    "ref": "change.build.platform_digests"
+                    "ref": "change.platform_digests"
                   }
                 }
               ]

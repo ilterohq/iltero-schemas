@@ -377,7 +377,9 @@ def test_a_build_check_at_the_plan_stage_says_where_its_server_held_parts_came_f
 
 
 def test_an_event_names_a_known_activity() -> None:
-    with pytest.raises(ValidationError, match="Input should be 'iac_change', 'image_build' or 'image_deploy'"):
+    with pytest.raises(
+        ValidationError, match="Input should be 'iac_change', 'image_build', 'image_deploy' or 'external_image_scan'"
+    ):
         AssuranceEvent.model_validate(_event(**{"evaluation.activity": "database_migration"}))
 
 

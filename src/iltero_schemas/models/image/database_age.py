@@ -8,7 +8,10 @@ the nanosecond.
 A scan used every database it matched against: Trivy its vulnerability database, and its Java database only when it
 found Java packages; Grype its one database. ``database_age_reasons`` gives a scan's gaps, in this order: a database
 whose build time is not stated, one built after the reference time (a time a database cannot have, so its age is never
-taken as zero), no age limit set, and the oldest database older than the limit.
+taken as zero, except when the reference time was taken before the scans ran), no age limit set, and the oldest
+database older than the limit. A reference time the server gave a stage before its scans ran can be earlier than a
+database the scan matched against: that database is not a gap, since the reference time is not a time the scan could
+have seen, and its age counts as zero.
 
 A stage's **counted** databases are those whose age the scan outcome rules measure: every scan's vulnerability
 database, and a Trivy scan's Java database only when Trivy found Java packages and its build time is stated.
@@ -45,18 +48,32 @@ def database_age_days(built: str, reference_time: str) -> int | None:
     return None if elapsed < 0 else elapsed // _NANOSECONDS_PER_DAY
 
 
+def scan_age_days(scanned_at: str, reference_time: str) -> int | None:
+    """The age in whole days, rounded down as a database's is, at the timestamp ``reference_time`` of a scan made at the
+    timestamp ``scanned_at``, so that a display reads both ages alike; None when it was made after the reference
+    time."""
+    return database_age_days(scanned_at, reference_time)
+
+
 def database_age_reasons(
-    build_times: Sequence[str | None], reference_time: str, age_limit_days: int | None
+    build_times: Sequence[str | None],
+    reference_time: str,
+    age_limit_days: int | None,
+    *,
+    reference_time_after_the_scans: bool,
 ) -> list[str]:
     """The gaps of a scan that used databases of ``build_times`` (None for one whose build time is not stated), at the
     timestamp ``reference_time``, against ``age_limit_days`` (None when no limit is set), in the order the module
-    names. Raises ``ValueError`` for a scan that used no database, or a limit that is not a positive number of days."""
+    names; ``reference_time_after_the_scans`` says the reference time was taken after the scans ran. Raises
+    ``ValueError`` for a scan that used no database, or a limit that is not a positive number of days."""
     if not build_times:
         raise ValueError("a scan matches against at least one vulnerability database")
     if age_limit_days is not None and age_limit_days < 1:
         raise ValueError("a vulnerability database age limit is a positive number of days")
     stated = [built for built in build_times if built is not None]
     ages = [database_age_days(built, reference_time) for built in stated]
+    if not reference_time_after_the_scans:
+        ages = [0 if age is None else age for age in ages]
     known = [age for age in ages if age is not None]
     reasons = []
     if len(stated) < len(build_times):
@@ -95,10 +112,14 @@ def _counted(scan: ScanDatabases, database: VulnerabilityDatabase) -> bool:
     )
 
 
-def oldest_counted_database_age(scans: Sequence[ScanDatabases], reference_time: str) -> OldestDatabase | None:
+def oldest_counted_database_age(
+    scans: Sequence[ScanDatabases], reference_time: str, *, reference_time_after_the_scans: bool
+) -> OldestDatabase | None:
     """The oldest counted database of ``scans`` (see the module docstring) at the timestamp ``reference_time``, the
     first in the order of ``scans`` and their databases on a tie; None when the scans used no database, or when the
-    age of a counted database is not known: its build time is not stated, or is after the reference time."""
+    age of a counted database is not known: its build time is not stated, or is after the reference time. When
+    ``reference_time_after_the_scans`` is false (the reference time was taken before the scans ran), a database built
+    after the reference time is zero days old."""
     oldest: OldestDatabase | None = None
     for scan in scans:
         for database in scan.databases:
@@ -107,6 +128,8 @@ def oldest_counted_database_age(scans: Sequence[ScanDatabases], reference_time: 
             if isinstance(database.built, BuildTimeNotStated):
                 return None
             age = database_age_days(database.built, reference_time)
+            if age is None and not reference_time_after_the_scans:
+                age = 0
             if age is None:
                 return None
             if oldest is None or age > oldest.age_days:

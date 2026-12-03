@@ -7,7 +7,7 @@ record's environment, with only exceptions of the kind the record's activity app
 (``Activity.served_exception_scope_kind``), and works out again which failed results of the stage the copy's
 exceptions cover, as the record's activity works them out (``Activity.served_exception_coverage``): for a change made
 with an IaC tool, each failed result about a resource (``models.iac.exception_evidence``); for an image deploy, each
-failed check of the deployed build's findings (``change_types.image.excepted_findings``). The record must name exactly
+failed check of the deployed image's findings (``change_types.image.excepted_findings``). The record must name exactly
 those. That shows the record agrees with the copy it kept; only the server can show the copy is what it served.
 """
 

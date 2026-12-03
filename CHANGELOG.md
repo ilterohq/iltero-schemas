@@ -13,6 +13,8 @@ The first release of `iltero-schemas`, the contract every Iltero tool shares.
 - Models for every contract document, each named by `apiVersion: iltero.com/v1` and its `kind`.
 - The Change Assurance Record (CAR), its events and its evaluation inputs.
 - Records of infrastructure changes, container image builds and image deployments.
+- Records of a scan of an image another party built, and the image a scan run's statement names.
+- Scan an accepted external image by its digest, and read the scan at its deploys.
 - A record of an infrastructure change in a run the tool opened leaves its pre-deploy stage out of scope
   (`needs_the_server`).
 - In a run the server opened, only the environment's policy can leave out an infrastructure change's pre-deploy
@@ -117,6 +119,10 @@ The first release of `iltero-schemas`, the contract every Iltero tool shares.
 - Whether a kept image scanner report is about its platform image, and the platform images of an image.
 - The scan outcome rules: what one scanner's scan of one platform image shows, with the reasons it cannot decide.
 - The age of a vulnerability database against the stage's reference time and an age limit.
+- A vulnerability scan whose report is dated after a reference time taken after the scans ran, or whose database was
+  built after the report, cannot decide its vulnerability checks, allowing 300 seconds for the runner's clock.
+- In a run the server opened, a report dated after the end of the run differs from the run statement, and a database
+  rebuilt between the stage's token and its scan is no longer unknown.
 - The evaluation input part `vulnerability_findings`, of an image build and of an image deploy at its pre-deploy stage:
   what the vulnerability scans of each platform image found, with markers for what they could not decide.
 - The Iltero CLI's Grype settings, compared where they can change what a kept Grype report shows.
@@ -150,7 +156,15 @@ The first release of `iltero-schemas`, the contract every Iltero tool shares.
 
 - A project's own exceptions file.
 - Exceptions Iltero Platform serves a run, with a reader's check of the kept copy.
-- Exceptions about the findings of an image deploy's vulnerability scans, for the builds of one source repository.
+- A served exception carries the tracking reference its requester gave, or none.
+- An environment can accept an image by its repository and digest in place of an accepted build, asked for and
+  approved by two users; a deploy of it passes the build check through the acceptance, the run statement signs it, and
+  an environment can refuse an acceptance approved by the run's starter.
+- An accepted build and an accepted external image name the platform of each platform image, and a platform an image
+  index names is plain text of bounded length.
+- A scan file the reader refused is named by its name and size only; the record keeps no digest of it.
+- Exceptions about the findings of an image deploy's vulnerability scans, for the builds of one source repository or the
+  external images of one image repository.
 - An image deploy's pre-deploy stage applies the exceptions Iltero Platform serves it to its failed vulnerability
   checks, which are covered only when no platform image or finding is left undecided.
 
@@ -172,6 +186,8 @@ The first release of `iltero-schemas`, the contract every Iltero tool shares.
 - Comparing a record with its run statement lists a scanner report of a tracked image build written before the
   stage's token was issued.
 - A run statement that says the server issued a stage its reply before its token fails the record's reference time.
+- An administrator chooses which checks stop the pipeline in advisory mode; the run statement signs the list and each
+  record's stages name it.
 - A run statement names the contract version each record was accepted or refused under.
 - A run statement may name no unit for a run that held none, however it ended; it then lists each expected stage
   never accepted with no unit.
@@ -198,6 +214,8 @@ The first release of `iltero-schemas`, the contract every Iltero tool shares.
   is one the organization declared.
 - A vulnerability database's registry address holds no user information, query string or fragment.
 - A vulnerability database age limit is at most 30 days.
+- A run statement's settings say whether an exception approved by the run's starter, or by someone the server could not
+  tell apart from them, is recorded or refused; the report shows the setting and flags a kept copy that holds one.
 - A record compared with its run statement fails its scanner reports when a stage names other scanner groups,
   vulnerability databases, database age limit or scanner pin than the statement signs, or an image deploy names another
   accepted build; an image deploy's databases and scanner pin are compared with its accepted build.
@@ -232,6 +250,8 @@ The first release of `iltero-schemas`, the contract every Iltero tool shares.
   (`no_scanner_report`), a required scanner group that read no platform image, a deploy of a run the tool opened, and
   scanner settings and vulnerability databases only the record states.
 - The report names what a re-issued run statement replaces, the key that signed it, and when it was re-issued.
+- The report shows the settings of a run statement that holds for the record, for a reader to take the age limit's
+  source from.
 
 ### Display words
 
@@ -240,6 +260,11 @@ The first release of `iltero-schemas`, the contract every Iltero tool shares.
 - Display notes for vulnerability scans: a gap at a deployment that comes from the build's scans, each finding an
   exception does or does not cover, the oldest vulnerability database's age and the age limit's source, a scan of
   another image, and a report whose scanner settings were not checked.
+- Finding lines show each value as code (Markdown or HTML), the exception a note about an uncovered finding names is
+  given with its reason, findings no exception covers have an order, and a note says when a failed check can list only
+  the findings an exception covers.
+- Display words for an audit package: its signer, a package that replaces another, and a record that differs from its
+  run statement while its cited files are left out.
 
 ### Conformance vectors
 
@@ -248,3 +273,7 @@ The first release of `iltero-schemas`, the contract every Iltero tool shares.
 - The trust sets the kept-bundle and run statement cases name are defined in the vectors' `trust_sets.json` files.
 - The key that signed the sample served scanner check mapping has a development trust file of its own.
 - A tracked image build record vector.
+- A local and a tracked record vector of a scan of an image another party built.
+- Deploy record vectors that cite a scan of an accepted external image, and vectors for the choice of the scan run.
+- A local image build record vector with real Grype and Trivy scans.
+- A sample audit package that holds every file its record cites.

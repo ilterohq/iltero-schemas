@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:bbf996df5d3e790949d6520e1b859c248170f6b726f9752cf14b57cc83f35213"
+    "digest": "sha256:ab901d05e045e7cc38fced60cd769481c0466ca09e56fe30eea9177ec2e1907f"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:a17c96d93a3321ba32135223e7647b872e9b7a2c5ab0962773b37b32498b64cb",
+    "digest": "sha256:40b95480abbd86656cd1dae4c363dc6876d056a3032a3fe112e87c30cab276e4",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
@@ -33,9 +33,32 @@
       "unanswered_results": 0,
       "stages_never_accepted": 0,
       "documents_never_accepted": 0,
-      "upload_budget_exceeded": null
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": null
     },
     "replaces": null,
+    "settings": {
+      "bundle_content_digest": "sha256:fd5d51eeafa8f9eca2704c3a3415277b47fe9d4b0fc4fd66e32017bba23a5a91",
+      "bundle_tarball_digest": "sha256:e9e10b56224a6f3962966af5d61fe2a52c57a3672d2fa61001567db531e491d9",
+      "scanner_check_mapping_descriptor_digest": null,
+      "scanner_pin_digest": null,
+      "required_assertion_digests": {
+        "plan": "sha256:7fba9323cb26c56d43148596cd9339cc4b3b57219f77c604143b97c50dd5c310"
+      },
+      "excluded_assertions": [],
+      "expected_stages": [
+        "plan"
+      ],
+      "scanner_requirements": [],
+      "vulnerability_databases": [],
+      "vulnerability_database_age_limit": null,
+      "enforcement_mode": "enforcing",
+      "checks_enforced_in_advisory_mode": [],
+      "allowed_pipeline_definitions": [],
+      "exceptions_approved_by_the_run_starter": null,
+      "scanned_image": null,
+      "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390"
+    },
     "problems": [],
     "notes": [],
     "not_compared": []

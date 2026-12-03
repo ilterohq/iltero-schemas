@@ -36,8 +36,9 @@ if TYPE_CHECKING:
     from iltero_schemas.scanners.common.runs import ScannerRun
 
 # The type of the run that records an activity: ``change``, a run that changes a project's unit in an environment;
-# ``build``, a run that builds an artifact, in no environment.
-RunType = Literal["change", "build"]
+# ``build``, a run that builds an artifact, in no environment; ``scan``, a run that scans an artifact another party
+# built, in no environment.
+RunType = Literal["change", "build", "scan"]
 # The time a run statement signs for a stage that a server reference time is bound to: when the server issued the
 # stage's token, or when it issued the reply it served the stage.
 ServerReferenceTime = Literal["token_issued_at", "reply_issued_at"]
@@ -95,11 +96,13 @@ class Activity:
     # the required documents.
     documents_a_stage_may_send: Mapping[Stage, frozenset[DocumentName]]
     # The built-in assertion that ties the record's evaluations to its checked content, by its id, and the stage it is
-    # evaluated at. No policy excludes it.
-    carried_out_matches_checked: tuple[str, Stage]
+    # evaluated at. No policy excludes it. None only for an activity that changes nothing: a scan
+    # (``run_type`` ``scan``), such as a scan of an image another party built. A
+    # reader shows the check as not applicable for it, never as passed.
+    carried_out_matches_checked: tuple[str, Stage] | None
     # Every built-in assertion a record of this activity evaluates, by the stage it belongs to: once that stage has
     # reported, it evaluated each once, and found it applies unless its expected status is not_applicable.
-    # ``carried_out_matches_checked`` is one of them.
+    # ``carried_out_matches_checked`` is one of them, when it names one.
     always_evaluated: Mapping[Stage, frozenset[str]]
     # The status each built-in check of a record must have, by assertion id, worked out from what the record holds;
     # a check it names no status for is not held to one. Every reader works it out the same way.
@@ -140,7 +143,8 @@ class Activity:
     kept_scanner_report_problems: Callable[[CAR, KeptFiles], list[tuple[str, str]]]
     # The results of the ``scanner_reports`` property that hold for a record and its kept files, each with its detail
     # (None when it has none); ``models.common.report_results.scanner_reports_result`` gives the first of them in
-    # ``verification.SCANNER_REPORTS_RESULT_ORDER``. For a change made with an IaC tool, from its scanner evaluations
+    # ``scanner_reports_order.SCANNER_REPORTS_RESULT_ORDER``. For a change made with an IaC tool, from its scanner
+    # evaluations
     # (``models.iac.scanner_reports_results``); for an image build and deploy, from their vulnerability scans
     # (``change_types.image.scanner_reports_results``).
     scanner_reports_results: Callable[[CAR, KeptFiles], Mapping[tuple[VerificationState, str], str | None]]
@@ -164,7 +168,7 @@ class Activity:
     # The failed results of that stage the kept copy of the served exceptions covers, as a reader works them out from
     # the record and the files the stage kept (``models.common.served_exception_problems``): for a change made with an
     # IaC tool, failed results about resources (``models.iac.exception_evidence.resource_failures_covered``); for an
-    # image deploy, failed checks of the deployed build's findings
+    # image deploy, failed checks of the deployed image's findings
     # (``change_types.image.excepted_findings.findings_failures_covered``). None exactly when the activity applies no
     # served exception.
     served_exception_coverage: (

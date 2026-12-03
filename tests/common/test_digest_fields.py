@@ -63,9 +63,6 @@ SAVED_PLAN_FILES = {
     "Plan.artifact_digest",
     "PlanRecord.artifact_digest",
 }
-# A file given for a vulnerability scan that the reader refused: never kept, named by the digest of its bytes as given,
-# the Iltero CLI's word; only in a run the tool opened.
-REFUSED_SCANNER_FILES = {"RefusedScannerFile.digest"}
 # The bytes of an upload the server refused, as it received them, which a verification report repeats from the run
 # statement.
 REFUSED_UPLOADS = {"UploadBudgetExceeded.received_digest"}
@@ -103,6 +100,8 @@ KEPT = {
 # A value derived from other values: a change, a subject, an assertion set, the contract, a record.
 DERIVED = {
     "AcceptedBuild.record_digest",
+    "ExternalImageScanRun.record_digest",
+    "ScanRunsOfTheImage.run_ids_digest",
     "AcceptedPlanStageRecord.change_digest",
     "AssertionsRequired.required_assertion_digest",
     "ChangeSubject.digest",
@@ -121,9 +120,20 @@ DERIVED = {
     "ReportedReplacement.digest",
     "RunStatementFindings.digest",
     "Subject.key",
+    # What the run statement signs of the run's settings, which a verification report repeats.
+    "ExcludedAssertion.reason_text_digest",
+    "RunSettings.required_assertion_digests",
 }
 # A published program, bundle, configuration or trust root, by its digest.
 PUBLISHED = {
+    # The bundle, scanner pins and databases the server served the run, which a verification report repeats from the run
+    # statement.
+    "RunSettings.bundle_content_digest",
+    "RunSettings.bundle_tarball_digest",
+    "RunSettings.policy_digest",
+    "RunSettings.scanner_check_mapping_descriptor_digest",
+    "RunSettings.scanner_pin_digest",
+    "ServedVulnerabilityDatabase.digest",
     "Bundle.content_digest",
     "Bundle.tarball_digest",
     "EvaluationLimits.capabilities_digest",
@@ -146,6 +156,7 @@ PUBLISHED = {
     "VulnerabilityScans.scanner_pin_digest",
     # The scanner pin an accepted build's vulnerability scans ran under.
     "AcceptedBuild.scanner_pin_digest",
+    "ExternalImageScanRun.scanner_pin_digest",
     "TrustRoot.digest",
     "StatementTrustRoot.trust_data_digest",
     "VerificationReport.stage_trust_data_digests",
@@ -153,9 +164,15 @@ PUBLISHED = {
 # A container image by its content address.
 IMAGES = {
     "AcceptedBuild.platform_digests",
+    "ExternalImageScanRun.digest",
+    "AcceptedExternalImage.digest",
+    "AcceptedExternalImage.platform_digests",
+    "PlatformOfImage.digest",
+    "ImageChange.platform_digests",
     "CheckedImage.digest",
     "ContainerRead.digest",
     "DeployedImageRef.digest",
+    "ExternalImageScan.platform_digests",
     "ImageArtifact.digest",
     "ImageArtifact.platform_digests",
     "ImageBuild.platform_digests",
@@ -187,7 +204,6 @@ CLASSES = (
     KEPT_REDACTED_OR_NOT_KEPT,
     STATE_DIGESTS,
     SAVED_PLAN_FILES,
-    REFUSED_SCANNER_FILES,
     REFUSED_UPLOADS,
     KEPT,
     DERIVED,
@@ -289,7 +305,8 @@ def test_every_record_vector_names_each_file_kept_redacted_or_not_kept_and_each_
     named = _kept_redacted_or_not_kept(record)
     if record["run"]["opened_by"] == "server":
         # Every file the pipeline gave an image build is kept exactly as given, so no register entry of a build has
-        # both a source and a redaction policy, and a build names no such digest.
+        # both a source and a redaction policy, and a build names no such digest; a scan of an external image keeps
+        # its scanner reports redacted, and names each by its keyed digest, as every other activity does.
         assert bool(named) != (record["change"]["activity"] == "image_build")
         assert all(value is not None and value.startswith("hmac-sha256:") for value in named)
     else:

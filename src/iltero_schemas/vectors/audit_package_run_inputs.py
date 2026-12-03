@@ -59,6 +59,21 @@ def sample_package_statement() -> VerifiedAuditPackageStatement[SigningKey]:
     )
 
 
+def package_statement_with_cited_files() -> VerifiedAuditPackageStatement[SigningKey]:
+    """The signed statement of the package that holds the sample run, its record and every file the record cites
+    (``vectors/audit_package_with_cited_files``), read without checking its signature, as
+    ``sample_package_statement`` is."""
+    data = (VECTORS / "audit_package_with_cited_files" / "statement.json").read_bytes()
+    envelope = read_envelope(data)
+    keys = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)["development"]
+    return VerifiedAuditPackageStatement(
+        read_audit_package_statement(envelope.payload),
+        envelope.payload,
+        digest(envelope.payload),
+        keys[envelope.key_id],
+    )
+
+
 def sample_run_statement() -> VerifiedRunStatement[SigningKey]:
     """The run statement of the sample package, read without checking its signature."""
     data = (SAMPLE / "files" / RUN_FOLDER / "run-statement.json").read_bytes()

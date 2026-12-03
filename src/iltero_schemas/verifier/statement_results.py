@@ -19,10 +19,12 @@ A statement that verified and differs from the record fails each property a diff
 (``FAILED_BY_DIFFERENCE``, ``FAILED_BY_SERVED_PART``), the first difference in the comparison's order giving the
 detail; every other result stays as the record alone gives it. Another build than the one the server accepted fails
 ``scanner_reports``, since an image deploy's vulnerability checks read the scans that build cites, as do other scanner
-groups, vulnerability databases, database age limit or scanner pin than the run's settings. The differences
-that fail no property, another run, unit, activity, environment, enforcement mode or allowed pipeline definitions, a
-run the server did not open, and a record the statement does not list as accepted, show only in the trust level and the
-run statement's problems.
+groups, vulnerability databases, database age limit or scanner pin than the run's settings. An exception the
+settings refuse fails ``exceptions``. The differences that fail no property, another run, unit, activity, environment,
+another external image than the one the server accepted, an accepted external image the settings refuse (a statement
+that signs one is refused, so no report holds it), enforcement mode or allowed pipeline definitions, a run the server
+did not open, and a record the statement does not list as accepted, show only in the trust level and the run
+statement's problems.
 """
 
 from __future__ import annotations
@@ -49,6 +51,7 @@ from iltero_schemas.statement.reasons import (
     BUNDLE_DIFFERS,
     BUNDLE_OF_ANOTHER_SERVER,
     CI_JOB_DIFFERS,
+    EXCEPTION_THE_SETTINGS_REFUSE_SERVED,
     EXPECTED_STAGES_DIFFER,
     REFERENCE_TIME_DIFFERS,
     REPLY_ISSUED_BEFORE_TOKEN_ISSUED,
@@ -56,6 +59,7 @@ from iltero_schemas.statement.reasons import (
     REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED,
     SCANNER_CHECK_MAPPING_DIFFERS,
     SCANNER_PIN_DIFFERS,
+    SCANNER_REPORT_WRITTEN_AFTER_RUN_ENDED,
     SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED,
     SCANNER_REQUIREMENTS_DIFFER,
     STAGE_NOT_LISTED,
@@ -105,11 +109,13 @@ FAILED_BY_DIFFERENCE: Mapping[str, tuple[str, ...]] = MappingProxyType(
         REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED: ("stage_completeness",),
         SCANNER_CHECK_MAPPING_DIFFERS: ("scanner_reports",),
         SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED: ("scanner_reports",),
+        SCANNER_REPORT_WRITTEN_AFTER_RUN_ENDED: ("scanner_reports",),
         ANOTHER_BUILD: ("scanner_reports",),
         SCANNER_REQUIREMENTS_DIFFER: ("scanner_reports",),
         VULNERABILITY_DATABASE_DIFFERS: ("scanner_reports",),
         VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS: ("scanner_reports",),
         SCANNER_PIN_DIFFERS: ("scanner_reports",),
+        EXCEPTION_THE_SETTINGS_REFUSE_SERVED: ("exceptions",),
     }
 )
 # The properties a served part whose kept copy differs from the signed one fails, by the part's name in
@@ -180,7 +186,12 @@ def held_by_run_statement(
     """The results ``found`` of ``car``, which ``comparison`` shows its run statement holds for, as that statement
     leaves them."""
     held = dict(found)
-    held["exceptions"] = exceptions_result(car, files, served_copy_signed=True)
+    held["exceptions"] = exceptions_result(
+        car,
+        files,
+        served_copy_signed=True,
+        approved_by_the_run_starter=statement.predicate.settings.exceptions_approved_by_the_run_starter,
+    )
     if comparison.listed_as == "subject":
         if car.all_expected_stages_reported:
             held["stage_completeness"] = _stage_completeness(car, statement)

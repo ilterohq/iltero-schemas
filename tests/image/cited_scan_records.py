@@ -22,7 +22,7 @@ from iltero_schemas.models.image.scan_outcome import ToolScan
 from iltero_schemas.models.image.scanner_reports.grype import GrypeReport
 from iltero_schemas.models.image.scanner_reports.grype_embedded import decoded
 from iltero_schemas.models.image.scanner_reports.trivy import TrivyReport
-from iltero_schemas.models.image.vulnerability_findings_input import accepted_build_findings
+from iltero_schemas.models.image.vulnerability_findings_input import accepted_image_findings
 from iltero_schemas.redaction.common.policy import BUILT_IN_REDACTION_POLICY
 from iltero_schemas.scanners import SCANNER_PIN_DIGEST
 from tests.conftest import VECTORS
@@ -92,13 +92,24 @@ def scans_of(tools: tuple[str, ...] = ("grype", "trivy"), *, unscanned: bool = F
     return [{"platform_digest": UNSCANNED, "scans": NOT_SCANNED}, scanned] if unscanned else [scanned]
 
 
+def platforms_of(digests: list[str]) -> list[dict[str, Any]]:
+    """The platform each of ``digests`` is named with in an accepted build: its index's names, one for each."""
+    return [{"digest": digest, "platform": f"linux/arch{number}"} for number, digest in enumerate(digests)]
+
+
 def accepted_build(scans: list[dict[str, Any]] | None) -> dict[str, Any]:
     """The accepted build of the tracked deploy record, with ``scans`` as its ``vulnerability_scans``."""
     document = json.loads((VECTORS / "records" / "image" / "tracked_run_deploy_rolled_out.json").read_bytes())
     build = dict(document["change"]["build"])
     platforms = [entry["platform_digest"] for entry in scans] if scans is not None else [PLATFORM]
     pin = SCANNER_PIN_DIGEST if scans is not None else None
-    return {**build, "platform_digests": platforms, "vulnerability_scans": scans, "scanner_pin_digest": pin}
+    return {
+        **build,
+        "platform_digests": platforms,
+        "platforms": platforms_of(platforms),
+        "vulnerability_scans": scans,
+        "scanner_pin_digest": pin,
+    }
 
 
 def settings(groups: list[list[str]] | None = None, limit: int = AGE_LIMIT_DAYS) -> dict[str, Any]:
@@ -177,6 +188,8 @@ def with_kept_input(car: CAR, part: Any) -> tuple[CAR, dict[str, bytes]]:
     assert isinstance(car.change, ImageDeploy) and car.change.build is not None
     context = json.loads((VECTORS / "contexts" / "image" / "pre_deploy_change.json").read_bytes())
     context["change"]["build"] = car.change.build.model_dump(mode="json")
+    context["change"]["accepted_external_image"] = None
+    context["change"]["platform_digests"] = car.change.build.platform_digests
     context["organization_scope"]["environment"] = {
         "name": "production",
         "production": True,
@@ -213,7 +226,7 @@ def findings_of(car: CAR) -> list[dict[str, Any]]:
         for entry in build.vulnerability_scans
         if isinstance(entry.scans, list)
     }
-    part = accepted_build_findings(
+    part = accepted_image_findings(
         car.change.image.digest,
         build,
         scans,

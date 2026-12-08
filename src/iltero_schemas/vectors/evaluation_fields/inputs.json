@@ -1,0 +1,325 @@
+{
+  "cases": [
+    {
+      "name": "pass_has_no_status_reason",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "answer": {
+          "subject": {
+            "kind": "resource",
+            "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "status": "pass",
+          "policy_reason": "assert: true",
+          "observations": {
+            "predicates": []
+          }
+        }
+      }
+    },
+    {
+      "name": "fail_has_no_status_reason",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "answer": {
+          "subject": {
+            "kind": "resource",
+            "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "status": "fail",
+          "policy_reason": "assert: false",
+          "observations": {
+            "predicates": []
+          }
+        }
+      }
+    },
+    {
+      "name": "not_applicable_is_when_guard_excluded",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "answer": {
+          "subject": {
+            "kind": "resource",
+            "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "status": "not_applicable",
+          "policy_reason": "when: false",
+          "observations": {}
+        }
+      }
+    },
+    {
+      "name": "unknown_takes_the_reason_of_its_observations",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "answer": {
+          "subject": {
+            "kind": "resource",
+            "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "status": "unknown",
+          "policy_reason": "path_missing",
+          "observations": {
+            "unknown": {
+              "path": "resource.after.x",
+              "reason": "path_missing"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown_known_after_deploy",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "answer": {
+          "subject": {
+            "kind": "resource",
+            "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "status": "unknown",
+          "policy_reason": "known",
+          "observations": {
+            "unknown": {
+              "path": "resource.after.x",
+              "reason": "known_after_deploy"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown_with_no_reason_is_a_contract_violation",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "answer": {
+          "subject": {
+            "kind": "resource",
+            "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "status": "unknown",
+          "policy_reason": "no reason",
+          "observations": {}
+        }
+      }
+    },
+    {
+      "name": "unknown_with_a_reason_that_is_not_text_is_a_contract_violation",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "answer": {
+          "subject": {
+            "kind": "resource",
+            "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "status": "unknown",
+          "policy_reason": "x",
+          "observations": {
+            "unknown": {
+              "reason": 3
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown_with_a_reason_no_status_has_is_a_contract_violation",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "answer": {
+          "subject": {
+            "kind": "resource",
+            "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "status": "unknown",
+          "policy_reason": "x",
+          "observations": {
+            "unknown": {
+              "reason": "no_such_reason"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown_with_a_reason_only_one_check_gives_is_a_contract_violation",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "answer": {
+          "subject": {
+            "kind": "resource",
+            "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "status": "unknown",
+          "policy_reason": "x",
+          "observations": {
+            "unknown": {
+              "reason": "replan_not_compared"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "unknown_with_a_reason_only_a_scanner_gives_is_a_contract_violation",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "answer": {
+          "subject": {
+            "kind": "resource",
+            "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "status": "unknown",
+          "policy_reason": "x",
+          "observations": {
+            "unknown": {
+              "reason": "scanner_result_unresolved"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "an_answer_about_another_subject_is_a_contract_violation",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "answer": {
+          "subject": {
+            "kind": "resource",
+            "key": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "status": "pass",
+          "policy_reason": "assert: true",
+          "observations": {}
+        }
+      }
+    },
+    {
+      "name": "an_answer_about_another_kind_is_a_contract_violation",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "answer": {
+          "subject": {
+            "kind": "change",
+            "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "status": "pass",
+          "policy_reason": "assert: true",
+          "observations": {}
+        }
+      }
+    },
+    {
+      "name": "an_answer_that_names_no_subject_is_a_contract_violation",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "answer": {
+          "subject": null,
+          "status": "pass",
+          "policy_reason": "assert: true",
+          "observations": {}
+        }
+      }
+    },
+    {
+      "name": "a_crash_gives_error",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "failure": {
+          "reason": "evaluator_crash"
+        }
+      }
+    },
+    {
+      "name": "a_timeout_gives_error",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "failure": {
+          "reason": "evaluator_timeout"
+        }
+      }
+    },
+    {
+      "name": "running_out_of_memory_gives_error",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "failure": {
+          "reason": "evaluator_memory_limit"
+        }
+      }
+    },
+    {
+      "name": "too_much_output_gives_error",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "failure": {
+          "reason": "output_overflow"
+        }
+      }
+    },
+    {
+      "name": "output_outside_the_contract_gives_error",
+      "subject": {
+        "kind": "resource",
+        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "outcome": {
+        "failure": {
+          "reason": "output_contract_violation"
+        }
+      }
+    }
+  ]
+}

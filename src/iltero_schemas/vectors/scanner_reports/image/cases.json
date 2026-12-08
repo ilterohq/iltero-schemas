@@ -1,0 +1,1623 @@
+[
+  {
+    "name": "alpine310_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/alpine310_trivy.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "distroless_static_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/distroless_static_trivy.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/distroless_static_trivy.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "ignore_file_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/ignore_file_trivy.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/ignore_file_trivy.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "mageia9_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/mageia9_trivy.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/mageia9_trivy.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "osrelease_only_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/osrelease_only_trivy.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/osrelease_only_trivy.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "wolfi_base_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/wolfi_base_trivy.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/wolfi_base_trivy.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "alpine310_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/alpine310_grype.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/alpine310_grype.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "distroless_static_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/distroless_static_grype.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/distroless_static_grype.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "home_config_ignore_rules_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/home_config_ignore_rules_grype.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/home_config_ignore_rules_grype.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "osrelease_only_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/osrelease_only_grype.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "tumbleweed_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/tumbleweed_grype.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/tumbleweed_grype.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "whoami_scratch_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/whoami_scratch_grype.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/whoami_scratch_grype.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "wolfi_base_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/wolfi_base_grype.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/wolfi_base_grype.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "wolfi_base_grype_database_newer_than_its_report",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/wolfi_base_grype.json",
+    "report": null,
+    "set": {
+      "/descriptor/db/status/built": "2026-11-26T06:22:21Z"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/wolfi_base_grype_database_newer_than_its_report.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "unknown_settings_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/descriptor/configuration/new-filter": true,
+      "/descriptor/configuration/search/new-scope": "all"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/unknown_settings_grype.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "schema_version_1_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/SchemaVersion": 1
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy report is not of schema version 2"
+  },
+  {
+    "name": "filesystem_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/ArtifactType": "filesystem"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy report is not of a container image"
+  },
+  {
+    "name": "unknown_key_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/Unexpected": true
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy report holds a key this reader does not know"
+  },
+  {
+    "name": "no_status_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {},
+    "remove": [
+      "/Results/0/Vulnerabilities/0/Status"
+    ],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "result 0 vulnerability 0 names no Status: Trivy writes one for every finding"
+  },
+  {
+    "name": "control_character_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/Results/0/Vulnerabilities/0/PkgName": "apk-tools\u0007"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy report cannot be kept: findings.0.package_name must not contain control characters"
+  },
+  {
+    "name": "name_too_long_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/Results/0/Vulnerabilities/0/PkgName": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy report cannot be kept: findings.0.package_name is longer than a kept report holds"
+  },
+  {
+    "name": "secret_result_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/Results/0/Class": "secret"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "result 0 is not of the operating system's packages or a language's"
+  },
+  {
+    "name": "time_without_offset_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/CreatedAt": "2026-11-25T19:18:12"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the report's CreatedAt is not a time with its offset from UTC"
+  },
+  {
+    "name": "not_a_package_url_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/Results/0/Vulnerabilities/0/PkgIdentifier/PURL": "apk-tools"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "result 0 vulnerability 0 PURL is not a package URL"
+  },
+  {
+    "name": "short_configuration_digest_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/Metadata/ImageID": "sha256:abc",
+      "/ArtifactID": "sha256:abc"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy report cannot be kept: configuration_digest is not in the form a kept report holds"
+  },
+  {
+    "name": "end_of_support_not_a_truth_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/Metadata/OS/EOSL": "yes"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the report's operating system EOSL is not true or false"
+  },
+  {
+    "name": "two_reports_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": true,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy report cannot be read: the document is not strict JSON with one value and nothing after it"
+  },
+  {
+    "name": "other_manifest_digest_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/source/target/manifestDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the manifest Grype embeds is not the manifest its manifestDigest names"
+  },
+  {
+    "name": "other_configuration_digest_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/source/target/imageID": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the configuration Grype embeds is not the configuration its imageID names"
+  },
+  {
+    "name": "other_layers_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/source/target/layers/0/digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the layers the grype report names are not the layers of the configuration it embeds"
+  },
+  {
+    "name": "docker_daemon_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/descriptor/configuration/from": [
+        "docker"
+      ]
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the grype report is not of an image read from an image layout, an archive of one or a registry: Grype makes its own manifest for an image a container engine holds; pass --from oci-dir"
+  },
+  {
+    "name": "no_source_named_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/descriptor/configuration/from": null
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the grype report is not of an image read from an image layout, an archive of one or a registry: Grype makes its own manifest for an image a container engine holds; pass --from oci-dir"
+  },
+  {
+    "name": "database_not_valid_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/descriptor/db/status/valid": false
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the grype report names a database Grype did not find valid"
+  },
+  {
+    "name": "directory_source_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/source/type": "directory"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the grype report is not of a container image"
+  },
+  {
+    "name": "other_writer_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/descriptor/name": "syft"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the grype report does not name Grype as its writer"
+  },
+  {
+    "name": "unknown_key_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/Unexpected": true
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the grype report holds a key this reader does not know"
+  },
+  {
+    "name": "two_reports_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": true,
+    "kept": null,
+    "expected": null,
+    "refused": "the grype report cannot be read: the document is not strict JSON with one value and nothing after it"
+  },
+  {
+    "name": "unknown_alert_kind_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/alertsByPackage": [
+        {
+          "package": {},
+          "alerts": [
+            {
+              "type": "distro-unsupported",
+              "message": "",
+              "metadata": {
+                "name": "debian",
+                "version": "12"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the grype report holds a kind of alert this reader does not know"
+  },
+  {
+    "name": "unknown_package_kind_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/alpine310_grype.json",
+    "report": null,
+    "set": {
+      "/matches/0/artifact/type": "unknown-kind"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "match 0 names a kind of package this reader does not know"
+  },
+  {
+    "name": "control_character_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/alpine310_grype.json",
+    "report": null,
+    "set": {
+      "/matches/0/vulnerability/id": "CVE-2022-2068\u0000"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "must not contain control characters"
+  },
+  {
+    "name": "no_fix_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/alpine310_grype.json",
+    "report": null,
+    "set": {},
+    "remove": [
+      "/matches/0/vulnerability/fix"
+    ],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "match 0 vulnerability has no fix"
+  },
+  {
+    "name": "time_not_a_time_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/alpine310_grype.json",
+    "report": null,
+    "set": {
+      "/descriptor/timestamp": "yesterday"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the report's timestamp is not a time with its offset from UTC"
+  },
+  {
+    "name": "osrelease_only_package_counts",
+    "document": "package_counts",
+    "tool": null,
+    "given": "given/osrelease_only_cyclonedx.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/osrelease_only_package_counts.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "whoami_scratch_package_counts",
+    "document": "package_counts",
+    "tool": null,
+    "given": "given/whoami_scratch_cyclonedx.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/whoami_scratch_package_counts.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "wolfi_base_package_counts",
+    "document": "package_counts",
+    "tool": null,
+    "given": "given/wolfi_base_cyclonedx.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/wolfi_base_package_counts.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "not_cyclonedx_package_counts",
+    "document": "package_counts",
+    "tool": null,
+    "given": "given/osrelease_only_cyclonedx.json",
+    "report": null,
+    "set": {
+      "/bomFormat": "SPDX"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the file is not a CycloneDX document"
+  },
+  {
+    "name": "nested_components_package_counts",
+    "document": "package_counts",
+    "tool": null,
+    "given": "given/osrelease_only_cyclonedx.json",
+    "report": null,
+    "set": {
+      "/components/0/components": []
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the CycloneDX file nests components inside a component"
+  },
+  {
+    "name": "no_package_url_type_package_counts",
+    "document": "package_counts",
+    "tool": null,
+    "given": "given/osrelease_only_cyclonedx.json",
+    "report": null,
+    "set": {
+      "/components/0/purl": "not-a-package-url"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "a component of the CycloneDX file carries a package URL with no type"
+  },
+  {
+    "name": "no_os_release_id_package_counts",
+    "document": "package_counts",
+    "tool": null,
+    "given": "given/osrelease_only_cyclonedx.json",
+    "report": null,
+    "set": {},
+    "remove": [
+      "/components/0/properties/1"
+    ],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the CycloneDX file's operating-system component names no os-release id"
+  },
+  {
+    "name": "two_operating_systems_package_counts",
+    "document": "package_counts",
+    "tool": null,
+    "given": "given/osrelease_only_cyclonedx.json",
+    "report": null,
+    "set": {
+      "/components/-": {
+        "type": "operating-system",
+        "name": "alpine",
+        "properties": [
+          {
+            "name": "syft:distro:id",
+            "value": "alpine"
+          }
+        ]
+      }
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the CycloneDX file names more than one operating system"
+  },
+  {
+    "name": "subject_not_a_digest_package_counts",
+    "document": "package_counts",
+    "tool": null,
+    "given": "given/osrelease_only_cyclonedx.json",
+    "report": null,
+    "set": {
+      "/metadata/component/version": "latest"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the CycloneDX file gives no counts document: subject is not as one holds it"
+  },
+  {
+    "name": "counts_cover_the_report",
+    "document": "package_counts_against_report",
+    "tool": null,
+    "given": "kept/wolfi_base_package_counts.json",
+    "report": "kept/wolfi_base_grype.json",
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "counts_of_another_image",
+    "document": "package_counts_against_report",
+    "tool": null,
+    "given": "kept/whoami_scratch_package_counts.json",
+    "report": "kept/wolfi_base_grype.json",
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the package counts are of another image than the Grype report"
+  },
+  {
+    "name": "counts_with_no_package_of_a_matched_kind",
+    "document": "package_counts_against_report",
+    "tool": null,
+    "given": "kept/wolfi_base_package_counts.json",
+    "report": "kept/wolfi_base_grype.json",
+    "set": {
+      "/counts": []
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the package counts count no package of a kind the Grype report matched"
+  },
+  {
+    "name": "alpine310_manifest",
+    "document": "platform_manifest",
+    "tool": null,
+    "given": "given/alpine310_manifest.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": {
+      "digest": "sha256:e515aad2ed234a5072c4d2ef86a1cb77d5bfe4b11aa865d9214875734c4eeb3c",
+      "media_type": "application/vnd.docker.distribution.manifest.v2+json",
+      "configuration_digest": "sha256:e7b300aee9f9bf3433d32bc9305bfdd22183beb59d933b48d77ab56ba53a197a",
+      "layer_count": 1
+    },
+    "refused": null
+  },
+  {
+    "name": "large_manifest",
+    "document": "platform_manifest",
+    "tool": null,
+    "given": "given/large_manifest.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": {
+      "digest": "sha256:ba33015679ff0b9a933a39dc010e09d2f3ccde4fc3d8bf853612b25c282773b2",
+      "media_type": "application/vnd.oci.image.manifest.v1+json",
+      "configuration_digest": "sha256:407cba0c6e8574e091d1a5bd5dbbbe28ef7cc891ba68f68f2f463b950b91290a",
+      "layer_count": 45
+    },
+    "refused": null
+  },
+  {
+    "name": "osrelease_only_manifest",
+    "document": "platform_manifest",
+    "tool": null,
+    "given": "given/osrelease_only_manifest.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": {
+      "digest": "sha256:d70cadc10146255503759bf06dd42b08fb0c96d33f01e9c2fddb3b251f78b0db",
+      "media_type": "application/vnd.oci.image.manifest.v1+json",
+      "configuration_digest": "sha256:f318e49668679d45c38fb810465fc163cdc920727efeca4863629218000192ea",
+      "layer_count": 1
+    },
+    "refused": null
+  },
+  {
+    "name": "tumbleweed_manifest",
+    "document": "platform_manifest",
+    "tool": null,
+    "given": "given/tumbleweed_manifest.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": {
+      "digest": "sha256:dec2870fd7749b85fceb10fc2878021d1a33643b90f1520c83d6a86e3d64fa5c",
+      "media_type": "application/vnd.docker.distribution.manifest.v2+json",
+      "configuration_digest": "sha256:ae51a2c2b5fa33d7e0c2e51a32640a8133742a91db5c207e0e98d9d649f655f8",
+      "layer_count": 1
+    },
+    "refused": null
+  },
+  {
+    "name": "index_given_as_a_manifest",
+    "document": "platform_manifest",
+    "tool": null,
+    "given": "given/large_index.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "a platform image's manifest is an image index, not the manifest of one platform image"
+  },
+  {
+    "name": "schema_version_1_manifest",
+    "document": "platform_manifest",
+    "tool": null,
+    "given": "given/osrelease_only_manifest.json",
+    "report": null,
+    "set": {
+      "/schemaVersion": 1
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "a platform image's manifest is an image manifest of schema version 2"
+  },
+  {
+    "name": "plain_text_manifest",
+    "document": "platform_manifest",
+    "tool": null,
+    "given": "given/osrelease_only_manifest.json",
+    "report": null,
+    "set": {
+      "/mediaType": "text/plain"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "a platform image's manifest is not an image manifest of a type this reader reads"
+  },
+  {
+    "name": "layer_without_digest_manifest",
+    "document": "platform_manifest",
+    "tool": null,
+    "given": "given/osrelease_only_manifest.json",
+    "report": null,
+    "set": {},
+    "remove": [
+      "/layers/0/digest"
+    ],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "a platform image's manifest layer 0 names a file of the image by its type, digest and size"
+  },
+  {
+    "name": "credential_in_annotations_manifest",
+    "document": "platform_manifest",
+    "tool": null,
+    "given": "given/osrelease_only_manifest.json",
+    "report": null,
+    "set": {
+      "/annotations": {
+        "password": "hunter2"
+      }
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "a platform image's manifest holds a value or a key the record's redaction policy would hide"
+  },
+  {
+    "name": "one_manifest_staged_index",
+    "document": "staged_layout_index",
+    "tool": null,
+    "given": "given/large_index.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": {
+      "digest": "sha256:ba33015679ff0b9a933a39dc010e09d2f3ccde4fc3d8bf853612b25c282773b2"
+    },
+    "refused": null
+  },
+  {
+    "name": "two_platforms_staged_index",
+    "document": "staged_layout_index",
+    "tool": null,
+    "given": "given/two_platforms_index.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "a staged layout's index lists exactly one manifest"
+  },
+  {
+    "name": "nested_index_staged_index",
+    "document": "staged_layout_index",
+    "tool": null,
+    "given": "given/nested_index.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "a staged layout's index lists the manifest of one platform image, not an index"
+  },
+  {
+    "name": "packages_not_listed_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/packages_not_listed_trivy.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/packages_not_listed_trivy.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "result_unknown_key_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/Results/0/Licenses": []
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "result 0 holds a key this reader does not know"
+  },
+  {
+    "name": "other_artifact_id_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/ArtifactID": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy report's ArtifactID is not the configuration its ImageID names"
+  },
+  {
+    "name": "other_layers_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/Metadata/DiffIDs": [
+        "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      ]
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the layers the trivy report names are not the layers of its image's configuration"
+  },
+  {
+    "name": "match_unknown_key_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/alpine310_grype.json",
+    "report": null,
+    "set": {
+      "/matches/0/extra": true
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "match 0 holds a key this reader does not know"
+  },
+  {
+    "name": "manifest_not_in_its_one_spelling_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/source/target/manifest": "eyJzY2hlbWFWZXJzaW9uIjoyLCJtZWRpYVR5cGUiOiJhcHBsaWNhdGlvbi92bmQub2NpLmltYWdlLm1hbmlmZXN0LnYxK2pzb24iLCJjb25maWciOnsibWVkaWFUeXBlIjoiYXBwbGljYXRpb24vdm5kLm9jaS5pbWFnZS5jb25maWcudjEranNvbiIsImRpZ2VzdCI6InNoYTI1NjpmMzE4ZTQ5NjY4Njc5ZDQ1YzM4ZmI4MTA0NjVmYzE2M2NkYzkyMDcyN2VmZWNhNDg2MzYyOTIxODAwMDE5MmVhIiwic2l6ZSI6MTk2fSwibGF5ZXJzIjpbeyJtZWRpYVR5cGUiOiJhcHBsaWNhdGlvbi92bmQub2NpLmltYWdlLmxheWVyLnYxLnRhciIsImRpZ2VzdCI6InNoYTI1Njo3NDYwMGQyYzI1NGFkZTE3NDI4YzNiMmNiN2FjMDE4NGJmNGFkNTUwYzY1ZGFjMTZjN2NiODQyN2ZlYjRiMDY0Iiwic2l6ZSI6MTAyNDB9XX1="
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the manifest Grype embeds is not base64 in its one spelling"
+  },
+  {
+    "name": "deeply_nested_manifest_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/source/target/manifest": "W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW11dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0=",
+      "/source/target/manifestDigest": "sha256:cc9a1907083c49c3f2da38aeb249f3a634d4909abf9cf0f8300fbf5e15dbe28b"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the manifest Grype embeds cannot be read: the document nests deeper or holds more values than documents of its kind may"
+  },
+  {
+    "name": "deeply_nested_configuration_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/source/target/config": "W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW11dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV0=",
+      "/source/target/imageID": "sha256:cc9a1907083c49c3f2da38aeb249f3a634d4909abf9cf0f8300fbf5e15dbe28b"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the configuration Grype embeds cannot be read: the document nests deeper or holds more values than documents of its kind may"
+  },
+  {
+    "name": "only_generic_packages_package_counts",
+    "document": "package_counts",
+    "tool": null,
+    "given": "given/osrelease_only_cyclonedx.json",
+    "report": null,
+    "set": {
+      "/components/-": {
+        "type": "library",
+        "name": "gcc",
+        "purl": "pkg:generic/gcc@4.8.5"
+      }
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/only_generic_packages_package_counts.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "manifests_key_manifest",
+    "document": "platform_manifest",
+    "tool": null,
+    "given": "given/osrelease_only_manifest.json",
+    "report": null,
+    "set": {
+      "/manifests": []
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "a platform image's manifest lists manifests, as an image index does, not the manifest of one image"
+  },
+  {
+    "name": "deeply_nested_manifest",
+    "document": "platform_manifest",
+    "tool": null,
+    "given": "given/osrelease_only_manifest.json",
+    "report": null,
+    "set": {
+      "/annotations": [
+        [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          [
+                            [
+                              [
+                                [
+                                  [
+                                    [
+                                      [
+                                        [
+                                          [
+                                            [
+                                              [
+                                                [
+                                                  [
+                                                    [
+                                                      [
+                                                        [
+                                                          [
+                                                            [
+                                                              [
+                                                                [
+                                                                  [
+                                                                    [
+                                                                      [
+                                                                        [
+                                                                          [
+                                                                            [
+                                                                              [
+                                                                                [
+                                                                                  [
+                                                                                    [
+                                                                                      [
+                                                                                        [
+                                                                                          [
+                                                                                            [
+                                                                                              [
+                                                                                                [
+                                                                                                  [
+                                                                                                    [
+                                                                                                      [
+                                                                                                        [
+                                                                                                          [
+                                                                                                            [
+                                                                                                              [
+                                                                                                                [
+                                                                                                                  [
+                                                                                                                    [
+                                                                                                                      [
+                                                                                                                        [
+                                                                                                                          [
+                                                                                                                            [
+                                                                                                                              [
+                                                                                                                                [
+                                                                                                                                  [
+                                                                                                                                    [
+                                                                                                                                      [
+                                                                                                                                        [
+                                                                                                                                          [
+                                                                                                                                            [
+                                                                                                                                              [
+                                                                                                                                                []
+                                                                                                                                              ]
+                                                                                                                                            ]
+                                                                                                                                          ]
+                                                                                                                                        ]
+                                                                                                                                      ]
+                                                                                                                                    ]
+                                                                                                                                  ]
+                                                                                                                                ]
+                                                                                                                              ]
+                                                                                                                            ]
+                                                                                                                          ]
+                                                                                                                        ]
+                                                                                                                      ]
+                                                                                                                    ]
+                                                                                                                  ]
+                                                                                                                ]
+                                                                                                              ]
+                                                                                                            ]
+                                                                                                          ]
+                                                                                                        ]
+                                                                                                      ]
+                                                                                                    ]
+                                                                                                  ]
+                                                                                                ]
+                                                                                              ]
+                                                                                            ]
+                                                                                          ]
+                                                                                        ]
+                                                                                      ]
+                                                                                    ]
+                                                                                  ]
+                                                                                ]
+                                                                              ]
+                                                                            ]
+                                                                          ]
+                                                                        ]
+                                                                      ]
+                                                                    ]
+                                                                  ]
+                                                                ]
+                                                              ]
+                                                            ]
+                                                          ]
+                                                        ]
+                                                      ]
+                                                    ]
+                                                  ]
+                                                ]
+                                              ]
+                                            ]
+                                          ]
+                                        ]
+                                      ]
+                                    ]
+                                  ]
+                                ]
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the document nests deeper or holds more values than documents of its kind may"
+  },
+  {
+    "name": "deeply_nested_staged_index",
+    "document": "staged_layout_index",
+    "tool": null,
+    "given": "given/large_index.json",
+    "report": null,
+    "set": {
+      "/annotations": [
+        [
+          [
+            [
+              [
+                [
+                  [
+                    [
+                      [
+                        [
+                          [
+                            [
+                              [
+                                [
+                                  [
+                                    [
+                                      [
+                                        [
+                                          [
+                                            [
+                                              [
+                                                [
+                                                  [
+                                                    [
+                                                      [
+                                                        [
+                                                          [
+                                                            [
+                                                              [
+                                                                [
+                                                                  [
+                                                                    [
+                                                                      [
+                                                                        [
+                                                                          [
+                                                                            [
+                                                                              [
+                                                                                [
+                                                                                  [
+                                                                                    [
+                                                                                      [
+                                                                                        [
+                                                                                          [
+                                                                                            [
+                                                                                              [
+                                                                                                [
+                                                                                                  [
+                                                                                                    [
+                                                                                                      [
+                                                                                                        [
+                                                                                                          [
+                                                                                                            [
+                                                                                                              [
+                                                                                                                [
+                                                                                                                  [
+                                                                                                                    [
+                                                                                                                      [
+                                                                                                                        [
+                                                                                                                          [
+                                                                                                                            [
+                                                                                                                              [
+                                                                                                                                [
+                                                                                                                                  [
+                                                                                                                                    [
+                                                                                                                                      [
+                                                                                                                                        [
+                                                                                                                                          [
+                                                                                                                                            [
+                                                                                                                                              [
+                                                                                                                                                []
+                                                                                                                                              ]
+                                                                                                                                            ]
+                                                                                                                                          ]
+                                                                                                                                        ]
+                                                                                                                                      ]
+                                                                                                                                    ]
+                                                                                                                                  ]
+                                                                                                                                ]
+                                                                                                                              ]
+                                                                                                                            ]
+                                                                                                                          ]
+                                                                                                                        ]
+                                                                                                                      ]
+                                                                                                                    ]
+                                                                                                                  ]
+                                                                                                                ]
+                                                                                                              ]
+                                                                                                            ]
+                                                                                                          ]
+                                                                                                        ]
+                                                                                                      ]
+                                                                                                    ]
+                                                                                                  ]
+                                                                                                ]
+                                                                                              ]
+                                                                                            ]
+                                                                                          ]
+                                                                                        ]
+                                                                                      ]
+                                                                                    ]
+                                                                                  ]
+                                                                                ]
+                                                                              ]
+                                                                            ]
+                                                                          ]
+                                                                        ]
+                                                                      ]
+                                                                    ]
+                                                                  ]
+                                                                ]
+                                                              ]
+                                                            ]
+                                                          ]
+                                                        ]
+                                                      ]
+                                                    ]
+                                                  ]
+                                                ]
+                                              ]
+                                            ]
+                                          ]
+                                        ]
+                                      ]
+                                    ]
+                                  ]
+                                ]
+                              ]
+                            ]
+                          ]
+                        ]
+                      ]
+                    ]
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "a staged layout's index cannot be read: the document nests deeper or holds more values than documents of its kind may"
+  },
+  {
+    "name": "trivy_database_metadata",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_database_metadata.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/trivy_database_metadata.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "trivy_java_database_metadata",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_java_database_metadata.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/trivy_java_database_metadata.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "trivy_database_metadata_newer_than_the_wolfi_report",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_database_metadata.json",
+    "report": null,
+    "set": {
+      "/UpdatedAt": "2026-11-26T06:22:21Z"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/trivy_database_metadata_newer_than_the_wolfi_report.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "trivy_database_metadata_the_clock_allowance_newer_than_the_wolfi_report",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_database_metadata.json",
+    "report": null,
+    "set": {
+      "/UpdatedAt": "2026-11-26T00:23:56.144434Z"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/trivy_database_metadata_the_clock_allowance_newer_than_the_wolfi_report.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "trivy_database_metadata_a_microsecond_past_the_clock_allowance_newer_than_the_wolfi_report",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_database_metadata.json",
+    "report": null,
+    "set": {
+      "/UpdatedAt": "2026-11-26T00:23:56.144435Z"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/trivy_database_metadata_a_microsecond_past_the_clock_allowance_newer_than_the_wolfi_report.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "trivy_java_database_metadata_newer_than_the_wolfi_report",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_java_database_metadata.json",
+    "report": null,
+    "set": {
+      "/UpdatedAt": "2026-11-26T06:22:21Z"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": "kept/trivy_java_database_metadata_newer_than_the_wolfi_report.json",
+    "expected": null,
+    "refused": null
+  },
+  {
+    "name": "version_as_text_trivy_database_metadata",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_database_metadata.json",
+    "report": null,
+    "set": {
+      "/Version": "2"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy database metadata Version is not a whole number"
+  },
+  {
+    "name": "version_0_trivy_database_metadata",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_database_metadata.json",
+    "report": null,
+    "set": {
+      "/Version": 0
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy database metadata cannot be kept: schema_version"
+  },
+  {
+    "name": "build_time_without_offset_trivy_database_metadata",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_database_metadata.json",
+    "report": null,
+    "set": {
+      "/UpdatedAt": "2026-11-25T19:00:05"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy database metadata UpdatedAt is not a time with its offset from UTC"
+  },
+  {
+    "name": "unknown_key_trivy_database_metadata",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_database_metadata.json",
+    "report": null,
+    "set": {
+      "/Digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy database metadata holds a key this reader does not know"
+  },
+  {
+    "name": "no_build_time_trivy_database_metadata",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_database_metadata.json",
+    "report": null,
+    "set": {},
+    "remove": [
+      "/UpdatedAt"
+    ],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy database metadata has no UpdatedAt"
+  },
+  {
+    "name": "two_files_trivy_database_metadata",
+    "document": "trivy_database_metadata",
+    "tool": null,
+    "given": "given/trivy_database_metadata.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": true,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy database metadata cannot be read: the document is not strict JSON with one value and nothing after it"
+  }
+]

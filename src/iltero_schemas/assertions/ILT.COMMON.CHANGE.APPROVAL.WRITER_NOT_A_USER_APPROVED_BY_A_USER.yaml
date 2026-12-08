@@ -1,0 +1,51 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER
+  version: "1.0.0"
+  title: Change written in part by an app, a listed machine user or an account the git host does not name, reviewed or approved by a person
+  remediation: Have a person the git host does not link to any of it approve the pull request before the merge, or have a person who did not start the run approve the change or the run.
+spec:
+  change_type: null
+  stage: pre_deploy
+  target:
+    kind: change
+  when:
+    exists:
+      in: commit_review.written_by
+      where:
+        any:
+          - all:
+              - path: item.outcome
+                equal: named
+              - path: item.account.account_kind
+                in: [app, machine_user]
+          - path: item.outcome
+            in: [no_account, deleted_account, account_of_another_kind]
+  assert:
+    any:
+      - path: commit_review.outcome
+        equal: reviewed
+      - exists:
+          in: approvals
+          where:
+            all:
+              - path: item.status
+                equal: approved
+              - path: item.independence
+                equal: independent
+              - path: item.actor.account_kind
+                equal: user
+              - any:
+                  - all:
+                      - path: item.subject.kind
+                        equal: change
+                      - path: item.subject.digest
+                        equal:
+                          path: change.digest
+                  - all:
+                      - path: item.subject.kind
+                        equal: run
+                      - path: item.subject.id
+                        equal:
+                          path: run.id

@@ -1,0 +1,185 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
+    "digest": "sha256:e51373d8b02f3b779de140dc9b786056f5d3041d92e445a97c44bf7dd8b53a54"
+  },
+  "trust_level": {
+    "level": "policy_enforced",
+    "reason": "run_statement"
+  },
+  "trust_root": {
+    "key_id": "dev-run-statements",
+    "listed_in": "iltero",
+    "operator": null,
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "run_statement": {
+    "digest": "sha256:1640642637ae5eb4c373c56f8870b2b16d14a0687dd9ccf390733062c5579418",
+    "listed_as": "subject",
+    "run": {
+      "ending": "closed",
+      "ending_reason": "completed",
+      "latest_attempt_as_read": null,
+      "ended_at": "2026-11-10T08:30:00.000Z",
+      "units": 1,
+      "unanswered_results": 0,
+      "stages_never_accepted": 0,
+      "documents_never_accepted": 0,
+      "upload_budget_exceeded": {
+        "stage": "plan",
+        "unit": null,
+        "received_at": "2026-11-10T08:30:00.000Z",
+        "received_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000001"
+      },
+      "exceptions_approved_by_the_run_starter": null
+    },
+    "replaces": null,
+    "settings": {
+      "bundle_content_digest": "sha256:fd5d51eeafa8f9eca2704c3a3415277b47fe9d4b0fc4fd66e32017bba23a5a91",
+      "bundle_tarball_digest": "sha256:e9e10b56224a6f3962966af5d61fe2a52c57a3672d2fa61001567db531e491d9",
+      "scanner_check_mapping_descriptor_digest": null,
+      "scanner_pin_digest": null,
+      "required_assertion_digests": {
+        "plan": "sha256:7fba9323cb26c56d43148596cd9339cc4b3b57219f77c604143b97c50dd5c310"
+      },
+      "excluded_assertions": [],
+      "expected_stages": [
+        "plan"
+      ],
+      "scanner_requirements": [],
+      "vulnerability_databases": [],
+      "vulnerability_database_age_limit": null,
+      "enforcement_mode": "enforcing",
+      "checks_enforced_in_advisory_mode": [],
+      "allowed_pipeline_definitions": [],
+      "exceptions_approved_by_the_run_starter": null,
+      "scanned_image": null,
+      "expected_cloud_accounts": [],
+      "applied_identities": [],
+      "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
+      "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
+    },
+    "problems": [],
+    "notes": [],
+    "not_compared": []
+  },
+  "stage_trust_data_digests": {
+    "plan": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "properties": {
+    "integrity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": "the record names no repository, so only its commit is verified; the pipeline definition the CI system's identity token named for each job: acme/app/.github/workflows/build.yml at refs/heads/main (commit 522bcd2faf422c60b9d20e64d7cd6d56600aec97)"
+    },
+    "approval_identity": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "verified",
+      "reason": "bundle_signature_checked",
+      "detail": "the plan stage's bundle is signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+    },
+    "bundle_used": {
+      "state": "verified",
+      "reason": "served_and_named_by_every_accepted_result",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "not_performed",
+      "reason": "runner_clock",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "claimed_by_record",
+      "reason": "pinned_binary_named",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "not_assessed",
+      "reason": "no_scanner_report",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "verified",
+      "reason": "decided_again_by_the_server",
+      "detail": "the server decided again 2 of 2 evaluations from the inputs the record kept and got the same results; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports); which assertions and subjects were evaluated is the pipeline's word"
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    }
+  }
+}

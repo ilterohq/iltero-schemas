@@ -1,0 +1,165 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
+    "digest": "sha256:8e6179a9138641bb466367071c1dd58521dc83115c3328d305e3be1b2b7b5e9b"
+  },
+  "trust_level": {
+    "level": "self_attested",
+    "reason": "run_statement_does_not_hold"
+  },
+  "trust_root": {
+    "key_id": "dev-run-statements",
+    "listed_in": "iltero",
+    "operator": null,
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "run_statement": {
+    "digest": "sha256:887eee684897f8aa528dcaa9921fbf57d830a5040121d7f249fdc2467430cd47",
+    "listed_as": "subject",
+    "run": {
+      "ending": "abandoned",
+      "ending_reason": "idle",
+      "latest_attempt_as_read": {
+        "state": "failed",
+        "attempt": 1,
+        "read_at": "2026-09-22T00:00:00.000Z"
+      },
+      "ended_at": "2026-09-22T00:00:00.000Z",
+      "units": 1,
+      "unanswered_results": 0,
+      "stages_never_accepted": 3,
+      "documents_never_accepted": 0,
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": "refused"
+    },
+    "replaces": null,
+    "settings": null,
+    "problems": [
+      {
+        "reason": "exception_the_settings_refuse_served",
+        "sentence": "the run's settings refuse an exception approved by the person who started the run, or by someone the server could not tell apart from them, but the plan stage's kept copy of its served exceptions holds one"
+      }
+    ],
+    "notes": [],
+    "not_compared": []
+  },
+  "stage_trust_data_digests": {
+    "plan": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "properties": {
+    "integrity": {
+      "state": "claimed_by_record",
+      "reason": "file_digests",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "not_assessed",
+      "reason": "ci_job_held_by_server",
+      "detail": null
+    },
+    "approval_identity": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "verified",
+      "reason": "bundle_signature_checked",
+      "detail": "the plan stage's bundle is signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+    },
+    "bundle_used": {
+      "state": "claimed_by_record",
+      "reason": "server_bundle_named",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "not_assessed",
+      "reason": "stages_pending",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_performed",
+      "reason": "no_post_deploy_stage",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "not_assessed",
+      "reason": "stage_pending",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "failed",
+      "reason": "exception_the_settings_refuse_served",
+      "detail": "the run's settings refuse an exception approved by the person who started the run, or by someone the server could not tell apart from them, but the plan stage's kept copy of its served exceptions holds one"
+    },
+    "commit_review": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "claimed_by_record",
+      "reason": "server",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "claimed_by_record",
+      "reason": "pinned_binary_named",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "not_assessed",
+      "reason": "no_scanner_report",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "claimed_by_record",
+      "reason": "decided_by_the_pipeline",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    }
+  }
+}

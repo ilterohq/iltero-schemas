@@ -1,0 +1,131 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "e33bc792-2a99-58e1-8537-ff5468421df7",
+    "digest": "sha256:4e7ab79f7c17f590079a6b8370c9f36150542ff463c048c0e438bf914b4c500e"
+  },
+  "trust_level": {
+    "level": "self_attested",
+    "reason": "run_opened_locally"
+  },
+  "trust_root": null,
+  "run_statement": null,
+  "stage_trust_data_digests": {
+    "plan": null
+  },
+  "properties": {
+    "integrity": {
+      "state": "claimed_by_record",
+      "reason": "file_digests",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "approval_identity": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "not_performed",
+      "reason": "local_assertions",
+      "detail": null
+    },
+    "bundle_used": {
+      "state": "not_performed",
+      "reason": "local_assertions",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "claimed_by_record",
+      "reason": "expected_stages",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "not_performed",
+      "reason": "runner_clock",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "claimed_by_record",
+      "reason": "pinned_binary_named",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "claimed_by_record",
+      "reason": "scanner_filters_stated_by_record",
+      "detail": "no server served the vulnerability databases the scans matched against either, so which databases they were and when they were built are the record's word too"
+    },
+    "policy_results": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    }
+  }
+}

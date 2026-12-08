@@ -1,0 +1,171 @@
+{
+  "description": "Each case fills the reviewed run of a scanner (tool, input_kind) from RUNS.json for Windows or for Linux and macOS (windows) with its values: a placeholder {name} becomes its value, {name!r} the Python repr of it. It gives the arguments, the environment, the files to write (path to contents) and the working folder the filled run has.",
+  "cases": [
+    {
+      "name": "checkov_plan_on_linux_and_macos",
+      "tool": "checkov",
+      "input_kind": "plan",
+      "windows": false,
+      "values": {
+        "home_folder": "/w/home",
+        "input_file": "/w/input/plan.json",
+        "packages_folder": "/w/own/packages",
+        "temporary_folder": "/w/tmp",
+        "working_folder": "/w/run"
+      },
+      "arguments": [
+        "-I",
+        "-S",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import runpy, sys; sys.path.append('/w/own/packages'); runpy.run_module('checkov.main', run_name='__main__', alter_sys=True)",
+        "-f",
+        "/w/input/plan.json",
+        "--framework",
+        "terraform_plan",
+        "-o",
+        "json",
+        "--skip-download"
+      ],
+      "environment": {
+        "CKV_SKIP_PACKAGE_UPDATE_CHECK": "true",
+        "HOME": "/w/home",
+        "TMPDIR": "/w/tmp",
+        "PATH": "/usr/bin:/bin"
+      },
+      "files": {},
+      "working_folder": "/w/run"
+    },
+    {
+      "name": "checkov_plan_on_windows",
+      "tool": "checkov",
+      "input_kind": "plan",
+      "windows": true,
+      "values": {
+        "home_folder": "/w/home",
+        "input_file": "/w/input/plan.json",
+        "packages_folder": "/w/own/packages",
+        "system_root_folder": "C:\\Windows",
+        "temporary_folder": "/w/tmp",
+        "working_folder": "/w/run"
+      },
+      "arguments": [
+        "-I",
+        "-S",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "import runpy, sys; sys.path.append('/w/own/packages'); runpy.run_module('checkov.main', run_name='__main__', alter_sys=True)",
+        "-f",
+        "/w/input/plan.json",
+        "--framework",
+        "terraform_plan",
+        "-o",
+        "json",
+        "--skip-download"
+      ],
+      "environment": {
+        "CKV_SKIP_PACKAGE_UPDATE_CHECK": "true",
+        "HOME": "/w/home",
+        "TMPDIR": "/w/tmp",
+        "PATH": "C:\\Windows\\System32",
+        "SYSTEMROOT": "C:\\Windows",
+        "TEMP": "/w/tmp",
+        "TMP": "/w/tmp",
+        "USERPROFILE": "/w/home"
+      },
+      "files": {},
+      "working_folder": "/w/run"
+    },
+    {
+      "name": "trivy_plan_on_linux_and_macos",
+      "tool": "trivy",
+      "input_kind": "plan",
+      "windows": false,
+      "values": {
+        "cache_folder": "/w/own/cache",
+        "config_file": "/w/own/trivy.yaml",
+        "home_folder": "/w/home",
+        "ignore_file": "/w/own/.trivyignore",
+        "input_file": "/w/input/plan.json",
+        "temporary_folder": "/w/tmp",
+        "working_folder": "/w/run"
+      },
+      "arguments": [
+        "config",
+        "--format",
+        "json",
+        "--include-non-failures",
+        "--skip-version-check",
+        "--disable-telemetry",
+        "--skip-check-update",
+        "--cache-dir",
+        "/w/own/cache",
+        "--config",
+        "/w/own/trivy.yaml",
+        "--ignorefile",
+        "/w/own/.trivyignore",
+        "/w/input/plan.json"
+      ],
+      "environment": {
+        "HOME": "/w/home",
+        "TMPDIR": "/w/tmp",
+        "PATH": "/usr/bin:/bin"
+      },
+      "files": {
+        "/w/own/trivy.yaml": "",
+        "/w/own/.trivyignore": ""
+      },
+      "working_folder": "/w/run"
+    },
+    {
+      "name": "trivy_plan_on_windows",
+      "tool": "trivy",
+      "input_kind": "plan",
+      "windows": true,
+      "values": {
+        "cache_folder": "/w/own/cache",
+        "config_file": "/w/own/trivy.yaml",
+        "home_folder": "/w/home",
+        "ignore_file": "/w/own/.trivyignore",
+        "input_file": "/w/input/plan.json",
+        "system_root_folder": "C:\\Windows",
+        "temporary_folder": "/w/tmp",
+        "working_folder": "/w/run"
+      },
+      "arguments": [
+        "config",
+        "--format",
+        "json",
+        "--include-non-failures",
+        "--skip-version-check",
+        "--disable-telemetry",
+        "--skip-check-update",
+        "--cache-dir",
+        "/w/own/cache",
+        "--config",
+        "/w/own/trivy.yaml",
+        "--ignorefile",
+        "/w/own/.trivyignore",
+        "/w/input/plan.json"
+      ],
+      "environment": {
+        "HOME": "/w/home",
+        "TMPDIR": "/w/tmp",
+        "PATH": "C:\\Windows\\System32",
+        "SYSTEMROOT": "C:\\Windows",
+        "TEMP": "/w/tmp",
+        "TMP": "/w/tmp",
+        "USERPROFILE": "/w/home"
+      },
+      "files": {
+        "/w/own/trivy.yaml": "",
+        "/w/own/.trivyignore": ""
+      },
+      "working_folder": "/w/run"
+    }
+  ]
+}

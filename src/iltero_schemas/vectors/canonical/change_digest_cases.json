@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "name": "one_unit_in_production",
+      "description": "The root unit's plan, deployed to the production environment.",
+      "change_type": "iac_change",
+      "unit": "root",
+      "environment_key": "production",
+      "checked_content": {
+        "kind": "plan",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "digest_version": "1",
+        "tool": "terraform"
+      },
+      "canonical": "{\"change_type\":\"iac_change\",\"checked_content\":{\"digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"digest_version\":\"1\",\"kind\":\"plan\",\"tool\":\"terraform\"},\"environment_key\":\"production\",\"unit\":\"root\"}",
+      "digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36"
+    },
+    {
+      "name": "no_environment",
+      "description": "The same plan of the same unit, changed outside any environment: the environment key is null.",
+      "change_type": "iac_change",
+      "unit": "root",
+      "environment_key": null,
+      "checked_content": {
+        "kind": "plan",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "digest_version": "1",
+        "tool": "terraform"
+      },
+      "canonical": "{\"change_type\":\"iac_change\",\"checked_content\":{\"digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"digest_version\":\"1\",\"kind\":\"plan\",\"tool\":\"terraform\"},\"environment_key\":null,\"unit\":\"root\"}",
+      "digest": "sha256:9b42675bc694b0f41e1b6363c04a4b71e6169dc1ae6486009d1efd76823756bf"
+    },
+    {
+      "name": "another_environment",
+      "description": "The same plan of the same unit, deployed to staging: another change digest, so an approval for production does not count.",
+      "change_type": "iac_change",
+      "unit": "root",
+      "environment_key": "staging",
+      "checked_content": {
+        "kind": "plan",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "digest_version": "1",
+        "tool": "terraform"
+      },
+      "canonical": "{\"change_type\":\"iac_change\",\"checked_content\":{\"digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"digest_version\":\"1\",\"kind\":\"plan\",\"tool\":\"terraform\"},\"environment_key\":\"staging\",\"unit\":\"root\"}",
+      "digest": "sha256:23f69ef44ed01a1fdb22d1fbe5253f99985bbe432818a65639feec7c8943f28f"
+    },
+    {
+      "name": "replanned_unit",
+      "description": "Re-planning the unit gives another change digest.",
+      "change_type": "iac_change",
+      "unit": "root",
+      "environment_key": "production",
+      "checked_content": {
+        "kind": "plan",
+        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "digest_version": "1",
+        "tool": "terraform"
+      },
+      "canonical": "{\"change_type\":\"iac_change\",\"checked_content\":{\"digest\":\"sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\",\"digest_version\":\"1\",\"kind\":\"plan\",\"tool\":\"terraform\"},\"environment_key\":\"production\",\"unit\":\"root\"}",
+      "digest": "sha256:973528c9293963d7aafea5157ea2fb384706aade0a5f737b9a6b7542b6a5224a"
+    },
+    {
+      "name": "another_unit",
+      "description": "The same plan digest in another unit gives another change digest.",
+      "change_type": "iac_change",
+      "unit": "network",
+      "environment_key": "production",
+      "checked_content": {
+        "kind": "plan",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "digest_version": "1",
+        "tool": "terraform"
+      },
+      "canonical": "{\"change_type\":\"iac_change\",\"checked_content\":{\"digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"digest_version\":\"1\",\"kind\":\"plan\",\"tool\":\"terraform\"},\"environment_key\":\"production\",\"unit\":\"network\"}",
+      "digest": "sha256:d158f8e6bfdb67773b7ebcc8aaf78066569c0421a1229a93783969c23f6af914"
+    },
+    {
+      "name": "another_digest_rule_version",
+      "description": "The same plan digest under another version of the rule that computed it gives another change digest.",
+      "change_type": "iac_change",
+      "unit": "root",
+      "environment_key": "production",
+      "checked_content": {
+        "kind": "plan",
+        "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "digest_version": "2",
+        "tool": "terraform"
+      },
+      "canonical": "{\"change_type\":\"iac_change\",\"checked_content\":{\"digest\":\"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"digest_version\":\"2\",\"kind\":\"plan\",\"tool\":\"terraform\"},\"environment_key\":\"production\",\"unit\":\"root\"}",
+      "digest": "sha256:25c89971186ff4689ca5d5d4a7798c0dc43fb663ee5e335a4741eafa2a847b9a"
+    },
+    {
+      "name": "one_image_in_production",
+      "description": "The api unit's image, deployed to the production environment.",
+      "change_type": "image_release",
+      "unit": "api",
+      "environment_key": "production",
+      "checked_content": {
+        "kind": "container_image",
+        "repository": "ghcr.io/acme/api",
+        "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "canonical": "{\"change_type\":\"image_release\",\"checked_content\":{\"digest\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"kind\":\"container_image\",\"repository\":\"ghcr.io/acme/api\"},\"environment_key\":\"production\",\"unit\":\"api\"}",
+      "digest": "sha256:8bc3ab757b28f127bb8297cc8b7f279d5a43a3d82a9bc0d75a4a1502161a8e9d"
+    },
+    {
+      "name": "the_same_image_in_staging",
+      "description": "The same image deployed to staging: the same checked content, another change.",
+      "change_type": "image_release",
+      "unit": "api",
+      "environment_key": "staging",
+      "checked_content": {
+        "kind": "container_image",
+        "repository": "ghcr.io/acme/api",
+        "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "canonical": "{\"change_type\":\"image_release\",\"checked_content\":{\"digest\":\"sha256:1111111111111111111111111111111111111111111111111111111111111111\",\"kind\":\"container_image\",\"repository\":\"ghcr.io/acme/api\"},\"environment_key\":\"staging\",\"unit\":\"api\"}",
+      "digest": "sha256:919b5bd986f35860df2d79eec2adedc45657a236ad6647275448be0d060381ed"
+    }
+  ]
+}

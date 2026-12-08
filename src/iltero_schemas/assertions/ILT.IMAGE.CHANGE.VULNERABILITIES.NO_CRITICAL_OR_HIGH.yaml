@@ -1,0 +1,25 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH
+  version: "1.0.0"
+  title: The vulnerability scans of every platform image of the deployed image found no critical or high vulnerability
+  remediation: Deploy an image whose scans found no critical or high vulnerability.
+spec:
+  change_type: image_release
+  stage: pre_deploy
+  target:
+    kind: change
+  assert:
+    not:
+      exists:
+        in: vulnerability_findings
+        where:
+          exists:
+            in: item.findings
+            where:
+              all:
+                - path: item.severity
+                  in: [critical, high]
+                - path: item.vendor_says_not_affected
+                  equal: false

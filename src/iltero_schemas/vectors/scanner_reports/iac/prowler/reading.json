@@ -1,0 +1,1 @@
+{"covers":{"accounts":["111122223333"],"provider":"aws","regions":["us-east-1"]},"read_at":"2026-12-04T21:06:49Z","resource_arns":["arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails","arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes","arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"]}

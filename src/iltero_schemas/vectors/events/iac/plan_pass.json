@@ -1,0 +1,100 @@
+{
+  "assertion": {
+    "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+    "version": "1.0.0",
+    "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e"
+  },
+  "subject": {
+    "kind": "resource",
+    "key": "sha256:b4a6e085a27299da641df0f6014d58551f6af1a059c92d76e75d8ac3b1cba193",
+    "identities": [
+      {
+        "scheme": "terraform_address",
+        "value": "aws_db_instance.payments",
+        "scope": {
+          "unit": "root"
+        }
+      }
+    ]
+  },
+  "evaluation": {
+    "activity": "iac_change",
+    "stage": "plan",
+    "status": "pass",
+    "status_reason": null,
+    "status_detail": null,
+    "policy_reason": "assert: true",
+    "observations": {
+      "subject": {
+        "kind": "resource"
+      },
+      "when": null,
+      "unknown": null,
+      "predicates": [
+        {
+          "path": "resource.after.publicly_accessible",
+          "op": "equal",
+          "expected": false,
+          "clause": "assert",
+          "index": 0,
+          "actual": false,
+          "status": "true"
+        }
+      ]
+    }
+  },
+  "provenance": {
+    "run": {
+      "id": "run_001",
+      "unit": "root"
+    },
+    "source_commit": "c84e7a1000000000000000000000000000000000",
+    "checked_content": {
+      "kind": "plan",
+      "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "digest_version": "redacted-1",
+      "tool": "terraform"
+    },
+    "input_digest": "sha256:634949b8b2ce11c8bf968dd798be85b9236901a7284637cc935df9be409e5bfe",
+    "evaluator": {
+      "engine": "opa",
+      "version": "1.20.2",
+      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "limits": {
+        "timeout_seconds": 30.0,
+        "memory_limit": {
+          "bytes": 536870912,
+          "enforced": true,
+          "kind": "rlimit_as"
+        },
+        "max_output_bytes": 1054720,
+        "evaluations_per_process": 64,
+        "capabilities_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "platform": "linux-x86_64"
+      }
+    },
+    "bundle": {
+      "kind": "local_bundle",
+      "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+      "content_digest": null,
+      "key_id": null
+    },
+    "scanner_checks": null,
+    "assertion_source": "contract_starter",
+    "assertion_source_digest": "sha256:21d16d3264d41c50115499847e4f6a29a25894c87926b5c6f38a256ec5523af1",
+    "compiled_digest": "sha256:a06ca4d8c161af811f625dbea12e177c6f1c040a2288a3546db1b2beec7e1c08",
+    "compiler": {
+      "version": "1",
+      "contract_version": "0.1.0",
+      "contract_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
+      "install": "wheel"
+    },
+    "executor": {
+      "type": "human",
+      "provider": "local",
+      "ci_run_id": null
+    },
+    "served_by": null
+  },
+  "observed_at": "2026-09-16T18:05:00.000Z"
+}

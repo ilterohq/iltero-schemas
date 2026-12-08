@@ -1,0 +1,58 @@
+"""Resolving a cloud identity a runtime check read: every outcome and reason of ``identity_resolution/cases.json``."""
+
+from __future__ import annotations
+
+from typing import Any
+
+import pytest
+
+from iltero_schemas.models.iac.identity_resolution import (
+    MatchedByIdentifier,
+    NotResolved,
+    index_applied_documents,
+    resolve_cloud_identity,
+    resolve_in_index,
+)
+from iltero_schemas.models.providers.aws import AwsReadIdentity
+from tests.iac.identity_resolution import CASES, applied_documents, identity_of
+
+NAMES = [case["name"] for case in CASES["cases"]]
+
+
+@pytest.mark.parametrize("case", CASES["cases"], ids=NAMES)
+def test_a_case_of_the_vectors_resolves_as_the_vector_says(case: dict[str, Any]) -> None:
+    identity = AwsReadIdentity.model_validate(identity_of(case["identity_parts"]))
+    found = resolve_cloud_identity(identity, applied_documents(case["applied"]), case["read_at"])
+    expected = case["expected"]
+    assert found.model_dump(mode="json") == expected
+    assert isinstance(found, MatchedByIdentifier if expected["outcome"] == "matched_by_identifier" else NotResolved)
+
+
+def test_every_outcome_and_every_reason_is_in_the_vectors() -> None:
+    expected = [case["expected"] for case in CASES["cases"]]
+    assert {each["outcome"] for each in expected} == {"matched_by_identifier", "unresolved"}
+    assert {each["reason"] for each in expected if each["outcome"] == "unresolved"} == {
+        "no_applied_identities_served",
+        "withheld_by_the_server",
+        "read_before_the_binding_was_recorded",
+        "deleted_by_the_latest_tracked_apply",
+        "possibly_managed_identity_unknown",
+        "not_in_any_applied_identities_served",
+    }
+
+
+def test_no_applied_identities_served_is_never_reported_as_not_listed_in_one() -> None:
+    identity = AwsReadIdentity.model_validate(identity_of(CASES["cases"][0]["identity_parts"]))
+    found = resolve_cloud_identity(identity, [], "2026-11-27T10:00:00.000Z")
+    assert found == NotResolved(outcome="unresolved", reason="no_applied_identities_served")
+
+
+def test_resolving_many_identities_in_one_index_gives_the_outcomes_of_resolving_each_alone() -> None:
+    for case in CASES["cases"]:
+        documents = applied_documents(case["applied"])
+        index = index_applied_documents(documents)
+        for other in CASES["cases"]:
+            identity = AwsReadIdentity.model_validate(identity_of(other["identity_parts"]))
+            assert resolve_in_index(identity, index, case["read_at"]) == resolve_cloud_identity(
+                identity, documents, case["read_at"]
+            )

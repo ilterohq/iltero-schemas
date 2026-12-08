@@ -1,0 +1,201 @@
+{
+  "cases": [
+    {
+      "name": "the_same_outcomes_give_no_difference",
+      "vector": "iac/tracked_run_post_verify.json",
+      "changes": []
+    },
+    {
+      "name": "a_different_status_is_a_difference",
+      "vector": "iac/tracked_run_post_verify.json",
+      "changes": [
+        {
+          "position": 0,
+          "beyond_runner_limits": false,
+          "answer_set": {
+            "status": "fail"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_different_status_reason_alone_is_a_difference",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/1/evaluation/status_reason": "redacted"
+      },
+      "changes": []
+    },
+    {
+      "name": "a_different_policy_reason_alone_is_a_difference",
+      "vector": "iac/tracked_run_post_verify.json",
+      "changes": [
+        {
+          "position": 0,
+          "beyond_runner_limits": false,
+          "answer_set": {
+            "policy_reason": "another reason"
+          }
+        }
+      ]
+    },
+    {
+      "name": "different_observations_alone_are_a_difference",
+      "vector": "iac/tracked_run_post_verify.json",
+      "changes": [
+        {
+          "position": 0,
+          "beyond_runner_limits": false,
+          "answer_set": {
+            "observations": {
+              "unknown": {
+                "reason": "not_supplied_by_the_server"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "observations_compare_by_their_canonical_bytes",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "pass",
+        "/events/5/evaluation/status_reason": null,
+        "/events/5/evaluation/observations": {
+          "flag": true
+        }
+      },
+      "changes": [
+        {
+          "position": 4,
+          "beyond_runner_limits": false,
+          "answer_set": {
+            "observations": {
+              "flag": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "an_error_is_matched_by_the_same_failure",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "beyond_runner_limits": false,
+          "failure": {
+            "reason": "evaluator_timeout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_server_answer_for_an_evaluation_the_record_states_as_an_error_differs",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "beyond_runner_limits": false,
+          "answer_set": {
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_runner_timeout_matches_a_server_answer_beyond_the_runners_limits",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "beyond_runner_limits": true,
+          "answer_set": {
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_runner_timeout_matches_the_servers_own_timeout",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "beyond_runner_limits": false,
+          "failure": {
+            "reason": "evaluator_timeout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_failure_the_record_does_not_state_is_a_difference",
+      "vector": "iac/tracked_run_post_verify.json",
+      "changes": [
+        {
+          "position": 0,
+          "beyond_runner_limits": false,
+          "failure": {
+            "reason": "evaluator_crash"
+          }
+        }
+      ]
+    },
+    {
+      "name": "the_evaluations_of_two_assertions_are_compared_in_the_order_their_processes_run",
+      "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+      "changes": [
+        {
+          "position": 0,
+          "beyond_runner_limits": false,
+          "answer_set": {
+            "status": "pass"
+          }
+        },
+        {
+          "position": 7,
+          "beyond_runner_limits": false,
+          "answer_set": {
+            "status": "pass"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_missing_outcome_is_refused",
+      "vector": "iac/tracked_run_post_verify.json",
+      "changes": [],
+      "leave_out_the_last_outcome": true
+    }
+  ]
+}

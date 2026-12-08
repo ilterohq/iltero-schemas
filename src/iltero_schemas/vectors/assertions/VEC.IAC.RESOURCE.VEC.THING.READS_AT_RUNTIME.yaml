@@ -1,0 +1,18 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: VEC.IAC.RESOURCE.VEC.THING.READS_AT_RUNTIME
+  version: "1.0.0"
+  title: A resource assertion at the runtime stage, evaluated by a runtime check
+spec:
+  change_type: iac_change
+  stage: runtime
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: vec
+        resource_types: [thing]
+  assert:
+    path: resource.after.enabled
+    equal: true

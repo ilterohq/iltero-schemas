@@ -1,0 +1,209 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "3258219e-2754-5e92-bd11-01c5081d3fc5",
+    "digest": "sha256:1e18c3f12c92b8bbf7f6d1c9a642ec9480331aa731a7c99bba639c5623930f4b"
+  },
+  "trust_level": {
+    "level": "policy_enforced",
+    "reason": "run_statement"
+  },
+  "trust_root": {
+    "key_id": "dev-run-statements",
+    "listed_in": "iltero",
+    "operator": null,
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "run_statement": {
+    "digest": "sha256:d56f5ffabf77f60ef2e123a08762c8ee97a0c1f9a080326e13d0c0dc95fbb86b",
+    "listed_as": "subject",
+    "run": {
+      "ending": "closed",
+      "ending_reason": "completed",
+      "latest_attempt_as_read": null,
+      "ended_at": "2026-11-27T09:05:30.000Z",
+      "units": 1,
+      "unanswered_results": 0,
+      "stages_never_accepted": 0,
+      "documents_never_accepted": 0,
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": "recorded"
+    },
+    "replaces": null,
+    "settings": {
+      "bundle_content_digest": "sha256:581a8999d123d304496e8a326af2c48f9f6646058acb0b7146064bd4b4adc4e1",
+      "bundle_tarball_digest": "sha256:430c718336df58cd7c24bc0764c7a4731d3f844ff509c3e3bf711fb3df21db0a",
+      "scanner_check_mapping_descriptor_digest": null,
+      "scanner_pin_digest": null,
+      "required_assertion_digests": {
+        "post_deploy": "sha256:d893f15326d79f191cf4720cfc83515edddf47e1840f78b92ac4fea6ef02df90",
+        "post_verify": "sha256:193f353b97774e8ebed46b63a9295b1ef2c7a63c9aa28c37facdf0a61eb6ace2",
+        "pre_deploy": "sha256:964dc96457b696eceef196976ce303eabd2d9d0d753a164f18af8bf0aba9ab01"
+      },
+      "excluded_assertions": [],
+      "expected_stages": [
+        "pre_deploy",
+        "post_deploy",
+        "post_verify"
+      ],
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "grype",
+            "trivy"
+          ]
+        }
+      ],
+      "vulnerability_databases": [],
+      "vulnerability_database_age_limit": {
+        "days": 7,
+        "source": "server_default",
+        "policy_version": null
+      },
+      "enforcement_mode": "enforcing",
+      "checks_enforced_in_advisory_mode": [],
+      "allowed_pipeline_definitions": [
+        {
+          "repository": "acme/app",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ],
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "scanned_image": null,
+      "expected_cloud_accounts": [],
+      "applied_identities": [],
+      "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
+      "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
+    },
+    "problems": [],
+    "notes": [
+      {
+        "reason": "external_image_scanned",
+        "sentence": "The deployed image was accepted by its digest in place of an accepted build. Its vulnerability checks read the most recent scan run of this digest that read every platform image without an undecided result, or the most recent one when none did, run by the organization's pipeline with the Iltero CLI. A scan shows what the scanners found in that digest on that day, not who built it or from what."
+      }
+    ],
+    "not_compared": []
+  },
+  "stage_trust_data_digests": {
+    "post_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "post_verify": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "pre_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "properties": {
+    "integrity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": "the record names no repository, so only its commit is verified; the pipeline definitions the CI system's identity token named for each job: acme/app/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000); example/payments/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
+    },
+    "approval_identity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "verified",
+      "reason": "bundle_signature_checked",
+      "detail": "the pre_deploy, post_deploy and post_verify stages' bundles are signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+    },
+    "bundle_used": {
+      "state": "verified",
+      "reason": "served_and_named_by_every_accepted_result",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "claimed_by_record",
+      "reason": "reported_by_pipeline",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "claimed_by_record",
+      "reason": "served_exceptions_not_relied_on",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "could_not_decide",
+      "reason": "not_supplied_by_the_server",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "not_performed",
+      "reason": "runner_clock",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "claimed_by_record",
+      "reason": "pinned_binary_named",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "claimed_by_record",
+      "reason": "ran_by_iltero_cli",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "verified",
+      "reason": "decided_again_by_the_server",
+      "detail": "the server decided again 9 of 9 evaluations from the inputs the record kept and got the same results; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports); which assertions and subjects were evaluated is the pipeline's word"
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "ad857659-ddba-5e8d-a9e4-75d3350af863",
+    "digest": "sha256:f3f7752e25f6c38d1eedaad2ea257ab9c0326abe1278f66198c6b3c9b166ad79"
+  },
+  "trust_level": {
+    "level": "self_attested",
+    "reason": "run_opened_locally"
+  },
+  "trust_root": null,
+  "run_statement": null,
+  "stage_trust_data_digests": {
+    "plan": null
+  },
+  "properties": {
+    "integrity": {
+      "state": "claimed_by_record",
+      "reason": "file_digests",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "approval_identity": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "not_performed",
+      "reason": "local_assertions",
+      "detail": null
+    },
+    "bundle_used": {
+      "state": "not_performed",
+      "reason": "local_assertions",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "not_assessed",
+      "reason": "stages_pending",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_performed",
+      "reason": "no_post_deploy_stage",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "not_assessed",
+      "reason": "stage_pending",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "not_performed",
+      "reason": "runner_clock",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "claimed_by_record",
+      "reason": "pinned_binary_named",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "not_assessed",
+      "reason": "no_scanner_report",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    }
+  }
+}

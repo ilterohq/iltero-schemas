@@ -1,0 +1,204 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
+    "digest": "sha256:0260cbf47c08202c798e2f278a6e16e111369876187c3785339cb9710edbeb21"
+  },
+  "trust_level": {
+    "level": "policy_enforced",
+    "reason": "run_statement"
+  },
+  "trust_root": {
+    "key_id": "dev-run-statements",
+    "listed_in": "iltero",
+    "operator": null,
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "run_statement": {
+    "digest": "sha256:39c82a7f959d72b3cc0f9e6cd05f06dc336fe090132746a3ac45a998aad1251c",
+    "listed_as": "subject",
+    "run": {
+      "ending": "abandoned",
+      "ending_reason": "idle",
+      "latest_attempt_as_read": {
+        "state": "failed",
+        "attempt": 1,
+        "read_at": "2026-09-22T00:00:00.000Z"
+      },
+      "ended_at": "2026-09-22T00:00:00.000Z",
+      "units": 1,
+      "unanswered_results": 0,
+      "stages_never_accepted": 3,
+      "documents_never_accepted": 0,
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": "recorded"
+    },
+    "replaces": null,
+    "settings": {
+      "bundle_content_digest": "sha256:32ac7afca8c753c65992d9b492cc3242d24f80c0ca8ca520893aee446fff53d1",
+      "bundle_tarball_digest": "sha256:68b1c139adda1931231a6528468c465ba1bce76989fc2f54e83093968504a8f1",
+      "scanner_check_mapping_descriptor_digest": null,
+      "scanner_pin_digest": null,
+      "required_assertion_digests": {
+        "plan": "sha256:950e1fa79387ccead37add192743cd75e1e98e76a25e1d119f857c4b2ab4af29",
+        "post_deploy": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "post_verify": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "pre_deploy": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "excluded_assertions": [],
+      "expected_stages": [
+        "plan",
+        "pre_deploy",
+        "post_deploy",
+        "post_verify"
+      ],
+      "scanner_requirements": [],
+      "vulnerability_databases": [],
+      "vulnerability_database_age_limit": null,
+      "enforcement_mode": "enforcing",
+      "checks_enforced_in_advisory_mode": [
+        "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+        "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+        "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+        "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+        "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+        "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT"
+      ],
+      "allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ],
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "scanned_image": null,
+      "expected_cloud_accounts": [],
+      "applied_identities": [],
+      "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
+      "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
+    },
+    "problems": [],
+    "notes": [],
+    "not_compared": []
+  },
+  "stage_trust_data_digests": {
+    "plan": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "properties": {
+    "integrity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": "the record names no repository, so only its commit is verified; the pipeline definition the CI system's identity token named for each job: example/payments/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
+    },
+    "approval_identity": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "verified",
+      "reason": "bundle_signature_checked",
+      "detail": "the plan stage's bundle is signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+    },
+    "bundle_used": {
+      "state": "verified",
+      "reason": "served_and_named_by_every_accepted_result",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "failed",
+      "reason": "stage_not_reported",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_performed",
+      "reason": "no_post_deploy_stage",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "not_performed",
+      "reason": "stage_not_reported",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "claimed_by_record",
+      "reason": "served_exception_approver_not_linked_to_run_starter",
+      "detail": "the run's settings say such exceptions are recorded, and the copy the run statement signs says the server could not tell whether the person who approved an exception the record relies on started the run; whether an exception was revoked after the server served it stays the server's to confirm"
+    },
+    "commit_review": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "claimed_by_record",
+      "reason": "pinned_binary_named",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "not_assessed",
+      "reason": "no_scanner_report",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "verified",
+      "reason": "decided_again_by_the_server",
+      "detail": "the server decided again 5 of 5 evaluations from the inputs the record kept and got the same results; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports); which assertions and subjects were evaluated is the pipeline's word"
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    }
+  }
+}

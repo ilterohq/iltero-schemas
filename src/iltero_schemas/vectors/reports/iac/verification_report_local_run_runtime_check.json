@@ -1,0 +1,131 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "9e8628ba-e552-5846-a605-63ebc0110b5a",
+    "digest": "sha256:d401b9440dd4e2e9473b16cb16db8e72a7a3dbe8129512f35831588badf57ca0"
+  },
+  "trust_level": {
+    "level": "self_attested",
+    "reason": "run_opened_locally"
+  },
+  "trust_root": null,
+  "run_statement": null,
+  "stage_trust_data_digests": {
+    "runtime": null
+  },
+  "properties": {
+    "integrity": {
+      "state": "claimed_by_record",
+      "reason": "file_digests",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "approval_identity": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "not_performed",
+      "reason": "local_assertions",
+      "detail": null
+    },
+    "bundle_used": {
+      "state": "not_performed",
+      "reason": "local_assertions",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "claimed_by_record",
+      "reason": "expected_stages",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "not_assessed",
+      "reason": "no_drift_check_supplied",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "not_performed",
+      "reason": "runner_clock",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "not_assessed",
+      "reason": "no_opa_evaluation",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "claimed_by_record",
+      "reason": "report_of_deployed_resources",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    }
+  }
+}

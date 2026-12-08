@@ -1,0 +1,139 @@
+"""The run statement vector cases of who started the run and its attempts, for ``run_statement_vector_cases.py``: the
+statements the model refuses, and what comparing a record whose pre-deploy stage keeps an approval of a CI deployment
+review gives when the statement names the approver as a starter."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any, NamedTuple
+
+from run_statement_vector_builders import DEPLOYED, IMAGE, Case, Edit, differs, refused, sets
+from run_statement_vector_refusal_cases import holds_no_unit
+
+DIFFERENCE = "independent_approval_by_the_run_or_attempt_starter"
+NOT_A_STATEMENT = "payload_not_a_run_statement"
+RUN_STARTER = "/run/run_started_by"
+APPROVALS = "/stages/pre_deploy/approvals"
+# The account every statement of the vectors names as the run's starter and as the starter of its attempts, and another.
+STARTER = "4410001"
+ANOTHER_STARTER = "4410002"
+# The account that approved the deployed record's CI deployment review, which no statement names as a starter.
+APPROVER = "4420001"
+# The CI job a review of the pre-deploy stage's deployment is bound to.
+CI_JOB = {"ci_run_id": "9876543", "ci_run_attempt": 1, "ci_job_id": "51234567890"}
+RUN_NAMED_BY_STAGE = "a run statement names who started the run exactly when it lists a stage"
+
+
+class ApprovalCases(NamedTuple):
+    """The invalid and the valid cases of each change type."""
+
+    iac_invalid: list[Case]
+    iac_valid: list[Case]
+    image_invalid: list[Case]
+
+
+def _named(account_id: str, provider: str = "github") -> dict[str, Any]:
+    return {"outcome": "named", "account": {"provider": provider, "id": account_id, "account_kind": "user"}}
+
+
+def _attempts_started_by(account_id: str) -> Edit:
+    """Every stage's CI job names ``account_id`` as the starter of its attempt."""
+
+    def edit(predicate: dict[str, Any], _subjects: list[dict[str, Any]]) -> None:
+        for unit in predicate["units"]:
+            for stage in unit["stages"]:
+                stage["ci_job"]["attempt_started_by"] = _named(account_id)
+
+    return edit
+
+
+def _no_stage_naming_a_run_starter(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
+    holds_no_unit("closed")(predicate, subjects)
+    predicate["run"]["run_started_by"] = _named(STARTER)
+
+
+def _review_by_the_starter(independence: str, policy_version: str | None = None) -> dict[str, Any]:
+    """The change that makes the deployed record's CI deployment review one by the starter, as independent as given."""
+    return {
+        f"{APPROVALS}/1/actor/id": STARTER,
+        f"{APPROVALS}/1/independence": independence,
+        f"{APPROVALS}/1/policy_version": policy_version,
+    }
+
+
+def approval_cases(signed: Callable[..., dict[str, Any]]) -> ApprovalCases:
+    """The cases of these rules; ``signed`` signs an edit of a record's statement."""
+    iac = {"record": DEPLOYED}
+    # The image deploy's one approval is a review in Iltero: the case makes it a CI deployment review by the starter.
+    image = {
+        "record": IMAGE,
+        "record_set": {
+            f"{APPROVALS}/0/actor": {"provider": "github", "id": STARTER, "account_kind": "user"},
+            f"{APPROVALS}/0/method": "ci_deployment_review",
+            f"{APPROVALS}/0/roles": [],
+            f"{APPROVALS}/0/bound_to": CI_JOB,
+        },
+    }
+    permitted = {"record": DEPLOYED, "record_set": _review_by_the_starter("self_permitted_by_policy", "1")}
+    could_not_tell = {"record": DEPLOYED, "record_set": _review_by_the_starter("could_not_tell")}
+
+    def read(name: str, base: dict[str, Any], edit: Edit, *reasons: str) -> Case:
+        return name, base, signed(edit, base), "development", differs(*reasons)
+
+    def not_a_statement(name: str, edit: Edit, rule: str) -> Case:
+        base = {"record": DEPLOYED}
+        return name, base, signed(edit, base, checked=False), "development", refused(NOT_A_STATEMENT, rule)
+
+    namespace = "by an account of its CI system: github for github_actions"
+    return ApprovalCases(
+        iac_invalid=[
+            read(
+                "statement_naming_an_independent_approver_as_the_run_starter",
+                iac,
+                sets({RUN_STARTER: _named(APPROVER)}),
+                DIFFERENCE,
+            ),
+            read(
+                "statement_naming_an_independent_approver_as_the_attempt_starter",
+                iac,
+                _attempts_started_by(APPROVER),
+                DIFFERENCE,
+            ),
+            not_a_statement(
+                "statement_with_a_stage_naming_no_run_starter", sets({RUN_STARTER: None}), RUN_NAMED_BY_STAGE
+            ),
+            not_a_statement(
+                "statement_with_no_stage_naming_a_run_starter", _no_stage_naming_a_run_starter, RUN_NAMED_BY_STAGE
+            ),
+            not_a_statement(
+                "statement_naming_a_run_starter_outside_its_ci_systems_namespace",
+                sets({RUN_STARTER: _named(STARTER, "iltero")}),
+                f"a run statement names who started the run {namespace}",
+            ),
+            not_a_statement(
+                "statement_naming_an_attempt_starter_outside_its_ci_systems_namespace",
+                sets({"/units/0/stages/0/ci_job/attempt_started_by": _named(STARTER, "iltero")}),
+                f"a CI job names who started its attempt {namespace}",
+            ),
+        ],
+        iac_valid=[
+            read(
+                "statement_naming_a_self_approver_the_policy_permits_as_the_attempt_starter",
+                permitted,
+                sets({}),
+            ),
+            read(
+                "statement_naming_the_attempt_starter_beside_an_approver_the_server_could_not_tell_from_them",
+                could_not_tell,
+                sets({}),
+            ),
+        ],
+        image_invalid=[
+            read(
+                "statement_of_an_image_deploy_naming_an_independent_approver_as_the_attempt_starter",
+                image,
+                sets({RUN_STARTER: _named(ANOTHER_STARTER)}),
+                DIFFERENCE,
+            )
+        ],
+    )

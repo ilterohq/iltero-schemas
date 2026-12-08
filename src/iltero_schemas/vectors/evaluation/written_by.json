@@ -1,0 +1,1599 @@
+{
+  "description": "Each case evaluates one assertion over contexts/iac/pre_deploy_approvals.json with the commit review and approvals in set. The new assertion applies when an app, a listed machine user or an account the git host does not name wrote part of the change, and passes on a reviewed commit review or on an approval of the change or the run by a person who did not start the run.",
+  "context": "iac/pre_deploy_approvals.json",
+  "cases": [
+    {
+      "name": "every_writer_a_named_user",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": []
+      },
+      "expected": {
+        "status": "not_applicable",
+        "reason": "when: false",
+        "unknown": null,
+        "when": "false"
+      }
+    },
+    {
+      "name": "app_pull_request_author_reviewed",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            },
+            {
+              "role": "pull_request_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            }
+          ]
+        },
+        "approvals": []
+      },
+      "expected": {
+        "status": "pass",
+        "reason": "assert: true",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "app_author_not_reviewed_run_approved_by_a_person_who_did_not_start_the_run",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "independent",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "reason": "assert: true",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "app_author_not_reviewed_change_approved_by_a_person_who_did_not_start_the_run",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": [
+          {
+            "id": "apr_0002",
+            "actor": {
+              "provider": "iltero",
+              "id": "reviewer_1",
+              "account_kind": "user"
+            },
+            "roles": [
+              "security"
+            ],
+            "status": "approved",
+            "subject": {
+              "kind": "change",
+              "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+            },
+            "method": "iltero_review",
+            "independence": "independent",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "bound_to": null
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "reason": "assert: true",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "app_author_not_reviewed_run_approved_by_a_listed_machine_user",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "machine_user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "independent",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; commit_review.outcome equal is false",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "app_author_not_reviewed_run_approved_by_an_app",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "app"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "independent",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; commit_review.outcome equal is false",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "app_author_not_reviewed_run_self_approval",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "self_permitted_by_policy",
+            "policy_version": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; commit_review.outcome equal is false",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "app_author_not_reviewed_approval_iltero_could_not_tell_apart_from_the_starter",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "could_not_tell",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; commit_review.outcome equal is false",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "app_author_not_reviewed_approval_of_another_run",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
+            },
+            "method": "ci_deployment_review",
+            "independence": "independent",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; commit_review.outcome equal is false",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "merge_commit_author_app_changed_after_approval_with_no_approval",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "changed_after_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            },
+            {
+              "role": "merge_commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            }
+          ]
+        },
+        "approvals": []
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; commit_review.outcome equal is false",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "commit_author_with_no_account_with_no_approval",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "no_account"
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": []
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; commit_review.outcome equal is false",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "commit_author_with_no_account_with_an_approval_of_the_run_by_a_person_who_did_not_start_it",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "no_account"
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "independent",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "reason": "assert: true",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "deleted_account_writer_with_no_approval",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "deleted_account"
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": []
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; commit_review.outcome equal is false",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "account_of_another_kind_writer_with_no_approval",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "account_of_another_kind"
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": []
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; commit_review.outcome equal is false",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "listed_machine_user_writer_with_no_approval",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100006",
+                "account_kind": "machine_user"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": []
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; commit_review.outcome equal is false",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "app_writer_reviewed_approvals_not_supplied_by_the_server",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            },
+            {
+              "role": "pull_request_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            }
+          ]
+        },
+        "approvals": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
+        }
+      },
+      "expected": {
+        "status": "pass",
+        "reason": "assert: true",
+        "unknown": null,
+        "when": "true"
+      }
+    },
+    {
+      "name": "app_writer_not_reviewed_approvals_not_supplied_by_the_server",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100001",
+                "account_kind": "user"
+              }
+            }
+          ]
+        },
+        "approvals": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
+        }
+      },
+      "expected": {
+        "status": "unknown",
+        "reason": "approvals: not_supplied_by_the_server",
+        "unknown": {
+          "path": "approvals",
+          "reason": "not_supplied_by_the_server"
+        },
+        "when": "true"
+      }
+    },
+    {
+      "name": "writers_not_supplied_by_the_server_because_the_list_of_commits_not_reviewed_is_incomplete",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": {
+            "__unknown": true,
+            "reason": "not_supplied_by_the_server"
+          }
+        },
+        "approvals": []
+      },
+      "expected": {
+        "status": "unknown",
+        "reason": "commit_review.written_by: not_supplied_by_the_server",
+        "unknown": {
+          "path": "commit_review.written_by",
+          "reason": "not_supplied_by_the_server"
+        },
+        "when": "unknown"
+      }
+    },
+    {
+      "name": "writers_not_supplied_by_the_server_because_the_commits_are_too_many",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "too_many_commits",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 140,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "written_by": {
+            "__unknown": true,
+            "reason": "not_supplied_by_the_server"
+          }
+        },
+        "approvals": []
+      },
+      "expected": {
+        "status": "unknown",
+        "reason": "commit_review.written_by: not_supplied_by_the_server",
+        "unknown": {
+          "path": "commit_review.written_by",
+          "reason": "not_supplied_by_the_server"
+        },
+        "when": "unknown"
+      }
+    },
+    {
+      "name": "commit_review_not_supplied_by_the_server",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
+        },
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "independent",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "unknown",
+        "reason": "commit_review.written_by: not_supplied_by_the_server",
+        "unknown": {
+          "path": "commit_review.written_by",
+          "reason": "not_supplied_by_the_server"
+        },
+        "when": "unknown"
+      }
+    },
+    {
+      "name": "commits_reviewed_when_a_named_app_wrote_the_commits_and_a_person_approved",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
+      "set": {
+        "commit_review": {
+          "outcome": "reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            },
+            {
+              "role": "pull_request_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            }
+          ]
+        },
+        "approvals": []
+      },
+      "expected": {
+        "status": "pass",
+        "reason": "assert: true",
+        "unknown": null,
+        "when": null
+      }
+    },
+    {
+      "name": "named_app_wrote_the_commits_and_a_person_approved_the_pull_request",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "set": {
+        "commit_review": {
+          "outcome": "reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero",
+              "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            },
+            {
+              "role": "commit_committer",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            },
+            {
+              "role": "pull_request_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100005",
+                "account_kind": "app"
+              }
+            }
+          ]
+        },
+        "approvals": []
+      },
+      "expected": {
+        "status": "pass",
+        "reason": "assert: true",
+        "unknown": null,
+        "when": "true"
+      }
+    }
+  ]
+}

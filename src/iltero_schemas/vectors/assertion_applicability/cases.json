@@ -1,0 +1,3425 @@
+{
+  "description": "Each entry of cases says whether the activity evaluates the assertion of that id: the starter this package ships under it (assertions/), or the vector assertion of that id (vectors/assertions/). An activity does so at a stage only when the assertion is about the activity's change type or about any change, the assertion names the stage, the activity has an input for that stage and for the assertion's target kind, that input carries every part the assertion reads, and the assertion is not a built-in of another activity. applies_at gives the answer at each stage of the lifecycle; applies is true when it is true at some stage. Cases are in assertion id order, then in the order of the contract's activities.",
+  "cases": [
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": true,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": true,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": true
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.ENCRYPTED_WITH_KMS_KEY",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.ENCRYPTED_WITH_KMS_KEY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.ENCRYPTED_WITH_KMS_KEY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.ENCRYPTED_WITH_KMS_KEY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.ENCRYPTED_WITH_KMS_KEY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": true,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": true,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.COMMON.ARTIFACT.TEST.READS_TESTS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.COMMON.ARTIFACT.TEST.READS_TESTS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.COMMON.ARTIFACT.TEST.READS_TESTS",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.COMMON.ARTIFACT.TEST.READS_TESTS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.COMMON.ARTIFACT.TEST.READS_TESTS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.CHANGE.TEST.READS_REPLAN_CHECK",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.CHANGE.TEST.READS_REPLAN_CHECK",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.CHANGE.TEST.READS_REPLAN_CHECK",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.CHANGE.TEST.READS_REPLAN_CHECK",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.CHANGE.TEST.READS_REPLAN_CHECK",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.CHANGE.TEST.SCOPE_CHANGE",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.CHANGE.TEST.SCOPE_CHANGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.CHANGE.TEST.SCOPE_CHANGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.CHANGE.TEST.SCOPE_CHANGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.CHANGE.TEST.SCOPE_CHANGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.DEPLOYMENT.TEST.DEPLOYMENT_STATE",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": true,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.DEPLOYMENT.TEST.DEPLOYMENT_STATE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.DEPLOYMENT.TEST.DEPLOYMENT_STATE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.DEPLOYMENT.TEST.DEPLOYMENT_STATE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.DEPLOYMENT.TEST.DEPLOYMENT_STATE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.EXISTS_NESTED",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.EXISTS_NESTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.EXISTS_NESTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.EXISTS_NESTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.EXISTS_NESTED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.EXISTS_NONEMPTY",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.EXISTS_NONEMPTY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.EXISTS_NONEMPTY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.EXISTS_NONEMPTY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.EXISTS_NONEMPTY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.GUARD_UNKNOWN",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.GUARD_UNKNOWN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.GUARD_UNKNOWN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.GUARD_UNKNOWN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.GUARD_UNKNOWN",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.ITEM_BARE",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.ITEM_BARE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.ITEM_BARE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.ITEM_BARE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.ITEM_BARE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.LITERALS_EDGE",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.LITERALS_EDGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.LITERALS_EDGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.LITERALS_EDGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.LITERALS_EDGE",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.LITERALS_LONG",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.LITERALS_LONG",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.LITERALS_LONG",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.LITERALS_LONG",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.LITERALS_LONG",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.NO_CRITICAL_OR_HIGH_FINDING",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.NO_CRITICAL_OR_HIGH_FINDING",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.NO_CRITICAL_OR_HIGH_FINDING",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.NO_CRITICAL_OR_HIGH_FINDING",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.NO_CRITICAL_OR_HIGH_FINDING",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_MEMBERSHIP",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_MEMBERSHIP",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_MEMBERSHIP",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_MEMBERSHIP",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_MEMBERSHIP",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_NULL",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_NULL",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_NULL",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_NULL",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_NULL",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_ORDERING",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_ORDERING",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_ORDERING",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_ORDERING",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_ORDERING",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.READS_AT_RUNTIME",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.READS_AT_RUNTIME",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": true
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.READS_AT_RUNTIME",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.READS_AT_RUNTIME",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.READS_AT_RUNTIME",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.SCANNED_GUARDED",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.SCANNED_GUARDED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.SCANNED_GUARDED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.SCANNED_GUARDED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.SCANNED_GUARDED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_ALL",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_ALL",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_ALL",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_ALL",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_ALL",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_ANY",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_ANY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_ANY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_ANY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_ANY",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_NEGATION",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_NEGATION",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_NEGATION",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_NEGATION",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_NEGATION",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_REASON",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_REASON",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_REASON",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_REASON",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.TRUTH_REASON",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IMAGE.ARTIFACT.TEST.READS_BUILD_COMMIT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IMAGE.ARTIFACT.TEST.READS_BUILD_COMMIT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IMAGE.ARTIFACT.TEST.READS_BUILD_COMMIT",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IMAGE.ARTIFACT.TEST.READS_BUILD_COMMIT",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IMAGE.ARTIFACT.TEST.READS_BUILD_COMMIT",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    }
+  ]
+}

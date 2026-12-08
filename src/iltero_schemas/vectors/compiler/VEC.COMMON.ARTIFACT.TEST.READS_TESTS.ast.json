@@ -1,0 +1,19 @@
+{
+  "assert": {
+    "exists": {
+      "in": "tests",
+      "where": null
+    }
+  },
+  "ast_version": 1,
+  "change_type": null,
+  "id": "VEC.COMMON.ARTIFACT.TEST.READS_TESTS",
+  "stage": "plan",
+  "target": {
+    "kind": "artifact",
+    "resources": []
+  },
+  "type": "process",
+  "version": "1.0.0",
+  "when": null
+}

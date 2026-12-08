@@ -1,0 +1,67 @@
+# Verification report
+
+A verification report (`kind: VerificationReport`) says what a verifier found when it checked one record. It gives
+the record a trust level and a result for each of 21 properties, such as whether the record's files are intact. A
+verifier writes it from the record, the files the record kept, this package's trusted keys and, when you have it, the
+run's run statement.
+
+A report has no overall verdict, and never establishes compliance with a framework.
+
+## Example
+
+```json
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "record": {
+    "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
+    "digest": "sha256:20860afa6a34ac07692ee8593d31df405154268fe5779f3439f4374d8c3e18c6"
+  },
+  "trust_level": {
+    "level": "policy_enforced",
+    "reason": "run_statement"
+  },
+  "trust_root": {
+    "key_id": "dev-run-statements",
+    "listed_in": "iltero",
+    …
+  },
+  "properties": {
+    "integrity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    …
+  },
+  …
+}
+```
+
+Trimmed from `vectors/reports/iac/verification_report_tracked_run_with_its_run_statement.json`, the report of
+`vectors/records/iac/tracked_run_deployed.json`. `…` marks a cut.
+
+## Fields
+
+| Field | Meaning |
+| --- | --- |
+| `record` | The record checked, by its universally unique identifier (UUID) and its digest. |
+| `trust_level` | `self_attested` when nothing signed backs the record; `policy_enforced` when a run statement signed by a trusted key lists the record as accepted and the record differs from it in nothing. |
+| `trust_root` | The key that signed the run statement, and the trust file that lists it. |
+| `run_statement` | What reading the run statement found, or `null` when none was given. |
+| `properties` | One result per property: a `state` (such as `verified`, `failed`, `claimed_by_record` or `not_assessed`), a `reason` and a `detail`. |
+
+`deployment_coverage` is always `not_assessed`: one record cannot show a deployment that left no record.
+
+## Model and checks
+
+- Model: `iltero_schemas.models.common.verification.VerificationReport`. Write one with
+  `iltero_schemas.verifier.verification_report`, which opens no file and reads no clock.
+- Vectors: `reports/`, `reports_expected/` (the result each property must have) and `reports_invalid/`.
+
+Details: [docs.iltero.com](https://docs.iltero.com).

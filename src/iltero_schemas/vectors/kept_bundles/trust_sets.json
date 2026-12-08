@@ -1,0 +1,40 @@
+{
+  "development": {
+    "trust_files": [
+      "signing_keys/development.json"
+    ],
+    "set_on_keys": {}
+  },
+  "development_key_of_another_purpose": {
+    "trust_files": [
+      "signing_keys/development.json"
+    ],
+    "set_on_keys": {
+      "dev-signing-key-vectors": {
+        "purpose": "run_statement"
+      }
+    }
+  },
+  "development_key_for_audit_packages": {
+    "trust_files": [
+      "signing_keys/development.json"
+    ],
+    "set_on_keys": {
+      "dev-signing-key-vectors": {
+        "purpose": "audit_package"
+      }
+    }
+  },
+  "development_key_revoked": {
+    "trust_files": [
+      "signing_keys/development.json"
+    ],
+    "set_on_keys": {
+      "dev-signing-key-vectors": {
+        "status": "revoked",
+        "revoked_at": "2026-11-01T00:00:00Z",
+        "revocation_reason": "key_compromised"
+      }
+    }
+  }
+}

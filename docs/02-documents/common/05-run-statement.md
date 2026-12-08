@@ -1,0 +1,93 @@
+# Run statement
+
+A run statement is what Iltero Platform signs when a tracked run ends. It names the records it accepted, by their
+digests, how the run ended, and what it served each stage. It is the one document that can raise a record's trust
+level to `policy_enforced`. A local run has no run statement.
+
+It is an in-toto statement (a standard JSON statement about some files) inside a Dead Simple Signing Envelope (DSSE),
+a signed wrapper.
+
+## Example
+
+The envelope, from `vectors/run_statements/iac/tracked_run.json`, with its base64 `payload` and its signature cut:
+
+```json
+{
+  "payloadType": "application/vnd.in-toto+json",
+  "signatures": [
+    {
+      "keyid": "dev-run-statements",
+      …
+    }
+  ],
+  …
+}
+```
+
+Its payload, decoded and trimmed:
+
+```json
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "predicate": {
+    "run": {
+      "activity": "iac_change",
+      "ending": "abandoned",
+      "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+      …
+    },
+    "units": [
+      {
+        "stages": [
+          {
+            "accepted_records": [
+              {
+                "counts": true,
+                "digest": "sha256:4c4f564ec662cff4513666621e37dcf94e25f959f861ebdc288b352a2f68bfca",
+                …
+              }
+            ],
+            …
+          }
+        ],
+        "unit": "root",
+        …
+      }
+    ],
+    …
+  },
+  "predicateType": "https://iltero.com/statements/run-close/v1",
+  "subject": [
+    {
+      "digest": {
+        "sha256": "4c4f564ec662cff4513666621e37dcf94e25f959f861ebdc288b352a2f68bfca"
+      },
+      "name": "root"
+    }
+  ]
+}
+```
+
+Each `subject` entry is one unit and the digest of the record Iltero Platform accepted for it. That digest is the one
+the [README example](../../../README.md#read-a-record) prints for `records/iac/tracked_run.json`.
+
+## Fields
+
+| Field | Meaning |
+| --- | --- |
+| `subject` | The records accepted, one per unit, each by its SHA-256 digest. |
+| `predicate.run` | The run: its id, activity, environment, who started it, and how and when it ended. |
+| `predicate.units` | For each unit and stage, the records accepted and what Iltero Platform served the stage. |
+| `predicate.settings` | The settings the run was held to, such as the allowed pipeline definitions. |
+| `predicate.gaps` | What the run left unanswered or refused, such as a stage that never reported. |
+
+## Model and checks
+
+- Model: `iltero_schemas.models.common.run_statement.RunStatement`. Verify the envelope with
+  `iltero_schemas.statement.verify_run_statement`, then compare it with the record with
+  `iltero_schemas.statement.compare_record`.
+- The package holds no cryptography: you supply the signature check for ES256 (the Elliptic Curve Digital Signature
+  Algorithm, ECDSA, over the P-256 curve with SHA-256).
+- Vectors: `run_statements/`, `run_statements_invalid/` and `run_statements_valid/`.
+
+Details: [docs.iltero.com](https://docs.iltero.com).

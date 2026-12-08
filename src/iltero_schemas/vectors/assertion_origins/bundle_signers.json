@@ -1,0 +1,49 @@
+{
+  "description": "Each entry of cases reads the record vectors/records/<vector> with the kept tarballs and the trust set trust_set of kept_bundles/trust_sets.json, as in kept_bundles/ (set and tarballs have the same meaning), lists every key of that set in listed_in (iltero or operator) with revoked_by_operator as given, and gives the stages kept_bundles.stages_with_bundles_signed_by_iltero returns. The report's bundle_signature result alone is not enough to tell these cases apart.",
+  "cases": [
+    {
+      "name": "a_kept_tarball_signed_by_a_key_iltero_lists",
+      "vector": "iac/tracked_run_deployed.json",
+      "set": {},
+      "tarballs": "kept",
+      "trust_set": "development",
+      "listed_in": "iltero",
+      "revoked_by_operator": false,
+      "stages_with_bundles_signed_by_iltero": [
+        "plan",
+        "post_deploy",
+        "pre_deploy"
+      ]
+    },
+    {
+      "name": "a_kept_tarball_signed_by_a_key_an_operator_lists",
+      "vector": "iac/tracked_run_deployed.json",
+      "set": {},
+      "tarballs": "kept",
+      "trust_set": "development",
+      "listed_in": "operator",
+      "revoked_by_operator": false,
+      "stages_with_bundles_signed_by_iltero": []
+    },
+    {
+      "name": "a_kept_tarball_signed_by_a_key_iltero_lists_and_the_operator_revoked",
+      "vector": "iac/tracked_run_deployed.json",
+      "set": {},
+      "tarballs": "kept",
+      "trust_set": "development_key_revoked",
+      "listed_in": "iltero",
+      "revoked_by_operator": true,
+      "stages_with_bundles_signed_by_iltero": []
+    },
+    {
+      "name": "a_record_naming_a_key_iltero_lists_whose_tarball_is_not_given",
+      "vector": "iac/tracked_run_deployed.json",
+      "set": {},
+      "tarballs": "none",
+      "trust_set": "development",
+      "listed_in": "iltero",
+      "revoked_by_operator": false,
+      "stages_with_bundles_signed_by_iltero": []
+    }
+  ]
+}

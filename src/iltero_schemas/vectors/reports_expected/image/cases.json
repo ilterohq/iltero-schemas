@@ -1,0 +1,225 @@
+[
+  {
+    "name": "exceptions_of_a_build",
+    "record": {
+      "vector": "image/local_run_build.json"
+    },
+    "property": "exceptions",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "An image build applies no exception at any stage, the server's or the project's own."
+  },
+  {
+    "name": "scanner_reports_of_a_build",
+    "record": {
+      "vector": "image/local_run_build.json"
+    },
+    "property": "scanner_reports",
+    "state": "not_assessed",
+    "reason": "no_scanner_report",
+    "why": "The build names no vulnerability scan, and the record says none was required."
+  },
+  {
+    "name": "scanner_reports_of_an_image_deploy_of_a_run_the_tool_opened",
+    "record": {
+      "vector": "image/local_run_deploy_rolled_out.json"
+    },
+    "property": "scanner_reports",
+    "state": "not_performed",
+    "reason": "run_opened_locally",
+    "why": "The tool opened the run, so no server accepted a build whose vulnerability scans the deploy's pre-deploy stage reads."
+  },
+  {
+    "name": "scanner_reports_of_a_tracked_image_deploy_whose_build_names_no_scan",
+    "record": {
+      "vector": "image/tracked_run_deploy_rolled_out.json"
+    },
+    "property": "scanner_reports",
+    "state": "not_assessed",
+    "reason": "no_scanner_report",
+    "why": "The server opened the run and accepted a build that names no vulnerability scan, and the deploy states that its environment requires no scanner group."
+  },
+  {
+    "name": "scanner_reports_of_a_tracked_image_deploy_whose_environment_requires_a_group_its_build_did_not_scan_for",
+    "record": {
+      "case": "image_deploy_of_a_run_the_server_opened_whose_environment_requires_a_scanner_group_its_build_did_not_scan_for"
+    },
+    "property": "scanner_reports",
+    "state": "not_performed",
+    "reason": "scanner_requirement_not_met_for_a_platform_image",
+    "why": "The deploy's environment requires Grype, and the build it accepted names no vulnerability scan, so no scanner of that group read any of its platform images."
+  },
+  {
+    "name": "scanner_reports_of_an_image_deploy_whose_run_statement_names_another_build",
+    "record": {
+      "run_statement_case": "image/statement_naming_another_build"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "another_build",
+    "why": "The run statement names another accepted build than the record, so the vulnerability scans the deploy's checks read may not be the ones the server served."
+  },
+  {
+    "name": "scanner_reports_of_an_image_deploy_whose_run_statement_names_no_accepted_build",
+    "record": {
+      "run_statement_case": "image/statement_naming_no_accepted_build_for_a_deploy_naming_one"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "another_build",
+    "why": "The run statement names no accepted build while the record names one, so the vulnerability scans the deploy's checks read may not be the ones the server served."
+  },
+  {
+    "name": "exceptions_of_a_tracked_image_deploy",
+    "record": {
+      "vector": "image/tracked_run_deploy_rolled_out.json"
+    },
+    "property": "exceptions",
+    "state": "claimed_by_record",
+    "reason": "served_exceptions_not_relied_on",
+    "why": "The server opened the run, its pre-deploy stage applied the exceptions the server served, and no failed result relies on one."
+  },
+  {
+    "name": "exceptions_of_an_image_deploy_of_a_run_the_tool_opened",
+    "record": {
+      "vector": "image/local_run_deploy_rolled_out.json"
+    },
+    "property": "exceptions",
+    "state": "not_performed",
+    "reason": "run_opened_locally",
+    "why": "An image deploy's pre-deploy stage applies only exceptions the server serves a run it opened, and the tool opened this run."
+  },
+  {
+    "name": "plan_age_of_tracked_run_deploy_rolled_out",
+    "record": {
+      "vector": "image/tracked_run_deploy_rolled_out.json"
+    },
+    "property": "plan_age",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "The activity is image_deploy, not iac_change, though it has a pre-deploy stage."
+  },
+  {
+    "name": "apply_job_approval_order_of_tracked_run_deploy_rolled_out",
+    "record": {
+      "vector": "image/tracked_run_deploy_rolled_out.json"
+    },
+    "property": "apply_job_approval_order",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "The activity is image_deploy, not iac_change, though it has a pre-deploy stage."
+  },
+  {
+    "name": "received_plan_file_of_tracked_run_deploy_rolled_out",
+    "record": {
+      "vector": "image/tracked_run_deploy_rolled_out.json"
+    },
+    "property": "received_plan_file",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "The activity is image_deploy, not iac_change, though it has a pre-deploy stage."
+  },
+  {
+    "name": "rendered_plan_of_tracked_run_deploy_rolled_out",
+    "record": {
+      "vector": "image/tracked_run_deploy_rolled_out.json"
+    },
+    "property": "rendered_plan",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "The activity is image_deploy, not iac_change, though it has a pre-deploy stage."
+  },
+  {
+    "name": "pinned_plan_of_tracked_run_deploy_rolled_out",
+    "record": {
+      "vector": "image/tracked_run_deploy_rolled_out.json"
+    },
+    "property": "pinned_plan",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "The activity is image_deploy, not iac_change, though it has a pre-deploy stage."
+  },
+  {
+    "name": "replan_resource_actions_of_tracked_run_deploy_rolled_out",
+    "record": {
+      "vector": "image/tracked_run_deploy_rolled_out.json"
+    },
+    "property": "replan_resource_actions",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "The activity is image_deploy, not iac_change, though it has a pre-deploy stage."
+  },
+  {
+    "name": "integrity_of_an_image_deploy_its_run_statement_holds_for",
+    "record": {
+      "vector": "image/tracked_run_deploy_rolled_out.json"
+    },
+    "run_statement": {
+      "vector": "image/tracked_run_deploy_rolled_out.json"
+    },
+    "property": "integrity",
+    "state": "verified",
+    "reason": "run_statement",
+    "why": "The run statement verified, lists the record as its unit's subject and differs from it in nothing, its build included."
+  },
+  {
+    "name": "exceptions_of_an_image_deploy_whose_acceptance_the_run_starter_approved_without_a_run_statement",
+    "record": {
+      "case": "image_deploy_whose_accepted_external_image_is_approved_by_the_run_starter"
+    },
+    "property": "exceptions",
+    "state": "claimed_by_record",
+    "reason": "accepted_external_image_approved_by_run_starter",
+    "why": "The deployed image was accepted in place of an accepted build, and the acceptance the record names says the person who approved it started the run; no run statement signs it."
+  },
+  {
+    "name": "exceptions_of_an_image_deploy_whose_acceptance_the_run_starter_approved_its_run_statement_holds_for",
+    "record": {
+      "run_statement_case": "image/statement_recording_an_acceptance_approved_by_the_run_starter"
+    },
+    "property": "exceptions",
+    "state": "claimed_by_record",
+    "reason": "accepted_external_image_approved_by_run_starter",
+    "why": "As without a run statement: the statement signs the acceptance, and its approver is still the run's starter."
+  },
+  {
+    "name": "exceptions_of_an_image_deploy_whose_acceptance_has_an_approver_not_linked_to_the_run_starter_with_a_run_statement",
+    "record": {
+      "run_statement_case": "image/statement_recording_an_acceptance_whose_approver_is_not_linked_to_the_run_starter"
+    },
+    "property": "exceptions",
+    "state": "claimed_by_record",
+    "reason": "accepted_external_image_approver_not_linked_to_run_starter",
+    "why": "The run statement signs the acceptance, its settings say such approvals are recorded, and the server could not tell whether the approver started the run."
+  },
+  {
+    "name": "exceptions_of_an_image_deploy_whose_acceptance_has_an_approver_not_linked_to_the_run_starter_without_a_run_statement",
+    "record": {
+      "case": "image_deploy_whose_accepted_external_image_has_an_approver_not_linked_to_the_run_starter"
+    },
+    "property": "exceptions",
+    "state": "claimed_by_record",
+    "reason": "served_exceptions_not_relied_on",
+    "why": "Nothing says the server recorded an approver it could not tell from the run's starter, so the result is not given."
+  },
+  {
+    "name": "plan_apply_match_of_local_run_that_scans_an_external_image",
+    "record": {
+      "vector": "image/local_run_external_scan.json"
+    },
+    "property": "plan_apply_match",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "A scan of an external image changes nothing, so no applied plan is compared with an evaluated one: the check is not applicable, and never reads as passed."
+  },
+  {
+    "name": "plan_apply_match_of_tracked_run_that_scans_an_external_image",
+    "record": {
+      "vector": "image/tracked_run_external_scan.json"
+    },
+    "property": "plan_apply_match",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "A scan of an external image changes nothing, so no applied plan is compared with an evaluated one: the check is not applicable, and never reads as passed."
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "iac/payments.json": "sha256:2b9f1298134dedf6cba699372ee1645256cf1e9356a3cb23401e821dd19509cb",
+  "iac/served_catalog.json": "sha256:a4cae2e115d27d17876e86fdc29b2fd001d2cbc3fd9afb1761d69a9894c4f3c1",
+  "iac/starter.json": "sha256:f11ad9f1fb7bc65d35e07ec063bdc49083878d5b17d1ae13a14c6aaadde16f8e"
+}

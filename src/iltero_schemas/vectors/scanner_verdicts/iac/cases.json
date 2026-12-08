@@ -1,0 +1,414 @@
+[
+  {
+    "name": "trivy_failure_fails_its_resource",
+    "scanner_checks": {
+      "tool": "trivy",
+      "stage": "plan",
+      "rule_ids": [
+        "AWS-0107"
+      ],
+      "tool_version_constraint": ">=0.72,<1",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "ingress"
+      ]
+    },
+    "observations": "open_ssh_trivy.json",
+    "subject": "aws_security_group.open",
+    "status": "fail",
+    "status_reason": null,
+    "configures": {},
+    "unknown_paths": {}
+  },
+  {
+    "name": "trivy_silence_after_a_pass_of_the_mapped_check_is_no_result",
+    "scanner_checks": {
+      "tool": "trivy",
+      "stage": "plan",
+      "rule_ids": [
+        "AWS-0104"
+      ],
+      "tool_version_constraint": ">=0.72,<1",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "ingress"
+      ]
+    },
+    "observations": "open_ssh_trivy.json",
+    "subject": "aws_security_group.open",
+    "status": "not_evaluated",
+    "status_reason": "tool_reports_only_failures",
+    "configures": {},
+    "unknown_paths": {}
+  },
+  {
+    "name": "trivy_pass_naming_the_subjects_resource_decides_nothing",
+    "scanner_checks": {
+      "tool": "trivy",
+      "stage": "plan",
+      "rule_ids": [
+        "AWS-0107"
+      ],
+      "tool_version_constraint": ">=0.72,<1",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "ingress"
+      ]
+    },
+    "observations": "hand_written_pass_naming_a_resource_trivy.json",
+    "subject": "aws_security_group.open",
+    "status": "not_evaluated",
+    "status_reason": "tool_reports_only_failures",
+    "configures": {},
+    "unknown_paths": {}
+  },
+  {
+    "name": "trivy_given_a_state_file_holds_no_result_of_the_mapped_check",
+    "scanner_checks": {
+      "tool": "trivy",
+      "stage": "plan",
+      "rule_ids": [
+        "AWS-0107"
+      ],
+      "tool_version_constraint": ">=0.72,<1",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "ingress"
+      ]
+    },
+    "observations": "open_ssh_state_given_trivy.json",
+    "subject": "aws_security_group.open",
+    "status": "not_evaluated",
+    "status_reason": "no_result_of_the_mapped_checks",
+    "configures": {},
+    "unknown_paths": {}
+  },
+  {
+    "name": "checkov_report_with_no_result_at_all_evaluates_no_subject",
+    "scanner_checks": {
+      "tool": "checkov",
+      "stage": "plan",
+      "rule_ids": [
+        "CKV_AWS_24"
+      ],
+      "tool_version_constraint": ">=3,<4",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "ingress"
+      ]
+    },
+    "observations": "no_change_checkov.json",
+    "subject": "aws_security_group.open",
+    "status": "not_evaluated",
+    "status_reason": "no_result_in_the_report",
+    "configures": {},
+    "unknown_paths": {}
+  },
+  {
+    "name": "checkov_quiet_report_failure_still_fails_its_resource",
+    "scanner_checks": {
+      "tool": "checkov",
+      "stage": "plan",
+      "rule_ids": [
+        "CKV_AWS_16"
+      ],
+      "tool_version_constraint": ">=3,<4",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "storage_encrypted"
+      ]
+    },
+    "observations": "rds_quiet_checkov.json",
+    "subject": "aws_db_instance.noncompliant",
+    "status": "fail",
+    "status_reason": null,
+    "configures": {},
+    "unknown_paths": {}
+  },
+  {
+    "name": "checkov_quiet_report_leaves_a_resource_with_no_listed_failure_unknown",
+    "scanner_checks": {
+      "tool": "checkov",
+      "stage": "plan",
+      "rule_ids": [
+        "CKV_AWS_16"
+      ],
+      "tool_version_constraint": ">=3,<4",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "storage_encrypted"
+      ]
+    },
+    "observations": "rds_quiet_checkov.json",
+    "subject": "aws_db_instance.compliant",
+    "status": "unknown",
+    "status_reason": "scanner_report_incomplete",
+    "configures": {},
+    "unknown_paths": {}
+  },
+  {
+    "name": "checkov_quiet_report_whose_checks_all_passed_is_not_one_that_checked_nothing",
+    "scanner_checks": {
+      "tool": "checkov",
+      "stage": "plan",
+      "rule_ids": [
+        "CKV_AWS_226"
+      ],
+      "tool_version_constraint": ">=3,<4",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "auto_minor_version_upgrade"
+      ]
+    },
+    "observations": "rds_quiet_all_passing_checkov.json",
+    "subject": "aws_db_instance.compliant",
+    "status": "unknown",
+    "status_reason": "scanner_report_incomplete",
+    "configures": {},
+    "unknown_paths": {}
+  },
+  {
+    "name": "checkov_quiet_report_leaves_a_skip_asked_in_the_source_unknown",
+    "scanner_checks": {
+      "tool": "checkov",
+      "stage": "plan",
+      "rule_ids": [
+        "CKV_AWS_16"
+      ],
+      "tool_version_constraint": ">=3,<4",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "storage_encrypted"
+      ]
+    },
+    "observations": "rds_skipped_quiet_checkov.json",
+    "subject": "aws_db_instance.noncompliant",
+    "status": "unknown",
+    "status_reason": "scanner_report_incomplete",
+    "configures": {},
+    "unknown_paths": {}
+  },
+  {
+    "name": "checkov_report_with_a_redacted_rule_id_leaves_a_skip_asked_in_the_source_unknown",
+    "scanner_checks": {
+      "tool": "checkov",
+      "stage": "plan",
+      "rule_ids": [
+        "CKV_AWS_16"
+      ],
+      "tool_version_constraint": ">=3,<4",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "storage_encrypted"
+      ]
+    },
+    "observations": "rds_skipped_redacted_rule_id_checkov.json",
+    "subject": "aws_db_instance.noncompliant",
+    "status": "unknown",
+    "status_reason": "scanner_report_incomplete",
+    "configures": {},
+    "unknown_paths": {}
+  },
+  {
+    "name": "checkov_report_with_a_rule_id_of_the_wrong_type_leaves_a_skip_asked_in_the_source_unknown",
+    "scanner_checks": {
+      "tool": "checkov",
+      "stage": "plan",
+      "rule_ids": [
+        "CKV_AWS_16"
+      ],
+      "tool_version_constraint": ">=3,<4",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "storage_encrypted"
+      ]
+    },
+    "observations": "rds_skipped_rule_id_of_the_wrong_type_checkov.json",
+    "subject": "aws_db_instance.noncompliant",
+    "status": "unknown",
+    "status_reason": "scanner_report_incomplete",
+    "configures": {},
+    "unknown_paths": {}
+  },
+  {
+    "name": "checkov_failure_on_a_value_the_plan_leaves_unknown_is_a_failure",
+    "scanner_checks": {
+      "tool": "checkov",
+      "stage": "plan",
+      "rule_ids": [
+        "CKV_AWS_16"
+      ],
+      "tool_version_constraint": ">=3,<4",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "storage_encrypted"
+      ]
+    },
+    "observations": "rds_checkov.json",
+    "subject": "aws_db_instance.missing",
+    "configures": {},
+    "unknown_paths": {
+      "aws_db_instance.missing": [
+        "storage_encrypted"
+      ]
+    },
+    "status": "fail",
+    "status_reason": null
+  },
+  {
+    "name": "captured_checkov_pass_on_a_value_the_plan_leaves_unknown",
+    "scanner_checks": {
+      "tool": "checkov",
+      "stage": "plan",
+      "rule_ids": [
+        "CKV_AWS_17"
+      ],
+      "tool_version_constraint": ">=3,<4",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "publicly_accessible"
+      ]
+    },
+    "observations": "rds_public_unknown_checkov.json",
+    "subject": "aws_db_instance.example",
+    "status": "unknown",
+    "status_reason": "known_after_deploy",
+    "configures": {},
+    "unknown_paths": {
+      "aws_db_instance.example": [
+        "address",
+        "arn",
+        "availability_zone",
+        "backup_target",
+        "backup_window",
+        "ca_cert_identifier",
+        "character_set_name",
+        "database_insights_mode",
+        "db_name",
+        "db_subnet_group_name",
+        "domain_fqdn",
+        "endpoint",
+        "engine_lifecycle_support",
+        "engine_version",
+        "engine_version_actual",
+        "hosted_zone_id",
+        "id",
+        "identifier_prefix",
+        "iops",
+        "kms_key_id",
+        "latest_restorable_time",
+        "license_model",
+        "listener_endpoint",
+        "maintenance_window",
+        "master_user_secret",
+        "master_user_secret_kms_key_id",
+        "monitoring_role_arn",
+        "multi_az",
+        "nchar_character_set_name",
+        "network_type",
+        "option_group_name",
+        "parameter_group_name",
+        "performance_insights_kms_key_id",
+        "performance_insights_retention_period",
+        "port",
+        "publicly_accessible",
+        "replica_mode",
+        "replicas",
+        "resource_id",
+        "snapshot_identifier",
+        "status",
+        "storage_throughput",
+        "storage_type",
+        "tags_all",
+        "timezone",
+        "upgrade_rollout_order",
+        "vpc_security_group_ids"
+      ]
+    }
+  },
+  {
+    "name": "captured_trivy_pass_on_a_value_the_plan_leaves_unknown",
+    "scanner_checks": {
+      "tool": "trivy",
+      "stage": "plan",
+      "rule_ids": [
+        "AWS-0180"
+      ],
+      "tool_version_constraint": ">=0.72,<1",
+      "input_kind": "plan",
+      "subject_match": "exact_address",
+      "paths_read": [
+        "publicly_accessible"
+      ]
+    },
+    "observations": "rds_public_unknown_trivy.json",
+    "subject": "aws_db_instance.example",
+    "status": "not_evaluated",
+    "status_reason": "tool_reports_only_failures",
+    "configures": {},
+    "unknown_paths": {
+      "aws_db_instance.example": [
+        "address",
+        "arn",
+        "availability_zone",
+        "backup_target",
+        "backup_window",
+        "ca_cert_identifier",
+        "character_set_name",
+        "database_insights_mode",
+        "db_name",
+        "db_subnet_group_name",
+        "domain_fqdn",
+        "endpoint",
+        "engine_lifecycle_support",
+        "engine_version",
+        "engine_version_actual",
+        "hosted_zone_id",
+        "id",
+        "identifier_prefix",
+        "iops",
+        "kms_key_id",
+        "latest_restorable_time",
+        "license_model",
+        "listener_endpoint",
+        "maintenance_window",
+        "master_user_secret",
+        "master_user_secret_kms_key_id",
+        "monitoring_role_arn",
+        "multi_az",
+        "nchar_character_set_name",
+        "network_type",
+        "option_group_name",
+        "parameter_group_name",
+        "performance_insights_kms_key_id",
+        "performance_insights_retention_period",
+        "port",
+        "publicly_accessible",
+        "replica_mode",
+        "replicas",
+        "resource_id",
+        "snapshot_identifier",
+        "status",
+        "storage_throughput",
+        "storage_type",
+        "tags_all",
+        "timezone",
+        "upgrade_rollout_order",
+        "vpc_security_group_ids"
+      ]
+    }
+  }
+]

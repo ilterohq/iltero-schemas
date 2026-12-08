@@ -1,0 +1,26 @@
+{
+  "assert": {
+    "predicate": {
+      "literal": null,
+      "op": "not_equal",
+      "path": "change.build"
+    }
+  },
+  "ast_version": 1,
+  "change_type": "image_release",
+  "id": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+  "stage": "pre_deploy",
+  "target": {
+    "kind": "change",
+    "resources": []
+  },
+  "type": "process",
+  "version": "1.0.0",
+  "when": {
+    "predicate": {
+      "literal": null,
+      "op": "equal",
+      "path": "change.accepted_external_image"
+    }
+  }
+}

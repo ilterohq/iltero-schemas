@@ -1,0 +1,90 @@
+"""Every check a reader makes of a record, in one call.
+
+A record's model checks its structure. What it claims beyond that, a reader works out again: the values it can
+recompute from the record (``stages.integrity_problems``), what it says of the scanner reports its stages kept, from
+those files, as its activity checks them (``Activity.kept_scanner_report_problems``: the scanner evaluations of a change
+made with an IaC tool, the vulnerability scans of an image build), the project's exceptions
+(``exception_evidence.local_exception_problems``), the failed results the exceptions the server served cover
+(``served_exception_problems``), the checks the plan stage postponed
+(``postponed_checks.postponed_check_problems``), each evaluation input against the record's environment and change
+(``kept_inputs.kept_input_problems``), in a run the tool opened each plan digest against the redacted plan the record
+keeps (``plan_digests.kept_plan_digest_problems``), the resource identities document the post-verify stage kept
+against the run and its drift check (``post_verify_identities.post_verify_identities_problems``), the cloud resources a
+runtime check read against the applied identities documents it was resolved against
+(``runtime_resolutions.runtime_resolution_problems``), the evaluated side
+of the re-plan check against the redacted plan the plan stage kept (``replan_recount.replan_recount_problems``), the
+served bundle each stage kept against the trust set, its signature, the stage and its events
+(``kept_bundles.served_bundle_problems``), the build tool's metadata file an image build kept against its image, tag
+and commit (``kept_build_metadata.kept_build_metadata_problems``), and each document a stage sends with its record
+against the record's redaction policy (``redaction.iac.sent_documents.kept_document_redaction_problems``).
+``kept_file_problems`` makes them all, so no reader trusts a verdict the record states, such as one whose every
+failure is excepted, without working it out again.
+The reader supplies the function that verifies a signature; this package holds no cryptography.
+"""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from iltero_schemas.change_types.common.registry import ACTIVITIES
+from iltero_schemas.change_types.iac.change import IacChange
+from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
+from iltero_schemas.change_types.image.build import ImageBuild
+from iltero_schemas.change_types.image.kept_build_metadata import kept_build_metadata_problems
+from iltero_schemas.models.common.kept_bundles import served_bundle_problems
+from iltero_schemas.models.common.kept_inputs import kept_input_problems
+from iltero_schemas.models.common.served_exception_problems import served_exception_problems
+from iltero_schemas.models.common.stages import integrity_problems
+from iltero_schemas.models.iac.exception_evidence import local_exception_problems
+from iltero_schemas.models.iac.plan_digests import kept_plan_digest_problems
+from iltero_schemas.models.iac.post_verify_identities import post_verify_identities_problems
+from iltero_schemas.models.iac.postponed_checks import postponed_check_problems
+from iltero_schemas.models.iac.replan_recount import replan_recount_problems
+from iltero_schemas.models.iac.runtime_resolutions import runtime_resolution_problems
+from iltero_schemas.redaction.iac.sent_documents import kept_document_redaction_problems
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from iltero_schemas.models.common.car import CAR
+    from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.trust import SignatureCheck, SigningKey
+
+
+def kept_file_problems(
+    car: CAR, files: KeptFiles, keys: Mapping[str, SigningKey], verify: SignatureCheck
+) -> list[tuple[str, str]]:
+    """Every value of ``car`` that is not what a reader works out again from the record, the ``files`` its stages kept,
+    the trust set ``keys`` its served bundles are read back under (``trust.SIGNING_KEYS`` for a real reader) and the
+    reader's signature check ``verify``, as (where, what) pairs: empty exactly when every check a reader can make holds,
+    so a reader trusts the record when it lists nothing. What only the server can check, such as whether a kept copy is
+    what it served, stays unchecked. A runtime check's drift check is not read here either: whether it agrees with the
+    unit's applied identities document is the ``check_after_deployment`` result's (``runtime_drift_check_problems``),
+    so a record whose drift check does not reconcile still lists no problem.
+
+    Call on a record whose structure holds (``check_structure``), read with or without ``SKIP_INTEGRITY_CHECKS``.
+    """
+    # Only a change made with an IaC tool names a plan digest or keeps resource identities.
+    change = car.change if isinstance(car.change, IacChange) else None
+    plan_digests = [] if change is None else kept_plan_digest_problems(car, change, files)
+    identities = [] if change is None else post_verify_identities_problems(car, change, files)
+    recount = [] if change is None else replan_recount_problems(car, change, files)
+    # Only an image build keeps the build tool's metadata file.
+    metadata = kept_build_metadata_problems(car, car.change, files) if isinstance(car.change, ImageBuild) else []
+    # Only a runtime check resolves what it read against applied identities documents.
+    resolutions = runtime_resolution_problems(car, car.change, files) if isinstance(car.change, IacRuntimeCheck) else []
+    return [
+        *integrity_problems(car),
+        *ACTIVITIES[car.change.activity].kept_scanner_report_problems(car, files),
+        *local_exception_problems(car, files),
+        *served_exception_problems(car, files),
+        *postponed_check_problems(car, files),
+        *kept_input_problems(car, files.inputs),
+        *plan_digests,
+        *identities,
+        *resolutions,
+        *recount,
+        *served_bundle_problems(car, files.served_bundles, keys, verify),
+        *metadata,
+        *kept_document_redaction_problems(car, files),
+    ]

@@ -1,0 +1,61 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "ResourceIdentities",
+  "metadata": {
+    "generator": {
+      "name": "iltero",
+      "version": "0.1.0"
+    }
+  },
+  "unit": "root",
+  "sources": {
+    "state": {
+      "digest": "sha256:11ff8faaf41206f43d9cbdc9ecaa1c3b82d1ac2efcf10893b9660ba86cbb7e29",
+      "digest_version": "redacted-1",
+      "tool": "terraform",
+      "tool_version": "1.14.0"
+    },
+    "read_from": "state_file",
+    "plan": {
+      "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+      "digest_version": "redacted-1"
+    }
+  },
+  "resolvers": [
+    {
+      "provider": "aws",
+      "version": "1.0.0",
+      "supported_resource_types": [
+        "iam_role",
+        "kms_key",
+        "rds_instance",
+        "s3_bucket",
+        "security_group"
+      ]
+    }
+  ],
+  "resolved": [],
+  "unresolved": [
+    {
+      "address": "aws_db_instance.payments",
+      "reason": "identifier_sensitive"
+    },
+    {
+      "address": "aws_lambda_function.worker",
+      "reason": "no_resolver"
+    }
+  ],
+  "removed": [],
+  "removed_unresolved": [
+    {
+      "address": "aws_kms_key.old",
+      "reason": "identifier_missing",
+      "removal": "forgotten"
+    }
+  ],
+  "tool_data": {
+    "tool": "terraform",
+    "deposed_deleted": 0,
+    "deposed_remaining": 1
+  }
+}

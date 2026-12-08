@@ -1,0 +1,3389 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "DisplayWords",
+  "always_shown": {
+    "compliance": {
+      "text": "A record says what was checked and how it came out; it never establishes compliance with a framework.",
+      "placeholders": []
+    }
+  },
+  "result_statuses": {
+    "pass": {
+      "word": "Met",
+      "plain": "[ok] Met",
+      "tone": "positive",
+      "icon": "check",
+      "sentence": {
+        "text": "The assertion holds for this subject.",
+        "placeholders": []
+      }
+    },
+    "fail": {
+      "word": "Not met",
+      "plain": "[x] Not met",
+      "tone": "negative",
+      "icon": "cross",
+      "sentence": {
+        "text": "The assertion does not hold for this subject.",
+        "placeholders": []
+      }
+    },
+    "unknown": {
+      "word": "Undecided",
+      "plain": "[?] Undecided",
+      "tone": "caution",
+      "icon": "question",
+      "sentence": {
+        "text": "No evaluator could decide whether the assertion holds for this subject.",
+        "placeholders": []
+      }
+    },
+    "not_applicable": {
+      "word": "Does not apply",
+      "plain": "[-] Does not apply",
+      "tone": "neutral",
+      "icon": "dash",
+      "sentence": {
+        "text": "The assertion does not apply to this subject.",
+        "placeholders": []
+      }
+    },
+    "not_evaluated": {
+      "word": "Not checked",
+      "plain": "[ ] Not checked",
+      "tone": "caution",
+      "icon": "circle",
+      "sentence": {
+        "text": "The assertion was not checked for this subject.",
+        "placeholders": []
+      }
+    },
+    "error": {
+      "word": "Evaluator failed",
+      "plain": "[!] Evaluator failed",
+      "tone": "negative",
+      "icon": "warning",
+      "sentence": {
+        "text": "The evaluator failed before it decided the assertion for this subject.",
+        "placeholders": []
+      }
+    }
+  },
+  "status_reason_groups": {
+    "known_later": {
+      "label": "Known later",
+      "sentence": {
+        "text": "A value is known only after the deployment.",
+        "placeholders": []
+      }
+    },
+    "hidden": {
+      "label": "Hidden",
+      "sentence": {
+        "text": "A value was hidden by redaction.",
+        "placeholders": []
+      }
+    },
+    "not_supplied": {
+      "label": "Not supplied",
+      "sentence": {
+        "text": "A value the rule needs was not supplied.",
+        "placeholders": []
+      }
+    },
+    "input_incomplete": {
+      "label": "Input incomplete",
+      "sentence": {
+        "text": "What was read was incomplete, or cannot be trusted.",
+        "placeholders": []
+      }
+    },
+    "scan_incomplete": {
+      "label": "Scan incomplete",
+      "sentence": {
+        "text": "A scanner read the image only in part, or what it found may be incomplete.",
+        "placeholders": []
+      }
+    },
+    "out_of_date": {
+      "label": "Out of date",
+      "sentence": {
+        "text": "A vulnerability database a scan used is older than the age limit allows.",
+        "placeholders": []
+      }
+    }
+  },
+  "status_reasons": {
+    "pass": {},
+    "fail": {},
+    "unknown": {
+      "deployment_log_incomplete": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "The deployment log lost lines this assertion needs.",
+          "placeholders": []
+        }
+      },
+      "findings_hidden_by_scanner_ignore_rules": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scan ran with the project's own ignore rules, ignore file or VEX document (a statement that a product is not affected), so it may have hidden findings. Scan without them; for a finding you accept, request an exception for the deployment.",
+          "placeholders": []
+        }
+      },
+      "fix_state_not_stated": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "A scanner did not say whether a fix exists for a critical or high finding. Update the affected package, or scan again once the scanner's database states whether a fix exists.",
+          "placeholders": []
+        }
+      },
+      "java_packages_not_checked": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scan may not have checked the image's Java packages: no build time was stated for the Java vulnerability database, or the scanner found no Java packages that another scanner did. Scan again with the Java database, and give the stage that database's metadata file.",
+          "placeholders": []
+        }
+      },
+      "kind_unmapped": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "The resource's type has no kind this assertion can use.",
+          "placeholders": []
+        }
+      },
+      "known_after_deploy": {
+        "group": "known_later",
+        "sentence": {
+          "text": "A value it reads is only known after the deployment.",
+          "placeholders": []
+        }
+      },
+      "no_build_accepted": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "The server accepted no build of the deployed image for the environment, so no scan of it can be read. Deploy an image built by a run the server recorded, from a source the environment accepts.",
+          "placeholders": []
+        }
+      },
+      "no_packages_read": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scanner read no package of a platform image, so a report with no finding does not show that image is clean. Check that the image holds a package database the scanner reads, or scan with another scanner as well.",
+          "placeholders": []
+        }
+      },
+      "not_a_list": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "A value it reads as a list is not a list.",
+          "placeholders": []
+        }
+      },
+      "not_reported_by_tool": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "The tool that wrote the input did not report a value it reads, such as the commit of a build.",
+          "placeholders": []
+        }
+      },
+      "not_supplied_by_the_server": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "It needs values that only the server provides, such as the environment's class, the commit the continuous integration (CI) job ran on, the result of checking the build's attestation, or the details of the job that applies an infrastructure change.",
+          "placeholders": []
+        }
+      },
+      "operating_system_end_of_life": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The image's operating system is past its end of life: its vendor no longer publishes fixes, so new vulnerabilities may not be listed. Rebuild the image on a supported release of its operating system.",
+          "placeholders": []
+        }
+      },
+      "operating_system_end_of_life_not_checked": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scan could not show whether the image's operating system is past its end of life: the scanner's end-of-life check was turned off, or its database holds no end-of-life data. Scan again with the end-of-life check on, against a database that holds that data; the CLI's own run does both.",
+          "placeholders": []
+        }
+      },
+      "operating_system_packages_not_read": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scanner did not read the packages of the image's operating system: it did not recognise the operating system, or its database has no data for it. Scan with a scanner that supports this operating system as well.",
+          "placeholders": []
+        }
+      },
+      "operating_system_read_as_another_distribution": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scanners read the image's operating system as different distributions, so at least one matched its packages against the wrong distribution's data. Check which distribution the image is built on; if a scanner does not support it, change the stage's required scanners to those that do, and scan again.",
+          "placeholders": []
+        }
+      },
+      "package_list_does_not_match_report": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "The package list given with a Grype report lists no package of a kind the report found a vulnerability in, so it is not the list of the packages Grype read. Its findings still count. Give the stage the package list Grype wrote in the same run as the report.",
+          "placeholders": []
+        }
+      },
+      "package_list_not_supplied": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "A Grype report was given without the package list Grype wrote in the same run (a CycloneDX file, a standard list of the image's packages), so nothing shows which packages it read. Its findings still count. Give the stage that package list beside the report.",
+          "placeholders": []
+        }
+      },
+      "package_list_refused": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "Grype's package list was given but could not be read, so nothing shows which packages Grype read. Give the stage the package list Grype wrote beside its report, unchanged.",
+          "placeholders": []
+        }
+      },
+      "path_missing": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "A value it reads is not in the input.",
+          "placeholders": []
+        }
+      },
+      "platform_image_not_scanned": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "No scanner report of one of the image's platform images was read: none was given, or the scan did not succeed. Scan each platform image by its digest and give the stage its report.",
+          "placeholders": []
+        }
+      },
+      "redacted": {
+        "group": "hidden",
+        "sentence": {
+          "text": "A value it reads was hidden by redaction.",
+          "placeholders": []
+        }
+      },
+      "rendered_plan_not_sent": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "The job that applies the change did not report a plan rendered from its saved plan file.",
+          "placeholders": []
+        }
+      },
+      "replan_not_compared": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "The job that applies the change did not compare a new plan with the evaluated plan.",
+          "placeholders": []
+        }
+      },
+      "scan_names_another_image": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "A scanner report is of a different image from the one platform image it was given for, so its findings do not count. This usually means a tag moved between the build and the scan: scan that platform image by its digest.",
+          "placeholders": []
+        }
+      },
+      "scanned_image_not_confirmed": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "No manifest of the scanned platform image was kept, so nothing ties the report to it and its findings do not count. Give the stage each platform image's manifest with its report.",
+          "placeholders": []
+        }
+      },
+      "scanner_report_incomplete": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "The scanner report is incomplete. It holds results the stage could not read, files the scanner could not parse, or an answer that is not a pass or a fail, or its summary counts results it does not list.",
+          "placeholders": []
+        }
+      },
+      "scanner_report_refused": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "A scanner report was given but could not be read, so it was not used. Give the stage the report the scanner wrote, unchanged.",
+          "placeholders": []
+        }
+      },
+      "scanner_report_time_after_reference_time": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "A scanner report says it was written after the time the stage was checked at, which cannot be right. Check the clocks of the machine that ran the scan and of the one that ran this stage, then scan again, or build again for a deploy.",
+          "placeholders": []
+        }
+      },
+      "scanner_result_unresolved": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "A scanner check failed for a name that several resources share, so the failure may be about this one.",
+          "placeholders": []
+        }
+      },
+      "scanner_run_with_other_settings": {
+        "group": "scan_incomplete",
+        "sentence": {
+          "text": "The scanner ran with settings other than the ones the CLI runs it with, which can hide findings or change what it matched. Run it through the CLI, or with exactly the CLI's arguments and settings.",
+          "placeholders": []
+        }
+      },
+      "severity_not_rated": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "A scanner gave a finding no severity rating, so it may be critical or high. Update the affected package, or scan again once the scanner's database rates the vulnerability.",
+          "placeholders": []
+        }
+      },
+      "state_not_read": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "It needs a value that only the state after the apply would show, and the pipeline said the infrastructure-as-code (IaC) tool could not read that state.",
+          "placeholders": []
+        }
+      },
+      "unspecified": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "The Rego policy could not decide, and gave no reason.",
+          "placeholders": []
+        }
+      },
+      "vulnerability_database_age_limit_not_set": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "No age limit was set for the vulnerability databases, so the findings cannot be shown to be current. In a local run, set the CLI's age-limit option; in a run the server opens, set the limit for the environment.",
+          "placeholders": []
+        }
+      },
+      "vulnerability_database_build_time_after_reference_time": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "A vulnerability database the scan used says it was built after the time the stage was checked at (the server's time in a run the server opens), which cannot be right. Check the clock of the machine that ran the scan and the database's metadata, then scan again.",
+          "placeholders": []
+        }
+      },
+      "vulnerability_database_build_time_after_report_time": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "A vulnerability database the scan used says it was built after the time the scanner's report says it was written, which cannot both be right. Check the clock of the machine that ran the scan and the database's metadata, then scan again.",
+          "placeholders": []
+        }
+      },
+      "vulnerability_database_build_time_not_stated": {
+        "group": "not_supplied",
+        "sentence": {
+          "text": "The build time of a vulnerability database the scan used was not stated, so its age is not known. Give the stage the scanner's database metadata file.",
+          "placeholders": []
+        }
+      },
+      "vulnerability_database_older_than_limit": {
+        "group": "out_of_date",
+        "sentence": {
+          "text": "A vulnerability database the scan used is older than the age limit allows, so recent vulnerabilities may be missing. Update the database and scan again; at a deploy, rebuild the image.",
+          "placeholders": []
+        }
+      }
+    },
+    "not_applicable": {
+      "no_subject_in_scope": {
+        "group": null,
+        "sentence": {
+          "text": "Nothing in this change is in its scope.",
+          "placeholders": []
+        }
+      },
+      "when_guard_excluded": {
+        "group": null,
+        "sentence": {
+          "text": "Its condition excludes this resource.",
+          "placeholders": []
+        }
+      }
+    },
+    "not_evaluated": {
+      "credential_denied": {
+        "group": null,
+        "sentence": {
+          "text": "A credential it needs was refused.",
+          "placeholders": []
+        }
+      },
+      "evaluator_unavailable": {
+        "group": null,
+        "sentence": {
+          "text": "The evaluator is not available on this machine.",
+          "placeholders": []
+        }
+      },
+      "identity_unverified": {
+        "group": null,
+        "sentence": {
+          "text": "The resource's cloud identity could not be verified.",
+          "placeholders": []
+        }
+      },
+      "no_result_in_the_report": {
+        "group": null,
+        "sentence": {
+          "text": "The scanner report holds no result at all, so it decided none of this assertion's checks.",
+          "placeholders": []
+        }
+      },
+      "no_result_of_the_mapped_checks": {
+        "group": null,
+        "sentence": {
+          "text": "The scanner report holds no result of the checks this assertion relies on, so it says nothing about this resource.",
+          "placeholders": []
+        }
+      },
+      "no_scanner_report": {
+        "group": null,
+        "sentence": {
+          "text": "Only scanners decide it, and no scanner report given to the stage has checks for it.",
+          "placeholders": []
+        }
+      },
+      "resource_type_unsupported": {
+        "group": null,
+        "sentence": {
+          "text": "This resource type is not supported.",
+          "placeholders": []
+        }
+      },
+      "scanner_not_run": {
+        "group": null,
+        "sentence": {
+          "text": "The scanner it reads did not report.",
+          "placeholders": []
+        }
+      },
+      "scanner_version_not_allowed": {
+        "group": null,
+        "sentence": {
+          "text": "The version of the scanner that ran is not one its rule allows.",
+          "placeholders": []
+        }
+      },
+      "stage_not_run": {
+        "group": null,
+        "sentence": {
+          "text": "The stage it belongs to did not run.",
+          "placeholders": []
+        }
+      },
+      "subject_unresolved": {
+        "group": null,
+        "sentence": {
+          "text": "The resource could not be identified.",
+          "placeholders": []
+        }
+      },
+      "suppressed_in_source": {
+        "group": null,
+        "sentence": {
+          "text": "The scanner check was turned off by a comment in the source code.",
+          "placeholders": []
+        }
+      },
+      "timeout": {
+        "group": null,
+        "sentence": {
+          "text": "It did not finish in time.",
+          "placeholders": []
+        }
+      },
+      "tool_reports_only_failures": {
+        "group": null,
+        "sentence": {
+          "text": "The scanner names a resource only when a check fails, and it named no failure for this resource, so it did not decide it.",
+          "placeholders": []
+        }
+      }
+    },
+    "error": {
+      "adapter_parse_failure": {
+        "group": null,
+        "sentence": {
+          "text": "An input file could not be read.",
+          "placeholders": []
+        }
+      },
+      "bundle_verification_failed": {
+        "group": null,
+        "sentence": {
+          "text": "The assertion bundle failed its check.",
+          "placeholders": []
+        }
+      },
+      "compile_failure": {
+        "group": null,
+        "sentence": {
+          "text": "The assertion could not be compiled.",
+          "placeholders": []
+        }
+      },
+      "evaluator_crash": {
+        "group": null,
+        "sentence": {
+          "text": "The evaluator stopped with an error.",
+          "placeholders": []
+        }
+      },
+      "evaluator_memory_limit": {
+        "group": null,
+        "sentence": {
+          "text": "The evaluator ran out of memory.",
+          "placeholders": []
+        }
+      },
+      "evaluator_timeout": {
+        "group": null,
+        "sentence": {
+          "text": "The evaluator ran out of time.",
+          "placeholders": []
+        }
+      },
+      "output_contract_violation": {
+        "group": null,
+        "sentence": {
+          "text": "The Rego policy's answer was not in the expected form.",
+          "placeholders": []
+        }
+      },
+      "output_overflow": {
+        "group": null,
+        "sentence": {
+          "text": "The Rego policy's answer was too large.",
+          "placeholders": []
+        }
+      }
+    }
+  },
+  "verdicts": {
+    "met": {
+      "word": "Checks met",
+      "plain": "[ok] Checks met",
+      "tone": "positive",
+      "icon": "check",
+      "sentence": {
+        "text": "Every required check passed or did not apply.",
+        "placeholders": []
+      },
+      "reasons": {}
+    },
+    "not_met": {
+      "word": "Checks not met",
+      "plain": "[x] Checks not met",
+      "tone": "negative",
+      "icon": "cross",
+      "sentence": {
+        "text": "A required check failed.",
+        "placeholders": []
+      },
+      "reasons": {
+        "every_failure_excepted": {
+          "text": "Every required check that failed is covered by an exception the server served the run; the checks still did not pass.",
+          "placeholders": []
+        }
+      }
+    },
+    "undecided": {
+      "word": "Checks undecided",
+      "plain": "[?] Checks undecided",
+      "tone": "caution",
+      "icon": "question",
+      "sentence": {
+        "text": "A required check could not be decided.",
+        "placeholders": []
+      },
+      "reasons": {}
+    },
+    "incomplete": {
+      "word": "Checks incomplete",
+      "plain": "[ ] Checks incomplete",
+      "tone": "caution",
+      "icon": "circle",
+      "sentence": {
+        "text": "The stage could not make every required check.",
+        "placeholders": []
+      },
+      "reasons": {
+        "not_evaluated": {
+          "text": "The stage did not run every required check.",
+          "placeholders": []
+        },
+        "evaluator_failed": {
+          "text": "An evaluator failed, so the stage did not run every required check.",
+          "placeholders": []
+        }
+      }
+    }
+  },
+  "notes": {
+    "served_exception": {
+      "text": "Not met, excepted: {exception}, requested by {requester}, approved by {approver}, in force at {reference_time} by the server's clock, until {until}.",
+      "placeholders": [
+        "approver",
+        "exception",
+        "reference_time",
+        "requester",
+        "until"
+      ]
+    },
+    "project_exception": {
+      "text": "Not met, excepted by the project's own file: {exception}; the file names {approver} as approver, which nothing checks; until {until}.",
+      "placeholders": [
+        "approver",
+        "exception",
+        "until"
+      ]
+    },
+    "suppressed_in_source_excepted": {
+      "text": "Not checked: suppressed in the source, covered by the project's exception {exception}.",
+      "placeholders": [
+        "exception"
+      ]
+    },
+    "suppressed_in_source_not_excepted": {
+      "text": "Not checked: suppressed in the source, covered by no exception.",
+      "placeholders": []
+    },
+    "no_exception_in_force": {
+      "expired": {
+        "text": "Not met. Exception {exception} expired on {expires_at}.",
+        "placeholders": [
+          "exception",
+          "expires_at"
+        ]
+      },
+      "not_yet_in_force": {
+        "text": "Not met. Exception {exception} is not yet in force: it starts on {starts_at}.",
+        "placeholders": [
+          "exception",
+          "starts_at"
+        ]
+      },
+      "for_another_environment": {
+        "text": "Not met. Exception {exception} is for the environment {exception_environment}, not {environment}.",
+        "placeholders": [
+          "environment",
+          "exception",
+          "exception_environment"
+        ]
+      },
+      "for_builds_of_another_source_repository": {
+        "text": "Not met. Exception {exception} is for the builds of a source repository the deployed image was not built from.",
+        "placeholders": [
+          "exception"
+        ]
+      },
+      "for_external_images_of_another_image_repository": {
+        "text": "Not met. Exception {exception} is for the external images accepted from {exception_image_repository}, and the deployed image is not one of them.",
+        "placeholders": [
+          "exception",
+          "exception_image_repository"
+        ]
+      },
+      "run_names_no_environment": {
+        "text": "Not met. Exception {exception} is for the environment {exception_environment}, and the run names no environment.",
+        "placeholders": [
+          "exception",
+          "exception_environment"
+        ]
+      },
+      "approved_for_another_document_of_the_assertion": {
+        "text": "Not met. Exception {exception} was approved for another version of this assertion.",
+        "placeholders": [
+          "exception"
+        ]
+      },
+      "approved_after_the_reference_time": {
+        "text": "Not met. Exception {exception} was approved at {approved_at}, after the stage's reference time {reference_time}.",
+        "placeholders": [
+          "approved_at",
+          "exception",
+          "reference_time"
+        ]
+      }
+    },
+    "every_failure_excepted": {
+      "text": "Not met, every failure excepted: the gate let the pipeline go on.",
+      "placeholders": []
+    },
+    "advisory_let_through": {
+      "text": "Advisory: the gate let the pipeline go on despite results not met or undecided: {not_met} not met, {undecided} undecided.",
+      "placeholders": [
+        "not_met",
+        "undecided"
+      ]
+    },
+    "incomplete_stopped": {
+      "text": "Incomplete: a required check was not made or its evaluator failed, so the gate stopped the pipeline, even in advisory mode.",
+      "placeholders": []
+    },
+    "vulnerability_gap_from_the_build": {
+      "text": "At a deployment, this comes from the scans of the build: fix it there, then run the build and the deployment again.",
+      "placeholders": []
+    },
+    "vulnerability_finding_not_excepted": {
+      "text": "Vulnerability {vulnerability_id} in {package_name} {installed_version} ({platform}): not met, no exception covers it.",
+      "placeholders": [
+        "installed_version",
+        "package_name",
+        "platform",
+        "vulnerability_id"
+      ]
+    },
+    "vulnerability_finding_excepted": {
+      "text": "Vulnerability {vulnerability_id} in {package_name} {installed_version} ({platform}): not met, excepted by {exception} until {until}.",
+      "placeholders": [
+        "exception",
+        "installed_version",
+        "package_name",
+        "platform",
+        "until",
+        "vulnerability_id"
+      ]
+    },
+    "vulnerability_database_age": {
+      "age": {
+        "text": "The oldest vulnerability database, the {database}, had an age at the check, in whole days, of {age_days}.",
+        "placeholders": [
+          "age_days",
+          "database"
+        ]
+      },
+      "limit": {
+        "server_default": {
+          "text": "The age limit, in days, was {limit_days}, set by the server's default.",
+          "placeholders": [
+            "limit_days"
+          ]
+        },
+        "build_policy": {
+          "text": "The age limit, in days, was {limit_days}, set by the build policy, version {policy_version}.",
+          "placeholders": [
+            "limit_days",
+            "policy_version"
+          ]
+        },
+        "environment_policy": {
+          "text": "The age limit, in days, was {limit_days}, set by the environment's policy, version {policy_version}.",
+          "placeholders": [
+            "limit_days",
+            "policy_version"
+          ]
+        },
+        "this_run": {
+          "text": "The age limit, in days, was {limit_days}, set by this run's own setting.",
+          "placeholders": [
+            "limit_days"
+          ]
+        },
+        "source_not_shown": {
+          "text": "The age limit, in days, was {limit_days}; no verified run statement that names who set it was read.",
+          "placeholders": [
+            "limit_days"
+          ]
+        }
+      },
+      "downloaded_from_a_mirror": {
+        "text": "The {database} was downloaded from {registry}; the server states it is the database the publisher published at {published_at}.",
+        "placeholders": [
+          "database",
+          "published_at",
+          "registry"
+        ]
+      }
+    },
+    "vulnerability_findings_not_all_listed": {
+      "findings_not_read": {
+        "text": "Not every finding is listed: the findings of one or more platform images could not be read, so the findings of those platform images are not listed.",
+        "placeholders": []
+      },
+      "too_many_to_list": {
+        "text": "This check is not met although an exception covers every finding listed: it fails on too many findings for the record to name them as excepted, so the record does not name its failure as excepted.",
+        "placeholders": []
+      }
+    },
+    "scan_names_another_image": {
+      "manifest": {
+        "text": "The {scanner} scan of {platform} is of another image: it names the image {scanned_digest}, and this platform image is {platform_digest}.",
+        "placeholders": [
+          "platform",
+          "platform_digest",
+          "scanned_digest",
+          "scanner"
+        ]
+      },
+      "configuration": {
+        "text": "The {scanner} scan of {platform} is of another image: it names the image configuration {scanned_configuration_digest}, and this platform image's is {platform_configuration_digest}.",
+        "placeholders": [
+          "platform",
+          "platform_configuration_digest",
+          "scanned_configuration_digest",
+          "scanner"
+        ]
+      }
+    },
+    "scanner_settings_not_checked": {
+      "text": "The {scanner} report of {platform} came from a scanner the pipeline ran and does not show the settings it ran with, such as the severities or vulnerabilities it left out, so they were not checked.",
+      "placeholders": [
+        "platform",
+        "scanner"
+      ]
+    },
+    "external_image_not_scanned": {
+      "text": "The deployed image was accepted by its digest in place of an accepted build, and no scan of it can be read, so its vulnerability checks are undecided. Run a scan of the accepted image.",
+      "placeholders": []
+    },
+    "external_image_scanned": {
+      "text": "The deployed image was accepted by its digest in place of an accepted build. Its vulnerability checks read the most recent scan run of this digest that read every platform image without an undecided result, or the most recent one when none did, run by the organization's pipeline with the Iltero CLI. A scan shows what the scanners found in that digest on that day, not who built it or from what.",
+      "placeholders": []
+    },
+    "external_image_scan": {
+      "scan_run": {
+        "text": "The scan run is {scan_run_id}, run by the pipeline definition {pipeline_definition_path} of {pipeline_definition_repository} in the repository {ci_repository}. The server counted {scan_run_count} scan runs of this digest, including any never recorded or refused (list digest {run_ids_digest}).",
+        "placeholders": [
+          "ci_repository",
+          "pipeline_definition_path",
+          "pipeline_definition_repository",
+          "run_ids_digest",
+          "scan_run_count",
+          "scan_run_id"
+        ]
+      },
+      "scan_age": {
+        "text": "The scan was made at {scanned_at}, {scan_age_days} whole days before the check.",
+        "placeholders": [
+          "scan_age_days",
+          "scanned_at"
+        ]
+      },
+      "database": {
+        "text": "The scan matched against the {scanner} {database} with the digest {digest} and schema version {schema_version}, built at {built_at}.",
+        "placeholders": [
+          "built_at",
+          "database",
+          "digest",
+          "scanner",
+          "schema_version"
+        ]
+      }
+    }
+  },
+  "trust_levels": {
+    "policy_enforced": {
+      "label": "Policy-enforced",
+      "reasons": {
+        "run_statement": {
+          "text": "The server that opened the run accepted this record and signed for it: a run statement it signed with a trusted key lists this record. This says the server accepted the record, not that what it records met its checks.",
+          "placeholders": []
+        }
+      }
+    },
+    "self_attested": {
+      "label": "Self-attested",
+      "reasons": {
+        "run_opened_locally": {
+          "text": "A local run, opened by the CLI, not by a server: only the record's writer vouches for it, and no server signs for it.",
+          "placeholders": []
+        },
+        "no_statement_given": {
+          "text": "The record says a server opened the run, and no run statement was given, so only the record's writer vouches for it.",
+          "placeholders": []
+        },
+        "refused_by_server": {
+          "text": "The run statement says the server refused this record.",
+          "placeholders": []
+        },
+        "run_statement_does_not_hold": {
+          "text": "The run statement given could not be verified, or does not match this record; the problems listed say why.",
+          "placeholders": []
+        },
+        "integrity_failed": {
+          "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says about itself is taken.",
+          "placeholders": []
+        }
+      }
+    }
+  },
+  "signed_by": {
+    "iltero": {
+      "text": "The run statement is signed by Iltero's key {key_id}; the list of trusted keys checked has the digest {trust_data_digest}.",
+      "placeholders": [
+        "key_id",
+        "trust_data_digest"
+      ]
+    },
+    "operator": {
+      "text": "The run statement is signed by {operator}'s server, key {key_id}, which the operator trust file {operator_file} lists ({trust_data_digest}); Iltero did not sign it.",
+      "placeholders": [
+        "key_id",
+        "operator",
+        "operator_file",
+        "trust_data_digest"
+      ]
+    }
+  },
+  "assertion_origins": {
+    "iltero": {
+      "label": "Iltero's",
+      "sentence": {
+        "text": "An assertion of Iltero's: the document this contract ships, or one in Iltero's namespace served in a bundle signed with a key of Iltero's own.",
+        "placeholders": []
+      }
+    },
+    "iltero_namespace_served": {
+      "label": "In Iltero's namespace, served",
+      "sentence": {
+        "text": "A check in Iltero's namespace, served by the server that opened the run. It is not the document this contract ships, or it did not run the module compiled from it, and no bundle signature checked here shows a key of Iltero's own.",
+        "placeholders": []
+      }
+    },
+    "organization": {
+      "label": "The organization's own",
+      "sentence": {
+        "text": "The organization's own check, served by the server that opened the run.",
+        "placeholders": []
+      }
+    },
+    "project_files": {
+      "label": "The project's own",
+      "sentence": {
+        "text": "The project's own check, read from the project's files.",
+        "placeholders": []
+      }
+    }
+  },
+  "reissued_run_statement": {
+    "signing_key_revoked": {
+      "text": "This run statement replaces the statement {replaced_digest}, whose key {replaced_key_id} was revoked: the server re-issued it at {reissued_at} by the server's clock, after the run ended, signed with another key than {replaced_key_id}. It shows what the server's records said when it was re-issued. The verifier did not compare it with the statement it replaces.",
+      "placeholders": [
+        "reissued_at",
+        "replaced_digest",
+        "replaced_key_id"
+      ]
+    }
+  },
+  "run_ending_reasons": {
+    "completed": {
+      "text": "Its pipeline closed the run.",
+      "placeholders": []
+    },
+    "pipeline_succeeded": {
+      "text": "The server closed the run after it read that the latest attempt of its CI run succeeded.",
+      "placeholders": []
+    },
+    "idle": {
+      "text": "No token was requested within the server's idle limit.",
+      "placeholders": []
+    },
+    "too_old": {
+      "text": "The run was older than the server's age limit.",
+      "placeholders": []
+    },
+    "bundle_key_revoked": {
+      "text": "The key that signed the run's checks is no longer trusted.",
+      "placeholders": []
+    },
+    "attempt_superseded": {
+      "text": "A later attempt of its CI run opened a new run of the same stack.",
+      "placeholders": []
+    },
+    "environment_became_production": {
+      "text": "The run's environment became production after the run opened, and the run had not run its pre-deploy stage or had no approval for the stage that changes the environment.",
+      "placeholders": []
+    }
+  },
+  "latest_attempt_states": {
+    "not_finished": {
+      "text": "At {read_at}, the server read that the latest attempt of its CI run had not finished.",
+      "placeholders": [
+        "read_at"
+      ]
+    },
+    "succeeded": {
+      "text": "At {read_at}, the server read that the latest attempt of its CI run ended and succeeded. This does not say which jobs ran or whether anything was deployed.",
+      "placeholders": [
+        "read_at"
+      ]
+    },
+    "failed": {
+      "text": "At {read_at}, the server read that the latest attempt of its CI run ended and failed (failing covers running out of time and failing to start).",
+      "placeholders": [
+        "read_at"
+      ]
+    },
+    "cancelled": {
+      "text": "At {read_at}, the server read that the latest attempt of its CI run was cancelled.",
+      "placeholders": [
+        "read_at"
+      ]
+    },
+    "ended_otherwise": {
+      "text": "At {read_at}, the server read that the latest attempt of its CI run ended without succeeding, failing or being cancelled.",
+      "placeholders": [
+        "read_at"
+      ]
+    },
+    "not_read": {
+      "text": "The server did not or could not read how the latest attempt of its CI run stood.",
+      "placeholders": []
+    }
+  },
+  "placeholder_words": {
+    "platform_not_named": "platform not named",
+    "version_not_stated": "version not stated"
+  },
+  "verification_states": {
+    "verified": {
+      "word": "Verified",
+      "plain": "[ok] Verified",
+      "tone": "positive",
+      "icon": "check",
+      "sentence": {
+        "text": "A signature the verifier checked covers the values this rests on, and they show it holds.",
+        "placeholders": []
+      }
+    },
+    "failed": {
+      "word": "Failed",
+      "plain": "[x] Failed",
+      "tone": "negative",
+      "icon": "cross",
+      "sentence": {
+        "text": "The verifier checked this, and it does not hold.",
+        "placeholders": []
+      }
+    },
+    "could_not_decide": {
+      "word": "Undecided",
+      "plain": "[?] Undecided",
+      "tone": "caution",
+      "icon": "question",
+      "sentence": {
+        "text": "The verifier looked, and could not decide.",
+        "placeholders": []
+      }
+    },
+    "not_assessed": {
+      "word": "Not assessed",
+      "plain": "[-] Not assessed",
+      "tone": "neutral",
+      "icon": "dash",
+      "sentence": {
+        "text": "The verifier did not assess this for this record.",
+        "placeholders": []
+      }
+    },
+    "not_performed": {
+      "word": "Not performed",
+      "plain": "[ ] Not performed",
+      "tone": "caution",
+      "icon": "circle",
+      "sentence": {
+        "text": "The record shows the step this is about did not happen.",
+        "placeholders": []
+      }
+    },
+    "claimed_by_record": {
+      "word": "Claimed by the record",
+      "plain": "[i] Claimed by the record",
+      "tone": "neutral",
+      "icon": "info",
+      "sentence": {
+        "text": "The only evidence is the record's own claim.",
+        "placeholders": []
+      }
+    }
+  },
+  "verification_properties": {
+    "integrity": {
+      "label": "Record integrity",
+      "results": [
+        {
+          "state": "verified",
+          "reason": "run_statement",
+          "sentence": {
+            "text": "The server that opened the run accepted this record and signed for it: the run statement lists its digest, and every file the record cites matches the digest it names.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "file_digests",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says about itself is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "refused_by_server",
+          "sentence": {
+            "text": "The run statement says the server refused this record.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "file_digests",
+          "sentence": {
+            "text": "The files the record cites hold the digests it names; only the record vouches for them, and anyone who can edit the files can recompute those digests.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "source_identity": {
+      "label": "Source identity",
+      "results": [
+        {
+          "state": "verified",
+          "reason": "run_statement",
+          "sentence": {
+            "text": "The repository and commit are those of the continuous integration (CI) job the run statement signs for each stage, and the detail names the pipeline definition the CI system's identity token named for each job.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "ci_job_differs",
+          "sentence": {
+            "text": "The record's repository or commit is not that of the continuous integration (CI) job the run statement signs for a stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "verified_source_differs",
+          "sentence": {
+            "text": "An evaluation input of a stage names another continuous integration (CI) job identity than the one the run statement signs for that stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "ci_job_held_by_server",
+          "sentence": {
+            "text": "Only the server that opened the run verified its continuous integration (CI) jobs, and no run statement that signs them was given.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "run_opened_locally",
+          "sentence": {
+            "text": "A local run, opened by the CLI, not by a server, so no server verified its continuous integration (CI) jobs.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "approval_identity": {
+      "label": "Approvals",
+      "results": [
+        {
+          "state": "verified",
+          "reason": "run_statement",
+          "sentence": {
+            "text": "The run statement signs the approvals the stage kept, so each one is an approval the server served.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "served_part_differs",
+          "sentence": {
+            "text": "The stage's copy of the approvals is not the one the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "independent_approval_by_the_run_or_attempt_starter",
+          "sentence": {
+            "text": "An approval the record keeps says its approver is independent, but the run statement names that account as the run's starter or as the starter of the attempt the approval is for.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "not_supplied_by_the_server",
+          "sentence": {
+            "text": "A check needed the approvals from the server, and the stage kept the marker that says the server did not give them.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_in_activity",
+          "sentence": {
+            "text": "This activity has no pre-deploy stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_read_by_the_stage",
+          "sentence": {
+            "text": "No pre-deploy check read the approvals, so the record says nothing about them.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_out_of_scope",
+          "sentence": {
+            "text": "The record leaves the pre-deploy stage out of scope.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_pending",
+          "sentence": {
+            "text": "The run is still in progress, and the pre-deploy stage has not reported.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "no_approval_served",
+          "sentence": {
+            "text": "A server opened the run, and the stage kept an empty list of approvals.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "run_opened_locally",
+          "sentence": {
+            "text": "A local run, opened by the CLI, not by a server, so no server served the approvals.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "approvals_listed",
+          "sentence": {
+            "text": "The record lists approvals; only the record says the server served them.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "bundle_signature": {
+      "label": "Bundle signature",
+      "results": [
+        {
+          "state": "verified",
+          "reason": "bundle_signature_checked",
+          "sentence": {
+            "text": "The served bundle each stage names, as the stage kept it, is signed by an authorized key that was not revoked. The signature shows which key served the bundle, not who wrote each assertion in it; that the stage ran it stays the record's word.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "bundle_of_another_server",
+          "sentence": {
+            "text": "A stage's assertion bundle is signed by a key of another server than the one the run statement names.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "trust_data_differs",
+          "sentence": {
+            "text": "A stage names another list of trusted keys than the verifier holds, so it checked its assertion bundle against other keys.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "local_assertions",
+          "sentence": {
+            "text": "The checks were the project's own, so no signed assertion bundle was used.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "bundle_used": {
+      "label": "Bundle used",
+      "results": [
+        {
+          "state": "verified",
+          "reason": "served_and_named_by_every_accepted_result",
+          "sentence": {
+            "text": "The run statement says the server held the run to the assertion bundle every stage names; that the evaluator ran from it stays the record's word.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "bundle_differs",
+          "sentence": {
+            "text": "A stage names another assertion bundle than the one the run statement says the run was held to.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "local_assertions",
+          "sentence": {
+            "text": "The checks were the project's own, so no server held the run to an assertion bundle.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "server_bundle_named",
+          "sentence": {
+            "text": "A stage names the server's assertion bundle; only the record says the run used it, and no run statement confirms it.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "stage_completeness": {
+      "label": "Stage completeness",
+      "results": [
+        {
+          "state": "verified",
+          "reason": "run_statement",
+          "sentence": {
+            "text": "The run statement says the run left no result it required of this unit unanswered, and that the server accepted every document its stages were to send beside their records.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "documents_never_accepted",
+          "sentence": {
+            "text": "The run ended on {ended_at}, and the server never accepted {documents_never_accepted} of the documents its stages were to send beside their records.",
+            "placeholders": [
+              "documents_never_accepted",
+              "ended_at"
+            ]
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "expected_stages_differ",
+          "sentence": {
+            "text": "The stages the record expects are not those the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "required_assertions_differ",
+          "sentence": {
+            "text": "A stage's required assertions are not those the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "required_results_left_out_not_listed",
+          "sentence": {
+            "text": "A stage of the record holds no result of required assertions that the run statement does not list as unanswered.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "required_results_unanswered",
+          "sentence": {
+            "text": "The run closed on {ended_at}, and {unanswered_results} of the results it required were never answered.",
+            "placeholders": [
+              "ended_at",
+              "unanswered_results"
+            ]
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "run_abandoned",
+          "sentence": {
+            "text": "The run was abandoned on {ended_at}, and {unanswered_results} of the results it required were never answered.",
+            "placeholders": [
+              "ended_at",
+              "unanswered_results"
+            ]
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "stage_not_listed",
+          "sentence": {
+            "text": "A stage the record holds is not one the run statement lists.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "stage_not_reported",
+          "sentence": {
+            "text": "The record is finished, and a stage it expects never reported.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "later_record_holds_the_later_stages",
+          "sentence": {
+            "text": "The run statement names a later record as the one that holds the stages after this record's.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "stages_pending",
+          "sentence": {
+            "text": "The run is still in progress.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "expected_stages",
+          "sentence": {
+            "text": "Every stage the record expects reported; only the record says which stages it expects.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "plan_apply_match": {
+      "label": "Plan and apply match",
+      "results": [
+        {
+          "state": "failed",
+          "reason": "plan_digests_compared",
+          "sentence": {
+            "text": "The digests the record names of the evaluated plan and the applied plan differ.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "binding_undecided",
+          "sentence": {
+            "text": "The record could not compare the evaluated plan with the applied plan.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_in_activity",
+          "sentence": {
+            "text": "This activity applies no plan.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "no_post_deploy_stage",
+          "sentence": {
+            "text": "No stage compared the plan that was applied.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "plan_digests_compared",
+          "sentence": {
+            "text": "The record compared the digests it names of the evaluated plan and the applied plan, and they match; only the record says so.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "redacted_plan_only",
+          "sentence": {
+            "text": "The record compared just the digests of the redacted plans, so hidden values were not compared; only the record says so.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "check_after_deployment": {
+      "label": "Check after deployment",
+      "results": [
+        {
+          "state": "failed",
+          "reason": "another_applied_identities",
+          "sentence": {
+            "text": "The runtime check carries a drift check but was resolved against other applied identities documents than the run statement signs, so the drift check is not compared with a document the server served.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "drift_check_does_not_match_the_applied_identities",
+          "sentence": {
+            "text": "The runtime check's drift check names or counts addresses in a way the applied identities document of its unit does not account for.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "drift_reading_made_after_the_run_ended",
+          "sentence": {
+            "text": "The runtime check says its second drift reading was made after its run ended.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "drift_reading_made_too_long_before_the_token",
+          "sentence": {
+            "text": "The runtime check says its first drift reading was made more than 6 hours before its runtime stage's token was issued, longer than the runtime stage's window allows.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "environment_policy",
+          "sentence": {
+            "text": "The record leaves the check after deployment out, saying the environment policy does not require it.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "later_record_holds_the_later_stages",
+          "sentence": {
+            "text": "The run statement names a later record as the one that holds the stages after this record's.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "no_drift_check_supplied",
+          "sentence": {
+            "text": "The runtime check carries no drift check: the pipeline supplied none, or none could be supplied. That does not mean nothing drifted.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_in_activity",
+          "sentence": {
+            "text": "This activity has no stage after the deployment.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_supported",
+          "sentence": {
+            "text": "The record leaves the check after deployment out, saying the tool that made the change cannot run it.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "project_config",
+          "sentence": {
+            "text": "The record leaves the check after deployment out, saying the project's configuration leaves it out.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "stage_pending",
+          "sentence": {
+            "text": "The record expects the check after deployment, and the run that would report it is still in progress.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "stage_not_reported",
+          "sentence": {
+            "text": "The record expects the check after deployment, and it was never reported.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "drift_check_supplied_by_the_pipeline",
+          "sentence": {
+            "text": "The pipeline supplied a drift check that agrees with the unit's applied identities document; only the pipeline says the readings were made.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "reported_by_pipeline",
+          "sentence": {
+            "text": "The pipeline reported the check after deployment; only the pipeline says it ran.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "deployment_coverage": {
+      "label": "Deployment coverage",
+      "results": [
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": null,
+          "sentence": {
+            "text": "One record cannot show deployments that left no record; that needs a list of deployments.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "exceptions": {
+      "label": "Exceptions",
+      "results": [
+        {
+          "state": "verified",
+          "reason": "run_statement",
+          "sentence": {
+            "text": "The run statement signs the stage's copy of the exceptions the server served, including who approved each one, and each one the record relied on covers its results at the stage's reference time, which the statement signs too; whether one was revoked after the server served the copy stays the server's to confirm.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "exception_the_settings_refuse_served",
+          "sentence": {
+            "text": "The run's settings refuse an exception approved by the person who started the run, or by someone the server could not tell apart from them, but a stage's copy of the exceptions the server served holds one.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "accepted_external_image_approved_by_run_starter",
+          "sentence": {
+            "text": "The deployed image was accepted by its digest in place of an accepted build, and the acceptance the record names says the person who approved it also started the run; unless a run statement that holds signs it, only that server can confirm that it served it and who approved it.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "accepted_external_image_approver_not_linked_to_run_starter",
+          "sentence": {
+            "text": "The deployed image was accepted by its digest in place of an accepted build, the run's settings say such approvals are recorded, and the acceptance the run statement signs says the server could not tell whether the person who approved it started the run; only that server can confirm who approved it.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "kept_exceptions_do_not_hold",
+          "sentence": {
+            "text": "An exceptions file a stage kept does not contain the exceptions the record names, or was served to another run, stage or environment.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "served_part_differs",
+          "sentence": {
+            "text": "The stage's copy of the exceptions the server served is not the one the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_in_activity",
+          "sentence": {
+            "text": "This activity applies no exception at any stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_out_of_scope",
+          "sentence": {
+            "text": "The record leaves the pre-deploy stage out of scope.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_pending",
+          "sentence": {
+            "text": "The run is still in progress, and the pre-deploy stage has not reported.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "run_opened_locally",
+          "sentence": {
+            "text": "A local run, opened by the CLI, not by a server, so no server served exceptions.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "project_exception_relied_on",
+          "sentence": {
+            "text": "The record relied on an exception from the project's own file; only the project's own file vouches for it.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "project_exceptions_file_not_relied_on",
+          "sentence": {
+            "text": "A stage applied the project's own exceptions file, and no result relied on it; only the record says so.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "served_exception_approved_by_run_starter",
+          "sentence": {
+            "text": "The record relied on an exception the server served, and the copy of it says the person who approved it also started the run; unless a run statement that holds signs the copy, only that server can confirm that it served it and who approved it, and only that server can confirm whether it was revoked after it served the copy.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "served_exception_approver_not_linked_to_run_starter",
+          "sentence": {
+            "text": "The record relied on an exception the server served, the run's settings say such exceptions are recorded, and the copy of it the run statement signs says the server could not tell whether the person who approved it started the run; only that server can confirm whether it was revoked after it served the copy.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "served_exception_relied_on",
+          "sentence": {
+            "text": "The record relied on an exception the server served; only that server can confirm that it served this copy and who approved it, and whether it was revoked after it served the copy stays the server's to confirm, with or without a run statement.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "served_exceptions_not_relied_on",
+          "sentence": {
+            "text": "The stage that applies the exceptions the server served applied them, and no failed result relied on them; only the record says so.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "commit_review": {
+      "label": "Commit review",
+      "results": [
+        {
+          "state": "verified",
+          "reason": "run_statement",
+          "sentence": {
+            "text": "The run statement signs the commit review the stage kept, which says every commit the change ships was reviewed.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "build_commit_not_verified_commit",
+          "sentence": {
+            "text": "The commit the build names is not the commit the server verified.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "head_commit_before_review_starting_point",
+          "sentence": {
+            "text": "The commit the change ships comes before the commit the review starts from.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "not_reviewed",
+          "sentence": {
+            "text": "A commit the change ships was not reviewed.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "review_starting_point_not_in_history",
+          "sentence": {
+            "text": "The commit the review starts from is not in the history of the commit the change ships.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "served_part_differs",
+          "sentence": {
+            "text": "The stage's copy of the commit review is not the one the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "source_commit_not_verified_commit",
+          "sentence": {
+            "text": "The commit the record names as its source is not the commit the server verified.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "not_supplied_by_the_server",
+          "sentence": {
+            "text": "A check needed the commit review from the server, and the stage kept the marker that says the server did not give it.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "too_many_commits",
+          "sentence": {
+            "text": "The change ships more commits than the commit review can cover, so it was not decided.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_in_activity",
+          "sentence": {
+            "text": "This activity has no pre-deploy stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_read_by_the_stage",
+          "sentence": {
+            "text": "No pre-deploy check read the commit review, so the record says nothing about it.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_out_of_scope",
+          "sentence": {
+            "text": "The record leaves the pre-deploy stage out of scope.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_pending",
+          "sentence": {
+            "text": "The run is still in progress, and the pre-deploy stage has not reported.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "no_review_starting_point",
+          "sentence": {
+            "text": "There was no reviewed commit to start from, so no commit was checked.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "run_opened_locally",
+          "sentence": {
+            "text": "A local run, opened by the CLI, not by a server, so no server read the commit review.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "reviewed",
+          "sentence": {
+            "text": "The commit review the stage kept says every commit the change ships was reviewed; only the record's copy says so.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "reference_time": {
+      "label": "Reference time",
+      "results": [
+        {
+          "state": "verified",
+          "reason": "run_statement",
+          "sentence": {
+            "text": "Every stage's reference time is the time the run statement says the server issued the stage its reply or its token.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "reference_time_differs",
+          "sentence": {
+            "text": "A stage took its time from the server, and it is not the time the run statement signs for that stage: when the server issued the stage's token, or the reply it served the stage, as the stage's activity says.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "reply_issued_before_token_issued",
+          "sentence": {
+            "text": "The run statement says the server issued a stage its reply before it issued the stage's token, which the server never does, so the time it signs for the stage cannot be relied on.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "runner_clock",
+          "sentence": {
+            "text": "A stage took its reference time from the clock of the machine that ran it, which nothing confirms.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "server",
+          "sentence": {
+            "text": "Every stage took its reference time from the server; only the record says so.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "evaluator_binary": {
+      "label": "Evaluator binary",
+      "results": [
+        {
+          "state": "failed",
+          "reason": "other_binary_named",
+          "sentence": {
+            "text": "An evaluation names another Open Policy Agent (OPA) version, platform or binary than the one this contract pins.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "no_opa_evaluation",
+          "sentence": {
+            "text": "The record has no Open Policy Agent (OPA) evaluation.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "pinned_binary_named",
+          "sentence": {
+            "text": "Every evaluation names the binary of the Open Policy Agent (OPA) release this contract pins for its platform; only the record says so.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "scanner_reports": {
+      "label": "Scanner reports",
+      "results": [
+        {
+          "state": "failed",
+          "reason": "kept_files_do_not_give_the_verdicts",
+          "sentence": {
+            "text": "A scanner's results do not follow from the files its stage kept.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "other_scanner_named",
+          "sentence": {
+            "text": "A report of a scanner the CLI ran names a release, platform or digest other than the scanner release this contract pins.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "scanner_check_mapping_differs",
+          "sentence": {
+            "text": "A stage applied another scanner check mapping, the document that says which scanner checks decide which assertion, than the one the run statement names.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "scanner_report_written_before_token_issued",
+          "sentence": {
+            "text": "A scanner report of a tracked stage was written before the run's token was issued, allowing 300 seconds for the runner's clock: run the scan again in this stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "scanner_report_written_after_run_ended",
+          "sentence": {
+            "text": "A scanner report of a tracked stage was written after the run ended, allowing 300 seconds for the runner's clock, so it cannot be a report of this run's stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "another_build",
+          "sentence": {
+            "text": "The record names another build than the one the run statement says the server accepted, so the vulnerability scans its checks read may not be the ones the server served.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "scanner_requirements_differ",
+          "sentence": {
+            "text": "A stage names other groups of scanners than the run statement says the server required.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "vulnerability_database_differs",
+          "sentence": {
+            "text": "A vulnerability database a stage's scans matched against is not one the run statement signs as served, in its settings or, for an image deploy, in the accepted build: its registry, digest, size, schema version or build time differs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "vulnerability_database_age_limit_differs",
+          "sentence": {
+            "text": "A stage measured the age of its vulnerability databases against another limit than the one the run statement names.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "scanner_pin_differs",
+          "sentence": {
+            "text": "A stage's scans ran under another scanner pin than the one the run statement signs, in its settings or, for an image deploy, in the accepted build.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "another_applied_identities",
+          "sentence": {
+            "text": "The runtime check was resolved against other applied identities documents, or other bindings of them, than the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "another_cloud_account",
+          "sentence": {
+            "text": "The reading of the runtime check covered a cloud account the run statement's settings do not expect for its environment.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "another_unresolved_resources",
+          "sentence": {
+            "text": "The runtime check keeps another document of the resources that resolve to no unit than the one the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "reading_made_too_long_before_the_token",
+          "sentence": {
+            "text": "The runtime check says it read the cloud more than 6 hours before its runtime stage's token was issued, longer than a scan may take.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "reading_made_after_the_run_ended",
+          "sentence": {
+            "text": "The runtime check says it read the cloud after its run ended.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "no_scanner_report",
+          "sentence": {
+            "text": "No stage read a scanner report, and the record says none required one; in a run a server opened, only that server can confirm it.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_in_activity",
+          "sentence": {
+            "text": "This activity reads no scanner report.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "scanner_requirement_not_met",
+          "sentence": {
+            "text": "A scanner the stage requires gave no usable result for a check and subject.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "scanner_requirement_not_met_for_a_platform_image",
+          "sentence": {
+            "text": "No scanner of a group the stage requires read a platform image of the image, so the scan the run required did not happen for it.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "run_opened_locally",
+          "sentence": {
+            "text": "A local run, opened by the CLI, not by a server, so no server accepted a build whose vulnerability scans the deploy reads.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "ran_by_iltero_cli",
+          "sentence": {
+            "text": "Every kept report came from a scanner the CLI ran, each naming the pinned release; only the record says so.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "ran_by_pipeline",
+          "sentence": {
+            "text": "A kept report came from a scanner the pipeline ran; only the pipeline says how it ran.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "report_of_deployed_resources",
+          "sentence": {
+            "text": "The record keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it; only the pipeline says what the report holds, how the scanner ran and what it left out.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "empty_reading",
+          "sentence": {
+            "text": "The pipeline said the scanner wrote no report; the record keeps the empty list in its place. Nothing shows the scanner ran, when, or against which accounts.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "scanner_filters_stated_by_record",
+          "sentence": {
+            "text": "A kept Trivy report of the image came from a scanner the pipeline ran, and the report does not show the settings it ran with, such as the severities or vulnerabilities it left out; only the pipeline says how it ran.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "vulnerability_database_stated_by_record",
+          "sentence": {
+            "text": "No server served the vulnerability databases the image's scans matched against; only the record says which databases they were and when they were built.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "policy_results": {
+      "label": "Policy results",
+      "results": [
+        {
+          "state": "verified",
+          "reason": "decided_again_by_the_server",
+          "sentence": {
+            "text": "The server that opened the run decided each evaluation the policy engine ran over an input again from the inputs the record keeps and got the same results, as the run statement signs; which assertions and subjects were evaluated, and the inputs' own content, stay the pipeline's word.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "assertion_not_in_the_served_bundle",
+          "sentence": {
+            "text": "The run statement says the server refused this record because an evaluation names an assertion that is not in the bundle the server served.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "evaluation_input_does_not_hold",
+          "sentence": {
+            "text": "The run statement says the server refused this record because an evaluation input is missing, is not the one its evaluation, or the record, names, or carries a part other than the one the server served the stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "policy_evaluation_exceeded_the_server_budget",
+          "sentence": {
+            "text": "The run statement says the server refused this record because deciding an evaluation again took more time or memory than the server allows itself.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "policy_results_differ_from_the_server",
+          "sentence": {
+            "text": "The run statement says the server refused this record because it got other results than the record states when it decided the evaluations again.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "no_result_to_decide_again",
+          "sentence": {
+            "text": "The record holds no evaluation of the policy engine over an input, so there is nothing for the server to decide again.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "run_opened_locally",
+          "sentence": {
+            "text": "A local run, opened by the CLI, not by a server, so no server decided any evaluation again.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "decided_by_the_pipeline",
+          "sentence": {
+            "text": "The record holds evaluations of the policy engine, and only the pipeline says they gave the results the record states: no run statement says the server decided them again.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "entry_does_not_match_the_record",
+          "sentence": {
+            "text": "The run statement says the record holds no evaluation to decide again, and the record holds some; only the pipeline says what they gave.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "server_could_not_evaluate",
+          "sentence": {
+            "text": "The run statement says a fault of the server left an evaluation undecided, so only the pipeline says what the evaluations gave; the server found no difference in the others.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "plan_age": {
+      "label": "Plan age",
+      "results": [
+        {
+          "state": "verified",
+          "reason": "run_statement",
+          "sentence": {
+            "text": "The run statement signs the details of the job that applies the change, which show no more than the limit passed between the server accepting the plan-stage record and issuing them.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "plan_older_than_limit",
+          "sentence": {
+            "text": "More than the limit passed between the server accepting the plan-stage record and issuing the details of the job that applies the change.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "served_part_differs",
+          "sentence": {
+            "text": "The stage's copy of the details of the job that applies the change is not the one the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "not_supplied_by_the_server",
+          "sentence": {
+            "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_in_activity",
+          "sentence": {
+            "text": "This activity has no pre-deploy stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_out_of_scope",
+          "sentence": {
+            "text": "The record leaves the pre-deploy stage out of scope.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_pending",
+          "sentence": {
+            "text": "The run is still in progress, and the pre-deploy stage has not reported.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "run_opened_locally",
+          "sentence": {
+            "text": "A local run, opened by the CLI, not by a server, so no server issued details of the job that applies the change.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "plan_age_within_limit",
+          "sentence": {
+            "text": "No more than the limit passed between the server accepting the plan-stage record and issuing the details of the job that applies the change; only the record's copy of those details says so.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "apply_job_approval_order": {
+      "label": "Approval order of the job that applies the change",
+      "results": [
+        {
+          "state": "verified",
+          "reason": "run_statement",
+          "sentence": {
+            "text": "The run statement signs the details and the approvals, which show the server received every approval at or after it accepted the plan-stage record.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "approved_before_plan_stage_record_accepted",
+          "sentence": {
+            "text": "The server received an approval of the job that applies the change before it accepted the plan-stage record.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "no_approval_after_plan_stage_record_accepted",
+          "sentence": {
+            "text": "The server received no approval of the job that applies the change at or after it accepted the plan-stage record.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "served_part_differs",
+          "sentence": {
+            "text": "The stage's copy of the details of the job that applies the change is not the one the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "not_supplied_by_the_server",
+          "sentence": {
+            "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_in_activity",
+          "sentence": {
+            "text": "This activity has no pre-deploy stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_out_of_scope",
+          "sentence": {
+            "text": "The record leaves the pre-deploy stage out of scope.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_pending",
+          "sentence": {
+            "text": "The run is still in progress, and the pre-deploy stage has not reported.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "approval_not_required",
+          "sentence": {
+            "text": "The environment policy requires no approval of the job that applies the change.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "plan_and_apply_in_one_job",
+          "sentence": {
+            "text": "The run plans and applies in one job, so there is no separate job that applies the change.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "run_opened_locally",
+          "sentence": {
+            "text": "A local run, opened by the CLI, not by a server, so no server issued details of the job that applies the change.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "approved_after_plan_stage_record_accepted",
+          "sentence": {
+            "text": "The server received every approval of the job that applies the change at or after it accepted the plan-stage record; only the record's copy of its details says so.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "received_plan_file": {
+      "label": "Plan file the job that applies the change received",
+      "results": [
+        {
+          "state": "failed",
+          "reason": "plan_file_not_sent",
+          "sentence": {
+            "text": "The job that applies the change did not report the saved plan file it received.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "received_plan_file_differs",
+          "sentence": {
+            "text": "The saved plan file the job that applies the change reported is not the one the plan stage evaluated.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "served_part_differs",
+          "sentence": {
+            "text": "The stage's copy of the details of the job that applies the change is not the one the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "not_supplied_by_the_server",
+          "sentence": {
+            "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_in_activity",
+          "sentence": {
+            "text": "This activity has no pre-deploy stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_out_of_scope",
+          "sentence": {
+            "text": "The record leaves the pre-deploy stage out of scope.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_pending",
+          "sentence": {
+            "text": "The run is still in progress, and the pre-deploy stage has not reported.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "plan_and_apply_in_one_job",
+          "sentence": {
+            "text": "The run plans and applies in one job, so there is no separate job that applies the change.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "run_opened_locally",
+          "sentence": {
+            "text": "A local run, opened by the CLI, not by a server, so no server issued details of the job that applies the change.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "received_plan_file_matches",
+          "sentence": {
+            "text": "The job that applies the change reported, by its digest, the saved plan file the plan stage evaluated; only the job says so.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "rendered_plan": {
+      "label": "Plan the job that applies the change rendered",
+      "results": [
+        {
+          "state": "failed",
+          "reason": "rendered_plan_differs",
+          "sentence": {
+            "text": "The plan the job that applies the change rendered from its saved plan file is not the evaluated plan.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "served_part_differs",
+          "sentence": {
+            "text": "The stage's copy of the details of the job that applies the change is not the one the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "rendered_plan_not_sent",
+          "sentence": {
+            "text": "The job that applies the change reported no plan rendered from its saved plan file.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "not_supplied_by_the_server",
+          "sentence": {
+            "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_in_activity",
+          "sentence": {
+            "text": "This activity has no pre-deploy stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_out_of_scope",
+          "sentence": {
+            "text": "The record leaves the pre-deploy stage out of scope.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_pending",
+          "sentence": {
+            "text": "The run is still in progress, and the pre-deploy stage has not reported.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "plan_and_apply_in_one_job",
+          "sentence": {
+            "text": "The run plans and applies in one job, so there is no separate job that applies the change.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "run_opened_locally",
+          "sentence": {
+            "text": "A local run, opened by the CLI, not by a server, so no server issued details of the job that applies the change.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "rendered_plan_matches",
+          "sentence": {
+            "text": "The plan the job that applies the change rendered from its saved plan file is the evaluated plan; only the job says so.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "pinned_plan": {
+      "label": "Pinned plan",
+      "results": [
+        {
+          "state": "verified",
+          "reason": "pinned_and_named_by_accepted_record",
+          "sentence": {
+            "text": "The run statement signs the details that say the plan the accepted record names as evaluated is the plan the server pinned; that the plan evaluated was that plan stays the record's word.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "plan_differs_from_pinned_plan",
+          "sentence": {
+            "text": "The plan the record names as evaluated is not the plan the server pinned.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "served_part_differs",
+          "sentence": {
+            "text": "The stage's copy of the details of the job that applies the change is not the one the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "not_supplied_by_the_server",
+          "sentence": {
+            "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_in_activity",
+          "sentence": {
+            "text": "This activity has no pre-deploy stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_out_of_scope",
+          "sentence": {
+            "text": "The record leaves the pre-deploy stage out of scope.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_pending",
+          "sentence": {
+            "text": "The run is still in progress, and the pre-deploy stage has not reported.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "run_opened_locally",
+          "sentence": {
+            "text": "A local run, opened by the CLI, not by a server, so no server issued details of the job that applies the change.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "evaluated_plan_is_pinned_plan",
+          "sentence": {
+            "text": "The plan the record names as evaluated is the plan the server pinned; only the record's copy of the details says so.",
+            "placeholders": []
+          }
+        }
+      ]
+    },
+    "replan_resource_actions": {
+      "label": "Resource actions of the re-plan",
+      "results": [
+        {
+          "state": "failed",
+          "reason": "rendered_plan_differs",
+          "sentence": {
+            "text": "The plan the job that applies the change rendered is not the evaluated plan, so the re-plan was not compared.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "resource_actions_differ",
+          "sentence": {
+            "text": "The re-plan acts on other resources, or with other actions, than the evaluated plan.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "served_part_differs",
+          "sentence": {
+            "text": "The stage's copy of the details of the job that applies the change is not the one the run statement signs.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "integrity_failed",
+          "sentence": {
+            "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "replan_not_compared",
+          "sentence": {
+            "text": "The job that applies the change compared no re-plan with the evaluated plan.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "not_supplied_by_the_server",
+          "sentence": {
+            "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "not_in_activity",
+          "sentence": {
+            "text": "This activity has no pre-deploy stage.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_out_of_scope",
+          "sentence": {
+            "text": "The record leaves the pre-deploy stage out of scope.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_assessed",
+          "reason": "pre_deploy_pending",
+          "sentence": {
+            "text": "The run is still in progress, and the pre-deploy stage has not reported.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "plan_and_apply_in_one_job",
+          "sentence": {
+            "text": "The run plans and applies in one job, so there is no separate job that applies the change.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "not_performed",
+          "reason": "run_opened_locally",
+          "sentence": {
+            "text": "A local run, opened by the CLI, not by a server, so no server issued details of the job that applies the change.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "same_resource_actions",
+          "sentence": {
+            "text": "The re-plan acts on the same resources, with the same actions, as the evaluated plan; only the pipeline says so.",
+            "placeholders": []
+          }
+        }
+      ]
+    }
+  },
+  "process_outcomes": {
+    "stopped": {
+      "word": "Stopped",
+      "plain": "[stop] Stopped",
+      "tone": "negative",
+      "icon": "stop",
+      "sentence": {
+        "text": "The stage stopped before it could judge the change: a usage, input, integrity or connection problem.",
+        "placeholders": []
+      },
+      "reasons": {
+        "vulnerability_database_changed_during_scan": {
+          "text": "The vulnerability database folder changed while the scanner ran; the stage stops and writes no record. Run the stage again on a runner where no other step writes to the CLI's folders.",
+          "placeholders": []
+        }
+      }
+    }
+  },
+  "audit_package": {
+    "checks": {
+      "text": "Verifying an audit package checks that its list of files is signed by a key trusted for audit packages, that the archive holds exactly the listed files with their digests and sizes, and, for each run, that its run statement verifies, the run ended inside the package's period, its run statement names the package's server and organization, and each unit folder holds the record the statement names for that unit. A run or record is shown to hold only where its own lines report no problem.",
+      "placeholders": []
+    },
+    "does_not_prove": [
+      {
+        "text": "Verifying an audit package does not show that the package holds every run the server listed as ended in that period with a run statement. A run list shows only the runs the server says it opened.",
+        "placeholders": []
+      },
+      {
+        "text": "The organization a run statement names is the server's word. The check finds a run whose statement names another organization than the package. It does not find a run the server recorded under the wrong organization, or a server that names a false one.",
+        "placeholders": []
+      },
+      {
+        "text": "It says nothing about cited files left out of the package.",
+        "placeholders": []
+      },
+      {
+        "text": "It says nothing about what the files the server added hold.",
+        "placeholders": []
+      },
+      {
+        "text": "It does not show that any change met its checks: a record says what was checked and how it came out; it never establishes compliance with a framework.",
+        "placeholders": []
+      },
+      {
+        "text": "The package holds only the record that counts for each unit; earlier stage records and refused uploads appear only as digests in the run statement.",
+        "placeholders": []
+      }
+    ],
+    "record_with_its_cited_files": {
+      "text": "Every file this record cites is in the audit package and is the file the record names.",
+      "placeholders": []
+    },
+    "record_without_its_cited_files": {
+      "text": "This record is the one the run statement names for unit {unit}, and it differs from the statement in nothing that could be compared without its cited files; the comparisons that need those files were not made. It was given no trust level and no properties, because these files it cites are not in the package: {files}. The package does not say whether or where they are kept. To finish the check, get them and verify this record with its run statement using {record_verify_command}.",
+      "placeholders": [
+        "files",
+        "record_verify_command",
+        "unit"
+      ]
+    },
+    "record_that_differs_without_its_cited_files": {
+      "text": "This record for unit {unit} differs from its run statement in the ways listed before this sentence, and the comparisons that need its cited files were not made. It was given no trust level and no properties, because these files it cites are not in the package: {files}. The package does not say whether or where they are kept. To finish the check, get them and verify this record with its run statement using {record_verify_command}.",
+      "placeholders": [
+        "files",
+        "record_verify_command",
+        "unit"
+      ]
+    },
+    "no_run": {
+      "text": "the audit package holds no run",
+      "placeholders": []
+    },
+    "server_file": {
+      "text": "a file the server added; verify checks its digest and size only",
+      "placeholders": []
+    },
+    "signed_by": {
+      "iltero": {
+        "text": "The audit package is signed by Iltero's key {key_id}; the list of trusted keys checked has the digest {trust_data_digest}.",
+        "placeholders": [
+          "key_id",
+          "trust_data_digest"
+        ]
+      },
+      "operator": {
+        "text": "The audit package is signed by {operator}'s server, key {key_id}, which the operator trust file {operator_file} lists ({trust_data_digest}); Iltero did not sign it.",
+        "placeholders": [
+          "key_id",
+          "operator",
+          "operator_file",
+          "trust_data_digest"
+        ]
+      }
+    },
+    "replaced_package": {
+      "rebuilt": {
+        "text": "The server states that this audit package replaces the one whose statement has the digest {replaced_digest}, signed with key {replaced_key_id}, and that it built this one again for the same period. The verifier checked none of this and did not compare the two packages. The package it replaces is not withdrawn.",
+        "placeholders": [
+          "replaced_digest",
+          "replaced_key_id"
+        ]
+      },
+      "signing_key_revoked": {
+        "text": "The server states that this audit package replaces the package it names by its statement's digest {replaced_digest}, signed with key {replaced_key_id}. The verifier checked that this key is a trusted audit package key of the same server that was revoked, but did not check that digest or compare the two packages.",
+        "placeholders": [
+          "replaced_digest",
+          "replaced_key_id"
+        ]
+      }
+    },
+    "population_checked": {
+      "text": "The package's runs were compared with the run lists for these months, both ways: {months}.",
+      "placeholders": [
+        "months"
+      ]
+    },
+    "population_not_checked": {
+      "no_run_list_held": {
+        "text": "No run list for {month} is held, so the package's runs were not compared with the runs the server listed for it.",
+        "placeholders": [
+          "month"
+        ]
+      },
+      "too_many_runs_to_list": {
+        "text": "The run list for {month} names no runs because the server counted more than a run list names, so the package's runs were not compared with it.",
+        "placeholders": [
+          "month"
+        ]
+      }
+    },
+    "run_without_a_statement": {
+      "text": "Run {run_id} ended at {ended_at}. The run list gives this reason for it having no run statement: {reason} The package holds none.",
+      "placeholders": [
+        "ended_at",
+        "reason",
+        "run_id"
+      ]
+    },
+    "runs_open_after_the_period": {
+      "text": "Runs of {month} still open when the package's period ended, or ended after it: {count}. Their ends and run statements, if any, belong to a later period.",
+      "placeholders": [
+        "count",
+        "month"
+      ]
+    }
+  },
+  "run_list": {
+    "checks": {
+      "text": "Verifying run lists checks that each is signed by a key trusted for run lists, that the run lists given are of one organization and server, that every month between the earliest and the latest is held, that each names the run list before it by its content digest, that the evidence ledger heads they name do not contradict each other, and that a run open at a month's end or opened before it is listed in the month next to it. Given run statements and records, it checks each against the run list of its month.",
+      "placeholders": []
+    },
+    "does_not_prove": [
+      {
+        "text": "A run list shows the runs the server says it opened. A change made outside a run the server opened is not listed; test the list against another source, such as your cloud provider's audit log.",
+        "placeholders": []
+      },
+      {
+        "text": "Local runs and run opens the server refused are never listed. Abandoned runs are listed.",
+        "placeholders": []
+      },
+      {
+        "text": "A run open at the month's end may have changed an environment during the month; its end and run statement are in the next month's list.",
+        "placeholders": []
+      },
+      {
+        "text": "A listed run may have changed nothing: which stages it ran is in its run statement.",
+        "placeholders": []
+      },
+      {
+        "text": "The list is the server's word, signed with its run list key. The evidence ledger head it names can be checked only by the server.",
+        "placeholders": []
+      },
+      {
+        "text": "Whether the server keeps one history for everyone shows only where a held run statement or run list names another.",
+        "placeholders": []
+      },
+      {
+        "text": "A server that was compromised could list a run with a false time or leave out a run it never recorded; only the run lists and ledger heads you hold, compared with later ones, find that.",
+        "placeholders": []
+      },
+      {
+        "text": "It does not show that any change met its checks, or compliance with a framework.",
+        "placeholders": []
+      }
+    ],
+    "problems": {
+      "run_list_of_another_organization": {
+        "text": "The run list for {month} is of another organization than the one the run lists are checked for.",
+        "placeholders": [
+          "month"
+        ]
+      },
+      "run_list_of_another_server": {
+        "text": "The run list for {month} is of another server than the one the run lists are checked for.",
+        "placeholders": [
+          "month"
+        ]
+      },
+      "two_run_lists_for_one_month": {
+        "text": "Two run lists for {month} hold different content: two signed histories exist for this month.",
+        "placeholders": [
+          "month"
+        ]
+      },
+      "reissued_run_list_differs": {
+        "text": "The run list for {month} was re-issued after its key was revoked and does not hold what the run list it replaces held.",
+        "placeholders": [
+          "month"
+        ]
+      },
+      "previous_run_list_differs": {
+        "text": "The run list for {month} names a previous run list that is not the one held for the month before.",
+        "placeholders": [
+          "month"
+        ]
+      },
+      "run_list_not_held": {
+        "text": "No run list for {month} is held, between the earliest and the latest run lists given.",
+        "placeholders": [
+          "month"
+        ]
+      },
+      "chain_restarted": {
+        "text": "The run lists given name different first months, or more than one names no previous run list.",
+        "placeholders": []
+      },
+      "ledger_head_goes_back": {
+        "text": "The run list for {month} names an evidence ledger head with a lower sequence than an earlier month's.",
+        "placeholders": [
+          "month"
+        ]
+      },
+      "ledger_head_differs": {
+        "text": "Two run lists name the same evidence ledger sequence with different keyed hashes.",
+        "placeholders": []
+      },
+      "open_run_not_in_next_list": {
+        "text": "Run {run_id} was open at the end of {month}, and the next month's run list does not list it.",
+        "placeholders": [
+          "month",
+          "run_id"
+        ]
+      },
+      "run_not_in_previous_list": {
+        "text": "Run {run_id} opened before {month}, and the previous month's run list does not list it as open at its end.",
+        "placeholders": [
+          "month",
+          "run_id"
+        ]
+      },
+      "listed_run_differs": {
+        "text": "Run {run_id} is listed with other values in the run lists of two months.",
+        "placeholders": [
+          "run_id"
+        ]
+      },
+      "run_statement_not_listed": {
+        "text": "The run statement of run {run_id} is not listed with an end in the run list for {month}.",
+        "placeholders": [
+          "month",
+          "run_id"
+        ]
+      },
+      "listed_statement_differs": {
+        "text": "The run list for {month} lists another run statement for run {run_id}.",
+        "placeholders": [
+          "month",
+          "run_id"
+        ]
+      },
+      "listed_run_differs_from_its_statement": {
+        "text": "The run list for {month} lists run {run_id} with other values than its run statement.",
+        "placeholders": [
+          "month",
+          "run_id"
+        ]
+      },
+      "run_statement_of_another_organization": {
+        "text": "The run statement of run {run_id} names another organization than the run list.",
+        "placeholders": [
+          "run_id"
+        ]
+      },
+      "run_statement_of_another_server": {
+        "text": "The run statement of run {run_id} names another server than the run list.",
+        "placeholders": [
+          "run_id"
+        ]
+      },
+      "statement_names_another_run_list": {
+        "text": "The run statement of run {run_id} names a run list for {month} other than the one held: two signed histories exist for this month.",
+        "placeholders": [
+          "month",
+          "run_id"
+        ]
+      },
+      "run_statement_before_the_first_run_list": {
+        "text": "The run statement of run {run_id} is of a run that ended before the organization's first run list.",
+        "placeholders": [
+          "run_id"
+        ]
+      },
+      "record_run_not_listed": {
+        "text": "The record of unit {unit} places run {run_id} in {month}, and the run list for {month} does not list it.",
+        "placeholders": [
+          "month",
+          "run_id",
+          "unit"
+        ]
+      },
+      "listed_run_differs_from_its_record": {
+        "text": "The run list for {month} lists run {run_id} with another environment or production flag than its record.",
+        "placeholders": [
+          "month",
+          "run_id"
+        ]
+      },
+      "listed_run_not_packaged": {
+        "text": "Run {run_id} is listed as ended in the package's period with a run statement and is not in the package.",
+        "placeholders": [
+          "run_id"
+        ]
+      },
+      "packaged_run_not_listed": {
+        "text": "Run {run_id} is in the package and the run list for {month} does not list it with an end.",
+        "placeholders": [
+          "month",
+          "run_id"
+        ]
+      },
+      "run_list_file_refused": {
+        "text": "The run list file {path} is refused.",
+        "placeholders": [
+          "path"
+        ]
+      },
+      "run_list_not_its_month": {
+        "text": "The run list file {path} holds the run list of another month than its name gives.",
+        "placeholders": [
+          "path"
+        ]
+      },
+      "run_list_left_out_of_package": {
+        "text": "The run list for {month}, issued before the package, is not in the package.",
+        "placeholders": [
+          "month"
+        ]
+      },
+      "statement_decided_after_the_cut": {
+        "text": "The run list for {month} lists run {run_id} as not decided at the cut; its run statement was signed later.",
+        "placeholders": [
+          "month",
+          "run_id"
+        ]
+      },
+      "statement_names_an_older_run_list": {
+        "text": "The run statement of run {run_id} names no run list, or one older than the run list for {month}, which was issued before the run ended.",
+        "placeholders": [
+          "month",
+          "run_id"
+        ]
+      }
+    },
+    "no_statement_reasons": {
+      "contract_cannot_state_the_run": {
+        "text": "The run's data cannot be written as a run statement this contract reads.",
+        "placeholders": []
+      },
+      "integrity_check_failed": {
+        "text": "Data the run statement would rest on did not match, or was missing from, what the server had recorded, so the server signed nothing.",
+        "placeholders": []
+      },
+      "no_valid_signing_key": {
+        "text": "The server held no run statement key that was trusted and valid when the run ended.",
+        "placeholders": []
+      },
+      "signing_failed": {
+        "text": "The server could not sign a run statement that verifies.",
+        "placeholders": []
+      },
+      "statement_not_decided_at_the_cut": {
+        "text": "The server had not signed or withheld the run's statement when the month was cut.",
+        "placeholders": []
+      }
+    },
+    "open_at_the_period_end": {
+      "text": "The run was still open at the month's end.",
+      "placeholders": []
+    },
+    "too_many_runs_to_list": {
+      "text": "The run list for this month names no runs: the server counted {run_count}, more than a run list names.",
+      "placeholders": [
+        "run_count"
+      ]
+    },
+    "signed_by": {
+      "iltero": {
+        "text": "The run list is signed by Iltero's key {key_id}; the list of trusted keys checked has the digest {trust_data_digest}.",
+        "placeholders": [
+          "key_id",
+          "trust_data_digest"
+        ]
+      },
+      "operator": {
+        "text": "The run list is signed by {operator}'s server, key {key_id}, which the operator trust file {operator_file} lists ({trust_data_digest}); Iltero did not sign it.",
+        "placeholders": [
+          "key_id",
+          "operator",
+          "operator_file",
+          "trust_data_digest"
+        ]
+      }
+    },
+    "replaced_run_list": {
+      "signing_key_revoked": {
+        "text": "The server states that this run list replaces the run list it names by its digest {replaced_digest}, signed with key {replaced_key_id}. The verifier checked that this key is a trusted run list key of the same server that was revoked, but did not compare the two run lists unless both were given.",
+        "placeholders": [
+          "replaced_digest",
+          "replaced_key_id"
+        ]
+      }
+    },
+    "first_run_list": {
+      "text": "This is the organization's first run list: no run list comes before it.",
+      "placeholders": []
+    }
+  }
+}

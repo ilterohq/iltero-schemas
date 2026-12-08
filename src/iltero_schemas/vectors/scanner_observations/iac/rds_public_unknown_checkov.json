@@ -1,0 +1,342 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "ScannerObservations",
+  "tool": "checkov",
+  "tool_version": "3.4.3",
+  "ran_by": "pipeline",
+  "rules_digest": null,
+  "configuration_digest": null,
+  "report_digest": "sha256:15ff1c739d5f754f37226dd1c529ec1c07be79fa7961a81c79441dc675e8574f",
+  "kept_plan_digest": "sha256:810e950aeb0dfe891223b1c2df9f58de1b1c2e2e70f153a9ddbb5572663c5d92",
+  "input_kinds": [
+    "plan"
+  ],
+  "malformed_results": 0,
+  "redacted_results": 0,
+  "results_about_other_inputs": 0,
+  "results_about_an_account_or_region": 0,
+  "results_of_unmapped_checks": 0,
+  "failures_about_an_account_or_region": [],
+  "written_configuration_results": 0,
+  "tool_parsing_errors": 0,
+  "results_not_listed": 0,
+  "results": [
+    {
+      "rule_id": "CKV2_AWS_30",
+      "tool_status": "FAILED",
+      "decision": "fail",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "engine",
+        "parameter/*/name",
+        "resource_type"
+      ]
+    },
+    {
+      "rule_id": "CKV2_AWS_60",
+      "tool_status": "FAILED",
+      "decision": "fail",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "copy_tags_to_snapshot",
+        "engine"
+      ]
+    },
+    {
+      "rule_id": "CKV2_AWS_64",
+      "tool_status": "FAILED",
+      "decision": "fail",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_kms_key.example",
+      "plan_address": "aws_kms_key.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "policy",
+        "resource_type"
+      ]
+    },
+    {
+      "rule_id": "CKV2_AWS_69",
+      "tool_status": "PASSED",
+      "decision": "pass",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "family",
+        "parameter[?(@/name=='db2comm')]/value",
+        "parameter[?(@/name=='rds/force_ssl')]/value",
+        "parameter[?(@/name=='require_secure_transport')]/value",
+        "resource_type"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_118",
+      "tool_status": "FAILED",
+      "decision": "fail",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "monitoring_interval"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_129",
+      "tool_status": "FAILED",
+      "decision": "fail",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "enabled_cloudwatch_logs_exports/[0]"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_133",
+      "tool_status": "PASSED",
+      "decision": "pass",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "backup_retention_period"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_157",
+      "tool_status": "FAILED",
+      "decision": "fail",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "multi_az"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_16",
+      "tool_status": "PASSED",
+      "decision": "pass",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "storage_encrypted"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_161",
+      "tool_status": "FAILED",
+      "decision": "fail",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "iam_database_authentication_enabled"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_17",
+      "tool_status": "PASSED",
+      "decision": "pass",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "publicly_accessible"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_211",
+      "tool_status": "PASSED",
+      "decision": "pass",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "ca_cert_identifier"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_226",
+      "tool_status": "PASSED",
+      "decision": "pass",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "auto_minor_version_upgrade"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_227",
+      "tool_status": "PASSED",
+      "decision": "pass",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_kms_key.example",
+      "plan_address": "aws_kms_key.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "is_enabled"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_293",
+      "tool_status": "FAILED",
+      "decision": "fail",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "deletion_protection"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_33",
+      "tool_status": "PASSED",
+      "decision": "pass",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_kms_key.example",
+      "plan_address": "aws_kms_key.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": []
+    },
+    {
+      "rule_id": "CKV_AWS_353",
+      "tool_status": "FAILED",
+      "decision": "fail",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "performance_insights_enabled"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_354",
+      "tool_status": "PASSED",
+      "decision": "pass",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "performance_insights_kms_key_id"
+      ]
+    },
+    {
+      "rule_id": "CKV_AWS_388",
+      "tool_status": "PASSED",
+      "decision": "pass",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_db_instance.example",
+      "plan_address": "aws_db_instance.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": []
+    },
+    {
+      "rule_id": "CKV_AWS_41",
+      "tool_status": "PASSED",
+      "decision": "pass",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws.default",
+      "plan_address": null,
+      "unresolved_reason": "not_in_plan",
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": []
+    },
+    {
+      "rule_id": "CKV_AWS_7",
+      "tool_status": "FAILED",
+      "decision": "fail",
+      "suppressed": false,
+      "input_kind": "plan",
+      "scanner_address": "aws_kms_key.example",
+      "plan_address": "aws_kms_key.example",
+      "unresolved_reason": null,
+      "connected_scanner_address": null,
+      "connected_plan_address": null,
+      "evaluated_keys": [
+        "enable_key_rotation"
+      ]
+    }
+  ]
+}

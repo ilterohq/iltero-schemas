@@ -1,0 +1,14 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: VEC.COMMON.ARTIFACT.TEST.READS_TESTS
+  version: "1.0.0"
+  title: An assertion about any change, at plan about an artifact, that reads the test reports
+spec:
+  change_type: null
+  stage: plan
+  target:
+    kind: artifact
+  assert:
+    exists:
+      in: tests

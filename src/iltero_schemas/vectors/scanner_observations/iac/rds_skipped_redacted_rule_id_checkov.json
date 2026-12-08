@@ -1,0 +1,40 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "configuration_digest": null,
+  "input_kinds": [
+    "plan"
+  ],
+  "kept_plan_digest": "sha256:6e0c8154ecf5aedcdf41af1e82860df130b005fdfd1b4e4e2b3fafa62e83c783",
+  "kind": "ScannerObservations",
+  "malformed_results": 0,
+  "ran_by": "pipeline",
+  "redacted_results": 1,
+  "report_digest": "sha256:8dffeddcefa8a09d82f2da0e79e5f2f9436687bd274afe9ed1cce889ad718303",
+  "results": [
+    {
+      "connected_plan_address": null,
+      "connected_scanner_address": null,
+      "decision": null,
+      "evaluated_keys": [
+        "storage_encrypted"
+      ],
+      "input_kind": "plan",
+      "plan_address": "aws_db_instance.noncompliant",
+      "rule_id": "CKV_AWS_16",
+      "scanner_address": "aws_db_instance.noncompliant",
+      "suppressed": true,
+      "tool_status": "SKIPPED",
+      "unresolved_reason": null
+    }
+  ],
+  "results_about_other_inputs": 0,
+  "results_not_listed": 0,
+  "rules_digest": null,
+  "tool": "checkov",
+  "tool_parsing_errors": 0,
+  "tool_version": "3.3.8",
+  "written_configuration_results": 0,
+  "results_about_an_account_or_region": 0,
+  "failures_about_an_account_or_region": [],
+  "results_of_unmapped_checks": 0
+}

@@ -1,0 +1,1234 @@
+[
+  {
+    "name": "scanner_verdict_edited_to_pass",
+    "set_record": {
+      "/events/8/evaluation/status": "pass"
+    },
+    "problems": [
+      [
+        "events.8.evaluation",
+        "is not the verdict its scanner's results give"
+      ]
+    ]
+  },
+  {
+    "name": "scanner_evaluation_left_out",
+    "set_record": {
+      "/events": [
+        {
+          "assertion": {
+            "digest": "sha256:ec6df87595883ffe18ae330382951dcb2c13d8df456106d455a2ad02c49f2b14",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
+            "version": "1.0.0"
+          },
+          "evaluation": {
+            "activity": "iac_change",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": 3,
+                  "clause": "assert",
+                  "expected": 7,
+                  "index": 0,
+                  "op": "greater_than_or_equal",
+                  "path": "resource.after.backup_retention_period",
+                  "status": "false"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            },
+            "policy_reason": "assert: false; resource.after.backup_retention_period greater_than_or_equal is false",
+            "stage": "plan",
+            "status": "fail",
+            "status_detail": null,
+            "status_reason": null
+          },
+          "observed_at": "2026-09-22T13:00:13.568Z",
+          "provenance": {
+            "assertion_source": "contract_starter",
+            "assertion_source_digest": "sha256:f8348f5fc3e49c609ec75513e6b90d059276465c22ed5ba14f39afaae3b7031c",
+            "bundle": {
+              "content_digest": null,
+              "key_id": null,
+              "kind": "local_bundle",
+              "tarball_digest": "sha256:734a4a2ace18acf9653c8fb9907668e131f357df777548bdd7cf58a0026a352a"
+            },
+            "checked_content": {
+              "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
+              "digest_version": "redacted-1",
+              "kind": "plan",
+              "tool": "terraform"
+            },
+            "compiled_digest": "sha256:3cf5eec9f5231eefb992810bc9662658a4e3f9e1338e9090d2f18ad168d0d96a",
+            "compiler": {
+              "contract_digest": null,
+              "contract_version": "0.1.0",
+              "install": "editable",
+              "version": "1.0.0"
+            },
+            "evaluator": {
+              "digest": "sha256:69da5179ee403d10fa11bab6cfb4ffb0d23dba5f9b682fa977db772a1da5670f",
+              "engine": "opa",
+              "limits": {
+                "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+                "evaluations_per_process": 64,
+                "max_output_bytes": 1054720,
+                "memory_limit": {
+                  "bytes": 536870912,
+                  "enforced": true,
+                  "kind": "rlimit_data"
+                },
+                "platform": "linux-x86_64",
+                "timeout_seconds": 60
+              },
+              "version": "1.20.2"
+            },
+            "executor": {
+              "ci_run_id": null,
+              "provider": "local",
+              "type": "human"
+            },
+            "served_by": null,
+            "input_digest": "sha256:1eebe98f03a1491d4a2e616c1ce19e581d2d8b8d84f089a5013af843ddb352f4",
+            "run": {
+              "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
+              "unit": "root"
+            },
+            "scanner_checks": null,
+            "source_commit": "c84e7a1000000000000000000000000000000000"
+          },
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "root"
+                },
+                "value": "aws_db_instance.payments"
+              }
+            ],
+            "key": "sha256:b4a6e085a27299da641df0f6014d58551f6af1a059c92d76e75d8ac3b1cba193",
+            "kind": "resource"
+          }
+        },
+        {
+          "assertion": {
+            "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+            "version": "1.0.0"
+          },
+          "evaluation": {
+            "activity": "iac_change",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            },
+            "policy_reason": "assert: true",
+            "stage": "plan",
+            "status": "pass",
+            "status_detail": null,
+            "status_reason": null
+          },
+          "observed_at": "2026-09-22T13:00:13.568Z",
+          "provenance": {
+            "assertion_source": "contract_starter",
+            "assertion_source_digest": "sha256:21d16d3264d41c50115499847e4f6a29a25894c87926b5c6f38a256ec5523af1",
+            "bundle": {
+              "content_digest": null,
+              "key_id": null,
+              "kind": "local_bundle",
+              "tarball_digest": "sha256:734a4a2ace18acf9653c8fb9907668e131f357df777548bdd7cf58a0026a352a"
+            },
+            "checked_content": {
+              "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
+              "digest_version": "redacted-1",
+              "kind": "plan",
+              "tool": "terraform"
+            },
+            "compiled_digest": "sha256:a06ca4d8c161af811f625dbea12e177c6f1c040a2288a3546db1b2beec7e1c08",
+            "compiler": {
+              "contract_digest": null,
+              "contract_version": "0.1.0",
+              "install": "editable",
+              "version": "1.0.0"
+            },
+            "evaluator": {
+              "digest": "sha256:69da5179ee403d10fa11bab6cfb4ffb0d23dba5f9b682fa977db772a1da5670f",
+              "engine": "opa",
+              "limits": {
+                "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+                "evaluations_per_process": 64,
+                "max_output_bytes": 1054720,
+                "memory_limit": {
+                  "bytes": 536870912,
+                  "enforced": true,
+                  "kind": "rlimit_data"
+                },
+                "platform": "linux-x86_64",
+                "timeout_seconds": 60
+              },
+              "version": "1.20.2"
+            },
+            "executor": {
+              "ci_run_id": null,
+              "provider": "local",
+              "type": "human"
+            },
+            "served_by": null,
+            "input_digest": "sha256:b00dfe6a455bf00c5d5940ca433c31839b02bccac3852ca955d04777ef99d612",
+            "run": {
+              "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
+              "unit": "root"
+            },
+            "scanner_checks": null,
+            "source_commit": "c84e7a1000000000000000000000000000000000"
+          },
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "root"
+                },
+                "value": "aws_db_instance.payments"
+              }
+            ],
+            "key": "sha256:b4a6e085a27299da641df0f6014d58551f6af1a059c92d76e75d8ac3b1cba193",
+            "kind": "resource"
+          }
+        },
+        {
+          "assertion": {
+            "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+            "version": "1.0.0"
+          },
+          "evaluation": {
+            "activity": "iac_change",
+            "observations": null,
+            "policy_reason": null,
+            "stage": "plan",
+            "status": "pass",
+            "status_detail": null,
+            "status_reason": null
+          },
+          "observed_at": "2026-09-22T13:00:13.568Z",
+          "provenance": {
+            "assertion_source": "contract_starter",
+            "assertion_source_digest": "sha256:21d16d3264d41c50115499847e4f6a29a25894c87926b5c6f38a256ec5523af1",
+            "bundle": null,
+            "checked_content": {
+              "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
+              "digest_version": "redacted-1",
+              "kind": "plan",
+              "tool": "terraform"
+            },
+            "compiled_digest": null,
+            "compiler": null,
+            "evaluator": {
+              "engine": "checkov",
+              "failed_rule_ids": [],
+              "local_exception": null,
+              "result_addresses": [
+                "aws_db_instance.payments"
+              ],
+              "rule_ids": [
+                "CKV_AWS_17"
+              ],
+              "subject_match": "exact_address",
+              "undecided_rule_ids": [],
+              "unknown_paths": [],
+              "version": "3.3.8"
+            },
+            "executor": {
+              "ci_run_id": null,
+              "provider": "local",
+              "type": "human"
+            },
+            "served_by": null,
+            "input_digest": "sha256:537aff4b21bee6e55a92e6ddffb7b7281d6c1fb6645e6474d2ad4aa0bdb0db53",
+            "run": {
+              "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
+              "unit": "root"
+            },
+            "scanner_checks": {
+              "digest": "sha256:ae42e8f9a86ba93a7002aafaa1c29d439c0716012181f60e4eecf7c04b196aac"
+            },
+            "source_commit": "c84e7a1000000000000000000000000000000000"
+          },
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "root"
+                },
+                "value": "aws_db_instance.payments"
+              }
+            ],
+            "key": "sha256:b4a6e085a27299da641df0f6014d58551f6af1a059c92d76e75d8ac3b1cba193",
+            "kind": "resource"
+          }
+        },
+        {
+          "assertion": {
+            "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+            "version": "1.0.0"
+          },
+          "evaluation": {
+            "activity": "iac_change",
+            "observations": null,
+            "policy_reason": null,
+            "stage": "plan",
+            "status": "not_evaluated",
+            "status_detail": null,
+            "status_reason": "no_result_of_the_mapped_checks"
+          },
+          "observed_at": "2026-09-22T13:00:13.568Z",
+          "provenance": {
+            "assertion_source": "contract_starter",
+            "assertion_source_digest": "sha256:21d16d3264d41c50115499847e4f6a29a25894c87926b5c6f38a256ec5523af1",
+            "bundle": null,
+            "checked_content": {
+              "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
+              "digest_version": "redacted-1",
+              "kind": "plan",
+              "tool": "terraform"
+            },
+            "compiled_digest": null,
+            "compiler": null,
+            "evaluator": {
+              "engine": "trivy",
+              "failed_rule_ids": [],
+              "local_exception": null,
+              "result_addresses": [],
+              "rule_ids": [
+                "AWS-0180"
+              ],
+              "subject_match": "exact_address",
+              "undecided_rule_ids": [
+                "AWS-0180"
+              ],
+              "unknown_paths": [],
+              "version": "0.72.0"
+            },
+            "executor": {
+              "ci_run_id": null,
+              "provider": "local",
+              "type": "human"
+            },
+            "served_by": null,
+            "input_digest": "sha256:822a333698c1314770058cfd3f7ae6432b3ee2fe6781361cd83148fdfff3fd62",
+            "run": {
+              "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
+              "unit": "root"
+            },
+            "scanner_checks": {
+              "digest": "sha256:b939196bff6c1e05eed3169b43afcf5a4c40cd624965566248756943986e0fab"
+            },
+            "source_commit": "c84e7a1000000000000000000000000000000000"
+          },
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "root"
+                },
+                "value": "aws_db_instance.payments"
+              }
+            ],
+            "key": "sha256:b4a6e085a27299da641df0f6014d58551f6af1a059c92d76e75d8ac3b1cba193",
+            "kind": "resource"
+          }
+        },
+        {
+          "assertion": {
+            "digest": "sha256:b1e56effe69a6d208a046913031105c3f9cecb110970c160b8addde03bd04767",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+            "version": "1.0.0"
+          },
+          "evaluation": {
+            "activity": "iac_change",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "when",
+                  "expected": true,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "organization_scope.environment.production",
+                  "status": "unknown"
+                },
+                {
+                  "actual": true,
+                  "clause": "assert",
+                  "expected": true,
+                  "index": 1,
+                  "op": "equal",
+                  "path": "resource.after.storage_encrypted",
+                  "status": "true"
+                },
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 2,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                },
+                {
+                  "actual": 3,
+                  "clause": "assert",
+                  "expected": 7,
+                  "index": 3,
+                  "op": "greater_than_or_equal",
+                  "path": "resource.after.backup_retention_period",
+                  "status": "false"
+                },
+                {
+                  "actual": "db.t3.micro",
+                  "clause": "assert",
+                  "expected": [
+                    "db.t3.micro",
+                    "db.t3.small"
+                  ],
+                  "index": 4,
+                  "op": "not_in",
+                  "path": "resource.after.instance_class",
+                  "status": "false"
+                }
+              ],
+              "unknown": {
+                "path": "organization_scope.environment.production",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": "unknown"
+            },
+            "policy_reason": "organization_scope.environment.production: not_supplied_by_the_server",
+            "stage": "plan",
+            "status": "unknown",
+            "status_detail": null,
+            "status_reason": "not_supplied_by_the_server"
+          },
+          "observed_at": "2026-09-22T13:00:13.568Z",
+          "provenance": {
+            "assertion_source": "contract_starter",
+            "assertion_source_digest": "sha256:2a2ef911b1530e49f3062ae77ff50f1fa314b77bb7a205474b75d9b81cfd8287",
+            "bundle": {
+              "content_digest": null,
+              "key_id": null,
+              "kind": "local_bundle",
+              "tarball_digest": "sha256:734a4a2ace18acf9653c8fb9907668e131f357df777548bdd7cf58a0026a352a"
+            },
+            "checked_content": {
+              "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
+              "digest_version": "redacted-1",
+              "kind": "plan",
+              "tool": "terraform"
+            },
+            "compiled_digest": "sha256:51f82229ebc4e4202d51d78b6c5ef81a414a4d5adeb153f6081c492dbb5c392b",
+            "compiler": {
+              "contract_digest": null,
+              "contract_version": "0.1.0",
+              "install": "editable",
+              "version": "1.0.0"
+            },
+            "evaluator": {
+              "digest": "sha256:69da5179ee403d10fa11bab6cfb4ffb0d23dba5f9b682fa977db772a1da5670f",
+              "engine": "opa",
+              "limits": {
+                "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+                "evaluations_per_process": 64,
+                "max_output_bytes": 1054720,
+                "memory_limit": {
+                  "bytes": 536870912,
+                  "enforced": true,
+                  "kind": "rlimit_data"
+                },
+                "platform": "linux-x86_64",
+                "timeout_seconds": 60
+              },
+              "version": "1.20.2"
+            },
+            "executor": {
+              "ci_run_id": null,
+              "provider": "local",
+              "type": "human"
+            },
+            "served_by": null,
+            "input_digest": "sha256:73b45673944ab1c426c822d9a474fdce7e16df8e52a4f5708581194152b852ef",
+            "run": {
+              "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
+              "unit": "root"
+            },
+            "scanner_checks": null,
+            "source_commit": "c84e7a1000000000000000000000000000000000"
+          },
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "root"
+                },
+                "value": "aws_db_instance.payments"
+              }
+            ],
+            "key": "sha256:b4a6e085a27299da641df0f6014d58551f6af1a059c92d76e75d8ac3b1cba193",
+            "kind": "resource"
+          }
+        },
+        {
+          "assertion": {
+            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "version": "1.0.0"
+          },
+          "evaluation": {
+            "activity": "iac_change",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": true,
+                  "clause": "assert",
+                  "expected": true,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.storage_encrypted",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            },
+            "policy_reason": "assert: true",
+            "stage": "plan",
+            "status": "pass",
+            "status_detail": null,
+            "status_reason": null
+          },
+          "observed_at": "2026-09-22T13:00:13.568Z",
+          "provenance": {
+            "assertion_source": "contract_starter",
+            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "bundle": {
+              "content_digest": null,
+              "key_id": null,
+              "kind": "local_bundle",
+              "tarball_digest": "sha256:734a4a2ace18acf9653c8fb9907668e131f357df777548bdd7cf58a0026a352a"
+            },
+            "checked_content": {
+              "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
+              "digest_version": "redacted-1",
+              "kind": "plan",
+              "tool": "terraform"
+            },
+            "compiled_digest": "sha256:a392a1cbafed3db3556da8ae1caa00cc0fed7d107831e5bd46a7ac29236ecc30",
+            "compiler": {
+              "contract_digest": null,
+              "contract_version": "0.1.0",
+              "install": "editable",
+              "version": "1.0.0"
+            },
+            "evaluator": {
+              "digest": "sha256:69da5179ee403d10fa11bab6cfb4ffb0d23dba5f9b682fa977db772a1da5670f",
+              "engine": "opa",
+              "limits": {
+                "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+                "evaluations_per_process": 64,
+                "max_output_bytes": 1054720,
+                "memory_limit": {
+                  "bytes": 536870912,
+                  "enforced": true,
+                  "kind": "rlimit_data"
+                },
+                "platform": "linux-x86_64",
+                "timeout_seconds": 60
+              },
+              "version": "1.20.2"
+            },
+            "executor": {
+              "ci_run_id": null,
+              "provider": "local",
+              "type": "human"
+            },
+            "served_by": null,
+            "input_digest": "sha256:9f1daa130e8c88d9ce4238c961ff581ca3ef0dadf79ac9d2d3273a9475c7d5fd",
+            "run": {
+              "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
+              "unit": "root"
+            },
+            "scanner_checks": null,
+            "source_commit": "c84e7a1000000000000000000000000000000000"
+          },
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "root"
+                },
+                "value": "aws_db_instance.payments"
+              }
+            ],
+            "key": "sha256:b4a6e085a27299da641df0f6014d58551f6af1a059c92d76e75d8ac3b1cba193",
+            "kind": "resource"
+          }
+        },
+        {
+          "assertion": {
+            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "version": "1.0.0"
+          },
+          "evaluation": {
+            "activity": "iac_change",
+            "observations": null,
+            "policy_reason": null,
+            "stage": "plan",
+            "status": "pass",
+            "status_detail": null,
+            "status_reason": null
+          },
+          "observed_at": "2026-09-22T13:00:13.568Z",
+          "provenance": {
+            "assertion_source": "contract_starter",
+            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "bundle": null,
+            "checked_content": {
+              "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
+              "digest_version": "redacted-1",
+              "kind": "plan",
+              "tool": "terraform"
+            },
+            "compiled_digest": null,
+            "compiler": null,
+            "evaluator": {
+              "engine": "checkov",
+              "failed_rule_ids": [],
+              "local_exception": null,
+              "result_addresses": [
+                "aws_db_instance.payments"
+              ],
+              "rule_ids": [
+                "CKV_AWS_16"
+              ],
+              "subject_match": "exact_address",
+              "undecided_rule_ids": [],
+              "unknown_paths": [],
+              "version": "3.3.8"
+            },
+            "executor": {
+              "ci_run_id": null,
+              "provider": "local",
+              "type": "human"
+            },
+            "served_by": null,
+            "input_digest": "sha256:537aff4b21bee6e55a92e6ddffb7b7281d6c1fb6645e6474d2ad4aa0bdb0db53",
+            "run": {
+              "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
+              "unit": "root"
+            },
+            "scanner_checks": {
+              "digest": "sha256:3d3ec66357f18ff50ad18fe2684a7e0a2091eea7e851b5e4ff4082ce1d26d7d2"
+            },
+            "source_commit": "c84e7a1000000000000000000000000000000000"
+          },
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "root"
+                },
+                "value": "aws_db_instance.payments"
+              }
+            ],
+            "key": "sha256:b4a6e085a27299da641df0f6014d58551f6af1a059c92d76e75d8ac3b1cba193",
+            "kind": "resource"
+          }
+        },
+        {
+          "assertion": {
+            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "version": "1.0.0"
+          },
+          "evaluation": {
+            "activity": "iac_change",
+            "observations": null,
+            "policy_reason": null,
+            "stage": "plan",
+            "status": "not_evaluated",
+            "status_detail": null,
+            "status_reason": "no_result_of_the_mapped_checks"
+          },
+          "observed_at": "2026-09-22T13:00:13.568Z",
+          "provenance": {
+            "assertion_source": "contract_starter",
+            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "bundle": null,
+            "checked_content": {
+              "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
+              "digest_version": "redacted-1",
+              "kind": "plan",
+              "tool": "terraform"
+            },
+            "compiled_digest": null,
+            "compiler": null,
+            "evaluator": {
+              "engine": "trivy",
+              "failed_rule_ids": [],
+              "local_exception": null,
+              "result_addresses": [],
+              "rule_ids": [
+                "AWS-0080"
+              ],
+              "subject_match": "exact_address",
+              "undecided_rule_ids": [
+                "AWS-0080"
+              ],
+              "unknown_paths": [],
+              "version": "0.72.0"
+            },
+            "executor": {
+              "ci_run_id": null,
+              "provider": "local",
+              "type": "human"
+            },
+            "served_by": null,
+            "input_digest": "sha256:822a333698c1314770058cfd3f7ae6432b3ee2fe6781361cd83148fdfff3fd62",
+            "run": {
+              "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
+              "unit": "root"
+            },
+            "scanner_checks": {
+              "digest": "sha256:da0b8b6f9a339682320f71a69f7eb8fc6168f1f7169ddc37b9853959ab060a93"
+            },
+            "source_commit": "c84e7a1000000000000000000000000000000000"
+          },
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "root"
+                },
+                "value": "aws_db_instance.payments"
+              }
+            ],
+            "key": "sha256:b4a6e085a27299da641df0f6014d58551f6af1a059c92d76e75d8ac3b1cba193",
+            "kind": "resource"
+          }
+        },
+        {
+          "assertion": {
+            "digest": "sha256:662db1ad89b2b03393462c174da22739ed5e8a0226f13e40cbc23282d0fd0c57",
+            "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+            "version": "1.0.0"
+          },
+          "evaluation": {
+            "activity": "iac_change",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": {
+                    "count": 3,
+                    "type": "array"
+                  },
+                  "clause": "assert",
+                  "expected": null,
+                  "index": 0,
+                  "matched": 0,
+                  "op": "exists",
+                  "path": "resource.related",
+                  "status": "false"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            },
+            "policy_reason": "assert: false; resource.related exists is false",
+            "stage": "plan",
+            "status": "fail",
+            "status_detail": null,
+            "status_reason": null
+          },
+          "observed_at": "2026-09-22T13:00:13.568Z",
+          "provenance": {
+            "assertion_source": "contract_starter",
+            "assertion_source_digest": "sha256:7c96ba7d5c37ce6a22c3e0965bcbb7af5e543ea3ea3731657c32fbb3886a926d",
+            "bundle": {
+              "content_digest": null,
+              "key_id": null,
+              "kind": "local_bundle",
+              "tarball_digest": "sha256:734a4a2ace18acf9653c8fb9907668e131f357df777548bdd7cf58a0026a352a"
+            },
+            "checked_content": {
+              "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
+              "digest_version": "redacted-1",
+              "kind": "plan",
+              "tool": "terraform"
+            },
+            "compiled_digest": "sha256:79e6c5591d20d8fe74c9993b777d8b627d50836e9b170618c8a1d873e7a0c3fd",
+            "compiler": {
+              "contract_digest": null,
+              "contract_version": "0.1.0",
+              "install": "editable",
+              "version": "1.0.0"
+            },
+            "evaluator": {
+              "digest": "sha256:69da5179ee403d10fa11bab6cfb4ffb0d23dba5f9b682fa977db772a1da5670f",
+              "engine": "opa",
+              "limits": {
+                "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+                "evaluations_per_process": 64,
+                "max_output_bytes": 1054720,
+                "memory_limit": {
+                  "bytes": 536870912,
+                  "enforced": true,
+                  "kind": "rlimit_data"
+                },
+                "platform": "linux-x86_64",
+                "timeout_seconds": 60
+              },
+              "version": "1.20.2"
+            },
+            "executor": {
+              "ci_run_id": null,
+              "provider": "local",
+              "type": "human"
+            },
+            "served_by": null,
+            "input_digest": "sha256:22975249411cc10ca53b5df31e5b5fb69778c3bf8875c2b698f427f207bfa7ce",
+            "run": {
+              "id": "be477ff2-92cb-561b-ae23-45f44dfb71de",
+              "unit": "root"
+            },
+            "scanner_checks": null,
+            "source_commit": "c84e7a1000000000000000000000000000000000"
+          },
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "root"
+                },
+                "value": "aws_s3_bucket.logs"
+              }
+            ],
+            "key": "sha256:15e2b99b7bed7f56ca8cac008e9a365e61fa04beb3f98e501b2bcd046e63a826",
+            "kind": "resource"
+          }
+        }
+      ],
+      "/stages/plan/events/count": 9
+    },
+    "problems": [
+      [
+        "stages.plan.scanners",
+        "keeps a checkov report that gives an evaluation the record lacks"
+      ]
+    ]
+  },
+  {
+    "name": "evaluator_of_another_assertion",
+    "set_record": {
+      "/events/2/provenance/scanner_checks/digest": "sha256:3d3ec66357f18ff50ad18fe2684a7e0a2091eea7e851b5e4ff4082ce1d26d7d2"
+    },
+    "problems": [
+      [
+        "events.2.provenance.scanner_checks",
+        "names a scanner checks entry of another assertion"
+      ]
+    ]
+  },
+  {
+    "name": "other_checks_than_the_scanner_checks_entry",
+    "set_record": {
+      "/events/2/provenance/evaluator/rule_ids": [
+        "CKV_AWS_16"
+      ]
+    },
+    "problems": [
+      [
+        "events.2.provenance.evaluator",
+        "names other checks, or another match, than its scanner checks entry"
+      ]
+    ]
+  },
+  {
+    "name": "resource_the_plan_does_not_say_configures_the_subject",
+    "set_record": {
+      "/events/8/provenance/evaluator/result_addresses": [
+        "aws_s3_bucket.logs"
+      ]
+    },
+    "problems": [
+      [
+        "events.8.provenance.evaluator",
+        "does not name the checks, resources and unknown paths its verdict rests on"
+      ]
+    ]
+  },
+  {
+    "name": "failing_check_left_out",
+    "set_record": {
+      "/events/8/provenance/evaluator/failed_rule_ids": []
+    },
+    "problems": [
+      [
+        "events.8.provenance.evaluator",
+        "does not name the checks, resources and unknown paths its verdict rests on"
+      ]
+    ]
+  },
+  {
+    "name": "report_counted_wrong",
+    "set_record": {
+      "/stages/plan/scanners/reports/0/results_read": 1
+    },
+    "problems": [
+      [
+        "stages.plan.scanners.reports.0",
+        "does not count what its observations hold"
+      ],
+      [
+        "events.2.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.5.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.8.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ]
+    ]
+  },
+  {
+    "name": "report_counts_results_not_listed_wrong",
+    "set_record": {
+      "/stages/plan/scanners/reports/0/results_not_listed": 1
+    },
+    "problems": [
+      [
+        "stages.plan.scanners.reports.0",
+        "does not count what its observations hold"
+      ],
+      [
+        "events.2.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.5.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.8.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ]
+    ]
+  },
+  {
+    "name": "scanner_check_mapping_copy_not_given",
+    "drop_file": [
+      [
+        "scanner_check_mappings",
+        "units/root/plan/scanner-check-mapping.json"
+      ]
+    ],
+    "problems": [
+      [
+        "stages.plan.scanners.scanner_check_mappings.1",
+        "is not given"
+      ]
+    ]
+  },
+  {
+    "name": "plan_not_given",
+    "drop_file": [
+      [
+        "plans",
+        "<plan>"
+      ]
+    ],
+    "problems": [
+      [
+        "stages.plan.scanners.reports.0",
+        "names observations of a plan that is not given"
+      ],
+      [
+        "stages.plan.scanners.reports.1",
+        "names observations of a plan that is not given"
+      ],
+      [
+        "events.2.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.3.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.5.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.6.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.8.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ]
+    ]
+  },
+  {
+    "name": "report_not_given",
+    "drop_file": [
+      [
+        "reports",
+        "sha256:537aff4b21bee6e55a92e6ddffb7b7281d6c1fb6645e6474d2ad4aa0bdb0db53"
+      ]
+    ],
+    "problems": [
+      [
+        "stages.plan.scanners.reports.0",
+        "names a report that is not given"
+      ],
+      [
+        "events.2.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.5.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.8.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ]
+    ]
+  },
+  {
+    "name": "assertion_document_not_given",
+    "drop_file": [
+      [
+        "assertions",
+        "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb"
+      ]
+    ],
+    "problems": [
+      [
+        "events.5.assertion",
+        "names an assertion document that is not given"
+      ],
+      [
+        "events.6.assertion",
+        "names an assertion document that is not given"
+      ],
+      [
+        "events.5.provenance.scanner_checks",
+        "names no scanner checks entry of its stage's scanner check mappings"
+      ],
+      [
+        "events.6.provenance.scanner_checks",
+        "names no scanner checks entry of its stage's scanner check mappings"
+      ]
+    ]
+  },
+  {
+    "name": "observations_that_are_not_the_reports",
+    "edit_file": [
+      [
+        "observations",
+        "units/root/plan/checkov-observations.json",
+        "/results/0/evaluated_keys",
+        []
+      ]
+    ],
+    "problems": [
+      [
+        "stages.plan.scanners.reports.0",
+        "names observations that are not the ones its report and plan give"
+      ],
+      [
+        "events.2.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.5.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.8.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ]
+    ]
+  },
+  {
+    "name": "plan_edited_after_it_was_kept",
+    "edit_file": [
+      [
+        "plans",
+        "<plan>",
+        "/resource_changes/0/change/after/storage_encrypted",
+        false
+      ]
+    ],
+    "problems": [
+      [
+        "stages.plan.scanners.reports.0",
+        "names observations of a plan other than the one the stage kept"
+      ],
+      [
+        "stages.plan.scanners.reports.1",
+        "names observations of a plan other than the one the stage kept"
+      ],
+      [
+        "events.2.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.3.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.5.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.6.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.8.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ]
+    ]
+  },
+  {
+    "name": "plan_that_is_not_a_plan",
+    "edit_file": [
+      [
+        "plans",
+        "<plan>",
+        "/resource_changes",
+        null
+      ]
+    ],
+    "problems": [
+      [
+        "stages.plan.scanners.reports.0",
+        "names observations of a plan other than the one the stage kept"
+      ],
+      [
+        "stages.plan.scanners.reports.1",
+        "names observations of a plan other than the one the stage kept"
+      ],
+      [
+        "events.2.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.3.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.5.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.6.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.8.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ]
+    ]
+  },
+  {
+    "name": "record_whose_report_and_its_kept_observations_name_different_runners",
+    "edit_file": [
+      [
+        "observations",
+        "units/root/plan/checkov-observations.json",
+        "/ran_by",
+        "iltero_cli"
+      ],
+      [
+        "observations",
+        "units/root/plan/checkov-observations.json",
+        "/configuration_digest",
+        "sha256:5a3f04485d5455eefdb9b2e91fe08fd1f320be653c2c37eddec363aaba9b75c0"
+      ]
+    ],
+    "problems": [
+      [
+        "stages.plan.scanners.reports.0",
+        "names observations of another report"
+      ],
+      [
+        "events.2.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.5.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.8.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ]
+    ]
+  },
+  {
+    "name": "record_whose_kept_observations_of_a_scanner_the_pipeline_ran_name_a_configuration",
+    "edit_file": [
+      [
+        "observations",
+        "units/root/plan/checkov-observations.json",
+        "/configuration_digest",
+        "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      ]
+    ],
+    "problems": [
+      [
+        "stages.plan.scanners.reports.0",
+        "names observations that are not given or are not observations"
+      ],
+      [
+        "events.2.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.5.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.8.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ]
+    ]
+  }
+]

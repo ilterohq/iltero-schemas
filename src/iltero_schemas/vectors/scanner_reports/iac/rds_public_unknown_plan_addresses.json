@@ -1,0 +1,4 @@
+[
+  "aws_db_instance.example",
+  "aws_kms_key.example"
+]

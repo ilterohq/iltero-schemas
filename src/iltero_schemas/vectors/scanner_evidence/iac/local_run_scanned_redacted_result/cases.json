@@ -1,0 +1,31 @@
+[
+  {
+    "name": "report_counting_its_redacted_result_as_malformed",
+    "set_record": {
+      "/stages/plan/scanners/reports/1/malformed_results": 1,
+      "/stages/plan/scanners/reports/1/redacted_results": 0
+    },
+    "problems": [
+      [
+        "stages.plan.scanners.reports.1",
+        "does not count what its observations hold"
+      ],
+      [
+        "events.1.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.11.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.16.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ],
+      [
+        "events.19.provenance.input_digest",
+        "names a report whose observations do not hold"
+      ]
+    ]
+  }
+]

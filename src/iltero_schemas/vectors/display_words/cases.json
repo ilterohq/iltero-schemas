@@ -1,0 +1,653 @@
+{
+  "cases": [
+    {
+      "name": "compliance_sentence",
+      "entry": "/always_shown/compliance",
+      "values": {},
+      "text": "A record says what was checked and how it came out; it never establishes compliance with a framework."
+    },
+    {
+      "name": "served_exception",
+      "entry": "/notes/served_exception",
+      "values": {
+        "exception": "EX-12",
+        "requester": "Sam Ortiz",
+        "approver": "A. Lee",
+        "reference_time": "2026-11-20T09:15:00.000Z",
+        "until": "2027-01-31"
+      },
+      "text": "Not met, excepted: EX-12, requested by Sam Ortiz, approved by A. Lee, in force at 2026-11-20T09:15:00.000Z by the server's clock, until 2027-01-31."
+    },
+    {
+      "name": "project_exception",
+      "entry": "/notes/project_exception",
+      "values": {
+        "exception": "LOCAL-3",
+        "approver": "platform-team",
+        "until": "2026-12-31"
+      },
+      "text": "Not met, excepted by the project's own file: LOCAL-3; the file names platform-team as approver, which nothing checks; until 2026-12-31."
+    },
+    {
+      "name": "suppression_covered_by_an_exception",
+      "entry": "/notes/suppressed_in_source_excepted",
+      "values": {
+        "exception": "LOCAL-4"
+      },
+      "text": "Not checked: suppressed in the source, covered by the project's exception LOCAL-4."
+    },
+    {
+      "name": "suppression_covered_by_no_exception",
+      "entry": "/notes/suppressed_in_source_not_excepted",
+      "values": {},
+      "text": "Not checked: suppressed in the source, covered by no exception."
+    },
+    {
+      "name": "near_miss_expired",
+      "entry": "/notes/no_exception_in_force/expired",
+      "values": {
+        "exception": "EX-12",
+        "expires_at": "2026-10-01"
+      },
+      "text": "Not met. Exception EX-12 expired on 2026-10-01."
+    },
+    {
+      "name": "near_miss_not_yet_in_force",
+      "entry": "/notes/no_exception_in_force/not_yet_in_force",
+      "values": {
+        "exception": "EX-13",
+        "starts_at": "2026-12-01"
+      },
+      "text": "Not met. Exception EX-13 is not yet in force: it starts on 2026-12-01."
+    },
+    {
+      "name": "near_miss_another_environment",
+      "entry": "/notes/no_exception_in_force/for_another_environment",
+      "values": {
+        "exception": "EX-14",
+        "exception_environment": "staging",
+        "environment": "production"
+      },
+      "text": "Not met. Exception EX-14 is for the environment staging, not production."
+    },
+    {
+      "name": "near_miss_no_environment",
+      "entry": "/notes/no_exception_in_force/run_names_no_environment",
+      "values": {
+        "exception": "EX-15",
+        "exception_environment": "production"
+      },
+      "text": "Not met. Exception EX-15 is for the environment production, and the run names no environment."
+    },
+    {
+      "name": "near_miss_another_version",
+      "entry": "/notes/no_exception_in_force/approved_for_another_document_of_the_assertion",
+      "values": {
+        "exception": "EX-16"
+      },
+      "text": "Not met. Exception EX-16 was approved for another version of this assertion."
+    },
+    {
+      "name": "near_miss_approved_later",
+      "entry": "/notes/no_exception_in_force/approved_after_the_reference_time",
+      "values": {
+        "exception": "EX-17",
+        "approved_at": "2026-11-20T10:00:00.000Z",
+        "reference_time": "2026-11-20T09:15:00.000Z"
+      },
+      "text": "Not met. Exception EX-17 was approved at 2026-11-20T10:00:00.000Z, after the stage's reference time 2026-11-20T09:15:00.000Z."
+    },
+    {
+      "name": "every_failure_excepted",
+      "entry": "/notes/every_failure_excepted",
+      "values": {},
+      "text": "Not met, every failure excepted: the gate let the pipeline go on."
+    },
+    {
+      "name": "advisory_let_through",
+      "entry": "/notes/advisory_let_through",
+      "values": {
+        "not_met": "3",
+        "undecided": "1"
+      },
+      "text": "Advisory: the gate let the pipeline go on despite results not met or undecided: 3 not met, 1 undecided."
+    },
+    {
+      "name": "incomplete_stopped",
+      "entry": "/notes/incomplete_stopped",
+      "values": {},
+      "text": "Incomplete: a required check was not made or its evaluator failed, so the gate stopped the pipeline, even in advisory mode."
+    },
+    {
+      "name": "trust_level_policy_enforced",
+      "entry": "/trust_levels/policy_enforced/reasons/run_statement",
+      "values": {},
+      "text": "The server that opened the run accepted this record and signed for it: a run statement it signed with a trusted key lists this record. This says the server accepted the record, not that what it records met its checks."
+    },
+    {
+      "name": "trust_level_local_run",
+      "entry": "/trust_levels/self_attested/reasons/run_opened_locally",
+      "values": {},
+      "text": "A local run, opened by the CLI, not by a server: only the record's writer vouches for it, and no server signs for it."
+    },
+    {
+      "name": "signed_by_iltero",
+      "entry": "/signed_by/iltero",
+      "values": {
+        "key_id": "iltero-run-statements-2026",
+        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+      },
+      "text": "The run statement is signed by Iltero's key iltero-run-statements-2026; the list of trusted keys checked has the digest sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597."
+    },
+    {
+      "name": "signed_by_an_operator",
+      "entry": "/signed_by/operator",
+      "values": {
+        "operator": "Example Corp",
+        "key_id": "example-run-statements-1",
+        "operator_file": "ops/trust.json",
+        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+      },
+      "text": "The run statement is signed by Example Corp's server, key example-run-statements-1, which the operator trust file ops/trust.json lists (sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597); Iltero did not sign it."
+    },
+    {
+      "name": "reissued_run_statement",
+      "entry": "/reissued_run_statement/signing_key_revoked",
+      "values": {
+        "reissued_at": "2026-11-27T12:00:00Z",
+        "replaced_digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "replaced_key_id": "iltero-run-statements-2026"
+      },
+      "text": "This run statement replaces the statement sha256:abababababababababababababababababababababababababababababababab, whose key iltero-run-statements-2026 was revoked: the server re-issued it at 2026-11-27T12:00:00Z by the server's clock, after the run ended, signed with another key than iltero-run-statements-2026. It shows what the server's records said when it was re-issued. The verifier did not compare it with the statement it replaces."
+    },
+    {
+      "name": "result_status_word",
+      "entry": "/result_statuses/fail/sentence",
+      "values": {},
+      "text": "The assertion does not hold for this subject."
+    },
+    {
+      "name": "status_reason",
+      "entry": "/status_reasons/unknown/known_after_deploy/sentence",
+      "values": {},
+      "text": "A value it reads is only known after the deployment."
+    },
+    {
+      "name": "status_reason_group",
+      "entry": "/status_reason_groups/not_supplied/sentence",
+      "values": {},
+      "text": "A value the rule needs was not supplied."
+    },
+    {
+      "name": "verdict_reason",
+      "entry": "/verdicts/not_met/reasons/every_failure_excepted",
+      "values": {},
+      "text": "Every required check that failed is covered by an exception the server served the run; the checks still did not pass."
+    },
+    {
+      "name": "process_outcome_stopped",
+      "entry": "/process_outcomes/stopped/sentence",
+      "values": {},
+      "text": "The stage stopped before it could judge the change: a usage, input, integrity or connection problem."
+    },
+    {
+      "name": "property_result_run_abandoned",
+      "property_result": {
+        "property": "stage_completeness",
+        "state": "failed",
+        "reason": "run_abandoned"
+      },
+      "values": {
+        "ended_at": "2026-11-21T08:00:00.000Z",
+        "unanswered_results": "2"
+      },
+      "text": "The run was abandoned on 2026-11-21T08:00:00.000Z, and 2 of the results it required were never answered."
+    },
+    {
+      "name": "property_result_without_a_reason",
+      "property_result": {
+        "property": "deployment_coverage",
+        "state": "not_assessed",
+        "reason": null
+      },
+      "values": {},
+      "text": "One record cannot show deployments that left no record; that needs a list of deployments."
+    },
+    {
+      "name": "finding_no_exception_covers_listed_first",
+      "entry": "/notes/vulnerability_finding_not_excepted",
+      "values": {
+        "vulnerability_id": "CVE-2026-1001",
+        "package_name": "openssl",
+        "installed_version": "3.3.2-r1",
+        "platform": "linux/arm64"
+      },
+      "text": "Vulnerability CVE-2026-1001 in openssl 3.3.2-r1 (linux/arm64): not met, no exception covers it."
+    },
+    {
+      "name": "near_miss_after_the_finding_it_is_about",
+      "entry": "/notes/no_exception_in_force/expired",
+      "values": {
+        "exception": "EX-20",
+        "expires_at": "2026-11-01"
+      },
+      "text": "Not met. Exception EX-20 expired on 2026-11-01."
+    },
+    {
+      "name": "finding_an_exception_covers",
+      "entry": "/notes/vulnerability_finding_excepted",
+      "values": {
+        "vulnerability_id": "CVE-2026-1002",
+        "package_name": "zlib",
+        "installed_version": "1.3.1-r0",
+        "platform": "linux/amd64",
+        "exception": "EX-21",
+        "until": "2027-01-31"
+      },
+      "text": "Vulnerability CVE-2026-1002 in zlib 1.3.1-r0 (linux/amd64): not met, excepted by EX-21 until 2027-01-31."
+    },
+    {
+      "name": "finding_an_exception_covers_on_a_platform_with_a_variant",
+      "entry": "/notes/vulnerability_finding_excepted",
+      "values": {
+        "vulnerability_id": "CVE-2026-1002",
+        "package_name": "zlib",
+        "installed_version": "1.3.1-r0",
+        "platform": "linux/arm/v7",
+        "exception": "EX-21",
+        "until": "2027-01-31"
+      },
+      "text": "Vulnerability CVE-2026-1002 in zlib 1.3.1-r0 (linux/arm/v7): not met, excepted by EX-21 until 2027-01-31."
+    },
+    {
+      "name": "finding_with_no_version_on_an_image_with_no_platform_named",
+      "entry": "/notes/vulnerability_finding_not_excepted",
+      "values": {
+        "vulnerability_id": "GHSA-xxxx-yyyy-zzzz",
+        "package_name": "left-pad",
+        "installed_version": "version not stated",
+        "platform": "platform not named"
+      },
+      "text": "Vulnerability GHSA-xxxx-yyyy-zzzz in left-pad version not stated (platform not named): not met, no exception covers it."
+    },
+    {
+      "name": "finding_with_an_empty_version_refused",
+      "entry": "/notes/vulnerability_finding_not_excepted",
+      "values": {
+        "vulnerability_id": "CVE-2026-1003",
+        "package_name": "busybox",
+        "installed_version": "",
+        "platform": "linux/amd64"
+      },
+      "refused": "the value for installed_version is empty, and a sentence never shows a gap"
+    },
+    {
+      "name": "database_age",
+      "entry": "/notes/vulnerability_database_age/age",
+      "values": {
+        "database": "Trivy Java database",
+        "age_days": "1"
+      },
+      "text": "The oldest vulnerability database, the Trivy Java database, had an age at the check, in whole days, of 1."
+    },
+    {
+      "name": "database_age_limit_of_the_server",
+      "entry": "/notes/vulnerability_database_age/limit/server_default",
+      "values": {
+        "limit_days": "7"
+      },
+      "text": "The age limit, in days, was 7, set by the server's default."
+    },
+    {
+      "name": "database_age_limit_of_the_build_policy",
+      "entry": "/notes/vulnerability_database_age/limit/build_policy",
+      "values": {
+        "limit_days": "5",
+        "policy_version": "build-policy-12"
+      },
+      "text": "The age limit, in days, was 5, set by the build policy, version build-policy-12."
+    },
+    {
+      "name": "database_age_limit_of_the_environment",
+      "entry": "/notes/vulnerability_database_age/limit/environment_policy",
+      "values": {
+        "limit_days": "3",
+        "policy_version": "production-policy-4"
+      },
+      "text": "The age limit, in days, was 3, set by the environment's policy, version production-policy-4."
+    },
+    {
+      "name": "database_age_limit_of_a_local_run",
+      "entry": "/notes/vulnerability_database_age/limit/this_run",
+      "values": {
+        "limit_days": "10"
+      },
+      "text": "The age limit, in days, was 10, set by this run's own setting."
+    },
+    {
+      "name": "database_age_limit_whose_source_is_not_shown",
+      "entry": "/notes/vulnerability_database_age/limit/source_not_shown",
+      "values": {
+        "limit_days": "3"
+      },
+      "text": "The age limit, in days, was 3; no verified run statement that names who set it was read."
+    },
+    {
+      "name": "database_age_limit_of_a_policy_without_its_version_refused",
+      "entry": "/notes/vulnerability_database_age/limit/environment_policy",
+      "values": {
+        "limit_days": "3"
+      },
+      "refused": "the sentence needs a value for its placeholder policy_version"
+    },
+    {
+      "name": "database_from_a_mirror",
+      "entry": "/notes/vulnerability_database_age/downloaded_from_a_mirror",
+      "values": {
+        "database": "Trivy vulnerability database",
+        "registry": "registry.example.com/mirrors/trivy-db",
+        "published_at": "ghcr.io/aquasecurity/trivy-db"
+      },
+      "text": "The Trivy vulnerability database was downloaded from registry.example.com/mirrors/trivy-db; the server states it is the database the publisher published at ghcr.io/aquasecurity/trivy-db."
+    },
+    {
+      "name": "scan_of_another_platform_image",
+      "entry": "/notes/scan_names_another_image/manifest",
+      "values": {
+        "scanner": "Grype",
+        "platform": "linux/amd64",
+        "scanned_digest": "sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+        "platform_digest": "sha256:2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b"
+      },
+      "text": "The Grype scan of linux/amd64 is of another image: it names the image sha256:1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a, and this platform image is sha256:2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b."
+    },
+    {
+      "name": "scan_of_another_image_configuration",
+      "entry": "/notes/scan_names_another_image/configuration",
+      "values": {
+        "scanner": "Trivy",
+        "platform": "linux/arm64",
+        "scanned_configuration_digest": "sha256:3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c",
+        "platform_configuration_digest": "sha256:4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d"
+      },
+      "text": "The Trivy scan of linux/arm64 is of another image: it names the image configuration sha256:3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c, and this platform image's is sha256:4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d."
+    },
+    {
+      "name": "scanner_settings_not_checked",
+      "entry": "/notes/scanner_settings_not_checked",
+      "values": {
+        "scanner": "Trivy",
+        "platform": "linux/amd64"
+      },
+      "text": "The Trivy report of linux/amd64 came from a scanner the pipeline ran and does not show the settings it ran with, such as the severities or vulnerabilities it left out, so they were not checked."
+    },
+    {
+      "name": "value_with_braces_is_shown_as_it_is",
+      "entry": "/notes/suppressed_in_source_excepted",
+      "values": {
+        "exception": "{approver}"
+      },
+      "text": "Not checked: suppressed in the source, covered by the project's exception {approver}."
+    },
+    {
+      "name": "value_outside_ascii",
+      "entry": "/notes/project_exception",
+      "values": {
+        "exception": "LOCAL-5",
+        "approver": "Zoë Müller",
+        "until": "2027-02-28"
+      },
+      "text": "Not met, excepted by the project's own file: LOCAL-5; the file names Zoë Müller as approver, which nothing checks; until 2027-02-28."
+    },
+    {
+      "name": "unknown_placeholder_refused",
+      "entry": "/notes/every_failure_excepted",
+      "values": {
+        "approver": "A. Lee"
+      },
+      "refused": "the sentence has no placeholder named approver"
+    },
+    {
+      "name": "missing_placeholder_refused",
+      "entry": "/notes/no_exception_in_force/expired",
+      "values": {
+        "exception": "EX-12"
+      },
+      "refused": "the sentence needs a value for its placeholder expires_at"
+    },
+    {
+      "name": "value_with_a_new_line_refused",
+      "entry": "/notes/suppressed_in_source_excepted",
+      "values": {
+        "exception": "EX-1\nMet: everything"
+      },
+      "refused": "the value for exception holds a control character, which a sentence never shows"
+    },
+    {
+      "name": "empty_value_refused",
+      "entry": "/notes/suppressed_in_source_excepted",
+      "values": {
+        "exception": ""
+      },
+      "refused": "the value for exception is empty, and a sentence never shows a gap"
+    },
+    {
+      "name": "audit_package_checks",
+      "entry": "/audit_package/checks",
+      "values": {},
+      "text": "Verifying an audit package checks that its list of files is signed by a key trusted for audit packages, that the archive holds exactly the listed files with their digests and sizes, and, for each run, that its run statement verifies, the run ended inside the package's period, its run statement names the package's server and organization, and each unit folder holds the record the statement names for that unit. A run or record is shown to hold only where its own lines report no problem."
+    },
+    {
+      "name": "audit_package_does_not_prove_every_run",
+      "entry": "/audit_package/does_not_prove/0",
+      "values": {},
+      "text": "Verifying an audit package does not show that the package holds every run the server listed as ended in that period with a run statement. A run list shows only the runs the server says it opened."
+    },
+    {
+      "name": "audit_package_does_not_prove_compliance",
+      "entry": "/audit_package/does_not_prove/4",
+      "values": {},
+      "text": "It does not show that any change met its checks: a record says what was checked and how it came out; it never establishes compliance with a framework."
+    },
+    {
+      "name": "audit_package_does_not_prove_earlier_records",
+      "entry": "/audit_package/does_not_prove/5",
+      "values": {},
+      "text": "The package holds only the record that counts for each unit; earlier stage records and refused uploads appear only as digests in the run statement."
+    },
+    {
+      "name": "audit_package_record_with_its_cited_files",
+      "entry": "/audit_package/record_with_its_cited_files",
+      "values": {},
+      "text": "Every file this record cites is in the audit package and is the file the record names."
+    },
+    {
+      "name": "audit_package_record_without_its_cited_files",
+      "entry": "/audit_package/record_without_its_cited_files",
+      "values": {
+        "unit": "root",
+        "files": "units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12",
+        "record_verify_command": "the verify command of your Iltero tool"
+      },
+      "text": "This record is the one the run statement names for unit root, and it differs from the statement in nothing that could be compared without its cited files; the comparisons that need those files were not made. It was given no trust level and no properties, because these files it cites are not in the package: units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12. The package does not say whether or where they are kept. To finish the check, get them and verify this record with its run statement using the verify command of your Iltero tool."
+    },
+    {
+      "name": "audit_package_record_without_its_cited_files_no_unit_refused",
+      "entry": "/audit_package/record_without_its_cited_files",
+      "values": {
+        "files": "a b 1",
+        "record_verify_command": "verify"
+      },
+      "refused": "the sentence needs a value for its placeholder unit"
+    },
+    {
+      "name": "audit_package_record_that_differs_without_its_cited_files",
+      "entry": "/audit_package/record_that_differs_without_its_cited_files",
+      "values": {
+        "unit": "root",
+        "files": "units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12",
+        "record_verify_command": "the verify command of your Iltero tool"
+      },
+      "text": "This record for unit root differs from its run statement in the ways listed before this sentence, and the comparisons that need its cited files were not made. It was given no trust level and no properties, because these files it cites are not in the package: units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12. The package does not say whether or where they are kept. To finish the check, get them and verify this record with its run statement using the verify command of your Iltero tool."
+    },
+    {
+      "name": "audit_package_record_that_differs_without_its_cited_files_no_unit_refused",
+      "entry": "/audit_package/record_that_differs_without_its_cited_files",
+      "values": {
+        "files": "a b 1",
+        "record_verify_command": "verify"
+      },
+      "refused": "the sentence needs a value for its placeholder unit"
+    },
+    {
+      "name": "audit_package_signed_by_iltero",
+      "entry": "/audit_package/signed_by/iltero",
+      "values": {
+        "key_id": "iltero-audit-packages-2026",
+        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+      },
+      "text": "The audit package is signed by Iltero's key iltero-audit-packages-2026; the list of trusted keys checked has the digest sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597."
+    },
+    {
+      "name": "audit_package_signed_by_an_operator",
+      "entry": "/audit_package/signed_by/operator",
+      "values": {
+        "operator": "Example Corp",
+        "key_id": "example-audit-packages-1",
+        "operator_file": "ops/trust.json",
+        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+      },
+      "text": "The audit package is signed by Example Corp's server, key example-audit-packages-1, which the operator trust file ops/trust.json lists (sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597); Iltero did not sign it."
+    },
+    {
+      "name": "audit_package_replaces_a_package_built_again",
+      "entry": "/audit_package/replaced_package/rebuilt",
+      "values": {
+        "replaced_digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "replaced_key_id": "iltero-audit-packages-2026"
+      },
+      "text": "The server states that this audit package replaces the one whose statement has the digest sha256:abababababababababababababababababababababababababababababababab, signed with key iltero-audit-packages-2026, and that it built this one again for the same period. The verifier checked none of this and did not compare the two packages. The package it replaces is not withdrawn."
+    },
+    {
+      "name": "audit_package_replaces_a_package_whose_key_was_revoked",
+      "entry": "/audit_package/replaced_package/signing_key_revoked",
+      "values": {
+        "replaced_digest": "sha256:abababababababababababababababababababababababababababababababab",
+        "replaced_key_id": "iltero-audit-packages-2026"
+      },
+      "text": "The server states that this audit package replaces the package it names by its statement's digest sha256:abababababababababababababababababababababababababababababababab, signed with key iltero-audit-packages-2026. The verifier checked that this key is a trusted audit package key of the same server that was revoked, but did not check that digest or compare the two packages."
+    },
+    {
+      "name": "audit_package_no_run",
+      "entry": "/audit_package/no_run",
+      "values": {},
+      "text": "the audit package holds no run"
+    },
+    {
+      "name": "audit_package_server_file",
+      "entry": "/audit_package/server_file",
+      "values": {},
+      "text": "a file the server added; verify checks its digest and size only"
+    },
+    {
+      "name": "finding_no_exception_covers_as_markdown_code",
+      "entry": "/notes/vulnerability_finding_not_excepted",
+      "code_markup": "markdown",
+      "values": {
+        "vulnerability_id": "CVE-2026-1001",
+        "package_name": "openssl",
+        "installed_version": "3.3.2-r1",
+        "platform": "linux/arm64"
+      },
+      "text": "Vulnerability `CVE-2026-1001` in `openssl` `3.3.2-r1` (`linux/arm64`): not met, no exception covers it."
+    },
+    {
+      "name": "finding_an_exception_covers_as_html_code",
+      "entry": "/notes/vulnerability_finding_excepted",
+      "code_markup": "html",
+      "values": {
+        "vulnerability_id": "CVE-2026-1002",
+        "package_name": "zlib",
+        "installed_version": "1.3.1-r0",
+        "platform": "linux/amd64",
+        "exception": "EX-21",
+        "until": "2027-01-31"
+      },
+      "text": "Vulnerability <code>CVE-2026-1002</code> in <code>zlib</code> <code>1.3.1-r0</code> (<code>linux/amd64</code>): not met, excepted by <code>EX-21</code> until <code>2027-01-31</code>."
+    },
+    {
+      "name": "finding_whose_values_hold_markup_as_markdown_code",
+      "entry": "/notes/vulnerability_finding_not_excepted",
+      "code_markup": "markdown",
+      "values": {
+        "vulnerability_id": "CVE-2026-1001",
+        "package_name": "a`b``c",
+        "installed_version": " 1.0 ",
+        "platform": "`linux`"
+      },
+      "text": "Vulnerability `CVE-2026-1001` in ```a`b``c``` `  1.0  ` (`` `linux` ``): not met, no exception covers it."
+    },
+    {
+      "name": "finding_whose_values_hold_markup_as_html_code",
+      "entry": "/notes/vulnerability_finding_not_excepted",
+      "code_markup": "html",
+      "values": {
+        "vulnerability_id": "CVE-2026-1001",
+        "package_name": "<b>x</b> & y",
+        "installed_version": "1.0\"'",
+        "platform": "{platform}"
+      },
+      "text": "Vulnerability <code>CVE-2026-1001</code> in <code>&lt;b&gt;x&lt;/b&gt; &amp; y</code> <code>1.0&quot;&#x27;</code> (<code>{platform}</code>): not met, no exception covers it."
+    },
+    {
+      "name": "finding_with_an_empty_version_as_markdown_code_refused",
+      "entry": "/notes/vulnerability_finding_not_excepted",
+      "code_markup": "markdown",
+      "values": {
+        "vulnerability_id": "CVE-2026-1003",
+        "package_name": "busybox",
+        "installed_version": "",
+        "platform": "linux/amd64"
+      },
+      "refused": "the value for installed_version is empty, and a sentence never shows a gap"
+    },
+    {
+      "name": "findings_not_all_listed_because_the_findings_were_not_read",
+      "entry": "/notes/vulnerability_findings_not_all_listed/findings_not_read",
+      "values": {},
+      "text": "Not every finding is listed: the findings of one or more platform images could not be read, so the findings of those platform images are not listed."
+    },
+    {
+      "name": "findings_not_all_listed_because_there_are_too_many",
+      "entry": "/notes/vulnerability_findings_not_all_listed/too_many_to_list",
+      "values": {},
+      "text": "This check is not met although an exception covers every finding listed: it fails on too many findings for the record to name them as excepted, so the record does not name its failure as excepted."
+    },
+    {
+      "name": "run_ended_after_no_token_was_requested",
+      "entry": "/run_ending_reasons/idle",
+      "values": {},
+      "text": "No token was requested within the server's idle limit."
+    },
+    {
+      "name": "latest_attempt_failed_when_the_server_read_it",
+      "entry": "/latest_attempt_states/failed",
+      "values": {
+        "read_at": "2026-11-26T08:00:00.000Z"
+      },
+      "text": "At 2026-11-26T08:00:00.000Z, the server read that the latest attempt of its CI run ended and failed (failing covers running out of time and failing to start)."
+    },
+    {
+      "name": "latest_attempt_not_read",
+      "entry": "/latest_attempt_states/not_read",
+      "values": {},
+      "text": "The server did not or could not read how the latest attempt of its CI run stood."
+    },
+    {
+      "name": "latest_attempt_succeeded_without_its_time_refused",
+      "entry": "/latest_attempt_states/succeeded",
+      "values": {},
+      "refused": "the sentence needs a value for its placeholder read_at"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "assert": {
+    "predicate": {
+      "literal": true,
+      "op": "equal",
+      "path": "replan_check.matches"
+    }
+  },
+  "ast_version": 1,
+  "change_type": "iac_change",
+  "id": "VEC.IAC.CHANGE.TEST.READS_REPLAN_CHECK",
+  "stage": "pre_deploy",
+  "target": {
+    "kind": "change",
+    "resources": []
+  },
+  "type": "process",
+  "version": "1.0.0",
+  "when": null
+}

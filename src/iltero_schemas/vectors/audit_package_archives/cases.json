@@ -1,0 +1,878 @@
+[
+  {
+    "name": "a_package_with_its_files",
+    "archive": "a_package_with_its_files.tar.gz",
+    "trust_set": "development",
+    "statement": "valid",
+    "statement_digest": "sha256:f2ddd27e26489f002013f19638d8cb352299dfc81d5fa835a8647c185e25010c",
+    "key_id": "dev-audit-packages",
+    "files": [
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+        "size": 10834
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
+        "size": 90299
+      },
+      {
+        "path": "server-file-1.json",
+        "size": 46
+      },
+      {
+        "path": "server-file-2.bin",
+        "size": 32
+      }
+    ]
+  },
+  {
+    "name": "a_package_made_again_with_its_files",
+    "archive": "a_package_made_again_with_its_files.tar.gz",
+    "trust_set": "development",
+    "statement": "reissued_rebuilt",
+    "statement_digest": "sha256:b3953e3b818077fa079042501d234958fe788efec9137ac4d9e25123eb097dcf",
+    "key_id": "dev-audit-packages",
+    "files": [
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+        "size": 10834
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
+        "size": 90299
+      },
+      {
+        "path": "server-file-1.json",
+        "size": 46
+      },
+      {
+        "path": "server-file-2.bin",
+        "size": 32
+      }
+    ]
+  },
+  {
+    "name": "a_package_issued_again_for_a_revoked_key_with_its_files",
+    "archive": "a_package_issued_again_for_a_revoked_key_with_its_files.tar.gz",
+    "trust_set": "audit_package_key_revoked",
+    "statement": "reissued_signing_key_revoked",
+    "statement_digest": "sha256:a28fc32c42e73628f83a0449aea73041d52c01efe44e0b6a23b86f282fb4c7b7",
+    "key_id": "dev-audit-packages-successor",
+    "files": [
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+        "size": 10834
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
+        "size": 90299
+      },
+      {
+        "path": "server-file-1.json",
+        "size": 46
+      },
+      {
+        "path": "server-file-2.bin",
+        "size": 32
+      }
+    ]
+  },
+  {
+    "name": "the_files_in_reverse_order",
+    "archive": "the_files_in_reverse_order.tar.gz",
+    "trust_set": "development",
+    "statement": "valid",
+    "statement_digest": "sha256:f2ddd27e26489f002013f19638d8cb352299dfc81d5fa835a8647c185e25010c",
+    "key_id": "dev-audit-packages",
+    "files": [
+      {
+        "path": "server-file-2.bin",
+        "size": 32
+      },
+      {
+        "path": "server-file-1.json",
+        "size": 46
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
+        "size": 90299
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+        "size": 10834
+      }
+    ]
+  },
+  {
+    "name": "a_path_split_into_prefix_and_name",
+    "archive": "a_path_split_into_prefix_and_name.tar.gz",
+    "trust_set": "development",
+    "statement": "valid",
+    "statement_digest": "sha256:f2ddd27e26489f002013f19638d8cb352299dfc81d5fa835a8647c185e25010c",
+    "key_id": "dev-audit-packages",
+    "files": [
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+        "size": 10834
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
+        "size": 90299
+      },
+      {
+        "path": "server-file-1.json",
+        "size": 46
+      },
+      {
+        "path": "server-file-2.bin",
+        "size": 32
+      }
+    ]
+  },
+  {
+    "name": "plain_files_typed_with_a_nul_byte",
+    "archive": "plain_files_typed_with_a_nul_byte.tar.gz",
+    "trust_set": "development",
+    "statement": "valid",
+    "statement_digest": "sha256:f2ddd27e26489f002013f19638d8cb352299dfc81d5fa835a8647c185e25010c",
+    "key_id": "dev-audit-packages",
+    "files": [
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+        "size": 10834
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
+        "size": 90299
+      },
+      {
+        "path": "server-file-1.json",
+        "size": 46
+      },
+      {
+        "path": "server-file-2.bin",
+        "size": 32
+      }
+    ]
+  },
+  {
+    "name": "a_package_with_every_file_its_record_cites",
+    "archive": "a_package_with_every_file_its_record_cites.tar.gz",
+    "trust_set": "development",
+    "statement": "statement",
+    "statement_folder": "audit_package_with_cited_files",
+    "statement_digest": "sha256:02c57e4e806f4531f72ed75968c5d8a5aad7a5744fab4eb0ef060a8f67cb88b9",
+    "key_id": "dev-audit-packages",
+    "files": [
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+        "size": 10834
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.tsr",
+        "size": 66
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/artifacts/sha256-740364c662aea5ddc293ca7b472973f259fc15faab4f1a852982a2dbd041588a",
+        "size": 16301
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/artifacts/sha256-dd8b2e889961ed5513bd8e8bd6bb2fb27aab76fe61ba6398e86ab6ec708d4b33",
+        "size": 2355
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
+        "size": 90299
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.ast.json",
+        "size": 1639
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.rego",
+        "size": 13295
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.yaml",
+        "size": 1007
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/assertions/compiled.json",
+        "size": 1261
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/bundle.tar.gz",
+        "size": 11620
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/events.json",
+        "size": 2004
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/redaction-policy.json",
+        "size": 2229
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/served-exceptions.json",
+        "size": 157
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/sha256-9a0cab9e3780ed7a05399642de6bed920431c7f1d8611054f7d6febcf4a79bdd",
+        "size": 14200
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+        "size": 815
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+        "size": 12920
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+        "size": 672
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/assertions/compiled.json",
+        "size": 1384
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/bundle.tar.gz",
+        "size": 11620
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/contexts/sha256-058723e3e5cca589153d8615e13915f9adace3632e5385d3096aba5bce5d20fb",
+        "size": 4951
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/events.json",
+        "size": 2922
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.ast.json",
+        "size": 392
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.rego",
+        "size": 12662
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.yaml",
+        "size": 478
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/assertions/compiled.json",
+        "size": 1297
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/bundle.tar.gz",
+        "size": 11620
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/contexts/sha256-2c9a2c836268ada53119d136b6912a6210e34dfb24d8c6282b7d2f3597ffe258",
+        "size": 4868
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/events.json",
+        "size": 2347
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/resource-identities.json",
+        "size": 1378
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.ast.json",
+        "size": 2904
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego",
+        "size": 13816
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.yaml",
+        "size": 1673
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.ast.json",
+        "size": 376
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.rego",
+        "size": 12655
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.yaml",
+        "size": 704
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.ast.json",
+        "size": 1061
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.rego",
+        "size": 13076
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.yaml",
+        "size": 947
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.ast.json",
+        "size": 3317
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.rego",
+        "size": 14296
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.yaml",
+        "size": 2105
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.ast.json",
+        "size": 409
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.rego",
+        "size": 12694
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.yaml",
+        "size": 455
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.ast.json",
+        "size": 578
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.rego",
+        "size": 12832
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.yaml",
+        "size": 597
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+        "size": 953
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+        "size": 13012
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+        "size": 845
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.ast.json",
+        "size": 543
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.rego",
+        "size": 12789
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.yaml",
+        "size": 600
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.ast.json",
+        "size": 439
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.rego",
+        "size": 12715
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.yaml",
+        "size": 520
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/compiled.json",
+        "size": 10584
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/bundle.tar.gz",
+        "size": 11620
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-11a46a1850078a623267a5c39186bf5e85a8d72fe1e9942118dfee9b5162cf32",
+        "size": 2550
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-2169a743b50c1e5588b29f8a12198595b9bb56f678f126815f15cc1982049cd5",
+        "size": 2560
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-2b97ccb8f725bb92ef25cf86eb75fd9238e1ff857505d2eb0678238b075d6cb4",
+        "size": 2547
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-5ac9f2277d8f5ebe7eecb5ac731b5b5cb3e4d5e5d59c112bf532582b729bbbf9",
+        "size": 2565
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-63fe70e9b8de5e99c5d3321f45a99db6e9d6911e5fec24b13f4ca3f359d4de49",
+        "size": 2566
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-9be7a5c76a24e50e9fff617bb3eee3da1f9b9ffceac13cc3540248aff14003a0",
+        "size": 2542
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-b5d5c8d2f4f5dbcdce0a5dafc7f70072bd1300ffe70892c6691a5c2ab06bcd40",
+        "size": 2544
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-c3696c9e4abeebc49bc5837eabf04fc1f7d0bd22f0b1068573c9ae87a4433a09",
+        "size": 2553
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-f7e2d099fe6e501dd2e4876524b23f7d081ca83005e7675522592a0c3ad9e99b",
+        "size": 2570
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/events.json",
+        "size": 24094
+      }
+    ]
+  },
+  {
+    "name": "first_file_is_not_the_statement",
+    "archive": "first_file_is_not_the_statement.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "first_file_not_the_statement",
+      "message": "the archive's first file is not the audit package's statement"
+    }
+  },
+  {
+    "name": "first_file_is_a_zero_block",
+    "archive": "first_file_is_a_zero_block.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "first_file_not_the_statement",
+      "message": "the archive's first file is not the audit package's statement"
+    }
+  },
+  {
+    "name": "statement_larger_than_its_cap",
+    "archive": "statement_larger_than_its_cap.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "statement_file_too_large",
+      "message": "the archive's first file is larger than the 31121540 bytes an audit package's statement can be"
+    }
+  },
+  {
+    "name": "file_with_other_bytes_than_listed",
+    "archive": "file_with_other_bytes_than_listed.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "file_digest_differs",
+      "message": "a file in the archive is not the one the audit package lists"
+    }
+  },
+  {
+    "name": "a_listed_file_is_left_out",
+    "archive": "a_listed_file_is_left_out.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "listed_file_missing",
+      "message": "the audit package lists a file the archive does not hold"
+    },
+    "missing": {
+      "files": [
+        {
+          "path": "server-file-2.bin",
+          "digest": "sha256:630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+          "size": 32
+        }
+      ]
+    }
+  },
+  {
+    "name": "two_listed_files_are_left_out",
+    "archive": "two_listed_files_are_left_out.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "listed_file_missing",
+      "message": "the audit package lists a file the archive does not hold"
+    },
+    "missing": {
+      "files": [
+        {
+          "path": "server-file-1.json",
+          "digest": "sha256:0ca390300135f71eb5a27800e2e4a57b4377a84f87e9ea904746f4bbf8cacdac",
+          "size": 46
+        },
+        {
+          "path": "server-file-2.bin",
+          "digest": "sha256:630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+          "size": 32
+        }
+      ]
+    }
+  },
+  {
+    "name": "an_unlisted_file",
+    "archive": "an_unlisted_file.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "file_not_listed",
+      "message": "the archive holds a file the audit package does not list"
+    }
+  },
+  {
+    "name": "a_path_twice",
+    "archive": "a_path_twice.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "path_twice",
+      "message": "the archive holds a path twice"
+    }
+  },
+  {
+    "name": "a_file_one_byte_larger_than_listed",
+    "archive": "a_file_one_byte_larger_than_listed.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "file_size_differs",
+      "message": "a file in the archive is not the size the audit package lists"
+    }
+  },
+  {
+    "name": "a_file_size_far_past_the_cap",
+    "archive": "a_file_size_far_past_the_cap.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "file_size_differs",
+      "message": "a file in the archive is not the size the audit package lists"
+    }
+  },
+  {
+    "name": "gnu_magic",
+    "archive": "gnu_magic.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "header_not_ustar",
+      "message": "a file header in the archive is not a POSIX ustar header"
+    }
+  },
+  {
+    "name": "a_wrong_checksum",
+    "archive": "a_wrong_checksum.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "header_checksum_wrong",
+      "message": "a file header in the archive has a wrong checksum"
+    }
+  },
+  {
+    "name": "a_size_in_base_256",
+    "archive": "a_size_in_base_256.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "header_unreadable",
+      "message": "a file header in the archive gives a size that is not octal digits ended by NUL or space"
+    }
+  },
+  {
+    "name": "a_name_that_is_not_utf_8",
+    "archive": "a_name_that_is_not_utf_8.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "header_unreadable",
+      "message": "a file header in the archive names a file in bytes that are not UTF-8"
+    }
+  },
+  {
+    "name": "padding_that_is_not_zero",
+    "archive": "padding_that_is_not_zero.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "padding_not_zero",
+      "message": "the archive holds data between a file and the next header"
+    }
+  },
+  {
+    "name": "data_after_the_end_blocks",
+    "archive": "data_after_the_end_blocks.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "data_after_the_end",
+      "message": "the archive holds data after its end"
+    }
+  },
+  {
+    "name": "one_zero_block_then_a_file",
+    "archive": "one_zero_block_then_a_file.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "data_after_the_end",
+      "message": "the archive holds data after its end"
+    }
+  },
+  {
+    "name": "a_second_gzip_member",
+    "archive": "a_second_gzip_member.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "data_after_the_end",
+      "message": "the archive holds data after its end"
+    }
+  },
+  {
+    "name": "garbage_after_the_gzip_stream",
+    "archive": "garbage_after_the_gzip_stream.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "data_after_the_end",
+      "message": "the archive holds data after its end"
+    }
+  },
+  {
+    "name": "zero_bytes_after_the_gzip_stream",
+    "archive": "zero_bytes_after_the_gzip_stream.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "data_after_the_end",
+      "message": "the archive holds data after its end"
+    }
+  },
+  {
+    "name": "no_end_blocks",
+    "archive": "no_end_blocks.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "archive_ends_early",
+      "message": "the archive ends early"
+    }
+  },
+  {
+    "name": "a_file_cut_short",
+    "archive": "a_file_cut_short.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "archive_ends_early",
+      "message": "the archive ends early"
+    }
+  },
+  {
+    "name": "a_gzip_stream_cut_short",
+    "archive": "a_gzip_stream_cut_short.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "archive_ends_early",
+      "message": "the archive ends early"
+    }
+  },
+  {
+    "name": "an_empty_input",
+    "archive": "an_empty_input.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "archive_ends_early",
+      "message": "the archive ends early"
+    }
+  },
+  {
+    "name": "input_that_is_not_gzip",
+    "archive": "input_that_is_not_gzip.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "archive_not_gzip",
+      "message": "the archive is not a gzip stream, or its gzip data is corrupt"
+    }
+  },
+  {
+    "name": "zeros_past_the_last_record",
+    "archive": "zeros_past_the_last_record.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "data_after_the_end",
+      "message": "the archive holds data after its end"
+    }
+  },
+  {
+    "name": "bytes_after_the_end_of_a_name",
+    "archive": "bytes_after_the_end_of_a_name.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "header_unreadable",
+      "message": "a file header in the archive holds bytes after the end of its name or its prefix"
+    }
+  },
+  {
+    "name": "a_link_target_on_a_plain_file",
+    "archive": "a_link_target_on_a_plain_file.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "header_unreadable",
+      "message": "a file header in the archive names a link target for a plain file"
+    }
+  },
+  {
+    "name": "hard_link",
+    "archive": "hard_link.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "not_a_plain_file",
+      "message": "the archive holds something other than a plain file"
+    }
+  },
+  {
+    "name": "symbolic_link",
+    "archive": "symbolic_link.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "not_a_plain_file",
+      "message": "the archive holds something other than a plain file"
+    }
+  },
+  {
+    "name": "character_device",
+    "archive": "character_device.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "not_a_plain_file",
+      "message": "the archive holds something other than a plain file"
+    }
+  },
+  {
+    "name": "block_device",
+    "archive": "block_device.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "not_a_plain_file",
+      "message": "the archive holds something other than a plain file"
+    }
+  },
+  {
+    "name": "directory",
+    "archive": "directory.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "not_a_plain_file",
+      "message": "the archive holds something other than a plain file"
+    }
+  },
+  {
+    "name": "named_pipe",
+    "archive": "named_pipe.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "not_a_plain_file",
+      "message": "the archive holds something other than a plain file"
+    }
+  },
+  {
+    "name": "contiguous_file",
+    "archive": "contiguous_file.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "not_a_plain_file",
+      "message": "the archive holds something other than a plain file"
+    }
+  },
+  {
+    "name": "sparse_file",
+    "archive": "sparse_file.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "not_a_plain_file",
+      "message": "the archive holds something other than a plain file"
+    }
+  },
+  {
+    "name": "pax_extended_header",
+    "archive": "pax_extended_header.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "not_a_plain_file",
+      "message": "the archive holds something other than a plain file"
+    }
+  },
+  {
+    "name": "pax_global_header",
+    "archive": "pax_global_header.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "not_a_plain_file",
+      "message": "the archive holds something other than a plain file"
+    }
+  },
+  {
+    "name": "gnu_long_name_header",
+    "archive": "gnu_long_name_header.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "not_a_plain_file",
+      "message": "the archive holds something other than a plain file"
+    }
+  },
+  {
+    "name": "gnu_long_link_header",
+    "archive": "gnu_long_link_header.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "not_a_plain_file",
+      "message": "the archive holds something other than a plain file"
+    }
+  },
+  {
+    "name": "an_absolute_path_as_a_file",
+    "archive": "an_absolute_path_as_a_file.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "file_not_listed",
+      "message": "the archive holds a file the audit package does not list"
+    }
+  },
+  {
+    "name": "a_path_with_dot_dot_as_a_file",
+    "archive": "a_path_with_dot_dot_as_a_file.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "file_not_listed",
+      "message": "the archive holds a file the audit package does not list"
+    }
+  },
+  {
+    "name": "a_path_differing_only_by_letter_case_as_a_file",
+    "archive": "a_path_differing_only_by_letter_case_as_a_file.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "file_not_listed",
+      "message": "the archive holds a file the audit package does not list"
+    }
+  },
+  {
+    "name": "the_folder_of_another_path_as_a_file",
+    "archive": "the_folder_of_another_path_as_a_file.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "file_not_listed",
+      "message": "the archive holds a file the audit package does not list"
+    }
+  },
+  {
+    "name": "a_reserved_device_name_as_a_file",
+    "archive": "a_reserved_device_name_as_a_file.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "file_not_listed",
+      "message": "the archive holds a file the audit package does not list"
+    }
+  },
+  {
+    "name": "a_part_ending_in_a_dot_as_a_file",
+    "archive": "a_part_ending_in_a_dot_as_a_file.tar.gz",
+    "trust_set": "development",
+    "refused": {
+      "reason": "file_not_listed",
+      "message": "the archive holds a file the audit package does not list"
+    }
+  }
+]

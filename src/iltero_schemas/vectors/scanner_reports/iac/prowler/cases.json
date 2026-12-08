@@ -1,0 +1,3229 @@
+[
+  {
+    "name": "a_report_that_is_not_a_list",
+    "set": {
+      "": {}
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report is not a list of findings",
+    "reading": null,
+    "reading_refused": "the prowler report is not a list of findings"
+  },
+  {
+    "name": "a_report_with_no_finding",
+    "set": {
+      "": []
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report names no version of the tool",
+    "reading": {
+      "read_at": null,
+      "covers": {
+        "provider": "aws",
+        "accounts": [],
+        "regions": []
+      },
+      "resource_arns": []
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_that_is_not_an_object",
+    "set": {
+      "/1": "not a finding"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:40734e70e78f151b8f4961da44850a0799a4e29615a23173c32f280bfd7dfe3e",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 1,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_of_another_class",
+    "set": {
+      "/0/class_uid": 2005
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding that is not an OCSF detection finding",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding that is not an OCSF detection finding"
+  },
+  {
+    "name": "a_class_that_is_not_a_whole_number",
+    "set": {
+      "/0/class_uid": 2004.0
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding that is not an OCSF detection finding",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding that is not an OCSF detection finding"
+  },
+  {
+    "name": "a_finding_of_another_product",
+    "set": {
+      "/0/metadata/product/uid": "checkov"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding of another product",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding of another product"
+  },
+  {
+    "name": "findings_of_two_versions",
+    "set": {
+      "/1/metadata/product/version": "5.54.0"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds findings of more than one version of the tool",
+    "reading": null,
+    "reading_refused": "the prowler report holds findings of more than one version of the tool"
+  },
+  {
+    "name": "a_finding_with_no_version",
+    "set": {},
+    "remove": [
+      "/0/metadata/product/version"
+    ],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding that names no version of the tool",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding that names no version of the tool"
+  },
+  {
+    "name": "a_version_that_is_an_object",
+    "set": {
+      "/0/metadata/product/version": {
+        "a": 1
+      }
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding that names no version of the tool",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding that names no version of the tool"
+  },
+  {
+    "name": "a_version_hidden_by_redaction",
+    "set": {
+      "/0/metadata/product/version": {
+        "__redacted": true,
+        "reason": "declared_sensitive",
+        "present": true,
+        "type": "string"
+      }
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding that names no version of the tool",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding that names no version of the tool"
+  },
+  {
+    "name": "a_time_that_is_a_list",
+    "set": {
+      "/0/time": [
+        1
+      ]
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range"
+  },
+  {
+    "name": "a_time_that_is_an_object",
+    "set": {
+      "/0/time": {
+        "a": 1
+      }
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range"
+  },
+  {
+    "name": "a_time_hidden_by_redaction",
+    "set": {
+      "/0/time": {
+        "__redacted": true,
+        "reason": "declared_sensitive",
+        "present": true,
+        "type": "string"
+      }
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range"
+  },
+  {
+    "name": "findings_with_two_times",
+    "set": {
+      "/1/time": 1796418410
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds findings of more than one time",
+    "reading": null,
+    "reading_refused": "the prowler report holds findings of more than one time"
+  },
+  {
+    "name": "a_time_that_is_text",
+    "set": {
+      "/0/time": "1796418409",
+      "/1/time": "1796418409",
+      "/2/time": "1796418409"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range"
+  },
+  {
+    "name": "a_time_that_is_true",
+    "set": {
+      "/0/time": true,
+      "/1/time": true,
+      "/2/time": true
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range"
+  },
+  {
+    "name": "a_time_before_1970",
+    "set": {
+      "/0/time": -1,
+      "/1/time": -1,
+      "/2/time": -1
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range"
+  },
+  {
+    "name": "a_time_after_the_year_9999",
+    "set": {
+      "/0/time": 10000000000000,
+      "/1/time": 10000000000000,
+      "/2/time": 10000000000000
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding whose time is not a whole number of seconds in range"
+  },
+  {
+    "name": "a_finding_with_two_resources",
+    "set": {
+      "/0/resources/-": {
+        "uid": "arn:aws:rds:us-east-1:111122223333:db:another",
+        "region": "us-east-1"
+      }
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:a24bc54a1f38e396c9a4bd9116c213245e0729460072ad1499736c065037d396",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 1,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_with_no_resource",
+    "set": {
+      "/0/resources": []
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:135a31a21c6a6b7a11772fe7147c3e4d7a224704e53b412f1c85964700f46366",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 1,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_resource_that_is_no_arn",
+    "set": {
+      "/0/resources/0/uid": "runtime-check-vector-fails"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:9aaf76e07bd7f8b9b66c47fd5b16ed7878e77a15f878cd9f15457073037b5020",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 1,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "one_check_twice_for_one_resource",
+    "set": {},
+    "remove": [],
+    "copies": [
+      0
+    ],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report gives one check twice for one address: it covers more than one plan or reading",
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_resource_of_another_region",
+    "set": {
+      "/0/resources/0/uid": "arn:aws:rds:eu-west-1:111122223333:db:runtime-check-vector-fails"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding about a resource of another account or region",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding about a resource of another account or region"
+  },
+  {
+    "name": "a_finding_of_an_unmapped_check_about_a_resource_of_another_region",
+    "set": {
+      "/1/metadata/event_code": "rds_instance_deletion_protection",
+      "/1/resources/0/uid": "arn:aws:rds:eu-west-1:111122223333:db:other"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding about a resource of another account or region",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding about a resource of another account or region"
+  },
+  {
+    "name": "a_finding_about_an_account_in_another_region",
+    "set": {
+      "/1/resources/0/uid": "arn:aws:s3:eu-west-1:111122223333:account"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding about a resource of another account or region",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding about a resource of another account or region"
+  },
+  {
+    "name": "a_resource_that_is_empty_text",
+    "set": {
+      "/0/resources/0/uid": ""
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:fcc20e85add1c4a7b05831dbf86501ffddc534d37404e03b34189e42684f9296",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 1,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_resource_with_a_control_character",
+    "set": {
+      "/0/resources/0/uid": "arn:aws:rds:us-east-1:111122223333:db:a\u0007b"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:d7917f62f3d7243f79b414f06e5db8e476353051ec8359644bf75c5170fc48c8",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 1,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_resource_longer_than_an_arn_may_be",
+    "set": {
+      "/0/resources/0/uid": "arn:aws:rds:us-east-1:111122223333:db:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:afe019190eeddca99aca391e63595cc1ab446f198894ce44a43c16dc48cd87b8",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 1,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_that_names_no_account",
+    "set": {},
+    "remove": [
+      "/0/cloud/account/uid"
+    ],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:97586d4520fed5ec96ebb7b7fc55302f308c7c71cb41bf2ebf8aea3d42ff74e8",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 1,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_of_a_check_the_mapping_does_not_name",
+    "set": {
+      "/1/metadata/event_code": "rds_instance_deletion_protection"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:a6cf992ea3386976a98f0b82e74cd688a47b0b9edf7528f5e6162de25279944d",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 1,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_mapping_that_names_none_of_the_checks",
+    "set": {},
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:95b6d9c271d52e91d8ed9c816b9ae0870bfa92d42f8740743559d6e831ca7509",
+      "kept_plan_digest": null,
+      "input_kinds": [],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 3,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": []
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [],
+        "regions": []
+      },
+      "resource_arns": []
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_of_another_cloud",
+    "set": {
+      "/1/cloud/provider": "azure"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:8d3a5222c52fd953446b28e178926730f346b8b2f289f50de5b21cdb1fef9e0f",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 1,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_that_needs_a_person",
+    "set": {
+      "/1/status_code": "MANUAL"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:8e9b1a50482066888c09e78b86c655d0174f3a2b4783c3e3b47ebdff6c5108f8",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "MANUAL",
+          "decision": null,
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_muted_by_its_status",
+    "set": {
+      "/1/status": "Suppressed"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not"
+  },
+  {
+    "name": "a_finding_muted_by_its_status_code_alone",
+    "set": {
+      "/1/status_code": "MUTED"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:467fe8ee14672f0429b0230c2c9ed9a6797c691a0cc4de1678014b92ffda114f",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "MUTED",
+          "decision": null,
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_muted_by_its_status_id",
+    "set": {
+      "/1/status_id": 3
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not"
+  },
+  {
+    "name": "a_finding_that_says_nothing_of_its_status",
+    "set": {},
+    "remove": [
+      "/1/status",
+      "/1/status_id"
+    ],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not"
+  },
+  {
+    "name": "a_finding_whose_status_is_not_one_prowler_writes",
+    "set": {
+      "/1/status": "Other"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not"
+  },
+  {
+    "name": "a_status_id_that_is_a_decimal",
+    "set": {
+      "/1/status_id": 1.0
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not"
+  },
+  {
+    "name": "a_status_hidden_by_redaction",
+    "set": {
+      "/1/status": {
+        "__redacted": true,
+        "reason": "declared_sensitive",
+        "present": true,
+        "type": "string"
+      }
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not"
+  },
+  {
+    "name": "a_status_id_hidden_by_redaction",
+    "set": {
+      "/1/status_id": {
+        "__redacted": true,
+        "reason": "declared_sensitive",
+        "present": true,
+        "type": "string"
+      }
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding a mute list silenced or that does not say it was not"
+  },
+  {
+    "name": "a_status_code_hidden_by_redaction",
+    "set": {
+      "/1/status_code": {
+        "__redacted": true,
+        "reason": "declared_sensitive",
+        "present": true,
+        "type": "string"
+      }
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:d43bb7bd90e54396a956ba334676507b25f4660c23e8ce5e3ed9740573e0f385",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 1,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "resources_hidden_by_redaction",
+    "set": {
+      "/1/resources": {
+        "__redacted": true,
+        "reason": "declared_sensitive",
+        "present": true,
+        "type": "string"
+      }
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the report hides a finding's resources, where its reader expects a list",
+    "reading": null,
+    "reading_refused": "the report hides a finding's resources, where its reader expects a list"
+  },
+  {
+    "name": "a_finding_about_an_account",
+    "set": {
+      "/1/resources/0/uid": "arn:aws:s3:us-east-1:111122223333:account"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:30adb8abb3627d4ebf692db8c9aab1149864b2a20ad617b2c5f315fb7b957751",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 1,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_failing_finding_about_an_account_in_a_region",
+    "set": {
+      "/1/status_code": "FAIL",
+      "/1/resources/0/uid": "arn:aws:s3:us-east-1:111122223333:account"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:a8fa3e0b637bc4feaa27c3bdeecf99cd105c326ebbaf5d7150c3331a8bd5695d",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 1,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "account": "111122223333",
+          "region": "us-east-1"
+        }
+      ],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_failing_finding_about_an_account_with_no_region",
+    "set": {
+      "/1/status_code": "FAIL",
+      "/1/resources/0/uid": "arn:aws:iam::111122223333:root"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:db429bc71efd197d4d681f9674c29fcd6434e1e27ba878c1dc7cefde2d14dc41",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 1,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "account": "111122223333",
+          "region": null
+        }
+      ],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_about_an_account_that_needs_a_person",
+    "set": {
+      "/1/status_code": "MANUAL",
+      "/1/resources/0/uid": "arn:aws:s3:us-east-1:111122223333:account"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:d8f2e5e0f0c4f10743429fd15a0975cbc0d74a0c1942fe13c7b6cea36fd765fd",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 1,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_failing_finding_about_an_account_of_an_unmapped_check",
+    "set": {
+      "/1/status_code": "FAIL",
+      "/1/metadata/event_code": "rds_instance_deletion_protection",
+      "/1/resources/0/uid": "arn:aws:s3:us-east-1:111122223333:account"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:a6cf992ea3386976a98f0b82e74cd688a47b0b9edf7528f5e6162de25279944d",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 1,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_failing_finding_about_an_account_beside_a_passing_resource_of_another_region",
+    "set": {
+      "/1/status_code": "FAIL",
+      "/1/resources/0/uid": "arn:aws:s3:us-east-1:111122223333:account",
+      "/2/resources/0/region": "eu-west-1",
+      "/2/resources/0/uid": "arn:aws:rds:eu-west-1:111122223333:db:runtime-check-vector-other-region"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:5ff8491b74ea00b595b021d00a51f4dc5e8d3dd9448f93bff3cd2306cfe68849",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 1,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "account": "111122223333",
+          "region": "us-east-1"
+        }
+      ],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:eu-west-1:111122223333:db:runtime-check-vector-other-region",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "eu-west-1",
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:eu-west-1:111122223333:db:runtime-check-vector-other-region",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_failing_finding_about_an_account_beside_a_passing_resource_that_names_no_region",
+    "set": {
+      "/1/status_code": "FAIL",
+      "/1/resources/0/uid": "arn:aws:s3:us-east-1:111122223333:account",
+      "/2/resources/0/uid": "arn:aws:iam::111122223333:role/runtime-check-vector"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:df8ce734b458e126e5145eea1e9956e478ad4743d9d7785453193f511eb28949",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 1,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "account": "111122223333",
+          "region": "us-east-1"
+        }
+      ],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:iam::111122223333:role/runtime-check-vector",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:iam::111122223333:role/runtime-check-vector",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_failing_finding_about_an_account_beside_a_passing_resource_that_names_no_account",
+    "set": {
+      "/1/status_code": "FAIL",
+      "/1/resources/0/uid": "arn:aws:s3:us-east-1:111122223333:account",
+      "/2/resources/0/uid": "arn:aws:s3:::runtime-check-vector-bucket"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:675dc723b0fce00dd93829bdcb640c1b7dd3ff2594e475b6fce5c06ecfcb1d7b",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 1,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "account": "111122223333",
+          "region": "us-east-1"
+        }
+      ],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:s3:::runtime-check-vector-bucket",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:s3:::runtime-check-vector-bucket"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_failing_finding_whose_resource_is_hidden_by_redaction",
+    "set": {
+      "/0/resources/0/uid": {
+        "__redacted": true,
+        "reason": "declared_sensitive",
+        "present": true,
+        "type": "string"
+      }
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:db3f321e84984fe6325013539456c075005db73df8add2c5784f13daa9ac2d83",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 1,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_about_an_account_whose_outcome_is_hidden_by_redaction",
+    "set": {
+      "/1/status_code": {
+        "__redacted": true,
+        "reason": "declared_sensitive",
+        "present": true,
+        "type": "string"
+      },
+      "/1/resources/0/uid": "arn:aws:s3:us-east-1:111122223333:account"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:5cbebc5d719a810fc13198003ee0318fbbf35c2dbf6a57054621b09a84f2ad7e",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 1,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_about_an_account_whose_check_is_hidden_by_redaction",
+    "set": {
+      "/1/metadata/event_code": {
+        "__redacted": true,
+        "reason": "declared_sensitive",
+        "present": true,
+        "type": "string"
+      },
+      "/1/resources/0/uid": "arn:aws:s3:us-east-1:111122223333:account"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:2d7da61194c023af4924fe4a7c87446235074a4b89cb900c59450b80a0c42bec",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 1,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_about_an_account_whose_outcome_is_a_word_prowler_never_writes",
+    "set": {
+      "/1/status_code": "FAILED",
+      "/1/resources/0/uid": "arn:aws:s3:us-east-1:111122223333:account"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:cf3f4bd4b8ba80667b0cd16828c5219376dda93c7c9c32f0f979d9142cb9a24f",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 1,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_about_an_account_whose_check_is_not_text",
+    "set": {
+      "/1/metadata/event_code": 7,
+      "/1/resources/0/uid": "arn:aws:s3:us-east-1:111122223333:account"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:ee3be2f7bf59348d581720b0935d362c723dd679ff047ecc4a86d4d19d21cf90",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 1,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_about_an_account_whose_outcome_is_not_text",
+    "set": {
+      "/1/status_code": [
+        "FAIL"
+      ],
+      "/1/resources/0/uid": "arn:aws:s3:us-east-1:111122223333:account"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:ee7679842f35315bd2ce5fe90849362f1861ef1b5d50f34db99c925c75cbbb47",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 1,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_of_a_mapped_check_without_its_outcome",
+    "set": {},
+    "remove": [
+      "/1/status_code"
+    ],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding of a mapped check without its outcome, cloud or resources",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding of a mapped check without its outcome, cloud or resources"
+  },
+  {
+    "name": "a_finding_of_a_mapped_check_without_its_cloud",
+    "set": {},
+    "remove": [
+      "/1/cloud"
+    ],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding of a mapped check without its outcome, cloud or resources",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding of a mapped check without its outcome, cloud or resources"
+  },
+  {
+    "name": "a_finding_of_a_mapped_check_without_its_resources",
+    "set": {},
+    "remove": [
+      "/1/resources"
+    ],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": null,
+    "observations_refused": "the prowler report holds a finding of a mapped check without its outcome, cloud or resources",
+    "reading": null,
+    "reading_refused": "the prowler report holds a finding of a mapped check without its outcome, cloud or resources"
+  },
+  {
+    "name": "a_resource_that_only_looks_like_an_account",
+    "set": {
+      "/1/resources/0/uid": "arn:aws:s3:us-east-1:111122223333:account/bucket"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:14a359c497a15aef64ca9d2f1b32191525aaf72c9655a2fd19a3a6d5cde21409",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:s3:us-east-1:111122223333:account/bucket",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+        "arn:aws:s3:us-east-1:111122223333:account/bucket"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_about_an_iam_role",
+    "set": {
+      "/1/resources/0/uid": "arn:aws:iam::111122223333:role/ci"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:5c549951234348ca5540635ec049de45f1632a41f3922d68bf50131634b10141",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:iam::111122223333:role/ci",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:iam::111122223333:role/ci",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_about_a_log_group",
+    "set": {
+      "/1/resources/0/uid": "arn:aws:logs:us-east-1:111122223333:log-group:/app"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:60c344ebd168fbc3d83dabd74a44d3658d8bcddd1b02914eef1abd206c4b7744",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:logs:us-east-1:111122223333:log-group:/app",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:logs:us-east-1:111122223333:log-group:/app",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  },
+  {
+    "name": "a_finding_that_names_its_account_and_organization",
+    "set": {
+      "/0/cloud/account/name": "Example account",
+      "/0/cloud/org/name": "Example organization",
+      "/0/cloud/org/uid": "o-example",
+      "/0/cloud/org/ou_name": "Example unit",
+      "/0/metadata/tenant_uid": "example-tenant"
+    },
+    "remove": [],
+    "copies": [],
+    "mapped_checks": [
+      "rds_instance_storage_encrypted"
+    ],
+    "observations": {
+      "apiVersion": "iltero.com/v1",
+      "kind": "ScannerObservations",
+      "tool": "prowler",
+      "tool_version": "5.53.0",
+      "ran_by": "pipeline",
+      "rules_digest": null,
+      "configuration_digest": null,
+      "report_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+      "kept_plan_digest": null,
+      "input_kinds": [
+        "deployed_resources"
+      ],
+      "malformed_results": 0,
+      "redacted_results": 0,
+      "results_about_other_inputs": 0,
+      "results_about_an_account_or_region": 0,
+      "results_of_unmapped_checks": 0,
+      "failures_about_an_account_or_region": [],
+      "written_configuration_results": 0,
+      "tool_parsing_errors": null,
+      "results_not_listed": null,
+      "results": [
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "FAIL",
+          "decision": "fail",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        },
+        {
+          "rule_id": "rds_instance_storage_encrypted",
+          "tool_status": "PASS",
+          "decision": "pass",
+          "suppressed": false,
+          "input_kind": "deployed_resources",
+          "scanner_address": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+          "plan_address": null,
+          "unresolved_reason": null,
+          "connected_scanner_address": null,
+          "connected_plan_address": null,
+          "evaluated_keys": []
+        }
+      ]
+    },
+    "observations_refused": null,
+    "reading": {
+      "read_at": "2026-12-04T21:06:49Z",
+      "covers": {
+        "provider": "aws",
+        "accounts": [
+          "111122223333"
+        ],
+        "regions": [
+          "us-east-1"
+        ]
+      },
+      "resource_arns": [
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+        "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+      ]
+    },
+    "reading_refused": null
+  }
+]

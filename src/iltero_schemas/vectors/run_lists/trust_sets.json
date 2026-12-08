@@ -1,0 +1,104 @@
+{
+  "development": {
+    "trust_files": [
+      "signing_keys/development.json",
+      "signing_keys/run_statements.json"
+    ],
+    "set_on_keys": {}
+  },
+  "run_list_key_not_held": {
+    "trust_files": [
+      "signing_keys/development.json"
+    ],
+    "set_on_keys": {}
+  },
+  "run_list_key_retired_after_the_issue": {
+    "trust_files": [
+      "signing_keys/development.json",
+      "signing_keys/run_statements.json"
+    ],
+    "set_on_keys": {
+      "dev-run-lists": {
+        "status": "retired",
+        "retired_at": "2026-12-31T00:00:00Z"
+      }
+    }
+  },
+  "run_list_key_retired_before_the_issue": {
+    "trust_files": [
+      "signing_keys/development.json",
+      "signing_keys/run_statements.json"
+    ],
+    "set_on_keys": {
+      "dev-run-lists": {
+        "status": "retired",
+        "retired_at": "2026-11-01T00:00:00Z"
+      }
+    }
+  },
+  "run_list_key_valid_from_after_the_issue": {
+    "trust_files": [
+      "signing_keys/development.json",
+      "signing_keys/run_statements.json"
+    ],
+    "set_on_keys": {
+      "dev-run-lists": {
+        "valid_from": "2026-11-04T00:00:00Z"
+      }
+    }
+  },
+  "run_list_key_revoked": {
+    "trust_files": [
+      "signing_keys/development.json",
+      "signing_keys/run_statements.json"
+    ],
+    "set_on_keys": {
+      "dev-run-lists": {
+        "status": "revoked",
+        "retired_at": "2027-01-09T00:00:00Z",
+        "revoked_at": "2027-01-10T00:00:00Z",
+        "revocation_reason": "key_compromised"
+      }
+    }
+  },
+  "run_list_key_of_another_server": {
+    "trust_files": [
+      "signing_keys/development.json",
+      "signing_keys/run_statements.json"
+    ],
+    "set_on_keys": {
+      "dev-run-lists": {
+        "server": "iltero.operator.example"
+      }
+    }
+  },
+  "run_list_replaced_key_of_another_server": {
+    "trust_files": [
+      "signing_keys/development.json",
+      "signing_keys/run_statements.json"
+    ],
+    "set_on_keys": {
+      "dev-run-lists": {
+        "status": "revoked",
+        "retired_at": "2027-01-09T00:00:00Z",
+        "revoked_at": "2027-01-10T00:00:00Z",
+        "revocation_reason": "key_compromised",
+        "server": "iltero.operator.example"
+      }
+    }
+  },
+  "run_list_replaced_key_retired_before_the_period_ended": {
+    "trust_files": [
+      "signing_keys/development.json",
+      "signing_keys/run_statements.json"
+    ],
+    "set_on_keys": {
+      "dev-run-lists": {
+        "status": "revoked",
+        "retired_at": "2026-10-15T00:00:00Z",
+        "revoked_at": "2027-01-10T00:00:00Z",
+        "revocation_reason": "key_compromised"
+      }
+    }
+  }
+}

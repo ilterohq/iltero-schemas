@@ -1,0 +1,452 @@
+{
+  "Trivy": {
+    "Version": "0.76.2"
+  },
+  "Results": [
+    {
+      "Type": "terraformplan",
+      "Misconfigurations": [
+        {
+          "ID": "AWS-0019",
+          "Title": "Config configuration aggregator should be using all regions for source",
+          "Severity": "HIGH",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0056",
+          "Title": "IAM Password policy should prevent password reuse.",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0058",
+          "Title": "IAM Password policy should have requirement for at least one lowercase character.",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0059",
+          "Title": "IAM Password policy should have requirement for at least one number in the password.",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0060",
+          "Title": "IAM Password policy should have requirement for at least one symbol in the password.",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0061",
+          "Title": "IAM Password policy should have requirement for at least one uppercase character.",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0062",
+          "Title": "IAM Password policy should have expiry less than or equal to 90 days.",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0063",
+          "Title": "IAM Password policy should have minimum password length of 14 or more characters.",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0077",
+          "Title": "RDS Cluster and RDS instance should have backup retention longer than default 1 day",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0078",
+          "Title": "Performance Insights encryption should use Customer Managed Keys",
+          "Severity": "LOW",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0079",
+          "Title": "There is no encryption specified or encryption is disabled on the RDS Cluster.",
+          "Severity": "HIGH",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0080",
+          "Title": "RDS encryption has not been enabled at a DB Instance level.",
+          "Severity": "HIGH",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0123",
+          "Title": "IAM groups should have MFA enforcement activated.",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0140",
+          "Title": "The \"root\" account has unrestricted access to all resources in the AWS account. It is highly recommended that the use of this account be avoided.",
+          "Severity": "LOW",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0141",
+          "Title": "The root user has complete access to all services and resources in an AWS account. AWS Access Keys provide programmatic access to a given account.",
+          "Severity": "CRITICAL",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0143",
+          "Title": "IAM policies should not be granted directly to users.",
+          "Severity": "LOW",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0180",
+          "Title": "RDS Publicly Accessible",
+          "Severity": "HIGH",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0342",
+          "Title": "IAM Pass Role Filtering",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0343",
+          "Title": "RDS Cluster Deletion Protection Disabled",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0345",
+          "Title": "Disallow unrestricted S3 IAM Policies",
+          "Severity": "HIGH",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AWS-0346",
+          "Title": "Reduce unnecessary unauthorized access or information disclosure of S3 buckets.",
+          "Severity": "HIGH",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AZU-0007",
+          "Title": "Storage containers in blob storage mode should not have public access",
+          "Severity": "HIGH",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AZU-0008",
+          "Title": "Storage accounts should be configured to only accept transfers that are over secure connections",
+          "Severity": "HIGH",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AZU-0009",
+          "Title": "When using Queue Services for a storage account, logging should be enabled.",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AZU-0010",
+          "Title": "Trusted Microsoft Services should have bypass access to Storage accounts",
+          "Severity": "HIGH",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AZU-0011",
+          "Title": "The minimum TLS version for Storage Accounts should be TLS1_2 or higher",
+          "Severity": "CRITICAL",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AZU-0012",
+          "Title": "The default action on Storage account network rules should be set to deny",
+          "Severity": "CRITICAL",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AZU-0056",
+          "Title": "Storage account should have blob soft delete enabled",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AZU-0057",
+          "Title": "Storage account should have logging enabled",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AZU-0058",
+          "Title": "Storage account should use geo-redundant replication",
+          "Severity": "LOW",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AZU-0059",
+          "Title": "Storage account should have secure transfer and minimum TLS version configured",
+          "Severity": "HIGH",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AZU-0060",
+          "Title": "Storage account should use customer-managed keys for encryption",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "AZU-0061",
+          "Title": "Storage account should have infrastructure encryption enabled",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0027",
+          "Title": "A firewall rule should not allow unrestricted ingress from any IP address.",
+          "Severity": "CRITICAL",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0029",
+          "Title": "VPC flow logs should be enabled for all subnetworks",
+          "Severity": "LOW",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0030",
+          "Title": "Disable project-wide SSH keys for all instances",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0031",
+          "Title": "Instances should not have public IP addresses",
+          "Severity": "HIGH",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0032",
+          "Title": "Disable serial port connectivity for all instances",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0033",
+          "Title": "VM disks should be encrypted with Customer Supplied Encryption Keys",
+          "Severity": "LOW",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0034",
+          "Title": "Disks should be encrypted with customer managed encryption keys",
+          "Severity": "LOW",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0035",
+          "Title": "A firewall rule should not allow unrestricted egress to any IP address.",
+          "Severity": "CRITICAL",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0036",
+          "Title": "Instances should not override the project setting for OS Login",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0037",
+          "Title": "The encryption key used to encrypt a compute disk has been specified in plaintext.",
+          "Severity": "CRITICAL",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0039",
+          "Title": "SSL policies should enforce secure versions of TLS",
+          "Severity": "CRITICAL",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0041",
+          "Title": "Instances should have Shielded VM VTPM enabled",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0042",
+          "Title": "OS Login should be enabled at project level",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0043",
+          "Title": "Instances should not have IP forwarding enabled",
+          "Severity": "HIGH",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0044",
+          "Title": "Instances should not use the default service account",
+          "Severity": "CRITICAL",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0045",
+          "Title": "Instances should have Shielded VM integrity monitoring enabled",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0067",
+          "Title": "Instances should have Shielded VM secure boot enabled",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0070",
+          "Title": "RDP Access Is Not Restricted",
+          "Severity": "HIGH",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0071",
+          "Title": "SSH Access Is Not Restricted",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0072",
+          "Title": "Google Compute Network Using Firewall Rule that Allows All Ports",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0073",
+          "Title": "Disable Default Firewall Rules",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0074",
+          "Title": "Google Compute Network Using Firewall Rule that Allows Large Port Range",
+          "Severity": "LOW",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0075",
+          "Title": "Google Compute Subnetwork with Private Google Access Disabled",
+          "Severity": "LOW",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        },
+        {
+          "ID": "GCP-0076",
+          "Title": "Google Compute Subnetwork Logging Disabled",
+          "Severity": "MEDIUM",
+          "Status": "PASS",
+          "CauseMetadata": {}
+        }
+      ]
+    },
+    {
+      "Type": "terraformplan",
+      "Misconfigurations": [
+        {
+          "ID": "AWS-0065",
+          "Title": "A KMS key is not configured to auto-rotate.",
+          "Severity": "MEDIUM",
+          "Status": "FAIL",
+          "CauseMetadata": {
+            "Resource": "aws_kms_key.example"
+          }
+        },
+        {
+          "ID": "AWS-0133",
+          "Title": "Enable Performance Insights to detect potential problems",
+          "Severity": "LOW",
+          "Status": "FAIL",
+          "CauseMetadata": {
+            "Resource": "aws_db_instance.example"
+          }
+        },
+        {
+          "ID": "AWS-0176",
+          "Title": "RDS IAM Database Authentication Disabled",
+          "Severity": "MEDIUM",
+          "Status": "FAIL",
+          "CauseMetadata": {
+            "Resource": "aws_db_instance.example"
+          }
+        },
+        {
+          "ID": "AWS-0177",
+          "Title": "RDS Deletion Protection Disabled",
+          "Severity": "MEDIUM",
+          "Status": "FAIL",
+          "CauseMetadata": {
+            "Resource": "aws_db_instance.example"
+          }
+        }
+      ]
+    }
+  ]
+}

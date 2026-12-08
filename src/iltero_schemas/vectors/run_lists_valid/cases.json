@@ -1,0 +1,74 @@
+[
+  {
+    "name": "run_list_of_2026-08",
+    "file": "run_lists/2026-08.json",
+    "trust_set": "development",
+    "period_start": "2026-08-01T00:00:00Z",
+    "listing": "runs_listed",
+    "run_count": 3,
+    "content_digest": "sha256:4e683495d6fc7ad429064cfdf3ef6300019c86c75dcf5af19247216d33d06f5b"
+  },
+  {
+    "name": "run_list_of_2026-09",
+    "file": "run_lists/2026-09.json",
+    "trust_set": "development",
+    "period_start": "2026-09-01T00:00:00Z",
+    "listing": "runs_listed",
+    "run_count": 4,
+    "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad"
+  },
+  {
+    "name": "run_list_of_2026-10",
+    "file": "run_lists/2026-10.json",
+    "trust_set": "development",
+    "period_start": "2026-10-01T00:00:00Z",
+    "listing": "runs_listed",
+    "run_count": 6,
+    "content_digest": "sha256:fab46592db3488273f2106fe1d0a108d2fadf9094f14fcbed5c1d59c6d647a13"
+  },
+  {
+    "name": "run_list_of_2026-11",
+    "file": "run_lists/2026-11.json",
+    "trust_set": "development",
+    "period_start": "2026-11-01T00:00:00Z",
+    "listing": "too_many_runs_to_list",
+    "run_count": 50001,
+    "content_digest": "sha256:cd7a48fb6d67585d89c1c8b63b44e820e8692531608cdb87f720bd4e493d2956"
+  },
+  {
+    "name": "run_list_of_2026-12",
+    "file": "run_lists/2026-12.json",
+    "trust_set": "development",
+    "period_start": "2026-12-01T00:00:00Z",
+    "listing": "runs_listed",
+    "run_count": 2,
+    "content_digest": "sha256:81917703e14a4b55bc1fc53801845d89e1c5870f15014ea7dd3883c9630fd89d"
+  },
+  {
+    "name": "run_list_of_2027-01",
+    "file": "run_lists/2027-01.json",
+    "trust_set": "development",
+    "period_start": "2027-01-01T00:00:00Z",
+    "listing": "runs_listed",
+    "run_count": 0,
+    "content_digest": "sha256:139f520ca26baa64e8a3a609b0e4844642a6b24e8028ea57b1c7242f19b89151"
+  },
+  {
+    "name": "run_list_signed_with_a_key_retired_after_the_issue",
+    "file": "run_lists/2026-10.json",
+    "trust_set": "run_list_key_retired_after_the_issue",
+    "period_start": "2026-10-01T00:00:00Z",
+    "listing": "runs_listed",
+    "run_count": 6,
+    "content_digest": "sha256:fab46592db3488273f2106fe1d0a108d2fadf9094f14fcbed5c1d59c6d647a13"
+  },
+  {
+    "name": "reissued_run_list",
+    "file": "run_lists/reissued_signing_key_revoked.json",
+    "trust_set": "run_list_key_revoked",
+    "period_start": "2026-10-01T00:00:00Z",
+    "listing": "runs_listed",
+    "run_count": 6,
+    "content_digest": "sha256:fab46592db3488273f2106fe1d0a108d2fadf9094f14fcbed5c1d59c6d647a13"
+  }
+]

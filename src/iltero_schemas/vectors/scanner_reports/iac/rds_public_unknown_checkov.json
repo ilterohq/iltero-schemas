@@ -1,0 +1,313 @@
+{
+  "check_type": "terraform_plan",
+  "summary": {
+    "checkov_version": "3.4.3",
+    "parsing_errors": 0,
+    "passed": 11,
+    "failed": 10,
+    "skipped": 0
+  },
+  "results": {
+    "passed_checks": [
+      {
+        "check_id": "CKV_AWS_41",
+        "check_name": "Ensure no hard coded AWS access key and secret key exists in provider",
+        "severity": null,
+        "resource_address": "aws.default",
+        "resource": "aws.default",
+        "check_result": {
+          "result": "PASSED",
+          "evaluated_keys": []
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_354",
+        "check_name": "Ensure RDS Performance Insights are encrypted using KMS CMKs",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "PASSED",
+          "evaluated_keys": [
+            "performance_insights_kms_key_id"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_388",
+        "check_name": "Ensure AWS Aurora PostgreSQL is not exposed to local file read vulnerability",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "PASSED",
+          "evaluated_keys": []
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_133",
+        "check_name": "Ensure that RDS instances has backup policy",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "PASSED",
+          "evaluated_keys": [
+            "backup_retention_period"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_226",
+        "check_name": "Ensure DB instance gets all minor upgrades automatically",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "PASSED",
+          "evaluated_keys": [
+            "auto_minor_version_upgrade"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_17",
+        "check_name": "Ensure all data stored in RDS is not publicly accessible",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "PASSED",
+          "evaluated_keys": [
+            "publicly_accessible"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_211",
+        "check_name": "Ensure RDS uses a modern CaCert",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "PASSED",
+          "evaluated_keys": [
+            "ca_cert_identifier"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_16",
+        "check_name": "Ensure all data stored in the RDS is securely encrypted at rest",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "PASSED",
+          "evaluated_keys": [
+            "storage_encrypted"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_227",
+        "check_name": "Ensure KMS key is enabled",
+        "severity": null,
+        "resource_address": "aws_kms_key.example",
+        "resource": "aws_kms_key.example",
+        "check_result": {
+          "result": "PASSED",
+          "evaluated_keys": [
+            "is_enabled"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_33",
+        "check_name": "Ensure KMS key policy does not contain wildcard (*) principal",
+        "severity": null,
+        "resource_address": "aws_kms_key.example",
+        "resource": "aws_kms_key.example",
+        "check_result": {
+          "result": "PASSED",
+          "evaluated_keys": []
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV2_AWS_69",
+        "check_name": "Ensure AWS RDS database instance configured with encryption in transit",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "PASSED",
+          "evaluated_keys": [
+            "family",
+            "resource_type",
+            "parameter[?(@/name=='rds/force_ssl')]/value",
+            "parameter[?(@/name=='require_secure_transport')]/value",
+            "parameter[?(@/name=='db2comm')]/value"
+          ]
+        },
+        "connected_node": null
+      }
+    ],
+    "failed_checks": [
+      {
+        "check_id": "CKV_AWS_161",
+        "check_name": "Ensure RDS database has IAM authentication enabled",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "FAILED",
+          "evaluated_keys": [
+            "iam_database_authentication_enabled"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_293",
+        "check_name": "Ensure that AWS database instances have deletion protection enabled",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "FAILED",
+          "evaluated_keys": [
+            "deletion_protection"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_353",
+        "check_name": "Ensure that RDS instances have performance insights enabled",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "FAILED",
+          "evaluated_keys": [
+            "performance_insights_enabled"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_157",
+        "check_name": "Ensure that RDS instances have Multi-AZ enabled",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "FAILED",
+          "evaluated_keys": [
+            "multi_az"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_129",
+        "check_name": "Ensure that respective logs of Amazon Relational Database Service (Amazon RDS) are enabled",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "FAILED",
+          "evaluated_keys": [
+            "enabled_cloudwatch_logs_exports/[0]"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_118",
+        "check_name": "Ensure that enhanced monitoring is enabled for Amazon RDS instances",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "FAILED",
+          "evaluated_keys": [
+            "monitoring_interval"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV_AWS_7",
+        "check_name": "Ensure rotation for customer created CMKs is enabled",
+        "severity": null,
+        "resource_address": "aws_kms_key.example",
+        "resource": "aws_kms_key.example",
+        "check_result": {
+          "result": "FAILED",
+          "evaluated_keys": [
+            "enable_key_rotation"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV2_AWS_60",
+        "check_name": "Ensure RDS instance with copy tags to snapshots is enabled",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "FAILED",
+          "evaluated_keys": [
+            "copy_tags_to_snapshot",
+            "engine"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV2_AWS_30",
+        "check_name": "Ensure Postgres RDS as aws_db_instance has Query Logging enabled",
+        "severity": null,
+        "resource_address": "aws_db_instance.example",
+        "resource": "aws_db_instance.example",
+        "check_result": {
+          "result": "FAILED",
+          "evaluated_keys": [
+            "engine",
+            "parameter/*/name",
+            "resource_type"
+          ]
+        },
+        "connected_node": null
+      },
+      {
+        "check_id": "CKV2_AWS_64",
+        "check_name": "Ensure KMS key Policy is defined",
+        "severity": null,
+        "resource_address": "aws_kms_key.example",
+        "resource": "aws_kms_key.example",
+        "check_result": {
+          "result": "FAILED",
+          "evaluated_keys": [
+            "policy",
+            "resource_type"
+          ]
+        },
+        "connected_node": null
+      }
+    ],
+    "skipped_checks": []
+  }
+}

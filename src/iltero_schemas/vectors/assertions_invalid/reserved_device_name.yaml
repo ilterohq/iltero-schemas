@@ -1,0 +1,13 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: CON.AWS.X
+  version: "1.0.0"
+  title: An id Windows would take for a device
+spec:
+  change_type: iac_change
+  stage: plan
+  target: {kind: resource, resources: [{tool: terraform, provider: aws, resource_types: [aws_db_instance]}]}
+  assert:
+    path: resource.after.name
+    equal: x

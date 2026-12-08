@@ -1,0 +1,308 @@
+[
+  {
+    "name": "runtime_pass",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "captured",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+    "status": "pass",
+    "status_reason": null
+  },
+  {
+    "name": "runtime_fail",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "captured",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+    "status": "fail",
+    "status_reason": null
+  },
+  {
+    "name": "runtime_check_with_no_result_for_the_subject_is_not_reported_by_the_tool",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "captured",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-absent",
+    "status": "unknown",
+    "status_reason": "not_reported_by_tool"
+  },
+  {
+    "name": "runtime_manual_result_is_scanner_report_incomplete",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "a_finding_that_needs_a_person",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+    "status": "unknown",
+    "status_reason": "scanner_report_incomplete"
+  },
+  {
+    "name": "runtime_version_not_admitted_decides_nothing",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.50,<5.51",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "captured",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+    "status": "not_evaluated",
+    "status_reason": "scanner_version_not_allowed"
+  },
+  {
+    "name": "runtime_report_with_no_finding_of_the_mapped_check_leaves_a_subject_not_reported_by_the_tool",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "a_mapping_that_names_none_of_the_checks",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+    "status": "unknown",
+    "status_reason": "not_reported_by_tool"
+  },
+  {
+    "name": "runtime_report_not_read_in_full_passes_nothing",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "a_status_code_hidden_by_redaction",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+    "status": "unknown",
+    "status_reason": "scanner_report_incomplete"
+  },
+  {
+    "name": "runtime_account_failure_makes_a_subject_in_that_account_and_region_unknown",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "a_failing_finding_about_an_account_in_a_region",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+    "status": "unknown",
+    "status_reason": "scanner_result_unresolved"
+  },
+  {
+    "name": "runtime_subject_own_failure_comes_before_an_account_failure",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "a_failing_finding_about_an_account_in_a_region",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+    "status": "fail",
+    "status_reason": null
+  },
+  {
+    "name": "runtime_account_failure_leaves_a_subject_in_another_region_alone",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "a_failing_finding_about_an_account_beside_a_passing_resource_of_another_region",
+    "subject": "arn:aws:rds:eu-west-1:111122223333:db:runtime-check-vector-other-region",
+    "status": "pass",
+    "status_reason": null
+  },
+  {
+    "name": "runtime_failure_with_no_region_covers_every_region_of_its_account",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "a_failing_finding_about_an_account_with_no_region",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+    "status": "unknown",
+    "status_reason": "scanner_result_unresolved"
+  },
+  {
+    "name": "runtime_account_failure_makes_a_subject_with_no_region_unknown",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "a_failing_finding_about_an_account_beside_a_passing_resource_that_names_no_region",
+    "subject": "arn:aws:iam::111122223333:role/runtime-check-vector",
+    "status": "unknown",
+    "status_reason": "scanner_result_unresolved"
+  },
+  {
+    "name": "runtime_account_failure_makes_a_subject_with_no_account_unknown",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "a_failing_finding_about_an_account_beside_a_passing_resource_that_names_no_account",
+    "subject": "arn:aws:s3:::runtime-check-vector-bucket",
+    "status": "unknown",
+    "status_reason": "scanner_result_unresolved"
+  },
+  {
+    "name": "runtime_failure_with_a_hidden_identifier_never_passes_a_resource",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "a_failing_finding_whose_resource_is_hidden_by_redaction",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+    "status": "unknown",
+    "status_reason": "scanner_report_incomplete"
+  },
+  {
+    "name": "runtime_account_form_with_hidden_outcome_passes_no_resource",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "a_finding_about_an_account_whose_outcome_is_hidden_by_redaction",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+    "status": "unknown",
+    "status_reason": "scanner_report_incomplete"
+  },
+  {
+    "name": "runtime_account_form_with_hidden_check_passes_no_resource",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "a_finding_about_an_account_whose_check_is_hidden_by_redaction",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+    "status": "unknown",
+    "status_reason": "scanner_report_incomplete"
+  },
+  {
+    "name": "runtime_account_form_with_unknown_word_passes_no_resource",
+    "scanner_checks": {
+      "tool": "prowler",
+      "stage": "runtime",
+      "rule_ids": [
+        "rds_instance_storage_encrypted"
+      ],
+      "tool_version_constraint": ">=5.53,<5.54",
+      "input_kind": "deployed_resources",
+      "subject_match": "cloud_identity",
+      "paths_read": []
+    },
+    "observations": "a_finding_about_an_account_whose_outcome_is_a_word_prowler_never_writes",
+    "subject": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+    "status": "unknown",
+    "status_reason": "scanner_report_incomplete"
+  }
+]

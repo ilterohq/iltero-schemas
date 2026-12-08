@@ -1,0 +1,15 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: VEC.IMAGE.ARTIFACT.TEST.READS_BUILD_COMMIT
+  version: "1.0.0"
+  title: An assertion that reads the parts the build commit check reads, under an id that is not a built-in
+spec:
+  change_type: image_release
+  stage: plan
+  target:
+    kind: artifact
+  assert:
+    path: artifact.build_commit
+    equal:
+      path: verified_source.commit

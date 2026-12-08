@@ -1,0 +1,157 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "AssuranceContext",
+  "evaluation": {
+    "id": "eval_003",
+    "activity": "iac_change",
+    "stage": "post_verify",
+    "timestamp": "2026-09-16T18:43:00Z",
+    "assertion": {
+      "id": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+      "version": "1.0.0"
+    }
+  },
+  "organization_scope": {
+    "organization": {
+      "id": "acme"
+    },
+    "workspace": {
+      "id": "production"
+    },
+    "environment": {
+      "name": "production",
+      "production": true,
+      "allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ]
+    }
+  },
+  "reference_time": {
+    "value": "2026-09-16T18:43:00Z",
+    "source": "runner_clock"
+  },
+  "source": {
+    "vcs": "git",
+    "repository": {
+      "name": "acme/platform-infra"
+    },
+    "commit": {
+      "sha": "c84e7a1000000000000000000000000000000000"
+    },
+    "ref": {
+      "type": "branch",
+      "name": "main"
+    },
+    "pull_request": {
+      "id": "842"
+    }
+  },
+  "change": null,
+  "plan": null,
+  "subject": {
+    "kind": "deployment",
+    "key": "sha256:715b868fc180dcacd304ac378f1e1f69749ba9bff3f7be63f7d4ca98ff293ce9",
+    "identities": [
+      {
+        "scheme": "iltero_unit",
+        "value": "root",
+        "scope": null
+      }
+    ]
+  },
+  "deployment": {
+    "plan": {
+      "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "digest_version": "redacted-1",
+      "artifact_digest": null,
+      "artifact_digest_source": "not_provided"
+    },
+    "apply": {
+      "source": {
+        "digest": null,
+        "tool": "terraform",
+        "tool_version": "1.14.0"
+      },
+      "state": {
+        "digest": "sha256:4bd3ae0c7588d1c297c383fb614bbe906a74fdd91f4ba391f45c983ca2d4ba1b",
+        "digest_version": "redacted-1",
+        "tool": "terraform",
+        "tool_version": "1.14.0"
+      },
+      "outcomes_from": "apply_log",
+      "changes": [
+        {
+          "address": "aws_db_instance.payments",
+          "action": "update",
+          "required": [
+            "update"
+          ],
+          "outcome_from": "apply_log",
+          "outcome": "applied",
+          "moved_from": null,
+          "imported": false,
+          "completed": [
+            "update"
+          ]
+        }
+      ],
+      "timing": {
+        "started_at": "2026-09-16T18:38:00Z",
+        "ended_at": "2026-09-16T18:39:30Z",
+        "source": "apply_log",
+        "trust": "asserted"
+      },
+      "tool_data": {
+        "tool": "terraform",
+        "summary": {
+          "added": 0,
+          "changed": 1,
+          "imported": 0,
+          "removed": 0
+        },
+        "errors_reported": 0,
+        "log_lines": {
+          "other_output_lines": 0,
+          "damaged_messages": 0,
+          "interrupted_operations": 0
+        },
+        "deposed": []
+      }
+    },
+    "superseded_by": null
+  },
+  "resource": null,
+  "evaluations": null,
+  "approvals": null,
+  "run": null,
+  "drift_check": {
+    "run_id": "0b6d3c52-5f0e-4b8a-9a40-2f1c7e5d9a11",
+    "change_digest": "sha256:9a6cb4426d73989d0b87172c170f056a64c0d61ca4b4ef19516a870757a41d36",
+    "tool": "terraform",
+    "tool_version": "1.14.0",
+    "resources_read": 1,
+    "first_reading_at": "2026-09-16T18:40:30Z",
+    "second_reading_at": "2026-09-16T18:41:30Z",
+    "first_reading_digest": null,
+    "second_reading_digest": null,
+    "minimum_interval_seconds": 60,
+    "differences": [],
+    "differences_count": 0,
+    "first_reading_only_differences": []
+  },
+  "assurance": null,
+  "artifact": null,
+  "tests": null,
+  "vulnerability_findings": null,
+  "verified_source": null,
+  "attestation_outcome": null,
+  "commit_review": null,
+  "apply_job_details": null,
+  "apply_job_timing": null,
+  "replan_check": null
+}

@@ -1,0 +1,40 @@
+{
+  "cases": [
+    {
+      "name": "the_input_of_an_evaluation_is_its_own",
+      "input_of": {
+        "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+        "event": 0
+      },
+      "evaluation": {
+        "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+        "event": 0
+      },
+      "problem": null
+    },
+    {
+      "name": "an_input_of_another_assertion_is_refused",
+      "input_of": {
+        "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+        "event": 0
+      },
+      "evaluation": {
+        "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+        "event": 2
+      },
+      "problem": "names an evaluation input for another assertion than the evaluation's"
+    },
+    {
+      "name": "an_input_about_another_subject_of_the_assertion_is_refused",
+      "input_of": {
+        "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+        "event": 0
+      },
+      "evaluation": {
+        "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json",
+        "event": 1
+      },
+      "problem": "names an evaluation input about another subject than the evaluation's"
+    }
+  ]
+}

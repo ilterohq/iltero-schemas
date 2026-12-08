@@ -1,0 +1,123 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "SigningKeys",
+  "keys": [
+    {
+      "key_id": "dev-audit-packages",
+      "algorithm": "ES256",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEDZoUeSt2EI81KrgQ+jdEQdONL95aa2cpXg+7WxnpwHQWWJ9pjv7hQsCyp/3PXFTk7tZZr7WALTns4HCFwiYfxA==",
+      "spki_sha256": "sha256:e060cb5f0fd4112d2d6ec74022105d7c6bf92c951752d78bcf73bb003057ed99",
+      "purpose": "audit_package",
+      "server": "development",
+      "status": "active",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "retired_at": null,
+      "revoked_at": null,
+      "revocation_reason": null
+    },
+    {
+      "key_id": "dev-audit-packages-successor",
+      "algorithm": "ES256",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE8lkVkOzNvSKwF//A5EDVWPZxHnQNruchNztc/BA2K/WiWMRc6+6U7OBXg7xdITuf+IKHIo87iYhuN0Ofsf9Vgw==",
+      "spki_sha256": "sha256:7aeeec2b1ed0929fe0b4888cc2d29b90ddf201d28c22d6cdca09eca49b6634c0",
+      "purpose": "audit_package",
+      "server": "development",
+      "status": "active",
+      "valid_from": "2026-11-26T00:00:00Z",
+      "retired_at": null,
+      "revoked_at": null,
+      "revocation_reason": null
+    },
+    {
+      "key_id": "dev-operator-run-lists",
+      "algorithm": "ES256",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEGTihII8u/1kFyJUJ+huyNXEyWQkzjsWkx1jOhSYfQ9jTaYlmXSFoy+5vggHYNGpfqeWupwDu3OrZK7/iCyld5A==",
+      "spki_sha256": "sha256:7935c2ab031857e37a1b34c1fa6271178664cc5eeae6031d48ca335d2eb0189c",
+      "purpose": "run_list",
+      "server": "iltero.operator.example",
+      "status": "active",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "retired_at": null,
+      "revoked_at": null,
+      "revocation_reason": null
+    },
+    {
+      "key_id": "dev-operator-run-statements",
+      "algorithm": "ES256",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEhI3/+kPhI1KAJcFQ/lt8Ttn3cKiWX812VhwfXuvxURm6fODQDinzj650OK2HP4RpEHK95YNqwci3ZlCXp0pwfA==",
+      "spki_sha256": "sha256:588e52c48ea2be6a7190950dd767389fea10ba27b0302186863e8c2516e2f3b3",
+      "purpose": "run_statement",
+      "server": "iltero.operator.example",
+      "status": "active",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "retired_at": null,
+      "revoked_at": null,
+      "revocation_reason": null
+    },
+    {
+      "key_id": "dev-run-lists",
+      "algorithm": "ES256",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAENgHi/2yeDGrduY9lqK7/QjTHOtujPYdIgrR+zIrI6fC6EpoTz1stjLeI6SOzTRw4VOhpoqnJeIU4MKhiPIx2TA==",
+      "spki_sha256": "sha256:35bfabf7b6a0944bc51ce81a14d00f2fa72719faf4642323c29a79f334bdd093",
+      "purpose": "run_list",
+      "server": "development",
+      "status": "active",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "retired_at": null,
+      "revoked_at": null,
+      "revocation_reason": null
+    },
+    {
+      "key_id": "dev-run-lists-successor",
+      "algorithm": "ES256",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE0TbuGB/2R6RdQaIscv10j3bxzfJd/JiNywBsP9Sxe7LQKxNZflk56fhXXhYiSMlMUfMk/OL4D7xGLHDlTyphqA==",
+      "spki_sha256": "sha256:d83f355da7d35cbc8528857a094ea8f023121f7a1f77a7c723b9ea66cfe0f995",
+      "purpose": "run_list",
+      "server": "development",
+      "status": "active",
+      "valid_from": "2027-01-01T00:00:00Z",
+      "retired_at": null,
+      "revoked_at": null,
+      "revocation_reason": null
+    },
+    {
+      "key_id": "dev-run-statements",
+      "algorithm": "ES256",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAERn57ricN85w+4Yu6ON8GeBx2P2AOjU4JR5x8tJ5mdtmcrid1UBCe7zty3lM4hIGPk+ReKISZNNwlRKe94Ku1gg==",
+      "spki_sha256": "sha256:1885f62a49d9606601b59c8a7e960b48007cdce62698344c833561c1395a1851",
+      "purpose": "run_statement",
+      "server": "development",
+      "status": "active",
+      "valid_from": "2026-01-01T00:00:00Z",
+      "retired_at": null,
+      "revoked_at": null,
+      "revocation_reason": null
+    },
+    {
+      "key_id": "dev-run-statements-second-successor",
+      "algorithm": "ES256",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEz880EkjBIqBQZIoWy2N8eGnUD0ZAGzA4vXHOO/hXi0LUiQQHpsU1xy//8t8e9t3L6tilJQrahp7rG3FgDktbhA==",
+      "spki_sha256": "sha256:b3d4f58ccb5967b19be414423e2de799cd2a5a9c6d0e8394e2a6eab568b8ac97",
+      "purpose": "run_statement",
+      "server": "development",
+      "status": "active",
+      "valid_from": "2026-11-28T00:00:00Z",
+      "retired_at": null,
+      "revoked_at": null,
+      "revocation_reason": null
+    },
+    {
+      "key_id": "dev-run-statements-successor",
+      "algorithm": "ES256",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEfakV4DHArfQBBGftYQSFzkU7VDapvGdHw9X7v4Sfo20I9GJBI49zY/bsuilFL41pGqpPyMlrLMedFLtVE7cHRw==",
+      "spki_sha256": "sha256:2ed08c0d914b119857dd9a8c401654f489f33dff35aaef4b0b942043da1873d8",
+      "purpose": "run_statement",
+      "server": "development",
+      "status": "active",
+      "valid_from": "2026-11-26T00:00:00Z",
+      "retired_at": null,
+      "revoked_at": null,
+      "revocation_reason": null
+    }
+  ]
+}

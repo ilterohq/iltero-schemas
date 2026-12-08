@@ -1,0 +1,134 @@
+{
+  "assert": {
+    "any": [
+      {
+        "predicate": {
+          "literal": "reviewed",
+          "op": "equal",
+          "path": "commit_review.outcome"
+        }
+      },
+      {
+        "exists": {
+          "in": "approvals",
+          "where": {
+            "all": [
+              {
+                "predicate": {
+                  "literal": "approved",
+                  "op": "equal",
+                  "path": "item.status"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": "independent",
+                  "op": "equal",
+                  "path": "item.independence"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": "user",
+                  "op": "equal",
+                  "path": "item.actor.account_kind"
+                }
+              },
+              {
+                "any": [
+                  {
+                    "all": [
+                      {
+                        "predicate": {
+                          "literal": "change",
+                          "op": "equal",
+                          "path": "item.subject.kind"
+                        }
+                      },
+                      {
+                        "predicate": {
+                          "op": "equal",
+                          "path": "item.subject.digest",
+                          "ref": "change.digest"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "predicate": {
+                          "literal": "run",
+                          "op": "equal",
+                          "path": "item.subject.kind"
+                        }
+                      },
+                      {
+                        "predicate": {
+                          "op": "equal",
+                          "path": "item.subject.id",
+                          "ref": "run.id"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "ast_version": 1,
+  "change_type": null,
+  "id": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+  "stage": "pre_deploy",
+  "target": {
+    "kind": "change",
+    "resources": []
+  },
+  "type": "process",
+  "version": "1.0.0",
+  "when": {
+    "exists": {
+      "in": "commit_review.written_by",
+      "where": {
+        "any": [
+          {
+            "all": [
+              {
+                "predicate": {
+                  "literal": "named",
+                  "op": "equal",
+                  "path": "item.outcome"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": [
+                    "app",
+                    "machine_user"
+                  ],
+                  "op": "in",
+                  "path": "item.account.account_kind"
+                }
+              }
+            ]
+          },
+          {
+            "predicate": {
+              "literal": [
+                "no_account",
+                "deleted_account",
+                "account_of_another_kind"
+              ],
+              "op": "in",
+              "path": "item.outcome"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+[
+  {
+    "name": "stage_completeness_verified_on_a_record_read_with_no_run_statement",
+    "vector": "image/verification_report_build.json",
+    "set": {
+      "/properties/stage_completeness/state": "verified",
+      "/properties/stage_completeness/reason": "run_statement"
+    },
+    "remove": [],
+    "message": "a property is verified by a run statement only for a policy_enforced record"
+  },
+  {
+    "name": "approval_identity_with_a_reason_no_verifier_gives",
+    "vector": "image/verification_report_build.json",
+    "set": {
+      "/properties/approval_identity/reason": "checked_by_hand"
+    },
+    "remove": [],
+    "message": "approval_identity is one of the results a verifier gives that property"
+  }
+]

@@ -1,0 +1,377 @@
+{
+  "description": "Each of completeness_cases gives the platform images a scan run kept (platform_images) and whether read_every_platform_image_decided holds: every platform image has a kept scan and no kept scan gives a reason nothing fills. Each of scan_run_ids_digest_cases gives scan run ids and the digest scan_run_ids_digest gives of them, which does not depend on their order. Each of external_image_scan_facts_cases gives a record of an image deploy, a reference time and the facts external_image_scan_facts gives of its accepted external image (null for none). Each of scan_age_cases gives the age of a scan in whole days, rounded down, at a reference time (scan_age_days, null for a scan made after it).",
+  "completeness_cases": [
+    {
+      "name": "every_platform_image_read_with_no_reason_is_decided",
+      "platform_images": [
+        {
+          "platform_digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+          "scans": [
+            {
+              "databases": [
+                {
+                  "built": "2026-11-25T06:22:21Z",
+                  "database": "vulnerability_database",
+                  "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                  "metadata_evidence_ref": null,
+                  "registry": "https://grype.anchore.io/databases/v6/vulnerability-db.tar.zst",
+                  "schema_version": "v6.1.10",
+                  "size_bytes": 2097152
+                }
+              ],
+              "package_counts": {
+                "digest": "sha256:de1f0ff5ab07853c05b27179ef634a47ded2aae4c5e3d49dd48deec32e6bade9",
+                "media_type": "application/json",
+                "size_bytes": 244
+              },
+              "platform_manifest": {
+                "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+                "media_type": "application/vnd.oci.image.manifest.v1+json",
+                "size_bytes": 2503
+              },
+              "reasons": [],
+              "report": {
+                "digest": "sha256:f629670763af65e0f388ee5bee10ccdb52f7f0d2f5dc24b4ecb044b07f8bbe3f",
+                "media_type": "application/json",
+                "size_bytes": 9178
+              },
+              "run_details": {
+                "configuration_digest": "sha256:2857891fc2a9a489992a0673a7b65f0765a10f354d761a4b29fe83f9e4d2d3a0",
+                "outbound_network": "not_blocked",
+                "python_version": null,
+                "ran_by": "iltero_cli",
+                "scanner_digest": "sha256:df8effdd7d4069cfd8762516aa37ddc9e5bf026469f4f509daae2ef730c517f1",
+                "scanner_platform": "darwin-aarch64",
+                "tool": "grype",
+                "tool_version": "0.122.1"
+              },
+              "scan_read": true,
+              "tool": "grype"
+            },
+            {
+              "databases": [
+                {
+                  "built": "2026-11-25T19:00:05.492170927Z",
+                  "database": "vulnerability_database",
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "metadata_evidence_ref": null,
+                  "registry": "mirror.gcr.io/aquasec/trivy-db",
+                  "schema_version": "2",
+                  "size_bytes": 1048576
+                }
+              ],
+              "package_counts": null,
+              "platform_manifest": {
+                "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+                "media_type": "application/vnd.oci.image.manifest.v1+json",
+                "size_bytes": 2503
+              },
+              "reasons": [],
+              "report": {
+                "digest": "sha256:d791030bbd69ae98455d61deb100009c9e81998c877c38d7d7545efc67ea6901",
+                "media_type": "application/json",
+                "size_bytes": 493
+              },
+              "run_details": {
+                "configuration_digest": "sha256:6a288d82cf4e2d46ec8c7205d60f1c74737f44e67926e1bf61828ca48c438ed2",
+                "outbound_network": "not_blocked",
+                "python_version": null,
+                "ran_by": "iltero_cli",
+                "scanner_digest": "sha256:7a15c426f963473a485a4f315e21f8e2c881269d500bf0de35da13a4421fa108",
+                "scanner_platform": "darwin-aarch64",
+                "tool": "trivy",
+                "tool_version": "0.76.2"
+              },
+              "scan_read": true,
+              "tool": "trivy"
+            }
+          ]
+        }
+      ],
+      "read_every_platform_image_decided": true
+    },
+    {
+      "name": "a_platform_image_with_no_kept_report_is_not_decided",
+      "platform_images": [
+        {
+          "platform_digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+          "scans": {
+            "__unknown": true,
+            "reason": "platform_image_not_scanned"
+          }
+        }
+      ],
+      "read_every_platform_image_decided": false
+    },
+    {
+      "name": "a_scan_that_cannot_decide_makes_the_scan_run_not_decided",
+      "platform_images": [
+        {
+          "platform_digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+          "scans": [
+            {
+              "databases": [
+                {
+                  "built": "2026-11-25T06:22:21Z",
+                  "database": "vulnerability_database",
+                  "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                  "metadata_evidence_ref": null,
+                  "registry": "https://grype.anchore.io/databases/v6/vulnerability-db.tar.zst",
+                  "schema_version": "v6.1.10",
+                  "size_bytes": 2097152
+                }
+              ],
+              "package_counts": {
+                "digest": "sha256:de1f0ff5ab07853c05b27179ef634a47ded2aae4c5e3d49dd48deec32e6bade9",
+                "media_type": "application/json",
+                "size_bytes": 244
+              },
+              "platform_manifest": {
+                "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+                "media_type": "application/vnd.oci.image.manifest.v1+json",
+                "size_bytes": 2503
+              },
+              "reasons": [
+                "operating_system_end_of_life"
+              ],
+              "report": {
+                "digest": "sha256:f629670763af65e0f388ee5bee10ccdb52f7f0d2f5dc24b4ecb044b07f8bbe3f",
+                "media_type": "application/json",
+                "size_bytes": 9178
+              },
+              "run_details": {
+                "configuration_digest": "sha256:2857891fc2a9a489992a0673a7b65f0765a10f354d761a4b29fe83f9e4d2d3a0",
+                "outbound_network": "not_blocked",
+                "python_version": null,
+                "ran_by": "iltero_cli",
+                "scanner_digest": "sha256:df8effdd7d4069cfd8762516aa37ddc9e5bf026469f4f509daae2ef730c517f1",
+                "scanner_platform": "darwin-aarch64",
+                "tool": "grype",
+                "tool_version": "0.122.1"
+              },
+              "scan_read": true,
+              "tool": "grype"
+            },
+            {
+              "databases": [
+                {
+                  "built": "2026-11-25T19:00:05.492170927Z",
+                  "database": "vulnerability_database",
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "metadata_evidence_ref": null,
+                  "registry": "mirror.gcr.io/aquasec/trivy-db",
+                  "schema_version": "2",
+                  "size_bytes": 1048576
+                }
+              ],
+              "package_counts": null,
+              "platform_manifest": {
+                "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+                "media_type": "application/vnd.oci.image.manifest.v1+json",
+                "size_bytes": 2503
+              },
+              "reasons": [],
+              "report": {
+                "digest": "sha256:d791030bbd69ae98455d61deb100009c9e81998c877c38d7d7545efc67ea6901",
+                "media_type": "application/json",
+                "size_bytes": 493
+              },
+              "run_details": {
+                "configuration_digest": "sha256:6a288d82cf4e2d46ec8c7205d60f1c74737f44e67926e1bf61828ca48c438ed2",
+                "outbound_network": "not_blocked",
+                "python_version": null,
+                "ran_by": "iltero_cli",
+                "scanner_digest": "sha256:7a15c426f963473a485a4f315e21f8e2c881269d500bf0de35da13a4421fa108",
+                "scanner_platform": "darwin-aarch64",
+                "tool": "trivy",
+                "tool_version": "0.76.2"
+              },
+              "scan_read": true,
+              "tool": "trivy"
+            }
+          ]
+        }
+      ],
+      "read_every_platform_image_decided": false
+    },
+    {
+      "name": "a_reason_another_scanner_fills_leaves_the_scan_run_decided",
+      "platform_images": [
+        {
+          "platform_digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+          "scans": [
+            {
+              "databases": [
+                {
+                  "built": "2026-11-25T06:22:21Z",
+                  "database": "vulnerability_database",
+                  "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                  "metadata_evidence_ref": null,
+                  "registry": "https://grype.anchore.io/databases/v6/vulnerability-db.tar.zst",
+                  "schema_version": "v6.1.10",
+                  "size_bytes": 2097152
+                }
+              ],
+              "package_counts": {
+                "digest": "sha256:de1f0ff5ab07853c05b27179ef634a47ded2aae4c5e3d49dd48deec32e6bade9",
+                "media_type": "application/json",
+                "size_bytes": 244
+              },
+              "platform_manifest": {
+                "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+                "media_type": "application/vnd.oci.image.manifest.v1+json",
+                "size_bytes": 2503
+              },
+              "reasons": [
+                "no_packages_read"
+              ],
+              "report": {
+                "digest": "sha256:f629670763af65e0f388ee5bee10ccdb52f7f0d2f5dc24b4ecb044b07f8bbe3f",
+                "media_type": "application/json",
+                "size_bytes": 9178
+              },
+              "run_details": {
+                "configuration_digest": "sha256:2857891fc2a9a489992a0673a7b65f0765a10f354d761a4b29fe83f9e4d2d3a0",
+                "outbound_network": "not_blocked",
+                "python_version": null,
+                "ran_by": "iltero_cli",
+                "scanner_digest": "sha256:df8effdd7d4069cfd8762516aa37ddc9e5bf026469f4f509daae2ef730c517f1",
+                "scanner_platform": "darwin-aarch64",
+                "tool": "grype",
+                "tool_version": "0.122.1"
+              },
+              "scan_read": true,
+              "tool": "grype"
+            },
+            {
+              "databases": [
+                {
+                  "built": "2026-11-25T19:00:05.492170927Z",
+                  "database": "vulnerability_database",
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "metadata_evidence_ref": null,
+                  "registry": "mirror.gcr.io/aquasec/trivy-db",
+                  "schema_version": "2",
+                  "size_bytes": 1048576
+                }
+              ],
+              "package_counts": null,
+              "platform_manifest": {
+                "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
+                "media_type": "application/vnd.oci.image.manifest.v1+json",
+                "size_bytes": 2503
+              },
+              "reasons": [],
+              "report": {
+                "digest": "sha256:d791030bbd69ae98455d61deb100009c9e81998c877c38d7d7545efc67ea6901",
+                "media_type": "application/json",
+                "size_bytes": 493
+              },
+              "run_details": {
+                "configuration_digest": "sha256:6a288d82cf4e2d46ec8c7205d60f1c74737f44e67926e1bf61828ca48c438ed2",
+                "outbound_network": "not_blocked",
+                "python_version": null,
+                "ran_by": "iltero_cli",
+                "scanner_digest": "sha256:7a15c426f963473a485a4f315e21f8e2c881269d500bf0de35da13a4421fa108",
+                "scanner_platform": "darwin-aarch64",
+                "tool": "trivy",
+                "tool_version": "0.76.2"
+              },
+              "scan_read": true,
+              "tool": "trivy"
+            }
+          ]
+        }
+      ],
+      "read_every_platform_image_decided": true
+    }
+  ],
+  "scan_run_ids_digest_cases": [
+    {
+      "name": "no_scan_run_is_the_digest_of_the_empty_list",
+      "run_ids": [],
+      "digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "name": "one_scan_run",
+      "run_ids": [
+        "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+      ],
+      "digest": "sha256:a0790f02e8e007d79d31feaab21a12ebf15e622ce5e29e85ea62d7e3affa6843"
+    },
+    {
+      "name": "scan_runs_are_digested_sorted_whatever_order_they_are_given_in",
+      "run_ids": [
+        "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb"
+      ],
+      "digest": "sha256:8395f8181563fc9639c407a940b3bd02c2ea003a93a92c76beeb54bda899ecd2"
+    }
+  ],
+  "external_image_scan_facts_cases": [
+    {
+      "name": "the_facts_of_the_scan_run_an_acceptance_names",
+      "record": "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json",
+      "reference_time": "2026-11-27T09:00:00Z",
+      "facts": {
+        "scan_run_id": "22fe58b2-529e-5ad0-b7a2-ea83a70b7a2c",
+        "ci_repository": "acme/app",
+        "pipeline_definition_repository": "acme/app",
+        "pipeline_definition_path": ".github/workflows/build.yml",
+        "scanned_at": "2026-11-26T00:18:00Z",
+        "scan_age_days": 1,
+        "databases": [
+          {
+            "scanner": "grype",
+            "database": "vulnerability_database",
+            "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "schema_version": "v6.1.10",
+            "built_at": "2026-11-25T06:22:21Z"
+          },
+          {
+            "scanner": "trivy",
+            "database": "vulnerability_database",
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "schema_version": "2",
+            "built_at": "2026-11-25T19:00:05.492170927Z"
+          }
+        ],
+        "scan_run_count": 1,
+        "run_ids_digest": "sha256:0c605e07b7a5a99683ab134144a32e812d19e4bf6dc5f82287bb4b1b75398d32"
+      }
+    },
+    {
+      "name": "an_acceptance_that_names_no_scan_run_has_no_facts",
+      "record": "image/tracked_run_deploy_accepted_by_its_digest.json",
+      "reference_time": "2026-11-27T09:00:00Z",
+      "facts": null
+    }
+  ],
+  "scan_age_cases": [
+    {
+      "name": "a_scan_one_nanosecond_short_of_a_day_old_is_0_days_old",
+      "scanned_at": "2026-11-26T09:00:00Z",
+      "reference_time": "2026-11-27T08:59:59.999999999Z",
+      "age_days": 0
+    },
+    {
+      "name": "a_scan_a_day_old_is_1_day_old",
+      "scanned_at": "2026-11-26T09:00:00Z",
+      "reference_time": "2026-11-27T09:00:00Z",
+      "age_days": 1
+    },
+    {
+      "name": "a_scan_made_when_the_deploy_opened_is_0_days_old",
+      "scanned_at": "2026-11-26T09:00:00Z",
+      "reference_time": "2026-11-26T09:00:00Z",
+      "age_days": 0
+    },
+    {
+      "name": "a_scan_made_after_the_reference_time_has_no_age",
+      "scanned_at": "2026-11-26T09:00:00Z",
+      "reference_time": "2026-11-26T08:59:59.999999999Z",
+      "age_days": null
+    }
+  ]
+}

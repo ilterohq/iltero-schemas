@@ -1,0 +1,14 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: VEC.IAC.CHANGE.TEST.READS_REPLAN_CHECK
+  version: "1.0.0"
+  title: An assertion that reads a part an input may carry, the re-plan check
+spec:
+  change_type: iac_change
+  stage: pre_deploy
+  target:
+    kind: change
+  assert:
+    path: replan_check.matches
+    equal: true

@@ -1,0 +1,118 @@
+{
+  "two_operators": {
+    "path": "spec.assert",
+    "message": "exactly one operator"
+  },
+  "unknown_operator": {
+    "path": "spec.assert",
+    "message": "exactly one operator"
+  },
+  "root_not_at_stage": {
+    "path": "spec.assert.exists.in",
+    "message": "not available at this stage"
+  },
+  "item_outside_where": {
+    "path": "spec.assert.path",
+    "message": "only valid inside exists.where"
+  },
+  "stage_target_mismatch": {
+    "path": "spec",
+    "message": "is not valid for target kind"
+  },
+  "bad_reference": {
+    "path": "spec.assert.equal",
+    "message": "only 'path'"
+  },
+  "registry_supplied": {
+    "path": "registry",
+    "message": "Extra inputs are not permitted"
+  },
+  "missing_operand": {
+    "path": "document",
+    "message": "no value is written as null"
+  },
+  "null_with_ordering": {
+    "path": "spec.assert.greater_than",
+    "message": "only equal and not_equal compare with null"
+  },
+  "empty_in_list": {
+    "path": "spec.assert.in",
+    "message": "non-empty list or a reference"
+  },
+  "duplicate_key": {
+    "path": "document",
+    "message": "duplicate key"
+  },
+  "lone_surrogate": {
+    "path": "spec.assert.equal",
+    "message": "valid Unicode"
+  },
+  "anchor": {
+    "path": "document",
+    "message": "anchors are not allowed"
+  },
+  "deep_nesting": {
+    "path": "document",
+    "message": "nested deeper than"
+  },
+  "tagged_scalar": {
+    "path": "document",
+    "message": "tags are not allowed"
+  },
+  "reserved_device_name": {
+    "path": "metadata",
+    "message": "reserves for a device"
+  },
+  "observed_without_description": {
+    "path": "document",
+    "message": "has a metadata.description saying exactly what it checks"
+  },
+  "observed_with_a_stage": {
+    "path": "spec",
+    "message": "names evidence.stages and no stage"
+  },
+  "observed_process": {
+    "path": "spec",
+    "message": "is about a resource: only a resource is scanned"
+  },
+  "id_naming_another_target_kind": {
+    "path": "document",
+    "message": "the id's third segment must be RESOURCE, for target kind resource"
+  },
+  "id_naming_another_change_type": {
+    "path": "document",
+    "message": "iac_change"
+  },
+  "id_naming_another_provider": {
+    "path": "document",
+    "message": "the id's fourth segment must be AWS, for provider aws"
+  },
+  "id_without_its_scope": {
+    "path": "document",
+    "message": "a resource assertion's id must be NAMESPACE.CHANGE_TYPE.RESOURCE.PROVIDER.SERVICE.CHECK"
+  },
+  "id_in_a_namespace_like_iltero": {
+    "path": "document",
+    "message": "an assertion id's namespace must be ILT or one not starting ILT"
+  },
+  "iltero_id_in_an_area_not_listed": {
+    "path": "document",
+    "message": "an Iltero process assertion's area must be one of"
+  },
+  "id_with_a_segment_too_long": {
+    "path": "document",
+    "message": "each segment of an assertion id must be at most 48 characters"
+  },
+  "id_too_long": {
+    "path": "metadata.id",
+    "message": "at most 72 characters"
+  },
+  "version_too_long": {
+    "path": "metadata.version",
+    "message": "at most 18 characters"
+  },
+  "observed_at_pre_deploy": {
+    "path": "spec.evidence",
+    "message": "evidence.stages may name only plan, runtime: Iltero reads scanner results at no other stage"
+  }
+}

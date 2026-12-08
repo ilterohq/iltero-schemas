@@ -1,0 +1,139 @@
+name: Scheduled checks
+
+# Every Monday morning (UTC), and on demand: audits the locked dependencies against known vulnerabilities and compares
+# the pinned tools with the newest release their makers published. A finding opens, or updates, one issue.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+# Each job asks for what it needs.
+permissions: {}
+
+concurrency:
+  group: scheduled-checks
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHON_VERSION: "3.11"
+  PDM_VERSION: "2.26.2"
+  PDM_NO_CACHE: "1"
+  PDM_CHECK_UPDATE: "false"
+
+jobs:
+  check:
+    name: Audit locks and compare pins with upstream
+    # Not on forks.
+    if: github.repository == 'ilterohq/iltero-schemas'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      report: ${{ steps.report.outputs.report }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pdm-project/setup-pdm@544d7237314ee09c256785bd360f6b30add38b37 # v4.6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          version: ${{ env.PDM_VERSION }}
+          cache: false
+      - run: pdm install -G dev --no-isolation
+      - run: pip install --require-hashes --no-deps -r .github/requirements/pip-audit.txt
+      # A finding or an audit error fails this step, and the report step says so; it does not fail the job.
+      - id: audit
+        continue-on-error: true
+        env:
+          LOCKS: src/iltero_schemas/scanners/common/locks
+        run: |
+          status=0
+          pdm export -G dev --format requirements --output "$RUNNER_TEMP/requirements.txt"
+          pip-audit --strict --require-hashes --disable-pip -r "$RUNNER_TEMP/requirements.txt" || status=1
+          # The Checkov locks name each package once for each platform. Each distinct name and version is audited; a
+          # package named with two versions goes to a second list, because a requirements file names a package once.
+          mkdir "$RUNNER_TEMP/locks"
+          cat "$LOCKS"/*.txt | sed -E 's/^([^ ]+==[^ ]+) .*/\1/' | sort -u |
+            awk -F'==' -v dir="$RUNNER_TEMP/locks" '{ n[$1]++; print > (dir "/layer-" n[$1] ".txt") }'
+          for list in "$RUNNER_TEMP"/locks/layer-*.txt; do
+            pip-audit --strict --disable-pip --no-deps -r "$list" || status=1
+          done
+          exit "$status"
+      - id: releases
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          rc=0
+          pdm run python scripts/check_pinned_releases.py --report "$RUNNER_TEMP/releases.md" || rc=$?
+          echo "rc=$rc" >> "$GITHUB_OUTPUT"
+          # 3 means a finding to report; anything else but 0 is an error and fails the job.
+          case "$rc" in 0 | 3) exit 0 ;; *) exit "$rc" ;; esac
+      - id: report
+        env:
+          AUDIT_OUTCOME: ${{ steps.audit.outcome }}
+          RELEASES_RC: ${{ steps.releases.outputs.rc }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$AUDIT_OUTCOME" = "success" ] && [ "$RELEASES_RC" = "0" ]; then
+            echo "report=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          delimiter="report_$(openssl rand -hex 16)"
+          {
+            echo "report<<$delimiter"
+            echo "## Pinned releases"
+            echo
+            cat "$RUNNER_TEMP/releases.md"
+            if [ "$AUDIT_OUTCOME" != "success" ]; then
+              echo
+              echo "## Locked dependencies"
+              echo
+              echo "The dependency audit did not pass (a finding or an audit error): see the run."
+              echo "Locks audited: pdm.lock (dev group) and the Checkov locks under scanners/common/locks."
+            fi
+            echo
+            echo "Run: $RUN_URL"
+            echo "$delimiter"
+          } >> "$GITHUB_OUTPUT"
+
+  issue:
+    name: Open or update the issue
+    needs: [check]
+    # A scheduled run is always on the default branch; a manual run from another branch writes no issue.
+    if: >-
+      always() &&
+      (needs.check.result == 'failure' || needs.check.outputs.report != '') &&
+      (github.event_name == 'schedule' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write # open or update the scheduled-check issue
+    steps:
+      # The label scheduled-check is created once by hand. Only an open issue with that label, opened by
+      # github-actions, with exactly this title, is updated.
+      - name: Write the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CHECK_RESULT: ${{ needs.check.result }}
+          REPORT: ${{ needs.check.outputs.report }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: "Scheduled check: pinned releases and known vulnerabilities"
+        run: |
+          if [ "$CHECK_RESULT" = "failure" ]; then
+            body="The scheduled check could not run to the end. See the run: $RUN_URL"
+          else
+            body="$REPORT"
+          fi
+          number=$(gh issue list --state open --label scheduled-check --author app/github-actions \
+            --json number,title --jq '.[] | select(.title == env.TITLE) | .number' | head -n 1)
+          if [ -n "$number" ]; then
+            printf '%s\n' "$body" | gh issue edit "$number" --body-file -
+          else
+            printf '%s\n' "$body" | gh issue create --label scheduled-check --title "$TITLE" --body-file -
+          fi

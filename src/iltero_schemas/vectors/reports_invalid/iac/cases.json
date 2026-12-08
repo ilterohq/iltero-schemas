@@ -1,0 +1,1002 @@
+[
+  {
+    "name": "stage_completeness_failed_while_the_run_is_in_progress",
+    "vector": "iac/verification_report.json",
+    "set": {
+      "/properties/stage_completeness/state": "failed"
+    },
+    "remove": [],
+    "message": "stage_completeness is one of the results a verifier gives that property"
+  },
+  {
+    "name": "exceptions_with_the_result_the_contract_no_longer_gives",
+    "vector": "iac/verification_report.json",
+    "set": {
+      "/properties/exceptions/state": "not_assessed",
+      "/properties/exceptions/reason": "served_exceptions_not_assessed"
+    },
+    "remove": [],
+    "message": "exceptions is one of the results a verifier gives that property"
+  },
+  {
+    "name": "scanner_reports_with_a_reason_of_another_property",
+    "vector": "iac/verification_report.json",
+    "set": {
+      "/properties/scanner_reports/state": "claimed_by_record",
+      "/properties/scanner_reports/reason": "server_bundle_named"
+    },
+    "remove": [],
+    "message": "scanner_reports is one of the results a verifier gives that property"
+  },
+  {
+    "name": "plan_age_with_the_reason_of_another_property",
+    "vector": "iac/verification_report_commit_not_reviewed.json",
+    "set": {
+      "/properties/plan_age/reason": "same_resource_actions"
+    },
+    "remove": [],
+    "message": "plan_age is one of the results a verifier gives that property"
+  },
+  {
+    "name": "plan_age_claimed_with_the_reason_of_a_failure",
+    "vector": "iac/verification_report_commit_not_reviewed.json",
+    "set": {
+      "/properties/plan_age/reason": "plan_older_than_limit"
+    },
+    "remove": [],
+    "message": "plan_age is one of the results a verifier gives that property"
+  },
+  {
+    "name": "replan_resource_actions_verified_though_no_signature_covers_it",
+    "vector": "iac/verification_report_commit_not_reviewed.json",
+    "set": {
+      "/properties/replan_resource_actions/state": "verified"
+    },
+    "remove": [],
+    "message": "replan_resource_actions is one of the results a verifier gives that property"
+  },
+  {
+    "name": "plan_age_decided_beside_a_failed_integrity",
+    "vector": "iac/verification_report_commit_not_reviewed.json",
+    "set": {
+      "/properties/source_identity": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/approval_identity": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/bundle_signature": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/bundle_used": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/stage_completeness": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/plan_apply_match": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/check_after_deployment": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/deployment_coverage": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/exceptions": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/commit_review": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/reference_time": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/evaluator_binary": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/scanner_reports": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/apply_job_approval_order": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/received_plan_file": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/rendered_plan": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/pinned_plan": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/replan_resource_actions": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/integrity": {
+        "state": "failed",
+        "reason": "file_digests",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "when a record's integrity is not established, every other property is could_not_decide"
+  },
+  {
+    "name": "apply_job_approval_order_decided_beside_a_failed_integrity",
+    "vector": "iac/verification_report_commit_not_reviewed.json",
+    "set": {
+      "/properties/source_identity": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/approval_identity": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/bundle_signature": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/bundle_used": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/stage_completeness": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/plan_apply_match": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/check_after_deployment": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/deployment_coverage": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/exceptions": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/commit_review": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/reference_time": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/evaluator_binary": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/scanner_reports": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/plan_age": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/received_plan_file": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/rendered_plan": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/pinned_plan": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/replan_resource_actions": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/integrity": {
+        "state": "failed",
+        "reason": "file_digests",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "when a record's integrity is not established, every other property is could_not_decide"
+  },
+  {
+    "name": "received_plan_file_decided_beside_a_failed_integrity",
+    "vector": "iac/verification_report_commit_not_reviewed.json",
+    "set": {
+      "/properties/source_identity": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/approval_identity": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/bundle_signature": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/bundle_used": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/stage_completeness": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/plan_apply_match": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/check_after_deployment": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/deployment_coverage": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/exceptions": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/commit_review": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/reference_time": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/evaluator_binary": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/scanner_reports": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/plan_age": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/apply_job_approval_order": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/rendered_plan": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/pinned_plan": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/replan_resource_actions": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/integrity": {
+        "state": "failed",
+        "reason": "file_digests",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "when a record's integrity is not established, every other property is could_not_decide"
+  },
+  {
+    "name": "rendered_plan_decided_beside_a_failed_integrity",
+    "vector": "iac/verification_report_commit_not_reviewed.json",
+    "set": {
+      "/properties/source_identity": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/approval_identity": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/bundle_signature": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/bundle_used": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/stage_completeness": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/plan_apply_match": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/check_after_deployment": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/deployment_coverage": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/exceptions": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/commit_review": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/reference_time": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/evaluator_binary": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/scanner_reports": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/plan_age": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/apply_job_approval_order": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/received_plan_file": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/pinned_plan": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/replan_resource_actions": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/integrity": {
+        "state": "failed",
+        "reason": "file_digests",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "when a record's integrity is not established, every other property is could_not_decide"
+  },
+  {
+    "name": "pinned_plan_decided_beside_a_failed_integrity",
+    "vector": "iac/verification_report_commit_not_reviewed.json",
+    "set": {
+      "/properties/source_identity": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/approval_identity": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/bundle_signature": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/bundle_used": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/stage_completeness": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/plan_apply_match": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/check_after_deployment": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/deployment_coverage": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/exceptions": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/commit_review": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/reference_time": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/evaluator_binary": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/scanner_reports": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/plan_age": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/apply_job_approval_order": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/received_plan_file": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/rendered_plan": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/replan_resource_actions": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/integrity": {
+        "state": "failed",
+        "reason": "file_digests",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "when a record's integrity is not established, every other property is could_not_decide"
+  },
+  {
+    "name": "replan_resource_actions_decided_beside_a_failed_integrity",
+    "vector": "iac/verification_report_commit_not_reviewed.json",
+    "set": {
+      "/properties/source_identity": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/approval_identity": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/bundle_signature": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/bundle_used": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/stage_completeness": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/plan_apply_match": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/check_after_deployment": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/deployment_coverage": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/exceptions": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/commit_review": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/reference_time": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/evaluator_binary": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/scanner_reports": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/plan_age": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/apply_job_approval_order": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/received_plan_file": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/rendered_plan": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/pinned_plan": {
+        "state": "could_not_decide",
+        "reason": "integrity_failed",
+        "detail": null
+      },
+      "/properties/integrity": {
+        "state": "failed",
+        "reason": "file_digests",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "when a record's integrity is not established, every other property is could_not_decide"
+  },
+  {
+    "name": "property_verified_by_a_run_statement_on_a_record_read_with_none",
+    "vector": "iac/verification_report_tracked_run_without_its_run_statement.json",
+    "set": {
+      "/properties/source_identity": {
+        "state": "verified",
+        "reason": "run_statement",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "a property is verified by a run statement only for a policy_enforced record"
+  },
+  {
+    "name": "policy_enforced_record_read_with_no_run_statement",
+    "vector": "iac/verification_report_tracked_run_without_its_run_statement.json",
+    "set": {
+      "/trust_level": {
+        "level": "policy_enforced",
+        "reason": "run_statement"
+      }
+    },
+    "remove": [],
+    "message": "a policy_enforced record is one a run statement that verified lists as accepted"
+  },
+  {
+    "name": "trust_root_named_with_no_run_statement",
+    "vector": "iac/verification_report_tracked_run_without_its_run_statement.json",
+    "set": {
+      "/trust_root": {
+        "key_id": "dev-run-statements",
+        "listed_in": "iltero",
+        "operator": null,
+        "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+      }
+    },
+    "remove": [],
+    "message": "a report names a trust root exactly when a run statement verified"
+  },
+  {
+    "name": "run_statement_problem_beside_a_policy_enforced_record",
+    "vector": "iac/verification_report_tracked_run_with_its_run_statement.json",
+    "set": {
+      "/run_statement/problems": [
+        {
+          "reason": "another_environment",
+          "sentence": "the record's environment is not the run's"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a run statement with a problem gives a trust level whose reason says so"
+  },
+  {
+    "name": "record_the_server_refused_whose_integrity_is_claimed",
+    "vector": "iac/verification_report_record_the_server_refused.json",
+    "set": {
+      "/properties/integrity": {
+        "state": "claimed_by_record",
+        "reason": "file_digests",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "a record's integrity failed as refused_by_server exactly when its trust level reason is refused_by_server"
+  },
+  {
+    "name": "trust_root_naming_an_operator_for_a_key_iltero_lists",
+    "vector": "iac/verification_report_tracked_run_with_its_run_statement.json",
+    "set": {
+      "/trust_root/operator": "Example Operator"
+    },
+    "remove": [],
+    "message": "a trust root names an operator exactly when an operator's trust file lists its key"
+  },
+  {
+    "name": "run_statement_that_did_not_verify_with_two_problems",
+    "vector": "iac/verification_report_run_statement_signed_with_a_revoked_key.json",
+    "set": {
+      "/run_statement/problems": [
+        {
+          "reason": "key_revoked",
+          "sentence": "the run statement's key is revoked, so nothing it signed is trusted; a re-issued statement may exist for this run"
+        },
+        {
+          "reason": "key_not_trusted",
+          "sentence": "the run statement's key is not one the trust set holds"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a run statement that did not verify has exactly one problem, why it does not hold"
+  },
+  {
+    "name": "run_statement_that_did_not_verify_naming_what_it_replaces",
+    "vector": "iac/verification_report_run_statement_signed_with_a_revoked_key.json",
+    "set": {
+      "/run_statement/replaces": {
+        "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "key_id": "dev-run-statements",
+        "reason": "signing_key_revoked",
+        "reissued_at": "2026-11-27T12:00:00Z"
+      }
+    },
+    "remove": [],
+    "message": "a run statement's findings name what it replaces only when it verified"
+  },
+  {
+    "name": "run_statement_that_did_not_verify_naming_a_difference",
+    "vector": "iac/verification_report_run_statement_signed_with_a_revoked_key.json",
+    "set": {
+      "/run_statement/problems/0/reason": "another_environment"
+    },
+    "remove": [],
+    "message": "a run statement that did not verify has exactly one problem, why it does not hold"
+  },
+  {
+    "name": "trust_level_with_a_reason_no_verifier_gives",
+    "vector": "iac/verification_report_tracked_run_without_its_run_statement.json",
+    "set": {
+      "/trust_level/reason": "checked_by_hand"
+    },
+    "remove": [],
+    "message": "a trust level is one a verifier assigns, with one of its reasons"
+  },
+  {
+    "name": "no_statement_given_beside_a_run_statement",
+    "vector": "iac/verification_report_tracked_run_with_its_run_statement.json",
+    "set": {
+      "/trust_level": {
+        "level": "self_attested",
+        "reason": "no_statement_given"
+      }
+    },
+    "remove": [],
+    "message": "a record whose trust level reason is no_statement_given was given no run statement"
+  },
+  {
+    "name": "integrity_verified_by_a_run_statement_that_does_not_hold",
+    "vector": "iac/verification_report_run_statement_signing_other_approvals.json",
+    "set": {
+      "/properties/integrity": {
+        "state": "verified",
+        "reason": "run_statement",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "a record's integrity is verified by a run statement exactly when its trust level is policy_enforced"
+  },
+  {
+    "name": "run_statement_that_does_not_hold_with_no_problem",
+    "vector": "iac/verification_report_run_statement_signing_other_approvals.json",
+    "set": {
+      "/run_statement/problems": []
+    },
+    "remove": [],
+    "message": "a run statement that does not hold has a problem the report lists"
+  },
+  {
+    "name": "run_statement_that_verified_naming_no_listing",
+    "vector": "iac/verification_report_tracked_run_with_its_run_statement.json",
+    "set": {
+      "/run_statement/listed_as": null
+    },
+    "remove": [],
+    "message": "a run statement that verified names its digest, how it lists the record and, unless it is the statement of another run, how the run ended"
+  },
+  {
+    "name": "operator_trust_root_naming_no_operator",
+    "vector": "iac/verification_report_tracked_run_with_its_run_statement.json",
+    "set": {
+      "/trust_root/listed_in": "operator"
+    },
+    "remove": [],
+    "message": "a trust root names an operator exactly when an operator's trust file lists its key"
+  },
+  {
+    "name": "received_plan_file_verified_by_a_run_statement_that_does_not_sign_it",
+    "vector": "iac/verification_report_tracked_run_with_its_run_statement.json",
+    "set": {
+      "/properties/received_plan_file": {
+        "state": "verified",
+        "reason": "run_statement",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "received_plan_file is one of the results a verifier gives that property"
+  },
+  {
+    "name": "rendered_plan_verified_by_a_run_statement_that_does_not_sign_it",
+    "vector": "iac/verification_report_tracked_run_with_its_run_statement.json",
+    "set": {
+      "/properties/rendered_plan": {
+        "state": "verified",
+        "reason": "run_statement",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "rendered_plan is one of the results a verifier gives that property"
+  },
+  {
+    "name": "evaluator_binary_verified_by_a_run_statement_that_does_not_sign_it",
+    "vector": "iac/verification_report_tracked_run_with_its_run_statement.json",
+    "set": {
+      "/properties/evaluator_binary": {
+        "state": "verified",
+        "reason": "run_statement",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "evaluator_binary is one of the results a verifier gives that property"
+  },
+  {
+    "name": "plan_apply_match_verified_by_a_run_statement_that_does_not_sign_it",
+    "vector": "iac/verification_report_tracked_run_with_its_run_statement.json",
+    "set": {
+      "/properties/plan_apply_match": {
+        "state": "verified",
+        "reason": "run_statement",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "plan_apply_match is one of the results a verifier gives that property"
+  },
+  {
+    "name": "scanner_reports_verified_by_a_run_statement_that_does_not_sign_it",
+    "vector": "iac/verification_report_tracked_run_with_its_run_statement.json",
+    "set": {
+      "/properties/scanner_reports": {
+        "state": "verified",
+        "reason": "run_statement",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "scanner_reports is one of the results a verifier gives that property"
+  },
+  {
+    "name": "integrity_refused_by_the_server_beside_another_trust_level_reason",
+    "vector": "iac/verification_report_run_statement_signing_other_approvals.json",
+    "set": {
+      "/properties/integrity": {
+        "state": "failed",
+        "reason": "refused_by_server",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "a record's integrity failed as refused_by_server exactly when its trust level reason is refused_by_server"
+  },
+  {
+    "name": "policy_enforced_report_showing_no_settings",
+    "vector": "iac/verification_report_tracked_run_with_its_run_statement.json",
+    "set": {
+      "/run_statement/settings": null
+    },
+    "remove": [],
+    "message": "a report shows a run statement's settings exactly when its trust level is policy_enforced"
+  },
+  {
+    "name": "settings_shown_beside_a_run_statement_that_does_not_verify",
+    "vector": "iac/verification_report_run_statement_signed_with_a_revoked_key.json",
+    "set": {
+      "/run_statement/settings": {
+        "bundle_content_digest": "sha256:be01fecae4e28be2cec57807cf467b1726ff8307e293e5c137a6a4a251231768",
+        "bundle_tarball_digest": "sha256:361773812b80dc350ccee14b7c223e0aa94e6817feb63c084ce75fad54fea9af",
+        "scanner_check_mapping_descriptor_digest": null,
+        "scanner_pin_digest": null,
+        "required_assertion_digests": {
+          "plan": "sha256:6e23b25036ed08f2cd8eb58f2a70698142908440c7798147c1a35a74f2306486",
+          "post_deploy": "sha256:1740b93f01484e6b84da91e4aaea1e0e565ea31ecfef444d1a7880822fc4f274",
+          "post_verify": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "pre_deploy": "sha256:a897806df752f56772e528ff0e585196c4d49b2a2c1e86d2b63e3dde74ff170a"
+        },
+        "excluded_assertions": [],
+        "expected_stages": [
+          "plan",
+          "pre_deploy",
+          "post_deploy",
+          "post_verify"
+        ],
+        "scanner_requirements": [],
+        "vulnerability_databases": [],
+        "vulnerability_database_age_limit": null,
+        "enforcement_mode": "enforcing",
+        "checks_enforced_in_advisory_mode": [
+          "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+          "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+          "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+          "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+          "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+          "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT"
+        ],
+        "allowed_pipeline_definitions": [
+          {
+            "repository": "example/payments",
+            "path": ".github/workflows/deploy.yml",
+            "ref": "refs/heads/main",
+            "commit": null
+          }
+        ],
+        "exceptions_approved_by_the_run_starter": "recorded",
+        "scanned_image": null,
+        "expected_cloud_accounts": [],
+        "applied_identities": [],
+        "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
+        "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
+      }
+    },
+    "remove": [],
+    "message": "a report shows a run statement's settings exactly when its trust level is policy_enforced"
+  },
+  {
+    "name": "run_ended_for_a_reason_of_the_other_ending",
+    "vector": "iac/verification_report_tracked_run_with_its_run_statement.json",
+    "set": {
+      "/run_statement/run/ending_reason": "completed"
+    },
+    "remove": [],
+    "message": "a closed run names a reason for closing and an abandoned run a reason for abandoning"
+  }
+]

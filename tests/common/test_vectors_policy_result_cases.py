@@ -1,0 +1,134 @@
+"""The policy result vectors are reproduced from each case alone: the evaluator's output, the four values of an
+evaluation, the comparison of policy results, the ties of an input and the check of the served parts."""
+
+from __future__ import annotations
+
+import copy
+import json
+from typing import Any
+
+import pytest
+
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.common.context import AssuranceContext
+from iltero_schemas.models.common.evaluation_batches import decided_again_order
+from iltero_schemas.models.common.evaluation_fields import evaluation_fields
+from iltero_schemas.models.common.input_event_ties import input_event_problem
+from iltero_schemas.models.common.kept_input_reader import read_kept_input
+from iltero_schemas.models.common.policy_result_differences import ServerOutcome, policy_result_differences
+from iltero_schemas.models.common.served_input_parts import served_input_part_problems
+from iltero_schemas.opa.output import EvaluatorFailure, PolicyAnswer, answers_from_output
+from iltero_schemas.vectors.kept_files import kept_files_by_digest
+from iltero_schemas.vectors.plans import set_pointer
+from tests.conftest import VECTORS
+
+
+def _cases(folder: str) -> list[dict[str, Any]]:
+    cases: list[dict[str, Any]] = json.loads((VECTORS / folder / "cases.json").read_text(encoding="utf-8"))["cases"]
+    return cases
+
+
+def _read(written: dict[str, Any]) -> PolicyAnswer | EvaluatorFailure:
+    if "failure" in written:
+        return EvaluatorFailure(written["failure"]["reason"], None)
+    answer = written["answer"]
+    return PolicyAnswer(answer["subject"], answer["status"], answer["policy_reason"], answer["observations"])
+
+
+def _written(outcome: PolicyAnswer | EvaluatorFailure) -> dict[str, Any]:
+    if isinstance(outcome, EvaluatorFailure):
+        return {"failure": {"reason": outcome.reason}}
+    fields = {"subject": outcome.subject, "status": outcome.status, "policy_reason": outcome.policy_reason}
+    return {"answer": {**fields, "observations": outcome.observations}}
+
+
+def _car(case: dict[str, Any]) -> CAR:
+    document = json.loads((VECTORS / "records" / case["vector"]).read_bytes())
+    for pointer, value in case.get("record_set", {}).items():
+        set_pointer(document, pointer, copy.deepcopy(value))
+    return CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+
+
+OUTPUT = _cases("opa_output")
+FIELDS = _cases("evaluation_fields")
+DIFFERENCES = _cases("policy_result_differences")
+TIES = _cases("input_event_ties")
+SERVED = _cases("served_input_parts")
+
+
+@pytest.mark.parametrize("case", OUTPUT, ids=[case["name"] for case in OUTPUT])
+def test_every_opa_output_vector_gives_its_answers(case: dict[str, Any]) -> None:
+    found = answers_from_output(json.dumps(case["printed"]).encode("utf-8"), case["input_count"])
+    assert [_written(each) for each in found] == case["answers"]
+
+
+@pytest.mark.parametrize("case", FIELDS, ids=[case["name"] for case in FIELDS])
+def test_every_evaluation_fields_vector_gives_its_four_values(case: dict[str, Any]) -> None:
+    found = evaluation_fields(_read(case["outcome"]), case["subject"]["kind"], case["subject"]["key"])
+    assert {
+        "status": found.status,
+        "status_reason": found.status_reason,
+        "policy_reason": found.policy_reason,
+        "observations": found.observations,
+    } == case["fields"]
+
+
+@pytest.mark.parametrize("case", DIFFERENCES, ids=[case["name"] for case in DIFFERENCES])
+def test_every_policy_result_difference_vector_gives_its_differences(case: dict[str, Any]) -> None:
+    car = _car(case)
+    assert decided_again_order(car) == case["decided_again"]
+    outcomes = [ServerOutcome(_read(each), each["beyond_runner_limits"]) for each in case["outcomes"]]
+    if "refused" in case:
+        with pytest.raises(ValueError, match=case["refused"]):
+            policy_result_differences(car, outcomes)
+        return
+    found = [
+        {"event_index": each.event_index, "field": each.field} for each in policy_result_differences(car, outcomes)
+    ]
+    assert found == case["differences"]
+
+
+def _input_and_event(named: dict[str, Any]) -> tuple[AssuranceContext, Any]:
+    car = CAR.model_validate(json.loads((VECTORS / "records" / named["vector"]).read_bytes()))
+    event = car.events[named["event"]]
+    digest = event.provenance.input_digest
+    assert digest is not None
+    context = read_kept_input(kept_files_by_digest(named["vector"].removesuffix(".json"))[digest], digest)
+    assert isinstance(context, AssuranceContext)
+    return context, event
+
+
+@pytest.mark.parametrize("case", TIES, ids=[case["name"] for case in TIES])
+def test_every_input_event_tie_vector_gives_its_problem(case: dict[str, Any]) -> None:
+    context, _ = _input_and_event(case["input_of"])
+    _, event = _input_and_event(case["evaluation"])
+    assert input_event_problem(context, event) == case["problem"]
+
+
+@pytest.mark.parametrize("case", SERVED, ids=[case["name"] for case in SERVED])
+def test_every_served_input_part_vector_gives_its_problems(case: dict[str, Any]) -> None:
+    context, _ = _input_and_event(case)
+    served: dict[str, Any] | None = None
+    if case["served"] == "carried":
+        carried = context.model_dump(mode="json", by_alias=True)
+        parts = (
+            "approvals",
+            "commit_review",
+            "evaluations",
+            "verified_source",
+            "attestation_outcome",
+            "apply_job_details",
+        )
+        served = {part: carried[part] for part in parts if carried.get(part) is not None}
+        served.update(case.get("set", {}))
+        for part in case.get("leave_out", []):
+            del served[part]
+    assert served_input_part_problems(context, served) == case["problems"]
+
+
+def test_the_policy_result_vectors_cover_each_field_and_the_process_failure_rule() -> None:
+    fields = {each["field"] for case in DIFFERENCES for each in case.get("differences", [])}
+    assert fields == {"status", "status_reason", "policy_reason", "observations"}
+    names = {case["name"] for case in DIFFERENCES}
+    assert any("beyond_the_runners_limits" in name for name in names)
+    assert any(case.get("refused") for case in DIFFERENCES)

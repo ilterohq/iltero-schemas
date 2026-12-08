@@ -1,0 +1,173 @@
+"""The empty reading of a runtime check: the pipeline said the scanner wrote no report, so the stage keeps the empty
+list, no scanner report, no time and no subject."""
+
+from __future__ import annotations
+
+import copy
+import json
+from typing import Any
+
+import pytest
+from pydantic import ValidationError
+
+from iltero_schemas.change_types.iac.runtime_check import (
+    EMPTY_READING_RESULT,
+    IAC_RUNTIME_CHECK,
+    IacRuntimeCheck,
+)
+from iltero_schemas.models.common.assertion import Stage
+from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.iac.stage_files import named_scanner_documents
+from iltero_schemas.models.iac.unresolved_resources import EMPTY_READING_DIGEST
+from iltero_schemas.vectors.kept_files import kept_files_of
+from iltero_schemas.vectors.plans import set_pointer
+from iltero_schemas.vectors.reader_files import reader_kept_files
+from tests.conftest import VECTORS
+
+TRACKED = "iac/tracked_run_runtime_check"
+LOCAL = "iac/local_run_runtime_check"
+TRACKED_EMPTY = "iac/tracked_run_runtime_check_empty_reading"
+LOCAL_EMPTY = "iac/local_run_runtime_check_empty_reading"
+ONE_REPORT = (
+    "keeps the one report of the deployed resources it read, unless the pipeline said the scanner wrote no report"
+)
+NO_TIME = "names the time its report gives for its findings, unless its reading is empty"
+EMPTY_RULE = "whose reading is empty lists no resolution, covers no account or region"
+UNSUBJECTED = "only a runtime check of a run the tool opened whose reading is empty lists an evaluation not evaluated"
+ENTRY = "the empty reading a runtime stage kept is an entry of the evidence register the Iltero CLI wrote"
+# A scanners block that keeps no report and names a requirement, which the block's own model accepts.
+NO_REPORT = {
+    "local_exceptions": None,
+    "redacted_plan": None,
+    "reports": [],
+    "scanner_requirements": [{"any_of": ["prowler"]}],
+}
+
+
+def _document(name: str) -> dict[str, Any]:
+    document: dict[str, Any] = json.loads((VECTORS / "records" / f"{name}.json").read_text(encoding="utf-8"))
+    return document
+
+
+def _changed(name: str, **pointers: Any) -> dict[str, Any]:
+    document = _document(name)
+    for pointer, value in pointers.items():
+        set_pointer(document, "/" + pointer.replace(".", "/"), copy.deepcopy(value))
+    return document
+
+
+def _refused(document: dict[str, Any], message: str) -> None:
+    with pytest.raises(ValidationError, match=message):
+        CAR.model_validate(document)
+
+
+@pytest.mark.parametrize("name", [TRACKED_EMPTY, LOCAL_EMPTY])
+def test_an_empty_reading_keeps_no_scanner_report_and_names_no_time(name: str) -> None:
+    car = CAR.model_validate(_document(name))
+    stage = car.stages[Stage.RUNTIME]
+    assert isinstance(car.change, IacRuntimeCheck)
+    assert (stage.scanners, car.change.read_at) == (None, None)
+    assert stage.redaction.input.digest == EMPTY_READING_DIGEST
+
+
+def test_a_reading_with_findings_and_no_scanner_report_is_refused() -> None:
+    _refused(_changed(LOCAL, **{"stages.runtime.scanners": None}), ONE_REPORT)
+
+
+def test_an_empty_reading_with_a_scanner_report_is_refused() -> None:
+    mappings = _document(TRACKED)["stages"]["runtime"]["scanners"]["scanner_check_mappings"]
+    scanners = {**NO_REPORT, "scanner_check_mappings": mappings}
+    # The activity's own rule on a runtime stage's scanners refuses it before the empty reading's rule is read.
+    _refused(_changed(TRACKED_EMPTY, **{"stages.runtime.scanners": scanners}), "keeps exactly one scanner report")
+
+
+def test_an_empty_reading_with_a_time_is_refused() -> None:
+    _refused(_changed(TRACKED_EMPTY, **{"change.read_at": "2026-12-04T21:06:49.000Z"}), NO_TIME)
+
+
+def test_a_reading_with_findings_and_no_time_is_refused() -> None:
+    _refused(_changed(TRACKED, **{"change.read_at": None}), NO_TIME)
+
+
+def test_the_time_rule_is_checked_after_the_empty_reading_rule() -> None:
+    # A time after the stage observed breaks the time rule too; the empty reading's own rule is the one said.
+    _refused(_changed(TRACKED_EMPTY, **{"change.read_at": "2030-01-01T00:00:00.000Z"}), NO_TIME)
+
+
+def test_an_empty_reading_lists_no_resolution_and_covers_nothing() -> None:
+    covered = _changed(TRACKED_EMPTY, **{"change.reading_covers": _document(TRACKED)["change"]["reading_covers"]})
+    _refused(covered, EMPTY_RULE)
+    resolution = _document(TRACKED)["change"]["resolutions"][0]
+    listed = _changed(
+        TRACKED_EMPTY,
+        **{
+            "change.resolutions": [resolution],
+            "stages.runtime.coverage.subjects_in_scope.value": 1,
+            "coverage.subjects_in_scope.value": 1,
+        },
+    )
+    _refused(listed, EMPTY_RULE)
+
+
+def test_a_tracked_empty_reading_lists_evaluations_not_applicable_without_a_subject() -> None:
+    car = CAR.model_validate(_document(TRACKED_EMPTY))
+    assert [(e.subject.key, e.evaluation.status, e.evaluation.status_reason) for e in car.events] == [
+        (None, "not_applicable", "no_subject_in_scope")
+    ]
+    wrong = _changed(
+        TRACKED_EMPTY,
+        **{"events.0.evaluation.status": "not_evaluated", "events.0.evaluation.status_reason": "subject_unresolved"},
+    )
+    _refused(wrong, UNSUBJECTED)
+
+
+def test_a_local_empty_reading_lists_evaluations_not_evaluated_without_a_subject() -> None:
+    car = CAR.model_validate(_document(LOCAL_EMPTY))
+    assert [(e.subject.key, e.evaluation.status, e.evaluation.status_reason) for e in car.events] == [
+        (None, "not_evaluated", "subject_unresolved")
+    ]
+    wrong = _changed(
+        LOCAL_EMPTY,
+        **{"events.0.evaluation.status": "not_applicable", "events.0.evaluation.status_reason": "no_subject_in_scope"},
+    )
+    _refused(wrong, EMPTY_RULE)
+
+
+def test_a_local_empty_reading_is_incomplete() -> None:
+    car = CAR.model_validate(_document(LOCAL_EMPTY))
+    assert (car.verdict.value, car.verdict.reason) == ("incomplete", "not_evaluated")
+
+
+def test_an_unmapped_runtime_assertion_never_takes_the_subject_less_unresolved_form_in_a_reading_with_findings() -> (
+    None
+):
+    document = _changed(LOCAL, **{"events.0.subject.key": None, "events.0.subject.identities": []})
+    _refused(document, UNSUBJECTED)
+
+
+def test_the_empty_reading_entry_names_no_given_file_and_the_scanner_the_stage_reads() -> None:
+    car = CAR.model_validate(_document(TRACKED_EMPTY))
+    (entry,) = [ref for ref in car.evidence_refs if ref.digest == EMPTY_READING_DIGEST]
+    assert entry.source is None and entry.collector.tool in IAC_RUNTIME_CHECK.scanner_tools
+
+
+def test_an_empty_reading_entry_that_names_a_given_file_is_refused() -> None:
+    document = _document(TRACKED_EMPTY)
+    index = next(i for i, ref in enumerate(document["evidence_refs"]) if ref["digest"] == EMPTY_READING_DIGEST)
+    document["evidence_refs"][index]["source"] = {"name": "report.ocsf.json", "digest": None}
+    _refused(document, ENTRY)
+    other = _document(TRACKED_EMPTY)
+    other["evidence_refs"][index]["collector"]["tool"] = "checkov"
+    _refused(other, ENTRY)
+
+
+def test_an_empty_reading_says_so_in_the_scanner_reports_result() -> None:
+    for name in (TRACKED_EMPTY, LOCAL_EMPTY):
+        document = _document(name)
+        car = CAR.model_validate(document)
+        files = reader_kept_files(document, dict(kept_files_of(f"{name}")))
+        assert dict(IAC_RUNTIME_CHECK.scanner_reports_results(car, files)) == {EMPTY_READING_RESULT: None}
+
+
+def test_an_empty_reading_sends_no_scanner_document() -> None:
+    assert dict(named_scanner_documents(CAR.model_validate(_document(TRACKED_EMPTY)))) == {}

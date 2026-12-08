@@ -1,0 +1,19 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "SigningKeys",
+  "keys": [
+    {
+      "key_id": "dev-scanner-check-mapping-vectors",
+      "algorithm": "ES256",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEN4Ij2+io0AHhur7thD375KMxP1IAR3I6Me4UvaYqXvWu0hmUgo2FQnx+YPIbJZeykSxcDdf0tTE2kF5h9w/szg==",
+      "spki_sha256": "sha256:a07ce18a2feb71332dc5840685305c85bfcb5c4322d72c2689fabefd6a8c42f3",
+      "purpose": "check_definitions",
+      "server": "development",
+      "status": "active",
+      "valid_from": "2026-11-01T00:00:00Z",
+      "retired_at": null,
+      "revoked_at": null,
+      "revocation_reason": null
+    }
+  ]
+}

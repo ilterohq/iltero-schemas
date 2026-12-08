@@ -1,0 +1,536 @@
+{
+  "cases": [
+    {
+      "name": "one_answer_for_each_input",
+      "input_count": 2,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "pass",
+                        "reason": "assert: true",
+                        "observations": {}
+                      }
+                    ]
+                  ],
+                  [
+                    1,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "fail",
+                        "reason": "assert: false",
+                        "observations": {}
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "answers_in_any_order_are_read_by_position",
+      "input_count": 2,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    1,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "fail",
+                        "reason": "assert: true",
+                        "observations": {}
+                      }
+                    ]
+                  ],
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "pass",
+                        "reason": "assert: true",
+                        "observations": {}
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an_input_with_no_answer_is_a_contract_violation",
+      "input_count": 2,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "pass",
+                        "reason": "assert: true",
+                        "observations": {}
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an_input_with_two_answers_is_a_contract_violation",
+      "input_count": 1,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "pass",
+                        "reason": "assert: true",
+                        "observations": {}
+                      }
+                    ]
+                  ],
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "fail",
+                        "reason": "assert: true",
+                        "observations": {}
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an_answer_for_a_position_that_was_not_asked_is_left_out",
+      "input_count": 1,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "pass",
+                        "reason": "assert: true",
+                        "observations": {}
+                      }
+                    ]
+                  ],
+                  [
+                    5,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "pass",
+                        "reason": "assert: true",
+                        "observations": {}
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "no_result_is_a_crash_for_every_input",
+      "input_count": 2,
+      "printed": {}
+    },
+    {
+      "name": "a_value_that_is_not_a_list_is_a_crash_for_every_input",
+      "input_count": 2,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": {
+                  "not": "a list"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "an_answer_that_is_not_a_list_of_one_result_is_a_contract_violation",
+      "input_count": 1,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    {
+                      "subject": {
+                        "kind": "resource",
+                        "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                      },
+                      "status": "pass",
+                      "reason": "assert: true",
+                      "observations": {}
+                    }
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a_result_with_another_set_of_keys_is_a_contract_violation",
+      "input_count": 1,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    [
+                      {
+                        "status": "pass"
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a_status_a_policy_may_not_give_is_a_contract_violation",
+      "input_count": 1,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "error",
+                        "reason": "assert: true",
+                        "observations": {}
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a_reason_with_a_control_character_is_a_contract_violation",
+      "input_count": 1,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "pass",
+                        "reason": "a\u0007b",
+                        "observations": {}
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a_reason_over_the_limit_is_an_overflow",
+      "input_count": 1,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "pass",
+                        "reason": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                        "observations": {}
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "observations_that_are_not_an_object_are_a_contract_violation",
+      "input_count": 1,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "pass",
+                        "reason": "assert: true",
+                        "observations": []
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "observations_nested_past_the_limit_are_an_overflow",
+      "input_count": 1,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "pass",
+                        "reason": "assert: true",
+                        "observations": {
+                          "a": {
+                            "b": {
+                              "c": {
+                                "d": {}
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "observations_with_a_control_character_are_a_contract_violation",
+      "input_count": 1,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                        },
+                        "status": "pass",
+                        "reason": "assert: true",
+                        "observations": {
+                          "a": "b\u001f"
+                        }
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a_subject_with_a_shortened_key_is_read",
+      "input_count": 1,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource",
+                          "key": {
+                            "type": "string",
+                            "length": 200
+                          }
+                        },
+                        "status": "pass",
+                        "reason": "assert: true",
+                        "observations": {}
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "a_subject_that_holds_something_else_is_a_contract_violation",
+      "input_count": 1,
+      "printed": {
+        "result": [
+          {
+            "expressions": [
+              {
+                "value": [
+                  [
+                    0,
+                    [
+                      {
+                        "subject": {
+                          "kind": "resource"
+                        },
+                        "status": "pass",
+                        "reason": "assert: true",
+                        "observations": {}
+                      }
+                    ]
+                  ]
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

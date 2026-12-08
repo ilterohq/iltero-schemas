@@ -1,0 +1,1705 @@
+[
+  {
+    "name": "approvals_of_a_run_the_tool_opened",
+    "record": {
+      "vector": "iac/local_run_deployed.json"
+    },
+    "property": "approval_identity",
+    "state": "not_performed",
+    "reason": "run_opened_locally",
+    "why": "The tool opened the run, so no server served its approvals."
+  },
+  {
+    "name": "commit_review_of_a_run_the_tool_opened",
+    "record": {
+      "vector": "iac/local_run_deployed.json"
+    },
+    "property": "commit_review",
+    "state": "not_performed",
+    "reason": "run_opened_locally",
+    "why": "The tool opened the run, so no server served its commit review."
+  },
+  {
+    "name": "approvals_of_a_run_the_tool_opened_still_in_progress",
+    "record": {
+      "vector": "iac/local_run.json"
+    },
+    "property": "approval_identity",
+    "state": "not_performed",
+    "reason": "run_opened_locally",
+    "why": "The tool opened the run and left its pre-deploy stage out as needing the server, so no server will ever serve approvals to this run."
+  },
+  {
+    "name": "approvals_a_server_opened_run_needed_and_did_not_get",
+    "record": {
+      "vector": "iac/tracked_run_deployed_without_server_reply.json"
+    },
+    "property": "approval_identity",
+    "state": "could_not_decide",
+    "reason": "not_supplied_by_the_server",
+    "why": "The server opened the run and the pre-deploy stage kept the unknown marker where a check needed its approvals."
+  },
+  {
+    "name": "exceptions_of_a_run_that_relied_on_a_project_exception",
+    "record": {
+      "vector": "iac/local_run_suppressed_with_exception.json"
+    },
+    "property": "exceptions",
+    "state": "claimed_by_record",
+    "reason": "project_exception_relied_on",
+    "why": "An event names an exception from the project's own exceptions file; it comes before run_opened_locally."
+  },
+  {
+    "name": "exceptions_of_a_server_opened_run_relying_on_no_exception",
+    "record": {
+      "case": "iac_record_of_a_run_the_server_opened_keeping_its_commit_review_without_a_commit_review_check"
+    },
+    "property": "exceptions",
+    "state": "claimed_by_record",
+    "reason": "served_exceptions_not_relied_on",
+    "why": "The server opened the run, its plan stage applied the exceptions the server served, and no failed result relies on one."
+  },
+  {
+    "name": "reference_time_of_a_run_on_the_runners_clock",
+    "record": {
+      "vector": "iac/local_run.json"
+    },
+    "property": "reference_time",
+    "state": "not_performed",
+    "reason": "runner_clock",
+    "why": "Every stage took its time from the runner's clock, so no trusted time source was used."
+  },
+  {
+    "name": "reference_time_of_a_run_on_the_servers_time",
+    "record": {
+      "vector": "iac/tracked_run.json"
+    },
+    "property": "reference_time",
+    "state": "claimed_by_record",
+    "reason": "server",
+    "why": "Every stage the record holds took the time the server gave, the record's own claim."
+  },
+  {
+    "name": "evaluator_binary_of_a_record_on_a_placeholder_binary",
+    "record": {
+      "vector": "iac/local_run_on_placeholders.json"
+    },
+    "property": "evaluator_binary",
+    "state": "failed",
+    "reason": "other_binary_named",
+    "why": "Its OPA evaluations name a placeholder digest, not the pinned binary for their platform."
+  },
+  {
+    "name": "evaluator_binary_of_a_record_on_the_pinned_binary",
+    "record": {
+      "vector": "iac/local_run_deployed.json"
+    },
+    "property": "evaluator_binary",
+    "state": "claimed_by_record",
+    "reason": "pinned_binary_named",
+    "why": "Every OPA evaluation names the pinned binary for its platform."
+  },
+  {
+    "name": "exceptions_of_a_server_opened_run_whose_environment_policy_left_out_its_pre_deploy_stage",
+    "record": {
+      "case": "pre_deploy_not_required_by_the_environment_policy"
+    },
+    "property": "exceptions",
+    "state": "claimed_by_record",
+    "reason": "served_exceptions_not_relied_on",
+    "why": "The server opened the run and its plan stage applied the exceptions the server served, relying on none; an exception result comes before pre_deploy_out_of_scope."
+  },
+  {
+    "name": "approvals_of_a_server_opened_run_whose_environment_policy_left_out_its_pre_deploy_stage",
+    "record": {
+      "case": "pre_deploy_not_required_by_the_environment_policy"
+    },
+    "property": "approval_identity",
+    "state": "not_assessed",
+    "reason": "pre_deploy_out_of_scope",
+    "why": "The environment's policy left the pre-deploy stage out of scope, so the record reads no approval."
+  },
+  {
+    "name": "bundle_used_of_a_run_the_tool_opened",
+    "record": {
+      "vector": "iac/local_run.json"
+    },
+    "property": "bundle_used",
+    "state": "not_performed",
+    "reason": "local_assertions",
+    "why": "No stage names the server's bundle: the checks were the project's own."
+  },
+  {
+    "name": "bundle_signature_of_a_run_the_tool_opened",
+    "record": {
+      "vector": "iac/local_run.json"
+    },
+    "property": "bundle_signature",
+    "state": "not_performed",
+    "reason": "local_assertions",
+    "why": "No stage names the server's bundle, so no bundle signature was checked."
+  },
+  {
+    "name": "bundle_used_of_a_server_opened_run",
+    "record": {
+      "case": "iac_record_of_a_run_the_server_opened_keeping_its_commit_review_without_a_commit_review_check"
+    },
+    "property": "bundle_used",
+    "state": "claimed_by_record",
+    "reason": "server_bundle_named",
+    "why": "A stage names the server's bundle, and no run statement says the server held the run to it."
+  },
+  {
+    "name": "bundle_signature_of_a_run_the_server_opened_whose_kept_bundles_read_back",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "bundle_signature",
+    "state": "verified",
+    "reason": "bundle_signature_checked",
+    "why": "Every stage that names the server's bundle kept its tarball, which read back under a key of the trust set, its signature verified, and names the trust data the reader holds."
+  },
+  {
+    "name": "exceptions_of_a_server_opened_run_relying_on_an_exception_its_run_starter_approved_with_pre_deploy_pending",
+    "record": {
+      "case": "iac_record_of_a_run_the_server_opened_whose_every_plan_failure_a_served_exception_covers"
+    },
+    "property": "exceptions",
+    "state": "claimed_by_record",
+    "reason": "served_exception_approved_by_run_starter",
+    "why": "The plan stage names failed results exceptions the server served cover, and the kept copy says the person who approved one of them started the run. The exception results come before the pre-deploy stage's pending one, so the pending stage does not hide them."
+  },
+  {
+    "name": "exceptions_of_a_record_whose_run_statement_records_an_exception_approved_by_someone_the_server_could_not_link_to_the_run_starter",
+    "record": {
+      "run_statement_case": "iac/statement_recording_an_approver_not_linked_to_the_run_starter"
+    },
+    "property": "exceptions",
+    "state": "claimed_by_record",
+    "reason": "served_exception_approver_not_linked_to_run_starter",
+    "why": "The run statement says the run's settings record exceptions approved by the run's starter, and the kept copy says the server could not tell the person who approved an exception the record relies on from the person who started the run. This result comes before the one the run statement upgrades, so the statement does not hide it."
+  },
+  {
+    "name": "exceptions_of_a_record_whose_run_statement_refuses_exceptions_approved_by_the_run_starter_beside_one_the_copy_holds",
+    "record": {
+      "run_statement_case": "iac/statement_refusing_run_starter_approvals_beside_a_copy_holding_one"
+    },
+    "property": "exceptions",
+    "state": "failed",
+    "reason": "exception_the_settings_refuse_served",
+    "why": "The run statement says the run's settings refuse an exception approved by the person who started the run, or by someone the server could not tell apart from them, and the stage's kept copy of its served exceptions holds one."
+  },
+  {
+    "name": "approval_identity_of_a_record_whose_run_statement_names_its_independent_approver_as_the_attempt_starter",
+    "record": {
+      "run_statement_case": "iac/statement_naming_an_independent_approver_as_the_attempt_starter"
+    },
+    "property": "approval_identity",
+    "state": "failed",
+    "reason": "independent_approval_by_the_run_or_attempt_starter",
+    "why": "An approval the record keeps says its approver is independent, but the run statement names that account as the run's starter or as the starter of the attempt the approval is for."
+  },
+  {
+    "name": "scanner_reports_of_a_record_with_no_scanner_report",
+    "record": {
+      "vector": "iac/local_run.json"
+    },
+    "property": "scanner_reports",
+    "state": "not_assessed",
+    "reason": "no_scanner_report",
+    "why": "No stage read a scanner report and none requires one."
+  },
+  {
+    "name": "scanner_reports_of_a_record_whose_reports_the_pipeline_ran",
+    "record": {
+      "vector": "iac/local_run_scanned.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "ran_by_pipeline",
+    "why": "The plan stage read reports the pipeline ran, and its scanner verdicts follow from the files it kept: the pipeline's word."
+  },
+  {
+    "name": "scanner_reports_of_a_record_whose_required_scanner_group_gave_only_gaps",
+    "record": {
+      "vector": "iac/local_run_scanned_project_required.json"
+    },
+    "property": "scanner_reports",
+    "state": "not_performed",
+    "reason": "scanner_requirement_not_met",
+    "why": "A group of scanners the plan stage requires gave only gaps for a check and subject, so the scan the run required did not happen for it."
+  },
+  {
+    "name": "exceptions_of_a_tracked_run_relying_on_no_served_exception",
+    "record": {
+      "vector": "iac/tracked_run.json"
+    },
+    "property": "exceptions",
+    "state": "claimed_by_record",
+    "reason": "served_exceptions_not_relied_on",
+    "why": "The server opened the run, its plan stage applied the exceptions the server served it, and no failed result relies on one."
+  },
+  {
+    "name": "exceptions_of_a_tracked_run_relying_on_served_exceptions",
+    "record": {
+      "vector": "iac/tracked_run_every_failure_excepted.json"
+    },
+    "property": "exceptions",
+    "state": "claimed_by_record",
+    "reason": "served_exception_relied_on",
+    "why": "The plan stage names failed results exceptions the server served cover, the kept copy gives them, and no one who approved them started the run."
+  },
+  {
+    "name": "scanner_reports_of_a_tracked_run_with_no_scanner_report",
+    "record": {
+      "vector": "iac/tracked_run.json"
+    },
+    "property": "scanner_reports",
+    "state": "not_assessed",
+    "reason": "no_scanner_report",
+    "why": "No stage of the run the server opened read a scanner report, and none requires one; only the server confirms that."
+  },
+  {
+    "name": "approvals_of_a_tracked_run_the_server_served_an_approval_for",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "approval_identity",
+    "state": "claimed_by_record",
+    "reason": "approvals_listed",
+    "why": "The pre-deploy stage of the run the server opened lists the approval the server served."
+  },
+  {
+    "name": "commit_review_of_a_tracked_run_whose_commits_were_reviewed",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "commit_review",
+    "state": "claimed_by_record",
+    "reason": "reviewed",
+    "why": "The pre-deploy stage kept the commit review the server served, and every commit it counts was reviewed."
+  },
+  {
+    "name": "approvals_of_a_tracked_run_whose_server_reply_was_not_supplied",
+    "record": {
+      "vector": "iac/tracked_run_deployed_without_server_reply.json"
+    },
+    "property": "approval_identity",
+    "state": "could_not_decide",
+    "reason": "not_supplied_by_the_server",
+    "why": "The server opened the run, its approval check needed the approvals, and the stage kept the unknown marker in their place."
+  },
+  {
+    "name": "commit_review_of_a_tracked_run_whose_server_reply_was_not_supplied",
+    "record": {
+      "vector": "iac/tracked_run_deployed_without_server_reply.json"
+    },
+    "property": "commit_review",
+    "state": "could_not_decide",
+    "reason": "not_supplied_by_the_server",
+    "why": "The server opened the run, its commit review check needed the review, and the stage kept the unknown marker in its place."
+  },
+  {
+    "name": "reference_time_of_a_tracked_plan_with_a_check_undecided",
+    "record": {
+      "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json"
+    },
+    "property": "reference_time",
+    "state": "claimed_by_record",
+    "reason": "server",
+    "why": "The plan stage, which blocks on a check it left undecided, took its time from the server."
+  },
+  {
+    "name": "plan_match_of_a_run_the_tool_opened_with_no_saved_plan_file",
+    "record": {
+      "vector": "iac/local_run_deployed.json"
+    },
+    "property": "plan_apply_match",
+    "state": "claimed_by_record",
+    "reason": "redacted_plan_only",
+    "why": "The tool opened the run and the plan stage was given no saved plan file, so the record compared only the digests of the redacted plans."
+  },
+  {
+    "name": "plan_match_of_a_run_the_tool_opened_with_a_saved_plan_file",
+    "record": {
+      "case": "deployment_of_a_local_plan_read_from_a_saved_plan_file"
+    },
+    "property": "plan_apply_match",
+    "state": "claimed_by_record",
+    "reason": "plan_digests_compared",
+    "why": "The tool opened the run and the plan stage read a saved plan file, so the record compared the plan digests it names, not only those of the redacted plans."
+  },
+  {
+    "name": "plan_match_of_a_run_the_tool_opened_whose_deployment_applied_another_plan",
+    "record": {
+      "vector": "iac/local_run_deployed_another_plan_applied.json"
+    },
+    "property": "plan_apply_match",
+    "state": "failed",
+    "reason": "plan_digests_compared",
+    "why": "The tool opened the run and the deployment applied another plan than the one it evaluated, so the plan match check failed. A failed comparison never says redacted_plan_only."
+  },
+  {
+    "name": "plan_match_of_a_run_the_server_opened",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "plan_apply_match",
+    "state": "claimed_by_record",
+    "reason": "plan_digests_compared",
+    "why": "The server opened the run, so the record compared the keyed digests of the evaluated plan and the applied plan."
+  },
+  {
+    "name": "plan_match_of_a_run_the_server_opened_with_no_saved_plan_file",
+    "record": {
+      "vector": "iac/tracked_run_deployed_without_server_reply.json"
+    },
+    "property": "plan_apply_match",
+    "state": "claimed_by_record",
+    "reason": "plan_digests_compared",
+    "why": "The server opened the run, so the record compared the keyed digests of the plans, though the plan stage was given no saved plan file."
+  },
+  {
+    "name": "plan_match_of_a_record_with_no_post_deploy_stage",
+    "record": {
+      "vector": "iac/local_run.json"
+    },
+    "property": "plan_apply_match",
+    "state": "not_performed",
+    "reason": "no_post_deploy_stage",
+    "why": "No post-deploy stage reported, so no stage compared the applied plan."
+  },
+  {
+    "name": "plan_age_of_tracked_run_deployed",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "plan_age",
+    "state": "claimed_by_record",
+    "reason": "plan_age_within_limit",
+    "why": "The pre-deploy stage kept the apply job's details, and every comparison holds: the details are the server's word, and the re-plan the pipeline's, so the best result is the record's claim."
+  },
+  {
+    "name": "apply_job_approval_order_of_tracked_run_deployed",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "apply_job_approval_order",
+    "state": "claimed_by_record",
+    "reason": "approved_after_plan_stage_record_accepted",
+    "why": "The pre-deploy stage kept the apply job's details, and every comparison holds: the details are the server's word, and the re-plan the pipeline's, so the best result is the record's claim."
+  },
+  {
+    "name": "received_plan_file_of_tracked_run_deployed",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "received_plan_file",
+    "state": "claimed_by_record",
+    "reason": "received_plan_file_matches",
+    "why": "The pre-deploy stage kept the apply job's details, and every comparison holds: the details are the server's word, and the re-plan the pipeline's, so the best result is the record's claim."
+  },
+  {
+    "name": "rendered_plan_of_tracked_run_deployed",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "rendered_plan",
+    "state": "claimed_by_record",
+    "reason": "rendered_plan_matches",
+    "why": "The pre-deploy stage kept the apply job's details, and every comparison holds: the details are the server's word, and the re-plan the pipeline's, so the best result is the record's claim."
+  },
+  {
+    "name": "pinned_plan_of_tracked_run_deployed",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "pinned_plan",
+    "state": "claimed_by_record",
+    "reason": "evaluated_plan_is_pinned_plan",
+    "why": "The pre-deploy stage kept the apply job's details, and every comparison holds: the details are the server's word, and the re-plan the pipeline's, so the best result is the record's claim."
+  },
+  {
+    "name": "replan_resource_actions_of_tracked_run_deployed",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "replan_resource_actions",
+    "state": "claimed_by_record",
+    "reason": "same_resource_actions",
+    "why": "The pre-deploy stage kept the apply job's details, and every comparison holds: the details are the server's word, and the re-plan the pipeline's, so the best result is the record's claim."
+  },
+  {
+    "name": "plan_age_of_tracked_run_deployed_without_server_reply",
+    "record": {
+      "vector": "iac/tracked_run_deployed_without_server_reply.json"
+    },
+    "property": "plan_age",
+    "state": "could_not_decide",
+    "reason": "not_supplied_by_the_server",
+    "why": "The pre-deploy stage kept the unknown marker for the apply job's details."
+  },
+  {
+    "name": "apply_job_approval_order_of_tracked_run_deployed_without_server_reply",
+    "record": {
+      "vector": "iac/tracked_run_deployed_without_server_reply.json"
+    },
+    "property": "apply_job_approval_order",
+    "state": "could_not_decide",
+    "reason": "not_supplied_by_the_server",
+    "why": "The pre-deploy stage kept the unknown marker for the apply job's details."
+  },
+  {
+    "name": "received_plan_file_of_tracked_run_deployed_without_server_reply",
+    "record": {
+      "vector": "iac/tracked_run_deployed_without_server_reply.json"
+    },
+    "property": "received_plan_file",
+    "state": "could_not_decide",
+    "reason": "not_supplied_by_the_server",
+    "why": "The pre-deploy stage kept the unknown marker for the apply job's details."
+  },
+  {
+    "name": "rendered_plan_of_tracked_run_deployed_without_server_reply",
+    "record": {
+      "vector": "iac/tracked_run_deployed_without_server_reply.json"
+    },
+    "property": "rendered_plan",
+    "state": "could_not_decide",
+    "reason": "not_supplied_by_the_server",
+    "why": "The pre-deploy stage kept the unknown marker for the apply job's details."
+  },
+  {
+    "name": "pinned_plan_of_tracked_run_deployed_without_server_reply",
+    "record": {
+      "vector": "iac/tracked_run_deployed_without_server_reply.json"
+    },
+    "property": "pinned_plan",
+    "state": "could_not_decide",
+    "reason": "not_supplied_by_the_server",
+    "why": "The pre-deploy stage kept the unknown marker for the apply job's details."
+  },
+  {
+    "name": "replan_resource_actions_of_tracked_run_deployed_without_server_reply",
+    "record": {
+      "vector": "iac/tracked_run_deployed_without_server_reply.json"
+    },
+    "property": "replan_resource_actions",
+    "state": "could_not_decide",
+    "reason": "not_supplied_by_the_server",
+    "why": "The pre-deploy stage kept the unknown marker for the apply job's details."
+  },
+  {
+    "name": "plan_age_of_local_run_deployed",
+    "record": {
+      "vector": "iac/local_run_deployed.json"
+    },
+    "property": "plan_age",
+    "state": "not_performed",
+    "reason": "run_opened_locally",
+    "why": "The tool opened the run, so no server gave apply job details."
+  },
+  {
+    "name": "apply_job_approval_order_of_local_run_deployed",
+    "record": {
+      "vector": "iac/local_run_deployed.json"
+    },
+    "property": "apply_job_approval_order",
+    "state": "not_performed",
+    "reason": "run_opened_locally",
+    "why": "The tool opened the run, so no server gave apply job details."
+  },
+  {
+    "name": "received_plan_file_of_local_run_deployed",
+    "record": {
+      "vector": "iac/local_run_deployed.json"
+    },
+    "property": "received_plan_file",
+    "state": "not_performed",
+    "reason": "run_opened_locally",
+    "why": "The tool opened the run, so no server gave apply job details."
+  },
+  {
+    "name": "rendered_plan_of_local_run_deployed",
+    "record": {
+      "vector": "iac/local_run_deployed.json"
+    },
+    "property": "rendered_plan",
+    "state": "not_performed",
+    "reason": "run_opened_locally",
+    "why": "The tool opened the run, so no server gave apply job details."
+  },
+  {
+    "name": "pinned_plan_of_local_run_deployed",
+    "record": {
+      "vector": "iac/local_run_deployed.json"
+    },
+    "property": "pinned_plan",
+    "state": "not_performed",
+    "reason": "run_opened_locally",
+    "why": "The tool opened the run, so no server gave apply job details."
+  },
+  {
+    "name": "replan_resource_actions_of_local_run_deployed",
+    "record": {
+      "vector": "iac/local_run_deployed.json"
+    },
+    "property": "replan_resource_actions",
+    "state": "not_performed",
+    "reason": "run_opened_locally",
+    "why": "The tool opened the run, so no server gave apply job details."
+  },
+  {
+    "name": "plan_age_of_tracked_run",
+    "record": {
+      "vector": "iac/tracked_run.json"
+    },
+    "property": "plan_age",
+    "state": "not_assessed",
+    "reason": "pre_deploy_pending",
+    "why": "The run that would report the pre-deploy stage is still in progress."
+  },
+  {
+    "name": "apply_job_approval_order_of_tracked_run",
+    "record": {
+      "vector": "iac/tracked_run.json"
+    },
+    "property": "apply_job_approval_order",
+    "state": "not_assessed",
+    "reason": "pre_deploy_pending",
+    "why": "The run that would report the pre-deploy stage is still in progress."
+  },
+  {
+    "name": "received_plan_file_of_tracked_run",
+    "record": {
+      "vector": "iac/tracked_run.json"
+    },
+    "property": "received_plan_file",
+    "state": "not_assessed",
+    "reason": "pre_deploy_pending",
+    "why": "The run that would report the pre-deploy stage is still in progress."
+  },
+  {
+    "name": "rendered_plan_of_tracked_run",
+    "record": {
+      "vector": "iac/tracked_run.json"
+    },
+    "property": "rendered_plan",
+    "state": "not_assessed",
+    "reason": "pre_deploy_pending",
+    "why": "The run that would report the pre-deploy stage is still in progress."
+  },
+  {
+    "name": "pinned_plan_of_tracked_run",
+    "record": {
+      "vector": "iac/tracked_run.json"
+    },
+    "property": "pinned_plan",
+    "state": "not_assessed",
+    "reason": "pre_deploy_pending",
+    "why": "The run that would report the pre-deploy stage is still in progress."
+  },
+  {
+    "name": "replan_resource_actions_of_tracked_run",
+    "record": {
+      "vector": "iac/tracked_run.json"
+    },
+    "property": "replan_resource_actions",
+    "state": "not_assessed",
+    "reason": "pre_deploy_pending",
+    "why": "The run that would report the pre-deploy stage is still in progress."
+  },
+  {
+    "name": "plan_age_of_pre_deploy_not_required_by_the_environment_policy",
+    "record": {
+      "case": "pre_deploy_not_required_by_the_environment_policy"
+    },
+    "property": "plan_age",
+    "state": "not_assessed",
+    "reason": "pre_deploy_out_of_scope",
+    "why": "The environment's policy leaves the pre-deploy stage out of scope."
+  },
+  {
+    "name": "apply_job_approval_order_of_pre_deploy_not_required_by_the_environment_policy",
+    "record": {
+      "case": "pre_deploy_not_required_by_the_environment_policy"
+    },
+    "property": "apply_job_approval_order",
+    "state": "not_assessed",
+    "reason": "pre_deploy_out_of_scope",
+    "why": "The environment's policy leaves the pre-deploy stage out of scope."
+  },
+  {
+    "name": "received_plan_file_of_pre_deploy_not_required_by_the_environment_policy",
+    "record": {
+      "case": "pre_deploy_not_required_by_the_environment_policy"
+    },
+    "property": "received_plan_file",
+    "state": "not_assessed",
+    "reason": "pre_deploy_out_of_scope",
+    "why": "The environment's policy leaves the pre-deploy stage out of scope."
+  },
+  {
+    "name": "rendered_plan_of_pre_deploy_not_required_by_the_environment_policy",
+    "record": {
+      "case": "pre_deploy_not_required_by_the_environment_policy"
+    },
+    "property": "rendered_plan",
+    "state": "not_assessed",
+    "reason": "pre_deploy_out_of_scope",
+    "why": "The environment's policy leaves the pre-deploy stage out of scope."
+  },
+  {
+    "name": "pinned_plan_of_pre_deploy_not_required_by_the_environment_policy",
+    "record": {
+      "case": "pre_deploy_not_required_by_the_environment_policy"
+    },
+    "property": "pinned_plan",
+    "state": "not_assessed",
+    "reason": "pre_deploy_out_of_scope",
+    "why": "The environment's policy leaves the pre-deploy stage out of scope."
+  },
+  {
+    "name": "replan_resource_actions_of_pre_deploy_not_required_by_the_environment_policy",
+    "record": {
+      "case": "pre_deploy_not_required_by_the_environment_policy"
+    },
+    "property": "replan_resource_actions",
+    "state": "not_assessed",
+    "reason": "pre_deploy_out_of_scope",
+    "why": "The environment's policy leaves the pre-deploy stage out of scope."
+  },
+  {
+    "name": "apply_job_approval_order_of_plan_and_apply_in_one_job",
+    "record": {
+      "case": "plan_and_apply_in_one_job"
+    },
+    "property": "apply_job_approval_order",
+    "state": "not_performed",
+    "reason": "plan_and_apply_in_one_job",
+    "why": "The run plans and applies in one job, so there is no later apply job to compare."
+  },
+  {
+    "name": "received_plan_file_of_plan_and_apply_in_one_job",
+    "record": {
+      "case": "plan_and_apply_in_one_job"
+    },
+    "property": "received_plan_file",
+    "state": "not_performed",
+    "reason": "plan_and_apply_in_one_job",
+    "why": "The run plans and applies in one job, so there is no later apply job to compare."
+  },
+  {
+    "name": "rendered_plan_of_plan_and_apply_in_one_job",
+    "record": {
+      "case": "plan_and_apply_in_one_job"
+    },
+    "property": "rendered_plan",
+    "state": "not_performed",
+    "reason": "plan_and_apply_in_one_job",
+    "why": "The run plans and applies in one job, so there is no later apply job to compare."
+  },
+  {
+    "name": "replan_resource_actions_of_plan_and_apply_in_one_job",
+    "record": {
+      "case": "plan_and_apply_in_one_job"
+    },
+    "property": "replan_resource_actions",
+    "state": "not_performed",
+    "reason": "plan_and_apply_in_one_job",
+    "why": "The run plans and applies in one job, so there is no later apply job to compare."
+  },
+  {
+    "name": "apply_job_approval_order_of_apply_job_of_an_environment_requiring_no_approval_leaves_its_order_check_not_applicable",
+    "record": {
+      "case": "apply_job_of_an_environment_requiring_no_approval_leaves_its_order_check_not_applicable"
+    },
+    "property": "apply_job_approval_order",
+    "state": "not_performed",
+    "reason": "approval_not_required",
+    "why": "The environment's policy requires no approval of the apply job."
+  },
+  {
+    "name": "apply_job_approval_order_of_apply_job_approvals_the_server_could_not_supply_beside_an_environment_requiring_no_approval",
+    "record": {
+      "case": "apply_job_approvals_the_server_could_not_supply_beside_an_environment_requiring_no_approval"
+    },
+    "property": "apply_job_approval_order",
+    "state": "not_performed",
+    "reason": "approval_not_required",
+    "why": "The approvals are the unknown marker, and the environment's policy requires no approval of the apply job: the order is not performed."
+  },
+  {
+    "name": "plan_age_of_plan_older_than_its_limit_fails_its_plan_age_check",
+    "record": {
+      "case": "plan_older_than_its_limit_fails_its_plan_age_check"
+    },
+    "property": "plan_age",
+    "state": "failed",
+    "reason": "plan_older_than_limit",
+    "why": "The plan was older than its limit when the server issued the details."
+  },
+  {
+    "name": "apply_job_approval_order_of_apply_job_approved_before_the_plan_stage_record_was_accepted_fails_its_order_check",
+    "record": {
+      "case": "apply_job_approved_before_the_plan_stage_record_was_accepted_fails_its_order_check"
+    },
+    "property": "apply_job_approval_order",
+    "state": "failed",
+    "reason": "approved_before_plan_stage_record_accepted",
+    "why": "The apply job was approved before the plan-stage record was received, and not after: both order failures hold, and the result is the first, its detail naming the other."
+  },
+  {
+    "name": "apply_job_approval_order_of_apply_job_with_no_approval_bound_to_it_fails_its_order_check",
+    "record": {
+      "case": "apply_job_with_no_approval_bound_to_it_fails_its_order_check"
+    },
+    "property": "apply_job_approval_order",
+    "state": "failed",
+    "reason": "no_approval_after_plan_stage_record_accepted",
+    "why": "No approval of the apply job was given at or after the plan-stage record was received."
+  },
+  {
+    "name": "apply_job_approval_order_of_apply_job_approvals_the_server_could_not_supply_leave_its_order_check_unknown",
+    "record": {
+      "case": "apply_job_approvals_the_server_could_not_supply_leave_its_order_check_unknown"
+    },
+    "property": "apply_job_approval_order",
+    "state": "could_not_decide",
+    "reason": "not_supplied_by_the_server",
+    "why": "The pre-deploy stage kept the unknown marker for its approvals."
+  },
+  {
+    "name": "received_plan_file_of_apply_in_a_later_job_that_sent_no_plan_file",
+    "record": {
+      "case": "apply_in_a_later_job_that_sent_no_plan_file"
+    },
+    "property": "received_plan_file",
+    "state": "failed",
+    "reason": "plan_file_not_sent",
+    "why": "The later apply job sent no saved plan file."
+  },
+  {
+    "name": "received_plan_file_of_apply_job_holding_another_saved_plan_file_fails_its_saved_plan_file_check",
+    "record": {
+      "case": "apply_job_holding_another_saved_plan_file_fails_its_saved_plan_file_check"
+    },
+    "property": "received_plan_file",
+    "state": "failed",
+    "reason": "received_plan_file_differs",
+    "why": "The apply job reported another saved plan file than the plan stage evaluated."
+  },
+  {
+    "name": "rendered_plan_of_rendered_plan_other_than_the_evaluated_one_fails_its_rendered_plan_check",
+    "record": {
+      "case": "rendered_plan_other_than_the_evaluated_one_fails_its_rendered_plan_check"
+    },
+    "property": "rendered_plan",
+    "state": "failed",
+    "reason": "rendered_plan_differs",
+    "why": "The plan the apply job reports it rendered is not the evaluated plan, which decides the re-plan property first."
+  },
+  {
+    "name": "replan_resource_actions_of_rendered_plan_other_than_the_evaluated_one_fails_its_rendered_plan_check",
+    "record": {
+      "case": "rendered_plan_other_than_the_evaluated_one_fails_its_rendered_plan_check"
+    },
+    "property": "replan_resource_actions",
+    "state": "failed",
+    "reason": "rendered_plan_differs",
+    "why": "The plan the apply job reports it rendered is not the evaluated plan, which decides the re-plan property first."
+  },
+  {
+    "name": "rendered_plan_of_rendered_plan_not_sent_leaves_its_rendered_plan_check_unknown",
+    "record": {
+      "case": "rendered_plan_not_sent_leaves_its_rendered_plan_check_unknown"
+    },
+    "property": "rendered_plan",
+    "state": "could_not_decide",
+    "reason": "rendered_plan_not_sent",
+    "why": "The apply job reported no rendered plan, so no re-plan was compared."
+  },
+  {
+    "name": "replan_resource_actions_of_rendered_plan_not_sent_leaves_its_rendered_plan_check_unknown",
+    "record": {
+      "case": "rendered_plan_not_sent_leaves_its_rendered_plan_check_unknown"
+    },
+    "property": "replan_resource_actions",
+    "state": "could_not_decide",
+    "reason": "replan_not_compared",
+    "why": "The apply job reported no rendered plan, so no re-plan was compared."
+  },
+  {
+    "name": "pinned_plan_of_plan_other_than_the_one_the_run_is_held_to_fails_its_pinned_plan_check",
+    "record": {
+      "case": "plan_other_than_the_one_the_run_is_held_to_fails_its_pinned_plan_check"
+    },
+    "property": "pinned_plan",
+    "state": "failed",
+    "reason": "plan_differs_from_pinned_plan",
+    "why": "The evaluated plan is not the plan the server holds the run to."
+  },
+  {
+    "name": "replan_resource_actions_of_replan_acting_otherwise_than_the_evaluated_plan_fails_its_replan_check",
+    "record": {
+      "case": "replan_acting_otherwise_than_the_evaluated_plan_fails_its_replan_check"
+    },
+    "property": "replan_resource_actions",
+    "state": "failed",
+    "reason": "resource_actions_differ",
+    "why": "The re-plan acts otherwise than the evaluated plan on a resource."
+  },
+  {
+    "name": "replan_resource_actions_of_replan_not_compared_leaves_its_replan_check_unknown",
+    "record": {
+      "case": "replan_not_compared_leaves_its_replan_check_unknown"
+    },
+    "property": "replan_resource_actions",
+    "state": "could_not_decide",
+    "reason": "replan_not_compared",
+    "why": "The later apply job compared no re-plan."
+  },
+  {
+    "name": "replan_resource_actions_of_replan_check_beside_apply_job_details_the_server_could_not_supply",
+    "record": {
+      "case": "replan_check_beside_apply_job_details_the_server_could_not_supply"
+    },
+    "property": "replan_resource_actions",
+    "state": "could_not_decide",
+    "reason": "not_supplied_by_the_server",
+    "why": "The details are the unknown marker, so the re-plan comparison the record keeps decides nothing."
+  },
+  {
+    "name": "plan_age_of_pre_deploy_plan_age_evaluation_that_ended_in_an_evaluator_error",
+    "record": {
+      "case": "pre_deploy_plan_age_evaluation_that_ended_in_an_evaluator_error"
+    },
+    "property": "plan_age",
+    "state": "claimed_by_record",
+    "reason": "plan_age_within_limit",
+    "why": "The plan-age evaluation ended in an error, which decides nothing: the result is read from the values kept, and its detail says so."
+  },
+  {
+    "name": "integrity_of_a_record_its_run_statement_holds_for",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "integrity",
+    "state": "verified",
+    "reason": "run_statement",
+    "why": "The run statement verified, lists the record as its unit's subject and differs from it in nothing, and every file the record cites holds the digest it names."
+  },
+  {
+    "name": "integrity_of_a_record_the_server_refused",
+    "record": {
+      "run_statement_case": "iac/statement_listing_the_record_as_refused"
+    },
+    "property": "integrity",
+    "state": "failed",
+    "reason": "refused_by_server",
+    "why": "The run statement lists the record's digest as a record the server refused."
+  },
+  {
+    "name": "source_identity_of_a_record_its_run_statement_holds_for",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "source_identity",
+    "state": "verified",
+    "reason": "run_statement",
+    "why": "The record's commit and repository are those of the CI job the run statement signs for each stage."
+  },
+  {
+    "name": "source_identity_of_a_record_whose_commit_is_not_its_ci_jobs",
+    "record": {
+      "run_statement_case": "iac/statement_whose_ci_job_names_another_commit"
+    },
+    "property": "source_identity",
+    "state": "failed",
+    "reason": "ci_job_differs",
+    "why": "The run statement signs a CI job of another commit for a stage of the record."
+  },
+  {
+    "name": "source_identity_of_a_record_whose_inputs_name_another_ci_job_than_the_statement",
+    "record": {
+      "run_statement_case": "iac/statement_whose_pre_deploy_ci_job_ran_from_another_definition_than_its_inputs_name"
+    },
+    "property": "source_identity",
+    "state": "failed",
+    "reason": "verified_source_differs",
+    "why": "The run statement signs a pre-deploy CI job whose job definition is not the one the stage's evaluation inputs name."
+  },
+  {
+    "name": "approvals_of_a_record_its_run_statement_holds_for",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "approval_identity",
+    "state": "verified",
+    "reason": "run_statement",
+    "why": "The pre-deploy stage's copy of its approvals hashes to the digest the run statement signs."
+  },
+  {
+    "name": "approvals_whose_copy_is_not_the_signed_one",
+    "record": {
+      "run_statement_case": "iac/statement_whose_approvals_digest_differs"
+    },
+    "property": "approval_identity",
+    "state": "failed",
+    "reason": "served_part_differs",
+    "why": "The pre-deploy stage's copy of its approvals is not the one the run statement signs."
+  },
+  {
+    "name": "bundle_signature_of_a_stage_that_checked_other_trust_data",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "operator_trust_file": true,
+    "property": "bundle_signature",
+    "state": "failed",
+    "reason": "trust_data_differs",
+    "why": "The reader also holds an operator's trust file, so the trust data it holds is not the trust data the stages checked their bundle against."
+  },
+  {
+    "name": "bundle_signature_of_a_bundle_another_server_signed",
+    "record": {
+      "run_statement_case": "iac/statement_signed_by_another_server_over_a_record_whose_bundle_is_the_development_servers"
+    },
+    "property": "bundle_signature",
+    "state": "failed",
+    "reason": "bundle_of_another_server",
+    "why": "The run statement names another server than the one whose key signed the stages' bundle."
+  },
+  {
+    "name": "bundle_used_of_a_record_its_run_statement_holds_for",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "bundle_used",
+    "state": "verified",
+    "reason": "served_and_named_by_every_accepted_result",
+    "why": "The run statement's settings name the bundle every stage of the record names."
+  },
+  {
+    "name": "bundle_used_other_than_the_run_settings",
+    "record": {
+      "run_statement_case": "iac/statement_naming_another_bundle"
+    },
+    "property": "bundle_used",
+    "state": "failed",
+    "reason": "bundle_differs",
+    "why": "The run statement's settings name another bundle than the stages of the record."
+  },
+  {
+    "name": "stage_completeness_of_a_finished_run_its_run_statement_holds_for",
+    "record": {
+      "run_statement_case": "iac/packaged_record_against_its_statement"
+    },
+    "property": "stage_completeness",
+    "state": "verified",
+    "reason": "run_statement",
+    "why": "The run statement lists no result left unanswered and no expected stage without an accepted record."
+  },
+  {
+    "name": "stage_completeness_of_a_final_record_missing_a_stage",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "stage_completeness",
+    "state": "failed",
+    "reason": "stage_not_reported",
+    "why": "The run statement holds for the record, its unit's subject, which lacks its post-verify stage: the run ended, so the stage will never be reported, and the statement verifies nothing of a stage the record does not hold."
+  },
+  {
+    "name": "stage_completeness_of_a_closed_run_with_a_result_unanswered",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_closed_run_naming_a_result_no_accepted_record_answered"
+    },
+    "property": "stage_completeness",
+    "state": "failed",
+    "reason": "required_results_unanswered",
+    "why": "The run closed, and its statement lists a required result no accepted record answered."
+  },
+  {
+    "name": "stage_completeness_of_a_closed_run_with_a_document_never_received",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_closed_run_naming_a_document_never_received"
+    },
+    "property": "stage_completeness",
+    "state": "failed",
+    "reason": "documents_never_accepted",
+    "why": "The run closed, and its statement lists a document the post-deploy stage was to send beside its record that the server never received."
+  },
+  {
+    "name": "stage_completeness_of_a_closed_run_whose_final_record_lacks_a_stage",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_closed_run_naming_an_expected_stage_never_accepted"
+    },
+    "property": "stage_completeness",
+    "state": "failed",
+    "reason": "stage_not_reported",
+    "why": "The run closed with an expected stage that accepted no record, and the record, its unit's subject, lacks that stage."
+  },
+  {
+    "name": "stage_completeness_of_other_expected_stages_than_the_run_settings",
+    "record": {
+      "run_statement_case": "iac/statement_with_other_expected_stages"
+    },
+    "property": "stage_completeness",
+    "state": "failed",
+    "reason": "expected_stages_differ",
+    "why": "The record's expected stages are not those of the run's settings."
+  },
+  {
+    "name": "stage_completeness_of_other_required_assertions_than_the_run_settings",
+    "record": {
+      "run_statement_case": "iac/statement_with_other_required_assertions"
+    },
+    "property": "stage_completeness",
+    "state": "failed",
+    "reason": "required_assertions_differ",
+    "why": "A stage's required assertions are not those of the run's settings."
+  },
+  {
+    "name": "check_after_deployment_of_a_run_that_ended_without_it",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "check_after_deployment",
+    "state": "not_performed",
+    "reason": "stage_not_reported",
+    "why": "The run statement says the run ended, and the record, its unit's subject, has no post-verify stage."
+  },
+  {
+    "name": "exceptions_of_a_record_its_run_statement_holds_for",
+    "record": {
+      "vector": "iac/tracked_run_every_failure_excepted.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_every_failure_excepted.json"
+    },
+    "property": "exceptions",
+    "state": "verified",
+    "reason": "run_statement",
+    "why": "The plan stage relied on exceptions the server served, and its copy of them hashes to the digest the run statement signs."
+  },
+  {
+    "name": "exceptions_whose_copy_is_not_the_signed_one",
+    "record": {
+      "run_statement_case": "iac/statement_whose_served_exceptions_digest_differs"
+    },
+    "property": "exceptions",
+    "state": "failed",
+    "reason": "served_part_differs",
+    "why": "The plan stage's copy of the exceptions the server served is not the one the run statement signs."
+  },
+  {
+    "name": "commit_review_of_a_record_its_run_statement_holds_for",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "commit_review",
+    "state": "verified",
+    "reason": "run_statement",
+    "why": "The pre-deploy stage kept a reviewed commit review whose copy hashes to the digest the run statement signs."
+  },
+  {
+    "name": "commit_review_whose_copy_is_not_the_signed_one",
+    "record": {
+      "run_statement_case": "iac/statement_whose_commit_review_digest_differs"
+    },
+    "property": "commit_review",
+    "state": "failed",
+    "reason": "served_part_differs",
+    "why": "The pre-deploy stage's copy of its commit review is not the one the run statement signs."
+  },
+  {
+    "name": "reference_time_of_a_record_its_run_statement_holds_for",
+    "record": {
+      "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_every_failure_excepted_one_check_undecided.json"
+    },
+    "property": "reference_time",
+    "state": "verified",
+    "reason": "run_statement",
+    "why": "Its plan stage took the time the server gave, which the run statement signs as when the server issued the stage's token."
+  },
+  {
+    "name": "reference_time_other_than_the_signed_one",
+    "record": {
+      "run_statement_case": "iac/statement_whose_pre_deploy_reply_was_issued_at_another_time"
+    },
+    "property": "reference_time",
+    "state": "failed",
+    "reason": "reference_time_differs",
+    "why": "The pre-deploy stage took its time from the server, and the run statement says the server issued the stage its reply at another time."
+  },
+  {
+    "name": "reference_time_of_a_stage_whose_reply_the_statement_says_came_before_its_token",
+    "record": {
+      "run_statement_case": "iac/statement_whose_pre_deploy_reply_was_issued_before_its_token"
+    },
+    "property": "reference_time",
+    "state": "failed",
+    "reason": "reply_issued_before_token_issued",
+    "why": "The run statement says the server issued the pre-deploy stage its reply before it issued the stage's token."
+  },
+  {
+    "name": "plan_age_of_a_record_its_run_statement_holds_for",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "plan_age",
+    "state": "verified",
+    "reason": "run_statement",
+    "why": "The pre-deploy stage's copy of the apply job's details hashes to the digest the run statement signs, and its times are within the limit."
+  },
+  {
+    "name": "plan_age_whose_reply_is_not_the_signed_one",
+    "record": {
+      "run_statement_case": "iac/statement_whose_apply_job_details_digest_differs"
+    },
+    "property": "plan_age",
+    "state": "failed",
+    "reason": "served_part_differs",
+    "why": "The pre-deploy stage's copy of the apply job's details is not the one the run statement signs."
+  },
+  {
+    "name": "apply_job_approval_order_of_a_record_its_run_statement_holds_for",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "apply_job_approval_order",
+    "state": "verified",
+    "reason": "run_statement",
+    "why": "The copies of the apply job's details and of the approvals hash to the digests the run statement signs, and every approval was received after the plan-stage record."
+  },
+  {
+    "name": "apply_job_approval_order_whose_approvals_are_not_the_signed_ones",
+    "record": {
+      "run_statement_case": "iac/statement_whose_approvals_digest_differs"
+    },
+    "property": "apply_job_approval_order",
+    "state": "failed",
+    "reason": "served_part_differs",
+    "why": "The pre-deploy stage's copy of its approvals is not the one the run statement signs."
+  },
+  {
+    "name": "pinned_plan_of_a_record_its_run_statement_holds_for",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "pinned_plan",
+    "state": "verified",
+    "reason": "pinned_and_named_by_accepted_record",
+    "why": "The run statement signs the details that pin the plan the accepted record names."
+  },
+  {
+    "name": "pinned_plan_whose_reply_is_not_the_signed_one",
+    "record": {
+      "run_statement_case": "iac/statement_whose_apply_job_details_digest_differs"
+    },
+    "property": "pinned_plan",
+    "state": "failed",
+    "reason": "served_part_differs",
+    "why": "The pre-deploy stage's copy of the apply job's details is not the one the run statement signs."
+  },
+  {
+    "name": "received_plan_file_whose_reply_is_not_the_signed_one",
+    "record": {
+      "run_statement_case": "iac/statement_whose_apply_job_details_digest_differs"
+    },
+    "property": "received_plan_file",
+    "state": "failed",
+    "reason": "served_part_differs",
+    "why": "The pre-deploy stage's copy of the apply job's details is not the one the run statement signs."
+  },
+  {
+    "name": "rendered_plan_whose_reply_is_not_the_signed_one",
+    "record": {
+      "run_statement_case": "iac/statement_whose_apply_job_details_digest_differs"
+    },
+    "property": "rendered_plan",
+    "state": "failed",
+    "reason": "served_part_differs",
+    "why": "The pre-deploy stage's copy of the apply job's details is not the one the run statement signs."
+  },
+  {
+    "name": "replan_resource_actions_whose_reply_is_not_the_signed_one",
+    "record": {
+      "run_statement_case": "iac/statement_whose_apply_job_details_digest_differs"
+    },
+    "property": "replan_resource_actions",
+    "state": "failed",
+    "reason": "served_part_differs",
+    "why": "The pre-deploy stage's copy of the apply job's details is not the one the run statement signs."
+  },
+  {
+    "name": "received_plan_file_of_a_record_its_run_statement_holds_for",
+    "record": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_deployed.json"
+    },
+    "property": "received_plan_file",
+    "state": "claimed_by_record",
+    "reason": "received_plan_file_matches",
+    "why": "The run statement signs the details, but the received plan file's digest is what the apply job reported: it stays the record's claim."
+  },
+  {
+    "name": "stage_completeness_of_an_abandoned_run_with_a_result_unanswered",
+    "record": {
+      "run_statement_case": "iac/statement_of_an_abandoned_run_naming_a_result_no_accepted_record_answered"
+    },
+    "property": "stage_completeness",
+    "state": "failed",
+    "reason": "run_abandoned",
+    "why": "The record reports every stage it expects, and the run was abandoned with a required result no accepted record answered."
+  },
+  {
+    "name": "stage_completeness_of_a_record_a_later_record_replaced",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_run_whose_later_stage_a_later_record_holds"
+    },
+    "property": "stage_completeness",
+    "state": "not_assessed",
+    "reason": "later_record_holds_the_later_stages",
+    "why": "The record counts at its last stage, and the run statement names a later record that holds the post-verify stage: the statement verifies nothing of a stage this record does not hold."
+  },
+  {
+    "name": "check_after_deployment_of_a_record_a_later_record_replaced",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_run_whose_later_stage_a_later_record_holds"
+    },
+    "property": "check_after_deployment",
+    "state": "not_assessed",
+    "reason": "later_record_holds_the_later_stages",
+    "why": "The post-verify stage is held by the later record the run statement names, not by this one."
+  },
+  {
+    "name": "stage_completeness_of_a_stage_the_statement_does_not_list",
+    "record": {
+      "run_statement_case": "iac/statement_listing_no_plan_stage"
+    },
+    "property": "stage_completeness",
+    "state": "failed",
+    "reason": "stage_not_listed",
+    "why": "The run statement lists no plan stage for the record's unit."
+  },
+  {
+    "name": "scanner_reports_of_another_served_scanner_check_mapping",
+    "record": {
+      "run_statement_case": "iac/statement_naming_another_scanner_check_mapping"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "scanner_check_mapping_differs",
+    "why": "A stage applied another served scanner check mapping than the run statement's settings."
+  },
+  {
+    "name": "scanner_reports_of_other_scanner_groups_than_the_run_settings",
+    "record": {
+      "run_statement_case": "iac/statement_naming_other_scanner_groups"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "scanner_requirements_differ",
+    "why": "The plan stage names other groups of scanners than the run statement's settings, so the scans it required may not be the ones the server required."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_of_a_tracked_run",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word, since only the pipeline says what the report holds."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_of_a_local_run",
+    "record": {
+      "vector": "iac/local_run_runtime_check.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A runtime check gives the same result whoever opened its run, whatever evaluations it lists."
+  },
+  {
+    "name": "approvals_of_a_runtime_check",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check.json"
+    },
+    "property": "approval_identity",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "A runtime check has no pre-deploy stage, so it reads no approval."
+  },
+  {
+    "name": "commit_review_of_a_runtime_check",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check.json"
+    },
+    "property": "commit_review",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "A runtime check has no pre-deploy stage, so it reads no commit review."
+  },
+  {
+    "name": "plan_apply_match_of_a_runtime_check",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check.json"
+    },
+    "property": "plan_apply_match",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "A runtime check applies no plan."
+  },
+  {
+    "name": "check_after_deployment_of_a_runtime_check",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check.json"
+    },
+    "property": "check_after_deployment",
+    "state": "not_assessed",
+    "reason": "no_drift_check_supplied",
+    "why": "The pipeline supplied no drift check, which does not mean nothing drifted."
+  },
+  {
+    "name": "exceptions_of_a_runtime_check",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check.json"
+    },
+    "property": "exceptions",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "No exception covers a result of a runtime check."
+  },
+  {
+    "name": "plan_age_of_a_runtime_check",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check.json"
+    },
+    "property": "plan_age",
+    "state": "not_assessed",
+    "reason": "not_in_activity",
+    "why": "A runtime check has no plan, and no job that applies one."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_resolved_against_other_applied_identities_than_the_statement_signs",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_runtime_check_whose_applied_identities_are_not_the_records"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "another_applied_identities",
+    "why": "The record was resolved against applied identities documents, or bindings of them, other than those the run statement signs."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_keeping_another_document_of_unresolved_resources_than_the_statement_signs",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_runtime_check_signing_another_document_of_unresolved_resources_than_the_records"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "another_unresolved_resources",
+    "why": "The record keeps another document of the resources that resolve to no unit than the one the run statement signs."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_that_covered_an_account_the_statement_does_not_expect",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_runtime_check_expecting_another_account_than_the_reading_covered"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "another_cloud_account",
+    "why": "The reading covered a cloud account the run statement's settings do not expect for the run's environment."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_missed_instance",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_missed_instance.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. A bound resource of a type a check selects that the reading did not name is a check the stage could not make."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_failed_and_missed_instance",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_failed_and_missed_instance.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. A failed check and a resource the reading did not name are both kept: the failure gives the verdict and the unseen resource stays in the reason."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_read_before_the_applied_identities",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_read_before_the_applied_identities.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. A reading made before the applied identities document was recorded could not be compared with it, so the checks of its resources were not made."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_without_a_cloud_identifier",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_without_a_cloud_identifier.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. A resource the unit lists without a cloud identifier, of a type a check selects, is a check the stage could not make."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_withheld_without_a_cloud_identifier",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_withheld_without_a_cloud_identifier.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. A resource the server withheld is not the unit's, so it is no check the stage could not make."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_empty_reading",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_empty_reading.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "empty_reading",
+    "why": "The pipeline said the scanner wrote no report; the record keeps the empty list in its place. Nothing shows the scanner ran, when, or against which accounts."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_empty_reading_no_selected_type",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_empty_reading_no_selected_type.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "empty_reading",
+    "why": "The pipeline said the scanner wrote no report; the record keeps the empty list in its place. Nothing shows the scanner ran, when, or against which accounts."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_of_a_local_run_with_an_empty_reading",
+    "record": {
+      "vector": "iac/local_run_runtime_check_empty_reading.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "empty_reading",
+    "why": "The pipeline said the scanner wrote no report; the record keeps the empty list in its place. Nothing shows the scanner ran, when, or against which accounts."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_read_after_its_run_ended",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_runtime_check_that_ended_before_the_reading"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "reading_made_after_the_run_ended",
+    "why": "The record says the cloud was read after the run ended."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_read_too_long_before_its_token",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_runtime_check_whose_rerun_uploaded_a_report_older_than_a_scan_may_take"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "reading_made_too_long_before_the_token",
+    "why": "The record says the cloud was read more than a scan may take before the runtime stage's token was issued."
+  },
+  {
+    "name": "check_after_deployment_of_a_runtime_check_with_a_drift_check",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_with_a_drift_check.json"
+    },
+    "property": "check_after_deployment",
+    "state": "claimed_by_record",
+    "reason": "drift_check_supplied_by_the_pipeline",
+    "why": "The pipeline supplied a drift check, and it agrees with the applied identities document of the unit it was compared with: the record's word, since only the pipeline says the readings were made."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_with_a_drift_check",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_with_a_drift_check.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A drift check changes nothing the scanner's report gives: the record keeps the report and every check follows from it."
+  },
+  {
+    "name": "check_after_deployment_of_a_runtime_check_drift_state_moved",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_drift_state_moved.json"
+    },
+    "property": "check_after_deployment",
+    "state": "claimed_by_record",
+    "reason": "drift_check_supplied_by_the_pipeline",
+    "why": "The pipeline supplied a drift check, and it agrees with the applied identities document of the unit it was compared with: the record's word, since only the pipeline says the readings were made."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_drift_state_moved",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_drift_state_moved.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A drift check changes nothing the scanner's report gives: the record keeps the report and every check follows from it."
+  },
+  {
+    "name": "check_after_deployment_of_a_runtime_check_drift_on_a_withheld_address",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_drift_on_a_withheld_address.json"
+    },
+    "property": "check_after_deployment",
+    "state": "claimed_by_record",
+    "reason": "drift_check_supplied_by_the_pipeline",
+    "why": "The pipeline supplied a drift check, and it agrees with the applied identities document of the unit it was compared with: the record's word, since only the pipeline says the readings were made."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_drift_on_a_withheld_address",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_drift_on_a_withheld_address.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A drift check changes nothing the scanner's report gives: the record keeps the report and every check follows from it."
+  },
+  {
+    "name": "check_after_deployment_of_a_runtime_check_drift_on_a_resource_deleted_outside_terraform",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_drift_on_a_resource_deleted_outside_terraform.json"
+    },
+    "property": "check_after_deployment",
+    "state": "claimed_by_record",
+    "reason": "drift_check_supplied_by_the_pipeline",
+    "why": "The pipeline supplied a drift check, and it agrees with the applied identities document of the unit it was compared with: the record's word, since only the pipeline says the readings were made."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_drift_on_a_resource_deleted_outside_terraform",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_drift_on_a_resource_deleted_outside_terraform.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A drift check changes nothing the scanner's report gives: the record keeps the report and every check follows from it."
+  },
+  {
+    "name": "check_after_deployment_of_iac_runtime_check_whose_drift_check_reads_one_resource_fewer_than_the_applied_identities_document_lists",
+    "record": {
+      "case": "iac_runtime_check_whose_drift_check_reads_one_resource_fewer_than_the_applied_identities_document_lists"
+    },
+    "property": "check_after_deployment",
+    "state": "failed",
+    "reason": "drift_check_does_not_match_the_applied_identities",
+    "why": "The drift check names addresses or counts that the unit's applied identities document does not account for."
+  },
+  {
+    "name": "check_after_deployment_of_iac_runtime_check_whose_drift_check_names_as_not_in_the_state_an_address_the_applied_identities_document_does_not_list",
+    "record": {
+      "case": "iac_runtime_check_whose_drift_check_names_as_not_in_the_state_an_address_the_applied_identities_document_does_not_list"
+    },
+    "property": "check_after_deployment",
+    "state": "failed",
+    "reason": "drift_check_does_not_match_the_applied_identities",
+    "why": "The drift check names addresses or counts that the unit's applied identities document does not account for."
+  },
+  {
+    "name": "check_after_deployment_of_iac_runtime_check_whose_drift_check_names_as_drifted_an_address_the_readings_did_not_read",
+    "record": {
+      "case": "iac_runtime_check_whose_drift_check_names_as_drifted_an_address_the_readings_did_not_read"
+    },
+    "property": "check_after_deployment",
+    "state": "failed",
+    "reason": "drift_check_does_not_match_the_applied_identities",
+    "why": "The drift check names addresses or counts that the unit's applied identities document does not account for."
+  },
+  {
+    "name": "check_after_deployment_of_a_runtime_check_whose_drift_check_was_first_read_too_long_before_its_token",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_runtime_check_whose_drift_check_was_first_read_longer_before_its_token_than_the_runtime_stage_window_allows"
+    },
+    "property": "check_after_deployment",
+    "state": "failed",
+    "reason": "drift_reading_made_too_long_before_the_token",
+    "why": "The record says the drift check's first reading was made longer before the stage's token than the stage's window allows."
+  },
+  {
+    "name": "check_after_deployment_of_a_runtime_check_whose_drift_check_was_second_read_after_the_run_ended",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_runtime_check_that_ended_before_its_drift_check_was_read_again"
+    },
+    "property": "check_after_deployment",
+    "state": "failed",
+    "reason": "drift_reading_made_after_the_run_ended",
+    "why": "The record says the drift check's second reading was made after the run ended."
+  },
+  {
+    "name": "check_after_deployment_of_a_runtime_check_with_a_drift_check_and_its_run_statement",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_with_a_drift_check.json"
+    },
+    "run_statement": {
+      "vector": "iac/tracked_run_runtime_check_with_a_drift_check.json"
+    },
+    "property": "check_after_deployment",
+    "state": "claimed_by_record",
+    "reason": "drift_check_supplied_by_the_pipeline",
+    "why": "The pipeline supplied a drift check, and it agrees with the applied identities document of the unit it was compared with: the record's word, since only the pipeline says the readings were made."
+  },
+  {
+    "name": "check_after_deployment_of_a_runtime_check_with_a_drift_check_resolved_against_other_applied_identities",
+    "record": {
+      "run_statement_case": "iac/statement_of_a_runtime_check_with_a_drift_check_whose_applied_identities_are_not_the_records"
+    },
+    "property": "check_after_deployment",
+    "state": "failed",
+    "reason": "another_applied_identities",
+    "why": "The record carries a drift check but was resolved against other applied identities documents than the run statement signs."
+  }
+]

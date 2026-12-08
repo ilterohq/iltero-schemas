@@ -1,0 +1,3295 @@
+[
+  {
+    "name": "period_start_with_a_fraction_of_a_second",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00.5Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "String should match pattern '^[0-9]{4}-(0[1-9]|1[0-2])-01T00:00:00Z$'"
+  },
+  {
+    "name": "period_end_not_the_next_month",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-12-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a run list covers one calendar month in UTC: it ends at the start of the month after the one it starts"
+  },
+  {
+    "name": "period_of_a_month_before_it_starts",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-09-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a run list covers one calendar month in UTC: it ends at the start of the month after the one it starts"
+  },
+  {
+    "name": "first_period_after_the_period",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-11-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a run list's first period starts no later than its own"
+  },
+  {
+    "name": "first_run_list_naming_a_previous_one",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-10-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a run list names the previous month's run list, unless it is the organization's first"
+  },
+  {
+    "name": "later_run_list_naming_no_previous_one",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": null,
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a run list names the previous month's run list, unless it is the organization's first"
+  },
+  {
+    "name": "previous_run_list_not_of_the_month_before",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-08-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a run list's previous run list is the one for the month before"
+  },
+  {
+    "name": "statements_read_before_the_period_ends",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-10-31T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a run list reads its runs' statements after its period ends, and is issued no earlier than it read them"
+  },
+  {
+    "name": "issued_before_the_statements_were_read",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-02T00:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a run list reads its runs' statements after its period ends, and is issued no earlier than it read them"
+  },
+  {
+    "name": "undecided_statement_read_before_the_wait_ended",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-02T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a run list that lists a run whose statement was not decided read the statements at least 48 hours after its period ended"
+  },
+  {
+    "name": "too_many_runs_with_runs_listed",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "too_many_runs_to_list",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 50001,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a run list too large to list names more than 50000 runs, lists none and has no subjects"
+  },
+  {
+    "name": "too_many_runs_counting_few",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "too_many_runs_to_list",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 4,
+        "runs": [],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": []
+    },
+    "message": "a run list too large to list names more than 50000 runs, lists none and has no subjects"
+  },
+  {
+    "name": "listed_runs_not_as_many_as_the_count",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 5,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a run list that lists its runs names as many as its run count"
+  },
+  {
+    "name": "runs_not_sorted_by_run_id",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a run list names its runs sorted by run id, each once"
+  },
+  {
+    "name": "run_listed_twice",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 7,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a run list names its runs sorted by run id, each once"
+  },
+  {
+    "name": "run_opened_at_the_period_end",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-11-01T00:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a listed run opened before the run list's period ends"
+  },
+  {
+    "name": "run_ended_before_the_period_started",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-09-30T23:59:59Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a listed run did not end before the run list's period started"
+  },
+  {
+    "name": "run_ended_at_the_period_end",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-11-01T00:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a listed run ended before the run list's period ended; a run still open then is listed with no end"
+  },
+  {
+    "name": "run_ended_before_it_opened",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-19T00:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a listed run ends no earlier than it opened"
+  },
+  {
+    "name": "environment_of_an_activity_that_has_none",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a listed run names an environment exactly when its activity changes or reads one"
+  },
+  {
+    "name": "environment_without_its_production_flag",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": null,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a listed run names whether its environment is production exactly when it names an environment"
+  },
+  {
+    "name": "ending_and_reason_not_agreeing",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "abandoned",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a closed run names a reason for closing and an abandoned run a reason for abandoning"
+  },
+  {
+    "name": "run_statement_digest_and_reason_both",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a listed run that ended names its run statement's content digest or why it has none, never both"
+  },
+  {
+    "name": "run_statement_digest_and_reason_neither",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a listed run that ended names its run statement's content digest or why it has none, never both"
+  },
+  {
+    "name": "subject_for_a_run_without_a_statement",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        },
+        {
+          "name": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      ]
+    },
+    "message": "the run list's subjects are the run statements of exactly its listed runs that ended with a statement, each named by its run id, sorted, each once"
+  },
+  {
+    "name": "run_statement_without_a_subject",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": []
+    },
+    "message": "the run list's subjects are the run statements of exactly its listed runs that ended with a statement, each named by its run id, sorted, each once"
+  },
+  {
+    "name": "ledger_head_keyed_hash_not_hexadecimal",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "a ledger head's keyed hash is 64 lower-case hexadecimal digits"
+  },
+  {
+    "name": "run_list_replacing_one_for_another_reason",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": {
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "key_id": "dev-run-lists",
+          "reason": "rebuilt"
+        },
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z"
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "Input should be 'signing_key_revoked'"
+  },
+  {
+    "name": "field_beside_the_run_list_fields",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "first_period_start": "2026-08-01T00:00:00Z",
+        "issued_at": "2026-11-03T01:00:00Z",
+        "ledger_head": {
+          "keyed_hash": "ad8ac2009ebcdbe7e606542f1effaf6a1d080faf84a15ab0b1e34ffee51244a2",
+          "sequence": 3000
+        },
+        "listing": "runs_listed",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "previous": {
+          "content_digest": "sha256:de13a64f6ae727c7b4ab7e88288c83a51e5c61257fe1175d05c3ca2963c13bad",
+          "period_start": "2026-09-01T00:00:00Z"
+        },
+        "replaces": null,
+        "run_count": 6,
+        "runs": [
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-29T02:35:00.000Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": null,
+              "statement_content_digest": "sha256:7122d710eda6b4513eef87a6085c98c14fa07f5c75fc1fcda3e1221216142bf2"
+            },
+            "environment": "production",
+            "opened_at": "2026-09-16T18:30:00Z",
+            "production": true,
+            "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-05T15:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "too_old",
+              "no_statement_reason": "signing_failed",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-08-25T12:00:00Z",
+            "production": true,
+            "run_id": "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-31T23:00:00Z",
+              "ending": "abandoned",
+              "ending_reason": "idle",
+              "no_statement_reason": "statement_not_decided_at_the_cut",
+              "statement_content_digest": null
+            },
+            "environment": "production",
+            "opened_at": "2026-10-20T10:00:00Z",
+            "production": true,
+            "run_id": "9b50ce84-9fb6-4cda-a437-d50b16c82f59"
+          },
+          {
+            "activity": "iac_change",
+            "end": null,
+            "environment": "production",
+            "opened_at": "2026-10-25T09:00:00Z",
+            "production": true,
+            "run_id": "ac61df95-a0c7-4deb-b548-e61c27d93a60"
+          },
+          {
+            "activity": "iac_change",
+            "end": {
+              "ended_at": "2026-10-12T10:00:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "integrity_check_failed",
+              "statement_content_digest": null
+            },
+            "environment": "staging",
+            "opened_at": "2026-10-08T09:00:00Z",
+            "production": false,
+            "run_id": "bd72e0a6-b1d8-4efa-c659-f72d38ea4b71"
+          },
+          {
+            "activity": "image_build",
+            "end": {
+              "ended_at": "2026-10-14T09:30:00Z",
+              "ending": "closed",
+              "ending_reason": "completed",
+              "no_statement_reason": "contract_cannot_state_the_run",
+              "statement_content_digest": null
+            },
+            "environment": null,
+            "opened_at": "2026-10-14T09:00:00Z",
+            "production": null,
+            "run_id": "ce83f1b7-c2e9-4f0b-d76a-083e49fb5c82"
+          }
+        ],
+        "server": "development",
+        "statements_read_at": "2026-11-03T00:00:00Z",
+        "extra": 1
+      },
+      "predicateType": "https://iltero.com/statements/run-list/v1",
+      "subject": [
+        {
+          "digest": {
+            "sha256": "c8563da4fcf8c8e4b755d83a76ee6d1c2962e74d04783426190bcec89e9a7841"
+          },
+          "name": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+        }
+      ]
+    },
+    "message": "Extra inputs are not permitted"
+  }
+]

@@ -1,0 +1,87 @@
+# Scanner reports and scanner check mappings
+
+A scanner, such as Checkov, Trivy or Prowler, is a program of its own that the pipeline or the Iltero CLI runs. Two
+documents tie each of its results to an assertion. A scanner's verdict stays the scanner's word.
+
+- A **scanner check mapping** (`kind: ScannerCheckMapping`) says which checks of which scanner decide which
+  assertion, at which stage and at which scanner versions. You write your project's own, or Iltero Platform serves a
+  signed one.
+- **Scanner observations** (`kind: ScannerObservations`) are what a stage read from one scanner's report: each result,
+  matched to a resource of the plan. The stage keeps the report itself beside the record, so you can read it again.
+
+## Example: a scanner check mapping
+
+```json
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "ScannerCheckMapping",
+  "metadata": {
+    "id": "ACME.SCANNER_CHECKS.PAYMENTS",
+    "version": "1.0.0"
+  },
+  "spec": {
+    "assertion_mappings": [
+      {
+        "assertion": {
+          "id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "version": "1.0.0",
+          "digest": "sha256:c600e013d2528c0b425972fd06db795814320709fe18cec25949e12b712c4a69"
+        },
+        "scanner_checks": [
+          {
+            "tool": "checkov",
+            "stage": "plan",
+            "rule_ids": ["CKV_AWS_16"],
+            "tool_version_constraint": ">=3,<4",
+            "input_kind": "plan",
+            "subject_match": "exact_address",
+            "paths_read": ["storage_encrypted"]
+          }
+        ]
+      },
+      …
+    ]
+  }
+}
+```
+
+Trimmed from `vectors/scanner_check_mappings/iac/payments.json`. `…` marks a cut.
+
+## Example: scanner observations
+
+```json
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "ScannerObservations",
+  "results": [
+    {
+      "decision": "fail",
+      "plan_address": "aws_db_instance.missing",
+      "rule_id": "CKV_AWS_16",
+      "suppressed": false,
+      …
+    },
+    …
+  ],
+  "ran_by": "pipeline",
+  "tool": "checkov",
+  "tool_version": "3.3.8",
+  …
+}
+```
+
+Trimmed from `vectors/scanner_observations/iac/rds_checkov.json`. Checkov 3.3.8 falls in the mapping's range
+`>=3,<4`, so a stage that applies the mapping above reads this failure for `ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED`.
+
+An assertion with `assert: null` has no rule of its own: only the scanner checks mapped to it decide it. A run can
+also require a scanner. When a required scanner gave no result for a check, no other evaluator's pass fills that
+gap.
+
+## Models and checks
+
+- Models: `iltero_schemas.models.iac.scanner_check_mapping.ScannerCheckMapping` and
+  `iltero_schemas.models.iac.scanner_observations.ScannerObservations`.
+- Vectors: `scanner_check_mappings/`, `scanner_reports/iac/` (reports in the kept form, with their cases),
+  `scanner_observations/` (what each report gives) and `scanner_verdicts/` (the verdict each subject gets).
+
+Details: [docs.iltero.com](https://docs.iltero.com).

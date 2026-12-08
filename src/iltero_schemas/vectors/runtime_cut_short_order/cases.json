@@ -1,0 +1,152 @@
+{
+  "description": "Evaluations of a runtime stage cut short, in the order the stage keeps them (cut_short_order): by status, then assertion id, subject key, and the evaluator's engine, version and digest, each compared as text. Each case gives the evaluations in any order and the order they are kept in.",
+  "cases": [
+    {
+      "name": "mixed_statuses_assertions_subjects_and_evaluators",
+      "events": [
+        {
+          "name": "passes_b",
+          "status": "pass",
+          "assertion_id": "ILT.IAC.RESOURCE.VEC.B",
+          "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluator": {
+            "engine": "opa",
+            "version": "1.20.2",
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+          }
+        },
+        {
+          "name": "fails_b",
+          "status": "fail",
+          "assertion_id": "ILT.IAC.RESOURCE.VEC.B",
+          "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluator": {
+            "engine": "opa",
+            "version": "1.20.2",
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+          }
+        },
+        {
+          "name": "not_applicable_a",
+          "status": "not_applicable",
+          "assertion_id": "ILT.IAC.RESOURCE.VEC.A",
+          "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluator": {
+            "engine": "opa",
+            "version": "1.20.2",
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+          }
+        },
+        {
+          "name": "fails_a_by_digest_later",
+          "status": "fail",
+          "assertion_id": "ILT.IAC.RESOURCE.VEC.A",
+          "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluator": {
+            "engine": "opa",
+            "version": "1.20.2",
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+          }
+        },
+        {
+          "name": "not_evaluated_a",
+          "status": "not_evaluated",
+          "assertion_id": "ILT.IAC.RESOURCE.VEC.A",
+          "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluator": {
+            "engine": "opa",
+            "version": "1.20.2",
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+          }
+        },
+        {
+          "name": "fails_a_with_no_evaluator",
+          "status": "fail",
+          "assertion_id": "ILT.IAC.RESOURCE.VEC.A",
+          "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluator": null
+        },
+        {
+          "name": "passes_a",
+          "status": "pass",
+          "assertion_id": "ILT.IAC.RESOURCE.VEC.A",
+          "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluator": {
+            "engine": "opa",
+            "version": "1.20.2",
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+          }
+        },
+        {
+          "name": "fails_a_by_version",
+          "status": "fail",
+          "assertion_id": "ILT.IAC.RESOURCE.VEC.A",
+          "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluator": {
+            "engine": "opa",
+            "version": "1.19.0",
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+          }
+        },
+        {
+          "name": "unknown_a",
+          "status": "unknown",
+          "assertion_id": "ILT.IAC.RESOURCE.VEC.A",
+          "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluator": {
+            "engine": "opa",
+            "version": "1.20.2",
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+          }
+        },
+        {
+          "name": "fails_a_with_no_subject_key",
+          "status": "fail",
+          "assertion_id": "ILT.IAC.RESOURCE.VEC.A",
+          "subject_key": null,
+          "evaluator": {
+            "engine": "opa",
+            "version": "1.20.2",
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+          }
+        },
+        {
+          "name": "errors_a",
+          "status": "error",
+          "assertion_id": "ILT.IAC.RESOURCE.VEC.A",
+          "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluator": {
+            "engine": "opa",
+            "version": "1.20.2",
+            "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+          }
+        },
+        {
+          "name": "fails_a_by_digest_earlier",
+          "status": "fail",
+          "assertion_id": "ILT.IAC.RESOURCE.VEC.A",
+          "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "evaluator": {
+            "engine": "opa",
+            "version": "1.20.2",
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      ],
+      "kept_order": [
+        "fails_a_with_no_subject_key",
+        "fails_a_with_no_evaluator",
+        "fails_a_by_version",
+        "fails_a_by_digest_earlier",
+        "fails_a_by_digest_later",
+        "fails_b",
+        "errors_a",
+        "unknown_a",
+        "not_evaluated_a",
+        "passes_a",
+        "passes_b",
+        "not_applicable_a"
+      ]
+    }
+  ]
+}

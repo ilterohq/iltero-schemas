@@ -1,0 +1,25 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: VEC.IAC.RESOURCE.VEC.THING.NO_CRITICAL_OR_HIGH_FINDING
+  version: "1.0.0"
+  title: No entry of a test resource's findings lists holds a critical or high finding, where the lists hold markers
+spec:
+  change_type: iac_change
+  stage: plan
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: vec
+        resource_types: [thing]
+  assert:
+    not:
+      exists:
+        in: resource.after.vulnerability_findings
+        where:
+          exists:
+            in: item.findings
+            where:
+              path: item.severity
+              in: [critical, high]

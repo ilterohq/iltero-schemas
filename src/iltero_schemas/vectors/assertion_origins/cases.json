@@ -1,0 +1,366 @@
+{
+  "description": "Each entry of cases takes the event named by event, a path under events/, changes it by set (a JSON Pointer and the value it takes, applied in order), and gives stages_with_bundles_signed_by_iltero: the stages whose kept bundle was signed with a key of Iltero's own trust file, as kept_bundles.stages_with_bundles_signed_by_iltero gives them (see bundle_signers.json); empty for a run the tool opened and wherever no bundle verified. A key_id set here is a label only: it is not looked up. assertion_origin gives origin: iltero, iltero_namespace_served, organization or project_files. A case with refused is an event refused before its origin is worked out, with that message.",
+  "cases": [
+    {
+      "name": "the_shipped_document_named_as_this_contracts_starter",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/compiled_digest": "sha256:a06ca4d8c161af811f625dbea12e177c6f1c040a2288a3546db1b2beec7e1c08"
+      },
+      "stages_with_bundles_signed_by_iltero": [],
+      "origin": "iltero"
+    },
+    {
+      "name": "a_starter_that_ran_another_module_than_the_one_compiled_from_the_shipped_document_is_refused",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/compiled_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [],
+      "refused": "an assertion named as this package's starter runs the module compiled from the document this package ships"
+    },
+    {
+      "name": "a_starter_the_policy_evaluator_ran_with_no_compiled_module_is_refused",
+      "event": "iac/plan_pass.json",
+      "stages_with_bundles_signed_by_iltero": [],
+      "set": {
+        "/provenance/compiled_digest": null
+      },
+      "refused": "an assertion named as this package's starter runs the module compiled from the document this package ships"
+    },
+    {
+      "name": "the_shipped_document_of_an_evaluation_that_ran_no_module",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/compiled_digest": null,
+        "/provenance/evaluator": null,
+        "/provenance/bundle": null,
+        "/provenance/compiler": null,
+        "/provenance/input_digest": null,
+        "/evaluation/status": "not_evaluated",
+        "/evaluation/status_reason": "evaluator_unavailable",
+        "/evaluation/policy_reason": null,
+        "/evaluation/observations": null
+      },
+      "stages_with_bundles_signed_by_iltero": [],
+      "origin": "iltero"
+    },
+    {
+      "name": "the_shipped_document_served_in_a_bundle_signed_by_an_operators_key",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/provenance/compiled_digest": "sha256:a06ca4d8c161af811f625dbea12e177c6f1c040a2288a3546db1b2beec7e1c08"
+      },
+      "stages_with_bundles_signed_by_iltero": [],
+      "origin": "iltero"
+    },
+    {
+      "name": "the_shipped_document_served_in_a_bundle_signed_by_iltero",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/provenance/compiled_digest": "sha256:a06ca4d8c161af811f625dbea12e177c6f1c040a2288a3546db1b2beec7e1c08"
+      },
+      "stages_with_bundles_signed_by_iltero": [
+        "plan"
+      ],
+      "origin": "iltero"
+    },
+    {
+      "name": "the_shipped_document_served_with_another_module_in_a_bundle_signed_by_an_operators_key",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/provenance/compiled_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [],
+      "origin": "iltero_namespace_served"
+    },
+    {
+      "name": "the_shipped_document_served_with_no_compiled_module_the_policy_evaluator_ran_in_a_bundle_signed_by_an_operators_key",
+      "event": "iac/plan_pass.json",
+      "stages_with_bundles_signed_by_iltero": [],
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/provenance/compiled_digest": null
+      },
+      "origin": "iltero_namespace_served"
+    },
+    {
+      "name": "the_shipped_document_served_with_another_module_in_a_bundle_signed_by_iltero",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/provenance/compiled_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [
+        "plan"
+      ],
+      "origin": "iltero"
+    },
+    {
+      "name": "a_served_shipped_id_with_another_digest_in_a_bundle_signed_by_iltero",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/assertion/id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+        "/assertion/digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [
+        "plan"
+      ],
+      "origin": "iltero"
+    },
+    {
+      "name": "a_served_shipped_id_with_another_digest_in_a_bundle_signed_by_an_operators_key",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/assertion/id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+        "/assertion/digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [],
+      "origin": "iltero_namespace_served"
+    },
+    {
+      "name": "a_served_shipped_id_with_another_digest_where_the_bundle_signature_is_not_verified",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/assertion/id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+        "/assertion/digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [],
+      "origin": "iltero_namespace_served"
+    },
+    {
+      "name": "an_id_in_iltero_s_namespace_that_is_not_shipped_in_a_bundle_signed_by_iltero",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/assertion/id": "ILT.IAC.RESOURCE.AWS.S3.BUCKET_VERSIONED",
+        "/assertion/digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [
+        "plan"
+      ],
+      "origin": "iltero"
+    },
+    {
+      "name": "an_id_in_iltero_s_namespace_that_is_not_shipped_in_a_bundle_signed_by_an_operators_key",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/assertion/id": "ILT.IAC.RESOURCE.AWS.S3.BUCKET_VERSIONED",
+        "/assertion/digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [],
+      "origin": "iltero_namespace_served"
+    },
+    {
+      "name": "an_id_in_iltero_s_namespace_that_is_not_shipped_where_another_stage_s_bundle_was_signed_by_iltero",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/assertion/id": "ILT.IAC.RESOURCE.AWS.S3.BUCKET_VERSIONED",
+        "/assertion/digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [
+        "post_deploy"
+      ],
+      "origin": "iltero_namespace_served"
+    },
+    {
+      "name": "an_id_in_iltero_s_namespace_that_is_not_shipped_decided_by_a_scanner",
+      "event": "iac/plan_from_checkov.json",
+      "set": {
+        "/assertion/id": "ILT.IAC.RESOURCE.AWS.S3.BUCKET_VERSIONED",
+        "/assertion/digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source": "server_bundle"
+      },
+      "stages_with_bundles_signed_by_iltero": [
+        "plan"
+      ],
+      "origin": "iltero_namespace_served"
+    },
+    {
+      "name": "an_organizations_id_in_a_bundle_signed_by_iltero",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/assertion/id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+        "/assertion/digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [
+        "plan"
+      ],
+      "origin": "organization"
+    },
+    {
+      "name": "an_organizations_id_in_a_bundle_signed_by_an_operators_key",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/assertion/id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+        "/assertion/digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [],
+      "origin": "organization"
+    },
+    {
+      "name": "a_project_s_own_id_from_local",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "local",
+        "/assertion/id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+        "/assertion/digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [],
+      "origin": "project_files"
+    },
+    {
+      "name": "a_project_s_own_id_from_custom_rego",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "custom_rego",
+        "/assertion/id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+        "/assertion/digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [],
+      "origin": "project_files"
+    },
+    {
+      "name": "a_project_s_own_id_from_local_beside_a_bundle_signed_by_iltero",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "local",
+        "/assertion/id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+        "/assertion/digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [
+        "plan"
+      ],
+      "origin": "project_files"
+    },
+    {
+      "name": "an_id_whose_namespace_starts_like_iltero_s_is_refused",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "server_bundle",
+        "/provenance/bundle": {
+          "kind": "server",
+          "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "key_id": "label_a"
+        },
+        "/assertion/id": "ILTX.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+        "/assertion/digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999",
+        "/provenance/assertion_source_digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+      },
+      "stages_with_bundles_signed_by_iltero": [
+        "plan"
+      ],
+      "refused": "an assertion's namespace is ILT or one not starting ILT"
+    },
+    {
+      "name": "a_project_s_own_file_with_iltero_s_namespace_is_refused",
+      "event": "iac/plan_pass.json",
+      "set": {
+        "/provenance/assertion_source": "local"
+      },
+      "stages_with_bundles_signed_by_iltero": [],
+      "refused": "a project's own id has a namespace of its own, not ILT or one starting so"
+    }
+  ]
+}

@@ -1,0 +1,539 @@
+[
+  {
+    "name": "exception_approved_by_who_asked_for_it",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/approved_by": {
+        "provider": "iltero_pseudonym",
+        "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
+      }
+    },
+    "remove": [],
+    "message": "an exception is approved by someone other than who asked for it"
+  },
+  {
+    "name": "exception_naming_a_person_by_an_identity_providers_account",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/approved_by": {
+        "provider": "github",
+        "id": "3a9e2b7c-1d4f-4c6a-8e5b-9d0c1f2e3a4b"
+      }
+    },
+    "remove": [],
+    "message": "Input should be 'iltero_pseudonym'"
+  },
+  {
+    "name": "exception_approved_after_it_expires",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/approved_at": "2027-02-02T00:00:00Z"
+    },
+    "remove": [],
+    "message": "an exception is approved no later than it expires"
+  },
+  {
+    "name": "exception_covering_a_built_in",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/scope/assertion/id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN"
+    },
+    "remove": [],
+    "message": "an exception never covers a built-in assertion: what it records is never waived"
+  },
+  {
+    "name": "exception_lasting_more_than_a_year",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/expires_at": "2027-11-02T00:00:00Z"
+    },
+    "remove": [],
+    "message": "an exception lasts at most 365 days from when it starts"
+  },
+  {
+    "name": "exception_ending_before_it_starts",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/expires_at": "2026-10-31T00:00:00Z"
+    },
+    "remove": [],
+    "message": "an exception expires after it starts"
+  },
+  {
+    "name": "exception_naming_a_resource_by_its_unit",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/scope/resources/0": {
+        "scheme": "iltero_unit",
+        "scope": null,
+        "value": "root"
+      }
+    },
+    "remove": [],
+    "message": "an exception names each resource by its address, scoped by its unit and nothing else"
+  },
+  {
+    "name": "exceptions_sharing_an_id",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/1/id": "exc_0001"
+    },
+    "remove": [],
+    "message": "each exception has an id of its own"
+  },
+  {
+    "name": "exceptions_covering_one_resource_at_the_same_time",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/1": {
+        "id": "exc_0002",
+        "status": "approved",
+        "scope": {
+          "kind": "resources",
+          "assertion": {
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+            "version": "1.0.0",
+            "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e"
+          },
+          "environment": "production",
+          "resources": [
+            {
+              "scheme": "terraform_address",
+              "scope": {
+                "unit": "root"
+              },
+              "value": "aws_db_instance.payments"
+            }
+          ]
+        },
+        "valid_from": "2026-11-01T00:00:00Z",
+        "expires_at": "2027-02-01T00:00:00Z",
+        "requested_by": {
+          "provider": "iltero_pseudonym",
+          "id": "7d1c4e2a-5b3f-4a8e-9c6d-2f1e0a9b8c7d"
+        },
+        "approved_by": {
+          "provider": "iltero_pseudonym",
+          "id": "3a9e2b7c-1d4f-4c6a-8e5b-9d0c1f2e3a4b"
+        },
+        "approved_at": "2026-10-30T14:12:00Z",
+        "requester_and_run_starter": "different_users",
+        "approver_and_run_starter": "different_users",
+        "reason": "The database is reached through a private link added in the next change.",
+        "tracking_reference": null
+      }
+    },
+    "remove": [],
+    "message": "no two exceptions cover the same assertion, environment and resource or finding at the same time"
+  },
+  {
+    "name": "exception_without_the_digest_of_its_assertion",
+    "vector": "plan.json",
+    "remove": [
+      "/spec/exceptions/0/scope/assertion/digest"
+    ],
+    "set": {},
+    "message": "Field required"
+  },
+  {
+    "name": "exception_with_a_scope_of_another_kind",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/scope/kind": "vulnerabilities"
+    },
+    "remove": [],
+    "message": "does not match any of the expected tags: 'resources', 'vulnerability_findings'"
+  },
+  {
+    "name": "one_requester_found_both_to_have_started_the_run_and_not",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/1/requested_by": {
+        "provider": "iltero_pseudonym",
+        "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
+      }
+    },
+    "remove": [],
+    "message": "a run has one starter, so one Iltero user is found to be them, or not, in every exception"
+  },
+  {
+    "name": "one_iltero_user_found_to_have_started_the_run_as_approver_and_not_as_requester",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/1/approved_by": {
+        "provider": "iltero_pseudonym",
+        "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
+      },
+      "/spec/exceptions/1/approver_and_run_starter": "same_user"
+    },
+    "remove": [],
+    "message": "a run has one starter, so one Iltero user is found to be them, or not, in every exception"
+  },
+  {
+    "name": "two_iltero_users_found_to_have_started_the_run",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/requester_and_run_starter": "same_user"
+    },
+    "remove": [],
+    "message": "a run has one starter, so at most one Iltero user is found to be them"
+  },
+  {
+    "name": "findings_exception_naming_a_built_in",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/assertion/id": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT"
+    },
+    "remove": [],
+    "message": "an exception about findings names one of the image deploy checks that read the findings of the deployed image"
+  },
+  {
+    "name": "findings_exception_naming_a_check_of_the_built_image",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/assertion/id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH"
+    },
+    "remove": [],
+    "message": "an exception about findings names one of the image deploy checks that read the findings of the deployed image"
+  },
+  {
+    "name": "excepted_finding_naming_its_package_with_its_version",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/excepted_findings/0/package_url": "pkg:apk/wolfi/openssl@3.5.0-r0"
+    },
+    "remove": [],
+    "message": "an excepted finding names its package by its package URL without version or qualifiers"
+  },
+  {
+    "name": "excepted_finding_naming_its_package_with_qualifiers",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/excepted_findings/0/package_url": "pkg:apk/wolfi/openssl?arch=x86_64"
+    },
+    "remove": [],
+    "message": "an excepted finding names its package by its package URL without version or qualifiers"
+  },
+  {
+    "name": "excepted_finding_naming_a_package_url_subpath_the_standard_does_not_allow",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/excepted_findings/0/package_url": "pkg:apk/wolfi/openssl#https://user:secret@example.com"
+    },
+    "remove": [],
+    "message": "an excepted finding's package URL subpath is path segments of letters, digits, '.', '_', '~', '-' or percent escapes, joined by single slashes, none '.' or '..'"
+  },
+  {
+    "name": "excepted_finding_naming_no_package_url",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/excepted_findings/0/package_url": "openssl"
+    },
+    "remove": [],
+    "message": "an excepted finding names its package by its package URL without version or qualifiers"
+  },
+  {
+    "name": "excepted_findings_out_of_order",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/excepted_findings": [
+        {
+          "vulnerability_id": "CVE-2026-1002",
+          "package_url": "pkg:npm/lodash",
+          "installed_version": "4.17.20"
+        },
+        {
+          "vulnerability_id": "CVE-2026-1001",
+          "package_url": "pkg:apk/wolfi/openssl",
+          "installed_version": "3.5.0-r0"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "excepted_findings is sorted by vulnerability id, package URL and installed version, each once"
+  },
+  {
+    "name": "excepted_finding_named_twice",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/excepted_findings": [
+        {
+          "vulnerability_id": "CVE-2026-1001",
+          "package_url": "pkg:apk/wolfi/openssl",
+          "installed_version": "3.5.0-r0"
+        },
+        {
+          "vulnerability_id": "CVE-2026-1001",
+          "package_url": "pkg:apk/wolfi/openssl",
+          "installed_version": "3.5.0-r0"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "excepted_findings is sorted by vulnerability id, package URL and installed version, each once"
+  },
+  {
+    "name": "findings_exception_naming_no_finding",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/excepted_findings": []
+    },
+    "remove": [],
+    "message": "List should have at least 1 item"
+  },
+  {
+    "name": "findings_exception_naming_no_images",
+    "vector": "pre_deploy.json",
+    "set": {},
+    "remove": [
+      "/spec/exceptions/0/scope/images"
+    ],
+    "message": "Field required"
+  },
+  {
+    "name": "findings_exceptions_covering_one_finding_at_the_same_time",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/1": {
+        "id": "exc_0102",
+        "status": "approved",
+        "scope": {
+          "kind": "vulnerability_findings",
+          "assertion": {
+            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+            "version": "1.0.0",
+            "digest": "sha256:1bb262d3ce341dcd97ada11773abb9d9317712f3bfc8314e3d5f416ff1563888"
+          },
+          "images": {
+            "kind": "builds",
+            "source_repository": {
+              "host": "github",
+              "instance": "github.com",
+              "repository_id": "7001"
+            }
+          },
+          "environment": "production",
+          "excepted_findings": [
+            {
+              "vulnerability_id": "CVE-2026-1001",
+              "package_url": "pkg:apk/wolfi/openssl",
+              "installed_version": "3.5.0-r0"
+            }
+          ]
+        },
+        "valid_from": "2026-11-15T00:00:00Z",
+        "expires_at": "2027-01-01T00:00:00Z",
+        "requested_by": {
+          "provider": "iltero_pseudonym",
+          "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
+        },
+        "approved_by": {
+          "provider": "iltero_pseudonym",
+          "id": "3a9e2b7c-1d4f-4c6a-8e5b-9d0c1f2e3a4b"
+        },
+        "approved_at": "2026-11-10T00:00:00Z",
+        "requester_and_run_starter": "different_users",
+        "approver_and_run_starter": "different_users",
+        "reason": "The library is loaded only by a tool the service no longer runs.",
+        "tracking_reference": null
+      }
+    },
+    "remove": [],
+    "message": "no two exceptions cover the same assertion, environment and resource or finding at the same time"
+  },
+  {
+    "name": "findings_exception_lasting_more_than_a_year",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/expires_at": "2027-11-01T00:00:00.000000001Z"
+    },
+    "remove": [],
+    "message": "an exception lasts at most 365 days from when it starts"
+  },
+  {
+    "name": "resources_exception_naming_an_image_assertion",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/scope/assertion/id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH"
+    },
+    "remove": [],
+    "message": "an exception about resources names an assertion of a change made with an IaC tool: its id's second segment is IAC"
+  },
+  {
+    "name": "findings_exception_naming_an_iac_assertion",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/assertion/id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC"
+    },
+    "remove": [],
+    "message": "an exception about findings names one of the image deploy checks that read the findings of the deployed image"
+  },
+  {
+    "name": "exception_with_an_empty_tracking_reference",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/tracking_reference": ""
+    },
+    "remove": [],
+    "message": "String should have at least 1 character"
+  },
+  {
+    "name": "exception_with_a_tracking_reference_over_256_characters",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/tracking_reference": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "remove": [],
+    "message": "String should have at most 256 characters"
+  },
+  {
+    "name": "exception_with_a_control_character_in_its_tracking_reference",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/tracking_reference": "CHG-1\u0007"
+    },
+    "remove": [],
+    "message": "must not contain control characters"
+  },
+  {
+    "name": "exception_with_no_tracking_reference_field",
+    "vector": "plan.json",
+    "set": {},
+    "remove": [
+      "/spec/exceptions/0/tracking_reference"
+    ],
+    "message": "Field required"
+  },
+  {
+    "name": "exception_with_a_tracking_reference_that_starts_with_a_space",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/tracking_reference": " CHG-20418"
+    },
+    "remove": [],
+    "message": "must not start or end with whitespace"
+  },
+  {
+    "name": "exception_with_a_blank_tracking_reference",
+    "vector": "plan.json",
+    "set": {
+      "/spec/exceptions/0/tracking_reference": "   "
+    },
+    "remove": [],
+    "message": "must not start or end with whitespace"
+  },
+  {
+    "name": "findings_exception_covering_images_of_an_unknown_kind",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/images": {
+        "kind": "snapshots",
+        "source_repository": {
+          "host": "github",
+          "instance": "github.com",
+          "repository_id": "7001"
+        }
+      }
+    },
+    "remove": [],
+    "message": "does not match any of the expected tags: 'builds', 'external_images'"
+  },
+  {
+    "name": "findings_exception_naming_an_image_repository_without_its_registry",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/images": {
+        "kind": "external_images",
+        "image_repository": "nginx"
+      }
+    },
+    "remove": [],
+    "message": "an image repository starts with its registry host, such as docker.io/library/nginx"
+  },
+  {
+    "name": "findings_exception_naming_an_image_repository_by_another_spelling_of_docker_hub",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/images": {
+        "kind": "external_images",
+        "image_repository": "index.docker.io/library/nginx"
+      }
+    },
+    "remove": [],
+    "message": "an image repository on Docker Hub is written with the host docker.io"
+  },
+  {
+    "name": "findings_exception_naming_an_image_repository_in_upper_case",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/images": {
+        "kind": "external_images",
+        "image_repository": "docker.io/library/Nginx"
+      }
+    },
+    "remove": [],
+    "message": "an image repository is lower case, with no tag or digest"
+  },
+  {
+    "name": "findings_exception_naming_a_source_repository_without_its_id",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/0/scope/images": {
+        "kind": "builds",
+        "source_repository": {
+          "host": "github",
+          "instance": "github.com"
+        }
+      }
+    },
+    "remove": [],
+    "message": "Field required"
+  },
+  {
+    "name": "findings_exceptions_covering_one_image_repository_at_the_same_time",
+    "vector": "pre_deploy.json",
+    "set": {
+      "/spec/exceptions/5": {
+        "id": "exc_0106",
+        "status": "approved",
+        "scope": {
+          "kind": "vulnerability_findings",
+          "assertion": {
+            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+            "version": "1.0.0",
+            "digest": "sha256:1bb262d3ce341dcd97ada11773abb9d9317712f3bfc8314e3d5f416ff1563888"
+          },
+          "images": {
+            "kind": "external_images",
+            "image_repository": "docker.io/library/nginx"
+          },
+          "environment": "production",
+          "excepted_findings": [
+            {
+              "vulnerability_id": "CVE-2026-1001",
+              "package_url": "pkg:apk/wolfi/openssl",
+              "installed_version": "3.5.0-r0"
+            }
+          ]
+        },
+        "valid_from": "2026-11-15T00:00:00Z",
+        "expires_at": "2027-02-01T00:00:00Z",
+        "requested_by": {
+          "provider": "iltero_pseudonym",
+          "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
+        },
+        "approved_by": {
+          "provider": "iltero_pseudonym",
+          "id": "3a9e2b7c-1d4f-4c6a-8e5b-9d0c1f2e3a4b"
+        },
+        "approved_at": "2026-10-30T14:12:00Z",
+        "requester_and_run_starter": "different_users",
+        "approver_and_run_starter": "different_users",
+        "reason": "The vendor image is replaced by one built here next quarter.",
+        "tracking_reference": null
+      }
+    },
+    "remove": [],
+    "message": "no two exceptions cover the same assertion, environment and resource or finding at the same time"
+  }
+]

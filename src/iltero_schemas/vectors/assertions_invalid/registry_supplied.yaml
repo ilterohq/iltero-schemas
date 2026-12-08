@@ -1,0 +1,15 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: VEC.IAC.RESOURCE.AWS.TEST.INVALID_CASE
+  version: "1.0.0"
+  title: An invalid document
+registry:
+  digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+spec:
+  change_type: iac_change
+  stage: plan
+  target: {kind: resource, resources: [{tool: terraform, provider: aws, resource_types: [aws_db_instance]}]}
+  assert:
+    path: resource.after.storage_encrypted
+    equal: true

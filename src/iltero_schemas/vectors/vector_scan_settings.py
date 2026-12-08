@@ -6,6 +6,7 @@ from typing import Any
 
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.common.scanners import ScannerRequirement
 from iltero_schemas.scanners.image.database_publishers import DATABASE_PUBLISHERS, from_the_publisher
 
 
@@ -41,7 +42,10 @@ def served_scan_settings(car: CAR) -> dict[str, Any]:
         for each in (scans.databases if scans is not None and downloads else ())
     ]
     return {
-        "scanner_requirements": [r.model_dump(mode="json") for r in (stated.scanner_requirements if stated else ())],
+        "scanner_requirements": [
+            ScannerRequirement(any_of=r.any_of).model_dump(mode="json")
+            for r in (stated.scanner_requirements if stated else ())
+        ],
         "vulnerability_databases": sorted(databases, key=lambda database: (database["tool"], database["database"])),
         "vulnerability_database_age_limit": {
             "days": scans.vulnerability_database_age_limit_days,

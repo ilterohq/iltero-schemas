@@ -1330,7 +1330,8 @@
         {
           "any_of": [
             "trivy"
-          ]
+          ],
+          "source": "project_file"
         }
       ],
       "/stages/plan/coverage/assertions_evaluated": 3,
@@ -1348,7 +1349,11 @@
           "stage": null,
           "detail": "2 of 5 required checks were not evaluated"
         }
-      ]
+      ],
+      "/stages/plan/scanners/scanner_requirements_declared_in": {
+        "path": ".iltero/config.yml",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
     },
     "remove": []
   },
@@ -1463,9 +1468,14 @@
         {
           "any_of": [
             "checkov"
-          ]
+          ],
+          "source": "project_file"
         }
-      ]
+      ],
+      "/stages/plan/scanners/scanner_requirements_declared_in": {
+        "path": ".iltero/config.yml",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
     },
     "remove": []
   },
@@ -4547,9 +4557,14 @@
                 "any_of": [
                   "checkov",
                   "trivy"
-                ]
+                ],
+                "source": "project_file"
               }
-            ]
+            ],
+            "scanner_requirements_declared_in": {
+              "path": ".iltero/config.yml",
+              "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            }
           },
           "served_exceptions": null,
           "stage": "plan",
@@ -6075,6 +6090,25 @@
         }
       ],
       "/change/drift_check/differences_count": 1
+    },
+    "remove": []
+  },
+  {
+    "name": "iac_record_whose_project_file_declares_no_scanner_requirement_beside_one_from_the_command_line",
+    "vector": "iac/local_run_scanned.json",
+    "set": {
+      "/stages/plan/scanners/scanner_requirements": [
+        {
+          "any_of": [
+            "checkov"
+          ],
+          "source": "command_line"
+        }
+      ],
+      "/stages/plan/scanners/scanner_requirements_declared_in": {
+        "path": ".iltero/config.yml",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
     },
     "remove": []
   }

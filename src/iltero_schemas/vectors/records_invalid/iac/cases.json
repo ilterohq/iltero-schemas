@@ -3914,6 +3914,7 @@
           }
         ],
         "scanner_requirements": [],
+        "scanner_requirements_declared_in": null,
         "reports": [],
         "redacted_plan": "units/root/artifacts/sha256-f5f26f89d90bf515331191c979d01c84206b4ddb44f4d2d218977be3d7073054",
         "local_exceptions": null
@@ -5575,6 +5576,7 @@
           }
         ],
         "scanner_requirements": [],
+        "scanner_requirements_declared_in": null,
         "reports": [
           {
             "tool": "checkov",
@@ -6102,6 +6104,7 @@
           }
         ],
         "scanner_requirements": [],
+        "scanner_requirements_declared_in": null,
         "reports": [
           {
             "tool": "checkov",
@@ -6626,6 +6629,7 @@
           }
         ],
         "scanner_requirements": [],
+        "scanner_requirements_declared_in": null,
         "reports": [
           {
             "tool": "checkov",
@@ -7413,6 +7417,7 @@
           }
         ],
         "scanner_requirements": [],
+        "scanner_requirements_declared_in": null,
         "reports": [
           {
             "tool": "checkov",
@@ -7958,6 +7963,7 @@
           }
         ],
         "scanner_requirements": [],
+        "scanner_requirements_declared_in": null,
         "reports": [
           {
             "tool": "checkov",
@@ -8507,6 +8513,7 @@
           }
         ],
         "scanner_requirements": [],
+        "scanner_requirements_declared_in": null,
         "reports": [
           {
             "tool": "checkov",
@@ -9249,15 +9256,21 @@
         {
           "any_of": [
             "checkov"
-          ]
+          ],
+          "source": "project_file"
         },
         {
           "any_of": [
             "checkov",
             "trivy"
-          ]
+          ],
+          "source": "project_file"
         }
-      ]
+      ],
+      "/stages/plan/scanners/scanner_requirements_declared_in": {
+        "path": ".iltero/config.yml",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
     },
     "remove": [],
     "message": "a scanner is a member of one scanner requirement at most"
@@ -9270,14 +9283,20 @@
         {
           "any_of": [
             "trivy"
-          ]
+          ],
+          "source": "project_file"
         },
         {
           "any_of": [
             "checkov"
-          ]
+          ],
+          "source": "project_file"
         }
-      ]
+      ],
+      "/stages/plan/scanners/scanner_requirements_declared_in": {
+        "path": ".iltero/config.yml",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
     },
     "remove": [],
     "message": "the scanner requirements are sorted by their members"
@@ -9291,9 +9310,14 @@
           "any_of": [
             "trivy",
             "checkov"
-          ]
+          ],
+          "source": "project_file"
         }
-      ]
+      ],
+      "/stages/plan/scanners/scanner_requirements_declared_in": {
+        "path": ".iltero/config.yml",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
     },
     "remove": [],
     "message": "a scanner requirement names its scanners sorted, each once"
@@ -10696,6 +10720,7 @@
           }
         ],
         "scanner_requirements": [],
+        "scanner_requirements_declared_in": null,
         "reports": [
           {
             "tool": "checkov",
@@ -11288,6 +11313,7 @@
           }
         ],
         "scanner_requirements": [],
+        "scanner_requirements_declared_in": null,
         "reports": [
           {
             "tool": "checkov",
@@ -11807,6 +11833,7 @@
           }
         ],
         "scanner_requirements": [],
+        "scanner_requirements_declared_in": null,
         "reports": [
           {
             "tool": "checkov",
@@ -15100,9 +15127,11 @@
           {
             "any_of": [
               "prowler"
-            ]
+            ],
+            "source": "server"
           }
-        ]
+        ],
+        "scanner_requirements_declared_in": null
       }
     },
     "remove": [],
@@ -15661,5 +15690,74 @@
     },
     "remove": [],
     "message": "evaluates under the contract's evaluation limits"
+  },
+  {
+    "name": "local_iac_record_whose_scanner_requirement_came_from_the_server",
+    "vector": "iac/local_run_scanned_project_required.json",
+    "set": {
+      "/stages/plan/scanners/scanner_requirements/0/source": "server"
+    },
+    "remove": [],
+    "message": "a record of a run the tool opened has no scanner requirement from the server"
+  },
+  {
+    "name": "tracked_iac_record_whose_scanner_requirement_came_from_the_project_file",
+    "vector": "iac/tracked_run_scanned_with_the_served_mapping.json",
+    "set": {
+      "/stages/plan/scanners/scanner_requirements/0/source": "project_file",
+      "/stages/plan/scanners/scanner_requirements_declared_in": {
+        "path": ".iltero/config.yml",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    },
+    "remove": [],
+    "message": "a record of a run the server opened says its scanner requirements came from the server"
+  },
+  {
+    "name": "tracked_iac_record_whose_scanner_requirement_came_from_the_command_line",
+    "vector": "iac/tracked_run_scanned_with_the_served_mapping.json",
+    "set": {
+      "/stages/plan/scanners/scanner_requirements/0/source": "command_line"
+    },
+    "remove": [],
+    "message": "a record of a run the server opened says its scanner requirements came from the server"
+  },
+  {
+    "name": "iac_record_whose_project_file_scanner_requirement_names_no_file",
+    "vector": "iac/local_run_scanned_project_required.json",
+    "set": {
+      "/stages/plan/scanners/scanner_requirements_declared_in": null
+    },
+    "remove": [],
+    "message": "names that file in scanner_requirements_declared_in"
+  },
+  {
+    "name": "tracked_iac_record_naming_the_file_its_scanner_requirements_came_from",
+    "vector": "iac/tracked_run_scanned_with_the_served_mapping.json",
+    "set": {
+      "/stages/plan/scanners/scanner_requirements_declared_in": {
+        "path": ".iltero/config.yml",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    },
+    "remove": [],
+    "message": "a record of a run the server opened says its scanner requirements came from the server"
+  },
+  {
+    "name": "local_iac_record_whose_command_line_scanner_requirement_names_two_scanners",
+    "vector": "iac/local_run_scanned_project_required.json",
+    "set": {
+      "/stages/plan/scanners/scanner_requirements": [
+        {
+          "any_of": [
+            "checkov",
+            "trivy"
+          ],
+          "source": "command_line"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a scanner requirement from the command line names exactly one scanner"
   }
 ]

@@ -70,7 +70,9 @@ def scan_settings_differences(
         return []
     name = stage.stage.value
     found: list[Difference] = []
-    if list(stated.scanner_requirements) != settings.scanner_requirements:
+    if [group.any_of for group in stated.scanner_requirements] != [
+        group.any_of for group in settings.scanner_requirements
+    ]:
         found.append(
             (SCANNER_REQUIREMENTS_DIFFER, f"the {name} stage names other scanner groups than the run's settings")
         )

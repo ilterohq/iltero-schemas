@@ -2755,9 +2755,14 @@
           {
             "any_of": [
               "trivy"
-            ]
+            ],
+            "source": "project_file"
           }
         ],
+        "scanner_requirements_declared_in": {
+          "path": ".iltero/config.yml",
+          "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
         "vulnerability_database_age_limit_days": null,
         "scanner_pin_digest": null,
         "scans": [
@@ -2779,8 +2784,8 @@
           }
         ]
       },
-      "/coverage/subjects_in_scope/source_digest": "sha256:e63f8e3dea8e8812cabab110c72431c5bf149b03c92722229e6484cbfaaece5c",
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:e63f8e3dea8e8812cabab110c72431c5bf149b03c92722229e6484cbfaaece5c"
+      "/coverage/subjects_in_scope/source_digest": "sha256:d70428b497e4ec403b422d1c6345ebc1b84522ee2ce42126002275e8e4052a8c",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:d70428b497e4ec403b422d1c6345ebc1b84522ee2ce42126002275e8e4052a8c"
     },
     "remove": []
   },
@@ -2817,9 +2822,14 @@
           {
             "any_of": [
               "trivy"
-            ]
+            ],
+            "source": "project_file"
           }
         ],
+        "scanner_requirements_declared_in": {
+          "path": ".iltero/config.yml",
+          "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
         "vulnerability_database_age_limit_days": null,
         "scanner_pin_digest": null,
         "scans": [
@@ -2845,7 +2855,7 @@
           }
         ]
       },
-      "/coverage/subjects_in_scope/source_digest": "sha256:3bca3b99854ef6ab9aa87bbd34bdbedbee7477ecc3acb97a36df162667b49e7c",
+      "/coverage/subjects_in_scope/source_digest": "sha256:14db298bd4a8582fe1bdf4a2ae36c4cdf9d6de4b3177c029351acd57f0edc52a",
       "/events/0/provenance/input_digest": "sha256:e7343dd3df5bf5b3910bf3e0b400466afe45d77eaf4d95b413d6a8b2e6663f9e",
       "/events/1/provenance/input_digest": "sha256:5502b31a7793c9f201145b0bafd9611e68db3569f76e21243ed0dcc5ffe73923",
       "/evidence_refs/4/digest": "sha256:e7343dd3df5bf5b3910bf3e0b400466afe45d77eaf4d95b413d6a8b2e6663f9e",
@@ -2857,7 +2867,7 @@
       "/evidence_refs/5/ref_id": "sha256-5502b31a7793c9f201145b0bafd9611e68db3569f76e21243ed0dcc5ffe73923",
       "/evidence_refs/5/size_bytes": 1951,
       "/evidence_refs/14/digest": "sha256:d092cce4a017c5a6abd29ad44b5187ce3219c1132a5280157755788fe2477c8d",
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:3bca3b99854ef6ab9aa87bbd34bdbedbee7477ecc3acb97a36df162667b49e7c",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:14db298bd4a8582fe1bdf4a2ae36c4cdf9d6de4b3177c029351acd57f0edc52a",
       "/stages/plan/events/digest": "sha256:d092cce4a017c5a6abd29ad44b5187ce3219c1132a5280157755788fe2477c8d"
     },
     "remove": []

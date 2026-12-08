@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Any
 from iltero_schemas.models.common.assertion import Stage, TechnicalAssertion, ToolSelector
 from iltero_schemas.models.common.checked_content import CheckedPlan
 from iltero_schemas.models.common.event import AssuranceEvent
+from iltero_schemas.models.common.kept_assertions import ASSERTION_NOT_GIVEN, kept_assertion
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.iac.plan_coverage import plan_coverage_problems
 from iltero_schemas.models.iac.plan_exclusions import named_resource_types_of_targets
@@ -35,7 +36,7 @@ from iltero_schemas.models.iac.scanner_observations import ScannerObservations
 from iltero_schemas.models.iac.scanner_report_evidence import UNREADABLE, digest_or_none, observations_problem
 from iltero_schemas.models.iac.scanner_scope import PlanScope, exclusion_holds, left_out_of_scope, plan_scope
 from iltero_schemas.models.iac.scanner_verdicts import ScannerVerdict, scanner_verdicts
-from iltero_schemas.models.iac.stage_assertions import ASSERTION_NOT_GIVEN, kept_assertion, stage_targets
+from iltero_schemas.models.iac.stage_assertions import stage_targets
 from iltero_schemas.models.iac.stage_files import redacted_plan_entry
 from iltero_schemas.models.iac.tools.variants import PLAN_NAMING
 

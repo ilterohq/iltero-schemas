@@ -27,9 +27,11 @@ from iltero_schemas.models.common.scanners import ScannerTool
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
+    from iltero_schemas.models.common.event import AssuranceEvent
     from iltero_schemas.models.common.exception_terms import ScopeKind
     from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
+    from iltero_schemas.models.common.scanners import RequirementPlace
     from iltero_schemas.models.common.served_exceptions import ExceptedFailure, ServedException
     from iltero_schemas.models.common.stated_scan_settings import StatedScanSettings
     from iltero_schemas.models.common.verification_states import VerificationState
@@ -65,6 +67,18 @@ class ProjectExceptionResults(NamedTuple):
 def no_project_exception_results(_car: CAR, _files: KeptFiles) -> ProjectExceptionResults:
     """What the project's own exceptions files give of a record of an activity that applies none: nothing."""
     return ProjectExceptionResults([], MappingProxyType({}))
+
+
+def no_requirement_places(_car: CAR) -> Sequence[RequirementPlace]:
+    """The places beside its stages' scanners where a record of an activity states scanner requirements, for an activity
+    that states none there: none."""
+    return ()
+
+
+def event_decided_at_its_own_stage(event: AssuranceEvent) -> Stage:
+    """The stage an event of an activity is decided at, for an activity whose every event is decided where it was
+    evaluated: its own stage."""
+    return event.evaluation.stage
 
 
 @dataclass(frozen=True)
@@ -163,6 +177,13 @@ class Activity:
     # its vulnerability scans were measured against; for an image deploy, the same of its pre-deploy stage, once its
     # accepted build names vulnerability scans (``change_types.image.stated_scan_settings``).
     stated_scan_settings: Callable[[CAR, Stage], StatedScanSettings | None]
+    # The places of a record beside its stages' scanners where it states the groups of scanners it requires, each with
+    # the file they were read from: an image build or scan names them in its vulnerability scans, no other does.
+    requirement_places: Callable[[CAR], Sequence[RequirementPlace]]
+    # The stage an event of a record of this activity is decided at, which the rules that make it applicable are asked
+    # of: its own stage, except that a change made with an IaC tool decides at the plan stage the event that settles a
+    # check the plan stage postponed.
+    stage_decided_at: Callable[[AssuranceEvent], Stage]
     # What a run statement's settings name of the vulnerability databases a run of this activity is measured against:
     # an image build downloads them (``databases_and_age_limit``); an image deploy reads the databases of its accepted
     # build's scans, which the statement signs in the accepted build (``age_limit_only``); a change made with an IaC

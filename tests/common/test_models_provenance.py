@@ -7,7 +7,7 @@ import json
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.models.common.assertion import Stage
@@ -19,11 +19,13 @@ from iltero_schemas.models.common.change_type import (
     IMAGE_BUILD_ACTIVITY,
     IMAGE_DEPLOY_ACTIVITY,
 )
-from iltero_schemas.models.common.provenance import SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE
+from iltero_schemas.models.common.provenance import SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE, recorded_requirement_places
+from iltero_schemas.models.common.scanners import RecordedScannerRequirement
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.vectors.vector_signing_keys import vector_trust_data_digest
-from tests.conftest import VECTORS
+from tests.conftest import VECTORS, documents
 from tests.records import (
+    PROJECT_CONFIG,
     SCANNERS,
     THROUGH_PRE_DEPLOY,
     UNKNOWN,
@@ -447,3 +449,66 @@ def test_an_enforced_memory_limit_may_be_lower_than_the_contracts_but_not_higher
             CAR.model_validate(
                 _tracked_run_with_limits(**enforced, **{"memory_limit.bytes": bytes_named}), context=_READER
             )
+
+
+TRACKED_SCANNED = "iac/tracked_run_scanned_with_the_served_mapping.json"
+
+
+def _scanned(name: str, edits: dict[str, Any] | None = None) -> dict[str, Any]:
+    document: dict[str, Any] = json.loads((VECTORS / "records" / name).read_text(encoding="utf-8"))
+    for path, value in (edits or {}).items():
+        set_path(document, path, value)
+    return document
+
+
+def test_a_record_of_a_run_the_server_opened_says_its_scanner_requirements_came_from_the_server() -> None:
+    for edits in (
+        {"stages.plan.scanners.scanner_requirements.0.source": "command_line"},
+        {
+            "stages.plan.scanners.scanner_requirements.0.source": "project_file",
+            "stages.plan.scanners.scanner_requirements_declared_in": PROJECT_CONFIG,
+        },
+        {"stages.plan.scanners.scanner_requirements_declared_in": PROJECT_CONFIG},
+    ):
+        with pytest.raises(ValidationError, match="came from the server and names no project file for them"):
+            CAR.model_validate(_scanned(TRACKED_SCANNED, edits))
+
+
+def test_a_record_of_a_run_the_tool_opened_has_no_scanner_requirement_from_the_server() -> None:
+    document = _scanned(
+        "iac/local_run_scanned_project_required.json", {"stages.plan.scanners.scanner_requirements.0.source": "server"}
+    )
+    with pytest.raises(ValidationError, match="has no scanner requirement from the server"):
+        CAR.model_validate(document)
+
+
+def _scanner_requirement_lists(value: Any) -> list[int]:
+    """The identity of every list of ``RecordedScannerRequirement`` that a model and the models under it hold."""
+    if isinstance(value, BaseModel):
+        found = []
+        for name in type(value).model_fields:
+            held = getattr(value, name)
+            if isinstance(held, list) and held and all(isinstance(each, RecordedScannerRequirement) for each in held):
+                found.append(id(held))
+            found += _scanner_requirement_lists(held)
+        return found
+    if isinstance(value, list | tuple):
+        return [identity for each in value for identity in _scanner_requirement_lists(each)]
+    if isinstance(value, dict):
+        return [identity for each in value.values() for identity in _scanner_requirement_lists(each)]
+    return []
+
+
+def test_every_list_of_scanner_requirements_a_record_holds_is_one_the_source_check_reads() -> None:
+    """A list of scanner requirements that no stage's scanners and no activity's ``requirement_places`` reach would
+    escape the check of where requirements came from."""
+    paths = documents("records")
+    assert paths
+    held_somewhere = 0
+    for path in paths:
+        car = CAR.model_validate(json.loads(path.read_text(encoding="utf-8")), context={SKIP_INTEGRITY_CHECKS: True})
+        held = _scanner_requirement_lists(car)
+        read = {id(place.groups) for place in recorded_requirement_places(car)}
+        assert set(held) <= read, path.name
+        held_somewhere += len(held)
+    assert held_somewhere

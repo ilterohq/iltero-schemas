@@ -1,0 +1,361 @@
+[
+  {
+    "name": "deploy_whose_pre_deploy_stage_names_exactly_what_its_kept_copy_gives",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {},
+      "form": "canonical"
+    },
+    "problems": []
+  },
+  {
+    "name": "deploy_whose_copy_the_reader_is_not_given",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": null,
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions",
+        "the record does not keep, as canonical JSON, the served exceptions with the digest the stage names"
+      ]
+    ]
+  },
+  {
+    "name": "deploy_whose_copy_is_not_kept_as_canonical_json",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {},
+      "form": "indented"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions",
+        "the record does not keep, as canonical JSON, the served exceptions with the digest the stage names"
+      ]
+    ]
+  },
+  {
+    "name": "deploy_whose_copy_has_a_number_that_has_no_canonical_form",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {
+        "/spec/exceptions/0/requester_and_run_starter": 1152921504606846976
+      },
+      "form": "compact"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions",
+        "is not a served exceptions document the contract can read"
+      ]
+    ]
+  },
+  {
+    "name": "deploy_whose_copy_is_not_a_served_exceptions_document",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {
+        "/kind": "LocalExceptions"
+      },
+      "form": "canonical"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions",
+        "is not a served exceptions document the contract can read"
+      ]
+    ]
+  },
+  {
+    "name": "deploy_whose_copy_was_served_to_another_run",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {
+        "/metadata/run_id": "ed418752-c2b1-5f3a-9d4e-6a7b8c9d0e1f"
+      },
+      "form": "canonical"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions",
+        "holds exceptions served to another run or stage, for another environment, or of a kind the stage does not apply"
+      ]
+    ]
+  },
+  {
+    "name": "deploy_whose_copy_was_served_to_another_stage",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {
+        "/metadata/stage": "post_deploy"
+      },
+      "form": "canonical"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions",
+        "holds exceptions served to another run or stage, for another environment, or of a kind the stage does not apply"
+      ]
+    ]
+  },
+  {
+    "name": "deploy_whose_copy_holds_an_exception_for_another_environment",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {
+        "/spec/exceptions/0/scope/environment": "staging"
+      },
+      "form": "canonical"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions",
+        "holds exceptions served to another run or stage, for another environment, or of a kind the stage does not apply"
+      ]
+    ]
+  },
+  {
+    "name": "deploy_whose_copy_holds_an_exception_of_a_kind_the_stage_does_not_apply",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {
+        "/spec/exceptions": [
+          {
+            "approved_at": "2026-10-30T14:12:00Z",
+            "approved_by": {
+              "id": "3a9e2b7c-1d4f-4c6a-8e5b-9d0c1f2e3a4b",
+              "provider": "iltero_pseudonym"
+            },
+            "approver_and_run_starter": "different_users",
+            "expires_at": "2027-02-01T00:00:00Z",
+            "id": "exc_0101",
+            "reason": "The fixed package ships in the next base image, due within the month.",
+            "requested_by": {
+              "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b",
+              "provider": "iltero_pseudonym"
+            },
+            "requester_and_run_starter": "different_users",
+            "scope": {
+              "assertion": {
+                "digest": "sha256:1bb262d3ce341dcd97ada11773abb9d9317712f3bfc8314e3d5f416ff1563888",
+                "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+                "version": "1.0.0"
+              },
+              "environment": "production",
+              "excepted_findings": [
+                {
+                  "installed_version": "2.44-r26",
+                  "package_url": "pkg:apk/wolfi/glibc-2.44",
+                  "vulnerability_id": "CVE-2026-100290"
+                }
+              ],
+              "images": {
+                "image_repository": "127.0.0.1:5000/acme/wolfi-base-single-platform",
+                "kind": "external_images"
+              },
+              "kind": "vulnerability_findings"
+            },
+            "status": "approved",
+            "tracking_reference": null,
+            "valid_from": "2026-11-01T00:00:00Z"
+          },
+          {
+            "id": "exc_0009",
+            "status": "approved",
+            "scope": {
+              "kind": "resources",
+              "assertion": {
+                "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+                "version": "1.0.0",
+                "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e"
+              },
+              "environment": "production",
+              "resources": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "root"
+                  },
+                  "value": "aws_db_instance.payments"
+                }
+              ]
+            },
+            "valid_from": "2026-11-01T00:00:00Z",
+            "expires_at": "2027-02-01T00:00:00Z",
+            "requested_by": {
+              "provider": "iltero_pseudonym",
+              "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
+            },
+            "approved_by": {
+              "provider": "iltero_pseudonym",
+              "id": "3a9e2b7c-1d4f-4c6a-8e5b-9d0c1f2e3a4b"
+            },
+            "approved_at": "2026-10-30T14:12:00Z",
+            "requester_and_run_starter": "different_users",
+            "approver_and_run_starter": "different_users",
+            "reason": "The database is reached through a private link added in the next change.",
+            "tracking_reference": "CHG-20418"
+          }
+        ]
+      },
+      "form": "canonical"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions",
+        "holds exceptions served to another run or stage, for another environment, or of a kind the stage does not apply"
+      ]
+    ]
+  },
+  {
+    "name": "deploy_naming_an_exception_that_does_not_cover_the_failed_result",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {
+      "/stages/pre_deploy/served_exceptions/excepted_failures/0/excepted_findings/0/exception_id": "exc_0001"
+    },
+    "kept": {
+      "set": {},
+      "form": "canonical"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions.excepted_failures",
+        "names a failed result the kept served exceptions do not cover, or not with that exception"
+      ]
+    ]
+  },
+  {
+    "name": "deploy_leaving_out_a_failed_result_its_copy_covers",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {
+      "/stages/pre_deploy/served_exceptions/excepted_failures": []
+    },
+    "kept": {
+      "set": {},
+      "form": "canonical"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions.excepted_failures",
+        "leaves out a failed result the kept served exceptions cover"
+      ]
+    ]
+  },
+  {
+    "name": "exception_approved_after_the_stages_time",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {
+        "/spec/exceptions/0/approved_at": "2026-11-28T00:00:00Z"
+      },
+      "form": "canonical"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions.excepted_failures",
+        "names a failed result the kept served exceptions do not cover, or not with that exception"
+      ]
+    ]
+  },
+  {
+    "name": "exception_that_expired_before_the_stages_time",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {
+        "/spec/exceptions/0/expires_at": "2026-11-27T00:00:00Z"
+      },
+      "form": "canonical"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions.excepted_failures",
+        "names a failed result the kept served exceptions do not cover, or not with that exception"
+      ]
+    ]
+  },
+  {
+    "name": "exception_approved_for_another_document_of_the_assertion",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {
+        "/spec/exceptions/0/scope/assertion/digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "form": "canonical"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions.excepted_failures",
+        "names a failed result the kept served exceptions do not cover, or not with that exception"
+      ]
+    ]
+  },
+  {
+    "name": "exception_for_another_image_repository_than_the_accepted_external_image",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {
+        "/spec/exceptions/0/scope/images/image_repository": "127.0.0.1:5000/acme/another-image"
+      },
+      "form": "canonical"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions.excepted_failures",
+        "names a failed result the kept served exceptions do not cover, or not with that exception"
+      ]
+    ]
+  },
+  {
+    "name": "exception_for_the_builds_of_a_source_repository_beside_an_accepted_external_image",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {
+        "/spec/exceptions/0/scope/images": {
+          "kind": "builds",
+          "source_repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "7001"
+          }
+        }
+      },
+      "form": "canonical"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions.excepted_failures",
+        "names a failed result the kept served exceptions do not cover, or not with that exception"
+      ]
+    ]
+  },
+  {
+    "name": "exception_naming_a_finding_the_failed_result_does_not_hold",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json",
+    "set_record": {},
+    "kept": {
+      "set": {
+        "/spec/exceptions/0/scope/excepted_findings/0/vulnerability_id": "CVE-2026-9999"
+      },
+      "form": "canonical"
+    },
+    "problems": [
+      [
+        "stages.pre_deploy.served_exceptions.excepted_failures",
+        "names a failed result the kept served exceptions do not cover, or not with that exception"
+      ]
+    ]
+  }
+]

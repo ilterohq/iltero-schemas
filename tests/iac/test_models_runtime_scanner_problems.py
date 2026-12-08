@@ -246,7 +246,11 @@ def test_a_runtime_report_the_cli_ran_is_refused() -> None:
 def test_a_runtime_stage_names_no_redacted_plan_requirement_or_exceptions_file() -> None:
     for field, value, message in (
         ("redacted_plan", "units/database/runtime/x", "names a redacted plan exactly when"),
-        ("scanner_requirements", [{"any_of": ["prowler"]}], "keeps exactly one scanner report and names no"),
+        (
+            "scanner_requirements",
+            [{"any_of": ["prowler"], "source": "command_line"}],
+            "keeps exactly one scanner report and names no",
+        ),
     ):
         document = _record(LOCAL)
         document["stages"]["runtime"]["scanners"][field] = value

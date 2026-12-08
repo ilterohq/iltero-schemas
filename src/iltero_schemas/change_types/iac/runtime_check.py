@@ -30,7 +30,12 @@ from typing import TYPE_CHECKING, Annotated, Final, Literal
 
 from pydantic import Field
 
-from iltero_schemas.change_types.common.activity import Activity, no_project_exception_results
+from iltero_schemas.change_types.common.activity import (
+    Activity,
+    event_decided_at_its_own_stage,
+    no_project_exception_results,
+    no_requirement_places,
+)
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.change_type import IAC_CHANGE_TYPE, IAC_RUNTIME_CHECK_ACTIVITY
@@ -403,6 +408,8 @@ IAC_RUNTIME_CHECK = Activity(
     scanner_reports_results=_scanner_reports_results,
     drift_check_results=_drift_check_results,
     stated_scan_settings=_stated_scan_settings,
+    requirement_places=no_requirement_places,
+    stage_decided_at=event_decided_at_its_own_stage,
     vulnerability_database_settings="reads_no_scan",
     stages_whose_checks_scanner_results_decide=frozenset({Stage.RUNTIME}),
     stages_whose_reports_only_the_pipeline_runs=frozenset({Stage.RUNTIME}),

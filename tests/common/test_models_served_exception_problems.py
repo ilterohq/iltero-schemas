@@ -5,12 +5,11 @@ from __future__ import annotations
 
 import copy
 import json
-from collections.abc import Callable
 from typing import Any
 
 import pytest
 
-from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
+from iltero_schemas.canonical.common.encoding import CanonicalizationError, canonical_bytes, digest
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.sent_documents import MAX_JSON_DEPTH
@@ -20,7 +19,9 @@ from iltero_schemas.models.common.served_exception_problems import (
     served_exception_problems,
 )
 from iltero_schemas.models.common.served_exceptions import MAX_SERVED_EXCEPTIONS_BYTES
+from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.plans import set_pointer
+from iltero_schemas.vectors.served_exceptions_kept_cases import iac_case_problems, image_case_problems
 from tests.conftest import VECTORS, documents
 from tests.records import every_kept_copy, ran_by_the_cli, valid_case_record
 from tests.server_runs import served
@@ -81,41 +82,14 @@ def test_every_failed_result_a_record_names_as_excepted_is_one_its_kept_served_e
         assert _served_problems(valid_case_record("iac", name), _kept_by_digest()) == [], name
 
 
-def _indented(document: Any) -> bytes:
-    return json.dumps(document, indent=2).encode()
-
-
-def _compact(document: Any) -> bytes:
-    return json.dumps(document, separators=(",", ":")).encode()
-
-
-# The forms a case keeps its copy of the served exceptions in: canonical JSON, as a stage keeps it, or another form.
-KEPT_FORMS: dict[str, Callable[[Any], bytes]] = {
-    "canonical": canonical_bytes,
-    "indented": _indented,
-    "compact": _compact,
-}
 SERVED_CASES: list[dict[str, Any]] = json.loads(
-    (VECTORS / "served_exceptions_kept" / "cases.json").read_text(encoding="utf-8")
+    (VECTORS / "served_exceptions_kept" / "iac" / "cases.json").read_text(encoding="utf-8")
 )
 
 
 @pytest.mark.parametrize("case", SERVED_CASES, ids=[case["name"] for case in SERVED_CASES])
 def test_a_failed_result_named_or_left_out_against_the_kept_served_exceptions_is_listed(case: dict[str, Any]) -> None:
-    """The record of a ``records_valid`` case, with the copy its plan stage keeps built from a ``served_exceptions``
-    vector, changed and written in the form the case names, and the record naming that copy's digest."""
-    record = valid_case_record("iac", case["record"])
-    for pointer, value in case["set_record"].items():
-        set_pointer(record, pointer, copy.deepcopy(value))
-    kept: dict[str, bytes] = {}
-    if case["kept"] is not None:
-        served = json.loads((VECTORS / "served_exceptions" / case["kept"]["vector"]).read_text(encoding="utf-8"))
-        for pointer, value in case["kept"]["set"].items():
-            set_pointer(served, pointer, copy.deepcopy(value))
-        data = KEPT_FORMS[case["kept"]["form"]](served)
-        record = _keeping(record, data)
-        kept = {digest(data): data}
-    assert [list(problem) for problem in _served_problems(record, kept)] == case["problems"]
+    assert iac_case_problems(case) == case["problems"]
 
 
 def test_a_copy_larger_than_a_document_may_be_is_listed_unread() -> None:
@@ -150,3 +124,36 @@ def test_a_copy_nested_deeper_than_a_document_may_be_is_listed_unread() -> None:
     data = b'{"apiVersion":' + b"[" * (MAX_JSON_DEPTH + 1) + b"]" * (MAX_JSON_DEPTH + 1) + b"}"
     record = _keeping(valid_case_record("iac", SERVED_CASE), data)
     assert _served_problems(record, {digest(data): data}) == [(SERVED, SERVED_NOT_READABLE)]
+
+
+IMAGE_SERVED_CASES: list[dict[str, Any]] = json.loads(
+    (VECTORS / "served_exceptions_kept" / "image" / "cases.json").read_text(encoding="utf-8")
+)
+
+
+@pytest.mark.parametrize("case", IMAGE_SERVED_CASES, ids=[case["name"] for case in IMAGE_SERVED_CASES])
+def test_a_failed_result_of_an_image_deploy_named_or_left_out_against_the_kept_served_exceptions_is_listed(
+    case: dict[str, Any],
+) -> None:
+    assert image_case_problems(case) == case["problems"]
+
+
+def _edited_copy(case: dict[str, Any], served: Any) -> Any:
+    """The document a case's kept copy holds, with the case's values set."""
+    for pointer, value in case["kept"]["set"].items():
+        set_pointer(served, pointer, copy.deepcopy(value))
+    return served
+
+
+def test_a_copy_whose_case_names_a_number_with_no_canonical_form_holds_one_that_canonical_bytes_refuse() -> None:
+    iac = next(case for case in SERVED_CASES if case["name"] == "copy_with_a_number_that_has_no_canonical_form")
+    image = next(case for case in IMAGE_SERVED_CASES if case["name"].endswith("a_number_that_has_no_canonical_form"))
+    record = json.loads((VECTORS / "records" / image["vector"]).read_text(encoding="utf-8"))
+    path = record["stages"]["pre_deploy"]["served_exceptions"]["copy_path"]
+    documents_by_case = [
+        _edited_copy(iac, copy.deepcopy(SERVED_DOCUMENT)),
+        _edited_copy(image, json.loads(kept_files_of(image["vector"])[path])),
+    ]
+    for document in documents_by_case:
+        with pytest.raises(CanonicalizationError):
+            canonical_bytes(document)

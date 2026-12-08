@@ -26,8 +26,10 @@ from iltero_schemas.assertions.built_in import BUILT_INS
 from iltero_schemas.ast.nodes import Assertion
 from iltero_schemas.ast.paths import roots_read
 from iltero_schemas.change_types.common.registry import ACTIVITIES
-from iltero_schemas.models.common.assertion import Stage
+from iltero_schemas.models.common.assertion import Stage, TargetKind
+from iltero_schemas.models.common.assertion_id import change_type_of_id
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_OF, ActivityName
+from iltero_schemas.models.common.policy_source import PolicyEntry
 from iltero_schemas.profiles import PROFILES
 
 
@@ -41,6 +43,17 @@ def evaluates_assertion_at(activity: ActivityName, assertion: Assertion, stage: 
         return False
     profile = PROFILES.get((activity, stage, assertion.target.kind))
     return profile is not None and roots_read(assertion) <= profile.carried
+
+
+def evaluates_policy_entry_at(activity: ActivityName, entry: PolicyEntry, stage: Stage) -> bool:
+    """Whether ``activity`` evaluates the rule written by hand in Rego that ``entry`` declares at ``stage``: it is about
+    the activity's change type or any change, it is declared for ``stage``, and the activity has a profile at that stage
+    for its target kind. The paths a hand-written rule reads are in its code, so they are not checked."""
+    return (
+        change_type_of_id(entry.assertion.id) in (None, CHANGE_TYPE_OF[activity])
+        and entry.stage is stage
+        and (activity, stage, TargetKind(entry.target.kind)) in PROFILES
+    )
 
 
 def evaluates_assertion(activity: ActivityName, assertion: Assertion) -> bool:

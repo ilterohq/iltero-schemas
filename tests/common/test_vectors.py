@@ -125,6 +125,7 @@ SPLIT_FOLDERS = (
             "run_statements_invalid",
             "run_statements_valid",
             "scanner_reports",
+            "served_exceptions_kept",
             *SPLIT_CASE_FOLDERS,
         )
     }
@@ -408,6 +409,7 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "local_exceptions_invalid",
         "served_exceptions_invalid",
         "served_exceptions_kept",
+        "kept_assertion_applicability",
         "kept_build_metadata",
         "kept_bundles",
         "kept_identities",

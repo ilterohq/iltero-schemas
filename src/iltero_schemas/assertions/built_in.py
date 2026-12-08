@@ -16,17 +16,20 @@ from types import MappingProxyType
 from iltero_schemas.assertions.paths import ASSERTIONS, BUILT_IN_DOCUMENTS
 from iltero_schemas.ast import parse_document
 from iltero_schemas.ast.document import load_document
+from iltero_schemas.ast.nodes import Assertion
 from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.compiler import compile
 
 
 @dataclass(frozen=True)
 class ShippedAssertion:
-    """An assertion as this package ships it: its version, the digest of its document, and of its compiled module."""
+    """An assertion as this package ships it: its version, the digest of its document, of its compiled module, and the
+    document read as an assertion."""
 
     version: str
     digest: str
     compiled_digest: str
+    assertion: Assertion
 
 
 def _shipped(text: str) -> tuple[str, ShippedAssertion]:
@@ -34,7 +37,10 @@ def _shipped(text: str) -> tuple[str, ShippedAssertion]:
     document = load_document(text)
     assertion = parse_document(document)
     return assertion.id, ShippedAssertion(
-        version=assertion.version, digest=digest_of(document), compiled_digest=compile(assertion).digest
+        version=assertion.version,
+        digest=digest_of(document),
+        compiled_digest=compile(assertion).digest,
+        assertion=assertion,
     )
 
 

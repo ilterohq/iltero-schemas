@@ -14,9 +14,11 @@ import pytest
 
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.change_types import ACTIVITIES
+from iltero_schemas.change_types.image.build import ImageBuild
 from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.common.scanners import RecordedScannerRequirement
 from iltero_schemas.statement import differences, scan_settings
 from iltero_schemas.vectors.record_cases import case_document, valid_case
 from iltero_schemas.vectors.vector_scan_settings import served_scan_settings
@@ -295,3 +297,21 @@ def test_a_statement_naming_an_accepted_build_differs_from_a_deploy_naming_none_
     no_build = valid_case("image", "image_deploy_of_a_run_the_server_opened_with_no_accepted_build")
     car = CAR.model_validate(case_document(no_build), context={SKIP_INTEGRITY_CHECKS: True})
     assert differences_of(_listing(car), IMAGE_DEPLOY, car) == ["another_build"]
+
+
+def test_where_a_scanner_group_came_from_does_not_change_the_comparison_with_the_run_statement() -> None:
+    car = scanned_build(tracked=True)
+    change = car.change
+    assert isinstance(change, ImageBuild)
+    assert change.vulnerability_scans is not None
+    groups = [
+        RecordedScannerRequirement(any_of=group.any_of, source="project_file")
+        for group in change.vulnerability_scans.scanner_requirements
+    ]
+    assert {group.source for group in change.vulnerability_scans.scanner_requirements} == {"server"}
+    scans = change.vulnerability_scans.model_copy(update={"scanner_requirements": groups})
+    other = car.model_copy(update={"change": change.model_copy(update={"vulnerability_scans": scans})})
+    assert differences_of(_served(car), IMAGE_BUILD_RECORD, car) == differences_of(
+        _served(other), IMAGE_BUILD_RECORD, other
+    )
+    assert "scanner_requirements_differ" not in differences_of(_served(other), IMAGE_BUILD_RECORD, other)

@@ -14,6 +14,7 @@ from pydantic import Field, model_validator
 from iltero_schemas.models.common.assertion import ID_MAX_LENGTH, ID_PATTERN, VERSION_MAX_LENGTH, VERSION_PATTERN
 from iltero_schemas.models.common.assertion_id import check_project_id
 from iltero_schemas.models.common.base import StrictModel
+from iltero_schemas.models.common.declared_in import DeclaredIn
 from iltero_schemas.models.common.fields import (
     Count,
     Digest,
@@ -23,7 +24,12 @@ from iltero_schemas.models.common.fields import (
 )
 from iltero_schemas.models.common.redaction import RedactedValueCounts
 from iltero_schemas.models.common.scanner_run_details import ScannerRunDetails
-from iltero_schemas.models.common.scanners import ILTERO_CLI, MAX_SCANNER_REQUIREMENTS, ScannerRequirement
+from iltero_schemas.models.common.scanners import (
+    ILTERO_CLI,
+    MAX_SCANNER_REQUIREMENTS,
+    RecordedScannerRequirement,
+    check_requirement_declared_in,
+)
 from iltero_schemas.models.iac.local_exceptions import LocalExceptionsUsed
 from iltero_schemas.models.iac.scanner_check_mapping import InputKind, MappingOrigin
 from iltero_schemas.models.iac.scanner_check_mapping_descriptor import Signature
@@ -141,7 +147,11 @@ class Scanners(StrictModel):
     # from a version its scanner checks entry does not allow: ``scanner_version_not_allowed``, a Trivy report that holds
     # no result of the entry's checks: ``no_result_of_the_mapped_checks``, or a Checkov report that holds no result at
     # all: ``no_result_in_the_report``), the group is a gap no other evaluator's pass fills.
-    scanner_requirements: Annotated[list[ScannerRequirement], Field(max_length=MAX_SCANNER_REQUIREMENTS)]
+    scanner_requirements: Annotated[list[RecordedScannerRequirement], Field(max_length=MAX_SCANNER_REQUIREMENTS)]
+    # The project file the stage read its scanner requirements from, by path and digest: set when the stage read a file,
+    # even one that declares none, and null when it read none. The contract does not check the groups against the file;
+    # a reader can compare them with the file at the record's commit.
+    scanner_requirements_declared_in: DeclaredIn | None
     reports: Annotated[list[ScannerReport], Field(max_length=MAX_SCANNER_REPORTS)]
     # Where the stage kept the redacted plan its reports were read against, in the record's directory: the path of an
     # entry of the evidence register. A later stage may keep another plan, such as the one it applied, beside it. Null
@@ -160,6 +170,9 @@ class Scanners(StrictModel):
             )
         if len({report.tool for report in self.reports}) != len(self.reports):
             raise ValueError("one report per tool per stage")
+        check_requirement_declared_in(
+            self.scanner_requirements, self.scanner_requirements_declared_in, "a stage's scanners"
+        )
         groups = [requirement.any_of for requirement in self.scanner_requirements]
         if groups != sorted(groups):
             raise ValueError("the scanner requirements are sorted by their members")

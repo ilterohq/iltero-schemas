@@ -20,6 +20,7 @@ sys.path.append(str(Path(__file__).resolve().parent))
 
 from wheel_check_support import NOTES, NotReproducedError  # noqa: E402
 from wheel_checks_kept import (  # noqa: E402
+    check_kept_assertion_applicability,
     check_kept_build_metadata,
     check_kept_bundles,
     check_kept_files,
@@ -91,6 +92,7 @@ CHECKS: tuple[tuple[tuple[str, ...], Callable[[], None]], ...] = (
         ),
         check_documents,
     ),
+    (("kept_assertion_applicability",), check_kept_assertion_applicability),
     (("kept_bundles",), check_kept_bundles),
     (("kept_identities",), check_kept_identities),
     (("kept_inputs",), check_kept_inputs),

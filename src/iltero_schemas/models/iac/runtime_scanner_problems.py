@@ -30,6 +30,7 @@ from pydantic import ValidationError
 
 from iltero_schemas.models.common.assertion import Stage, TechnicalAssertion
 from iltero_schemas.models.common.event import AssuranceEvent
+from iltero_schemas.models.common.kept_assertions import ASSERTION_NOT_GIVEN, kept_assertion
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.subjects import CLOUD_IDENTITY_SCHEMES
 from iltero_schemas.models.iac.identity_resolution import (
@@ -61,7 +62,6 @@ from iltero_schemas.models.iac.scanner_report_evidence import runtime_observatio
 from iltero_schemas.models.iac.scanner_reports.prowler_reading import ProwlerReading
 from iltero_schemas.models.iac.scanner_reports.readers import TOOL_READINGS
 from iltero_schemas.models.iac.scanner_verdicts import deployed_resource_verdicts
-from iltero_schemas.models.iac.stage_assertions import ASSERTION_NOT_GIVEN, kept_assertion
 from iltero_schemas.models.iac.unresolved_resources import EMPTY_READING_DIGEST
 
 if TYPE_CHECKING:

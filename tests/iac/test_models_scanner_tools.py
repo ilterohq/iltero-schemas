@@ -25,7 +25,7 @@ from iltero_schemas.models.iac.stage_scanners import ScannerReport
 from iltero_schemas.scanners.common.pin import SCANNER_PIN
 from iltero_schemas.scanners.iac.runs import IAC_SCANNER_RUNS
 from tests.conftest import VECTORS
-from tests.records import SCANNERS
+from tests.records import PROJECT_CONFIG, SCANNERS
 
 SCANNED: dict[str, Any] = json.loads(
     (VECTORS / "records" / "iac" / "local_run_scanned.json").read_text(encoding="utf-8")
@@ -72,7 +72,10 @@ def test_an_iac_change_declares_its_scanners_and_the_stages_that_keep_and_decide
 
 def test_a_stage_of_an_iac_change_requires_no_scanner_of_another_change_type() -> None:
     record = copy.deepcopy(SCANNED)
-    record["stages"]["plan"]["scanners"]["scanner_requirements"] = [{"any_of": ["checkov", "grype"]}]
+    record["stages"]["plan"]["scanners"]["scanner_requirements"] = [
+        {"any_of": ["checkov", "grype"], "source": "project_file"}
+    ]
+    record["stages"]["plan"]["scanners"]["scanner_requirements_declared_in"] = PROJECT_CONFIG
     message = (
         "the scanner requirements of the plan stage of an iac_change record may name only scanners of its activity: "
         "checkov, trivy"

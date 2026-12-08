@@ -237,7 +237,8 @@
                 "version": "1.0.0"
               }
             ],
-            "scanner_requirements": []
+            "scanner_requirements": [],
+            "scanner_requirements_declared_in": null
           },
           "served_exceptions": null,
           "stage": "runtime",

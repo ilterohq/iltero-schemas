@@ -23,7 +23,7 @@ from iltero_schemas.assertions.paths import COMMITS_REVIEWED_ID
 from iltero_schemas.change_types.common.activity import RUN_TYPES_IN_AN_ENVIRONMENT
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.models.common.event import POLICY_STATUSES, OpaEvaluator
-from iltero_schemas.models.common.scanners import ILTERO_CLI
+from iltero_schemas.models.common.scanners import ILTERO_CLI, RequirementPlace
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.iac.resource_exceptions import ExceptedResourceFailure
 from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
@@ -106,6 +106,34 @@ def _check_opa_evaluations(car: CAR) -> None:
             raise ValueError(NO_MEMORY_LIMIT_TO_RUN_OUT_OF)
 
 
+def recorded_requirement_places(car: CAR) -> list[RequirementPlace]:
+    """Every place of ``car`` that states scanner requirements: its stages' scanners, then the places its activity
+    names."""
+    stages = [
+        RequirementPlace(
+            f"stages.{stage.value}.scanners",
+            record.scanners.scanner_requirements,
+            record.scanners.scanner_requirements_declared_in,
+        )
+        for stage, record in car.stages.items()
+        if record.scanners is not None
+    ]
+    return [*stages, *ACTIVITIES[car.change.activity].requirement_places(car)]
+
+
+def _check_requirement_sources(car: CAR, issued: bool) -> None:
+    """Raise ``ValueError`` unless every scanner requirement a record states came from where its run's opener can
+    have read it: only the server in a run the server opened, never the server in a run the tool opened."""
+    for where, groups, declared_in in recorded_requirement_places(car):
+        if issued and (declared_in is not None or any(group.source != "server" for group in groups)):
+            raise ValueError(
+                f"{where}: a record of a run the server opened says its scanner requirements came from the server and "
+                "names no project file for them"
+            )
+        if not issued and any(group.source == "server" for group in groups):
+            raise ValueError(f"{where}: a record of a run the tool opened has no scanner requirement from the server")
+
+
 def check_provenance(car: CAR) -> None:
     """Raise ``ValueError`` unless the record's stages agree with who opened its run, and a local run claims no more."""
     issued = car.run.opened_by == "server"
@@ -115,6 +143,7 @@ def check_provenance(car: CAR) -> None:
                 f"stages.{stage.value}: counts its assertions as server_pinned exactly when the server opened the run"
             )
     _check_served_exceptions(car, issued)
+    _check_requirement_sources(car, issued)
     environment = car.subject.environment
     if environment is not None and isinstance(environment.production, NotSuppliedByTheServer) == issued:
         raise ValueError(

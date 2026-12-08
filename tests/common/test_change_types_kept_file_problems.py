@@ -2,20 +2,26 @@
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from collections.abc import Mapping
 from typing import Any
 
 from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
+from iltero_schemas.change_types.common.kept_assertion_applicability import kept_assertion_applicability_problems
 from iltero_schemas.change_types.common.kept_file_problems import kept_file_problems
 from iltero_schemas.change_types.image.build import ImageBuild
 from iltero_schemas.change_types.image.kept_build_metadata import METADATA_NOT_GIVEN, kept_build_metadata_problems
 from iltero_schemas.change_types.image.vulnerability_scan_problems import INDEX_NOT_GIVEN
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.common.kept_assertions import ASSERTION_NOT_GIVEN
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.kept_inputs import kept_input_problems
 from iltero_schemas.models.common.served_exception_problems import SERVED_NOT_GIVEN
-from iltero_schemas.vectors.kept_files import kept_files_of_case, kept_served_bundles
+from iltero_schemas.models.iac.scanner_result_problems import scanner_evidence_problems
+from iltero_schemas.vectors.kept_assertion_applicability_cases import edited_assertion_case
+from iltero_schemas.vectors.kept_files import kept_files_of, kept_files_of_case, kept_served_bundles
+from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_signing_keys import vector_signing_keys
 from tests.conftest import VECTORS, documents
 from tests.records import every_kept_copy, valid_case_record
@@ -38,6 +44,7 @@ def _files(case: str | None = None) -> KeptFiles:
     kept += every_kept_copy("served-exceptions.json")
     inputs: dict[str, bytes] = {}
     bundles: Mapping[str, bytes] = {}
+    assertions: Mapping[str, object] = {}
     if case is not None:
         cases = json.loads((VECTORS / "records_valid" / "iac" / "cases.json").read_text(encoding="utf-8"))
         by_path = kept_files_of_case(next(c for c in cases if c["name"] == case))
@@ -45,12 +52,13 @@ def _files(case: str | None = None) -> KeptFiles:
             if ref["path"] in by_path and "/contexts/" in ref["path"]:
                 inputs[digest(by_path[ref["path"]])] = by_path[ref["path"]]
         bundles = kept_served_bundles(valid_case_record("iac", case), by_path)
+        assertions = reader_kept_files(valid_case_record("iac", case), by_path).assertions
     return KeptFiles(
         scanner_check_mappings={},
         observations={},
         reports={},
         plans={},
-        assertions={},
+        assertions=assertions,
         local_exceptions={},
         served_exceptions={digest(data): data for data in kept},
         inputs=inputs,
@@ -109,4 +117,31 @@ def test_an_image_build_gets_every_common_check_and_its_build_metadata_check_but
     metadata = kept_build_metadata_problems(car, car.change, files)
     assert metadata == [("change.image.tag_resolution.read_from_evidence_ref", METADATA_NOT_GIVEN)]
     index = [("change.index_evidence_ref", INDEX_NOT_GIVEN)]
-    assert kept_file_problems(car, files, KEYS, verify_es256) == index + problems + metadata
+    # It keeps no assertion documents either, so each non-built-in event lists its missing document first.
+    assertions = kept_assertion_applicability_problems(car, files)
+    assert assertions
+    assert kept_file_problems(car, files, KEYS, verify_es256) == assertions + index + problems + metadata
+
+
+def test_a_problem_the_assertion_check_lists_is_among_the_problems_a_reader_lists() -> None:
+    cases = json.loads((VECTORS / "kept_assertion_applicability" / "iac" / "cases.json").read_text(encoding="utf-8"))
+    case = next(c for c in cases if c["name"] == "iac_record_whose_assertion_document_is_not_given")
+    car, files = edited_assertion_case(case)
+    problems = kept_assertion_applicability_problems(car, files)
+    assert problems
+    assert set(problems) <= set(kept_file_problems(car, files, KEYS, verify_es256))
+
+
+def test_a_problem_two_checks_both_find_is_listed_once() -> None:
+    vector = "iac/local_run_scanned.json"
+    record = json.loads((VECTORS / "records" / vector).read_text(encoding="utf-8"))
+    files = reader_kept_files(record, kept_files_of(vector))
+    car = CAR.model_validate(record)
+    scanned = next(event for event in car.events if event.provenance.scanner_checks is not None)
+    kept = {key: value for key, value in files.assertions.items() if key != scanned.assertion.digest}
+    files = dataclasses.replace(files, assertions=kept)
+    where = (f"events.{car.events.index(scanned)}.assertion", ASSERTION_NOT_GIVEN)
+    # The scanner evaluation check and the assertion check each list the event's missing document.
+    assert where in scanner_evidence_problems(car, files)
+    assert where in kept_assertion_applicability_problems(car, files)
+    assert kept_file_problems(car, files, KEYS, verify_es256).count(where) == 1

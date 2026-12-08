@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "64f0c4c8-12e6-5c56-9f5b-52be9e850221",
-    "digest": "sha256:8e922c2a2daecc188f6d0b8ac9c2f278f74fbd860d52f14c289e79e5e98dc6d4"
+    "digest": "sha256:847ee7571cf0367cafa57e381cb0d10ae3a60698abef07b98cd13aec8c85828a"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:b7d5d1d6cb0814798e223f883a6e1d328aeea1e5c9629de3a5d98258c94bc8da",
+    "digest": "sha256:63cffbda41b54e9d24946ed7bb8bec1fcd522ec67b8df1bb93e4c8cd34dffcff",
     "listed_as": "subject",
     "run": {
       "ending": "closed",

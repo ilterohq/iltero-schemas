@@ -49,6 +49,7 @@ from iltero_schemas.models.common.base import StageValue, StrictModel
 from iltero_schemas.models.common.bundle import MAX_BUNDLE_ASSERTIONS
 from iltero_schemas.models.common.commit_review import CommitReview
 from iltero_schemas.models.common.coverage import Coverage, StageOutcome, Verdict
+from iltero_schemas.models.common.declared_in import DeclaredIn
 from iltero_schemas.models.common.event import AssuranceEvent, Bundle, Compiler
 from iltero_schemas.models.common.evidence_status import EvidenceStatus
 from iltero_schemas.models.common.excluded_from_stage import ExcludedFromStageList, check_excluded_from_stage
@@ -62,7 +63,6 @@ from iltero_schemas.models.common.fields import (
     GivenFileDigest,
     Identifier,
     MemberPath,
-    ProjectPath,
     RunOpenedBy,
     Timestamp,
     UnitName,
@@ -303,13 +303,6 @@ class StageRecord(StrictModel):
 
 # Why a stage of the lifecycle is not in a record's scope.
 OutOfScopeReason = Literal["project_config", "environment_policy", "not_supported", "needs_the_server"]
-
-
-class DeclaredIn(StrictModel):
-    """The project file that declared a stage out of scope, by its path in the project and its digest."""
-
-    path: ProjectPath
-    digest: Digest
 
 
 class OutOfScope(StrictModel):

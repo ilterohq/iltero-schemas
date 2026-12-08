@@ -40,7 +40,8 @@ NO_REPORT = {
     "local_exceptions": None,
     "redacted_plan": None,
     "reports": [],
-    "scanner_requirements": [{"any_of": ["prowler"]}],
+    "scanner_requirements": [{"any_of": ["prowler"], "source": "command_line"}],
+    "scanner_requirements_declared_in": None,
 }
 
 

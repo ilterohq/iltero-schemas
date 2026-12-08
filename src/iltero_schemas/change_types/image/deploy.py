@@ -29,7 +29,12 @@ from iltero_schemas.assertions.paths import (
     RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID,
 )
 from iltero_schemas.canonical import change_digest
-from iltero_schemas.change_types.common.activity import Activity, no_project_exception_results
+from iltero_schemas.change_types.common.activity import (
+    Activity,
+    event_decided_at_its_own_stage,
+    no_project_exception_results,
+    no_requirement_places,
+)
 from iltero_schemas.change_types.common.bindings import bound_to_change_digest_problems
 from iltero_schemas.change_types.common.evidence import JSON_MEDIA_TYPE, given_file_digest
 from iltero_schemas.change_types.image.build import ImageRef
@@ -346,6 +351,8 @@ IMAGE_DEPLOY = Activity(
     scanner_reports_results=_scanner_reports_results,
     drift_check_results=None,
     stated_scan_settings=_stated_scan_settings,
+    requirement_places=no_requirement_places,
+    stage_decided_at=event_decided_at_its_own_stage,
     vulnerability_database_settings="age_limit_only",
     stages_whose_checks_scanner_results_decide=frozenset(),
     stages_whose_reports_only_the_pipeline_runs=frozenset(),

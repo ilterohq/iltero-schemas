@@ -15,8 +15,9 @@ runtime check read against the applied identities documents it was resolved agai
 of the re-plan check against the redacted plan the plan stage kept (``replan_recount.replan_recount_problems``), the
 served bundle each stage kept against the trust set, its signature, the stage and its events
 (``kept_bundles.served_bundle_problems``), the build tool's metadata file an image build kept against its image, tag
-and commit (``kept_build_metadata.kept_build_metadata_problems``), and each document a stage sends with its record
-against the record's redaction policy (``redaction.iac.sent_documents.kept_document_redaction_problems``).
+and commit (``kept_build_metadata.kept_build_metadata_problems``), each assertion a stage evaluated against its
+activity (``kept_assertion_applicability.kept_assertion_applicability_problems``), and each document a stage sends with
+its record against the record's redaction policy (``redaction.iac.sent_documents.kept_document_redaction_problems``).
 ``kept_file_problems`` makes them all, so no reader trusts a verdict the record states, such as one whose every
 failure is excepted, without working it out again.
 The reader supplies the function that verifies a signature; this package holds no cryptography.
@@ -26,6 +27,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from iltero_schemas.change_types.common.kept_assertion_applicability import kept_assertion_applicability_problems
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.iac.change import IacChange
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
@@ -73,8 +75,9 @@ def kept_file_problems(
     metadata = kept_build_metadata_problems(car, car.change, files) if isinstance(car.change, ImageBuild) else []
     # Only a runtime check resolves what it read against applied identities documents.
     resolutions = runtime_resolution_problems(car, car.change, files) if isinstance(car.change, IacRuntimeCheck) else []
-    return [
+    found = [
         *integrity_problems(car),
+        *kept_assertion_applicability_problems(car, files),
         *ACTIVITIES[car.change.activity].kept_scanner_report_problems(car, files),
         *local_exception_problems(car, files),
         *served_exception_problems(car, files),
@@ -88,3 +91,5 @@ def kept_file_problems(
         *metadata,
         *kept_document_redaction_problems(car, files),
     ]
+    # Several checks list an event whose assertion document is not given; each pair is listed once.
+    return list(dict.fromkeys(found))

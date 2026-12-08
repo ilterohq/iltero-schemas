@@ -25,11 +25,18 @@ from pydantic import Field, model_validator
 
 from iltero_schemas.assertions.paths import BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID, SIGNED_PROVENANCE_MATCHES_RUN_ID
 from iltero_schemas.canonical import digest_of
-from iltero_schemas.change_types.common.activity import Activity, no_project_exception_results
+from iltero_schemas.change_types.common.activity import (
+    Activity,
+    event_decided_at_its_own_stage,
+    no_project_exception_results,
+)
 from iltero_schemas.change_types.common.evidence import JSON_MEDIA_TYPE, given_file_digest
 from iltero_schemas.change_types.image.scan_files import check_raw_index
 from iltero_schemas.change_types.image.scanner_reports_results import build_scanner_reports_results
-from iltero_schemas.change_types.image.stated_scan_settings import build_stated_scan_settings
+from iltero_schemas.change_types.image.stated_scan_settings import (
+    build_stated_scan_settings,
+    scanned_requirement_places,
+)
 from iltero_schemas.change_types.image.vulnerability_scan_checks import (
     SCAN_DOCUMENTS,
     check_vulnerability_scans,
@@ -44,6 +51,7 @@ from iltero_schemas.models.common.checked_content import CheckedImage, checked_i
 from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.fields import Commit, Digest, Identifier
 from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
+from iltero_schemas.models.common.scanners import RequirementPlace
 from iltero_schemas.models.common.server_held_parts import AttestationNotSent, AttestationOutcome
 from iltero_schemas.models.image.build_reports import MAX_REPORTS, REPORT_MEDIA_TYPES_OF, ReportFormat, TestReport
 from iltero_schemas.models.image.buildx import build_metadata_of
@@ -383,6 +391,10 @@ def _scanner_reports_results(car: CAR, files: KeptFiles) -> Mapping[tuple[Verifi
     return build_scanner_reports_results(car, _body(car), files)
 
 
+def _requirement_places(car: CAR) -> list[RequirementPlace]:
+    return scanned_requirement_places(_body(car))
+
+
 def _stated_scan_settings(car: CAR, stage: Stage) -> StatedScanSettings | None:
     return build_stated_scan_settings(_body(car), stage)
 
@@ -422,6 +434,8 @@ IMAGE_BUILD = Activity(
     scanner_reports_results=_scanner_reports_results,
     drift_check_results=None,
     stated_scan_settings=_stated_scan_settings,
+    requirement_places=_requirement_places,
+    stage_decided_at=event_decided_at_its_own_stage,
     vulnerability_database_settings="databases_and_age_limit",
     stages_whose_checks_scanner_results_decide=frozenset(),
     stages_whose_reports_only_the_pipeline_runs=frozenset(),

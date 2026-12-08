@@ -247,7 +247,7 @@ def test_a_scanner_requirements_missing_gap_is_listed_when_the_record_drops_it()
 
 def test_only_a_member_of_a_scanner_requirement_the_stage_kept_no_report_of_is_not_run() -> None:
     record = copy.deepcopy(REQUIRED)
-    record["stages"]["plan"]["scanners"]["scanner_requirements"] = [{"any_of": ["checkov"]}]
+    record["stages"]["plan"]["scanners"]["scanner_requirements"] = [{"any_of": ["checkov"], "source": "command_line"}]
     with pytest.raises(
         ValidationError, match="only a member of a scanner requirement of the plan stage that kept no report of it"
     ):
@@ -258,7 +258,10 @@ def test_a_member_of_a_scanner_requirement_with_no_report_needs_the_plan_the_sta
     files = kept_files(REQUIRED)
     record = copy.deepcopy(REQUIRED)
     record["stages"]["plan"]["scanners"]["reports"] = []
-    record["stages"]["plan"]["scanners"]["scanner_requirements"] = [{"any_of": ["checkov"]}, {"any_of": ["trivy"]}]
+    record["stages"]["plan"]["scanners"]["scanner_requirements"] = [
+        {"any_of": ["checkov"], "source": "command_line"},
+        {"any_of": ["trivy"], "source": "command_line"},
+    ]
     record["events"] = [
         e
         for e in record["events"]

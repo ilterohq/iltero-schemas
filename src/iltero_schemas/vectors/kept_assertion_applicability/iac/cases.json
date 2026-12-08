@@ -1,0 +1,191 @@
+[
+  {
+    "name": "iac_record_whose_assertions_its_activity_evaluates",
+    "vector": "iac/local_run_postponed_settled.json",
+    "assertion_id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
+    "set": {},
+    "document_kept": true,
+    "problems": [],
+    "hand_written": null
+  },
+  {
+    "name": "iac_record_that_evaluated_an_assertion_for_a_stage_its_activity_has_no_check_at",
+    "vector": "iac/local_run_postponed_settled.json",
+    "assertion_id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
+    "set": {
+      "/spec/stage": "runtime"
+    },
+    "document_kept": true,
+    "problems": [
+      [
+        "events.0.assertion.id",
+        "names an assertion that the record's activity does not evaluate at this stage"
+      ],
+      [
+        "events.3.assertion.id",
+        "names an assertion that the record's activity does not evaluate at this stage"
+      ]
+    ],
+    "hand_written": null
+  },
+  {
+    "name": "iac_record_whose_assertion_document_is_not_given",
+    "vector": "iac/local_run_postponed_settled.json",
+    "assertion_id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
+    "set": {},
+    "document_kept": false,
+    "problems": [
+      [
+        "events.0.assertion",
+        "names an assertion document that is not given"
+      ],
+      [
+        "events.3.assertion",
+        "names an assertion document that is not given"
+      ]
+    ],
+    "hand_written": null
+  },
+  {
+    "name": "iac_record_whose_assertion_document_the_contract_cannot_read",
+    "vector": "iac/local_run_postponed_settled.json",
+    "assertion_id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
+    "set": {
+      "/spec/when": {
+        "path": "nothing.here",
+        "equal": 1
+      }
+    },
+    "document_kept": true,
+    "problems": [
+      [
+        "events.0.assertion",
+        "names an assertion document the contract cannot read"
+      ],
+      [
+        "events.3.assertion",
+        "names an assertion document the contract cannot read"
+      ]
+    ],
+    "hand_written": null
+  },
+  {
+    "name": "iac_record_whose_hand_written_rule_its_activity_evaluates",
+    "vector": "iac/local_run_postponed_settled.json",
+    "assertion_id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
+    "set": {},
+    "document_kept": true,
+    "hand_written": {
+      "events": [
+        0
+      ],
+      "event_stage": null,
+      "entry": {
+        "title": "The manifest file has the id of what the apply wrote",
+        "assertion": {
+          "id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
+          "version": "1.0.0"
+        },
+        "stage": "plan",
+        "target": {
+          "kind": "resource",
+          "resources": [
+            {
+              "tool": "terraform",
+              "provider": "local",
+              "resource_types": [
+                "local_file"
+              ]
+            }
+          ]
+        },
+        "file": "manifest_id_set.rego"
+      }
+    },
+    "problems": []
+  },
+  {
+    "name": "iac_record_whose_hand_written_rule_has_no_policy_entry_given",
+    "vector": "iac/local_run_postponed_settled.json",
+    "assertion_id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
+    "set": {},
+    "document_kept": false,
+    "hand_written": {
+      "events": [
+        0
+      ],
+      "event_stage": null,
+      "entry": {
+        "title": "The manifest file has the id of what the apply wrote",
+        "assertion": {
+          "id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
+          "version": "1.0.0"
+        },
+        "stage": "plan",
+        "target": {
+          "kind": "resource",
+          "resources": [
+            {
+              "tool": "terraform",
+              "provider": "local",
+              "resource_types": [
+                "local_file"
+              ]
+            }
+          ]
+        },
+        "file": "manifest_id_set.rego"
+      }
+    },
+    "problems": [
+      [
+        "events.0.assertion",
+        "names an assertion document that is not given"
+      ],
+      [
+        "events.3.assertion",
+        "names an assertion document that is not given"
+      ]
+    ]
+  },
+  {
+    "name": "iac_record_whose_hand_written_rule_names_a_stage_its_activity_has_no_check_at",
+    "vector": "iac/local_run_postponed_settled.json",
+    "assertion_id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
+    "set": {},
+    "document_kept": true,
+    "problems": [
+      [
+        "events.0.assertion.id",
+        "names an assertion that the record's activity does not evaluate at this stage"
+      ]
+    ],
+    "hand_written": {
+      "events": [
+        0
+      ],
+      "event_stage": "runtime",
+      "entry": {
+        "title": "The manifest file has the id of what the apply wrote",
+        "assertion": {
+          "id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
+          "version": "1.0.0"
+        },
+        "stage": "runtime",
+        "target": {
+          "kind": "resource",
+          "resources": [
+            {
+              "tool": "terraform",
+              "provider": "local",
+              "resource_types": [
+                "local_file"
+              ]
+            }
+          ]
+        },
+        "file": "manifest_id_set.rego"
+      }
+    }
+  }
+]

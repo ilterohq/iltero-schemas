@@ -231,6 +231,7 @@
  "iltero_schemas.models.common.scanner_run_details.ScannerRunDetails.outbound_network": ["blocked", "not_blocked"],
  "iltero_schemas.models.common.scanner_run_details.ScannerRunDetails.ran_by": ["iltero_cli", "pipeline"],
  "iltero_schemas.models.common.scanner_run_details.ScannerRunDetails.tool": ["checkov", "prowler", "trivy"],
+ "iltero_schemas.models.common.scanners.RecordedScannerRequirement.source": ["command_line", "project_file", "server"],
  "iltero_schemas.models.common.scanners.ScannerRequirement.any_of": ["checkov", "grype", "prowler", "trivy"],
  "iltero_schemas.models.common.served_exceptions.NoServedExceptionReason": ["approved_after_the_reference_time", "approved_for_another_document_of_the_assertion", "expired", "for_another_environment", "for_builds_of_another_source_repository", "for_external_images_of_another_image_repository", "no_exception_for_the_assertion_and_finding", "no_exception_for_the_assertion_and_resource", "not_yet_in_force", "run_names_no_environment"],
  "iltero_schemas.models.common.served_exceptions.ServedException.approver_and_run_starter": ["could_not_tell", "different_users", "same_user"],

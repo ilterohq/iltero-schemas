@@ -18,7 +18,7 @@ from pydantic import model_validator
 from iltero_schemas.assertions.paths import APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID, NO_DRIFT_AFTER_APPLY_ID
 from iltero_schemas.canonical import change_digest
 from iltero_schemas.canonical.iac.plan import check_plan_digest_version
-from iltero_schemas.change_types.common.activity import Activity
+from iltero_schemas.change_types.common.activity import Activity, no_requirement_places
 from iltero_schemas.change_types.common.bindings import bound_to_change_digest_problems
 from iltero_schemas.change_types.iac.apply_job import (
     PRE_DEPLOY_BUILT_INS,
@@ -60,6 +60,7 @@ from iltero_schemas.models.iac.given_file_digests import check_change_given_file
 from iltero_schemas.models.iac.plan_coverage import check_provider_source_gaps
 from iltero_schemas.models.iac.plan_digests import check_plan_digest_form
 from iltero_schemas.models.iac.post_verify_identities import check_post_verify_identities_entry
+from iltero_schemas.models.iac.postponed_checks import settles_a_postponed_check
 from iltero_schemas.models.iac.replan_check import Replan
 from iltero_schemas.models.iac.resource_identities import IdentityRecord
 from iltero_schemas.models.iac.scanner_check_mapping import TOOL_READS
@@ -73,6 +74,7 @@ from iltero_schemas.scanners.iac.runs import IAC_SCANNER_RUNS
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
+    from iltero_schemas.models.common.event import AssuranceEvent
 
 
 class PlanRecord(StrictModel):
@@ -326,6 +328,12 @@ def _state_problems(car: CAR) -> list[tuple[str, str]]:
     return problems
 
 
+def _stage_decided_at(event: AssuranceEvent) -> Stage:
+    """The plan stage for an event that settles a check the plan stage postponed, whose check was decided there; any
+    other event is decided at its own stage."""
+    return Stage.PLAN if settles_a_postponed_check(event) else event.evaluation.stage
+
+
 def _stated_scan_settings(car: CAR, stage: Stage) -> StatedScanSettings | None:
     """The groups of scanners the plan stage requires, which keeps the scanner reports; none for a plan stage that names
     no scanners. No other stage says what it was held to for its scanners."""
@@ -383,6 +391,8 @@ IAC_CHANGE = Activity(
     scanner_reports_results=iac_scanner_reports_results,
     drift_check_results=None,
     stated_scan_settings=_stated_scan_settings,
+    requirement_places=no_requirement_places,
+    stage_decided_at=_stage_decided_at,
     vulnerability_database_settings="reads_no_scan",
     stages_whose_checks_scanner_results_decide=frozenset({Stage.PLAN}),
     stages_whose_reports_only_the_pipeline_runs=frozenset(),

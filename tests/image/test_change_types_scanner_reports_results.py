@@ -22,6 +22,7 @@ from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.conftest import VECTORS
 from tests.image.cited_scan_records import deploy_files, scanned_deploy, scans_of, settings
 from tests.image.vulnerability_scan_records import PLATFORM, files, run_details, scanned_build, scans_document
+from tests.records import PROJECT_CONFIG
 
 UNMET: tuple[VerificationState, str] = ("not_performed", "scanner_requirement_not_met_for_a_platform_image")
 FILTERS: tuple[VerificationState, str] = ("claimed_by_record", "scanner_filters_stated_by_record")
@@ -37,7 +38,9 @@ def _read(tracked: bool, *, groups: list[list[str]] | None = None) -> dict[str, 
     for scan in block["scans"]:
         scan.update(scan_read=True, reasons=[])
     if groups is not None:
-        block["scanner_requirements"] = [{"any_of": group} for group in groups]
+        source = "server" if tracked else "project_file"
+        block["scanner_requirements"] = [{"any_of": group, "source": source} for group in groups]
+        block["scanner_requirements_declared_in"] = None if tracked else PROJECT_CONFIG
     return block
 
 

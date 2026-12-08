@@ -10,11 +10,13 @@ scanner is a change to its change type's list.
 
 from __future__ import annotations
 
-from typing import Annotated, Final, Literal, get_args
+from collections.abc import Sequence
+from typing import Annotated, Final, Literal, NamedTuple, get_args
 
 from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel
+from iltero_schemas.models.common.declared_in import DeclaredIn
 from iltero_schemas.models.iac.scanner_tools import IacScannerTool
 from iltero_schemas.models.image.scanner_tools import ImageScannerTool
 
@@ -62,3 +64,54 @@ class ScannerRequirement(StrictModel):
 
 # The groups of scanners a stage requires, each as the set of its scanners (``ScannerRequirement.any_of``).
 ScannerRequirements = tuple[frozenset[str], ...]
+
+
+# Where a stage's group of required scanners came from, as a record states it: ``project_file`` is the project's
+# configuration file, ``command_line`` is an option of the command that ran the stage, and ``server`` is the settings
+# the server served.
+ScannerRequirementSource = Literal["project_file", "command_line", "server"]
+
+
+class RecordedScannerRequirement(ScannerRequirement):
+    """A group of required scanners as a record states it, with where the group came from. A group from the command
+    line names exactly one scanner. The groups a run statement signs carry no source (``ScannerRequirement``): the
+    server does not say where its own groups came from."""
+
+    source: ScannerRequirementSource
+
+    @model_validator(mode="after")
+    def _a_command_line_group_names_one_scanner(self) -> RecordedScannerRequirement:
+        if self.source == "command_line" and len(self.any_of) != 1:
+            raise ValueError("a scanner requirement from the command line names exactly one scanner")
+        return self
+
+
+class RequirementPlace(NamedTuple):
+    """A place of a record that states scanner requirements: ``where`` it is, its ``groups`` and the project file the
+    stage read them from."""
+
+    where: str
+    groups: Sequence[RecordedScannerRequirement]
+    declared_in: DeclaredIn | None
+
+
+def check_requirement_declared_in(
+    requirements: Sequence[RecordedScannerRequirement], declared_in: DeclaredIn | None, where: str
+) -> None:
+    """Raise ``ValueError`` when a group came from the project file and ``where`` names no file. A stage may name the
+    file with no such group: it read a file that declares none. The contract does not check the groups against the
+    file."""
+    if declared_in is None and any(requirement.source == "project_file" for requirement in requirements):
+        raise ValueError(
+            f"{where} has a scanner requirement read from the project file, so it names that file in "
+            "scanner_requirements_declared_in"
+        )
+
+
+def check_requirement_sources(
+    requirements: Sequence[RecordedScannerRequirement], allowed: frozenset[ScannerRequirementSource], where: str
+) -> None:
+    """Raise ``ValueError`` when a group of ``requirements`` names a source outside ``allowed``, naming ``where``."""
+    for requirement in requirements:
+        if requirement.source not in allowed:
+            raise ValueError(f"{where} takes no scanner requirement from the {requirement.source.replace('_', ' ')}")

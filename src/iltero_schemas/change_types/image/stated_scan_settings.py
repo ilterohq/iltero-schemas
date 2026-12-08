@@ -14,6 +14,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from iltero_schemas.models.common.assertion import Stage
+from iltero_schemas.models.common.scanners import RequirementPlace
 from iltero_schemas.models.common.stated_scan_settings import (
     StatedDatabase,
     StatedScanSettings,
@@ -62,3 +63,16 @@ def deploy_stated_scan_settings(deploy: ImageDeploy, stage: Stage) -> StatedScan
             settings.vulnerability_database_age_limit_days, stated_databases(databases), accepted.scanner_pin_digest
         ),
     )
+
+
+def scanned_requirement_places(scanned: ScannedImage) -> list[RequirementPlace]:
+    """The place of the image build or external image scan ``scanned`` that states scanner requirements, outside its
+    stages' scanners: its vulnerability scans, when it names any."""
+    scans = scanned.vulnerability_scans
+    if scans is None:
+        return []
+    return [
+        RequirementPlace(
+            "change.vulnerability_scans", scans.scanner_requirements, scans.scanner_requirements_declared_in
+        )
+    ]

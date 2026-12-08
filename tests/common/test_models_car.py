@@ -30,6 +30,7 @@ from iltero_schemas.models.common.stages import integrity_problems
 from iltero_schemas.vectors.vector_signing_keys import vector_trust_data_digest
 from tests.conftest import POST_DEPLOY, VECTORS, binding, change, identity_record, removed
 from tests.records import (
+    PROJECT_CONFIG,
     RECORD,
     SCANNERS,
     add_built_in,
@@ -302,9 +303,18 @@ def test_a_scanner_block_keeps_a_report_or_names_a_scanner_requirement() -> None
     ids=["groups unsorted", "a scanner in two groups", "members unsorted", "member repeated", "empty group"],
 )
 def test_the_scanner_requirements_are_canonical(groups: list[dict[str, list[str]]], message: str) -> None:
+    recorded = [{**group, "source": "project_file"} for group in groups]
     with pytest.raises(ValidationError, match=message):
         CAR.model_validate(
-            _record(**{"stages.plan.scanners": {**copy.deepcopy(SCANNERS), "scanner_requirements": groups}})
+            _record(
+                **{
+                    "stages.plan.scanners": {
+                        **copy.deepcopy(SCANNERS),
+                        "scanner_requirements": recorded,
+                        "scanner_requirements_declared_in": PROJECT_CONFIG,
+                    }
+                }
+            )
         )
 
 

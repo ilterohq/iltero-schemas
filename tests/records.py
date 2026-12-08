@@ -333,6 +333,7 @@ SCANNERS: dict[str, Any] = {
         SHIPPED_MAPPING_USED,
     ],
     "scanner_requirements": [],
+    "scanner_requirements_declared_in": None,
     "reports": [
         {
             "tool": "checkov",

@@ -7,7 +7,7 @@ import base64
 import copy
 import dataclasses
 import json
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from pathlib import PurePosixPath
 from typing import Any
 
@@ -26,6 +26,7 @@ from wheel_check_support import (
 from iltero_schemas.assertions.paths import ASSERTIONS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.canonical import canonical_bytes, digest, digest_of
+from iltero_schemas.change_types.common.kept_assertion_applicability import kept_assertion_applicability_problems
 from iltero_schemas.change_types.common.kept_file_problems import kept_file_problems
 from iltero_schemas.change_types.iac.change import IacChange
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
@@ -38,7 +39,6 @@ from iltero_schemas.models.common.events_file import EVENTS_FILE_KIND
 from iltero_schemas.models.common.kept_bundles import served_bundle_problems
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.kept_inputs import kept_input_problems
-from iltero_schemas.models.common.served_exception_problems import served_exception_problems
 from iltero_schemas.models.iac.exception_evidence import local_exception_problems
 from iltero_schemas.models.iac.plan_digests import kept_plan_digest_problems
 from iltero_schemas.models.iac.post_verify_identities import (
@@ -50,6 +50,7 @@ from iltero_schemas.models.iac.runtime_scanner_problems import runtime_scanner_p
 from iltero_schemas.models.iac.scanner_result_problems import scanner_evidence_problems
 from iltero_schemas.redaction.iac.sent_documents import kept_document_redaction_problems
 from iltero_schemas.trust import SigningKey
+from iltero_schemas.vectors.kept_assertion_applicability_cases import edited_assertion_case
 from iltero_schemas.vectors.kept_files import (
     CASE_FOLDER,
     KEPT_FILES,
@@ -63,6 +64,7 @@ from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.record_cases import case_document, valid_case
+from iltero_schemas.vectors.served_exceptions_kept_cases import iac_case_problems, image_case_problems
 from iltero_schemas.vectors.vector_signing_keys import vector_signing_keys
 from iltero_schemas.vectors.vector_trust_sets import KEPT_BUNDLE_TRUST_SETS, vector_trust_sets
 
@@ -203,6 +205,12 @@ def _plans_for(record: dict[str, Any], kept: Mapping[str, bytes], given: dict[st
     return plans
 
 
+def check_kept_assertion_applicability() -> None:
+    for path, case in cases("kept_assertion_applicability", change_types=CHANGE_TYPES):
+        car, files = edited_assertion_case(case)
+        require(problem_lists(kept_assertion_applicability_problems(car, files)) == case["problems"], path)
+
+
 def check_kept_plans() -> None:
     for path, case in cases("kept_plans", change_types=("iac",)):
         record = json.loads((VECTORS / "records" / case["vector"]).read_text(encoding="utf-8"))
@@ -314,39 +322,12 @@ def check_kept_files() -> None:
                 require((digest(data), len(data)) == (ref["digest"], ref["size_bytes"]), path)
 
 
-def _indented(document: Any) -> bytes:
-    return json.dumps(document, indent=2).encode()
-
-
-def _compact(document: Any) -> bytes:
-    return json.dumps(document, separators=(",", ":")).encode()
-
-
 def check_served_exceptions_kept() -> None:
     """The failed results a record names as excepted against the copy of the served exceptions its stage kept."""
-    forms: dict[str, Callable[[Any], bytes]] = {
-        "canonical": canonical_bytes,
-        "indented": _indented,
-        "compact": _compact,
-    }
-    for path, case in cases("served_exceptions_kept"):
-        record = case_document(valid_case("iac", case["record"]))
-        for pointer, value in case["set_record"].items():
-            set_pointer(record, pointer, copy.deepcopy(value))
-        kept: dict[str, bytes] = {}
-        if case["kept"] is not None:
-            served = read_vector("served_exceptions", case["kept"]["vector"])
-            for pointer, value in case["kept"]["set"].items():
-                set_pointer(served, pointer, copy.deepcopy(value))
-            data = forms[case["kept"]["form"]](served)
-            used = record["stages"]["plan"]["served_exceptions"]
-            entry = next(ref for ref in record["evidence_refs"] if ref["path"] == used["copy_path"])
-            used["digest"] = entry["digest"] = digest(data)
-            entry["size_bytes"] = len(data)
-            kept = {digest(data): data}
-        car = CAR.model_validate(record, context={SKIP_INTEGRITY_CHECKS: True})
-        found = served_exception_problems(car, kept_files_of_parts(served_exceptions=kept))
-        require(problem_lists(found) == case["problems"], path)
+    for path, case in cases("served_exceptions_kept", change_types=("iac",)):
+        require(iac_case_problems(case) == case["problems"], path)
+    for path, case in cases("served_exceptions_kept", change_types=("image",)):
+        require(image_case_problems(case) == case["problems"], path)
 
 
 # The vector each scanner check mapping a scanned record applies is a copy of: the project's own, the shipped one, or

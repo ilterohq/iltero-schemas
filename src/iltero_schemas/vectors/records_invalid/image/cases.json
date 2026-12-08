@@ -3669,9 +3669,14 @@
           {
             "any_of": [
               "grype"
-            ]
+            ],
+            "source": "project_file"
           }
         ],
+        "scanner_requirements_declared_in": {
+          "path": ".iltero/config.yml",
+          "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
         "vulnerability_database_age_limit_days": null,
         "scanner_pin_digest": null,
         "scans": [
@@ -3710,7 +3715,7 @@
           }
         ]
       },
-      "/coverage/subjects_in_scope/source_digest": "sha256:f014d3312a1e80b7e13878df656873fe7c0fbf89efcbd8c8197e5893d0236c1b",
+      "/coverage/subjects_in_scope/source_digest": "sha256:d5c179b1696fc17bb36b04b49e8ee1aa27e63fbf88bffe0063800bcb1b939977",
       "/evidence_refs": [
         {
           "canonicalization": null,
@@ -3978,7 +3983,7 @@
           }
         }
       ],
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:f014d3312a1e80b7e13878df656873fe7c0fbf89efcbd8c8197e5893d0236c1b"
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:d5c179b1696fc17bb36b04b49e8ee1aa27e63fbf88bffe0063800bcb1b939977"
     },
     "remove": [],
     "message": "a vulnerability scan the Iltero CLI ran names a platform image scans do not run on, such as Windows"
@@ -4211,7 +4216,7 @@
     "name": "external_image_scan_missing_the_scan_of_a_platform_image",
     "vector": "image/local_run_external_scan.json",
     "set": {
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:2be82f91afca043b0bffb8562a6bf086a9e8942c62f0cf7012fc3008cc837b9e"
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:0de812027ec81bfc24b5358f27ee433279f42e6bfb5ed668941b15dd6c60a5e6"
     },
     "remove": [
       "/change/vulnerability_scans/scans/3"
@@ -4623,5 +4628,54 @@
     },
     "remove": [],
     "message": "the plan stage lists a substituted input, which a record of image_build never has: no tool of an image reads another unit's state"
+  },
+  {
+    "name": "image_build_record_whose_scanner_requirement_came_from_the_command_line",
+    "vector": "image/local_run_build_scanned.json",
+    "set": {
+      "/change/vulnerability_scans/scanner_requirements": [
+        {
+          "any_of": [
+            "grype"
+          ],
+          "source": "command_line"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "an image build or scan stage takes no scanner requirement from the command line"
+  },
+  {
+    "name": "tracked_image_scan_record_whose_scanner_requirement_came_from_the_project_file",
+    "vector": "image/tracked_run_external_scan.json",
+    "set": {
+      "/change/vulnerability_scans/scanner_requirements/0/source": "project_file",
+      "/change/vulnerability_scans/scanner_requirements_declared_in": {
+        "path": ".iltero/config.yml",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      },
+      "/coverage/subjects_in_scope/source_digest": "sha256:3e00d545f4a8847de73f87a3429454bbcb081cbe34c01a6f5092a77efab6241c",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:3e00d545f4a8847de73f87a3429454bbcb081cbe34c01a6f5092a77efab6241c"
+    },
+    "remove": [],
+    "message": "a record of a run the server opened says its scanner requirements came from the server"
+  },
+  {
+    "name": "local_image_build_record_whose_scanner_requirement_came_from_the_server",
+    "vector": "image/local_run_build_scanned.json",
+    "set": {
+      "/change/vulnerability_scans/scanner_requirements": [
+        {
+          "any_of": [
+            "grype"
+          ],
+          "source": "server"
+        }
+      ],
+      "/coverage/subjects_in_scope/source_digest": "sha256:919abf91a8edd7d74d8ae8d68f881c97c288360f834d19728f8fd30784be3243",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:919abf91a8edd7d74d8ae8d68f881c97c288360f834d19728f8fd30784be3243"
+    },
+    "remove": [],
+    "message": "a record of a run the tool opened has no scanner requirement from the server"
   }
 ]

@@ -11,10 +11,11 @@ from typing import Any
 
 import pytest
 
+from iltero_schemas import pin_values
 from iltero_schemas.models.common.scanners import SCANNER_TOOLS
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.opa.pin import OPA_RELEASE_PIN
-from iltero_schemas.scanners.common import pin, pin_values, python_packages
+from iltero_schemas.scanners.common import pin, python_packages
 from iltero_schemas.scanners.common.pin import SCANNER_PIN, parse_scanner_pin
 
 RAW: dict[str, Any] = strict_json(pin._file("PIN.json"), "PIN.json")

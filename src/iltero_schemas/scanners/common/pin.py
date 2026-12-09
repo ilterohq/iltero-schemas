@@ -30,9 +30,9 @@ from importlib import resources
 from types import MappingProxyType
 from typing import Any
 
+from iltero_schemas import pin_values
 from iltero_schemas.models.common.scanners import INSTALLED_AS_PYTHON_PACKAGES, SCANNER_TOOLS
 from iltero_schemas.models.common.strict_json import strict_json
-from iltero_schemas.scanners.common import pin_values
 from iltero_schemas.scanners.common.python_packages import PythonPackageRelease, parse_python_package_release
 
 _COMMIT = re.compile(r"[0-9a-f]{40}")

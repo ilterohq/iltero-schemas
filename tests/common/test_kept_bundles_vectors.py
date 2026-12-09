@@ -10,7 +10,12 @@ from typing import Any
 import pytest
 
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.kept_bundles import served_bundle_problems
+from iltero_schemas.models.common.kept_bundles import (
+    ANOTHER_MANIFEST_ENTRY_OF_AN_EXCLUDED_ASSERTION,
+    EXCLUDED_NOT_IN_THE_MANIFEST,
+    served_bundle_problems,
+    served_bundle_results,
+)
 from iltero_schemas.trust import SigningKey
 from tests.conftest import CHANGE_TYPES, VECTORS
 from tests.kept_bundle_cases import TRUST_SETS, case_inputs
@@ -56,3 +61,26 @@ def test_every_change_type_has_a_record_whose_kept_bundles_hold_every_module_its
 
 def test_the_trust_sets_file_defines_exactly_the_trust_sets_the_cases_name() -> None:
     assert set(TRUST_SETS) == {case["trust_set"] for case in CASES}
+
+
+def test_an_assertion_a_stage_excluded_is_one_the_signed_manifest_of_its_kept_bundle_lists() -> None:
+    by_name = {case["name"]: case for case in CASES}
+    assert problems_of(by_name["record_whose_excluded_assertions_its_signed_manifest_lists"]) == []
+    (not_listed,) = problems_of(by_name["excluded_assertion_its_signed_manifest_does_not_list"])
+    assert not_listed == ["stages.plan.excluded_assertions.25.id", EXCLUDED_NOT_IN_THE_MANIFEST]
+    other = problems_of(
+        by_name["excluded_assertion_naming_another_version_and_document_digest_than_its_signed_manifest"]
+    )
+    assert {message for _, message in other} == {ANOTHER_MANIFEST_ENTRY_OF_AN_EXCLUDED_ASSERTION}
+
+
+def test_a_stage_that_excluded_an_assertion_its_signed_manifest_does_not_hold_is_not_verified() -> None:
+    by_name = {case["name"]: case for case in CASES}
+    for name, verified in (
+        ("record_whose_excluded_assertions_its_signed_manifest_lists", True),
+        ("excluded_assertion_its_signed_manifest_does_not_list", False),
+        ("excluded_assertion_naming_another_version_and_document_digest_than_its_signed_manifest", False),
+    ):
+        record, bundles, keys = case_inputs(by_name[name])
+        car = CAR.model_validate(record, context={SKIP_INTEGRITY_CHECKS: True})
+        assert ("plan" in served_bundle_results(car, bundles, keys, verify_es256).verified_stages) is verified

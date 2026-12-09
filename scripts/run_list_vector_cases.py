@@ -22,7 +22,7 @@ from run_list_vector_builders import (
     predicate_set,
     sign_run_list,
 )
-from run_statement_vector_builders import OTHER_DIGEST, Signer
+from run_statement_vector_builders import OTHER_DIGEST, UNLISTED_KEY_ID, Signer
 
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.models.common.run_list import RunListStatement
@@ -157,7 +157,7 @@ class RunListVectors:
     def invalid_cases(self, trust_sets: TrustSets) -> list[dict[str, Any]]:
         """The run lists ``verify_run_list`` refuses, each with the trust set it is checked under and its reason."""
         document = self.documents[REISSUED_MONTH]
-        other = Signer()
+        other = Signer(UNLISTED_KEY_ID)
         garbage = canonical_bytes({"not": "a run list"})
         bad_payload = json.dumps(document, indent=1).encode()
         tampered = json.loads(json.dumps(self.original))

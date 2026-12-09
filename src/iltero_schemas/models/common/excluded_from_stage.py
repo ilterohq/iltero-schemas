@@ -18,11 +18,13 @@ class ExcludedFromStage(AssertionRef):
     """An assertion the stage loaded and its activity does not evaluate: its id, version and document digest, and why.
 
     The writer of the record lists them (``change_types.assertions_outside_the_activity``). The documents of these
-    assertions are not kept, so a reader cannot compute the list again. When a run statement is given, the list of a
-    stage that loaded the server's bundle is compared by id with the statement's list; otherwise the list is the
-    record's word. A reader checks each assertion the stage evaluated against the record's activity, from its kept
-    document or, for a built-in, the document this package ships; for a rule written by hand in Rego, from its policy
-    entry's stage and target kind (``change_types.common.kept_assertion_applicability``).
+    assertions are not kept, so a reader cannot compute the list again. When the stage's kept server bundle reads back
+    and verifies, each entry must be an assertion its signed manifest lists, by version and document digest
+    (``kept_bundles.served_bundle_results``); that does not show the list is complete. When a run statement is given,
+    the list of a stage that loaded the server's bundle is compared by id with the statement's list. Whether the
+    activity evaluates an entry stays the record's word. A reader checks each assertion the stage evaluated against the
+    record's activity, from its kept document or, for a built-in, the document this package ships; for a rule written by
+    hand in Rego, from its policy entry's stage and target kind (``change_types.common.kept_assertion_applicability``).
     """
 
     reason: OutsideTheActivity

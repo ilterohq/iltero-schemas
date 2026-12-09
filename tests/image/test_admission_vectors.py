@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 from typing import Any
 
@@ -12,10 +13,13 @@ from iltero_schemas.canonical import digest
 from iltero_schemas.models.image.attached_build_record import read_attached_build_record
 from iltero_schemas.vectors.vector_admission import ADMISSION_CASES, case_inputs, expectations_of
 from iltero_schemas.vectors.vector_trust_sets import RUN_STATEMENT_TRUST_SETS, vector_trust_sets
+from tests.conftest import VECTORS
 from tests.server_runs import verify_es256
 
 CASES: list[dict[str, Any]] = json.loads(ADMISSION_CASES.read_text(encoding="utf-8"))
 TRUST_SETS = vector_trust_sets(RUN_STATEMENT_TRUST_SETS)
+# The unit the two-unit case's statement lists beside the build's, whose record no vector holds.
+SECOND_UNIT = "worker"
 FIELDS = [
     "admitted",
     "reason",
@@ -51,9 +55,9 @@ def test_every_admission_reason_has_a_vector_case() -> None:
     assert {case["expected"]["reason"] for case in CASES} == set(ADMISSION_REASONS)
 
 
-def test_the_cases_hold_two_admits_one_of_each_kind_of_image_and_one_that_names_nothing_open() -> None:
+def test_the_cases_hold_admits_of_each_kind_of_image_and_one_that_names_nothing_open() -> None:
     admitted = [case for case in CASES if case["expected"]["admitted"]]
-    assert sorted(case["expected"]["matched"] for case in admitted) == ["image", "image", "platform_image"]
+    assert sorted(case["expected"]["matched"] for case in admitted) == ["image", "image", "image", "platform_image"]
     assert any(case["expectations"]["required_assertions"] is None for case in admitted)
     assert any(case["expectations"]["allowed_pipeline_definitions"] is None for case in admitted)
 
@@ -87,3 +91,16 @@ def test_each_case_but_one_attaches_the_record_and_the_statement_its_manifest_na
 def test_a_case_names_its_record_by_a_vector_or_holds_it_but_never_both() -> None:
     for case in CASES:
         assert ("record_vector" in case) != ("record" in case)
+
+
+def test_a_build_whose_run_lists_a_second_unit_is_admitted_by_its_own_unit() -> None:
+    (case,) = (each for each in CASES if each["name"] == "admitted_from_a_run_of_two_units")
+    _, record, statement = case_inputs(case)
+    payload = json.loads(base64.b64decode(json.loads(statement)["payload"]))
+    units = [json.loads(record)["unit"], SECOND_UNIT]
+    assert [subject["name"] for subject in payload["subject"]] == units
+    assert payload["predicate"]["run"]["units"] == units
+    assert case["expected"]["admitted"]
+    # No record vector is the second unit's record, so a reader holding the vectors has none for it.
+    second = "sha256:" + payload["subject"][1]["digest"]["sha256"]
+    assert second not in {digest(path.read_bytes()) for path in (VECTORS / "records").rglob("*.json")}

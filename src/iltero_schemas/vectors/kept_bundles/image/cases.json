@@ -55,5 +55,48 @@
         "is not the value the signed manifest of the stage's kept bundle gives for the event's assertion"
       ]
     ]
+  },
+  {
+    "name": "record_whose_excluded_assertions_its_signed_manifest_lists",
+    "vector": "image/tracked_run_external_scan.json",
+    "trust_set": "development",
+    "set": {},
+    "tarballs": "kept",
+    "problems": []
+  },
+  {
+    "name": "excluded_assertion_its_signed_manifest_does_not_list",
+    "vector": "image/tracked_run_external_scan.json",
+    "trust_set": "development",
+    "set": {
+      "/stages/plan/excluded_assertions/25/id": "ILT.IMAGE.ARTIFACT.CHECKS.A_CHECK_NO_BUNDLE_HOLDS"
+    },
+    "tarballs": "kept",
+    "problems": [
+      [
+        "stages.plan.excluded_assertions.25.id",
+        "names an assertion that the stage excluded and that the signed manifest of the stage's kept bundle does not list"
+      ]
+    ]
+  },
+  {
+    "name": "excluded_assertion_naming_another_version_and_document_digest_than_its_signed_manifest",
+    "vector": "image/tracked_run_external_scan.json",
+    "trust_set": "development",
+    "set": {
+      "/stages/plan/excluded_assertions/1/version": "9.9.9",
+      "/stages/plan/excluded_assertions/1/digest": "sha256:0000000000000000000000000000000000000000000000000000000000000001"
+    },
+    "tarballs": "kept",
+    "problems": [
+      [
+        "stages.plan.excluded_assertions.1.version",
+        "is not the value the signed manifest of the stage's kept bundle gives for the assertion the stage excluded"
+      ],
+      [
+        "stages.plan.excluded_assertions.1.digest",
+        "is not the value the signed manifest of the stage's kept bundle gives for the assertion the stage excluded"
+      ]
+    ]
   }
 ]

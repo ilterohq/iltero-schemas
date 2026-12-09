@@ -34,6 +34,7 @@ from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.events_file import EVENTS_FILE_KIND
 from iltero_schemas.models.common.redaction import path_order
 from iltero_schemas.models.common.stage_counts import evaluator_status_counts
+from iltero_schemas.opa import OPA_RELEASE_PIN
 from iltero_schemas.redaction.common.policy import BUILT_IN_REDACTION_POLICY as BUILT_IN
 from iltero_schemas.redaction.common.value_change import paired_before
 from tests.conftest import ROOT, STARTER_ASSERTIONS, VECTORS
@@ -104,6 +105,9 @@ CHANGED: list[tuple[str, str, Any]] = [
         "sha256:a392a1cbafed3db3556da8ae1caa00cc0fed7d107831e5bd46a7ac29236ecc30",
     ),
     ("records", "/events/3/provenance/evaluator", None),
+    # The pinned OPA release the evaluator runs, named by every event it decided and by the stage.
+    *(("records", f"/events/{index}/provenance/evaluator/version", OPA_RELEASE_PIN.version) for index in (0, 1, 2, 4)),
+    ("records", "/stages/plan/execution/evaluator/version", OPA_RELEASE_PIN.version),
     ("records", "/evidence_refs/17/digest", "sha256:3ccaff8daf4966f4f1e91aaa7c136e18b69fa35ede14cd2c969448ebdcb41d95"),
     ("records", "/evidence_refs/17/size_bytes", 1295),
     ("records", "/evidence_refs/18/digest", "sha256:a392a1cbafed3db3556da8ae1caa00cc0fed7d107831e5bd46a7ac29236ecc30"),
@@ -112,7 +116,7 @@ CHANGED: list[tuple[str, str, Any]] = [
     ("records", "/evidence_refs/19/size_bytes", 462),
     ("records", "/evidence_refs/23/digest", "sha256:a814303c0278d1eab4ed47874e4c267f0b644c9934d8e3e1708cc17fd11c36ae"),
     ("records", "/evidence_refs/23/size_bytes", 5182),
-    ("records", "/evidence_refs/24/digest", "sha256:c09fb9df0233a3f5f4b52d1b0c108b276dcdfba018d63896581ce5f5229ede75"),
+    ("records", "/evidence_refs/24/digest", "sha256:6680293f044fad3097db260b5764d182ce3cfb1e410f4ba68c53e12fadd4dd78"),
     ("records", "/evidence_refs/24/size_bytes", 10932),
     (
         "records",
@@ -131,7 +135,7 @@ CHANGED: list[tuple[str, str, Any]] = [
     (
         "records",
         "/stages/plan/events/digest",
-        "sha256:c09fb9df0233a3f5f4b52d1b0c108b276dcdfba018d63896581ce5f5229ede75",
+        "sha256:6680293f044fad3097db260b5764d182ce3cfb1e410f4ba68c53e12fadd4dd78",
     ),
     (
         "records",

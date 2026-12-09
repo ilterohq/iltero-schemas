@@ -14,7 +14,7 @@ from scanner_pin_signatures import waiting_period_problem
 from scanner_pin_web import PYPI_INDEX, fetch, minimal_environment, pin_time, run, sha256
 from scanner_pin_wheels import LockTarget, lock_lines, wheel_lines
 
-from iltero_schemas.scanners.common.pin_values import WAITING_PERIOD
+from iltero_schemas.pin_values import WAITING_PERIOD
 
 # Each lock of Checkov: the platform in the policy evaluator's words, the wheel platform it was resolved for, the
 # interpreter. Linux on glibc uses the oldest floor each interpreter resolves on.

@@ -11,7 +11,7 @@
           "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "evaluator": {
             "engine": "opa",
-            "version": "1.20.2",
+            "version": "1.23.2",
             "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
           }
         },
@@ -22,7 +22,7 @@
           "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "evaluator": {
             "engine": "opa",
-            "version": "1.20.2",
+            "version": "1.23.2",
             "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
           }
         },
@@ -33,7 +33,7 @@
           "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "evaluator": {
             "engine": "opa",
-            "version": "1.20.2",
+            "version": "1.23.2",
             "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
           }
         },
@@ -44,7 +44,7 @@
           "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "evaluator": {
             "engine": "opa",
-            "version": "1.20.2",
+            "version": "1.23.2",
             "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
           }
         },
@@ -55,7 +55,7 @@
           "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "evaluator": {
             "engine": "opa",
-            "version": "1.20.2",
+            "version": "1.23.2",
             "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
           }
         },
@@ -73,7 +73,7 @@
           "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "evaluator": {
             "engine": "opa",
-            "version": "1.20.2",
+            "version": "1.23.2",
             "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
           }
         },
@@ -95,7 +95,7 @@
           "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "evaluator": {
             "engine": "opa",
-            "version": "1.20.2",
+            "version": "1.23.2",
             "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
           }
         },
@@ -106,7 +106,7 @@
           "subject_key": null,
           "evaluator": {
             "engine": "opa",
-            "version": "1.20.2",
+            "version": "1.23.2",
             "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
           }
         },
@@ -117,7 +117,7 @@
           "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "evaluator": {
             "engine": "opa",
-            "version": "1.20.2",
+            "version": "1.23.2",
             "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
           }
         },
@@ -128,7 +128,7 @@
           "subject_key": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
           "evaluator": {
             "engine": "opa",
-            "version": "1.20.2",
+            "version": "1.23.2",
             "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
           }
         }

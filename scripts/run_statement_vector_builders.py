@@ -1,5 +1,5 @@
-"""Builders of the run statement vector cases, for ``run_statement_vector_cases.py``: a key that signs while the
-script runs, the payload of a record vector's statement changed by an edit, and what a case gives."""
+"""Builders of the run statement vector cases, for ``run_statement_vector_cases.py``: the development key a
+statement is signed with, the payload of a record vector's statement changed by an edit, and what a case gives."""
 
 from __future__ import annotations
 
@@ -7,9 +7,7 @@ import json
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from cryptography.hazmat.primitives import hashes, serialization
-from cryptography.hazmat.primitives.asymmetric import ec
-from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
+from vector_keys import VectorKey
 
 from iltero_schemas.canonical import canonical_bytes, digest_of
 from iltero_schemas.models.common.evaluation_batches import policy_results_when_decided_again
@@ -20,7 +18,6 @@ from iltero_schemas.models.common.run_statement import (
     RunClosePredicate,
     StatementSubject,
 )
-from iltero_schemas.signing.signature import SIGNATURE_BYTES, normalized_signature
 from iltero_schemas.statement import (
     dsse_signing_input,
     envelope,
@@ -38,11 +35,11 @@ from iltero_schemas.vectors.vector_run_statements import (
     vector_run_statement_predicate,
 )
 
-HALF = SIGNATURE_BYTES // 2
 OTHER_DIGEST = "sha256:" + "0" * 63 + "1"
 DEPLOYED = "iac/tracked_run_deployed.json"
 IMAGE = "image/tracked_run_deploy_rolled_out.json"
-# The contract version every stand-in accepted record names.
+# A development key no trust set lists: what it signs verifies under no key.
+UNLISTED_KEY_ID = "dev-unlisted"
 # A change to a statement before it is signed: to its predicate and its subjects.
 Edit = Callable[[dict[str, Any], list[dict[str, Any]]], None]
 # A case: its name, the record it names (and the record's changes), the envelope (None for the statement of that
@@ -51,18 +48,15 @@ Case = tuple[str, Mapping[str, Any], dict[str, Any] | None, str, dict[str, Any]]
 
 
 class Signer:
-    """A new P-256 key, held only while the script runs."""
+    """The vectors' development key named ``key_id``, which signs statements."""
 
-    def __init__(self) -> None:
-        self._key = ec.generate_private_key(ec.SECP256R1())
-        self.public_der = self._key.public_key().public_bytes(
-            serialization.Encoding.DER, serialization.PublicFormat.SubjectPublicKeyInfo
-        )
+    def __init__(self, key_id: str) -> None:
+        self._key = VectorKey(key_id)
+        self.public_der = self._key.public_der
 
     def signature(self, payload: bytes) -> bytes:
         """The raw ``r‖s`` signature of ``payload``'s signing input, in its low-S form."""
-        r, s = decode_dss_signature(self._key.sign(dsse_signing_input(payload), ec.ECDSA(hashes.SHA256())))
-        return normalized_signature(r.to_bytes(HALF, "big") + s.to_bytes(HALF, "big"))
+        return self._key.sign(dsse_signing_input(payload))
 
     def envelope(self, payload: bytes, *, key_id: str = RUN_STATEMENT_KEY_ID) -> dict[str, Any]:
         """The envelope of ``payload``, exactly as given, signed with this key under ``key_id``."""

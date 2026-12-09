@@ -697,7 +697,7 @@
         },
         "events": {
           "count": 5,
-          "digest": "sha256:adc389bdf62c431b3fe854dc042820c9fc2332fd5af2d9dfbe62d3719368375d",
+          "digest": "sha256:361a4fa028b841457f5aa9b6761847f1642ac1c61b41f14c85cd1892a73bebf7",
           "path": "units/root/plan/events.json"
         },
         "evidence_status": {
@@ -711,13 +711,13 @@
             "content_digest": null,
             "key_id": null,
             "kind": "local_bundle",
-            "tarball_digest": "sha256:d5ff8a4efc0e93f5a3ca2c19e4dc765b4cecbf462517ae47b9247fce8eb529b0"
+            "tarball_digest": "sha256:8f215cbd1b2508b3e396ab6b2d363ec65375e1f07a85dd00d9b2eda78d965a06"
           },
           "detail": null,
           "evaluator": {
-            "digest": "sha256:54e7008e696d39e8e4f96594e2b71bcbe45fd9a4f838102bcf1240638bf3fbe1",
+            "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
             "engine": "opa",
-            "version": "1.20.2"
+            "version": "1.23.2"
           },
           "reason": null
         },
@@ -3460,8 +3460,8 @@
     "vector": "iac/local_run.json",
     "set": {
       "/events/1/provenance/checked_content/digest_version": "2",
-      "/evidence_refs/24/digest": "sha256:98cf4ef920d496e239cfd0d8668dd9c86a422aa9e833bb8d82e42f302f52d63d",
-      "/stages/plan/events/digest": "sha256:98cf4ef920d496e239cfd0d8668dd9c86a422aa9e833bb8d82e42f302f52d63d",
+      "/evidence_refs/24/digest": "sha256:b00a767d0d0762dda7215ba224c67233de5dc82df6f34ebefa2eca69aa1eea69",
+      "/stages/plan/events/digest": "sha256:b00a767d0d0762dda7215ba224c67233de5dc82df6f34ebefa2eca69aa1eea69",
       "/evidence_refs/24/size_bytes": 11724
     },
     "remove": [],
@@ -3485,8 +3485,8 @@
       "/evidence_refs/50/path": "units/root/post_deploy/contexts/sha256-4aa488f72ae03a1f69c18b59f2694c52a60bdf7acc9bb98982315591cbbdd9a4",
       "/evidence_refs/50/ref_id": "sha256-4aa488f72ae03a1f69c18b59f2694c52a60bdf7acc9bb98982315591cbbdd9a4",
       "/evidence_refs/50/size_bytes": 4917,
-      "/evidence_refs/56/digest": "sha256:61f577a779ea27ae16c8e1ddfa9264a91eaf6a2df2e8ab5d91b1575062549149",
-      "/stages/post_deploy/events/digest": "sha256:61f577a779ea27ae16c8e1ddfa9264a91eaf6a2df2e8ab5d91b1575062549149",
+      "/evidence_refs/56/digest": "sha256:be40f6bdcdd49d82b0c59a5abbf1f459dddba2e1f53830e71afb965053ba12ce",
+      "/stages/post_deploy/events/digest": "sha256:be40f6bdcdd49d82b0c59a5abbf1f459dddba2e1f53830e71afb965053ba12ce",
       "/stages/post_deploy/reference_time/source": "server"
     },
     "remove": [],
@@ -3720,11 +3720,11 @@
       "/evidence_refs/18/digest": "sha256:863d989eb393325ace24a05a3ab7904001bcb8a2f3bcb08db32a6bcfe035eabe",
       "/evidence_refs/18/path": "units/root/pre_deploy/contexts/sha256-863d989eb393325ace24a05a3ab7904001bcb8a2f3bcb08db32a6bcfe035eabe",
       "/evidence_refs/18/ref_id": "sha256-863d989eb393325ace24a05a3ab7904001bcb8a2f3bcb08db32a6bcfe035eabe",
-      "/evidence_refs/48/digest": "sha256:b29f1eed796f31ff4a899f824b68ab52c3478622db716e1cc5873335bce716fe",
+      "/evidence_refs/48/digest": "sha256:c2a000def97d238919dc2474a0814ab5f62cf1d258e3ec20a6808e843e070402",
       "/evidence_refs/48/size_bytes": 23387,
       "/stages/pre_deploy/approvals/0/subject/digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "/stages/pre_deploy/coverage/subjects_in_scope/source_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-      "/stages/pre_deploy/events/digest": "sha256:b29f1eed796f31ff4a899f824b68ab52c3478622db716e1cc5873335bce716fe",
+      "/stages/pre_deploy/events/digest": "sha256:c2a000def97d238919dc2474a0814ab5f62cf1d258e3ec20a6808e843e070402",
       "/evidence_refs/10/size_bytes": 4915,
       "/evidence_refs/11/size_bytes": 4910,
       "/evidence_refs/12/size_bytes": 4934,
@@ -3843,9 +3843,9 @@
       "/events/1/provenance/bundle/kind": "server",
       "/events/1/provenance/bundle/tarball_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
       "/events/1/provenance/bundle/key_id": "dev-signing-key-vectors",
-      "/evidence_refs/24/digest": "sha256:1e5d60aceaed2d57bd32be3f8ab64f171e6faacee175e14d830e8acdac83b58f",
+      "/evidence_refs/24/digest": "sha256:fe6f49ac09a022b8c977ea4cf6756e65d03decfe59291d286c3b2748dc0d2bfa",
       "/evidence_refs/24/size_bytes": 11748,
-      "/stages/plan/events/digest": "sha256:1e5d60aceaed2d57bd32be3f8ab64f171e6faacee175e14d830e8acdac83b58f"
+      "/stages/plan/events/digest": "sha256:fe6f49ac09a022b8c977ea4cf6756e65d03decfe59291d286c3b2748dc0d2bfa"
     },
     "remove": [],
     "message": "a bundle names its content digest and signing key exactly when its kind is server"
@@ -3855,9 +3855,9 @@
     "vector": "iac/local_run.json",
     "set": {
       "/events/1/provenance/assertion_source": "server_bundle",
-      "/evidence_refs/24/digest": "sha256:36b613f46c4de9dba8db059b2298433076c09d063db7f2b81f9d1a3bb991bc6b",
+      "/evidence_refs/24/digest": "sha256:61ef57dfe3b8751202c1e434030dde009affcc9eafd273521992072898d7dec0",
       "/evidence_refs/24/size_bytes": 11730,
-      "/stages/plan/events/digest": "sha256:36b613f46c4de9dba8db059b2298433076c09d063db7f2b81f9d1a3bb991bc6b"
+      "/stages/plan/events/digest": "sha256:61ef57dfe3b8751202c1e434030dde009affcc9eafd273521992072898d7dec0"
     },
     "remove": [],
     "message": "an assertion from the server's bundle is evaluated over the server's bundle"
@@ -3951,8 +3951,8 @@
     "vector": "iac/local_run.json",
     "set": {
       "/events/3/provenance/checked_content/digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-      "/evidence_refs/24/digest": "sha256:6dcd75aaeec5d951cfd010a3647fdf11a7b740a4dc5b48ef4e64182e638b64f8",
-      "/stages/plan/events/digest": "sha256:6dcd75aaeec5d951cfd010a3647fdf11a7b740a4dc5b48ef4e64182e638b64f8"
+      "/evidence_refs/24/digest": "sha256:f69442db5a62a39a92669a9446a08f84a8a1ed71001999e0f1d6077b40642d39",
+      "/stages/plan/events/digest": "sha256:f69442db5a62a39a92669a9446a08f84a8a1ed71001999e0f1d6077b40642d39"
     },
     "remove": [],
     "message": "every event names the content the record's change checked"
@@ -3990,8 +3990,8 @@
       "/events/1/provenance/checked_content/digest": "hmac-sha256:7777777777777777777777777777777777777777777777777777777777777777",
       "/events/7/provenance/checked_content/digest": "hmac-sha256:7777777777777777777777777777777777777777777777777777777777777777",
       "/events/8/provenance/checked_content/digest": "hmac-sha256:7777777777777777777777777777777777777777777777777777777777777777",
-      "/evidence_refs/48/digest": "sha256:496325251ad4008fe9c2a65f63229f182c6ed64a3d6cfbada6f49e445e35c0ba",
-      "/stages/pre_deploy/events/digest": "sha256:496325251ad4008fe9c2a65f63229f182c6ed64a3d6cfbada6f49e445e35c0ba"
+      "/evidence_refs/48/digest": "sha256:417cd6f0866e38b384476d1c15d23e900d9ab4836e998bd8153be78fc25b8f25",
+      "/stages/pre_deploy/events/digest": "sha256:417cd6f0866e38b384476d1c15d23e900d9ab4836e998bd8153be78fc25b8f25"
     },
     "remove": [],
     "message": "every event names the content the record's change checked"
@@ -4001,8 +4001,8 @@
     "vector": "iac/local_run_deployed.json",
     "set": {
       "/events/1/provenance/checked_content/digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
-      "/stages/post_deploy/events/digest": "sha256:5856145d4996599e39cbaab719920da59b94dce4ea2c01f00936f67fe7b58d6b",
-      "/evidence_refs/14/digest": "sha256:5856145d4996599e39cbaab719920da59b94dce4ea2c01f00936f67fe7b58d6b"
+      "/stages/post_deploy/events/digest": "sha256:77fb439bd63af883f8b0fa88b18bbbdc2251891c072e628f069bdcd1731cc177",
+      "/evidence_refs/14/digest": "sha256:77fb439bd63af883f8b0fa88b18bbbdc2251891c072e628f069bdcd1731cc177"
     },
     "remove": [],
     "message": "every event names the content the record's change checked"
@@ -4464,8 +4464,8 @@
     "vector": "iac/local_run.json",
     "set": {
       "/events/1/provenance/input_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-      "/evidence_refs/24/digest": "sha256:1e5ce9df2ea96f67436bc0ede68b76f118d482164287b1fb5dbb9b7e7812885d",
-      "/stages/plan/events/digest": "sha256:1e5ce9df2ea96f67436bc0ede68b76f118d482164287b1fb5dbb9b7e7812885d"
+      "/evidence_refs/24/digest": "sha256:4837a37199c15f8895eeb7464b02fcc78a9504e368c6fe2f7ea61fdd0a94d215",
+      "/stages/plan/events/digest": "sha256:4837a37199c15f8895eeb7464b02fcc78a9504e368c6fe2f7ea61fdd0a94d215"
     },
     "remove": [],
     "message": "the input every event was evaluated over is an entry of the evidence register"
@@ -4910,7 +4910,7 @@
       "/coverage/status_counts/pass": 8,
       "/evidence_refs/47/digest": "sha256:74305dab5477f0a263cb9c09480e6392d6f7f07929afb09a471092eb80a85a9f",
       "/evidence_refs/47/size_bytes": 9509,
-      "/evidence_refs/48/digest": "sha256:6db2d77a5e68764fb0ae625225394392ee8564f8cc9efb9eb31b01b4f3b0d62c",
+      "/evidence_refs/48/digest": "sha256:a32a09caf63835e3d3ba81c4663bef04db8fe61609f4601e7bc0ec05543c9506",
       "/evidence_refs/48/size_bytes": 21099,
       "/stages/pre_deploy/assertions/count": 8,
       "/stages/pre_deploy/assertions/digest": "sha256:74305dab5477f0a263cb9c09480e6392d6f7f07929afb09a471092eb80a85a9f",
@@ -4922,7 +4922,7 @@
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
       "/stages/pre_deploy/events/count": 8,
-      "/stages/pre_deploy/events/digest": "sha256:6db2d77a5e68764fb0ae625225394392ee8564f8cc9efb9eb31b01b4f3b0d62c",
+      "/stages/pre_deploy/events/digest": "sha256:a32a09caf63835e3d3ba81c4663bef04db8fe61609f4601e7bc0ec05543c9506",
       "/stages/pre_deploy/commit_review/written_by": {
         "__unknown": true,
         "reason": "not_supplied_by_the_server"
@@ -4970,13 +4970,13 @@
       "/coverage/evaluations": 12,
       "/coverage/evaluator_status_counts/opa/pass": 10,
       "/coverage/status_counts/pass": 10,
-      "/evidence_refs/48/digest": "sha256:a17cdfe90a1086e7c748e3f425a7563172028239731d307006bd5ffc49ab5deb",
+      "/evidence_refs/48/digest": "sha256:9e264cbf7fbd2c8614018aa12701c23374d5d73a454c9b0bccea7e25d01f19b3",
       "/evidence_refs/48/size_bytes": 25671,
       "/stages/pre_deploy/coverage/evaluations": 10,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 9,
       "/stages/pre_deploy/coverage/status_counts/pass": 9,
       "/stages/pre_deploy/events/count": 10,
-      "/stages/pre_deploy/events/digest": "sha256:a17cdfe90a1086e7c748e3f425a7563172028239731d307006bd5ffc49ab5deb",
+      "/stages/pre_deploy/events/digest": "sha256:9e264cbf7fbd2c8614018aa12701c23374d5d73a454c9b0bccea7e25d01f19b3",
       "/events/-": {
         "assertion": {
           "digest": "sha256:dd7cc3120203e76fafda23c7a04a6391efc746048fda00ac0b99056f54506cbb",
@@ -5030,7 +5030,7 @@
             "version": "1.0.0"
           },
           "evaluator": {
-            "digest": "sha256:54e7008e696d39e8e4f96594e2b71bcbe45fd9a4f838102bcf1240638bf3fbe1",
+            "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
             "engine": "opa",
             "limits": {
               "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
@@ -5044,7 +5044,7 @@
               "platform": "darwin-aarch64",
               "timeout_seconds": 60
             },
-            "version": "1.20.2"
+            "version": "1.23.2"
           },
           "executor": {
             "ci_run_id": "9876543",
@@ -5480,7 +5480,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:adc389bdf62c431b3fe854dc042820c9fc2332fd5af2d9dfbe62d3719368375d",
+          "digest": "sha256:361a4fa028b841457f5aa9b6761847f1642ac1c61b41f14c85cd1892a73bebf7",
           "media_type": "application/json",
           "path": "units/root/plan/events.json",
           "redaction_policy": null,
@@ -6012,7 +6012,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:adc389bdf62c431b3fe854dc042820c9fc2332fd5af2d9dfbe62d3719368375d",
+          "digest": "sha256:361a4fa028b841457f5aa9b6761847f1642ac1c61b41f14c85cd1892a73bebf7",
           "media_type": "application/json",
           "path": "units/root/plan/events.json",
           "redaction_policy": null,
@@ -6540,7 +6540,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:adc389bdf62c431b3fe854dc042820c9fc2332fd5af2d9dfbe62d3719368375d",
+          "digest": "sha256:361a4fa028b841457f5aa9b6761847f1642ac1c61b41f14c85cd1892a73bebf7",
           "media_type": "application/json",
           "path": "units/root/plan/events.json",
           "redaction_policy": null,
@@ -7309,7 +7309,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:adc389bdf62c431b3fe854dc042820c9fc2332fd5af2d9dfbe62d3719368375d",
+          "digest": "sha256:361a4fa028b841457f5aa9b6761847f1642ac1c61b41f14c85cd1892a73bebf7",
           "media_type": "application/json",
           "path": "units/root/plan/events.json",
           "redaction_policy": null,
@@ -7853,7 +7853,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:adc389bdf62c431b3fe854dc042820c9fc2332fd5af2d9dfbe62d3719368375d",
+          "digest": "sha256:361a4fa028b841457f5aa9b6761847f1642ac1c61b41f14c85cd1892a73bebf7",
           "media_type": "application/json",
           "path": "units/root/plan/events.json",
           "redaction_policy": null,
@@ -8399,7 +8399,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:adc389bdf62c431b3fe854dc042820c9fc2332fd5af2d9dfbe62d3719368375d",
+          "digest": "sha256:361a4fa028b841457f5aa9b6761847f1642ac1c61b41f14c85cd1892a73bebf7",
           "media_type": "application/json",
           "path": "units/root/plan/events.json",
           "redaction_policy": null,
@@ -8689,11 +8689,11 @@
       "/coverage/evaluator_status_counts/opa/not_evaluated": 1,
       "/events/1/evaluation/status": "not_evaluated",
       "/events/1/evaluation/status_reason": "scanner_version_not_allowed",
-      "/evidence_refs/24/digest": "sha256:5b13e44ebf9869e44a6d936f67c2408983725517e84134107cfcb0e505a2ecf6",
+      "/evidence_refs/24/digest": "sha256:6a8d43de4ac5f8d0fd2b75365e280d5f20a7d9bb8141c4cacebc642745318939",
       "/evidence_refs/24/size_bytes": 11767,
       "/stages/plan/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/plan/coverage/evaluator_status_counts/opa/not_evaluated": 1,
-      "/stages/plan/events/digest": "sha256:5b13e44ebf9869e44a6d936f67c2408983725517e84134107cfcb0e505a2ecf6"
+      "/stages/plan/events/digest": "sha256:6a8d43de4ac5f8d0fd2b75365e280d5f20a7d9bb8141c4cacebc642745318939"
     },
     "remove": [],
     "message": "only an evaluation from a scanner's results is scanner_version_not_allowed"
@@ -8711,7 +8711,7 @@
     "name": "iac_record_postponing_a_check_without_counting_it",
     "vector": "iac/local_run_postponed_storage_encryption.json",
     "set": {
-      "/stages/plan/coverage/gaps/0/count": 2
+      "/stages/plan/coverage/gaps/1/count": 2
     },
     "remove": [],
     "message": "the plan stage counts its postponed checks as checked_after_deployment"
@@ -8749,9 +8749,9 @@
     "vector": "iac/local_run_postponed_storage_encryption.json",
     "set": {
       "/events/0/evaluation/observations/when": "unknown",
-      "/evidence_refs/27/digest": "sha256:a50ba5fef9d755aeb2be7bacb19cc8985fa7376c3a00cf840d2d3134fb76c810",
+      "/evidence_refs/27/digest": "sha256:62fc3214accf7f68ef9bc4a3f867a2784fe3cd2a364760ec600642712a1eadef",
       "/evidence_refs/27/size_bytes": 12918,
-      "/stages/plan/events/digest": "sha256:a50ba5fef9d755aeb2be7bacb19cc8985fa7376c3a00cf840d2d3134fb76c810"
+      "/stages/plan/events/digest": "sha256:62fc3214accf7f68ef9bc4a3f867a2784fe3cd2a364760ec600642712a1eadef"
     },
     "remove": [],
     "message": "the plan stage lists, once each, only checks it may postpone"
@@ -9352,7 +9352,7 @@
       "/events/5/provenance/assertion_source": "server_bundle",
       "/events/6/provenance/assertion_source": "server_bundle",
       "/events/8/provenance/assertion_source": "server_bundle",
-      "/evidence_refs/24/digest": "sha256:2d4d5f4a6fb391793d1f826c8cf2911a046abdf1a09239b92ec93550c14e1c01",
+      "/evidence_refs/24/digest": "sha256:c58bc5edfa5fac2508e7ba8ca9ce972c60f063b65e8ebcf4cdb46870e3cb2693",
       "/evidence_refs/24/size_bytes": 17908,
       "/evidence_refs/26/digest": "sha256:46bf8fbf1f3e35aec51e8b20d72f545d24d2c31647452ebb518123b80ba63e16",
       "/evidence_refs/26/path": "units/root/plan/served-scanner-check-mapping.json",
@@ -9374,7 +9374,7 @@
         "source": null
       },
       "/run/opened_by": "server",
-      "/stages/plan/events/digest": "sha256:2d4d5f4a6fb391793d1f826c8cf2911a046abdf1a09239b92ec93550c14e1c01",
+      "/stages/plan/events/digest": "sha256:c58bc5edfa5fac2508e7ba8ca9ce972c60f063b65e8ebcf4cdb46870e3cb2693",
       "/stages/plan/execution/bundle/tarball_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
       "/stages/plan/execution/bundle/kind": "server",
       "/stages/plan/execution/bundle/trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
@@ -9510,7 +9510,7 @@
       "/events/21/provenance/bundle/kind": "server",
       "/events/21/provenance/bundle/tarball_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
       "/events/22/provenance/assertion_source": "server_bundle",
-      "/evidence_refs/59/digest": "sha256:ab2c46badd821d7e8602d3acd79917e742b6ee2437513605b9064718ce8622c7",
+      "/evidence_refs/59/digest": "sha256:cb37bed60366c5084e9a1f72a24baa84df37044b56cb7b693b421e4c9352e137",
       "/evidence_refs/59/size_bytes": 45717,
       "/evidence_refs/-": {
         "canonicalization": "RFC8785",
@@ -9529,7 +9529,7 @@
       },
       "/run/opened_by": "server",
       "/stages/plan/coverage/assertions_required/origin": "server_pinned",
-      "/stages/plan/events/digest": "sha256:ab2c46badd821d7e8602d3acd79917e742b6ee2437513605b9064718ce8622c7",
+      "/stages/plan/events/digest": "sha256:cb37bed60366c5084e9a1f72a24baa84df37044b56cb7b693b421e4c9352e137",
       "/stages/plan/execution/bundle/content_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
       "/stages/plan/execution/bundle/key_id": "dev-signing-key-vectors",
       "/stages/plan/execution/bundle/kind": "server",
@@ -10131,7 +10131,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:5766f84fa18aefdc5576b893142bb0181d5c158f5419bd3653edafa5cf7d6798",
+          "digest": "sha256:73ed4280f5896a73307fb13d4d6b26e94dbe02b8d0b0a442e469a76932d42f7a",
           "media_type": "application/json",
           "path": "units/root/plan/events.json",
           "redaction_policy": null,
@@ -10164,7 +10164,7 @@
       "/out_of_scope": [],
       "/run/opened_by": "server",
       "/stages/plan/coverage/assertions_required/origin": "server_pinned",
-      "/stages/plan/events/digest": "sha256:5766f84fa18aefdc5576b893142bb0181d5c158f5419bd3653edafa5cf7d6798",
+      "/stages/plan/events/digest": "sha256:73ed4280f5896a73307fb13d4d6b26e94dbe02b8d0b0a442e469a76932d42f7a",
       "/stages/plan/execution/bundle/content_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
       "/stages/plan/execution/bundle/key_id": "dev-signing-key-vectors",
       "/stages/plan/execution/bundle/kind": "server",
@@ -10618,7 +10618,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:d5f14601ce980e03cc7d0bb70ca7a767d39c13777ea3a131d9ff281189f2627e",
+          "digest": "sha256:7e4519acf1486f91e162f3b9e8eee73b2094840cf2ea5037f17f6ac564a7de92",
           "media_type": "application/json",
           "path": "units/root/plan/events.json",
           "redaction_policy": null,
@@ -10701,7 +10701,7 @@
           }
         }
       ],
-      "/stages/plan/events/digest": "sha256:d5f14601ce980e03cc7d0bb70ca7a767d39c13777ea3a131d9ff281189f2627e",
+      "/stages/plan/events/digest": "sha256:7e4519acf1486f91e162f3b9e8eee73b2094840cf2ea5037f17f6ac564a7de92",
       "/stages/plan/execution/bundle/content_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
       "/stages/plan/execution/bundle/tarball_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
       "/stages/plan/scanners": {
@@ -11181,7 +11181,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:d5f14601ce980e03cc7d0bb70ca7a767d39c13777ea3a131d9ff281189f2627e",
+          "digest": "sha256:7e4519acf1486f91e162f3b9e8eee73b2094840cf2ea5037f17f6ac564a7de92",
           "media_type": "application/json",
           "path": "units/root/plan/events.json",
           "redaction_policy": null,
@@ -11282,7 +11282,7 @@
           }
         }
       ],
-      "/stages/plan/events/digest": "sha256:d5f14601ce980e03cc7d0bb70ca7a767d39c13777ea3a131d9ff281189f2627e",
+      "/stages/plan/events/digest": "sha256:7e4519acf1486f91e162f3b9e8eee73b2094840cf2ea5037f17f6ac564a7de92",
       "/stages/plan/execution/bundle/content_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
       "/stages/plan/execution/bundle/tarball_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
       "/stages/plan/scanners": {
@@ -11749,7 +11749,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:adc389bdf62c431b3fe854dc042820c9fc2332fd5af2d9dfbe62d3719368375d",
+          "digest": "sha256:361a4fa028b841457f5aa9b6761847f1642ac1c61b41f14c85cd1892a73bebf7",
           "media_type": "application/json",
           "path": "units/root/plan/events.json",
           "redaction_policy": null,
@@ -11928,7 +11928,7 @@
       "/events/21/provenance/bundle/content_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
       "/events/21/provenance/bundle/key_id": "dev-signing-key-vectors",
       "/events/22/provenance/assertion_source": "server_bundle",
-      "/evidence_refs/59/digest": "sha256:0f74ed49b6e9fcd86b455d3c89dbfcf6290744a489fc670c92ff72d79589bb07",
+      "/evidence_refs/59/digest": "sha256:e229adbef626c34e6a17171857ed2e45ccd9ecfc40c658f909800cc6f9e832e3",
       "/evidence_refs/59/size_bytes": 45722,
       "/evidence_refs/61/digest": "sha256:46bf8fbf1f3e35aec51e8b20d72f545d24d2c31647452ebb518123b80ba63e16",
       "/evidence_refs/61/path": "units/root/plan/served-scanner-check-mapping.json",
@@ -11951,7 +11951,7 @@
       },
       "/run/opened_by": "server",
       "/stages/plan/coverage/assertions_required/origin": "server_pinned",
-      "/stages/plan/events/digest": "sha256:0f74ed49b6e9fcd86b455d3c89dbfcf6290744a489fc670c92ff72d79589bb07",
+      "/stages/plan/events/digest": "sha256:e229adbef626c34e6a17171857ed2e45ccd9ecfc40c658f909800cc6f9e832e3",
       "/stages/plan/execution/bundle/content_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
       "/stages/plan/execution/bundle/key_id": "dev-signing-key-vectors",
       "/stages/plan/execution/bundle/kind": "server",
@@ -12127,7 +12127,7 @@
       "/events/21/provenance/bundle/content_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
       "/events/21/provenance/bundle/key_id": "dev-signing-key-vectors",
       "/events/22/provenance/assertion_source": "server_bundle",
-      "/evidence_refs/59/digest": "sha256:5b2443460b4f2bc89845535c03c6062676b54abdfcd596a3140dd58f9f471967",
+      "/evidence_refs/59/digest": "sha256:87933b1ae8c8e97e1fb1c3c52168c531775c18b6ba7ba7f9e6f24b1ec38d44de",
       "/evidence_refs/59/size_bytes": 45711,
       "/evidence_refs/61/digest": "sha256:46bf8fbf1f3e35aec51e8b20d72f545d24d2c31647452ebb518123b80ba63e16",
       "/evidence_refs/61/path": "units/root/plan/served-scanner-check-mapping.json",
@@ -12150,7 +12150,7 @@
       },
       "/run/opened_by": "server",
       "/stages/plan/coverage/assertions_required/origin": "server_pinned",
-      "/stages/plan/events/digest": "sha256:5b2443460b4f2bc89845535c03c6062676b54abdfcd596a3140dd58f9f471967",
+      "/stages/plan/events/digest": "sha256:87933b1ae8c8e97e1fb1c3c52168c531775c18b6ba7ba7f9e6f24b1ec38d44de",
       "/stages/plan/execution/bundle/content_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
       "/stages/plan/execution/bundle/key_id": "dev-signing-key-vectors",
       "/stages/plan/execution/bundle/kind": "server",
@@ -12824,9 +12824,9 @@
       "/evidence_refs/18/path": "units/root/pre_deploy/contexts/sha256-386dead396455f4924038a4dea79bafa8c29198fba793eefb80b7083ca536ffa",
       "/evidence_refs/18/ref_id": "sha256-386dead396455f4924038a4dea79bafa8c29198fba793eefb80b7083ca536ffa",
       "/evidence_refs/18/size_bytes": 4922,
-      "/evidence_refs/48/digest": "sha256:aac2de9fe7ba549ebe51f56737b19a51362d30d36c718c9a935a1cb874f37bc9",
+      "/evidence_refs/48/digest": "sha256:6add11ab22311fa9b3e9cc5134af6e88164118c4d724ef35a9dc624926f4abfd",
       "/stages/pre_deploy/apply_job_details/plan_stage_record_accepted_at": "2026-11-25T06:38:44.999999999Z",
-      "/stages/pre_deploy/events/digest": "sha256:aac2de9fe7ba549ebe51f56737b19a51362d30d36c718c9a935a1cb874f37bc9"
+      "/stages/pre_deploy/events/digest": "sha256:6add11ab22311fa9b3e9cc5134af6e88164118c4d724ef35a9dc624926f4abfd"
     },
     "remove": [],
     "message": "the plan stage's reference time is no later than the server accepted its record"
@@ -12888,14 +12888,14 @@
       "/evidence_refs/18/digest": "sha256:9a4b0c6f91a82c4af0f34b3770a8a718a1375efb144b91bafbe663b454b07fb8",
       "/evidence_refs/18/path": "units/root/pre_deploy/contexts/sha256-9a4b0c6f91a82c4af0f34b3770a8a718a1375efb144b91bafbe663b454b07fb8",
       "/evidence_refs/18/ref_id": "sha256-9a4b0c6f91a82c4af0f34b3770a8a718a1375efb144b91bafbe663b454b07fb8",
-      "/evidence_refs/48/digest": "sha256:fd3f96c22d0f0a625bbc830cb4bdc85ce0732c7ecd748875c77834eccc18afc5",
+      "/evidence_refs/48/digest": "sha256:bdceb315c08fb3f2d8cc5585a78cec438407a0b238250eeb56c17f4add47834c",
       "/evidence_refs/48/size_bytes": 23485,
       "/stages/pre_deploy/apply_job_details/apply_job/ci_run_id": "1111111",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
-      "/stages/pre_deploy/events/digest": "sha256:fd3f96c22d0f0a625bbc830cb4bdc85ce0732c7ecd748875c77834eccc18afc5",
+      "/stages/pre_deploy/events/digest": "sha256:bdceb315c08fb3f2d8cc5585a78cec438407a0b238250eeb56c17f4add47834c",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "not_met",
@@ -13137,8 +13137,8 @@
       "/events/4/provenance/checked_content/digest": "sha256:e754648461f51a8f1ea5e8170ac11157bb349bd7245282821e7106ab70f6133e",
       "/events/4/provenance/checked_content/digest_version": "redacted-1",
       "/change/digest": "sha256:a0a6fa5b91f8461de6843b2bb63a7c0b5b9dfc1b57c3563534225750afc218af",
-      "/stages/plan/events/digest": "sha256:ea24a8babe927f512c61ad0841fabf61b1c34826b87e4778a1e6b17565e10e8b",
-      "/evidence_refs/25/digest": "sha256:ea24a8babe927f512c61ad0841fabf61b1c34826b87e4778a1e6b17565e10e8b",
+      "/stages/plan/events/digest": "sha256:5c618e0197dc64a79342a885d03b3691b0f47b66f210a13805f54f3f2eb16411",
+      "/evidence_refs/25/digest": "sha256:5c618e0197dc64a79342a885d03b3691b0f47b66f210a13805f54f3f2eb16411",
       "/evidence_refs/25/size_bytes": 12460
     },
     "remove": [],
@@ -13161,8 +13161,8 @@
       "/events/4/provenance/checked_content/digest": "hmac-sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
       "/events/4/provenance/checked_content/digest_version": "1",
       "/change/digest": "sha256:777dc60e9048b6f5a81202a701c147e093ab8384dea19de68d08b17186285caf",
-      "/stages/plan/events/digest": "sha256:c7ea64eb1afb34e3a5b5db1e48b802f09a67ed10d54caf2cb5a270804e32dd96",
-      "/evidence_refs/24/digest": "sha256:c7ea64eb1afb34e3a5b5db1e48b802f09a67ed10d54caf2cb5a270804e32dd96",
+      "/stages/plan/events/digest": "sha256:6aa7487db59f3e8196d9fd1d052ffb92b77baaa2408b041fc9ba02493276ac35",
+      "/evidence_refs/24/digest": "sha256:6aa7487db59f3e8196d9fd1d052ffb92b77baaa2408b041fc9ba02493276ac35",
       "/evidence_refs/24/size_bytes": 11713
     },
     "remove": [],
@@ -13606,7 +13606,7 @@
       "/evidence_refs/18/path": "units/root/pre_deploy/contexts/sha256-fa18eb948b344f4c1feb81c1d1d8ff142d4cf2fb7d92d637b68d3dccca196a7e",
       "/evidence_refs/18/ref_id": "sha256-fa18eb948b344f4c1feb81c1d1d8ff142d4cf2fb7d92d637b68d3dccca196a7e",
       "/evidence_refs/18/size_bytes": 4489,
-      "/evidence_refs/48/digest": "sha256:37dc77e48e51dfb382d13444e76ea351b32218720e65cdd08d7558b7d316e39d",
+      "/evidence_refs/48/digest": "sha256:8b7638fba1eb9434a144ab8a15962d93750c4ee93370a4027788ad08a67c69eb",
       "/evidence_refs/48/size_bytes": 23384,
       "/stages/pre_deploy/apply_job_details/flow": "plan_and_apply_in_one_job",
       "/stages/pre_deploy/apply_job_details/received_plan_file_digest": null,
@@ -13619,7 +13619,7 @@
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 4,
       "/stages/pre_deploy/coverage/status_counts/not_applicable": 5,
       "/stages/pre_deploy/coverage/status_counts/pass": 4,
-      "/stages/pre_deploy/events/digest": "sha256:37dc77e48e51dfb382d13444e76ea351b32218720e65cdd08d7558b7d316e39d"
+      "/stages/pre_deploy/events/digest": "sha256:8b7638fba1eb9434a144ab8a15962d93750c4ee93370a4027788ad08a67c69eb"
     },
     "remove": [],
     "message": "the apply job's details name the plan it rendered from its saved plan file, or that it sent none, exactly when the run does not plan and apply in one job"
@@ -13965,7 +13965,7 @@
       "/evidence_refs/18/path": "units/root/pre_deploy/contexts/sha256-fa18eb948b344f4c1feb81c1d1d8ff142d4cf2fb7d92d637b68d3dccca196a7e",
       "/evidence_refs/18/ref_id": "sha256-fa18eb948b344f4c1feb81c1d1d8ff142d4cf2fb7d92d637b68d3dccca196a7e",
       "/evidence_refs/18/size_bytes": 4489,
-      "/evidence_refs/48/digest": "sha256:37dc77e48e51dfb382d13444e76ea351b32218720e65cdd08d7558b7d316e39d",
+      "/evidence_refs/48/digest": "sha256:8b7638fba1eb9434a144ab8a15962d93750c4ee93370a4027788ad08a67c69eb",
       "/evidence_refs/48/size_bytes": 23384,
       "/stages/pre_deploy/apply_job_details/flow": "plan_and_apply_in_one_job",
       "/stages/pre_deploy/apply_job_details/received_plan_file_digest": null,
@@ -13974,7 +13974,7 @@
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 4,
       "/stages/pre_deploy/coverage/status_counts/not_applicable": 5,
       "/stages/pre_deploy/coverage/status_counts/pass": 4,
-      "/stages/pre_deploy/events/digest": "sha256:37dc77e48e51dfb382d13444e76ea351b32218720e65cdd08d7558b7d316e39d"
+      "/stages/pre_deploy/events/digest": "sha256:8b7638fba1eb9434a144ab8a15962d93750c4ee93370a4027788ad08a67c69eb"
     },
     "remove": [],
     "message": "a run that plans and applies in one job names no re-plan check"
@@ -14593,7 +14593,7 @@
           "input_digest": "sha256:634949b8b2ce11c8bf968dd798be85b9236901a7284637cc935df9be409e5bfe",
           "evaluator": {
             "engine": "opa",
-            "version": "1.20.2",
+            "version": "1.23.2",
             "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
             "limits": {
               "timeout_seconds": 30.0,
@@ -15394,7 +15394,7 @@
             "version": "1.0.0"
           },
           "evaluator": {
-            "digest": "sha256:54e7008e696d39e8e4f96594e2b71bcbe45fd9a4f838102bcf1240638bf3fbe1",
+            "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
             "engine": "opa",
             "limits": {
               "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
@@ -15408,7 +15408,7 @@
               "platform": "darwin-aarch64",
               "timeout_seconds": 60
             },
-            "version": "1.20.2"
+            "version": "1.23.2"
           },
           "executor": {
             "ci_run_id": "9876543",

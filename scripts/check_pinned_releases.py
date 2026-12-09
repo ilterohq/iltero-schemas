@@ -29,7 +29,7 @@ from typing import IO, Any, Final, Literal
 
 from fetch_opa import OPA_REPOSITORY
 
-from iltero_schemas.scanners.common.pin_values import WAITING_PERIOD
+from iltero_schemas.pin_values import WAITING_PERIOD
 
 SOURCE_ROOT: Final = Path(__file__).resolve().parent.parent / "src" / "iltero_schemas"
 OPA_PIN_FILE: Final = SOURCE_ROOT / "opa" / "PIN.json"

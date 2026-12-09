@@ -8,14 +8,15 @@ import json
 from collections.abc import Mapping
 from typing import Any
 
+from es256 import HALF
 from run_statement_vector_acceptance_cases import external_image_cases
 from run_statement_vector_advisory_cases import advisory_cases
 from run_statement_vector_approval_cases import approval_cases
 from run_statement_vector_builders import (
     DEPLOYED,
-    HALF,
     IMAGE,
     OTHER_DIGEST,
+    UNLISTED_KEY_ID,
     Case,
     Edit,
     Signer,
@@ -156,7 +157,7 @@ def cases(
         (
             "statement_whose_signature_was_made_with_another_key",
             deployed,
-            Signer().envelope(payload),
+            Signer(UNLISTED_KEY_ID).envelope(payload),
             "development",
             refused("signature_invalid"),
         ),

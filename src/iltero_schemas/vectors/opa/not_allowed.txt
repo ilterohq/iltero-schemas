@@ -70,6 +70,7 @@ json.is_valid
 json.marshal
 json.marshal_with_options
 json.match_schema
+json.pointer_escape
 json.unmarshal
 json.verify_schema
 net.cidr_contains

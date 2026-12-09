@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "64f0c4c8-12e6-5c56-9f5b-52be9e850221",
-    "digest": "sha256:847ee7571cf0367cafa57e381cb0d10ae3a60698abef07b98cd13aec8c85828a"
+    "digest": "sha256:681114f876c61d61d0fc619b61c4b1e3962d11d525738f887e3e2cd816673be2"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:63cffbda41b54e9d24946ed7bb8bec1fcd522ec67b8df1bb93e4c8cd34dffcff",
+    "digest": "sha256:9c4a3eb736dcc2cb0acf56fcdf5a4bbb9fa154a083f7cba6507310f498c4e70a",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
@@ -39,14 +39,164 @@
     },
     "replaces": null,
     "settings": {
-      "bundle_content_digest": "sha256:86a8bb033fe841a70500cff389a2caaf7745b3eaa4e93ddc5e410ce50432739a",
-      "bundle_tarball_digest": "sha256:783d720a133640d5ca4bf7b566cff51514e190824d41f69deb17c8810a15396c",
+      "bundle_content_digest": "sha256:1218c228fd50f8f5ef0f930b3bebc4005bdbb3e8f47e0d06871a28c40096e92f",
+      "bundle_tarball_digest": "sha256:bb68e3ad9737c3981dd706eff4299b42928a995c06ab62664a06522315504720",
       "scanner_check_mapping_descriptor_digest": null,
       "scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860",
       "required_assertion_digests": {
         "plan": "sha256:9d93cb8fa3a3dbc29c71225e58b452b573a8f77656529c8f810c100980b47360"
       },
       "excluded_assertions": [
+        {
+          "id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.S3.ENCRYPTED_WITH_KMS_KEY",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
         {
           "id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
           "reason": "outside_the_activity",
@@ -61,6 +211,42 @@
         },
         {
           "id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
           "reason": "outside_the_activity",
           "reason_text_digest": null,
           "ends_at": null

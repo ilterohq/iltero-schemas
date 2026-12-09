@@ -75,6 +75,6 @@ def outside_the_activity_cases(signed: Callable[..., dict[str, Any]]) -> list[Ca
         differing("statement_not_listing_an_assertion_the_record_lists_as_outside_the_activity", outside[1:]),
         differing(
             "statement_listing_an_assertion_the_record_does_not_list_as_outside_the_activity",
-            [{**outside[0], "id": UNLISTED}, *outside[1:]],
+            sorted([{**outside[0], "id": UNLISTED}, *outside[1:]], key=lambda each: each["id"]),
         ),
     ]

@@ -43,7 +43,7 @@ Its payload, decoded and trimmed:
             "accepted_records": [
               {
                 "counts": true,
-                "digest": "sha256:4c4f564ec662cff4513666621e37dcf94e25f959f861ebdc288b352a2f68bfca",
+                "digest": "sha256:d84dcbb0dfb6a00053a6c5d9158e846521c5dfeed62f09e1795e138632e17dbd",
                 …
               }
             ],
@@ -60,7 +60,7 @@ Its payload, decoded and trimmed:
   "subject": [
     {
       "digest": {
-        "sha256": "4c4f564ec662cff4513666621e37dcf94e25f959f861ebdc288b352a2f68bfca"
+        "sha256": "d84dcbb0dfb6a00053a6c5d9158e846521c5dfeed62f09e1795e138632e17dbd"
       },
       "name": "root"
     }

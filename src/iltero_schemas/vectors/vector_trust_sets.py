@@ -59,7 +59,7 @@ def vector_trust_sets(
     definitions: Traversable, trust_files: Mapping[str, bytes] | None = None
 ) -> dict[str, Mapping[str, SigningKey]]:
     """Each trust set the trust sets file ``definitions`` defines, by name. ``trust_files`` gives, by path, the bytes to
-    read in place of a trust file of the vectors, for a signer that has not written its new keys yet. Raises
+    read in place of a trust file of the vectors, for a signer that has not written its trust file yet. Raises
     ``ValueError`` for a definition with other fields, trust files that are not a list of paths inside the vectors
     folder, fields that are not an object of objects by key id, a key in two of a set's files, or fields set on a key
     its files do not hold."""

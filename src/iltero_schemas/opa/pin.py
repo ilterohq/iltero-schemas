@@ -12,14 +12,17 @@ only place it is written down.
 
 from __future__ import annotations
 
-import json
-import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from importlib import resources
 from types import MappingProxyType
+from typing import Any
 
-_SHA256_HEX = re.compile(r"[0-9a-f]{64}")
+from iltero_schemas import pin_values
+from iltero_schemas.models.common.strict_json import strict_json
+
+_PIN_KEYS = frozenset({"version", "release_tag", "published_at", "pinned_at", "pinned_early_reason", "binaries"})
+_BINARY_KEYS = frozenset({"asset", "sha256"})
 
 # ``platform.machine()`` spellings that mean the same architecture.
 _MACHINE_ALIASES: Mapping[str, str] = MappingProxyType(
@@ -38,10 +41,18 @@ class OpaBinary:
 
 @dataclass(frozen=True)
 class OpaPin:
-    """The pinned release and its binaries, keyed by platform."""
+    """The pinned release and its binaries, keyed by platform.
+
+    ``published_at`` is when the release was published and ``pinned_at`` when the pin was written, both in UTC.
+    ``pinned_early_reason`` is null, or the reason a maintainer pinned the release before
+    ``pin_values.WAITING_PERIOD`` had passed since ``published_at``.
+    """
 
     version: str
     release_tag: str
+    published_at: str
+    pinned_at: str
+    pinned_early_reason: str | None
     binaries: Mapping[str, OpaBinary]
 
 
@@ -59,14 +70,39 @@ def platform_key(system: str, machine: str) -> str:
     return key
 
 
-def _load() -> OpaPin:
-    raw = json.loads(resources.files("iltero_schemas.opa").joinpath("PIN.json").read_text(encoding="utf-8"))
+def parse_opa_pin(raw: Any) -> OpaPin:
+    """The pin the document ``raw`` gives; ``ValueError`` when it does not hold exactly the pin's fields, or names a
+    release younger than the waiting period with no reason."""
+    raw = pin_values.keys(raw, _PIN_KEYS, "the OPA pin")
+    if not isinstance(raw["binaries"], dict) or not raw["binaries"]:
+        raise ValueError("PIN.json: binaries names the binary of at least one platform")
     binaries = {}
     for key, entry in raw["binaries"].items():
-        if not _SHA256_HEX.fullmatch(entry["sha256"]):
-            raise ValueError(f"PIN.json: {key}: sha256 is not 64 lowercase hex characters")
-        binaries[key] = OpaBinary(platform=key, asset=entry["asset"], sha256=entry["sha256"])
-    return OpaPin(version=raw["version"], release_tag=raw["release_tag"], binaries=MappingProxyType(binaries))
+        where = f"binaries.{key}"
+        entry = pin_values.keys(entry, _BINARY_KEYS, where)
+        binaries[key] = OpaBinary(
+            platform=key,
+            asset=pin_values.text(entry["asset"], f"{where}.asset"),
+            sha256=pin_values.sha256(entry["sha256"], f"{where}.sha256"),
+        )
+    reason = raw["pinned_early_reason"]
+    if reason is not None:
+        reason = pin_values.text(reason, "pinned_early_reason")
+    pin_values.waited(raw["published_at"], pin_values.pin_time(raw["pinned_at"], "pinned_at"), reason, "published_at")
+    return OpaPin(
+        version=pin_values.text(raw["version"], "version"),
+        release_tag=pin_values.text(raw["release_tag"], "release_tag"),
+        published_at=raw["published_at"],
+        pinned_at=raw["pinned_at"],
+        pinned_early_reason=reason,
+        binaries=MappingProxyType(binaries),
+    )
+
+
+def _load() -> OpaPin:
+    return parse_opa_pin(
+        strict_json(resources.files("iltero_schemas.opa").joinpath("PIN.json").read_bytes(), "PIN.json")
+    )
 
 
 OPA_RELEASE_PIN: OpaPin = _load()

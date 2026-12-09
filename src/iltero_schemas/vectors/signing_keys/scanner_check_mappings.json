@@ -5,8 +5,8 @@
     {
       "key_id": "dev-scanner-check-mapping-vectors",
       "algorithm": "ES256",
-      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEN4Ij2+io0AHhur7thD375KMxP1IAR3I6Me4UvaYqXvWu0hmUgo2FQnx+YPIbJZeykSxcDdf0tTE2kF5h9w/szg==",
-      "spki_sha256": "sha256:a07ce18a2feb71332dc5840685305c85bfcb5c4322d72c2689fabefd6a8c42f3",
+      "public_key": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEGkNavYLqKEdX4Ja244r5oNNoKEarMe/ux5gVciSG+z1heRrfi5Ed0IOewXbirMxopC1A0kfRXJHfX0XUFgKu4w==",
+      "spki_sha256": "sha256:7335e2d861ef8c6b8620359163f4fabdef1ac94411447047cdf9d25abe13725f",
       "purpose": "check_definitions",
       "server": "development",
       "status": "active",

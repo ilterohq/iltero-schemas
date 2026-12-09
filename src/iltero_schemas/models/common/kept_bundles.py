@@ -13,8 +13,11 @@ ones the signed manifest gives. The signed manifest must list its assertions in 
 exactly its modules, each by the digest of its module. It then checks that every event that ran over a served bundle
 names its stage's, and that each such event's assertion is a module of the tarball whose digest is the event's
 ``compiled_digest``. Every event at a stage whose bundle was read back, whatever ran it, names an assertion the signed
-manifest lists, by version, document digest and source digest. A tarball the bundle reader refuses is a problem, never
-an exception.
+manifest lists, by version, document digest and source digest, and every assertion the stage excluded is one the signed
+manifest lists, by version and document digest. That shows each listed exclusion is an assertion of the signed bundle;
+whether the list is complete, and whether the activity evaluates an entry, stays the record's word, and when a run
+statement is given the list is compared with the statement's by id. A tarball the bundle reader refuses is a problem,
+never an exception.
 
 This package holds no cryptography: the reader passes the function that verifies an ES256 signature
 (``trust.SignatureCheck``), and the check calls it for each bundle it read back.
@@ -43,6 +46,7 @@ from iltero_schemas.trust.operator import TrustedKey
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR, ExecutionBundle
     from iltero_schemas.models.common.event import AssuranceEvent
+    from iltero_schemas.models.common.excluded_from_stage import ExcludedFromStage
 
 # The name (``ref_id``) of the register entry a stage keeps the tarball of its served bundle as. Readers find the entry
 # by its digest, and take the stage's own entry first when stages share a tarball.
@@ -96,6 +100,12 @@ ASSERTION_NOT_IN_THE_MANIFEST = "names an assertion that the signed manifest of 
 ANOTHER_MANIFEST_ENTRY = (
     "is not the value the signed manifest of the stage's kept bundle gives for the event's assertion"
 )
+EXCLUDED_NOT_IN_THE_MANIFEST = (
+    "names an assertion that the stage excluded and that the signed manifest of the stage's kept bundle does not list"
+)
+ANOTHER_MANIFEST_ENTRY_OF_AN_EXCLUDED_ASSERTION = (
+    "is not the value the signed manifest of the stage's kept bundle gives for the assertion the stage excluded"
+)
 # The fields of a signed manifest's entry for an assertion, each a string.
 _ENTRY_FIELDS: Final = ("id", "version", "digest", "source_digest", "compiled_digest")
 # The problem each refusal of the bundle reader gives; any other refusal gives ``TARBALL_NOT_READABLE``.
@@ -131,8 +141,9 @@ class _ReadStage:
 class ServedBundleResults:
     """What ``served_bundle_results`` found: its problems, and the stages whose kept served bundle passed every check:
     read back under a key the trust set holds and has not revoked, its signature verified, its content and allowlist
-    digests the stage's, the signed manifest lists exactly its modules, each by its module's digest, and every event at
-    the stage names an assertion the manifest lists, matching it by version, document digest and source digest."""
+    digests the stage's, the signed manifest lists exactly its modules, each by its module's digest, every event at
+    the stage names an assertion the manifest lists, matching it by version, document digest and source digest, and
+    every assertion the stage excluded is one the manifest lists, by version and document digest."""
 
     problems: list[tuple[str, str]]
     verified_stages: frozenset[str]
@@ -253,6 +264,27 @@ def _event_problems(index: int, event: AssuranceEvent, stage: _ReadStage) -> lis
     ]
 
 
+def _excluded_problems(stage: str, excluded: list[ExcludedFromStage], read: _ReadStage) -> list[tuple[str, str]]:
+    """The problems of the assertions a stage whose bundle was read back excluded: each is one the signed manifest
+    lists, by the same version and document digest, since the server's bundle holds every assertion it serves."""
+    problems: list[tuple[str, str]] = []
+    for index, assertion in enumerate(excluded):
+        where = f"stages.{stage}.excluded_assertions.{index}"
+        entry = read.entries.get(assertion.id)
+        if entry is None:
+            problems.append((f"{where}.id", EXCLUDED_NOT_IN_THE_MANIFEST))
+            continue
+        problems += [
+            (f"{where}.{field}", ANOTHER_MANIFEST_ENTRY_OF_AN_EXCLUDED_ASSERTION)
+            for field, named, signed in (
+                ("version", assertion.version, entry.version),
+                ("digest", assertion.digest, entry.digest),
+            )
+            if named != signed
+        ]
+    return problems
+
+
 def served_bundle_results(
     car: CAR, bundles: Mapping[str, bytes], keys: Mapping[str, SigningKey], verify: SignatureCheck
 ) -> ServedBundleResults:
@@ -266,7 +298,8 @@ def served_bundle_results(
     over a served bundle names its stage's, and its assertion is a module of the tarball whose digest is the event's
     ``compiled_digest``. The signed manifest must list exactly the tarball's modules, each by its module's digest, or
     the bundle is a problem at read-back. Every event at a stage whose bundle read back must name an assertion the
-    manifest lists, matching it by version, document digest and source digest.
+    manifest lists, matching it by version, document digest and source digest, and every assertion the stage excluded
+    must be one the manifest lists, matching it by version and document digest.
     """
     problems: list[tuple[str, str]] = []
     read: dict[str, _ReadStage] = {}
@@ -302,6 +335,14 @@ def served_bundle_results(
         problems += found
         if found:
             failed.add(stage_name)
+    for name, record in car.stages.items():
+        read_stage = read.get(name.value)
+        if read_stage is None:
+            continue
+        found = _excluded_problems(name.value, record.excluded_assertions, read_stage)
+        problems += found
+        if found:
+            failed.add(name.value)
     return ServedBundleResults(problems=problems, verified_stages=frozenset(set(read) - failed))
 
 

@@ -52,7 +52,7 @@
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:734a4a2ace18acf9653c8fb9907668e131f357df777548bdd7cf58a0026a352a"
+              "tarball_digest": "sha256:7c13f54601cdf33307ac075af74419172fdd5b584aafdc9b27322aab9b49c9a9"
             },
             "checked_content": {
               "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
@@ -68,7 +68,7 @@
               "version": "1.0.0"
             },
             "evaluator": {
-              "digest": "sha256:69da5179ee403d10fa11bab6cfb4ffb0d23dba5f9b682fa977db772a1da5670f",
+              "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
               "engine": "opa",
               "limits": {
                 "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
@@ -82,7 +82,7 @@
                 "platform": "linux-x86_64",
                 "timeout_seconds": 60
               },
-              "version": "1.20.2"
+              "version": "1.23.2"
             },
             "executor": {
               "ci_run_id": null,
@@ -149,7 +149,7 @@
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:734a4a2ace18acf9653c8fb9907668e131f357df777548bdd7cf58a0026a352a"
+              "tarball_digest": "sha256:7c13f54601cdf33307ac075af74419172fdd5b584aafdc9b27322aab9b49c9a9"
             },
             "checked_content": {
               "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
@@ -165,7 +165,7 @@
               "version": "1.0.0"
             },
             "evaluator": {
-              "digest": "sha256:69da5179ee403d10fa11bab6cfb4ffb0d23dba5f9b682fa977db772a1da5670f",
+              "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
               "engine": "opa",
               "limits": {
                 "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
@@ -179,7 +179,7 @@
                 "platform": "linux-x86_64",
                 "timeout_seconds": 60
               },
-              "version": "1.20.2"
+              "version": "1.23.2"
             },
             "executor": {
               "ci_run_id": null,
@@ -434,7 +434,7 @@
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:734a4a2ace18acf9653c8fb9907668e131f357df777548bdd7cf58a0026a352a"
+              "tarball_digest": "sha256:7c13f54601cdf33307ac075af74419172fdd5b584aafdc9b27322aab9b49c9a9"
             },
             "checked_content": {
               "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
@@ -450,7 +450,7 @@
               "version": "1.0.0"
             },
             "evaluator": {
-              "digest": "sha256:69da5179ee403d10fa11bab6cfb4ffb0d23dba5f9b682fa977db772a1da5670f",
+              "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
               "engine": "opa",
               "limits": {
                 "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
@@ -464,7 +464,7 @@
                 "platform": "linux-x86_64",
                 "timeout_seconds": 60
               },
-              "version": "1.20.2"
+              "version": "1.23.2"
             },
             "executor": {
               "ci_run_id": null,
@@ -531,7 +531,7 @@
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:734a4a2ace18acf9653c8fb9907668e131f357df777548bdd7cf58a0026a352a"
+              "tarball_digest": "sha256:7c13f54601cdf33307ac075af74419172fdd5b584aafdc9b27322aab9b49c9a9"
             },
             "checked_content": {
               "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
@@ -547,7 +547,7 @@
               "version": "1.0.0"
             },
             "evaluator": {
-              "digest": "sha256:69da5179ee403d10fa11bab6cfb4ffb0d23dba5f9b682fa977db772a1da5670f",
+              "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
               "engine": "opa",
               "limits": {
                 "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
@@ -561,7 +561,7 @@
                 "platform": "linux-x86_64",
                 "timeout_seconds": 60
               },
-              "version": "1.20.2"
+              "version": "1.23.2"
             },
             "executor": {
               "ci_run_id": null,
@@ -778,7 +778,7 @@
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:734a4a2ace18acf9653c8fb9907668e131f357df777548bdd7cf58a0026a352a"
+              "tarball_digest": "sha256:7c13f54601cdf33307ac075af74419172fdd5b584aafdc9b27322aab9b49c9a9"
             },
             "checked_content": {
               "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
@@ -794,7 +794,7 @@
               "version": "1.0.0"
             },
             "evaluator": {
-              "digest": "sha256:69da5179ee403d10fa11bab6cfb4ffb0d23dba5f9b682fa977db772a1da5670f",
+              "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
               "engine": "opa",
               "limits": {
                 "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
@@ -808,7 +808,7 @@
                 "platform": "linux-x86_64",
                 "timeout_seconds": 60
               },
-              "version": "1.20.2"
+              "version": "1.23.2"
             },
             "executor": {
               "ci_run_id": null,

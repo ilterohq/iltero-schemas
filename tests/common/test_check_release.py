@@ -201,6 +201,7 @@ def test_only_a_version_tag_can_be_released(tag: str) -> None:
 
 # A scanner pin that holds no release.
 NO_RELEASES = b'{"programs": {}, "python_packages": {}}'
+OPA_PINNED_IN_TIME = b'{"version": "1.23.1", "pinned_early_reason": null}'
 
 
 class Repo:
@@ -237,6 +238,7 @@ class Repo:
         *keys: dict[str, Any],
         dated: bool = True,
         pin: bytes = NO_RELEASES,
+        opa_pin: bytes = OPA_PINNED_IN_TIME,
         standby: bool = True,
         vocabularies: dict[str, list[str]] | None = None,
     ) -> None:
@@ -246,6 +248,9 @@ class Repo:
         scanner_pin = self.path / RELEASE.PIN_FILE
         scanner_pin.parent.mkdir(parents=True, exist_ok=True)
         scanner_pin.write_bytes(pin)
+        evaluator_pin = self.path / RELEASE.OPA_PIN_FILE
+        evaluator_pin.parent.mkdir(parents=True, exist_ok=True)
+        evaluator_pin.write_bytes(opa_pin)
         trust = self.path / RELEASE.TRUST_FILE
         trust.parent.mkdir(parents=True, exist_ok=True)
         trust.write_bytes(_file(*keys, *(self.standbys if standby else ())))
@@ -282,6 +287,22 @@ def test_a_release_whose_scanner_pin_holds_a_release_pinned_early_is_refused(rep
     repo.commit("0.3.0", _key(), pin=NO_RELEASES)
     repo.git("tag", "v0.3.0")
     assert _release(repo, "v0.3.0") == []
+
+
+def test_a_release_whose_opa_pin_holds_a_release_pinned_early_is_refused(repo: Repo) -> None:
+    repo.commit("0.2.0", _key(), opa_pin=b'{"version": "1.23.1", "pinned_early_reason": "a fix"}')
+    repo.git("tag", "v0.2.0")
+    assert _release(repo, "v0.2.0") == ["the OPA pin holds OPA 1.23.1 pinned early"]
+    repo.commit("0.3.0", _key())
+    repo.git("tag", "v0.3.0")
+    assert _release(repo, "v0.3.0") == []
+
+
+def test_a_pin_that_names_its_early_reason_twice_is_refused() -> None:
+    """The second, null reason must not hide the first."""
+    twice = b'{"version": "1.23.1", "pinned_early_reason": "a fix", "pinned_early_reason": null}'
+    with pytest.raises(ValueError, match="the OPA pin names each key once"):
+        RELEASE.early_pin_problems(NO_RELEASES, twice)
 
 
 def test_an_undated_release_is_refused(repo: Repo) -> None:

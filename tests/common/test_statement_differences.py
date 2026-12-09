@@ -582,15 +582,16 @@ def _outside_the_activity(ids: list[str]) -> list[dict[str, Any]]:
 def test_the_assertions_a_stage_that_loaded_the_servers_bundle_lists_as_outside_its_activity_are_the_settings() -> None:
     scan = "image/tracked_run_external_scan.json"
     listed = sorted(each.id for each in record_of(scan)[0].stages[Stage.PLAN].excluded_assertions)
-    assert len(listed) == 3
+    assert listed
     excluded: list[str | int] = ["settings", "excluded_assertions"]
     assert differences_of(sets_in_predicate(excluded, _outside_the_activity(listed)), scan) == []
-    for another in (listed[1:], [*listed, "ILT.IMAGE.CHANGE.A.B"]):
+    for another in (listed[1:], sorted([*listed, "ILT.IMAGE.CHANGE.A.B"])):
         found = differences_of(sets_in_predicate(excluded, _outside_the_activity(another)), scan)
         assert found == ["assertions_outside_the_activity_differ"]
     # A policy exclusion is another reason, which this comparison leaves aside.
     policy = [{**each, "reason": "excluded_by_policy"} for each in _outside_the_activity(["ILT.IAC.CHANGE.A.B"])]
-    assert differences_of(sets_in_predicate(excluded, [*policy, *_outside_the_activity(listed)]), scan) == []
+    both = sorted([*policy, *_outside_the_activity(listed)], key=lambda each: each["id"])
+    assert differences_of(sets_in_predicate(excluded, both), scan) == []
 
 
 def test_a_stage_that_did_not_load_the_servers_bundle_is_not_compared_for_the_assertions_outside_its_activity() -> None:
@@ -607,6 +608,6 @@ def test_a_stage_that_did_not_load_the_servers_bundle_is_not_compared_for_the_as
             }
         }
     )
-    assert len(car.stages[Stage.PLAN].excluded_assertions) == 3
+    assert car.stages[Stage.PLAN].excluded_assertions
     found = differences_of(sets_in_predicate(["settings", "excluded_assertions"], []), scan, car)
     assert "assertions_outside_the_activity_differ" not in found

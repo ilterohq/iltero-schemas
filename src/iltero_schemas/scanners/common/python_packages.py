@@ -15,8 +15,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from iltero_schemas import pin_values
 from iltero_schemas.models.common.scanners import INTERPRETER_TAG_PATTERN
-from iltero_schemas.scanners.common import pin_values
 
 # The interpreter tag a lock was made for, as a scanner report names it (``ScannerReport.python_version``).
 _INTERPRETER_TAG = re.compile(INTERPRETER_TAG_PATTERN)

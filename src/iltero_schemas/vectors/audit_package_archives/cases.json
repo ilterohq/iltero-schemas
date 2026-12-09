@@ -4,7 +4,7 @@
     "archive": "a_package_with_its_files.tar.gz",
     "trust_set": "development",
     "statement": "valid",
-    "statement_digest": "sha256:f909f5d89cbc4bebdfe7a9c0fddac0fa2d05be16c96bcd70b4fe3466f59a1cf0",
+    "statement_digest": "sha256:69a031ff5467047c9a6fa4b316b1f8c940baf3cd8091b0c52abf098cd696afd2",
     "key_id": "dev-audit-packages",
     "files": [
       {
@@ -30,7 +30,7 @@
     "archive": "a_package_made_again_with_its_files.tar.gz",
     "trust_set": "development",
     "statement": "reissued_rebuilt",
-    "statement_digest": "sha256:8db2535332f6c912eb8f45597809e02bda1842069a94cded13942ce769fac13f",
+    "statement_digest": "sha256:1148b7c04844035c692b298562fb9e0b66732b718de843f537707a537b8a7e43",
     "key_id": "dev-audit-packages",
     "files": [
       {
@@ -56,7 +56,7 @@
     "archive": "a_package_issued_again_for_a_revoked_key_with_its_files.tar.gz",
     "trust_set": "audit_package_key_revoked",
     "statement": "reissued_signing_key_revoked",
-    "statement_digest": "sha256:a90bf05b10d1cd6def12565847954e44ed38654cfac232e1e7514f61a1921762",
+    "statement_digest": "sha256:173f5256b9bd67f87900d031f424a3a68e3aa580378caa20874c75c89ceefb7c",
     "key_id": "dev-audit-packages-successor",
     "files": [
       {
@@ -82,7 +82,7 @@
     "archive": "the_files_in_reverse_order.tar.gz",
     "trust_set": "development",
     "statement": "valid",
-    "statement_digest": "sha256:f909f5d89cbc4bebdfe7a9c0fddac0fa2d05be16c96bcd70b4fe3466f59a1cf0",
+    "statement_digest": "sha256:69a031ff5467047c9a6fa4b316b1f8c940baf3cd8091b0c52abf098cd696afd2",
     "key_id": "dev-audit-packages",
     "files": [
       {
@@ -108,7 +108,7 @@
     "archive": "a_path_split_into_prefix_and_name.tar.gz",
     "trust_set": "development",
     "statement": "valid",
-    "statement_digest": "sha256:f909f5d89cbc4bebdfe7a9c0fddac0fa2d05be16c96bcd70b4fe3466f59a1cf0",
+    "statement_digest": "sha256:69a031ff5467047c9a6fa4b316b1f8c940baf3cd8091b0c52abf098cd696afd2",
     "key_id": "dev-audit-packages",
     "files": [
       {
@@ -134,7 +134,7 @@
     "archive": "plain_files_typed_with_a_nul_byte.tar.gz",
     "trust_set": "development",
     "statement": "valid",
-    "statement_digest": "sha256:f909f5d89cbc4bebdfe7a9c0fddac0fa2d05be16c96bcd70b4fe3466f59a1cf0",
+    "statement_digest": "sha256:69a031ff5467047c9a6fa4b316b1f8c940baf3cd8091b0c52abf098cd696afd2",
     "key_id": "dev-audit-packages",
     "files": [
       {
@@ -161,7 +161,7 @@
     "trust_set": "development",
     "statement": "statement",
     "statement_folder": "audit_package_with_cited_files",
-    "statement_digest": "sha256:a1739eca628d791eaf4f651ab2d5752738f05a0018ee2965c86c4317bb943582",
+    "statement_digest": "sha256:fb02f6b29a523698e873102033b6016e99c8599768945d910c4fb6916a9d0a99",
     "key_id": "dev-audit-packages",
     "files": [
       {

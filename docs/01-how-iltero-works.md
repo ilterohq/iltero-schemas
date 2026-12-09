@@ -140,7 +140,7 @@ Each evaluation gives an event: the result of one assertion about one subject, a
     "input_digest": "sha256:634949b8b2ce11c8bf968dd798be85b9236901a7284637cc935df9be409e5bfe",
     "evaluator": {
       "engine": "opa",
-      "version": "1.20.2",
+      "version": "1.23.2",
       …
     },
     …

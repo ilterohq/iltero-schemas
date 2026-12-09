@@ -1,6 +1,6 @@
-"""The checks on a value the scanner pin records, shared by the signed programs (``pin``) and the Python
-packages (``python_packages``): the keys of an entry, a digest, a text, a count, a time, and the waiting period before
-a release may be pinned."""
+"""The checks on a value a pin records, shared by the pinned Open Policy Agent release (``opa.pin``) and the scanner
+pin's signed programs and Python packages (``scanners.common``): the keys of an entry, a digest, a text, a count, a
+time, and the waiting period before a release may be pinned."""
 
 from __future__ import annotations
 
@@ -10,9 +10,9 @@ from typing import Any
 
 SHA256_HEX = re.compile(r"[0-9a-f]{64}")
 # How long a release must have been published before it is pinned, to the second: a release that is broken or
-# compromised has time to be found first. A signed program's release pinned sooner records the
-# reason (``pinned_early_reason``); a Python package's release and the cut-off its packages were resolved before never
-# are.
+# compromised has time to be found first. A release of the Open Policy Agent or of a signed program that is pinned
+# sooner records the reason (``pinned_early_reason``); a Python package's release and the cut-off its packages were
+# resolved before never are.
 WAITING_PERIOD = timedelta(days=14)
 # A time the pin records: UTC, such as ``2026-11-19T14:59:52Z``, with the fraction of a second PyPI gives, if any.
 _PIN_TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?Z")
@@ -55,7 +55,8 @@ def pin_time(value: Any, where: str) -> datetime:
 
 def waited(earliest: Any, pinned_at: datetime, reason: str | None, where: str) -> None:
     """Refuse a time ``earliest`` less than ``WAITING_PERIOD`` before ``pinned_at``, unless a reason is recorded."""
-    if reason is None and pin_time(earliest, where) + WAITING_PERIOD > pinned_at:
+    published = pin_time(earliest, where)
+    if reason is None and published + WAITING_PERIOD > pinned_at:
         raise ValueError(
             f"PIN.json: {where} is less than {WAITING_PERIOD.days} days before pinned_at, and no reason is recorded"
         )

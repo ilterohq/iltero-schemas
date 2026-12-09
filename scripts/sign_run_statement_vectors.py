@@ -1,12 +1,14 @@
-"""Sign the run statement vectors again, with a new development key.
+"""Sign the run statement vectors again, each with the same development key as before.
 
-An ES256 signature is not a pure function of its input, so ``refresh_vectors.py`` cannot rebuild a signed vector.
-This script makes nine throwaway development keys, ``dev-run-statements`` of the development server,
+``refresh_vectors.py`` checks and digests the signed vectors but signs nothing; this script signs them. A key is
+worked out from its key id and a signature from what it signs (``vector_keys.py``), so signing again changes only the
+vectors whose content changed. It makes nine development keys, ``dev-run-statements`` of the development server,
 ``dev-operator-run-statements`` of the sample operator's, ``dev-audit-packages``, a key of the audit package
 purpose of the development server, ``dev-audit-packages-successor``, a later key of that purpose that re-issues an
 audit package, and ``dev-run-statements-successor`` and ``dev-run-statements-second-successor``, later keys of the
 development server that re-issue statements. It writes them as the keys of the development trust file
-``vectors/signing_keys/run_statements.json``, and forgets the private keys once they have signed:
+``vectors/signing_keys/run_statements.json``, and signs with them. A case that needs a key no trust file lists is
+signed with ``dev-unlisted``:
 
 - ``vectors/run_statements/<change type>/<record>.json``: the statement of each record of a tracked run under
   ``vectors/records``, as the server that opened the run would sign it when the run ended. Its subject is the record's
@@ -96,8 +98,7 @@ from iltero_schemas.vectors.vector_trust_sets import (
 
 ROOT = Path(__file__).resolve().parent.parent
 VECTORS = ROOT / "src" / "iltero_schemas" / "vectors"
-# The time the first three keys' status began, before every vector run ended: fixed, so signing again changes only the
-# keys and the signatures.
+# The time the first three keys' status began, before every vector run ended.
 VALID_FROM = "2026-01-01T00:00:00Z"
 
 
@@ -151,8 +152,12 @@ def _expected(case: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def main() -> int:
-    signer, operator, audit_package, audit_package_successor, successor, second_successor = (Signer() for _ in range(6))
-    run_list, run_list_successor, operator_run_list = (Signer() for _ in range(3))
+    signer, operator = Signer(RUN_STATEMENT_KEY_ID), Signer(OPERATOR_RUN_STATEMENT_KEY_ID)
+    audit_package, audit_package_successor = Signer(AUDIT_PACKAGE_KEY_ID), Signer(SUCCESSOR_AUDIT_PACKAGE_KEY_ID)
+    successor = Signer(SUCCESSOR_RUN_STATEMENT_KEY_ID)
+    second_successor = Signer(SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID)
+    run_list, run_list_successor = Signer(RUN_LIST_KEY_ID), Signer(SUCCESSOR_RUN_LIST_KEY_ID)
+    operator_run_list = Signer(OPERATOR_RUN_LIST_KEY_ID)
     keys: list[tuple[Signer, str, KeyPurpose, str, str]] = [
         (signer, RUN_STATEMENT_KEY_ID, "run_statement", DEVELOPMENT_SERVER, VALID_FROM),
         (operator, OPERATOR_RUN_STATEMENT_KEY_ID, "run_statement", OPERATOR_SERVER, VALID_FROM),
@@ -181,9 +186,9 @@ def main() -> int:
         for key, key_id, purpose, server, valid_from in sorted(keys, key=lambda named: named[1])
     ]
     trust_file = {"apiVersion": API_VERSION, "kind": TRUST_FILE_KIND, "keys": entries}
-    # The trust sets over the new keys, read before their trust file is written.
-    new_keys = {"signing_keys/run_statements.json": json.dumps(trust_file).encode("utf-8")}
-    trust_sets = vector_trust_sets(RUN_STATEMENT_TRUST_SETS, new_keys)
+    # The trust sets over these keys, read before their trust file is written.
+    trust_files = {"signing_keys/run_statements.json": json.dumps(trust_file).encode("utf-8")}
+    trust_sets = vector_trust_sets(RUN_STATEMENT_TRUST_SETS, trust_files)
     statements = {name: signer.envelope(payload_of({"record": name})) for name in tracked_records()}
     statements = statements_naming_run_lists(signer, statements)
     reissues = ReissueCases(signer, successor, second_successor)
@@ -247,7 +252,7 @@ def main() -> int:
         _write(package / "statements" / f"{name}.json", signed)
     _write(VECTORS / "audit_package_with_cited_files" / "statement.json", json.loads(sample.with_cited_files()))
     _write(VECTORS / "audit_package_reissues" / "cases.json", sample.reissue_cases())
-    package_trust_sets = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS, new_keys)
+    package_trust_sets = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS, trust_files)
     _write(
         VECTORS / "audit_packages_invalid" / "signed_cases.json",
         audit_package_signed_cases(sample, signer, package_trust_sets),
@@ -264,7 +269,7 @@ def main() -> int:
         signers,
         statements,
         reissues,
-        vector_trust_sets(RUN_LIST_TRUST_SETS, new_keys),
+        vector_trust_sets(RUN_LIST_TRUST_SETS, trust_files),
         trust_sets,
         package_trust_sets,
     ).items():

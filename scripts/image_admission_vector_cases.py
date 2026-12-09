@@ -8,6 +8,7 @@ thing of it, and one fails two checks to show that the first decides.
 
 from __future__ import annotations
 
+import copy
 import json
 from collections.abc import Mapping
 from typing import Any
@@ -41,6 +42,8 @@ BUILD = "image/tracked_run_build.json"
 SCAN = "image/tracked_run_external_scan.json"
 DEPLOY = "image/tracked_run_deploy_rolled_out.json"
 LOCAL_BUILD = "image/local_run_build.json"
+# The second unit of the two-unit build, whose record no case holds: its statement lists it beside the build's unit.
+SECOND_UNIT = "worker"
 # What the server says of the policy results of a build it could not decide again.
 UNDECIDED = "server_could_not_evaluate"
 BASE_EXPECTATIONS: dict[str, Any] = {
@@ -160,6 +163,18 @@ class _Cases:
         self.cases.append(case)
 
 
+def _with_a_second_unit(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
+    """The run built a second unit, ``SECOND_UNIT``, in the same job as the first: its stages are the first unit's,
+    with a record of its own (one no vector holds) that counts, and its subject names that record."""
+    record = digest_of(f"the record of the unit {SECOND_UNIT}")
+    second = copy.deepcopy(predicate["units"][0]) | {"unit": SECOND_UNIT}
+    for stage in second["stages"]:
+        stage["accepted_records"] = [stand_in_record(record, counts=True, decided_again="same_results")]
+    predicate["units"].append(second)
+    predicate["run"]["units"].append(SECOND_UNIT)
+    subjects.append({"name": SECOND_UNIT, "digest": {"sha256": record.removeprefix("sha256:")}})
+
+
 def _allowed_definition() -> dict[str, Any]:
     """The pipeline definition the build's job ran from, as an allowed entry: the file at its Git reference."""
     build = _document(BUILD)
@@ -201,6 +216,11 @@ def admission_cases(
         expectations=strict,
     )
     made.add("admitted_with_no_pipeline_definitions_or_assertions_named", "admitted")
+    made.add(
+        "admitted_from_a_run_of_two_units",
+        "admitted",
+        envelope=signer.envelope(payload_of({"record": BUILD}, _with_a_second_unit)),
+    )
     made.add("attached_record_of_another_artifact_type", "attached_record_unreadable", artifact_type="text/plain")
     gaps = build_with_gaps_in_its_evidence(_document(BUILD))
     made.add("record_that_is_not_the_layer_the_manifest_names", "record_unreadable", record=gaps, manifest_of=BUILD)

@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:20860afa6a34ac07692ee8593d31df405154268fe5779f3439f4374d8c3e18c6"
+    "digest": "sha256:9fa63064b48cd1d84e3adc2cf4fb0e8df6948c9e1e2a338bc475d6f1f5b3aeda"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,13 +23,14 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:c2307e9ecdb7a812b8762dc7ba014b914b9e4b26dd5b91eed84ff52299993eef",
+    "digest": "sha256:b44321aa467c5c9e945ab2c711043e0d0ed6dc6e79b3804daae355d340973105",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
       "ending_reason": "idle",
       "latest_attempt_as_read": {
         "state": "failed",
+        "not_read_because": null,
         "attempt": 1,
         "read_at": "2026-11-25T06:45:00.000Z"
       },

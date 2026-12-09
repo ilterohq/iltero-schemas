@@ -16,6 +16,7 @@ from iltero_schemas.models.common.commit_review import (
     CommitReviewOutcome,
     CommitsNotReviewed,
     HeadCommitBeforeReviewStartingPoint,
+    ReviewStartingPoint,
     ReviewStartingPointNotInHistory,
 )
 from iltero_schemas.vectors import VECTORS
@@ -86,6 +87,18 @@ def test_an_outcome_carries_no_field_of_another() -> None:
         REVIEW.validate_python({**SERVED, "outcome": "reviewed"})
     with pytest.raises(ValidationError, match="Extra inputs are not permitted"):
         REVIEW.validate_python({**READING, "outcome": "no_review_starting_point", "review_starting_point": START})
+
+
+def test_a_review_starting_point_is_set_by_an_iltero_user() -> None:
+    assert START["set_by"]["provider"] == "iltero_user_id"
+    assert ReviewStartingPoint.model_validate(START).set_by.id == START["set_by"]["id"]
+
+
+@pytest.mark.parametrize("provider", ["github", "iltero"])
+def test_a_review_starting_point_set_by_an_account_instead_of_an_iltero_user_is_refused(provider: str) -> None:
+    set_by = {"provider": provider, "id": START["set_by"]["id"]}
+    with pytest.raises(ValidationError, match="iltero_user_id"):
+        ReviewStartingPoint.model_validate({**START, "set_by": set_by})
 
 
 def test_the_commits_not_reviewed_are_listed_once_each_sorted() -> None:

@@ -13,6 +13,7 @@ from iltero_schemas.statement.reasons import INDEPENDENT_APPROVAL_BY_THE_RUN_OR_
 from tests.statements import DEPLOYED, Edit, compare_with_statement, record_of
 
 APPROVER = "4420001"
+ILTERO_USER_ID = "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
 RUN = "the run's starter"
 ATTEMPT = "the starter of the attempt the approval is for"
 MARKER = {"__unknown": True, "reason": "not_supplied_by_the_server"}
@@ -116,7 +117,8 @@ def test_an_approval_the_server_could_not_tell_from_the_starters_does_not_differ
 
 
 def test_a_review_in_iltero_is_not_compared() -> None:
-    in_iltero = {**_approvals()[0], "actor": {"provider": "iltero", "id": APPROVER, "account_kind": "user"}}
+    actor = {"provider": "iltero_user_id", "id": ILTERO_USER_ID, "account_kind": "user"}
+    in_iltero = {**_approvals()[0], "actor": actor}
     car = _with_approvals([in_iltero])
     assert _sentences(_both(_run_started_by(_named(APPROVER)), _attempts_started_by(_named(APPROVER))), car) == []
 

@@ -69,12 +69,12 @@ from typing import Annotated, ClassVar, Literal
 
 from pydantic import Field, model_validator
 
-from iltero_schemas.models.common.accounts import Actor
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY, IMAGE_DEPLOY_ACTIVITY, ActivityName
 from iltero_schemas.models.common.commit_writers import WrittenBy, check_reviewed_writers, check_written_by
 from iltero_schemas.models.common.fields import Commit, Count, Digest, Timestamp, Uuid, parse_timestamp
 from iltero_schemas.models.common.git import GitRepository
+from iltero_schemas.models.common.iltero_user import IlteroUser
 from iltero_schemas.models.common.server_held_parts import Text
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.image.deploy import AcceptedBuild
@@ -105,10 +105,11 @@ NotReviewedReason = Literal[
 
 
 class ReviewStartingPoint(StrictModel):
-    """The commit an administrator recorded as the review starting point: who set it, when, and why."""
+    """The commit an administrator recorded as the review starting point: who set it, when, and why. ``set_by`` is the
+    Iltero user who set it, by their Iltero user id in the organization."""
 
     commit: Commit
-    set_by: Actor
+    set_by: IlteroUser
     set_at: Timestamp
     reason: Text
 

@@ -115,6 +115,11 @@ MISSING: list[tuple[str, Change, str]] = [
         "latest_attempt_states has no entry for not_read",
     ),
     (
+        "latest_attempt_not_read_because",
+        lambda d: d["latest_attempt_not_read_because"].pop("ci_system_not_asked"),
+        "latest_attempt_not_read_because has no entry for ci_system_not_asked",
+    ),
+    (
         "verification_state",
         lambda d: d["verification_states"].pop("claimed_by_record"),
         "verification_states has no entry for claimed_by_record",
@@ -243,6 +248,11 @@ EXTRA: list[tuple[str, Change, str]] = [
         "latest_attempt_state",
         lambda d: d["latest_attempt_states"].update(stray=SENTENCE),
         "latest_attempt_states has an entry for stray",
+    ),
+    (
+        "latest_attempt_not_read_because",
+        lambda d: d["latest_attempt_not_read_because"].update(stray=SENTENCE),
+        "latest_attempt_not_read_because has an entry for stray",
     ),
     (
         "verification_result",

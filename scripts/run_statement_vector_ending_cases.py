@@ -9,7 +9,7 @@ from typing import Any, NamedTuple, get_args
 from run_statement_vector_builders import DEPLOYED, IMAGE, Case, Edit, differs, ended_for, refused, sets
 from run_statement_vector_refusal_cases import holds_no_unit
 
-from iltero_schemas.models.common.run_end import AttemptState
+from iltero_schemas.models.common.run_end import AttemptState, NotReadBecause
 from iltero_schemas.vectors.vector_run_statements import days_after
 
 POST_VERIFY = "iac/tracked_run_post_verify.json"
@@ -25,6 +25,7 @@ MUST_READ = (
     "a run statement holds the server's reading of the latest attempt exactly when the run ended for a reason that "
     "rests on it"
 )
+NAMES_REASON = "a reading names why it was not read exactly when the server did not read it"
 NAMES_ATTEMPT = "a reading names its attempt and the time it was read exactly when the server read it"
 BETWEEN = "the server read the latest attempt no earlier than the run opened and no later than it ended"
 NOT_A_STATEMENT = "payload_not_a_run_statement"
@@ -41,12 +42,23 @@ class EndingCases(NamedTuple):
     valid_image: list[Case]
 
 
-def _read(state: str, attempt: int | None = 1, read_at: str | None = None) -> Edit:
-    """The run's reading names ``state``, ``attempt`` and ``read_at`` (when the run ended, for None)."""
+def _read(
+    state: str,
+    attempt: int | None = 1,
+    read_at: str | None = None,
+    not_read_because: NotReadBecause | None = None,
+) -> Edit:
+    """The run's reading names ``state``, ``attempt``, ``read_at`` (when the run ended, for None) and the reason it was
+    not read."""
 
     def edit(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
         when = read_at or predicate["run"]["ended_at"]
-        predicate["run"]["latest_attempt_as_read"] = {"state": state, "attempt": attempt, "read_at": when}
+        predicate["run"]["latest_attempt_as_read"] = {
+            "state": state,
+            "not_read_because": not_read_because,
+            "attempt": attempt,
+            "read_at": when,
+        }
 
     return edit
 
@@ -130,6 +142,29 @@ def ending_cases(signed: Callable[..., dict[str, Any]]) -> EndingCases:
             _read("not_read", 1, None),
             NAMES_ATTEMPT,
         ),
+        not_a_statement(
+            "statement_naming_no_reason_for_a_reading_the_server_did_not_make",
+            sets(
+                {
+                    f"{READING}/not_read_because": None,
+                    f"{READING}/state": "not_read",
+                    f"{READING}/attempt": None,
+                    f"{READING}/read_at": None,
+                }
+            ),
+            NAMES_REASON,
+        ),
+        not_a_statement(
+            "statement_naming_a_reason_for_a_reading_the_server_made",
+            _read("failed", 1, None, "ci_system_not_asked"),
+            NAMES_REASON,
+        ),
+        not_a_statement(
+            "statement_naming_a_reason_the_contract_does_not_name",
+            sets({f"{READING}/not_read_because": "ci_system_was_asleep"}),
+            "Input should be 'ci_system_not_asked', 'ci_system_gave_no_usable_answer', "
+            "'repository_connection_ended' or 'token_issued_after_reading'",
+        ),
         not_a_statement("statement_naming_a_reading_after_the_run_ended", _read("failed", 1, AFTER_THE_RUN), BETWEEN),
         not_a_statement(
             "statement_naming_a_reading_before_the_run_opened", _read("failed", 1, BEFORE_THE_RUN), BETWEEN
@@ -166,7 +201,11 @@ def ending_cases(signed: Callable[..., dict[str, Any]]) -> EndingCases:
         ),
     ]
     reasons: list[tuple[str, Edit, dict[str, Any]]] = [
-        (f"statement_of_an_idle_run_reading_the_latest_attempt_as_{state}", ended_for("idle", state), deployed)
+        (
+            f"statement_of_an_idle_run_reading_the_latest_attempt_as_{state}",
+            ended_for("idle", state, "ci_system_not_asked" if state == "not_read" else None),
+            deployed,
+        )
         for state in get_args(AttemptState)
     ]
     reasons += [
@@ -178,12 +217,27 @@ def ending_cases(signed: Callable[..., dict[str, Any]]) -> EndingCases:
         ),
         (
             "statement_of_a_run_abandoned_for_a_revoked_bundle_key_that_the_server_did_not_read",
-            ended_for("bundle_key_revoked", "not_read"),
+            ended_for("bundle_key_revoked", "not_read", "ci_system_not_asked"),
+            deployed,
+        ),
+        (
+            "statement_of_an_idle_run_whose_ci_system_gave_no_usable_answer",
+            ended_for("idle", "not_read", "ci_system_gave_no_usable_answer"),
+            deployed,
+        ),
+        (
+            "statement_of_a_run_too_old_whose_repository_connection_had_ended",
+            ended_for("too_old", "not_read", "repository_connection_ended"),
+            deployed,
+        ),
+        (
+            "statement_of_an_idle_run_read_before_its_last_token_was_issued",
+            ended_for("idle", "not_read", "token_issued_after_reading"),
             deployed,
         ),
         (
             "statement_of_a_run_that_became_production_that_the_server_did_not_read",
-            ended_for("environment_became_production", "not_read"),
+            ended_for("environment_became_production", "not_read", "ci_system_not_asked"),
             deployed,
         ),
         ("statement_of_a_run_a_later_attempt_superseded", ended_for("attempt_superseded"), deployed),

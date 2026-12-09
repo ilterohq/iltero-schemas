@@ -182,7 +182,7 @@ def test_a_refused_record_names_the_contract_version_it_was_refused_under() -> N
 def test_an_abandoned_run_with_no_unit_lists_the_uploads_it_refused_whose_token_named_no_unit() -> None:
     def no_unit(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         subjects.clear()
-        unread = {"state": "not_read", "attempt": None, "read_at": None}
+        unread = {"state": "not_read", "not_read_because": "ci_system_not_asked", "attempt": None, "read_at": None}
         predicate["run"].update(
             units=[], run_started_by=None, ending="abandoned", ending_reason="idle", latest_attempt_as_read=unread
         )

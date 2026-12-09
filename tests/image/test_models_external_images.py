@@ -25,7 +25,7 @@ from iltero_schemas.models.image.external_images import AcceptedExternalImage, s
 from tests.conftest import VECTORS
 
 MARKER = {"__unknown": True, "reason": "not_supplied_by_the_server"}
-OTHER_USER = {"provider": "iltero_pseudonym", "id": "8f3b2c74-5e6d-5081-8c9d-1e2f3a4b5c6d"}
+OTHER_USER = {"provider": "iltero_user_id", "id": "8f3b2c74-5e6d-5081-8c9d-1e2f3a4b5c6d"}
 
 
 def _record(name: str) -> dict[str, Any]:
@@ -70,7 +70,9 @@ def test_an_accepted_external_image_names_its_image_two_users_and_the_times_it_h
 
 
 def test_an_external_image_is_accepted_by_someone_other_than_who_asked_for_it() -> None:
-    _refused({"approved_by": ACCEPTANCE["requested_by"]}, "accepted by someone other than who asked for it")
+    _refused(
+        {"approved_by": ACCEPTANCE["requested_by"]}, "accepted by an Iltero user other than the one who asked for it"
+    )
 
 
 def test_an_accepted_external_image_expires_after_it_is_approved() -> None:

@@ -17,7 +17,8 @@ from iltero_schemas.admission import (
     AdmissionExpectations,
     admit_image,
 )
-from iltero_schemas.admission.image.decision import SENTENCES, _check_listing, _check_plan_stage, _RefusedError
+from iltero_schemas.admission.image.attached_layers import AttachedLayersRefusedError, check_build_listed, plan_stage_of
+from iltero_schemas.admission.image.decision import SENTENCES
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.coverage import Coverage, stage_outcome
@@ -401,9 +402,10 @@ def _without(verified: VerifiedRunStatement[TrustedKey], **units: Any) -> Verifi
 
 
 def _refusal_of_the_plan_stage(verified: VerifiedRunStatement[TrustedKey], car: CAR, record_digest: str) -> str:
-    expectations = expectations_of(CASES["admitted_by_the_index_digest"]["expectations"])
-    with pytest.raises(_RefusedError) as refused:
-        _check_plan_stage(car, verified, record_digest, expectations)
+    """The reason the plan stage lookup the check of the attached layers makes, and admission with it, refuses ``car``
+    with ``verified``."""
+    with pytest.raises(AttachedLayersRefusedError) as refused:
+        plan_stage_of(car, verified, record_digest)
     return refused.value.reason
 
 
@@ -427,9 +429,9 @@ def test_a_plan_stage_that_accepted_no_record_with_the_digest_lists_no_record_th
 
 def test_a_record_whose_digest_is_not_the_one_the_manifest_names_is_not_the_record_that_counts() -> None:
     car, verified, record_digest = _read_case("admitted_by_the_index_digest")
-    _check_listing(car, verified, TRUST_SETS["development"], record_digest)
-    with pytest.raises(_RefusedError) as refused:
-        _check_listing(car, verified, TRUST_SETS["development"], "sha256:" + "0" * 64)
+    check_build_listed(car, verified, TRUST_SETS["development"], record_digest)
+    with pytest.raises(AttachedLayersRefusedError) as refused:
+        check_build_listed(car, verified, TRUST_SETS["development"], "sha256:" + "0" * 64)
     assert (refused.value.reason, refused.value.sentence) == (
         "not_the_record_that_counts",
         SENTENCES["not_the_record_that_counts"],

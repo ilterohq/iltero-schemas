@@ -239,11 +239,8 @@ def admission_cases(
     )
     record_digest = digest(canonical_bytes(_document(BUILD)))
     earlier = stand_in_record(record_digest, counts=False, decided_again="same_results")
-    made.add(
-        "an_earlier_copy_a_later_record_replaced",
-        "not_the_record_that_counts",
-        envelope=signer.envelope(payload_of({"record": BUILD}, final_is(OTHER_DIGEST, also=[earlier]))),
-    )
+    earlier_copy = signer.envelope(payload_of({"record": BUILD}, final_is(OTHER_DIGEST, also=[earlier])))
+    made.add("an_earlier_copy_a_later_record_replaced", "not_the_record_that_counts", envelope=earlier_copy)
     unanswered = {"unit": made.unit, "stage": "plan", "assertion": _document(BUILD)["events"][0]["assertion"]["id"]}
     made.add(
         "run_left_a_result_unanswered",
@@ -307,5 +304,11 @@ def admission_cases(
         record=failed,
         envelope=failed_statement,
         expectations={**BASE_EXPECTATIONS, "allowed_sources": [other_source]},
+    )
+    made.add(
+        "the_check_of_the_attached_layers_decides_before_the_server",
+        "not_the_record_that_counts",
+        envelope=earlier_copy,
+        expectations={**BASE_EXPECTATIONS, "server": "other.example"},
     )
     return made.cases

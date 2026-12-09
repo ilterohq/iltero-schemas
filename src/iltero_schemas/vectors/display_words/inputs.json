@@ -388,18 +388,18 @@
       "values": {}
     },
     {
-      "name": "audit_package_does_not_prove_every_run",
-      "entry": "/audit_package/does_not_prove/0",
+      "name": "audit_package_does_not_show_every_run",
+      "entry": "/audit_package/does_not_show/0",
       "values": {}
     },
     {
-      "name": "audit_package_does_not_prove_compliance",
-      "entry": "/audit_package/does_not_prove/4",
+      "name": "audit_package_does_not_show_compliance",
+      "entry": "/audit_package/does_not_show/4",
       "values": {}
     },
     {
-      "name": "audit_package_does_not_prove_earlier_records",
-      "entry": "/audit_package/does_not_prove/5",
+      "name": "audit_package_does_not_show_earlier_records",
+      "entry": "/audit_package/does_not_show/5",
       "values": {}
     },
     {
@@ -567,6 +567,11 @@
     {
       "name": "latest_attempt_not_read",
       "entry": "/latest_attempt_states/not_read",
+      "values": {}
+    },
+    {
+      "name": "latest_attempt_not_read_because_the_ci_system_was_not_asked",
+      "entry": "/latest_attempt_not_read_because/ci_system_not_asked",
       "values": {}
     },
     {

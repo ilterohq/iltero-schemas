@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:20860afa6a34ac07692ee8593d31df405154268fe5779f3439f4374d8c3e18c6"
+    "digest": "sha256:9fa63064b48cd1d84e3adc2cf4fb0e8df6948c9e1e2a338bc475d6f1f5b3aeda"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,13 +23,14 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:f5964804d3d8652b9352353c991bf22e855c7e73b027695eb2874cc23fbadc8b",
+    "digest": "sha256:f0fbde199f13c80bff683e562dc646972bd93de51609ca8faf850c2709af53ca",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
       "ending_reason": "idle",
       "latest_attempt_as_read": {
         "state": "failed",
+        "not_read_because": null,
         "attempt": 1,
         "read_at": "2026-11-25T06:45:00.000Z"
       },
@@ -42,7 +43,7 @@
       "exceptions_approved_by_the_run_starter": "recorded"
     },
     "replaces": {
-      "digest": "sha256:f310fde935b10820a3695d33bc046c8382f4956a910811a780bf98fa0c9678a9",
+      "digest": "sha256:4a4011d4ec892b4523ee437b205b2596c8ea63130ad76539f6d042427f857aee",
       "key_id": "dev-run-statements",
       "reason": "signing_key_revoked",
       "reissued_at": "2026-11-27T12:00:00Z"

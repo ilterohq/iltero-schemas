@@ -4,7 +4,7 @@ without its pipeline's close or on a reading of the pipeline, how the CI run's l
 ``ending_reason`` is a closed list, one sentence each, and each reason belongs to one ending: a closed run names a
 closed reason, an abandoned run an abandoned one. ``latest_attempt_as_read`` is the server's reading of the CI system,
 never the pipeline's word; a verifier checks only that it is consistent with the statement, not what the CI system
-answered.
+answered, and not the reason a reading names for holding none.
 """
 
 from __future__ import annotations
@@ -65,14 +65,30 @@ REASONS_WITH_A_READING: Final[frozenset[RunEndingReason]] = frozenset(
 AttemptState = Literal["not_finished", "succeeded", "failed", "cancelled", "ended_otherwise", "not_read"]
 # The state of a reading in which the server read nothing: it names no attempt and no time.
 NOT_READ: Final[AttemptState] = "not_read"
+# Why the server holds no reading. Each reading names the one reason that applies.
+NotReadBecause = Literal[
+    # The server ended the run without asking the CI system how the latest attempt stood.
+    "ci_system_not_asked",
+    # The server asked the CI system how the latest attempt stood and got no answer it could use: no answer, an
+    # answer it could not read, or an answer about an earlier attempt than one the run had already issued a token to.
+    "ci_system_gave_no_usable_answer",
+    # The repository's connection to the organization had ended, so the server could not ask. A reading whose
+    # connection had ended always names this reason.
+    "repository_connection_ended",
+    # The server read the latest attempt before it issued the run's last token, so it did not keep that reading; this
+    # reason applies even when that reading was itself about an earlier attempt.
+    "token_issued_after_reading",
+]
 
 
 class LatestAttemptAsRead(StrictModel):
     """How the latest attempt of its CI run stood when the server read it from the CI system as it ended
     the run: its state and, when the server read it, the attempt's number and the server's time when it read it. The
-    server's reading, never the pipeline's word. A ``not_read`` reading names no attempt and no time."""
+    server's reading, never the pipeline's word. A ``not_read`` reading names no attempt and no time, and names why the
+    server read nothing (``not_read_because``); any other reading names no such reason."""
 
     state: AttemptState
+    not_read_because: NotReadBecause | None
     attempt: Annotated[int, Field(ge=1, le=INT_MAX)] | None
     read_at: Timestamp | None
 
@@ -81,6 +97,8 @@ class LatestAttemptAsRead(StrictModel):
         read = self.state != NOT_READ
         if (self.attempt is not None) != read or (self.read_at is not None) != read:
             raise ValueError("a reading names its attempt and the time it was read exactly when the server read it")
+        if (self.not_read_because is not None) != (self.state == NOT_READ):
+            raise ValueError("a reading names why it was not read exactly when the server did not read it")
         return self
 
 
@@ -200,10 +218,12 @@ def check_latest_attempt_as_read(
     run: StatementRun, jobs: Sequence[CiRunSource], tokens_issued_at: Sequence[str]
 ) -> None:
     """Raise ``ValueError`` unless the reading of ``run`` agrees with its stages: it names a CI run, so a run with no
-    stage holds only a ``not_read`` reading; its attempt is no lower than the highest attempt of any stage's job; and
-    it was read no earlier than any token was issued (``tokens_issued_at``, one per stage)."""
+    stage holds only a ``not_read`` reading, for any reason; its attempt is no lower than the highest attempt of any
+    stage's job; and it was read no earlier than any token was issued (``tokens_issued_at``, one per stage)."""
     reading = run.latest_attempt_as_read
-    if reading is None or reading.read_at is None or reading.attempt is None:
+    if reading is None:
+        return
+    if reading.read_at is None or reading.attempt is None:
         return
     if not jobs:
         raise ValueError("a statement with no stage names no CI run, so the server read no attempt of it")

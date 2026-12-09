@@ -1028,7 +1028,25 @@
       ]
     },
     "not_read": {
-      "text": "The server did not or could not read how the latest attempt of its CI run stood.",
+      "text": "The server holds no reading of how the latest attempt of its CI run stood.",
+      "placeholders": []
+    }
+  },
+  "latest_attempt_not_read_because": {
+    "ci_system_not_asked": {
+      "text": "The server ended the run without asking the CI system how the latest attempt stood.",
+      "placeholders": []
+    },
+    "ci_system_gave_no_usable_answer": {
+      "text": "The server asked the CI system how the latest attempt stood and got no answer it could use: no answer, an answer it could not read, or an answer about an earlier attempt than one the run had already issued a token to.",
+      "placeholders": []
+    },
+    "repository_connection_ended": {
+      "text": "The repository's connection to the organization had ended, so the server could not ask the CI system.",
+      "placeholders": []
+    },
+    "token_issued_after_reading": {
+      "text": "The server read the latest attempt before it issued the run's last token, so it did not keep that reading.",
       "placeholders": []
     }
   },
@@ -2981,7 +2999,7 @@
       "text": "Verifying an audit package checks that its list of files is signed by a key trusted for audit packages, that the archive holds exactly the listed files with their digests and sizes, and, for each run, that its run statement verifies, the run ended inside the package's period, its run statement names the package's server and organization, and each unit folder holds the record the statement names for that unit. A run or record is shown to hold only where its own lines report no problem.",
       "placeholders": []
     },
-    "does_not_prove": [
+    "does_not_show": [
       {
         "text": "Verifying an audit package does not show that the package holds every run the server listed as ended in that period with a run statement. A run list shows only the runs the server says it opened.",
         "placeholders": []
@@ -3110,7 +3128,7 @@
       "text": "Verifying run lists checks that each is signed by a key trusted for run lists, that the run lists given are of one organization and server, that every month between the earliest and the latest is held, that each names the run list before it by its content digest, that the evidence ledger heads they name do not contradict each other, and that a run open at a month's end or opened before it is listed in the month next to it. Given run statements and records, it checks each against the run list of its month.",
       "placeholders": []
     },
-    "does_not_prove": [
+    "does_not_show": [
       {
         "text": "A run list shows the runs the server says it opened. A change made outside a run the server opened is not listed; test the list against another source, such as your cloud provider's audit log.",
         "placeholders": []

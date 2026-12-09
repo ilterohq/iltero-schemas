@@ -51,7 +51,10 @@ def holds_no_unit(ending: str, *, refused_records: int = 0, refused_uploads: int
     def edit(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
         record_digest = "sha256:" + subjects.pop()["digest"]["sha256"]
         predicate["run"].update(units=[], run_started_by=None)
-        ended_for(ENDING_REASONS[ending], "not_read" if ending == "abandoned" else None)(predicate, subjects)
+        if ending == "abandoned":
+            ended_for(ENDING_REASONS[ending], "not_read", "ci_system_not_asked")(predicate, subjects)
+        else:
+            ended_for(ENDING_REASONS[ending])(predicate, subjects)
         predicate["units"] = []
         gaps = predicate["gaps"]
         gaps["stages_never_accepted"] = [

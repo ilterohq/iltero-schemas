@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 import unicodedata
+from typing import Any
 
 import pytest
 from pydantic import TypeAdapter, ValidationError
@@ -11,6 +12,7 @@ from pydantic import TypeAdapter, ValidationError
 from iltero_schemas.models.common.assertion import CONTROL_CHARACTERS
 from iltero_schemas.models.common.device_names import is_windows_device_name
 from iltero_schemas.models.common.fields import (
+    BoundedObject,
     DirectoryPath,
     FileName,
     GitObjectId,
@@ -197,3 +199,11 @@ def test_a_name_windows_reserves_for_a_device_is_one_in_any_case_with_or_without
 @pytest.mark.parametrize("value", ["", "a", "com10", "console", "lpt", "xcon", "a.con", "conn.txt"])
 def test_a_name_that_is_not_reserved_for_a_device_is_not_one(value: str) -> None:
     assert not is_windows_device_name(value)
+
+
+def test_observations_nested_deeper_than_python_allows_nested_calls_are_refused() -> None:
+    nested: dict[str, Any] = {}
+    for _ in range(sys.getrecursionlimit()):
+        nested = {"a": nested}
+    with pytest.raises(ValidationError, match="must not nest deeper than 4"):
+        TypeAdapter(BoundedObject).validate_python(nested)

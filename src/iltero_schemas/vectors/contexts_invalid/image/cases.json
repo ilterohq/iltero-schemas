@@ -57,8 +57,8 @@
         "review_starting_point": {
           "commit": "0b5f2d9000000000000000000000000000000000",
           "set_by": {
-            "provider": "iltero",
-            "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            "provider": "iltero_user_id",
+            "id": "6d0e9b52-7a41-4c3f-9e85-2b1f0c7a4d93"
           },
           "set_at": "2026-09-01T08:00:00Z",
           "reason": "Branch protection required reviews from this commit on."
@@ -459,11 +459,11 @@
         ],
         "reason": "A vendor's image the environment runs as shipped.",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
         },
         "approved_at": "2026-10-01T09:00:00Z",
@@ -543,11 +543,11 @@
         ],
         "reason": "A vendor's image the environment runs as shipped.",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
         },
         "approved_at": "2026-10-01T09:00:00Z",
@@ -627,11 +627,11 @@
         ],
         "reason": "A vendor's image the environment runs as shipped.",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
         },
         "approved_at": "2026-10-01T09:00:00Z",
@@ -711,11 +711,11 @@
         ],
         "reason": "A vendor's image the environment runs as shipped.",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
         },
         "approved_at": "2026-10-01T09:00:00Z",
@@ -729,7 +729,7 @@
       }
     },
     "remove": [],
-    "message": "an external image is accepted by someone other than who asked for it"
+    "message": "an external image is accepted by an Iltero user other than the one who asked for it"
   },
   {
     "name": "image_deploy_input_whose_accepted_external_image_expires_before_its_approval",
@@ -795,11 +795,11 @@
         ],
         "reason": "A vendor's image the environment runs as shipped.",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
         },
         "approved_at": "2026-10-01T09:00:00Z",
@@ -879,11 +879,11 @@
         ],
         "reason": "A vendor's image the environment runs as shipped.",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
         },
         "approved_at": "2026-10-01T09:00:00Z",
@@ -963,11 +963,11 @@
         ],
         "reason": "A vendor's image the environment runs as shipped.",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
         },
         "approved_at": "2026-10-01T09:00:00Z",
@@ -1044,11 +1044,11 @@
         ],
         "reason": "A vendor's image the environment runs as shipped.",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
         },
         "approved_at": "2026-10-01T09:00:00Z",
@@ -1112,11 +1112,11 @@
         ],
         "reason": "A vendor's image the environment runs as shipped.",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
         },
         "approved_at": "2026-10-01T09:00:00Z",
@@ -1180,11 +1180,11 @@
         ],
         "reason": "A vendor's image the environment runs as shipped.",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
         },
         "approved_at": "2026-10-01T09:00:00Z",
@@ -1244,11 +1244,11 @@
         ],
         "reason": "A vendor's image the environment runs as shipped.",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c"
         },
         "approved_at": "2026-10-01T09:00:00Z",
@@ -1403,7 +1403,7 @@
         "approved_at": "2026-10-01T09:00:00Z",
         "approved_by": {
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c",
-          "provider": "iltero_pseudonym"
+          "provider": "iltero_user_id"
         },
         "approver_and_run_starter": "different_users",
         "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
@@ -1415,7 +1415,7 @@
         "repository": "127.0.0.1:5000/acme/wolfi-base-single-platform",
         "requested_by": {
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b",
-          "provider": "iltero_pseudonym"
+          "provider": "iltero_user_id"
         },
         "scan": {
           "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
@@ -1616,7 +1616,7 @@
         "approved_at": "2026-10-01T09:00:00Z",
         "approved_by": {
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c",
-          "provider": "iltero_pseudonym"
+          "provider": "iltero_user_id"
         },
         "approver_and_run_starter": "different_users",
         "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
@@ -1628,7 +1628,7 @@
         "repository": "127.0.0.1:5000/acme/wolfi-base-single-platform",
         "requested_by": {
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b",
-          "provider": "iltero_pseudonym"
+          "provider": "iltero_user_id"
         },
         "scan": {
           "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
@@ -1832,7 +1832,7 @@
         "approved_at": "2026-10-01T09:00:00Z",
         "approved_by": {
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c",
-          "provider": "iltero_pseudonym"
+          "provider": "iltero_user_id"
         },
         "approver_and_run_starter": "different_users",
         "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
@@ -1856,7 +1856,7 @@
         "repository": "127.0.0.1:5000/acme/wolfi-base-single-platform",
         "requested_by": {
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b",
-          "provider": "iltero_pseudonym"
+          "provider": "iltero_user_id"
         },
         "scan": {
           "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
@@ -2057,7 +2057,7 @@
         "approved_at": "2026-10-01T09:00:00Z",
         "approved_by": {
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c",
-          "provider": "iltero_pseudonym"
+          "provider": "iltero_user_id"
         },
         "approver_and_run_starter": "different_users",
         "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
@@ -2069,7 +2069,7 @@
         "repository": "127.0.0.1:5000/acme/wolfi-base-single-platform",
         "requested_by": {
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b",
-          "provider": "iltero_pseudonym"
+          "provider": "iltero_user_id"
         },
         "scan": {
           "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
@@ -2225,7 +2225,7 @@
         "approved_at": "2026-10-01T09:00:00Z",
         "approved_by": {
           "id": "7e2a1b63-4d5c-5f70-9b8c-0d1e2f3a4b5c",
-          "provider": "iltero_pseudonym"
+          "provider": "iltero_user_id"
         },
         "approver_and_run_starter": "different_users",
         "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",
@@ -2237,7 +2237,7 @@
         "repository": "127.0.0.1:5000/acme/wolfi-base-single-platform",
         "requested_by": {
           "id": "6d1f0a52-3c4b-5e6f-8a7b-9c0d1e2f3a4b",
-          "provider": "iltero_pseudonym"
+          "provider": "iltero_user_id"
         },
         "scan": {
           "digest": "sha256:3a0e3986bfbde3f84ba4a15d040b5036038e341a5b735500736d429d0f924807",

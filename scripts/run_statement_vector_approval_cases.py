@@ -16,6 +16,8 @@ RUN_STARTER = "/run/run_started_by"
 APPROVALS = "/stages/pre_deploy/approvals"
 # The account every statement of the vectors names as the run's starter and as the starter of its attempts, and another.
 STARTER = "4410001"
+# An Iltero user, named by their Iltero user id in the organization.
+ILTERO_USER_ID = "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
 ANOTHER_STARTER = "4410002"
 # The account that approved the deployed record's CI deployment review, which no statement names as a starter.
 APPROVER = "4420001"
@@ -107,12 +109,12 @@ def approval_cases(signed: Callable[..., dict[str, Any]]) -> ApprovalCases:
             ),
             not_a_statement(
                 "statement_naming_a_run_starter_outside_its_ci_systems_namespace",
-                sets({RUN_STARTER: _named(STARTER, "iltero")}),
+                sets({RUN_STARTER: _named(ILTERO_USER_ID, "iltero_user_id")}),
                 f"a run statement names who started the run {namespace}",
             ),
             not_a_statement(
                 "statement_naming_an_attempt_starter_outside_its_ci_systems_namespace",
-                sets({"/units/0/stages/0/ci_job/attempt_started_by": _named(STARTER, "iltero")}),
+                sets({"/units/0/stages/0/ci_job/attempt_started_by": _named(ILTERO_USER_ID, "iltero_user_id")}),
                 f"a CI job names who started its attempt {namespace}",
             ),
         ],

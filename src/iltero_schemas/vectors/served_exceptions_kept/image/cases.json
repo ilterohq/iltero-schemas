@@ -132,7 +132,7 @@
             "approved_at": "2026-10-30T14:12:00Z",
             "approved_by": {
               "id": "3a9e2b7c-1d4f-4c6a-8e5b-9d0c1f2e3a4b",
-              "provider": "iltero_pseudonym"
+              "provider": "iltero_user_id"
             },
             "approver_and_run_starter": "different_users",
             "expires_at": "2027-02-01T00:00:00Z",
@@ -140,7 +140,7 @@
             "reason": "The fixed package ships in the next base image, due within the month.",
             "requested_by": {
               "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b",
-              "provider": "iltero_pseudonym"
+              "provider": "iltero_user_id"
             },
             "requester_and_run_starter": "different_users",
             "scope": {
@@ -191,11 +191,11 @@
             "valid_from": "2026-11-01T00:00:00Z",
             "expires_at": "2027-02-01T00:00:00Z",
             "requested_by": {
-              "provider": "iltero_pseudonym",
+              "provider": "iltero_user_id",
               "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
             },
             "approved_by": {
-              "provider": "iltero_pseudonym",
+              "provider": "iltero_user_id",
               "id": "3a9e2b7c-1d4f-4c6a-8e5b-9d0c1f2e3a4b"
             },
             "approved_at": "2026-10-30T14:12:00Z",

@@ -438,20 +438,20 @@
       "text": "Verifying an audit package checks that its list of files is signed by a key trusted for audit packages, that the archive holds exactly the listed files with their digests and sizes, and, for each run, that its run statement verifies, the run ended inside the package's period, its run statement names the package's server and organization, and each unit folder holds the record the statement names for that unit. A run or record is shown to hold only where its own lines report no problem."
     },
     {
-      "name": "audit_package_does_not_prove_every_run",
-      "entry": "/audit_package/does_not_prove/0",
+      "name": "audit_package_does_not_show_every_run",
+      "entry": "/audit_package/does_not_show/0",
       "values": {},
       "text": "Verifying an audit package does not show that the package holds every run the server listed as ended in that period with a run statement. A run list shows only the runs the server says it opened."
     },
     {
-      "name": "audit_package_does_not_prove_compliance",
-      "entry": "/audit_package/does_not_prove/4",
+      "name": "audit_package_does_not_show_compliance",
+      "entry": "/audit_package/does_not_show/4",
       "values": {},
       "text": "It does not show that any change met its checks: a record says what was checked and how it came out; it never establishes compliance with a framework."
     },
     {
-      "name": "audit_package_does_not_prove_earlier_records",
-      "entry": "/audit_package/does_not_prove/5",
+      "name": "audit_package_does_not_show_earlier_records",
+      "entry": "/audit_package/does_not_show/5",
       "values": {},
       "text": "The package holds only the record that counts for each unit; earlier stage records and refused uploads appear only as digests in the run statement."
     },
@@ -641,7 +641,13 @@
       "name": "latest_attempt_not_read",
       "entry": "/latest_attempt_states/not_read",
       "values": {},
-      "text": "The server did not or could not read how the latest attempt of its CI run stood."
+      "text": "The server holds no reading of how the latest attempt of its CI run stood."
+    },
+    {
+      "name": "latest_attempt_not_read_because_the_ci_system_was_not_asked",
+      "entry": "/latest_attempt_not_read_because/ci_system_not_asked",
+      "values": {},
+      "text": "The server ended the run without asking the CI system how the latest attempt stood."
     },
     {
       "name": "latest_attempt_succeeded_without_its_time_refused",

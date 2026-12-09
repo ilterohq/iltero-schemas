@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:0260cbf47c08202c798e2f278a6e16e111369876187c3785339cb9710edbeb21"
+    "digest": "sha256:825bbc4327c7c295e96876f4f73967a46f5e5d812f0619292d179930fdc96d0a"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,13 +23,14 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:39c82a7f959d72b3cc0f9e6cd05f06dc336fe090132746a3ac45a998aad1251c",
+    "digest": "sha256:52c31b81316f674b13e73a51ed0a5f268b7cf591106d171093542258e8b36d82",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
       "ending_reason": "idle",
       "latest_attempt_as_read": {
         "state": "failed",
+        "not_read_because": null,
         "attempt": 1,
         "read_at": "2026-09-22T00:00:00.000Z"
       },

@@ -391,6 +391,7 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
         if closed
         else {
             "state": "failed",
+            "not_read_because": None,
             "attempt": max(stage["ci_job"]["ci_run_attempt"] for stage in stages),
             "read_at": ended_at,
         }

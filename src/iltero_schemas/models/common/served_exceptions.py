@@ -14,17 +14,17 @@ place. A reader works out again which exception covers each failed result (``ser
 record keeps. That shows the record agrees with the copy it kept, not that the server served it: only the server
 confirms that. The rules every exception follows are in ``models.common.exception_terms``.
 
-The exception names who asked for it and who approved it by the pseudonym Iltero issued each one's Iltero user
-(``Pseudonym``), not by an account at an identity provider. Records identify people: a pseudonym is the same in every
-exception of that user, and the record also names the run's own continuous integration (CI) run and attempt. The
-contract checks that the two pseudonyms differ: two Iltero users, which does not show they are two people. The server
-says whether the requester and the approver are each the run's starter (``requester_and_run_starter``,
-``approver_and_run_starter``), or that it could not tell. The run's settings say whether the server serves an
-exception whose approver is the run's starter, or whom it could not tell from the run's starter, or refuses it
-(``RunSettings.exceptions_approved_by_the_run_starter``); the requester is never judged. The run's starter is the
-account of the continuous integration system that started the run, not necessarily the author of the change, and
-``same_user`` means the server links that account to this Iltero user. The server says nothing of who started a
-later attempt of the run: the record's continuous integration run and attempt say that.
+The exception names who asked for it and who approved it by each one's Iltero user id in the organization
+(``IlteroUser``), not by an account at an identity provider. Records identify people: an Iltero user id is the same
+everywhere that organization's records name that user, and the record also names the run's own continuous integration
+(CI) run and attempt. The contract checks that the two Iltero user ids differ: two Iltero users, which does not show
+they are two people. The server says whether the requester and the approver are each the run's starter
+(``requester_and_run_starter``, ``approver_and_run_starter``), or that it could not tell. The run's settings say whether
+the server serves an exception whose approver is the run's starter, or whom it could not tell from the run's starter, or
+refuses it (``RunSettings.exceptions_approved_by_the_run_starter``); the requester is never judged. The run's starter is
+the account of the continuous integration system that started the run, not necessarily the author of the change, and
+``same_user`` means the server links that account to this Iltero user. The server says nothing of who started a later
+attempt of the run: the record's continuous integration run and attempt say that.
 
 A record holds the exceptions the server served for its run: those in force, by its word, when the run opened, the
 same for every attempt, at the stage its activity applies them at (``Activity.stage_that_applies_served_exceptions``):
@@ -61,7 +61,7 @@ from iltero_schemas.models.common.fields import (
     parse_timestamp,
     plain_text,
 )
-from iltero_schemas.models.common.pseudonym import Pseudonym
+from iltero_schemas.models.common.iltero_user import IlteroUser
 from iltero_schemas.models.common.server_held_parts import MAX_SERVED_ITEMS, Text
 from iltero_schemas.models.iac.resource_exceptions import (
     ExceptedResourceFailure,
@@ -125,8 +125,8 @@ class ServedException(StrictModel):
     scope: ServedExceptionScope
     valid_from: Timestamp
     expires_at: Timestamp
-    requested_by: Pseudonym
-    approved_by: Pseudonym
+    requested_by: IlteroUser
+    approved_by: IlteroUser
     approved_at: Timestamp
     # Whether the requester is the run's starter, as the server found: ``same_user``; ``different_users``,
     # only when the server linked both to Iltero users and they differ, which shows two Iltero users, not two people;

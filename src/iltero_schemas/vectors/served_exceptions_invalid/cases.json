@@ -4,7 +4,7 @@
     "vector": "plan.json",
     "set": {
       "/spec/exceptions/0/approved_by": {
-        "provider": "iltero_pseudonym",
+        "provider": "iltero_user_id",
         "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
       }
     },
@@ -21,7 +21,7 @@
       }
     },
     "remove": [],
-    "message": "Input should be 'iltero_pseudonym'"
+    "message": "Input should be 'iltero_user_id'"
   },
   {
     "name": "exception_approved_after_it_expires",
@@ -109,11 +109,11 @@
         "valid_from": "2026-11-01T00:00:00Z",
         "expires_at": "2027-02-01T00:00:00Z",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "7d1c4e2a-5b3f-4a8e-9c6d-2f1e0a9b8c7d"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "3a9e2b7c-1d4f-4c6a-8e5b-9d0c1f2e3a4b"
         },
         "approved_at": "2026-10-30T14:12:00Z",
@@ -149,7 +149,7 @@
     "vector": "plan.json",
     "set": {
       "/spec/exceptions/1/requested_by": {
-        "provider": "iltero_pseudonym",
+        "provider": "iltero_user_id",
         "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
       }
     },
@@ -161,7 +161,7 @@
     "vector": "plan.json",
     "set": {
       "/spec/exceptions/1/approved_by": {
-        "provider": "iltero_pseudonym",
+        "provider": "iltero_user_id",
         "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
       },
       "/spec/exceptions/1/approver_and_run_starter": "same_user"
@@ -324,11 +324,11 @@
         "valid_from": "2026-11-15T00:00:00Z",
         "expires_at": "2027-01-01T00:00:00Z",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "3a9e2b7c-1d4f-4c6a-8e5b-9d0c1f2e3a4b"
         },
         "approved_at": "2026-11-10T00:00:00Z",
@@ -519,11 +519,11 @@
         "valid_from": "2026-11-15T00:00:00Z",
         "expires_at": "2027-02-01T00:00:00Z",
         "requested_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "1f2e3d4c-5b6a-4978-8a9b-0c1d2e3f4a5b"
         },
         "approved_by": {
-          "provider": "iltero_pseudonym",
+          "provider": "iltero_user_id",
           "id": "3a9e2b7c-1d4f-4c6a-8e5b-9d0c1f2e3a4b"
         },
         "approved_at": "2026-10-30T14:12:00Z",

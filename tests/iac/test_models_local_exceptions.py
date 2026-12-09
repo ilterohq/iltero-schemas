@@ -182,3 +182,9 @@ def test_a_yaml_time_written_without_quotes_is_not_a_time_the_contract_reads() -
 def test_a_projects_exceptions_file_may_hold_no_exception_yet() -> None:
     empty = b"apiVersion: iltero.com/v1\nkind: LocalExceptions\nmetadata:\n  name: payments\nspec:\n  exceptions: []\n"
     assert read_local_exceptions(empty, ".iltero/exceptions.yml").spec.exceptions == []
+
+
+def test_a_projects_exception_approved_by_an_iltero_user_names_their_user_id_as_a_uuid() -> None:
+    approved_by = {"provider": "iltero_user_id", "id": "alice"}
+    with pytest.raises(ValidationError, match="which is a lowercase UUID"):
+        LocalException.model_validate({**EXCEPTION, "approved_by": approved_by})

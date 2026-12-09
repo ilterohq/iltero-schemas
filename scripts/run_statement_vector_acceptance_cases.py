@@ -129,7 +129,7 @@ def external_image_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Ca
         not_a_statement(
             "statement_naming_an_accepted_external_image_approved_by_who_asked_for_it",
             {f"{ACCEPTED}/approved_by": acceptance["requested_by"]},
-            "an external image is accepted by someone other than who asked for it",
+            "an external image is accepted by an Iltero user other than the one who asked for it",
         ),
         not_a_statement(
             "statement_refusing_an_approval_by_the_run_starter_beside_an_acceptance_the_run_starter_approved",

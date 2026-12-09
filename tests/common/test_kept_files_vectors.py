@@ -148,6 +148,20 @@ def test_every_check_a_reader_makes_holds_for_a_valid_case_with_kept_files_of_it
     assert kept_file_problems(record, files, VECTOR_SIGNING_KEYS, verify_es256) == []
 
 
+@pytest.mark.parametrize(("change_type", "name"), valid_case_folders())
+def test_every_file_a_reader_is_given_for_a_valid_case_holds_the_bytes_its_register_entry_names(
+    change_type: str, name: str
+) -> None:
+    document, by_path = valid_case_and_files(change_type, name)
+    wrong = [
+        ref["path"]
+        for ref in document["evidence_refs"]
+        if ref["path"] in by_path
+        and (digest(by_path[ref["path"]]), len(by_path[ref["path"]])) != (ref["digest"], ref["size_bytes"])
+    ]
+    assert wrong == []
+
+
 def valid_case_and_files(change_type: str, name: str) -> tuple[dict[str, Any], Mapping[str, bytes]]:
     """The valid case ``name``'s record and the files it kept, by path: a file the case kept itself comes before the
     one its base record kept at the same path."""

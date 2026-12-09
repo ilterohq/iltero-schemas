@@ -17,6 +17,7 @@ from iltero_schemas.models.common.run_end import (
     REASONS_WITH_A_READING,
     RUN_ENDING_REASON_SENTENCES,
     AttemptState,
+    NotReadBecause,
     RunEndingReason,
     check_ending_and_reason,
 )
@@ -25,16 +26,17 @@ from tests.statements import DEPLOYED, statement_document, statement_parts
 
 Edit = Callable[[Any, dict[str, Any]], None]
 READING = "latest_attempt_as_read"
-UNREAD = {"state": "not_read", "attempt": None, "read_at": None}
+UNREAD = {"state": "not_read", "not_read_because": "ci_system_not_asked", "attempt": None, "read_at": None}
 CLOSED_REASONS = ("completed", "pipeline_succeeded")
 # Stands for the time the run ended in a reading, which ``_ended`` fills in.
 WHEN_THE_RUN_ENDED = "when the run ended"
+NAMES_REASON = "a reading names why it was not read exactly when the server did not read it"
 MUST_HOLD = "exactly when the run ended for a reason that rests on it"
 ONE_STARTER = "the stages of one attempt of a CI run name one starter for it, or say the server could not read it"
 
 
 def _read_of(state: str, attempt: int | None = 1, read_at: str | None = WHEN_THE_RUN_ENDED) -> dict[str, Any]:
-    return {"state": state, "attempt": attempt, "read_at": read_at}
+    return {"state": state, "not_read_because": None, "attempt": attempt, "read_at": read_at}
 
 
 def _ended(reason: RunEndingReason, reading: dict[str, Any] | None) -> Edit:
@@ -144,9 +146,33 @@ def test_a_reading_names_its_attempt_and_time_exactly_when_the_server_read_it(st
     assert _read(_ended("idle", reading)).predicate.run.latest_attempt_as_read is not None
     wrong = {"attempt": None, "read_at": None} if read else {"attempt": 1, "read_at": "2026-11-25T06:50:00Z"}
     rule = "names its attempt and the time it was read exactly when the server read it"
-    _refused(rule, _ended("idle", {"state": state, **wrong}))
+    because = {"not_read_because": None if read else "ci_system_not_asked"}
+    _refused(rule, _ended("idle", {"state": state, **because, **wrong}))
     half = {"attempt": 1, "read_at": None} if read else {"attempt": None, "read_at": "2026-11-25T06:50:00Z"}
-    _refused(rule, _ended("idle", {"state": state, **half}))
+    _refused(rule, _ended("idle", {"state": state, **because, **half}))
+
+
+@pytest.mark.parametrize("reason", get_args(NotReadBecause))
+def test_a_reading_the_server_did_not_make_names_why_in_one_of_the_closed_reasons(reason: str) -> None:
+    reading = {**UNREAD, "not_read_because": reason}
+    assert _read(_ended("idle", reading)).predicate.run.latest_attempt_as_read is not None
+
+
+def test_a_reading_the_server_did_not_make_names_a_reason() -> None:
+    _refused(NAMES_REASON, _ended("idle", {**UNREAD, "not_read_because": None}))
+
+
+@pytest.mark.parametrize("state", [state for state in get_args(AttemptState) if state != "not_read"])
+def test_a_reading_the_server_made_names_no_reason(state: str) -> None:
+    _refused(NAMES_REASON, _ended("idle", {**_read_of(state), "not_read_because": "ci_system_not_asked"}))
+
+
+def test_a_reason_for_not_reading_that_the_contract_does_not_name_is_refused() -> None:
+    _refused("Input should be 'ci_system_not_asked'", _ended("idle", {**UNREAD, "not_read_because": "asleep"}))
+
+
+def test_the_display_words_give_each_reason_a_reading_was_not_made_a_sentence() -> None:
+    assert set(DISPLAY_WORDS.latest_attempt_not_read_because) == set(get_args(NotReadBecause))
 
 
 def test_a_state_the_contract_does_not_name_is_refused() -> None:
@@ -220,6 +246,12 @@ def _no_stage(subjects: Any, predicate: dict[str, Any]) -> None:
 def test_a_reading_the_server_made_names_a_ci_run_so_a_statement_with_no_stage_holds_only_one_it_did_not_make() -> None:
     assert _read(_no_stage, _ended("idle", UNREAD)).predicate.run.latest_attempt_as_read is not None
     _refused("names no CI run, so the server read no attempt of it", _no_stage, _ended("idle", _read_of("failed")))
+
+
+@pytest.mark.parametrize("reason", get_args(NotReadBecause))
+def test_a_statement_with_no_stage_may_name_any_reason_for_holding_no_reading(reason: str) -> None:
+    reading = {**UNREAD, "not_read_because": reason}
+    assert _read(_no_stage, _ended("idle", reading)).predicate.run.latest_attempt_as_read is not None
 
 
 def _reported(**changes: Any) -> dict[str, Any]:
@@ -336,8 +368,9 @@ def test_a_statement_with_a_stage_names_who_started_the_run() -> None:
 
 
 def test_a_run_starter_outside_the_runs_ci_system_namespace_is_refused() -> None:
-    iltero = {"outcome": "named", "account": {"provider": "iltero", "id": "4410001", "account_kind": "user"}}
+    iltero_user = {"provider": "iltero_user_id", "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b", "account_kind": "user"}
+    iltero_user_starter = {"outcome": "named", "account": iltero_user}
     _refused(
         "a run statement names who started the run by an account of its CI system: github for github_actions",
-        _run(run_started_by=iltero),
+        _run(run_started_by=iltero_user_starter),
     )

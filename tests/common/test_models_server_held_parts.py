@@ -1,4 +1,4 @@
-"""Approvals and earlier evaluations: each names what it covers, and says what it cannot prove."""
+"""Approvals and earlier evaluations: each names what it covers, and says what it cannot show."""
 
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ OF_RUN: dict[str, Any] = {
 }
 OF_CHANGE: dict[str, Any] = {
     **OF_RUN,
-    "actor": {"provider": "iltero", "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b", "account_kind": "user"},
+    "actor": {"provider": "iltero_user_id", "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b", "account_kind": "user"},
     "roles": ["security"],
     "subject": {"kind": "change", "digest": "sha256:" + "4" * 64},
     "method": "iltero_review",
@@ -131,14 +131,27 @@ def test_an_approval_a_ci_deployment_review_gave_names_no_role() -> None:
         APPROVAL.validate_python({**OF_CHANGE, "roles": ["security"] * (MAX_ROLES + 1)})
 
 
-def test_a_ci_deployment_review_naming_an_iltero_account_is_refused() -> None:
-    with pytest.raises(ValidationError, match="names the approver's account at the CI system, never an Iltero account"):
+def test_an_approval_made_in_iltero_naming_an_iltero_user_is_read() -> None:
+    approval = Approval.model_validate(OF_CHANGE)
+    assert approval.actor.provider == "iltero_user_id"
+    assert approval.actor.id == OF_CHANGE["actor"]["id"]
+
+
+def test_a_ci_deployment_review_naming_an_iltero_user_is_refused() -> None:
+    message = "names the approver's account at the CI system, never an Iltero user id"
+    with pytest.raises(ValidationError, match=message):
         APPROVAL.validate_python({**OF_RUN, "actor": OF_CHANGE["actor"]})
 
 
 def test_an_approval_made_in_iltero_naming_a_github_account_is_refused() -> None:
-    with pytest.raises(ValidationError, match="an approval made in Iltero names the approver's Iltero account"):
+    message = "an approval made in Iltero names the approver by their Iltero user id in the organization"
+    with pytest.raises(ValidationError, match=message):
         APPROVAL.validate_python({**OF_CHANGE, "actor": OF_RUN["actor"]})
+
+
+def test_an_approval_made_in_iltero_naming_the_provider_iltero_is_refused() -> None:
+    with pytest.raises(ValidationError, match="Input should be 'github' or 'iltero_user_id'"):
+        APPROVAL.validate_python({**OF_CHANGE, "actor": {**OF_CHANGE["actor"], "provider": "iltero"}})
 
 
 CHECKED_PLAN = {"kind": "plan", "digest": "sha256:" + "8" * 64, "digest_version": "redacted-1", "tool": "terraform"}

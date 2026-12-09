@@ -263,7 +263,7 @@ class AuditPackageWords(StrictModel):
     """The sentences a reader prints when it verifies an audit package (``audit_package.runs`` and
     ``audit_package.cited_files``).
 
-    ``checks``: what verifying checks. ``does_not_prove``: what it does not show, one sentence each, printed after
+    ``checks``: what verifying checks. ``does_not_show``: what it does not show, one sentence each, printed after
     ``checks``. ``record_with_its_cited_files``: a record whose cited files are all in the package.
     ``record_without_its_cited_files``: a record whose cited files are not, with the placeholders ``unit``, ``files``
     (each file as its path, digest and size, separated by commas) and ``record_verify_command`` (the command of the
@@ -282,7 +282,7 @@ class AuditPackageWords(StrictModel):
     """
 
     checks: Text
-    does_not_prove: list[Text]
+    does_not_show: list[Text]
     record_with_its_cited_files: Text
     record_without_its_cited_files: Text
     record_that_differs_without_its_cited_files: Text
@@ -299,7 +299,7 @@ class AuditPackageWords(StrictModel):
 class RunListWords(StrictModel):
     """The sentences a reader prints when it verifies run lists (``iltero_schemas.run_list``).
 
-    ``checks``: what verifying checks. ``does_not_prove``: what it does not show, one sentence each, printed after
+    ``checks``: what verifying checks. ``does_not_show``: what it does not show, one sentence each, printed after
     ``checks``. ``problems``: one sentence for each code of the chain, statement, record and audit package problems and
     of the note ``statement_decided_after_the_cut``. ``no_statement_reasons``: one sentence for why a run that ended
     has no run statement. ``open_at_the_period_end``: a run listed with no end. ``too_many_runs_to_list``: a month whose
@@ -310,7 +310,7 @@ class RunListWords(StrictModel):
     """
 
     checks: Text
-    does_not_prove: list[Text]
+    does_not_show: list[Text]
     problems: dict[str, Text]
     no_statement_reasons: dict[str, Text]
     open_at_the_period_end: Text
@@ -342,6 +342,8 @@ class DisplayWords(StrictModel):
     # CI run's latest attempt (``run_end.AttemptState``): every sentence of a read state names ``{read_at}``.
     run_ending_reasons: dict[str, Text]
     latest_attempt_states: dict[str, Text]
+    # Beside a ``not_read`` state, the sentence for why the server read nothing (``run_end.NotReadBecause``).
+    latest_attempt_not_read_because: dict[str, Text]
     placeholder_words: PlaceholderWords
     verification_states: dict[str, Word]
     verification_properties: dict[str, PropertyWords]

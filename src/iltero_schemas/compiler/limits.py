@@ -10,7 +10,8 @@ policy is looking at something the compiler did not produce and refuses it.
 
 from __future__ import annotations
 
-from typing import Any
+from collections.abc import Iterator
+from typing import Any, Final
 
 # Strings longer than this, and lists longer than LITERAL_LIST_MAX_ITEMS, are recorded
 # by shape (`{"type": "string", "length": n}`); mirrors `_short` in runtime.rego.
@@ -31,9 +32,26 @@ OBSERVATIONS_MAX_DEPTH = 4
 
 
 def nesting_depth(value: Any) -> int:
-    """How deeply objects and arrays nest in ``value``; a scalar is 0."""
-    if isinstance(value, dict):
-        return 1 + max((nesting_depth(child) for child in value.values()), default=0)
-    if isinstance(value, list):
-        return 1 + max((nesting_depth(child) for child in value), default=0)
-    return 0
+    """How deeply objects and arrays nest in ``value``; a scalar is 0. Walked without recursion, so a value nested
+    deeper than Python allows nested calls is measured instead of raising an error; the walk holds one open object or
+    array per level, however wide the value is."""
+    if not isinstance(value, (dict, list)):
+        return 0
+    deepest = 1
+    open_containers: list[Iterator[Any]] = [_children(value)]
+    while open_containers:
+        child = next(open_containers[-1], _DONE)
+        if child is _DONE:
+            open_containers.pop()
+        elif isinstance(child, (dict, list)):
+            open_containers.append(_children(child))
+            deepest = max(deepest, len(open_containers))
+    return deepest
+
+
+# What ``next`` gives for an object or array with no more children.
+_DONE: Final = object()
+
+
+def _children(container: dict[str, Any] | list[Any]) -> Iterator[Any]:
+    return iter(container.values() if isinstance(container, dict) else container)

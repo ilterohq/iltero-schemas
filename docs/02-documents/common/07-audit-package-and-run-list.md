@@ -32,7 +32,7 @@ An audit package statement's payload, decoded and trimmed from `vectors/audit_pa
         "size": 10834
       },
       "digest": {
-        "sha256": "63f74e824768861989bb5c10ce0d244c4e317e1fb51f02585735612a90931ca6"
+        "sha256": "1bff1da91721dd63691fef5d5843222eeae3207ee2a917031cde792cb29a4098"
       },
       "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json"
     },

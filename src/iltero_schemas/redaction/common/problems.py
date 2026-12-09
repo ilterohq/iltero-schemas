@@ -6,7 +6,7 @@ holding a key shaped like a credential. It applies again the rules that read the
 credential keys and the names written beside a value, credential shapes, and, where the reader of the document's kind
 gives them, the tool's own marks. It cannot apply again the hiding of a copy of a value the tool marked sensitive, as
 that value is no longer in the document, nor a mark the tool's reader does not give. An empty result says only that
-these rules find nothing to hide; it does not prove the document holds no secret.
+these rules find nothing to hide; it does not show that the document holds no secret.
 """
 
 from __future__ import annotations

@@ -202,7 +202,7 @@ def test_an_image_deploys_commit_review_is_of_its_accepted_builds_verified_commi
 def _approval(subject: dict[str, str], approval_id: str = "apr_0001") -> dict[str, Any]:
     return {
         "id": approval_id,
-        "actor": {"provider": "iltero", "id": "reviewer_1", "account_kind": "user"},
+        "actor": {"provider": "iltero_user_id", "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b", "account_kind": "user"},
         "roles": ["security"],
         "status": "approved",
         "subject": subject,

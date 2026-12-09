@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from typing import Any, get_args
 
 from iltero_schemas.compiler.limits import (
@@ -108,6 +109,21 @@ def test_observations_nested_past_the_limit_are_an_overflow() -> None:
     for _ in range(OBSERVATIONS_MAX_DEPTH):
         nested = {"a": nested}
     assert _failure(validate_answer(_answer(observations=nested))) == "output_overflow"
+
+
+def test_observations_nested_deeper_than_python_allows_nested_calls_are_an_overflow() -> None:
+    nested: dict[str, Any] = {}
+    for _ in range(sys.getrecursionlimit()):
+        nested = {"a": nested}
+    assert _failure(validate_answer(_answer(observations=nested))) == "output_overflow"
+
+
+def test_printed_observations_nested_deeper_than_python_allows_nested_calls_are_an_overflow() -> None:
+    depth = sys.getrecursionlimit()
+    observations = b'{"a":' * depth + b"{}" + b"}" * depth
+    printed = b'{"result":[{"expressions":[{"value":[[0,[{"subject":null,"status":"pass","reason":"","observations":'
+    printed += observations + b"}]]]}]}]}"
+    assert [_failure(each) for each in answers_from_output(printed, 1)] == ["output_overflow"]
 
 
 def test_observations_with_a_control_character_are_a_contract_violation() -> None:

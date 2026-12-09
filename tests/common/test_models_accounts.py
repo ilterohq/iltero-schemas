@@ -60,11 +60,22 @@ def test_a_ci_starter_with_another_outcome_is_refused() -> None:
 
 @pytest.mark.parametrize("provider", ["gitlab", "github_actions", "", "GitHub"])
 def test_an_account_at_a_provider_the_contract_does_not_know_is_refused(provider: str) -> None:
-    with pytest.raises(ValidationError, match="Input should be 'github' or 'iltero'"):
+    with pytest.raises(ValidationError, match="Input should be 'github' or 'iltero_user_id'"):
         Actor.model_validate({"provider": provider, "id": "4410001"})
-    with pytest.raises(ValidationError, match="Input should be 'github' or 'iltero'"):
+    with pytest.raises(ValidationError, match="Input should be 'github' or 'iltero_user_id'"):
         Account.model_validate({**ACCOUNT, "provider": provider})
-    assert set(ACCOUNT_PROVIDERS) == {"github", "iltero"}
+    assert set(ACCOUNT_PROVIDERS) == {"github", "iltero_user_id"}
+
+
+def test_an_iltero_user_is_named_by_an_iltero_user_id_that_is_a_uuid() -> None:
+    user_id = "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+    assert Account.model_validate({**ACCOUNT, "provider": "iltero_user_id", "id": user_id}).id == user_id
+
+
+@pytest.mark.parametrize("identifier", ["4410001", "reviewer_1", "3F2A1B4C-5D6E-4F70-8A9B-1C2D3E4F5A6B"])
+def test_an_iltero_user_account_with_an_id_that_is_not_a_uuid_is_refused(identifier: str) -> None:
+    with pytest.raises(ValidationError, match="named by their Iltero user id in the organization"):
+        Account.model_validate({**ACCOUNT, "provider": "iltero_user_id", "id": identifier})
 
 
 def test_each_ci_system_names_its_accounts_in_one_namespace() -> None:

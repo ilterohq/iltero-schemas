@@ -9,8 +9,8 @@ whose an assertion is (``assertion_origin.AssertionOrigin``), why a server re-is
 (``audit_package.AuditPackageReissueReason``) or a run list (``run_list.RunListReissueReason``), why a run that
 ended has no run statement in a run list (``run_list.NoStatementReason``) and the problems and notes of the checks of
 run lists (``run_list.reasons``), why the server ended a run and how it read the run's latest
-attempt (``run_end.RunEndingReason`` and ``run_end.AttemptState``), the verification states, the
-vulnerability scan reasons the note ``vulnerability_gap_from_the_build`` is shown beside
+attempt (``run_end.RunEndingReason``, ``run_end.AttemptState`` and ``run_end.NotReadBecause``), the verification
+states, the vulnerability scan reasons the note ``vulnerability_gap_from_the_build`` is shown beside
 (``vulnerability_markers.FROM_THE_BUILD_AT_A_DEPLOY``), the sources of a vulnerability database age limit
 (``setting_sources.SettingSource`` and ``model.DISPLAY_ONLY_AGE_LIMIT_KEYS``), and each property's results
 (``verification.PROPERTY_RESULTS``, with the result of a record whose integrity failed).
@@ -33,7 +33,7 @@ from iltero_schemas.models.common.display_words import (
 from iltero_schemas.models.common.event import STATUS_REASONS
 from iltero_schemas.models.common.fields import Status
 from iltero_schemas.models.common.report_trust import TRUST_LEVEL_RESULTS, TrustLevel
-from iltero_schemas.models.common.run_end import AttemptState, RunEndingReason
+from iltero_schemas.models.common.run_end import AttemptState, NotReadBecause, RunEndingReason
 from iltero_schemas.models.common.run_list import NoStatementReason, RunListReissueReason
 from iltero_schemas.models.common.run_statement import RunStatementReissueReason
 from iltero_schemas.models.common.served_exceptions import NoServedExceptionReason
@@ -188,6 +188,9 @@ def completeness_problems(words: DisplayWords) -> list[str]:
         *_difference("reissued_run_statement", words.reissued_run_statement, literal_values(RunStatementReissueReason)),
         *_difference("run_ending_reasons", words.run_ending_reasons, literal_values(RunEndingReason)),
         *_difference("latest_attempt_states", words.latest_attempt_states, literal_values(AttemptState)),
+        *_difference(
+            "latest_attempt_not_read_because", words.latest_attempt_not_read_because, literal_values(NotReadBecause)
+        ),
         *_difference("verification_states", words.verification_states, literal_values(VerificationState)),
         *_property_problems(words),
         *_difference("process_outcomes", words.process_outcomes, literal_values(ProcessOutcome)),

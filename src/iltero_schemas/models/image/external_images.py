@@ -1,18 +1,20 @@
 """``AcceptedExternalImage``: an image an environment accepted by its repository and digest in place of an accepted
 build, such as a vendor's image.
 
-One person requests the acceptance and a different person approves it. It holds from its approval to a later time at
-most ``MAX_EXCEPTION_DAYS`` on (the longest an exception holds: a policy choice of this contract, so each acceptance is
-reviewed at least once a year). The server serves the latest acceptance in force for one digest in one environment, and
-a run statement signs it for an image deploy (``UnitStatement.accepted_external_image``). An acceptance stands in for
-the build check of the deploy: it never vouches for what the image holds. The deploy's vulnerability checks read the
-scan of the accepted digest the server names in it, when the organization ran one (``ExternalImageScanRun``); a scan
-shows what the scanners found in that digest on that day, not who built it or from what.
+One Iltero user requests the acceptance and a different Iltero user approves it. It holds from its approval to a later
+time at most ``MAX_EXCEPTION_DAYS`` on (the longest an exception holds: a policy choice of this contract, so each
+acceptance is reviewed at least once a year). The server serves the latest acceptance in force for one digest in one
+environment, and a run statement signs it for an image deploy (``UnitStatement.accepted_external_image``). An acceptance
+stands in for the build check of the deploy: it never vouches for what the image holds. The deploy's vulnerability
+checks read the scan of the accepted digest the server names in it, when the organization ran one
+(``ExternalImageScanRun``); a scan shows what the scanners found in that digest on that day, not who built it or from
+what.
 
-The server resolves the platform images of a multi-platform image from the registry when it approves the acceptance, and
-signs them: the pipeline never names them. Which user is the run's starter is told apart as in an exception
-(``SameAsRunStarter``), and an environment's policy can refuse an acceptance approved by the run's starter
-(``RunSettings.exceptions_approved_by_the_run_starter``).
+The requester uploads the bytes the accepted digest names: the image's index, or its manifest when the image was pushed
+as a single manifest. Once the server has checked that their SHA-256 digest equals the accepted digest, it reads the
+platform images from the index, or none from a single manifest, and signs them: the pipeline never names them. Which
+user is the run's starter is told apart as in an exception (``SameAsRunStarter``), and an environment's policy can
+refuse an acceptance approved by the run's starter (``RunSettings.exceptions_approved_by_the_run_starter``).
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ from iltero_schemas.canonical import digest_of
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.exception_terms import MAX_EXCEPTION_DAYS, duration_problem
 from iltero_schemas.models.common.fields import Count, Digest, Identifier, Timestamp, Uuid
-from iltero_schemas.models.common.pseudonym import Pseudonym
+from iltero_schemas.models.common.iltero_user import IlteroUser
 from iltero_schemas.models.common.served_exceptions import SameAsRunStarter
 from iltero_schemas.models.common.server_held_parts import Text, VerifiedSource
 from iltero_schemas.models.image.cited_scans import PlatformImageScans, check_scanned_platform_images
@@ -105,12 +107,12 @@ class AcceptedExternalImage(StrictModel):
     times it holds between.
 
     ``platform_digests`` are the images of the platforms a multi-platform image lists, as the server read them from the
-    registry when it approved the acceptance; empty for an image pushed as a single manifest. ``platforms`` names the
-    platform of each, as the image's index names it.
-    ``scan_runs`` counts the scan runs of the digest and ``scan`` is the one the server named for the deploy: null when
-    no scan run of it was accepted, which is always so when ``scan_runs.count`` is 0.
-    ``id`` names the approval. ``approver_and_run_starter`` says whether the approver is the run's starter, as an
-    exception's does (``ServedException.approver_and_run_starter``); the requester is never judged.
+    image index the requester uploaded, whose SHA-256 digest equals the accepted digest; empty when the uploaded bytes
+    with that digest are the image's single manifest, not an index. ``platforms`` names the platform of each, as the
+    image's index names it. ``scan_runs`` counts the scan runs of the digest and ``scan`` is the one the server named
+    for the deploy: null when no scan run of it was accepted, which is always so when ``scan_runs.count`` is 0. ``id``
+    names the approval. ``approver_and_run_starter`` says whether the approver is the run's starter, as an exception's
+    does (``ServedException.approver_and_run_starter``); the requester is never judged.
     """
 
     # Names the approval, so an auditor can ask Iltero for it.
@@ -120,8 +122,8 @@ class AcceptedExternalImage(StrictModel):
     platform_digests: Annotated[list[Digest], Field(max_length=MAX_PLATFORM_DIGESTS)]
     platforms: Annotated[list[PlatformOfImage], Field(max_length=MAX_PLATFORM_DIGESTS)]
     reason: Text
-    requested_by: Pseudonym
-    approved_by: Pseudonym
+    requested_by: IlteroUser
+    approved_by: IlteroUser
     approved_at: Timestamp
     expires_at: Timestamp
     approver_and_run_starter: SameAsRunStarter
@@ -133,7 +135,7 @@ class AcceptedExternalImage(StrictModel):
         check_platform_digests(self.digest, self.platform_digests)
         check_platforms(self.platform_digests, self.platforms)
         if self.requested_by.id == self.approved_by.id:
-            raise ValueError("an external image is accepted by someone other than who asked for it")
+            raise ValueError("an external image is accepted by an Iltero user other than the one who asked for it")
         if self.scan is not None:
             self._check_scan(self.scan)
         problem = duration_problem(self.approved_at, self.expires_at)

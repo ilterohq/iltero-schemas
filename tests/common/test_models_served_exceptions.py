@@ -57,12 +57,12 @@ def test_a_served_exception_is_approved_by_someone_other_than_who_asked_for_it()
         ServedException.model_validate({**EXCEPTION, "approved_by": EXCEPTION["requested_by"]})
 
 
-def test_a_served_exception_names_its_people_by_the_pseudonyms_iltero_issued_them() -> None:
+def test_a_served_exception_names_its_people_by_their_iltero_user_ids() -> None:
     account = {"provider": "github", "id": EXCEPTION["approved_by"]["id"]}
-    with pytest.raises(ValidationError, match="Input should be 'iltero_pseudonym'"):
+    with pytest.raises(ValidationError, match="Input should be 'iltero_user_id'"):
         ServedException.model_validate({**EXCEPTION, "approved_by": account})
     with pytest.raises(ValidationError, match="String should match pattern"):
-        ServedException.model_validate({**EXCEPTION, "approved_by": {"provider": "iltero_pseudonym", "id": "user_3"}})
+        ServedException.model_validate({**EXCEPTION, "approved_by": {"provider": "iltero_user_id", "id": "user_3"}})
 
 
 def test_a_served_exception_is_approved_no_later_than_it_expires() -> None:

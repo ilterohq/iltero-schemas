@@ -10,8 +10,8 @@ information, query string or fragment. The server also names who chose the datab
 or the organization, which may choose a mirror) and where it saw the publisher publish a database with that digest
 (``published_at``), one of the publisher's own locations (``scanners.image.database_publishers``): a database downloaded
 from anywhere but that location's download base came from a mirror the organization declared. No organization builds a
-database. Neither publisher signs its databases, so these are the server's statements of what it observed, not proof
-that the publisher made the database.
+database. Neither publisher signs its databases, so these are the server's statements of what it observed; they do not
+show that the publisher made the database.
 
 An image deploy downloads no database: the databases it is compared with are those of the cited scans of its accepted
 build or of the scan run its acceptance of an external image names, which a run statement signs in the unit

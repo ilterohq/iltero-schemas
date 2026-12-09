@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -126,3 +127,21 @@ def test_an_unknown_reason_over_the_longest_path_fits(opa: Path, tmp_path: Path)
     result = json.loads(evaluated.stdout)["result"][0]["expressions"][0]["value"][0]
     assert result["status"] == "unknown" and result["reason"].startswith(LONG_PATH)
     assert len(result["reason"].encode()) <= REASON_MAX_BYTES
+
+
+def test_nesting_depth_counts_the_objects_and_arrays_around_the_deepest_value() -> None:
+    assert nesting_depth("a") == 0
+    assert nesting_depth({}) == 1
+    assert nesting_depth([]) == 1
+    assert nesting_depth({"a": [1, {"b": {}}]}) == 4
+
+
+def test_nesting_depth_measures_a_value_nested_deeper_than_python_allows_nested_calls() -> None:
+    nested: dict[str, Any] = {}
+    for _ in range(sys.getrecursionlimit()):
+        nested = {"a": nested}
+    assert nesting_depth(nested) == sys.getrecursionlimit() + 1
+
+
+def test_nesting_depth_of_a_wide_shallow_value_is_its_one_level() -> None:
+    assert nesting_depth(list(range(100_000))) == 1

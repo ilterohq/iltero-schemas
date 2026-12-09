@@ -502,8 +502,8 @@
     "review_starting_point": {
       "commit": "0b5f2d9000000000000000000000000000000000",
       "set_by": {
-        "provider": "iltero",
-        "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+        "provider": "iltero_user_id",
+        "id": "6d0e9b52-7a41-4c3f-9e85-2b1f0c7a4d93"
       },
       "set_at": "2026-09-01T08:00:00Z",
       "reason": "Branch protection required reviews from this commit on."

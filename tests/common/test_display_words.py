@@ -79,10 +79,10 @@ def test_the_audit_package_words_say_what_verifying_checks_and_what_it_does_not_
     assert "signed by a key trusted for audit packages" in words.checks.text
     assert "A run or record is shown to hold only where its own lines report no problem." in words.checks.text
     assert "its run statement names the package's server and organization" in words.checks.text
-    assert any("is the server's word" in sentence.text for sentence in words.does_not_prove)
-    assert not any("name none" in sentence.text for sentence in words.does_not_prove)
-    assert any("never establishes compliance with a framework" in sentence.text for sentence in words.does_not_prove)
-    assert not any("organization's storage" in sentence.text for sentence in words.does_not_prove)
+    assert any("is the server's word" in sentence.text for sentence in words.does_not_show)
+    assert not any("name none" in sentence.text for sentence in words.does_not_show)
+    assert any("never establishes compliance with a framework" in sentence.text for sentence in words.does_not_show)
+    assert not any("organization's storage" in sentence.text for sentence in words.does_not_show)
 
 
 def test_the_words_of_a_record_whose_cited_files_are_missing_name_the_files_and_say_nothing_of_where_they_are() -> None:

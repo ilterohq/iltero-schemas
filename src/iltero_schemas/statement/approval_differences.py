@@ -8,12 +8,11 @@ statement names as the run's starter (``run.run_started_by``) or as the starter 
 (``ci_job.attempt_started_by`` of a stage of that attempt of the statement's CI run). Accounts are compared as given:
 each CI system names its accounts in one namespace (``models.common.accounts``).
 
-The comparison is of accounts, not of people, and whether the approver is otherwise independent stays the server's
-word. A review made in
-Iltero names an Iltero account, which no CI system names as a starter, so it is not compared. An approval whose
-independence the server could not tell, or whose self-approval the policy permits, is not compared. A starter the
-statement does not name is compared with nothing. A stage whose approvals are a marker in place of a list is not
-compared.
+The comparison is of accounts, not of people, and whether the approver is otherwise independent stays the server's word.
+A review made in Iltero names the approver by their Iltero user id in the organization, which no CI system
+names as a starter, so it is not compared. An approval whose independence the server could not tell, or whose
+self-approval the policy permits, is not compared. A starter the statement does not name is compared with nothing. A
+stage whose approvals are a marker in place of a list is not compared.
 """
 
 from __future__ import annotations

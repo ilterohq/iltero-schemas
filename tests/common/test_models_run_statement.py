@@ -485,7 +485,11 @@ def _no_unit(ending: str, stages_never_accepted: list[str | None] | None = None)
 
     def edit(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         subjects.clear()
-        reading = None if ending == "closed" else {"state": "not_read", "attempt": None, "read_at": None}
+        reading = (
+            None
+            if ending == "closed"
+            else {"state": "not_read", "not_read_because": "ci_system_not_asked", "attempt": None, "read_at": None}
+        )
         reason = "completed" if ending == "closed" else "idle"
         predicate["run"].update(
             units=[], run_started_by=None, ending=ending, ending_reason=reason, latest_attempt_as_read=reading
@@ -874,11 +878,12 @@ def test_the_run_list_a_statement_names_is_a_month_and_a_digest() -> None:
 
 
 def test_an_attempt_starter_outside_its_ci_systems_namespace_is_refused() -> None:
-    iltero = {"outcome": "named", "account": {"provider": "iltero", "id": "4410001", "account_kind": "user"}}
+    iltero_user = {"provider": "iltero_user_id", "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b", "account_kind": "user"}
+    iltero_user_starter = {"outcome": "named", "account": iltero_user}
 
     def outside(_subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         for stage in predicate["units"][0]["stages"]:
-            stage["ci_job"]["attempt_started_by"] = iltero
+            stage["ci_job"]["attempt_started_by"] = iltero_user_starter
 
     _refused(
         outside, "a CI job names who started its attempt by an account of its CI system: github for github_actions"

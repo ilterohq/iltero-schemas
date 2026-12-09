@@ -23,13 +23,14 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:33a315d4e3585712ababc33cb7db368ba109afddb538ef41530016eb2a9d9c17",
+    "digest": "sha256:7ce2141cee92d57948d09d9047ca36e0917b65dabe9f4db7811c4575ef09695e",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
       "ending_reason": "pipeline_succeeded",
       "latest_attempt_as_read": {
         "state": "succeeded",
+        "not_read_because": null,
         "attempt": 1,
         "read_at": "2026-10-29T02:35:00.000Z"
       },

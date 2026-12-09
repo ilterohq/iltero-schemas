@@ -14,7 +14,7 @@ Every address is compared exactly, as written: another spelling of the same plac
 ``registry-1.docker.io`` for ``docker.io``, is another address. A served database names the location it was seen at
 (``ServedVulnerabilityDatabase.published_at``); one downloaded from anywhere but that location's ``download_base`` was
 downloaded from a mirror (``from_the_publisher``). Neither publisher signs its databases, so a location is where the
-server says it saw a database published, not proof that the publisher made it.
+server says it saw a database published; it does not show that the publisher made it.
 """
 
 from __future__ import annotations

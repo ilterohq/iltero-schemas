@@ -352,9 +352,10 @@ def test_a_pre_deploy_stage_on_the_servers_time_is_compared_with_when_the_server
 
 def test_a_reply_the_statement_says_the_server_issued_a_stage_before_its_token_differs() -> None:
     stage: list[str | int] = ["units", 0, "stages", PRE_DEPLOY]
-    # The server read nothing of the CI run, so no reading is made before the later token.
+    # The server read the latest attempt before it issued the run's last token, so it kept no reading.
     unread = sets_in_predicate(
-        ["run", "latest_attempt_as_read"], {"state": "not_read", "attempt": None, "read_at": None}
+        ["run", "latest_attempt_as_read"],
+        {"state": "not_read", "not_read_because": "token_issued_after_reading", "attempt": None, "read_at": None},
     )
 
     def later_token(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:

@@ -426,8 +426,8 @@
         "review_starting_point": {
           "commit": "c84e7a1000000000000000000000000000000000",
           "set_by": {
-            "provider": "iltero",
-            "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            "provider": "iltero_user_id",
+            "id": "6d0e9b52-7a41-4c3f-9e85-2b1f0c7a4d93"
           },
           "set_at": "2026-09-01T08:00:00Z",
           "reason": "Branch protection required reviews from this commit on."
@@ -566,8 +566,8 @@
         "review_starting_point": {
           "commit": "0b5f2d9000000000000000000000000000000000",
           "set_by": {
-            "provider": "iltero",
-            "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            "provider": "iltero_user_id",
+            "id": "6d0e9b52-7a41-4c3f-9e85-2b1f0c7a4d93"
           },
           "set_at": "2026-09-01T08:00:00Z",
           "reason": "Branch protection required reviews from this commit on."
@@ -613,8 +613,8 @@
         "review_starting_point": {
           "commit": "c84e7a1000000000000000000000000000000000",
           "set_by": {
-            "provider": "iltero",
-            "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            "provider": "iltero_user_id",
+            "id": "6d0e9b52-7a41-4c3f-9e85-2b1f0c7a4d93"
           },
           "set_at": "2026-09-01T08:00:00Z",
           "reason": "Branch protection required reviews from this commit on."
@@ -679,8 +679,8 @@
         "review_starting_point": {
           "commit": "c84e7a1000000000000000000000000000000000",
           "set_by": {
-            "provider": "iltero",
-            "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+            "provider": "iltero_user_id",
+            "id": "6d0e9b52-7a41-4c3f-9e85-2b1f0c7a4d93"
           },
           "set_at": "2026-09-01T08:00:00Z",
           "reason": "Branch protection required reviews from this commit on."
@@ -3019,17 +3019,17 @@
       ]
     },
     "remove": [],
-    "message": "Input should be 'github' or 'iltero'"
+    "message": "Input should be 'github' or 'iltero_user_id'"
   },
   {
-    "name": "ci_deployment_review_naming_an_iltero_account",
+    "name": "ci_deployment_review_naming_an_iltero_user_id",
     "vector": "iac/pre_deploy_change.json",
     "set": {
       "/approvals": [
         {
           "id": "apr_0001",
           "actor": {
-            "provider": "iltero",
+            "provider": "iltero_user_id",
             "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b",
             "account_kind": "user"
           },
@@ -3052,7 +3052,7 @@
       ]
     },
     "remove": [],
-    "message": "an approval a CI deployment review gave names the approver's account at the CI system, never an Iltero account"
+    "message": "an approval a CI deployment review gave names the approver's account at the CI system, never an Iltero user id"
   },
   {
     "name": "approval_made_in_iltero_naming_a_github_account",
@@ -3081,7 +3081,65 @@
       ]
     },
     "remove": [],
-    "message": "an approval made in Iltero names the approver's Iltero account"
+    "message": "an approval made in Iltero names the approver by their Iltero user id in the organization"
+  },
+  {
+    "name": "approval_made_in_iltero_naming_an_iltero_user_id_that_is_not_a_uuid",
+    "vector": "iac/pre_deploy_change.json",
+    "set": {
+      "/approvals": [
+        {
+          "id": "apr_0001",
+          "actor": {
+            "provider": "iltero_user_id",
+            "id": "reviewer_1",
+            "account_kind": "user"
+          },
+          "roles": [],
+          "status": "approved",
+          "subject": {
+            "kind": "run",
+            "id": "5b0d7a2e-4f1c-4c8e-9a3d-2f6b1e8c7a90"
+          },
+          "method": "iltero_review",
+          "independence": "independent",
+          "policy_version": null,
+          "timestamp": "2026-09-16T18:25:00Z",
+          "bound_to": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "an Iltero user is named by their Iltero user id in the organization, which is a lowercase UUID"
+  },
+  {
+    "name": "approval_made_in_iltero_naming_the_provider_iltero",
+    "vector": "iac/pre_deploy_change.json",
+    "set": {
+      "/approvals": [
+        {
+          "id": "apr_0001",
+          "actor": {
+            "provider": "iltero",
+            "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b",
+            "account_kind": "user"
+          },
+          "roles": [],
+          "status": "approved",
+          "subject": {
+            "kind": "run",
+            "id": "5b0d7a2e-4f1c-4c8e-9a3d-2f6b1e8c7a90"
+          },
+          "method": "iltero_review",
+          "independence": "independent",
+          "policy_version": null,
+          "timestamp": "2026-09-16T18:25:00Z",
+          "bound_to": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "Input should be 'github' or 'iltero_user_id'"
   },
   {
     "name": "approval_the_server_could_not_tell_from_the_starter_naming_a_policy_version",

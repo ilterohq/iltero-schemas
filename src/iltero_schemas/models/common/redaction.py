@@ -107,7 +107,7 @@ RedactedValueCounts = Annotated[dict[RedactionReason, RedactedValueCount], Field
 
 def redacted_value_counts(document: object) -> dict[str, int]:
     """For each reason, how many redaction markers in ``document`` say a value was there (``present``): the markers the
-    document holds, not proof of what a policy did. A marker is an object ``is_redaction_marker`` accepts; the walk
+    document holds; they do not show what a policy did. A marker is an object ``is_redaction_marker`` accepts; the walk
     visits object values and list items, never keys, and never looks inside a marker."""
     counts: dict[str, int] = {}
     stack: list[object] = [document]

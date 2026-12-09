@@ -42,7 +42,7 @@
     "period_start": "2026-12-01T00:00:00Z",
     "listing": "runs_listed",
     "run_count": 2,
-    "content_digest": "sha256:81917703e14a4b55bc1fc53801845d89e1c5870f15014ea7dd3883c9630fd89d"
+    "content_digest": "sha256:6f671536035a499507c4e5459beb292061a99c5b327161e742a69d0064f880eb"
   },
   {
     "name": "run_list_of_2027-01",
@@ -51,7 +51,7 @@
     "period_start": "2027-01-01T00:00:00Z",
     "listing": "runs_listed",
     "run_count": 0,
-    "content_digest": "sha256:139f520ca26baa64e8a3a609b0e4844642a6b24e8028ea57b1c7242f19b89151"
+    "content_digest": "sha256:a6e967cddd91fae35848f1b2cdc4fdb86f9da7da89706e277e0c5142d0ba57ad"
   },
   {
     "name": "run_list_signed_with_a_key_retired_after_the_issue",

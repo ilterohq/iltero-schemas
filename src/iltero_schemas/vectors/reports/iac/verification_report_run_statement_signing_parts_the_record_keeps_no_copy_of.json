@@ -23,13 +23,14 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:a4306eb031c3b4d5644e9c848575fc6ff0666236b9cac6a7d5f7a269b69a6940",
+    "digest": "sha256:16c58bf13c58d1006d428877be9e56ff6124bc235a0796548dd1be8e7e8335b5",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
       "ending_reason": "idle",
       "latest_attempt_as_read": {
         "state": "failed",
+        "not_read_because": null,
         "attempt": 1,
         "read_at": "2026-09-22T00:30:00.000Z"
       },

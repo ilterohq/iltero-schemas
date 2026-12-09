@@ -14,7 +14,7 @@ from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 from iltero_schemas.canonical import canonical_bytes, digest_of
 from iltero_schemas.models.common.evaluation_batches import policy_results_when_decided_again
 from iltero_schemas.models.common.in_toto import STATEMENT_TYPE
-from iltero_schemas.models.common.run_end import ENDING_OF_REASON, AttemptState, RunEndingReason
+from iltero_schemas.models.common.run_end import ENDING_OF_REASON, AttemptState, NotReadBecause, RunEndingReason
 from iltero_schemas.models.common.run_statement import (
     RUN_STATEMENT_PREDICATE_TYPE,
     RunClosePredicate,
@@ -141,10 +141,15 @@ def differs(
     }
 
 
-def ended_for(reason: RunEndingReason, state: AttemptState | None = None) -> Edit:
+def ended_for(
+    reason: RunEndingReason, state: AttemptState | None = None, not_read_because: NotReadBecause | None = None
+) -> Edit:
     """The run ended for ``reason``, as its ending follows, and the server read the run's latest attempt as ``state``
     (no reading for None): the highest attempt any stage names, or the first when it has none, read when the run
-    ended; a ``not_read`` reading names neither."""
+    ended; a ``not_read`` reading names neither, and names ``not_read_because`` instead."""
+
+    if state == "not_read" and not_read_because is None:
+        raise ValueError("a not_read reading names why it was not read")
 
     def edit(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
         run = predicate["run"]
@@ -156,6 +161,7 @@ def ended_for(reason: RunEndingReason, state: AttemptState | None = None) -> Edi
             if state is None
             else {
                 "state": state,
+                "not_read_because": not_read_because,
                 "attempt": max(attempts, default=1) if read else None,
                 "read_at": run["ended_at"] if read else None,
             }

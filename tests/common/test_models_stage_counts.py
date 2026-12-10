@@ -69,7 +69,7 @@ def test_a_stage_that_leaves_out_an_evaluator_that_did_not_decide_does_not_hold(
 
 
 def test_a_stage_lists_each_evaluator_and_reason_that_did_not_decide_once() -> None:
-    with pytest.raises(ValidationError, match="lists each evaluator and reason that did not decide once"):
+    with pytest.raises(ValidationError, match="a stage lists each gap once"):
         _coverage([{**GAP, "count": 1}, {**GAP, "count": 1}])
 
 
@@ -81,7 +81,7 @@ def test_a_gap_names_a_reason_an_evaluation_is_not_evaluated_or_in_error() -> No
 def test_an_evaluator_error_outweighed_by_another_verdict_gives_the_stage_evidence_gaps_and_keeps_the_verdict() -> None:
     listed_only = stage_outcome(_coverage([{**GAP, "count": 2}]))
     outweighed = stage_outcome(
-        _coverage([{**GAP, "count": 2}, {**GAP, "engine": "opa", "reason": "evaluator_crash", "count": 1}])
+        _coverage([{**GAP, "engine": "opa", "reason": "evaluator_crash", "count": 1}, {**GAP, "count": 2}])
     )
     assert listed_only.evidence_status.value == "whole"
     assert outweighed.evidence_status.value == "has_gaps"

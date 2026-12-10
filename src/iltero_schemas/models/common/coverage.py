@@ -32,6 +32,7 @@ from iltero_schemas.models.common.coverage_gaps import (
     ProviderSourceGap,
     StateNotReadGap,
     count_of,
+    coverage_gap_order,
     postponed_count,
 )
 from iltero_schemas.models.common.event import STATUS_REASONS
@@ -153,6 +154,7 @@ class SubjectsInScope(StrictModel):
     ]
     source_digest: Digest
     removed_by_plan: Count
+    # Each once, in the plan's order.
     excluded: Annotated[list[Excluded], Field(max_length=MAX_RESOURCES)]
 
     @model_validator(mode="after")
@@ -163,8 +165,8 @@ class SubjectsInScope(StrictModel):
         if self.counted_from == "runtime_reading" and (self.removed_by_plan, self.excluded) != (0, []):
             raise ValueError("a scope counted from a runtime reading has nothing removed by a plan or excluded")
         indexes = [entry.plan_index for entry in self.excluded]
-        if len(set(indexes)) != len(indexes):
-            raise ValueError("a plan resource is excluded once, for one reason")
+        if indexes != sorted(set(indexes)):
+            raise ValueError("a plan resource is excluded once, for one reason, in the plan's order")
         return self
 
     def counts_one(self, part: StrictModel) -> bool:
@@ -225,6 +227,7 @@ class Coverage(StrictModel):
     # its report's own results, as the pipeline supplied it.
     evaluator_status_counts: dict[Engine, dict[Status, Count]]
     evaluations: Count
+    # Each once, in the order ``coverage_gaps.sorted_coverage_gaps`` gives; a record's, stage by stage.
     gaps: Annotated[list[Gap], Field(max_length=MAX_GAPS)]
     truncated: Truncated
     sampled: bool
@@ -249,35 +252,31 @@ class Coverage(StrictModel):
         self._check_evaluator_status_counts()
         if postponed_count(self.gaps) > self.status_counts["unknown"]:
             raise ValueError(f"a stage counts no more checks as {CHECKED_AFTER_DEPLOYMENT} than it left unknown")
-        state_gaps = [gap.stage for gap in self.gaps if isinstance(gap, StateNotReadGap)]
-        if len(set(state_gaps)) != len(state_gaps):
-            raise ValueError("a stage lists the state not read once")
-        not_decided = [
-            (gap.stage, gap.engine, gap.reason) for gap in self.gaps if isinstance(gap, EvaluatorDidNotDecideGap)
-        ]
-        if len(set(not_decided)) != len(not_decided):
-            raise ValueError("a stage lists each evaluator and reason that did not decide once")
+        self._check_gap_order()
         self._check_provider_source_gaps()
-        gaps = [(gap.kind, gap.plan_index) for gap in self.gaps if isinstance(gap, PlanIndexGap)]
+        gaps = {(gap.kind, gap.plan_index) for gap in self.gaps if isinstance(gap, PlanIndexGap)}
         excluded = {(e.reason, e.plan_index) for e in self.subjects_in_scope.excluded if e.reason in IDENTITY_REASONS}
-        if len(set(gaps)) != len(gaps) or set(gaps) != excluded:
+        if gaps != excluded:
             raise ValueError(
                 "the identity gaps name, once each, the resources the scope excludes for their identity, by the same "
                 "reason"
             )
         return self
 
+    def _check_gap_order(self) -> None:
+        """Each stage's gaps are listed once each, in the order ``sorted_coverage_gaps`` gives."""
+        places: dict[str | None, list[tuple[int, int, str, str, str]]] = {}
+        for gap in self.gaps:
+            places.setdefault(gap.stage, []).append(coverage_gap_order(gap))
+        if any(listed != sorted(set(listed)) for listed in places.values()):
+            raise ValueError(
+                "a stage lists each gap once, in the fixed order of their kinds, then by plan index or by name"
+            )
+
     def _check_provider_source_gaps(self) -> None:
-        """A stage lists each provider source once for each kind of gap, sorted, only when it counted the plan's
-        resources, and counts at most the resources in scope; a record's combined coverage lists each stage's."""
-        listed = [gap for gap in self.gaps if isinstance(gap, ProviderSourceGap)]
-        keys = [(gap.stage, gap.kind, gap.provider_source) for gap in listed]
-        by_stage = [
-            [(kind, source) for stage, kind, source in keys if stage is named] for named in {k[0] for k in keys}
-        ]
-        if len(set(keys)) != len(keys) or any(group != sorted(group) for group in by_stage):
-            raise ValueError("a stage lists each provider source once for each kind of gap, sorted by kind and source")
-        own = [gap for gap in listed if gap.stage is None]
+        """A stage lists provider source gaps only when it counted the plan's resources, and they count at most the
+        resources in scope; a record's combined coverage lists each stage's."""
+        own = [gap for gap in self.gaps if isinstance(gap, ProviderSourceGap) and gap.stage is None]
         if own and self.subjects_in_scope.counted_from != "plan_resource_enumeration":
             raise ValueError("only a stage that counted the plan's resources lists a provider source gap")
         if sum(gap.count for gap in own) > self.subjects_in_scope.value:

@@ -295,10 +295,8 @@ def _integrity_problems(car: CAR) -> list[tuple[str, str]]:
 
 
 def _plan_flag_problems(car: CAR) -> list[tuple[str, str]]:
-    """The plan stage lists one plan-flag gap for each plan flag that is not true, with the plan's value, in kind
-    order."""
+    """The plan stage lists one plan-flag gap for each plan flag that is not true, with the plan's value."""
     plan = _body(car).plan
-    # In kind order.
     required = [
         (kind, value)
         for kind, value in (("plan_incomplete", plan.complete), ("plan_not_applyable", plan.applyable))
@@ -307,7 +305,7 @@ def _plan_flag_problems(car: CAR) -> list[tuple[str, str]]:
     gaps = car.stages[Stage.PLAN].coverage.gaps
     if [(gap.kind, gap.value) for gap in gaps if isinstance(gap, PlanFlagGap)] != required:
         where, what = "stages.plan.coverage.gaps", "does not match change.plan.complete and change.plan.applyable"
-        return [(where, f"{what}: one gap, in kind order, for each that is not true, with its value")]
+        return [(where, f"{what}: one gap for each that is not true, with its value")]
     return []
 
 

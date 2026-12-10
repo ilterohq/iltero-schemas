@@ -4421,7 +4421,67 @@
       ]
     },
     "remove": [],
-    "message": "a plan resource is excluded once, for one reason"
+    "message": "a plan resource is excluded once, for one reason, in the plan's order"
+  },
+  {
+    "name": "plan_resources_excluded_out_of_the_plan_s_order",
+    "vector": "iac/local_run.json",
+    "set": {
+      "/stages/plan/coverage/gaps": [
+        {
+          "kind": "identity_unnameable",
+          "plan_index": 18
+        },
+        {
+          "kind": "identity_redacted",
+          "plan_index": 19
+        }
+      ],
+      "/stages/plan/coverage/subjects_in_scope/excluded": [
+        {
+          "plan_index": 19,
+          "id": null,
+          "reason": "identity_redacted"
+        },
+        {
+          "plan_index": 18,
+          "id": null,
+          "reason": "identity_unnameable"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a plan resource is excluded once, for one reason, in the plan's order"
+  },
+  {
+    "name": "identity_gaps_out_of_the_plan_s_order",
+    "vector": "iac/local_run.json",
+    "set": {
+      "/stages/plan/coverage/gaps": [
+        {
+          "kind": "identity_redacted",
+          "plan_index": 19
+        },
+        {
+          "kind": "identity_unnameable",
+          "plan_index": 18
+        }
+      ],
+      "/stages/plan/coverage/subjects_in_scope/excluded": [
+        {
+          "plan_index": 18,
+          "id": null,
+          "reason": "identity_unnameable"
+        },
+        {
+          "plan_index": 19,
+          "id": null,
+          "reason": "identity_redacted"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a stage lists each gap once, in the fixed order of their kinds, then by plan index or by name"
   },
   {
     "name": "stage_redaction_report_of_what_another_stage_reads",
@@ -4684,7 +4744,7 @@
       ]
     },
     "remove": [],
-    "message": "a stage lists the state not read once"
+    "message": "a stage lists each gap once, in the fixed order of their kinds, then by plan index or by name"
   },
   {
     "name": "deployment_without_its_apply_log_in_the_register",
@@ -12541,7 +12601,61 @@
       ]
     },
     "remove": [],
-    "message": "a stage lists each provider source once for each kind of gap, sorted by kind and source"
+    "message": "a stage lists each gap once, in the fixed order of their kinds, then by plan index or by name"
+  },
+  {
+    "name": "plan_stage_listing_its_coverage_gaps_out_of_order",
+    "vector": "iac/local_run_postponed_storage_encryption.json",
+    "set": {
+      "/stages/plan/coverage/gaps": [
+        {
+          "kind": "checked_after_deployment",
+          "count": 1,
+          "stage": null
+        },
+        {
+          "kind": "no_scanner_report",
+          "count": 1,
+          "stage": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a stage lists each gap once, in the fixed order of their kinds, then by plan index or by name"
+  },
+  {
+    "name": "plan_stage_listing_a_coverage_gap_twice",
+    "vector": "iac/local_run_postponed_storage_encryption.json",
+    "set": {
+      "/stages/plan/coverage/gaps": [
+        {
+          "kind": "no_scanner_report",
+          "count": 1,
+          "stage": null
+        },
+        {
+          "kind": "no_scanner_report",
+          "count": 1,
+          "stage": null
+        },
+        {
+          "kind": "checked_after_deployment",
+          "count": 1,
+          "stage": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a stage lists each gap once, in the fixed order of their kinds, then by plan index or by name"
+  },
+  {
+    "name": "plan_stage_whose_coverage_gap_names_its_stage",
+    "vector": "iac/local_run_postponed_storage_encryption.json",
+    "set": {
+      "/stages/plan/coverage/gaps/1/stage": "plan"
+    },
+    "remove": [],
+    "message": "the plan stage's gaps and substituted inputs name no stage"
   },
   {
     "name": "plan_stage_counting_more_provider_source_gaps_than_resources_in_scope",

@@ -3,6 +3,9 @@
 A gap names what is missing from what a stage evaluated: a plan flag that is not true, a plan resource whose identity
 was redacted or cannot be named, a count of one kind of thing missing, the state after the apply that was not read, an
 evaluator that did not decide, or resources from a provider source no check reaches as reviewed.
+
+A stage lists each gap once and in one order (``sorted_coverage_gaps``), so two writers list one stage's
+gaps the same way.
 """
 
 from __future__ import annotations
@@ -186,6 +189,52 @@ class ProviderSourceGap(_Gap):
 
 # One gap in a stage's coverage; each shape has its own fields, so a gap reads as exactly one of them.
 Gap = PlanFlagGap | PlanIndexGap | CountGap | StateNotReadGap | EvaluatorDidNotDecideGap | ProviderSourceGap
+# The order a stage lists its gaps in: by group, then as ``coverage_gap_order`` says within a group. First what the plan
+# leaves out, then what a runtime reading missed, the evaluations that decided nothing, the state not read, and the
+# checks postponed until after the deployment. It ranks nothing: ``evidence_status.GAP_REASON_PRECEDENCE`` does.
+COVERAGE_GAP_KIND_GROUPS: tuple[frozenset[str], ...] = (
+    frozenset({"plan_incomplete"}),
+    frozenset({"plan_not_applyable"}),
+    frozenset({"deferred_changes"}),
+    frozenset({"related_copies_omitted"}),
+    frozenset({"unresolved_references"}),
+    IDENTITY_REASONS,
+    frozenset(PROVIDER_SOURCE_GAP_KINDS),
+    frozenset({NOT_IN_THE_READING}),
+    frozenset({NOT_IN_THE_READING_OF_A_SELECTED_TYPE}),
+    frozenset({READ_BEFORE_THE_APPLIED_IDENTITIES}),
+    frozenset({READ_BEFORE_THE_APPLIED_IDENTITIES_OF_A_SELECTED_TYPE}),
+    frozenset({WITHOUT_A_CLOUD_IDENTIFIER_OF_A_SELECTED_TYPE}),
+    NO_DECISION_REASON_GAP_KINDS,
+    frozenset({"evaluator_did_not_decide"}),
+    frozenset({"state_not_read"}),
+    frozenset({CHECKED_AFTER_DEPLOYMENT}),
+)
+_GROUP_OF_KIND: Mapping[str, int] = MappingProxyType(
+    {kind: place for place, kinds in enumerate(COVERAGE_GAP_KIND_GROUPS) for kind in kinds}
+)
+
+
+def coverage_gap_order(gap: Gap) -> tuple[int, int, str, str, str]:
+    """Where ``gap`` comes among the gaps of one stage: by its kind's place in ``COVERAGE_GAP_KIND_GROUPS``, then the
+    identity gaps by plan index, the provider source gaps by kind and source, the reasons by name, and the evaluators
+    that did not decide by evaluator and reason. A stage lists one gap at each place: two with the same place are
+    refused, even when their counts differ."""
+    plan_index, named, reason = 0, "", ""
+    if isinstance(gap, PlanIndexGap):
+        plan_index = gap.plan_index
+    elif isinstance(gap, ProviderSourceGap):
+        named = gap.provider_source
+    elif isinstance(gap, EvaluatorDidNotDecideGap):
+        named, reason = gap.engine, gap.reason
+    return (_GROUP_OF_KIND[gap.kind], plan_index, gap.kind, named, reason)
+
+
+def sorted_coverage_gaps(gaps: Iterable[Gap]) -> list[Gap]:
+    """One stage's ``gaps`` in the order its coverage lists them, as a writer puts them there."""
+    return sorted(gaps, key=coverage_gap_order)
+
+
 # The most gaps a coverage lists: one per resource a plan holds, and one per resource again for its provider's source,
 # each flag, count or state kind once per stage, and each evaluator and reason once per stage.
 MAX_GAPS = 2 * MAX_RESOURCES + MOST_STAGES_OF_AN_ACTIVITY * (

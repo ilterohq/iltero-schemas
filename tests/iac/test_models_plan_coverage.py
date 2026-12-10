@@ -189,12 +189,12 @@ def _coverage(*gaps: dict[str, Any], **scope: Any) -> dict[str, Any]:
         (
             (_gap("provider_has_no_resource_kinds", "b"), _gap("provider_has_no_resource_kinds", "a")),
             {},
-            "sorted by kind and source",
+            "a stage lists each gap once",
         ),
         (
             (_gap("provider_has_no_resource_kinds", "a"), _gap("provider_has_no_resource_kinds", "a")),
             {},
-            "once for each kind of gap",
+            "a stage lists each gap once",
         ),
         ((_gap("provider_has_no_resource_kinds", "a", 10_000),), {}, "count no more resources than it has in scope"),
         ((_gap("provider_has_no_resource_kinds", "a", 0),), {}, "greater than or equal to 1"),

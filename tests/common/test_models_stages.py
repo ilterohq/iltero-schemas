@@ -265,13 +265,8 @@ def test_the_plan_stage_lists_a_gap_for_each_plan_flag_that_is_not_true(
         ({"complete": False}, []),
         ({}, [{"kind": "plan_incomplete", "value": False}]),
         ({"applyable": NOT_REPORTED}, [{"kind": "plan_not_applyable", "value": False}]),
-        ({"complete": False}, [{"kind": "plan_incomplete", "value": False}] * 2),
-        (
-            {"complete": False, "applyable": False},
-            [{"kind": "plan_not_applyable", "value": False}, {"kind": "plan_incomplete", "value": False}],
-        ),
     ],
-    ids=["a flag without its gap", "a gap for a true flag", "a gap of another value", "a gap twice", "out of order"],
+    ids=["a flag without its gap", "a gap for a true flag", "a gap of another value"],
 )
 def test_plan_flag_gaps_that_do_not_match_the_plan_flags_are_a_problem(
     flags: dict[str, Any], gaps: list[dict[str, Any]]
@@ -280,12 +275,29 @@ def test_plan_flag_gaps_that_do_not_match_the_plan_flags_are_a_problem(
     assert integrity_problems(car) == [
         (
             "stages.plan.coverage.gaps",
-            "does not match change.plan.complete and change.plan.applyable: one gap, in kind order, for each that is "
-            "not true, with its value",
+            "does not match change.plan.complete and change.plan.applyable: one gap for each that is not true, "
+            "with its value",
         )
     ]
     with pytest.raises(ValidationError, match="does not match change.plan.complete and change.plan.applyable"):
         CAR.model_validate(car.model_dump(mode="json", by_alias=True))
+
+
+@pytest.mark.parametrize(
+    ("listed", "entry"),
+    [
+        ("gaps", {"kind": "timeout", "count": 1}),
+        ("substituted_inputs", {"kind": "upstream_state", "source": "data.terraform_remote_state.network"}),
+    ],
+)
+def test_a_stage_s_own_coverage_names_no_stage_for_any_reader(listed: str, entry: dict[str, Any]) -> None:
+    document = copy.deepcopy(RECORD)
+    coverage = document["stages"]["plan"]["coverage"]
+    coverage[listed] = [{**entry, "stage": None}]
+    assert CAR.model_validate(document, context=_READER)
+    coverage[listed] = [{**entry, "stage": "plan"}]
+    with pytest.raises(ValidationError, match="gaps and substituted inputs name no stage"):
+        CAR.model_validate(document, context=_READER)
 
 
 def test_only_the_plan_stage_lists_a_plan_flag_gap() -> None:

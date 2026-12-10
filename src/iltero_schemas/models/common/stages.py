@@ -226,6 +226,11 @@ def check_structure(car: CAR) -> None:
     for stage, record in car.stages.items():
         if record.stage is not stage:
             raise ValueError(f"the {stage.value} stage record names itself {record.stage.value}")
+        if any(entry.stage is not None for entry in (*record.coverage.gaps, *record.coverage.substituted_inputs)):
+            raise ValueError(
+                f"the {stage.value} stage's gaps and substituted inputs name no stage: only the record's coverage, "
+                "which combines its stages, names the stage of each"
+            )
         counted_from = scope_counted_from(
             activity, stage, {TargetKind(e.subject.kind) for e in car.events if e.evaluation.stage is stage}
         )

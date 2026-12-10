@@ -1,8 +1,9 @@
 """The gaps a stage's coverage lists: what the stage could not check, each in its own shape.
 
 A gap names what is missing from what a stage evaluated: a plan flag that is not true, a plan resource whose identity
-was redacted or cannot be named, a count of one kind of thing missing, the state after the apply that was not read, an
-evaluator that did not decide, or resources from a provider source no check reaches as reviewed.
+was redacted or cannot be named, a count of one kind of thing missing, an applied identities document a runtime stage
+did not have or had only an older one of, the state after the apply that was not read, an evaluator that did not
+decide, or resources from a provider source no check reaches as reviewed.
 
 A stage lists each gap once and in one order (``sorted_coverage_gaps``), so two writers list one stage's
 gaps the same way.
@@ -70,25 +71,38 @@ def postponed_count(gaps: Iterable[object]) -> int:
 
 
 # The count gap a runtime stage lists for the resources a tracked change bound in its unit that the reading did not name
-# (``models.iac.runtime_resolutions``).
+# (``models.iac.unread_resources``).
 NOT_IN_THE_READING = "not_in_the_reading"
 # The count gap of a runtime stage whose reading was made before the applied identities document of its unit was
 # recorded: how many resources the document binds that the reading could not be compared with.
 READ_BEFORE_THE_APPLIED_IDENTITIES = "read_before_the_applied_identities"
 
 # The count gaps of a runtime stage for the resources of a type an assertion of the stage selects that its checks could
-# not see (``models.iac.runtime_resolutions``): bound resources the reading did not name, resources a reading made
-# before the applied identities document was recorded could not be compared with, and entries of the unit's document
-# listed without a cloud identifier. The first two have a twin above that counts only the types no assertion selects.
+# not see (``models.iac.unread_resources``): bound resources the reading did not name, resources a reading made
+# before the applied identities document was recorded could not be compared with, entries of the unit's document
+# listed without a cloud identifier, and resources the server withheld. The first two have a twin above that counts only
+# the types no assertion selects.
 NOT_IN_THE_READING_OF_A_SELECTED_TYPE = "not_in_the_reading_of_a_selected_type"
 READ_BEFORE_THE_APPLIED_IDENTITIES_OF_A_SELECTED_TYPE = "read_before_the_applied_identities_of_a_selected_type"
 WITHOUT_A_CLOUD_IDENTIFIER_OF_A_SELECTED_TYPE = "without_a_cloud_identifier_of_a_selected_type"
+# Resources of a selected type the server withheld from the unit's applied identities document because another stack,
+# environment or unit claims them: the check could not see them either.
+WITHHELD_BY_THE_SERVER_OF_A_SELECTED_TYPE = "withheld_by_the_server_of_a_selected_type"
 SELECTED_TYPE_GAP_KINDS: frozenset[str] = frozenset(
     {
         NOT_IN_THE_READING_OF_A_SELECTED_TYPE,
         READ_BEFORE_THE_APPLIED_IDENTITIES_OF_A_SELECTED_TYPE,
         WITHOUT_A_CLOUD_IDENTIFIER_OF_A_SELECTED_TYPE,
+        WITHHELD_BY_THE_SERVER_OF_A_SELECTED_TYPE,
     }
+)
+# The gaps of a runtime stage that count nothing: the unit was served no applied identities document, or the one it was
+# served is older than the latest apply of the unit.
+NO_APPLIED_IDENTITIES_FOR_THE_UNIT = "no_applied_identities_for_the_unit"
+APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY = "applied_identities_older_than_the_latest_apply"
+UNIT_DOCUMENT_GAP_KINDS: tuple[str, ...] = (
+    NO_APPLIED_IDENTITIES_FOR_THE_UNIT,
+    APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY,
 )
 
 
@@ -131,6 +145,14 @@ class CountGap(_Gap):
 
     kind: Annotated[str, AfterValidator(_count_gap_kind)]
     count: Annotated[int, Field(ge=1)]
+
+
+class UnitDocumentGap(_Gap):
+    """What a runtime stage could not check of its unit's applied identities document, with nothing to count: the unit
+    was served none (``no_applied_identities_for_the_unit``), or the one it was served is older than the latest apply of
+    the unit, whose own document the server did not accept (``applied_identities_older_than_the_latest_apply``)."""
+
+    kind: Literal["no_applied_identities_for_the_unit", "applied_identities_older_than_the_latest_apply"]
 
 
 class StateNotReadGap(_Gap):
@@ -188,7 +210,15 @@ class ProviderSourceGap(_Gap):
 
 
 # One gap in a stage's coverage; each shape has its own fields, so a gap reads as exactly one of them.
-Gap = PlanFlagGap | PlanIndexGap | CountGap | StateNotReadGap | EvaluatorDidNotDecideGap | ProviderSourceGap
+Gap = (
+    PlanFlagGap
+    | PlanIndexGap
+    | CountGap
+    | UnitDocumentGap
+    | StateNotReadGap
+    | EvaluatorDidNotDecideGap
+    | ProviderSourceGap
+)
 # The order a stage lists its gaps in: by group, then as ``coverage_gap_order`` says within a group. First what the plan
 # leaves out, then what a runtime reading missed, the evaluations that decided nothing, the state not read, and the
 # checks postponed until after the deployment. It ranks nothing: ``evidence_status.GAP_REASON_PRECEDENCE`` does.
@@ -205,6 +235,9 @@ COVERAGE_GAP_KIND_GROUPS: tuple[frozenset[str], ...] = (
     frozenset({READ_BEFORE_THE_APPLIED_IDENTITIES}),
     frozenset({READ_BEFORE_THE_APPLIED_IDENTITIES_OF_A_SELECTED_TYPE}),
     frozenset({WITHOUT_A_CLOUD_IDENTIFIER_OF_A_SELECTED_TYPE}),
+    frozenset({WITHHELD_BY_THE_SERVER_OF_A_SELECTED_TYPE}),
+    frozenset({NO_APPLIED_IDENTITIES_FOR_THE_UNIT}),
+    frozenset({APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY}),
     NO_DECISION_REASON_GAP_KINDS,
     frozenset({"evaluator_did_not_decide"}),
     frozenset({"state_not_read"}),
@@ -238,5 +271,5 @@ def sorted_coverage_gaps(gaps: Iterable[Gap]) -> list[Gap]:
 # The most gaps a coverage lists: one per resource a plan holds, and one per resource again for its provider's source,
 # each flag, count or state kind once per stage, and each evaluator and reason once per stage.
 MAX_GAPS = 2 * MAX_RESOURCES + MOST_STAGES_OF_AN_ACTIVITY * (
-    3 + len(COUNT_GAP_KINDS) + len(ENGINES) * len(NO_DECISION_REASON_GAP_KINDS)
+    3 + len(UNIT_DOCUMENT_GAP_KINDS) + len(COUNT_GAP_KINDS) + len(ENGINES) * len(NO_DECISION_REASON_GAP_KINDS)
 )

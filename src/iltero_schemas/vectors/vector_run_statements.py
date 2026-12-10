@@ -319,11 +319,34 @@ def _allowed_pipeline_definitions(car: CAR) -> list[dict[str, Any]]:
     return [allowed.model_dump(mode="json") for allowed in environment.allowed_pipeline_definitions]
 
 
+def _run_units(car: CAR) -> list[str]:
+    """The units of the vector statement's run: the record's unit and, for a runtime check, every unit the server
+    served an applied identities document, sorted."""
+    served = [entry.unit for entry in car.change.applied_identities] if isinstance(car.change, IacRuntimeCheck) else []
+    return sorted({car.unit, *served})
+
+
+def _unit_statement(car: CAR, unit: str, stages: list[dict[str, Any]]) -> dict[str, Any]:
+    """The unit ``unit`` of the vector statement: ``stages`` and the accepted images for the record's unit, and no
+    stage for a unit that only has an applied identities document."""
+    own = unit == car.unit
+    return {
+        "unit": unit,
+        "stages": stages if own else [],
+        "accepted_build": car.change.build.model_dump(mode="json")
+        if own and isinstance(car.change, ImageDeploy) and car.change.build is not None
+        else None,
+        "accepted_external_image": car.change.accepted_external_image.model_dump(mode="json")
+        if own and isinstance(car.change, ImageDeploy) and car.change.accepted_external_image is not None
+        else None,
+    }
+
+
 def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[str, bytes]) -> dict[str, Any]:
     """The predicate of the vector statement of ``car``, whose digest is ``record_digest``, with the files it kept,
-    ``kept`` by the digest its register names each by: the run holds the one unit of ``car``, each stage the record
-    holds accepted a record, ``car`` at the latest; the server is the development server, and the records are kept
-    ``RETENTION_DAYS`` days after the run ended, with no extension."""
+    ``kept`` by the digest its register names each by: the run holds the unit of ``car`` (a runtime run holds every unit
+    served a document), each stage the record holds accepted a record, ``car`` at the latest; the server is the
+    development server, and the records are kept ``RETENTION_DAYS`` days after the run ended, with no extension."""
     names = [name for name in RUN_STAGES if name in {stage.value for stage in car.stages}]
     first = car.stages[next(stage for stage in car.stages if stage.value == names[0])]
     times = [stage.observed_at for stage in car.stages.values()]
@@ -379,6 +402,9 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
         "applied_identities": [entry.model_dump(mode="json") for entry in car.change.applied_identities]
         if isinstance(car.change, IacRuntimeCheck)
         else [],
+        # No units file decided the units current when the run opened, so only the units it served a document are known.
+        "current_units_record_digest": None,
+        "units_no_longer_current": [],
         "policy_digest": digest_of("the environment policy of the conformance vectors' run"),
         "machine_users_digest": digest_of(MACHINE_USERS),
     }
@@ -396,6 +422,7 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
             "read_at": ended_at,
         }
     )
+    units = _run_units(car)
     opened_at = min([*times, *(stage.reference_time.value for stage in car.stages.values())], key=parse_timestamp)
     return {
         "run": {
@@ -405,7 +432,7 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
             "activity": car.change.activity,
             "environment": car.subject.environment_name,
             "production": _production(car),
-            "units": [car.unit],
+            "units": units,
             "opened_at": opened_at,
             "ended_at": ended_at,
             "ending": "closed" if closed else "abandoned",
@@ -422,24 +449,18 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
             "extension_citation": None,
             "ends_at": ends,
         },
-        "units": [
-            {
-                "unit": car.unit,
-                "stages": stages,
-                "accepted_build": car.change.build.model_dump(mode="json")
-                if isinstance(car.change, ImageDeploy) and car.change.build is not None
-                else None,
-                "accepted_external_image": car.change.accepted_external_image.model_dump(mode="json")
-                if isinstance(car.change, ImageDeploy) and car.change.accepted_external_image is not None
-                else None,
-            }
-        ],
+        "units": [_unit_statement(car, unit, stages) for unit in units],
         "unresolved_resources_digest": car.change.unresolved_resources_digest
         if isinstance(car.change, IacRuntimeCheck)
         else None,
         "gaps": {
             "unanswered_results": [],
-            "stages_never_accepted": [{"unit": car.unit, "stage": name} for name in expected if name not in names],
+            "stages_never_accepted": [
+                {"unit": unit, "stage": name}
+                for unit in units
+                for name in expected
+                if unit != car.unit or name not in names
+            ],
             "documents_never_accepted": [],
             "refused_records": [],
             "refused_uploads": [],

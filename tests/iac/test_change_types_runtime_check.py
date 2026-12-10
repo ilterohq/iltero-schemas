@@ -12,9 +12,7 @@ from pydantic import ValidationError
 
 from iltero_schemas.change_types import ACTIVITIES, CHANGE_TYPES, IAC_RUNTIME_CHECK, IacRuntimeCheck
 from iltero_schemas.change_types.iac.runtime_check import (
-    CUT_SHORT_REASON,
     MAX_RUNTIME_EVENTS,
-    cut_short_order,
     runtime_events_problem,
     runtime_resolutions_problem,
 )
@@ -26,6 +24,7 @@ from iltero_schemas.models.common.coverage import SubjectsInScope, Truncated
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.fields import MOST_STAGES_OF_AN_ACTIVITY
 from iltero_schemas.models.common.stages import scope_counted_from
+from iltero_schemas.models.iac.runtime_cut_short import CUT_SHORT_REASON
 from iltero_schemas.models.iac.runtime_resolutions import BOTH_CUT_SHORT_REASON, RESOLUTIONS_CUT_SHORT_REASON
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
@@ -175,31 +174,6 @@ def test_a_runtime_stage_cut_short_lists_exactly_the_limit_in_the_order_the_cont
     assert FIXED_ORDER in str(runtime_events_problem(other_order, _cut_short()))
     passing_first = [*events[2:], *events[:2]]
     assert FIXED_ORDER in str(runtime_events_problem(passing_first, _cut_short()))
-
-
-def _vector_event(description: dict[str, Any]) -> AssuranceEvent:
-    """The runtime evaluation a case of ``runtime_cut_short_order`` describes."""
-    event = _event(description["status"], description["assertion_id"], description["subject_key"])
-    named = description["evaluator"]
-    evaluator = None
-    if named is not None:
-        evaluator = event.provenance.evaluator.model_copy(  # type: ignore[union-attr]
-            update={"engine": named["engine"], "version": named["version"], "digest": named["digest"]}
-        )
-    provenance = event.provenance.model_copy(update={"evaluator": evaluator})
-    subject = event.subject.model_copy(update={"key": description["subject_key"]})
-    return event.model_copy(update={"provenance": provenance, "subject": subject})
-
-
-ORDER_CASES = json.loads((VECTORS / "runtime_cut_short_order" / "cases.json").read_text(encoding="utf-8"))["cases"]
-
-
-@pytest.mark.parametrize("case", ORDER_CASES, ids=lambda case: case["name"])
-def test_the_order_of_a_cut_short_stage_is_the_one_the_vectors_give(case: dict[str, Any]) -> None:
-    named = {each["name"]: _vector_event(each) for each in case["events"]}
-    kept = sorted(named, key=lambda name: cut_short_order(named[name]))
-    assert kept == case["kept_order"]
-    assert sorted(case["kept_order"]) == sorted(named)
 
 
 def test_the_limit_of_a_runtime_stage_is_below_the_most_events_a_record_holds() -> None:

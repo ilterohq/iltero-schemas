@@ -123,8 +123,13 @@ class StatementRun(StrictModel):
     whether or not a token named one, and each unit named by a token, a record the server kept (accepted or
     conflicting), a check result it kept, a resource identities document it kept, or a server reply it served. A unit
     that only a refusal names is never one of the run's units. A declared unit no token named has every stage the run
-    expects under ``stages_never_accepted``. A run, however it ended, may hold no unit: its statement then lists each
-    expected stage as never accepted, with no unit.
+    expects under ``stages_never_accepted``. A runtime check's run names every unit current when it opened, whether or
+    not a document or a token names it, and every unit it was served an applied identities document for; its settings
+    say whether a units file decided the current units (``RunSettings.current_units_record_digest``: the record's
+    digest, or null when none did, so only units with a document, or a token, a record or a result the server kept, are
+    known). The current units are those the project's units file listed in that accepted record of a change run; the
+    server does not confirm that the project has no others. A run, however it ended, may hold no unit: its statement
+    then lists each expected stage as never accepted, with no unit.
     """
 
     id: Uuid

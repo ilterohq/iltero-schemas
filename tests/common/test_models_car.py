@@ -449,7 +449,7 @@ def test_a_record_carries_the_identities_of_its_own_unit() -> None:
     document["change"]["identity"].update(resolved=bindings, unresolved=unresolved)
     identity = iac_change(CAR.model_validate(document)).identity
     assert identity is not None and len(identity.resolved) == 2
-    document["change"]["identity"].update(resolved=[binding("a.x", unit="network")], unresolved=[])
+    document["change"]["identity"].update(resolved=[binding("aws_db_instance.x", unit="network")], unresolved=[])
     with pytest.raises(ValidationError, match="belongs to the unit"):
         CAR.model_validate(document)
 

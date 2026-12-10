@@ -94,14 +94,16 @@
             "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
             "digest": "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7",
             "unit": "database",
-            "withheld_addresses": []
+            "withheld_addresses": [],
+            "later_apply_without_a_document": null
           },
           {
             "bound_at": "2026-12-03T10:00:00.000Z",
             "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
             "digest": "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
             "unit": "left-out",
-            "withheld_addresses": []
+            "withheld_addresses": [],
+            "later_apply_without_a_document": null
           }
         ],
         "drift_check": null,
@@ -804,11 +806,7 @@
       ],
       [
         "stages.runtime.scanners",
-        "keeps one evaluation of ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED for want of a subject, and no other"
-      ],
-      [
-        "events.0.provenance.scanner_checks",
-        "names no scanner checks entry of its stage's scanner check mappings, or a resource of the unit the report does not name"
+        "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED, without a subject"
       ]
     ]
   },
@@ -824,14 +822,16 @@
             "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
             "digest": "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7",
             "unit": "database",
-            "withheld_addresses": []
+            "withheld_addresses": [],
+            "later_apply_without_a_document": null
           },
           {
             "bound_at": "2026-12-03T10:00:00.000Z",
             "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
             "digest": "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
             "unit": "left-out",
-            "withheld_addresses": []
+            "withheld_addresses": [],
+            "later_apply_without_a_document": null
           }
         ],
         "drift_check": null,
@@ -1611,14 +1611,16 @@
             "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
             "digest": "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7",
             "unit": "database",
-            "withheld_addresses": []
+            "withheld_addresses": [],
+            "later_apply_without_a_document": null
           },
           {
             "bound_at": "2026-12-03T10:00:00.000Z",
             "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
             "digest": "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
             "unit": "left-out",
-            "withheld_addresses": []
+            "withheld_addresses": [],
+            "later_apply_without_a_document": null
           }
         ],
         "drift_check": null,
@@ -2494,14 +2496,16 @@
             "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
             "digest": "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7",
             "unit": "database",
-            "withheld_addresses": []
+            "withheld_addresses": [],
+            "later_apply_without_a_document": null
           },
           {
             "bound_at": "2026-12-03T10:00:00.000Z",
             "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
             "digest": "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
             "unit": "left-out",
-            "withheld_addresses": []
+            "withheld_addresses": [],
+            "later_apply_without_a_document": null
           }
         ],
         "drift_check": null,
@@ -3815,7 +3819,19 @@
   {
     "name": "changed_status",
     "set_record": {
-      "/events/0/evaluation/status": "pass"
+      "/coverage/evaluator_status_counts/prowler/fail": 0,
+      "/coverage/evaluator_status_counts/prowler/pass": 2,
+      "/coverage/status_counts/fail": 0,
+      "/coverage/status_counts/pass": 2,
+      "/events/0/evaluation/status": "pass",
+      "/evidence_refs/6/digest": "sha256:f0def3f03fb53aec2b364a8aa724875030b6fb6f695b8ecde39a40d18d278465",
+      "/stages/runtime/coverage/evaluator_status_counts/prowler/fail": 0,
+      "/stages/runtime/coverage/evaluator_status_counts/prowler/pass": 2,
+      "/stages/runtime/coverage/status_counts/fail": 0,
+      "/stages/runtime/coverage/status_counts/pass": 2,
+      "/stages/runtime/events/digest": "sha256:f0def3f03fb53aec2b364a8aa724875030b6fb6f695b8ecde39a40d18d278465",
+      "/stages/runtime/verdict/value": "met",
+      "/verdict/value": "met"
     },
     "problems": [
       [
@@ -3860,6 +3876,669 @@
       [
         "stages.runtime.scanners.reports.0",
         "names observations that are not the ones its report gives"
+      ]
+    ]
+  },
+  {
+    "name": "an_assertion_no_scanner_check_decides_that_is_not_applicable_beside_its_resources",
+    "vector": "tracked_run_runtime_check_assertion_without_a_scanner_check",
+    "set_record": {
+      "/coverage/assertions_evaluated": 1,
+      "/coverage/evaluations": 1,
+      "/coverage/evaluator_status_counts/none/not_applicable": 1,
+      "/coverage/evaluator_status_counts/none/not_evaluated": 0,
+      "/coverage/gaps": [
+        {
+          "stage": "runtime",
+          "kind": "not_in_the_reading",
+          "count": 1
+        }
+      ],
+      "/coverage/status_counts/not_applicable": 1,
+      "/coverage/status_counts/not_evaluated": 0,
+      "/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0,
+      "/events": [
+        {
+          "assertion": {
+            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "version": "1.0.0"
+          },
+          "evaluation": {
+            "activity": "iac_runtime_check",
+            "observations": null,
+            "policy_reason": null,
+            "stage": "runtime",
+            "status": "not_applicable",
+            "status_detail": null,
+            "status_reason": "no_subject_in_scope"
+          },
+          "observed_at": "2026-12-04T21:10:00.000Z",
+          "provenance": {
+            "assertion_source": "server_bundle",
+            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "bundle": null,
+            "checked_content": {
+              "identities_digests": [
+                "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
+                "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7"
+              ],
+              "kind": "deployed_resources",
+              "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4"
+            },
+            "compiled_digest": "sha256:a392a1cbafed3db3556da8ae1caa00cc0fed7d107831e5bd46a7ac29236ecc30",
+            "compiler": {
+              "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
+              "contract_version": "0.1.0",
+              "install": "wheel",
+              "version": "1.0.0"
+            },
+            "evaluator": null,
+            "executor": {
+              "ci_run_id": "9876543",
+              "provider": "github_actions",
+              "type": "workload"
+            },
+            "input_digest": null,
+            "run": {
+              "id": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
+              "unit": "database"
+            },
+            "scanner_checks": null,
+            "served_by": null,
+            "source_commit": "c84e7a1000000000000000000000000000000000"
+          },
+          "subject": {
+            "identities": [],
+            "key": null,
+            "kind": "resource"
+          }
+        }
+      ],
+      "/evidence_refs/6/digest": "sha256:4baf1871d2d00b729c7f61f28890d038fd628daa3447070f8b94a2dbb1f18bd0",
+      "/evidence_refs/6/size_bytes": 1541,
+      "/evidence_status/reasons/0/detail": "1 resource a tracked change bound in the unit is not among those the reading named",
+      "/evidence_status/reasons/0/reason": "resources_not_in_the_reading",
+      "/evidence_status/reasons/1/detail": "no required assertion had a subject in scope",
+      "/evidence_status/reasons/1/reason": "no_resource_in_scope_for_any_check",
+      "/stages/runtime/coverage/assertions_evaluated": 1,
+      "/stages/runtime/coverage/evaluations": 1,
+      "/stages/runtime/coverage/evaluator_status_counts/none/not_applicable": 1,
+      "/stages/runtime/coverage/evaluator_status_counts/none/not_evaluated": 0,
+      "/stages/runtime/coverage/gaps": [
+        {
+          "count": 1,
+          "kind": "not_in_the_reading",
+          "stage": null
+        }
+      ],
+      "/stages/runtime/coverage/status_counts/not_applicable": 1,
+      "/stages/runtime/coverage/status_counts/not_evaluated": 0,
+      "/stages/runtime/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0,
+      "/stages/runtime/events/count": 1,
+      "/stages/runtime/events/digest": "sha256:4baf1871d2d00b729c7f61f28890d038fd628daa3447070f8b94a2dbb1f18bd0",
+      "/stages/runtime/evidence_status/reasons/0/detail": "1 resource a tracked change bound in the unit is not among those the reading named",
+      "/stages/runtime/evidence_status/reasons/0/reason": "resources_not_in_the_reading",
+      "/stages/runtime/evidence_status/reasons/1/detail": "no required assertion had a subject in scope",
+      "/stages/runtime/evidence_status/reasons/1/reason": "no_resource_in_scope_for_any_check",
+      "/stages/runtime/verdict/reason": null,
+      "/stages/runtime/verdict/value": "met",
+      "/verdict/reason": null,
+      "/verdict/value": "met"
+    },
+    "problems": [
+      [
+        "stages.runtime.scanners",
+        "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED for each resource of the unit its target selects"
+      ]
+    ]
+  },
+  {
+    "name": "an_assertion_no_scanner_check_decides_that_passes",
+    "vector": "tracked_run_runtime_check_assertion_without_a_scanner_check",
+    "set_record": {
+      "/coverage/assertions_evaluated": 1,
+      "/coverage/evaluator_status_counts": {
+        "none": {
+          "pass": 0,
+          "fail": 0,
+          "unknown": 0,
+          "not_applicable": 0,
+          "not_evaluated": 1,
+          "error": 0
+        },
+        "prowler": {
+          "pass": 1,
+          "fail": 0,
+          "unknown": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "error": 0
+        }
+      },
+      "/coverage/gaps/1/count": 1,
+      "/coverage/status_counts/not_evaluated": 1,
+      "/coverage/status_counts/pass": 1,
+      "/coverage/subjects_evaluated": 1,
+      "/events/0/evaluation/status": "pass",
+      "/events/0/evaluation/status_reason": null,
+      "/events/0/provenance/compiled_digest": null,
+      "/events/0/provenance/compiler": null,
+      "/events/0/provenance/evaluator": {
+        "engine": "prowler",
+        "failed_rule_ids": [],
+        "local_exception": null,
+        "result_addresses": [
+          "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+        ],
+        "rule_ids": [
+          "rds_instance_storage_encrypted"
+        ],
+        "subject_match": "cloud_identity",
+        "undecided_rule_ids": [],
+        "unknown_paths": [],
+        "version": "5.53.0"
+      },
+      "/events/0/provenance/input_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+      "/events/0/provenance/scanner_checks": {
+        "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
+      },
+      "/evidence_refs/6/digest": "sha256:c251b6ea1c5484710387754741d42c2f82357ba72554d202a29004bfbc53f006",
+      "/evidence_refs/6/size_bytes": 3746,
+      "/evidence_status/reasons/0/detail": "1 of 2 required checks were not evaluated",
+      "/stages/runtime/coverage/assertions_evaluated": 1,
+      "/stages/runtime/coverage/evaluator_status_counts": {
+        "none": {
+          "error": 0,
+          "fail": 0,
+          "not_applicable": 0,
+          "not_evaluated": 1,
+          "pass": 0,
+          "unknown": 0
+        },
+        "prowler": {
+          "error": 0,
+          "fail": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "pass": 1,
+          "unknown": 0
+        }
+      },
+      "/stages/runtime/coverage/gaps/1/count": 1,
+      "/stages/runtime/coverage/status_counts/not_evaluated": 1,
+      "/stages/runtime/coverage/status_counts/pass": 1,
+      "/stages/runtime/coverage/subjects_evaluated": 1,
+      "/stages/runtime/events/digest": "sha256:c251b6ea1c5484710387754741d42c2f82357ba72554d202a29004bfbc53f006",
+      "/stages/runtime/evidence_status/reasons/0/detail": "1 of 2 required checks were not evaluated"
+    },
+    "problems": [
+      [
+        "events.0.evaluation",
+        "should be not_evaluated with the reason evaluator_unavailable"
+      ],
+      [
+        "events.0.provenance.evaluator",
+        "names an evaluator, although no scanner check mapping decides the assertion"
+      ]
+    ]
+  },
+  {
+    "name": "an_assertion_no_scanner_check_decides_that_names_a_scanner",
+    "vector": "tracked_run_runtime_check_assertion_without_a_scanner_check",
+    "set_record": {
+      "/coverage/assertions_evaluated": 1,
+      "/coverage/evaluator_status_counts": {
+        "none": {
+          "pass": 0,
+          "fail": 0,
+          "unknown": 0,
+          "not_applicable": 0,
+          "not_evaluated": 1,
+          "error": 0
+        },
+        "prowler": {
+          "pass": 0,
+          "fail": 0,
+          "unknown": 1,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "error": 0
+        }
+      },
+      "/coverage/gaps/1/count": 1,
+      "/coverage/status_counts/not_evaluated": 1,
+      "/coverage/status_counts/unknown": 1,
+      "/coverage/subjects_evaluated": 1,
+      "/events/0/evaluation/status": "unknown",
+      "/events/0/evaluation/status_reason": "known_after_deploy",
+      "/events/0/provenance/compiled_digest": null,
+      "/events/0/provenance/compiler": null,
+      "/events/0/provenance/evaluator": {
+        "engine": "prowler",
+        "failed_rule_ids": [],
+        "local_exception": null,
+        "result_addresses": [
+          "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+        ],
+        "rule_ids": [
+          "rds_instance_storage_encrypted"
+        ],
+        "subject_match": "cloud_identity",
+        "undecided_rule_ids": [],
+        "unknown_paths": [],
+        "version": "5.53.0"
+      },
+      "/events/0/provenance/input_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+      "/events/0/provenance/scanner_checks": {
+        "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
+      },
+      "/evidence_refs/6/digest": "sha256:1c9d9254d99f8ff187e270059a0f10f78d8240fe9013db20f1f33909d2ed8c89",
+      "/evidence_refs/6/size_bytes": 3765,
+      "/evidence_status/reasons/0/detail": "1 of 2 required checks were not evaluated",
+      "/stages/runtime/coverage/assertions_evaluated": 1,
+      "/stages/runtime/coverage/evaluator_status_counts": {
+        "none": {
+          "error": 0,
+          "fail": 0,
+          "not_applicable": 0,
+          "not_evaluated": 1,
+          "pass": 0,
+          "unknown": 0
+        },
+        "prowler": {
+          "error": 0,
+          "fail": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "pass": 0,
+          "unknown": 1
+        }
+      },
+      "/stages/runtime/coverage/gaps/1/count": 1,
+      "/stages/runtime/coverage/status_counts/not_evaluated": 1,
+      "/stages/runtime/coverage/status_counts/unknown": 1,
+      "/stages/runtime/coverage/subjects_evaluated": 1,
+      "/stages/runtime/events/digest": "sha256:1c9d9254d99f8ff187e270059a0f10f78d8240fe9013db20f1f33909d2ed8c89",
+      "/stages/runtime/evidence_status/reasons/0/detail": "1 of 2 required checks were not evaluated"
+    },
+    "problems": [
+      [
+        "events.0.evaluation",
+        "should be not_evaluated with the reason evaluator_unavailable"
+      ],
+      [
+        "events.0.provenance.evaluator",
+        "names an evaluator, although no scanner check mapping decides the assertion"
+      ]
+    ]
+  },
+  {
+    "name": "an_evaluation_not_applicable_beside_a_resource_of_its_type_the_reading_did_not_name",
+    "vector": "tracked_run_runtime_check_missed_instance",
+    "set_record": {
+      "/coverage/assertions_evaluated": 1,
+      "/coverage/evaluator_status_counts/none/not_applicable": 1,
+      "/coverage/evaluator_status_counts/none/not_evaluated": 0,
+      "/coverage/gaps": [
+        {
+          "stage": "runtime",
+          "kind": "not_in_the_reading_of_a_selected_type",
+          "count": 1
+        }
+      ],
+      "/coverage/status_counts/not_applicable": 1,
+      "/coverage/status_counts/not_evaluated": 0,
+      "/events/0/evaluation/status": "not_applicable",
+      "/events/0/evaluation/status_reason": "no_subject_in_scope",
+      "/evidence_refs/6/digest": "sha256:8c225581e49f2f7f45ce4c7bae5e9601f77a425a04a8ac154b7a941a78177d72",
+      "/evidence_refs/6/size_bytes": 1541,
+      "/evidence_status/reasons": [
+        {
+          "reason": "required_checks_not_evaluated",
+          "stage": "runtime",
+          "detail": "1 resource of a type an assertion of the stage selects was not checked: 1 not named by the reading, 0 bound after the reading was made, 0 without a cloud identifier, 0 withheld by the server because another stack, environment or unit claims them"
+        },
+        {
+          "reason": "resources_not_in_the_reading",
+          "stage": "runtime",
+          "detail": "1 resource a tracked change bound in the unit is not among those the reading named"
+        },
+        {
+          "reason": "no_resource_in_scope_for_any_check",
+          "stage": "runtime",
+          "detail": "no required assertion had a subject in scope"
+        }
+      ],
+      "/stages/runtime/coverage/assertions_evaluated": 1,
+      "/stages/runtime/coverage/evaluator_status_counts/none/not_applicable": 1,
+      "/stages/runtime/coverage/evaluator_status_counts/none/not_evaluated": 0,
+      "/stages/runtime/coverage/gaps": [
+        {
+          "count": 1,
+          "kind": "not_in_the_reading_of_a_selected_type",
+          "stage": null
+        }
+      ],
+      "/stages/runtime/coverage/status_counts/not_applicable": 1,
+      "/stages/runtime/coverage/status_counts/not_evaluated": 0,
+      "/stages/runtime/events/digest": "sha256:8c225581e49f2f7f45ce4c7bae5e9601f77a425a04a8ac154b7a941a78177d72",
+      "/stages/runtime/evidence_status/reasons": [
+        {
+          "reason": "required_checks_not_evaluated",
+          "stage": null,
+          "detail": "1 resource of a type an assertion of the stage selects was not checked: 1 not named by the reading, 0 bound after the reading was made, 0 without a cloud identifier, 0 withheld by the server because another stack, environment or unit claims them"
+        },
+        {
+          "reason": "resources_not_in_the_reading",
+          "stage": null,
+          "detail": "1 resource a tracked change bound in the unit is not among those the reading named"
+        },
+        {
+          "reason": "no_resource_in_scope_for_any_check",
+          "stage": null,
+          "detail": "no required assertion had a subject in scope"
+        }
+      ]
+    },
+    "problems": [
+      [
+        "events.0.evaluation",
+        "should be not_evaluated with the reason subject_unresolved"
+      ]
+    ]
+  },
+  {
+    "name": "an_empty_reading_that_is_not_applicable_beside_a_resource_of_its_type_the_document_names",
+    "vector": "tracked_run_runtime_check_empty_reading",
+    "set_record": {
+      "/coverage/assertions_evaluated": 1,
+      "/coverage/evaluator_status_counts/none/not_applicable": 1,
+      "/coverage/evaluator_status_counts/none/not_evaluated": 0,
+      "/coverage/gaps": [
+        {
+          "stage": "runtime",
+          "kind": "not_in_the_reading",
+          "count": 1
+        },
+        {
+          "stage": "runtime",
+          "kind": "not_in_the_reading_of_a_selected_type",
+          "count": 2
+        }
+      ],
+      "/coverage/status_counts/not_applicable": 1,
+      "/coverage/status_counts/not_evaluated": 0,
+      "/events/0/evaluation/status": "not_applicable",
+      "/events/0/evaluation/status_reason": "no_subject_in_scope",
+      "/evidence_refs/6/digest": "sha256:65f4288607713e1f80658235f55c1a49b4a99ea2d6cf16f29cb769e0c8b653f1",
+      "/evidence_refs/6/size_bytes": 1541,
+      "/evidence_status/reasons": [
+        {
+          "reason": "required_checks_not_evaluated",
+          "stage": "runtime",
+          "detail": "2 resources of a type an assertion of the stage selects were not checked: 2 not named by the reading, 0 bound after the reading was made, 0 without a cloud identifier, 0 withheld by the server because another stack, environment or unit claims them"
+        },
+        {
+          "reason": "resources_not_in_the_reading",
+          "stage": "runtime",
+          "detail": "3 resources a tracked change bound in the unit are not among those the reading named"
+        },
+        {
+          "reason": "no_resource_in_scope_for_any_check",
+          "stage": "runtime",
+          "detail": "no required assertion had a subject in scope"
+        }
+      ],
+      "/stages/runtime/coverage/assertions_evaluated": 1,
+      "/stages/runtime/coverage/evaluator_status_counts/none/not_applicable": 1,
+      "/stages/runtime/coverage/evaluator_status_counts/none/not_evaluated": 0,
+      "/stages/runtime/coverage/gaps": [
+        {
+          "count": 1,
+          "kind": "not_in_the_reading",
+          "stage": null
+        },
+        {
+          "count": 2,
+          "kind": "not_in_the_reading_of_a_selected_type",
+          "stage": null
+        }
+      ],
+      "/stages/runtime/coverage/status_counts/not_applicable": 1,
+      "/stages/runtime/coverage/status_counts/not_evaluated": 0,
+      "/stages/runtime/events/digest": "sha256:65f4288607713e1f80658235f55c1a49b4a99ea2d6cf16f29cb769e0c8b653f1",
+      "/stages/runtime/evidence_status/reasons": [
+        {
+          "reason": "required_checks_not_evaluated",
+          "stage": null,
+          "detail": "2 resources of a type an assertion of the stage selects were not checked: 2 not named by the reading, 0 bound after the reading was made, 0 without a cloud identifier, 0 withheld by the server because another stack, environment or unit claims them"
+        },
+        {
+          "reason": "resources_not_in_the_reading",
+          "stage": null,
+          "detail": "3 resources a tracked change bound in the unit are not among those the reading named"
+        },
+        {
+          "reason": "no_resource_in_scope_for_any_check",
+          "stage": null,
+          "detail": "no required assertion had a subject in scope"
+        }
+      ]
+    },
+    "problems": [
+      [
+        "events.0.evaluation",
+        "should be not_evaluated with the reason subject_unresolved"
+      ]
+    ]
+  },
+  {
+    "name": "a_mapped_assertion_with_one_evaluation_not_applicable_beside_resources_it_selects",
+    "set_record": {
+      "/coverage/evaluations": 1,
+      "/coverage/evaluator_status_counts": {
+        "none": {
+          "pass": 0,
+          "fail": 0,
+          "unknown": 0,
+          "not_applicable": 1,
+          "not_evaluated": 0,
+          "error": 0
+        }
+      },
+      "/coverage/status_counts/fail": 0,
+      "/coverage/status_counts/not_applicable": 1,
+      "/coverage/status_counts/pass": 0,
+      "/coverage/subjects_evaluated": 0,
+      "/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0,
+      "/events": [
+        {
+          "assertion": {
+            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "version": "1.0.0"
+          },
+          "evaluation": {
+            "activity": "iac_runtime_check",
+            "observations": null,
+            "policy_reason": null,
+            "stage": "runtime",
+            "status": "not_applicable",
+            "status_detail": null,
+            "status_reason": "no_subject_in_scope"
+          },
+          "observed_at": "2026-12-04T21:10:00.000Z",
+          "provenance": {
+            "assertion_source": "server_bundle",
+            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "bundle": null,
+            "checked_content": {
+              "identities_digests": [
+                "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
+                "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7"
+              ],
+              "kind": "deployed_resources",
+              "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4"
+            },
+            "compiled_digest": null,
+            "compiler": null,
+            "evaluator": null,
+            "executor": {
+              "ci_run_id": "9876543",
+              "provider": "github_actions",
+              "type": "workload"
+            },
+            "input_digest": null,
+            "run": {
+              "id": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
+              "unit": "database"
+            },
+            "scanner_checks": null,
+            "served_by": null,
+            "source_commit": "c84e7a1000000000000000000000000000000000"
+          },
+          "subject": {
+            "identities": [],
+            "key": null,
+            "kind": "resource"
+          }
+        }
+      ],
+      "/evidence_refs/6/digest": "sha256:23a3b5fa034b42844067c0964f68f947fc7f2fd6e89fcf3626af3c70869c913c",
+      "/evidence_refs/6/size_bytes": 1320,
+      "/evidence_status/reasons": [
+        {
+          "reason": "resources_not_in_the_reading",
+          "stage": "runtime",
+          "detail": "1 resource a tracked change bound in the unit is not among those the reading named"
+        },
+        {
+          "reason": "no_resource_in_scope_for_any_check",
+          "stage": "runtime",
+          "detail": "no required assertion had a subject in scope"
+        }
+      ],
+      "/stages/runtime/coverage/evaluations": 1,
+      "/stages/runtime/coverage/evaluator_status_counts": {
+        "none": {
+          "error": 0,
+          "fail": 0,
+          "not_applicable": 1,
+          "not_evaluated": 0,
+          "pass": 0,
+          "unknown": 0
+        }
+      },
+      "/stages/runtime/coverage/status_counts/fail": 0,
+      "/stages/runtime/coverage/status_counts/not_applicable": 1,
+      "/stages/runtime/coverage/status_counts/pass": 0,
+      "/stages/runtime/coverage/subjects_evaluated": 0,
+      "/stages/runtime/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0,
+      "/stages/runtime/events/count": 1,
+      "/stages/runtime/events/digest": "sha256:23a3b5fa034b42844067c0964f68f947fc7f2fd6e89fcf3626af3c70869c913c",
+      "/stages/runtime/evidence_status/reasons": [
+        {
+          "reason": "resources_not_in_the_reading",
+          "stage": null,
+          "detail": "1 resource a tracked change bound in the unit is not among those the reading named"
+        },
+        {
+          "reason": "no_resource_in_scope_for_any_check",
+          "stage": null,
+          "detail": "no required assertion had a subject in scope"
+        }
+      ],
+      "/stages/runtime/verdict/value": "met",
+      "/verdict/value": "met"
+    },
+    "problems": [
+      [
+        "events.0.subject",
+        "names no resource although the target selects some"
+      ],
+      [
+        "stages.runtime.scanners",
+        "keeps a prowler report that gives an evaluation the record lacks"
+      ],
+      [
+        "events.0.evaluation",
+        "is not an evaluation the kept files give"
+      ]
+    ]
+  },
+  {
+    "name": "a_failing_resource_replaced_by_one_not_applicable_beside_a_passing_one",
+    "set_record": {
+      "/coverage/evaluator_status_counts": {
+        "none": {
+          "pass": 0,
+          "fail": 0,
+          "unknown": 0,
+          "not_applicable": 1,
+          "not_evaluated": 0,
+          "error": 0
+        },
+        "prowler": {
+          "pass": 1,
+          "fail": 0,
+          "unknown": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "error": 0
+        }
+      },
+      "/coverage/status_counts/fail": 0,
+      "/coverage/status_counts/not_applicable": 1,
+      "/coverage/subjects_evaluated": 1,
+      "/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1,
+      "/events/0/evaluation/status": "not_applicable",
+      "/events/0/evaluation/status_reason": "no_subject_in_scope",
+      "/events/0/provenance/evaluator": null,
+      "/events/0/provenance/input_digest": null,
+      "/events/0/provenance/scanner_checks": null,
+      "/events/0/subject/identities": [],
+      "/events/0/subject/key": null,
+      "/evidence_refs/6/digest": "sha256:53bec1edbf72fc05a62b3aaa1fbad9b0bd7a4e8ccf0d54167931d9308fa9aff8",
+      "/evidence_refs/6/size_bytes": 3256,
+      "/stages/runtime/coverage/evaluator_status_counts": {
+        "none": {
+          "error": 0,
+          "fail": 0,
+          "not_applicable": 1,
+          "not_evaluated": 0,
+          "pass": 0,
+          "unknown": 0
+        },
+        "prowler": {
+          "error": 0,
+          "fail": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "pass": 1,
+          "unknown": 0
+        }
+      },
+      "/stages/runtime/coverage/status_counts/fail": 0,
+      "/stages/runtime/coverage/status_counts/not_applicable": 1,
+      "/stages/runtime/coverage/subjects_evaluated": 1,
+      "/stages/runtime/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1,
+      "/stages/runtime/events/digest": "sha256:53bec1edbf72fc05a62b3aaa1fbad9b0bd7a4e8ccf0d54167931d9308fa9aff8",
+      "/stages/runtime/verdict/value": "met",
+      "/verdict/value": "met"
+    },
+    "problems": [
+      [
+        "events.0.subject",
+        "names no resource although the target selects some"
+      ],
+      [
+        "stages.runtime.scanners",
+        "keeps a prowler report that gives an evaluation the record lacks"
+      ],
+      [
+        "events.0.evaluation",
+        "is not an evaluation the kept files give"
       ]
     ]
   }

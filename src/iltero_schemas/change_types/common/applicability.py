@@ -4,15 +4,15 @@ An activity evaluates an assertion at a stage only when its input at that stage 
 these hold:
 
 - the assertion is about the activity's change type, or about any change (its change type is null);
-- the stage is one of the assertion's stages, and the activity has a profile at that stage for the assertion's target
-  kind;
+- the stage is one of the assertion's stages, and the activity evaluates the assertion's target kind at that stage
+  (``profiles.evaluated_profile``): a runtime check evaluates assertions about resources alone;
 - every path root the assertion reads is a part that profile carries (``Profile.carried``);
 - the assertion is not a built-in of another activity: a built-in belongs to the one activity that lists it in
   ``always_evaluated`` (``Activity.built_in_ids``).
 
-An activity evaluates an assertion when it does so at some stage of it. A stage of the assertion that the activity has
-no profile for is ignored.
-The required set of a stage is the assertions the activity evaluates at that stage (``evaluates_assertion_at``).
+An activity evaluates an assertion when it does so at some stage of it. A stage of the assertion at which
+the activity does not evaluate its target kind is ignored. The required set of a stage is the assertions the activity
+evaluates at that stage (``evaluates_assertion_at``).
 
 ``assertions_outside_the_activity`` lists the ones an activity does not evaluate; the CLI, the server and a verifier
 use it, so a record and a run statement list the same ids.
@@ -30,7 +30,7 @@ from iltero_schemas.models.common.assertion import Stage, TargetKind
 from iltero_schemas.models.common.assertion_id import change_type_of_id
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_OF, ActivityName
 from iltero_schemas.models.common.policy_source import PolicyEntry
-from iltero_schemas.profiles import PROFILES
+from iltero_schemas.profiles import evaluated_profile
 
 
 def evaluates_assertion_at(activity: ActivityName, assertion: Assertion, stage: Stage) -> bool:
@@ -41,18 +41,18 @@ def evaluates_assertion_at(activity: ActivityName, assertion: Assertion, stage: 
         return False
     if stage not in assertion.stages:
         return False
-    profile = PROFILES.get((activity, stage, assertion.target.kind))
+    profile = evaluated_profile(activity, stage, assertion.target.kind)
     return profile is not None and roots_read(assertion) <= profile.carried
 
 
 def evaluates_policy_entry_at(activity: ActivityName, entry: PolicyEntry, stage: Stage) -> bool:
     """Whether ``activity`` evaluates the rule written by hand in Rego that ``entry`` declares at ``stage``: it is about
-    the activity's change type or any change, it is declared for ``stage``, and the activity has a profile at that stage
-    for its target kind. The paths a hand-written rule reads are in its code, so they are not checked."""
+    the activity's change type or any change, it is declared for ``stage``, and the activity evaluates its target kind
+    at that stage. The paths a hand-written rule reads are in its code, so they are not checked."""
     return (
         change_type_of_id(entry.assertion.id) in (None, CHANGE_TYPE_OF[activity])
         and entry.stage is stage
-        and (activity, stage, TargetKind(entry.target.kind)) in PROFILES
+        and evaluated_profile(activity, stage, TargetKind(entry.target.kind)) is not None
     )
 
 

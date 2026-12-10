@@ -145,16 +145,18 @@ def no_decision_reason_counts(
     """For each reason, how many of one stage's combined verdicts that are ``not_evaluated`` or ``error`` it gave:
     the reasons of the evaluations that reached that verdict, each counted once per verdict."""
     given = list(events)
+    by_key: dict[tuple[str, str | None], list[AssuranceEvent]] = {}
+    for event in given:
+        by_key.setdefault((event.assertion.id, event.subject.key), []).append(event)
     counts: Counter[str] = Counter()
-    for (assertion, subject), verdict in stage_verdicts(given, scanner_requirements=scanner_requirements).items():
+    for key, verdict in stage_verdicts(given, scanner_requirements=scanner_requirements).items():
         if verdict.status not in NO_DECISION_STATUSES:
             continue
         counts.update(
             {
                 event.evaluation.status_reason
-                for event in given
-                if (event.assertion.id, event.subject.key) == (assertion, subject)
-                and event.engine in verdict.decided_by
+                for event in by_key[key]
+                if event.engine in verdict.decided_by
                 and event.evaluation.status == verdict.status
                 and event.evaluation.status_reason is not None
             }

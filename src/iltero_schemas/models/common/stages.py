@@ -25,7 +25,12 @@ from iltero_schemas.models.common.advisory_mode_checks import ADVISORY_STAGES, c
 from iltero_schemas.models.common.assertion import COMBINATIONS, Stage, TargetKind
 from iltero_schemas.models.common.change_type import IAC_RUNTIME_CHECK_ACTIVITY, IMAGE_RELEASE_TYPE
 from iltero_schemas.models.common.coverage import StageOutcome, stage_outcome, state_not_read_reason_problem
-from iltero_schemas.models.common.coverage_gaps import SELECTED_TYPE_GAP_KINDS, StateNotReadGap, count_of
+from iltero_schemas.models.common.coverage_gaps import (
+    SELECTED_TYPE_GAP_KINDS,
+    StateNotReadGap,
+    UnitDocumentGap,
+    count_of,
+)
 from iltero_schemas.models.common.event import OpaEvaluator
 from iltero_schemas.models.common.events_file import events_file_bytes
 from iltero_schemas.models.common.evidence_status import STATE_REASON
@@ -238,6 +243,8 @@ def check_structure(car: CAR) -> None:
         enumerates = scope == SCOPE_COUNTED_FROM[TargetKind.RESOURCE]
         if stage is not Stage.RUNTIME and count_of(record.coverage.gaps, *SELECTED_TYPE_GAP_KINDS):
             raise ValueError("only a runtime stage counts the resources of a selected type its checks could not see")
+        if stage is not Stage.RUNTIME and any(isinstance(gap, UnitDocumentGap) for gap in record.coverage.gaps):
+            raise ValueError("only a runtime stage lists a gap in the applied identities document of its unit")
         if scope == RUNTIME_READING and stage is not Stage.RUNTIME:
             raise ValueError(f"only the runtime stage counts its scope as {RUNTIME_READING}")
         if (counted_from is not None and scope != counted_from) or (stage is not Stage.PLAN and enumerates):

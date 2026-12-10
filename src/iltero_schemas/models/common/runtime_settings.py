@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from iltero_schemas.change_types.common.registry import ACTIVITIES
+from iltero_schemas.models.common.base import sorted_unique
 from iltero_schemas.models.common.change_type import ActivityName
 from iltero_schemas.models.common.fields import nanoseconds_between
 from iltero_schemas.models.iac.applied_identities import AppliedIdentities
@@ -16,14 +17,41 @@ if TYPE_CHECKING:
 
 
 def check_runtime_settings(activity: ActivityName, settings: RunSettings) -> None:
-    """Raise ``ValueError`` unless ``settings`` name the expected cloud accounts and the applied identities documents
-    only for a run that reads the cloud."""
+    """Raise ``ValueError`` unless ``settings`` name the expected cloud accounts, the applied identities documents, the
+    record that decided the current units and the units no longer current only for a run that reads the cloud."""
     reads_the_cloud = ACTIVITIES[activity].run_type == "runtime_check"
-    if not reads_the_cloud and (settings.expected_cloud_accounts or settings.applied_identities):
+    if not reads_the_cloud and (
+        settings.expected_cloud_accounts
+        or settings.applied_identities
+        or settings.current_units_record_digest is not None
+        or settings.units_no_longer_current
+    ):
         raise ValueError(
-            f"the settings of a run statement of an {activity} run name no expected cloud accounts and no applied "
-            "identities documents: the run reads no cloud"
+            f"the settings of a run statement of an {activity} run name no expected cloud accounts, no applied "
+            "identities documents, no record that decided the current units and no units that are no longer current: "
+            "the run reads no cloud"
         )
+
+
+def check_units_no_longer_current(settings: RunSettings) -> None:
+    """Raise ``ValueError`` unless the units no longer current are sorted, each once, none while no units file decided
+    the current units, and none of them has an applied identities document in the settings."""
+    gone = settings.units_no_longer_current
+    if not sorted_unique(gone):
+        raise ValueError("the units that are no longer current are sorted and named once")
+    if gone and settings.current_units_record_digest is None:
+        raise ValueError(
+            "a run names units that are no longer current only when a units file decided the current units"
+        )
+    if set(gone) & {entry.unit for entry in settings.applied_identities}:
+        raise ValueError("a unit with an applied identities document in the settings is a current unit")
+
+
+def check_applied_identities_units_are_the_runs(settings: RunSettings, units: Sequence[UnitStatement]) -> None:
+    """Raise ``ValueError`` unless every unit of the applied identities documents is a unit of the run."""
+    run_units = {unit.unit for unit in units}
+    if any(entry.unit not in run_units for entry in settings.applied_identities):
+        raise ValueError("every unit a run was served an applied identities document for is a unit of the run")
 
 
 def check_unresolved_resources_digest(activity: ActivityName, digest: str | None, *, accepted: bool) -> None:
@@ -58,10 +86,13 @@ def check_runtime_statement(
     opened_at: str,
 ) -> None:
     """The rules a run statement of ``activity`` follows for the cloud a runtime check read: its settings
-    (``check_runtime_settings``), the time its applied identities documents were recorded
+    (``check_runtime_settings``, ``check_units_no_longer_current``), the units of its applied identities documents
+    (``check_applied_identities_units_are_the_runs``), the time its applied identities documents were recorded
     (``check_applied_identities_recorded_before_the_run_opened``) and its unresolved resources digest
     (``check_unresolved_resources_digest``)."""
     check_runtime_settings(activity, settings)
+    check_units_no_longer_current(settings)
+    check_applied_identities_units_are_the_runs(settings, units)
     stages = [stage for unit in units for stage in unit.stages]
     check_applied_identities_recorded_before_the_run_opened(activity, settings.applied_identities, opened_at)
     check_unresolved_resources_digest(

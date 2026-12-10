@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "61e2f4b0-bc46-5e0a-b042-f813fc932fde",
-    "digest": "sha256:f19197a5709a8345e15f6feefd8d30221e9a95137d500dc9d8f7ad1392bce951"
+    "digest": "sha256:41c086471f05814ea9972831c043e7f8b6040318e75e86a5712550c44f763920"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:8008957444b3453fef13d149e32e137ae77e64a02cf5b8c01a11c9bd3e9b62d2",
+    "digest": "sha256:4235878e90915e4453b22dbbbd5c328577ceb64ce5483c8d947a841a7cdd7e51",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
@@ -287,14 +287,17 @@
       "applied_identities": [
         {
           "unit": "database",
-          "digest": "sha256:70392de7b265ee8d0d56e9417e987adb094673219540afe1c9af26df723d50b2",
+          "digest": "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7",
           "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
           "bound_at": "2026-12-03T10:00:00.000Z",
           "withheld_addresses": [
-            "aws_db_instance.unmanaged"
-          ]
+            "aws_db_instance.fails"
+          ],
+          "later_apply_without_a_document": null
         }
       ],
+      "current_units_record_digest": null,
+      "units_no_longer_current": [],
       "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
       "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
     },

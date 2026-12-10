@@ -16,7 +16,8 @@ from iltero_schemas.change_types.iac.runtime_check import (
     IacRuntimeCheck,
 )
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.iac.runtime_scanner_problems import runtime_scanner_problems
 from iltero_schemas.models.iac.stage_files import named_scanner_documents
 from iltero_schemas.models.iac.unresolved_resources import EMPTY_READING_DIGEST
 from iltero_schemas.vectors.kept_files import kept_files_of
@@ -28,12 +29,13 @@ TRACKED = "iac/tracked_run_runtime_check"
 LOCAL = "iac/local_run_runtime_check"
 TRACKED_EMPTY = "iac/tracked_run_runtime_check_empty_reading"
 LOCAL_EMPTY = "iac/local_run_runtime_check_empty_reading"
+TRACKED_EMPTY_NO_SELECTED_TYPE = "iac/tracked_run_runtime_check_empty_reading_no_selected_type"
 ONE_REPORT = (
     "keeps the one report of the deployed resources it read, unless the pipeline said the scanner wrote no report"
 )
 NO_TIME = "names the time its report gives for its findings, unless its reading is empty"
 EMPTY_RULE = "whose reading is empty lists no resolution, covers no account or region"
-UNSUBJECTED = "only a runtime check of a run the tool opened whose reading is empty lists an evaluation not evaluated"
+NO_DOCUMENT_EVALUATES_NOTHING = "whose unit was served no applied identities document evaluates no resource"
 ENTRY = "the empty reading a runtime stage kept is an entry of the evidence register the Iltero CLI wrote"
 # A scanners block that keeps no report and names a requirement, which the block's own model accepts.
 NO_REPORT = {
@@ -110,16 +112,44 @@ def test_an_empty_reading_lists_no_resolution_and_covers_nothing() -> None:
     _refused(listed, EMPTY_RULE)
 
 
-def test_a_tracked_empty_reading_lists_evaluations_not_applicable_without_a_subject() -> None:
-    car = CAR.model_validate(_document(TRACKED_EMPTY))
-    assert [(e.subject.key, e.evaluation.status, e.evaluation.status_reason) for e in car.events] == [
+def _reader_problems(name: str, document: dict[str, Any]) -> list[tuple[str, str]]:
+    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    assert isinstance(car.change, IacRuntimeCheck)
+    return runtime_scanner_problems(car, car.change, reader_kept_files(document, dict(kept_files_of(name))))
+
+
+def test_a_tracked_empty_reading_lists_each_evaluation_without_a_subject_as_its_unit_document_says() -> None:
+    """The unit's document names resources of the selected type that the empty reading did not name, so the one
+    evaluation could not be made; a document that names none leaves it applying to nothing."""
+    unseen = CAR.model_validate(_document(TRACKED_EMPTY))
+    assert [(e.subject.key, e.evaluation.status, e.evaluation.status_reason) for e in unseen.events] == [
+        (None, "not_evaluated", "subject_unresolved")
+    ]
+    names_none = CAR.model_validate(_document(TRACKED_EMPTY_NO_SELECTED_TYPE))
+    assert [(e.subject.key, e.evaluation.status, e.evaluation.status_reason) for e in names_none.events] == [
         (None, "not_applicable", "no_subject_in_scope")
     ]
-    wrong = _changed(
-        TRACKED_EMPTY,
-        **{"events.0.evaluation.status": "not_evaluated", "events.0.evaluation.status_reason": "subject_unresolved"},
-    )
-    _refused(wrong, UNSUBJECTED)
+    assert _reader_problems(TRACKED_EMPTY, _document(TRACKED_EMPTY)) == []
+    assert _reader_problems(TRACKED_EMPTY_NO_SELECTED_TYPE, _document(TRACKED_EMPTY_NO_SELECTED_TYPE)) == []
+
+
+def test_an_empty_reading_that_applies_to_nothing_beside_a_resource_its_document_names_is_listed() -> None:
+    """The record alone accepts either form for a tracked run; the files tell which one the document gives."""
+    nothing = {
+        "events.0.evaluation.status": "not_applicable",
+        "events.0.evaluation.status_reason": "no_subject_in_scope",
+    }
+    unseen = _changed(TRACKED_EMPTY, **nothing)
+    assert _reader_problems(TRACKED_EMPTY, unseen) == [
+        ("events.0.evaluation", "should be not_evaluated with the reason subject_unresolved")
+    ]
+    unresolved = {
+        "events.0.evaluation.status": "not_evaluated",
+        "events.0.evaluation.status_reason": "subject_unresolved",
+    }
+    # The record alone refuses the other form: its stage lists no resource of a selected type its checks could not see.
+    seen = _changed(TRACKED_EMPTY_NO_SELECTED_TYPE, **unresolved)
+    _refused(seen, "only when its stage lists a resource of a selected type its checks could not see")
 
 
 def test_a_local_empty_reading_lists_evaluations_not_evaluated_without_a_subject() -> None:
@@ -131,7 +161,7 @@ def test_a_local_empty_reading_lists_evaluations_not_evaluated_without_a_subject
         LOCAL_EMPTY,
         **{"events.0.evaluation.status": "not_applicable", "events.0.evaluation.status_reason": "no_subject_in_scope"},
     )
-    _refused(wrong, EMPTY_RULE)
+    _refused(wrong, NO_DOCUMENT_EVALUATES_NOTHING)
 
 
 def test_a_local_empty_reading_is_incomplete() -> None:
@@ -139,11 +169,15 @@ def test_a_local_empty_reading_is_incomplete() -> None:
     assert (car.verdict.value, car.verdict.reason) == ("incomplete", "not_evaluated")
 
 
-def test_an_unmapped_runtime_assertion_never_takes_the_subject_less_unresolved_form_in_a_reading_with_findings() -> (
-    None
-):
+def test_a_local_reading_with_findings_of_a_selected_kind_never_takes_the_subject_less_form() -> None:
     document = _changed(LOCAL, **{"events.0.subject.key": None, "events.0.subject.identities": []})
-    _refused(document, UNSUBJECTED)
+    assert _reader_problems(LOCAL, document) == [
+        (
+            "stages.runtime.scanners",
+            "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED "
+            "for each resource of its kind the reading names",
+        )
+    ]
 
 
 def test_the_empty_reading_entry_names_no_given_file_and_the_scanner_the_stage_reads() -> None:

@@ -1490,14 +1490,44 @@
     "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. A resource the unit lists without a cloud identifier, of a type a check selects, is a check the stage could not make."
   },
   {
-    "name": "scanner_reports_of_a_runtime_check_withheld_without_a_cloud_identifier",
+    "name": "scanner_reports_of_a_runtime_check_withheld_beside_a_passing_resource",
     "record": {
-      "vector": "iac/tracked_run_runtime_check_withheld_without_a_cloud_identifier.json"
+      "vector": "iac/tracked_run_runtime_check_withheld_beside_a_passing_resource.json"
     },
     "property": "scanner_reports",
     "state": "claimed_by_record",
     "reason": "report_of_deployed_resources",
-    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. A resource the server withheld is not the unit's, so it is no check the stage could not make."
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. A resource the server withheld because another stack, environment or unit claims it is one the stage could not check: the stage lists it as not checked."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_no_applied_identities",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_no_applied_identities.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. The unit was served no applied identities document, so no resource of the reading could be matched to it and each of its checks was not made."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_applied_identities_older_than_the_latest_apply",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_applied_identities_older_than_the_latest_apply.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. The server accepted a later deployment record of the unit but no applied identities document from that run, so a resource that run added or replaced could not be matched to the unit."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_assertion_without_a_scanner_check",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_assertion_without_a_scanner_check.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. No scanner check of the served mapping decides the assertion at runtime, so each of its resources is listed as not evaluated."
   },
   {
     "name": "scanner_reports_of_a_runtime_check_empty_reading",

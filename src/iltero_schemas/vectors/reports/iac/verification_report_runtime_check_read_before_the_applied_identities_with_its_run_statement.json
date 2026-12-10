@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "61e2f4b0-bc46-5e0a-b042-f813fc932fde",
-    "digest": "sha256:8f2b4172a2f9adfb554ea0b76d18832ecf65fe3cdbbea5bd1e9bdd1e58c5a943"
+    "digest": "sha256:ccb07d22fe92b147feaf8df09000dea81c74d473e32ef08a6f2da014a16181ee"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:79d3595ec777a822f88eb10a380f351e5bd90f97443e350381705d47f1c12af1",
+    "digest": "sha256:ba1cce930dbba416b3696d9e2d6539907e78902857f6aecca5d35ca222d7bf71",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
@@ -290,9 +290,12 @@
           "digest": "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7",
           "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
           "bound_at": "2026-12-04T20:50:00.000Z",
-          "withheld_addresses": []
+          "withheld_addresses": [],
+          "later_apply_without_a_document": null
         }
       ],
+      "current_units_record_digest": null,
+      "units_no_longer_current": [],
       "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
       "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
     },

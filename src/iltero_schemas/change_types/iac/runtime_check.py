@@ -54,19 +54,20 @@ from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
 from iltero_schemas.models.common.verification_states import first_problem_detail
 from iltero_schemas.models.iac.applied_identities import AppliedIdentitiesList, check_applied_identities
 from iltero_schemas.models.iac.drift_check import RuntimeDriftCheck
+from iltero_schemas.models.iac.runtime_cut_short import CUT_SHORT_REASON, cut_short_for_evaluations, cut_short_order
 from iltero_schemas.models.iac.runtime_drift_check import check_runtime_drift_check, runtime_drift_check_results
 from iltero_schemas.models.iac.runtime_resolutions import (
     BOTH_CUT_SHORT_REASON,
     RESOLUTIONS_CUT_REASONS,
     RESOLUTIONS_CUT_SHORT_REASON,
-    SUBJECT_UNRESOLVED,
     RuntimeResolution,
     check_resolution_copies,
     check_resolutions,
     check_resolved_subjects,
     reading_covers_problems,
 )
-from iltero_schemas.models.iac.runtime_scanner_problems import NOTHING_SELECTED, runtime_scanner_problems
+from iltero_schemas.models.iac.runtime_scanner_problems import runtime_scanner_problems
+from iltero_schemas.models.iac.runtime_unit_document import unit_document_problem
 from iltero_schemas.models.iac.stage_files import check_stage_files, named_scanner_documents
 from iltero_schemas.models.iac.unresolved_resources import EMPTY_READING_DIGEST
 
@@ -80,9 +81,6 @@ if TYPE_CHECKING:
 # The most evaluations a runtime stage lists: half of what a record may hold, so a reading of every resource of a large
 # environment is cut short before the record's own limit refuses it.
 MAX_RUNTIME_EVENTS: Final = 50_000
-# What a runtime stage names as the reason its list of evaluations was cut short (``models.iac.runtime_resolutions``
-# holds the reasons that name its resolutions).
-CUT_SHORT_REASON: Final = "evaluations_over_the_limit"
 # The result the ``scanner_reports`` property gives a runtime check whose files give its evaluations, and what it says
 # it rests on: the record's word, which rests on the pipeline.
 REPORT_OF_DEPLOYED_RESOURCES: Final[tuple[VerificationState, str]] = (
@@ -136,28 +134,6 @@ def _checked_content(car: CAR) -> CheckedDeployedResources:
     return checked_deployed_resources(car.stages[Stage.RUNTIME].redaction.input.digest, served)
 
 
-# The order of statuses a stage cut short keeps its evaluations in: what failed first, then what could not be decided,
-# then what passed or did not apply.
-CUT_SHORT_STATUS_ORDER: Final = ("fail", "error", "unknown", "not_evaluated", "pass", "not_applicable")
-
-
-def cut_short_order(event: AssuranceEvent) -> tuple[int, str, str, str, str, str]:
-    """Where an evaluation comes among those a runtime stage keeps when its reading holds more than it may list: by
-    status in the order of ``CUT_SHORT_STATUS_ORDER``, then by assertion id, subject key (none sorts first), and the
-    evaluator that ran (its engine, ``none`` when none ran, its version and its binary digest, each empty when it names
-    none), each compared as text. The first ``MAX_RUNTIME_EVENTS`` in this order are kept, so which evaluations are
-    dropped is never the writer's choice."""
-    evaluator = event.provenance.evaluator
-    return (
-        CUT_SHORT_STATUS_ORDER.index(event.evaluation.status),
-        event.assertion.id,
-        event.subject.key or "",
-        event.engine,
-        (evaluator.version if evaluator is not None else None) or "",
-        (evaluator.digest if isinstance(evaluator, OpaEvaluator) else None) or "",
-    )
-
-
 def runtime_events_problem(events: Sequence[AssuranceEvent], cut_short: Truncated) -> str | None:
     """Why the evaluations a runtime stage lists, and whether it says it was cut short, do not hold together, or None.
 
@@ -171,7 +147,7 @@ def runtime_events_problem(events: Sequence[AssuranceEvent], cut_short: Truncate
     if cut_short.value != (cut_short.limit is not None) or cut_short.value != (cut_short.reason is not None):
         return "a runtime stage names the limit and the reason it was cut short exactly when it was"
     if cut_short.value:
-        evaluations_cut = cut_short.reason in (CUT_SHORT_REASON, BOTH_CUT_SHORT_REASON)
+        evaluations_cut = cut_short_for_evaluations(cut_short.reason)
         if cut_short.limit != MAX_RUNTIME_EVENTS:
             return f"a runtime stage that was cut short names its limit, {MAX_RUNTIME_EVENTS}"
         if not (evaluations_cut or cut_short.reason in RESOLUTIONS_CUT_REASONS):
@@ -236,24 +212,13 @@ def _check_reading_time(car: CAR, body: IacRuntimeCheck) -> None:
 
 def _check_empty_reading(car: CAR, body: IacRuntimeCheck) -> None:
     """An empty reading lists no resolution, covers no account or region and lists each evaluation without a subject
-    (not applicable in a run the server opened, not evaluated for want of a resolved subject in a run the tool opened),
-    and its one register entry was written by the Iltero CLI: it names no file the pipeline gave and the scanner the
-    stage reads."""
-    local = car.run.opened_by == "local"
-    expected = SUBJECT_UNRESOLVED if local else NOTHING_SELECTED
+    (what the unit's applied identities document says of them is checked by ``unit_document_problem``), and its one
+    register entry was written by the Iltero CLI: it names no file the pipeline gave and the scanner the stage reads."""
     runtime = [event for event in car.events if event.evaluation.stage is Stage.RUNTIME]
-    if (
-        body.resolutions
-        or body.reading_covers
-        or any(
-            (event.subject.key, event.evaluation.status, event.evaluation.status_reason) != (None, *expected)
-            for event in runtime
-        )
-    ):
+    if body.resolutions or body.reading_covers or any(event.subject.key is not None for event in runtime):
         raise ValueError(
             "a runtime check whose reading is empty lists no resolution, covers no account or region, and lists each "
-            "of its evaluations without a subject: not applicable in a run the server opened, not evaluated for want "
-            "of a resolved subject in a run the tool opened"
+            "of its evaluations without a subject"
         )
     entries = [ref for ref in car.evidence_refs if ref.digest == EMPTY_READING_DIGEST]
     if (
@@ -286,6 +251,7 @@ def _check_record(car: CAR) -> None:
     and the time last (``_check_reading_time``)."""
     stage = car.stages[Stage.RUNTIME]
     body = _body(car)
+    runtime = [event for event in car.events if event.evaluation.stage is Stage.RUNTIME]
     scope = stage.coverage.subjects_in_scope
     if scope.source_digest != stage.redaction.input.digest:
         raise ValueError("the runtime stage counts the resources of the reading its redaction report is of")
@@ -302,16 +268,6 @@ def _check_record(car: CAR) -> None:
         raise ValueError(
             "a runtime check names the time its report gives for its findings, unless its reading is empty, which "
             "names no time"
-        )
-    unsubjected = [
-        event
-        for event in car.events
-        if event.subject.key is None and event.evaluation.status_reason == SUBJECT_UNRESOLVED[1]
-    ]
-    if unsubjected and not (empty and car.run.opened_by == "local"):
-        raise ValueError(
-            "only a runtime check of a run the tool opened whose reading is empty lists an evaluation not evaluated "
-            "for want of a resolved subject without a subject"
         )
     check_stage_files(car, None)
     for problem in (
@@ -330,6 +286,13 @@ def _check_record(car: CAR) -> None:
     if car.run.opened_by == "local" and body.applied_identities:
         raise ValueError("a run the tool opened was served no applied identities document, so its record lists none")
     _check_kept_documents(car, body)
+    problem = unit_document_problem(car, body)
+    if problem is not None:
+        raise ValueError(problem)
+    if any(isinstance(event.provenance.evaluator, OpaEvaluator) for event in runtime):
+        raise ValueError("a runtime evaluation names a scanner or no evaluator, never the policy engine")
+    if stage.execution.evaluator is not None:
+        raise ValueError("the runtime stage ran no policy engine, so it names no evaluator")
     check_runtime_drift_check(car, body)
     check_resolved_subjects(car.events, body.resolutions, resolves_nothing=car.run.opened_by == "local")
     problems = reading_covers_problems(body, [each.identity for each in body.resolutions])

@@ -56,3 +56,18 @@ def test_resolving_many_identities_in_one_index_gives_the_outcomes_of_resolving_
             assert resolve_in_index(identity, index, case["read_at"]) == resolve_cloud_identity(
                 identity, documents, case["read_at"]
             )
+
+
+def _case_named(name: str) -> dict[str, Any]:
+    return next(case for case in CASES["cases"] if case["name"] == name)
+
+
+def test_a_resource_another_unit_withheld_still_resolves_to_the_unit_that_holds_it() -> None:
+    case = _case_named("identifier_the_tracked_change_bound")
+    holder = case["applied"][0]
+    other = {**holder, "unit": "second", "bound_at": "2026-11-26T10:00:00.000Z"}
+    other["withheld_addresses"] = [holder["resolved"][0]["address"]]
+    identity = AwsReadIdentity.model_validate(identity_of(case["identity_parts"]))
+    found = resolve_cloud_identity(identity, applied_documents([holder, other]), case["read_at"])
+    assert isinstance(found, MatchedByIdentifier)
+    assert (found.unit, found.address) == (holder["unit"], holder["resolved"][0]["address"])

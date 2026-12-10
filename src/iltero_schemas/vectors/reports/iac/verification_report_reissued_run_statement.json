@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:3f7c7f31ce0e686a7907236eb02a89d976714ab64b00f9bdb0ed10460ed9c1ea",
+    "digest": "sha256:b702e10a93ac49df153f0d47bd375335d4c5e2ee5864f0357978ef223fbacb0c",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
@@ -43,7 +43,7 @@
       "exceptions_approved_by_the_run_starter": "recorded"
     },
     "replaces": {
-      "digest": "sha256:c47a6e83706e22cbd8b68c3ef7f1b9c6bfde01aa2db1e2495e905569aa93ef83",
+      "digest": "sha256:2daa02ffd83208bfc35213086c50d57b31cc2e86224b3797ba8a8263db3ea591",
       "key_id": "dev-run-statements",
       "reason": "signing_key_revoked",
       "reissued_at": "2026-11-27T12:00:00Z"
@@ -90,6 +90,8 @@
       "scanned_image": null,
       "expected_cloud_accounts": [],
       "applied_identities": [],
+      "current_units_record_digest": null,
+      "units_no_longer_current": [],
       "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
       "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
     },

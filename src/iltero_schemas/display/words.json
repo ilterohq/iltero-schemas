@@ -388,7 +388,7 @@
       "no_subject_in_scope": {
         "group": null,
         "sentence": {
-          "text": "Nothing in this change is in its scope.",
+          "text": "No resource that the assertion selects was found in what was checked.",
           "placeholders": []
         }
       },
@@ -411,7 +411,7 @@
       "evaluator_unavailable": {
         "group": null,
         "sentence": {
-          "text": "The evaluator is not available on this machine.",
+          "text": "No evaluator was available to make this check.",
           "placeholders": []
         }
       },
@@ -474,7 +474,7 @@
       "subject_unresolved": {
         "group": null,
         "sentence": {
-          "text": "The resource could not be identified.",
+          "text": "What the assertion selects could not be matched to the resources that were read, so this check was not made.",
           "placeholders": []
         }
       },

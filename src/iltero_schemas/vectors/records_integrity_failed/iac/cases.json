@@ -655,10 +655,6 @@
         "does not count the assertions and subjects the stage's evaluations reached a result for, or the subjects each required assertion was evaluated about"
       ],
       [
-        "stages.plan.evidence_status",
-        "is not the status the stage's counts give"
-      ],
-      [
         "coverage",
         "is not the record's stages combined"
       ]

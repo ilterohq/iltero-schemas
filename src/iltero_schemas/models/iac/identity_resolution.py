@@ -43,7 +43,7 @@ ReadIdentity: TypeAlias = Annotated[AwsReadIdentity, Field(discriminator="provid
 READ_IDENTITY_OF_PROVIDER: Mapping[str, type[AwsReadIdentity]] = MappingProxyType({"aws": AwsReadIdentity})
 # The scheme each provider's read identity is written in. One entry per provider.
 READ_IDENTITY_SCHEME_OF_PROVIDER: Mapping[str, str] = MappingProxyType({"aws": SCHEME_AWS_ARN})
-# Why a read identity resolves to no unit, in the order ``resolve_cloud_identity`` decides them.
+# Why a read identity resolves to no unit.
 UnresolvedReasonAtRuntime = Literal[
     "no_applied_identities_served",
     "withheld_by_the_server",
@@ -126,40 +126,43 @@ def _bound_at(document: AppliedDocument) -> tuple[tuple[datetime, int], str]:
 @dataclass
 class AppliedIndex:
     """The applied identities documents of a run, indexed once for many resolutions: for each identifier, the document
-    and entry that bind it and the latest time a document lists it as deleted; each document's withheld addresses as a
-    set; and the unresolved resources of every unit, which a kind is looked up in once."""
+    and entry of the latest binding the server did not withhold, the identifiers every binding of which was withheld,
+    and the identifiers a document lists as deleted; each document's withheld addresses as a set; and the unresolved
+    resources of every unit, which a kind is looked up in once."""
 
     documents: Sequence[AppliedDocument]
     bound: Mapping[tuple[str, str, str], tuple[AppliedDocument, ResolvedIdentity]]
-    deleted_at: Mapping[tuple[str, str, str], str]
+    only_withheld: frozenset[tuple[str, str, str]]
+    deleted: frozenset[tuple[str, str, str]]
     withheld: Mapping[str, frozenset[str]]
     unresolved: Sequence[tuple[IacTool, str]]
     possible: dict[tuple[str, str | None], bool]
 
 
 def index_applied_documents(applied: Sequence[AppliedDocument]) -> AppliedIndex:
-    """The index of ``applied``: the latest binding of each identifier (by ``bound_at``, then unit), the latest
-    deletion, and the withheld addresses of each unit."""
+    """The index of ``applied``: the latest binding of each identifier that was not withheld (by ``bound_at``, then
+    unit), the identifiers only withheld bindings name, the identifiers a document lists as deleted, and the withheld
+    addresses of each unit."""
+    withheld = {document.entry.unit: frozenset(document.entry.withheld_addresses) for document in applied}
     bound: dict[tuple[str, str, str], tuple[AppliedDocument, ResolvedIdentity]] = {}
-    deleted_at: dict[tuple[str, str, str], str] = {}
+    bound_at_all: set[tuple[str, str, str]] = set()
+    deleted: set[tuple[str, str, str]] = set()
     for document in applied:
         for entry in document.identities.resolved:
             key = cloud_key(entry)
+            bound_at_all.add(key)
             held = bound.get(key)
-            if held is None or _bound_at(document) > _bound_at(held[0]):
-                bound[key] = (document, entry)
-        for removal in document.identities.removed or []:
-            key = cloud_key(removal)
-            later = deleted_at.get(key)
-            if removal.removal == "deleted" and (
-                later is None or nanoseconds_between(later, document.entry.bound_at) > 0
+            if entry.iac.address not in withheld[document.entry.unit] and (
+                held is None or _bound_at(document) > _bound_at(held[0])
             ):
-                deleted_at[key] = document.entry.bound_at
+                bound[key] = (document, entry)
+        deleted |= {cloud_key(removal) for removal in document.identities.removed or [] if removal.removal == "deleted"}
     return AppliedIndex(
         documents=applied,
         bound=bound,
-        deleted_at=deleted_at,
-        withheld={document.entry.unit: frozenset(document.entry.withheld_addresses) for document in applied},
+        only_withheld=frozenset(bound_at_all.difference(bound)),
+        deleted=frozenset(deleted),
+        withheld=withheld,
         unresolved=[
             (document.identities.sources.state.tool, entry.address)
             for document in applied
@@ -186,11 +189,8 @@ def resolve_in_index(identity: ReadIdentity, index: AppliedIndex, read_at: str) 
         return NotResolved(outcome=UNRESOLVED, reason="no_applied_identities_served")
     key = identity_key(identity)
     latest = index.bound.get(key)
-    deleted = index.deleted_at.get(key)
-    if latest is not None and (deleted is None or nanoseconds_between(latest[0].entry.bound_at, deleted) <= 0):
+    if latest is not None:
         document, entry = latest
-        if entry.iac.address in index.withheld[document.entry.unit]:
-            return NotResolved(outcome=UNRESOLVED, reason="withheld_by_the_server")
         if nanoseconds_between(read_at, document.entry.bound_at) > 0:
             return NotResolved(outcome=UNRESOLVED, reason="read_before_the_binding_was_recorded")
         return MatchedByIdentifier(
@@ -201,7 +201,9 @@ def resolve_in_index(identity: ReadIdentity, index: AppliedIndex, read_at: str) 
             bound_by_run=document.entry.bound_by_run,
             bound_at=document.entry.bound_at,
         )
-    if deleted is not None:
+    if key in index.only_withheld:
+        return NotResolved(outcome=UNRESOLVED, reason="withheld_by_the_server")
+    if key in index.deleted:
         return NotResolved(outcome=UNRESOLVED, reason="deleted_by_the_latest_tracked_apply")
     if _could_be_managed(identity, index):
         return NotResolved(outcome=UNRESOLVED, reason="possibly_managed_identity_unknown")
@@ -214,12 +216,13 @@ def resolve_cloud_identity(
     """The resource of a tracked change ``identity`` is the identifier of, or why it is of none.
 
     ``applied`` is every applied identities document the run was served, ``read_at`` when the cloud was read. The
-    identifier is looked up by exact value in the resolved resources of every document; the one the latest document
-    lists is taken (later by ``bound_at``, then by unit). It is not the resource's when a later document lists it as
-    deleted by its apply (a document recorded at the same time, as a resource deleted and created again in one apply,
-    does not), nor when the server withheld its address in the document that binds it; and a read before that document
-    was recorded says nothing of the resource it names. An identifier no document lists is of a resource possibly
-    managed whose identifier the contract could not read when a unit lists an unresolved resource that could be of its
-    kind.
+    identifier is looked up by exact value in the resolved resources of every document; of the bindings the server did
+    not withhold, the one the latest document lists is taken (later by ``bound_at``, then by unit). A binding another
+    unit withheld, or a deletion another unit recorded, never displaces it. Only when every binding of the identifier
+    was withheld is it ``withheld_by_the_server``, and only when no document binds it is it deleted, when a document
+    lists it as deleted by its apply (a document that binds and lists it as deleted at once, as a resource deleted and
+    created again in one apply, binds it). A read before the binding's document was recorded says nothing of the
+    resource it names. An identifier no document lists is of a resource possibly managed whose identifier the contract
+    could not read when a unit lists an unresolved resource that could be of its kind.
     """
     return resolve_in_index(identity, index_applied_documents(applied), read_at)

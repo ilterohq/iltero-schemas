@@ -111,6 +111,7 @@ KEPT = {
 }
 # A value derived from other values: a change, a subject, an assertion set, the contract, a record.
 DERIVED = {
+    "RunSettings.current_units_record_digest",
     "AcceptedBuild.record_digest",
     "ExternalImageScanRun.record_digest",
     "ScanRunsOfTheImage.run_ids_digest",

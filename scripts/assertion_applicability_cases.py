@@ -18,8 +18,9 @@ DESCRIPTION = (
     "Each entry of cases says whether the activity evaluates the assertion of that id: the starter this package "
     "ships under it (assertions/), or the vector assertion of that id (vectors/assertions/). An activity does so at a "
     "stage only when the assertion is about the activity's change type or about any change, the assertion names the "
-    "stage, the activity has an input for that stage and for the assertion's target kind, that input carries every "
-    "part the assertion reads, and the assertion is not a built-in of another activity. applies_at gives the answer at "
+    "stage, the activity evaluates the assertion's target kind at that stage (a runtime check evaluates assertions "
+    "about resources alone), its input there carries every part the assertion reads, and the assertion is not a "
+    "built-in of another activity. applies_at gives the answer at "
     "each stage of the lifecycle; applies is true when it is true at some stage. Cases are in assertion id order, then "
     "in the order of the contract's activities."
 )

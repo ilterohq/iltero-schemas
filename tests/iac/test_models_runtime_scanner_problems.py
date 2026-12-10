@@ -17,11 +17,11 @@ from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.iac.runtime_check import IAC_RUNTIME_CHECK, IacRuntimeCheck
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.coverage import stage_outcome
+from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.redaction import ExemptedPath
 from iltero_schemas.models.iac import runtime_scanner_problems as runtime_scanner_problems_module
 from iltero_schemas.models.iac.identity_resolution import read_identity_named
-from iltero_schemas.models.iac.runtime_resolutions import reading_names_problems
+from iltero_schemas.models.iac.runtime_resolutions import kept_applied, reading_names_problems
 from iltero_schemas.models.iac.runtime_scanner_problems import (
     _assertion_problems as _runtime_assertion_problems,
 )
@@ -40,6 +40,7 @@ from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.prowler_report_cases import case_report, source_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
+from tests.common.test_models_event import _at
 from tests.conftest import ACCOUNT, VECTORS
 from tests.conftest import STARTER_ASSERTIONS as ASSERTIONS
 
@@ -202,27 +203,6 @@ def test_a_report_kept_with_a_wider_list_than_the_stages_is_listed() -> None:
     ) in _problems(document, files)
 
 
-def test_a_local_runtime_check_decides_no_assertion_about_a_resource() -> None:
-    document = _record(LOCAL)
-    assert document["change"]["resolutions"] == [] and document["change"]["applied_identities"] == []
-    statuses = {(e["evaluation"]["status"], e["evaluation"]["status_reason"]) for e in document["events"]}
-    assert statuses == {("not_evaluated", "subject_unresolved")}
-    assert all(len(e["subject"]["identities"]) == 1 for e in document["events"])
-
-
-def test_a_local_runtime_check_naming_a_resource_of_a_required_kind_is_incomplete() -> None:
-    car = CAR.model_validate(_record(LOCAL))
-    outcome = stage_outcome(car.stages[Stage.RUNTIME].coverage)
-    assert (outcome.verdict.value, outcome.verdict.reason) == ("incomplete", "not_evaluated")
-
-
-def test_a_local_check_with_fewer_evaluations_than_resources_the_reading_names_is_listed() -> None:
-    document = _record(LOCAL)
-    document["events"] = [document["events"][0]]
-    problems = _problems(document)
-    assert any("for each resource of its kind the reading names" in what for _, what in problems)
-
-
 def test_the_runtime_stage_keeps_a_scanners_block() -> None:
     document = _record(TRACKED)
     document["stages"]["runtime"]["scanners"] = None
@@ -289,9 +269,10 @@ CASES = [
 def test_what_does_not_follow_from_the_report_a_runtime_check_kept_is_listed_as_the_vector_says(
     name: str, case: dict[str, Any]
 ) -> None:
-    record = _record(f"iac/{name}")
-    document = copy.deepcopy(record)
-    files = dict(kept_files_of(f"iac/{name}"))
+    # A case changes the record of its folder unless it names another record of the vectors.
+    vector = f"iac/{case.get('vector', name)}"
+    document = _record(vector)
+    files = dict(kept_files_of(vector))
     for pointer, value in case.get("set_record", {}).items():
         set_pointer(document, pointer, copy.deepcopy(value))
     for path, pointer, value in case.get("edit_file", []):
@@ -392,7 +373,7 @@ def test_a_stage_whose_resolutions_were_cut_short_lists_none_as_resolving_to_no_
     named = [read_identity_named("aws", value) for value in values]
     car = car.model_copy(update={"stages": {Stage.RUNTIME: short}})
     assert isinstance(car.change, IacRuntimeCheck)
-    assert reading_names_problems(car, car.change, kept, named) == []
+    assert reading_names_problems(car, car.change, kept, kept_applied(car.change, kept), named) == []
     # The resolution the stage lists is also listed as resolving to no unit: never accepted, cut short or not.
     unresolved_ref = next(r for r in document["evidence_refs"] if r["ref_id"] == "runtime/unresolved-resources.json")
     unresolved = json.loads(files[unresolved_ref["path"]])
@@ -406,7 +387,8 @@ def test_a_stage_whose_resolutions_were_cut_short_lists_none_as_resolving_to_no_
     data = canonical_bytes(unresolved)
     identities = {**kept.identities, digest(data): data}
     change = car.change.model_copy(update={"unresolved_resources_digest": digest(data)})
-    problems = reading_names_problems(car, change, dataclasses.replace(kept, identities=identities), named)
+    changed = dataclasses.replace(kept, identities=identities)
+    problems = reading_names_problems(car, change, changed, kept_applied(change, changed), named)
     assert ("change.resolutions", "is not where resolving a resource the reading names puts it") in problems
 
 
@@ -463,7 +445,7 @@ def test_a_name_in_the_reading_that_is_no_identifier_of_its_provider_is_listed()
         }
     )
     kept = reader_kept_files(document, dict(kept_files_of(TRACKED)))
-    assert reading_resource_problems(car, car.change, kept, reading) == [
+    assert reading_resource_problems(car, car.change, kept, kept_applied(car.change, kept), reading) == [
         ("the reading", "names a resource that is no identifier of its cloud provider")
     ]
 
@@ -514,7 +496,7 @@ def test_an_assertion_a_mapping_maps_at_runtime_that_is_not_evaluated_at_runtime
     reading = prowler_reading(report, mapped)
     observed = read_prowler(report, mapped, source_of(report, mapped))
     problems = _runtime_assertion_problems(
-        car, car.change, reading, entry, checks, [(0, event)], (files, {}, observed), set()
+        car, car.change, reading, entry, checks, [(0, event)], (files, {}, observed), set(), None, [], []
     )
     assert problems == [("stages.runtime.scanners", "maps an assertion at a stage it is not evaluated at")]
 
@@ -560,3 +542,20 @@ def test_no_scanners_block_is_a_problem_unless_the_reading_is_empty() -> None:
     assert runtime_scanner_problems(other, other.change, files) == [
         ("stages.runtime.scanners", "is missing although the reading is not empty")
     ]
+
+
+def test_a_runtime_evaluation_that_names_the_policy_engine_is_refused_from_the_record_alone() -> None:
+    car = CAR.model_validate(_record(TRACKED), context={SKIP_INTEGRITY_CHECKS: True})
+    policy = AssuranceEvent.model_validate(_at("runtime")).provenance
+    events = [car.events[0].model_copy(update={"provenance": policy}), *car.events[1:]]
+    with pytest.raises(ValueError, match="a runtime evaluation names a scanner or no evaluator"):
+        IAC_RUNTIME_CHECK.check_record(car.model_copy(update={"events": events}))
+
+
+def test_a_runtime_stage_that_names_a_policy_engine_as_its_evaluator_is_refused_from_the_record_alone() -> None:
+    document = _record(TRACKED)
+    reference = _record("iac/local_run_scanned")["stages"]["plan"]["execution"]
+    assert reference["evaluator"] is not None
+    document["stages"]["runtime"]["execution"].update(evaluator=reference["evaluator"], reason=None, detail=None)
+    with pytest.raises(ValidationError, match="the runtime stage ran no policy engine, so it names no evaluator"):
+        CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})

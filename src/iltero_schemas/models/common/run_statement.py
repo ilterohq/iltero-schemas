@@ -202,6 +202,12 @@ class RunSettings(StrictModel):
     # other run.
     expected_cloud_accounts: Annotated[list[ExpectedAccounts], Field(max_length=MAX_CLOUD_PROVIDERS)]
     applied_identities: AppliedIdentitiesList
+    # The accepted record of a change run whose units file decided the units current when a runtime check opened (null
+    # when none did): the current units are those that file listed, and the server does not confirm that the project
+    # has no others. And the units that have an applied identities document and are no longer current
+    # (``runtime_settings``).
+    current_units_record_digest: Digest | None
+    units_no_longer_current: Annotated[list[UnitName], Field(max_length=MAX_UNITS)]
     policy_digest: Digest
     machine_users_digest: Digest
 

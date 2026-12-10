@@ -20,7 +20,7 @@ from tests.iac.identity_resolution import applied_documents, arn_of, identity_of
 
 RECORD = "iac/tracked_run_runtime_check"
 # The record whose one evaluation has no subject, which a case that evaluates an assertion takes it from.
-NO_SUBJECT_RECORD = "iac/tracked_run_runtime_check_empty_reading"
+NO_SUBJECT_RECORD = "iac/tracked_run_runtime_check_empty_reading_no_selected_type"
 FOLDER = "units/root/runtime"
 
 

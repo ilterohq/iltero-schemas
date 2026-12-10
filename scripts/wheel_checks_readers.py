@@ -19,7 +19,6 @@ from iltero_schemas.assertions.paths import ASSERTIONS
 from iltero_schemas.ast import parse
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.change_types import ACTIVITIES, evaluates_assertion, evaluates_assertion_at
-from iltero_schemas.change_types.iac.runtime_check import cut_short_order
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.assertion_origin import assertion_origin
 from iltero_schemas.models.common.base import API_VERSION
@@ -46,6 +45,7 @@ from iltero_schemas.models.iac.identity_resolution import (
     resolve_cloud_identity,
 )
 from iltero_schemas.models.iac.resource_identities import KIND, ResourceIdentities
+from iltero_schemas.models.iac.runtime_cut_short import cut_short_order
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerChecks
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
 from iltero_schemas.models.iac.scanner_verdicts import deployed_resource_verdicts, scanner_verdicts
@@ -223,6 +223,7 @@ def _applied_documents(applied: list[dict[str, Any]]) -> list[AppliedDocument]:
             bound_by_run=case["bound_by_run"],
             bound_at=case["bound_at"],
             withheld_addresses=sorted(case["withheld_addresses"]),
+            later_apply_without_a_document=None,
         )
         found.append(AppliedDocument(entry, ResourceIdentities.model_validate(document)))
     return found

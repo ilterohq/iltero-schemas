@@ -40,6 +40,7 @@ BUILD_ONLY = frozenset({"image_build"})
 ANY_CHANGE_AT_PRE_DEPLOY = frozenset({"iac_change", "image_deploy"})
 # The vector assertions that exercise one condition each.
 RUNTIME_ONLY = "VEC.IAC.RESOURCE.VEC.THING.READS_AT_RUNTIME"
+DEPLOYMENT_AT_RUNTIME = "VEC.IAC.DEPLOYMENT.TEST.READS_AT_RUNTIME"
 OPTIONAL_PART = "VEC.IAC.CHANGE.TEST.READS_REPLAN_CHECK"
 ANY_CHANGE_READING_TESTS = "VEC.COMMON.ARTIFACT.TEST.READS_TESTS"
 READS_BUILD_COMMIT = "VEC.IMAGE.ARTIFACT.TEST.READS_BUILD_COMMIT"
@@ -130,6 +131,14 @@ def test_an_assertion_is_evaluated_only_at_the_stage_it_names_not_at_another_the
     assert evaluates_assertion_at("iac_runtime_check", at_runtime, Stage.RUNTIME)
     assert not evaluates_assertion_at("iac_runtime_check", at_runtime, Stage.PLAN)
     assert not evaluates_assertion_at("iac_change", at_runtime, Stage.RUNTIME)
+
+
+@pytest.mark.parametrize("kind", [TargetKind.DEPLOYMENT, TargetKind.ASSURANCE])
+def test_a_runtime_check_evaluates_no_assertion_about_a_deployment_or_the_assurance_history(kind: TargetKind) -> None:
+    assertion = replace(_vector_assertion(DEPLOYMENT_AT_RUNTIME), target=Target(kind, ()))
+    assert assertion.stages == (Stage.RUNTIME,)
+    assert _evaluating(assertion) == set()
+    assert assertions_outside_the_activity("iac_runtime_check", [assertion]) == [assertion]
 
 
 def test_an_activity_evaluates_an_assertion_when_it_does_so_at_some_stage_of_it() -> None:

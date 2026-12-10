@@ -15,14 +15,17 @@ from pydantic import Field, model_validator
 from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.base import StageValue, StrictModel
 from iltero_schemas.models.common.coverage_gaps import (
+    APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY,
     CHECKED_AFTER_DEPLOYMENT,
     IDENTITY_REASONS,
     MAX_GAPS,
+    NO_APPLIED_IDENTITIES_FOR_THE_UNIT,
     NOT_IN_THE_READING,
     NOT_IN_THE_READING_OF_A_SELECTED_TYPE,
     PROVIDER_SOURCE_GAP_REASONS,
     READ_BEFORE_THE_APPLIED_IDENTITIES,
     READ_BEFORE_THE_APPLIED_IDENTITIES_OF_A_SELECTED_TYPE,
+    WITHHELD_BY_THE_SERVER_OF_A_SELECTED_TYPE,
     WITHOUT_A_CLOUD_IDENTIFIER_OF_A_SELECTED_TYPE,
     EvaluatorDidNotDecideGap,
     Gap,
@@ -31,6 +34,7 @@ from iltero_schemas.models.common.coverage_gaps import (
     PlanIndexGap,
     ProviderSourceGap,
     StateNotReadGap,
+    UnitDocumentGap,
     count_of,
     coverage_gap_order,
     postponed_count,
@@ -312,14 +316,28 @@ def _unseen_resources_detail(coverage: Coverage) -> str | None:
     not_named = count_of(gaps, NOT_IN_THE_READING_OF_A_SELECTED_TYPE)
     read_before = count_of(gaps, READ_BEFORE_THE_APPLIED_IDENTITIES_OF_A_SELECTED_TYPE)
     without = count_of(gaps, WITHOUT_A_CLOUD_IDENTIFIER_OF_A_SELECTED_TYPE)
-    total = not_named + read_before + without
+    withheld = count_of(gaps, WITHHELD_BY_THE_SERVER_OF_A_SELECTED_TYPE)
+    total = not_named + read_before + without + withheld
     if not total:
         return None
     return (
         f"{total} {'resource' if total == 1 else 'resources'} of a type an assertion of the stage selects "
         f"{'was' if total == 1 else 'were'} not checked: {not_named} not named by the reading, {read_before} bound "
-        f"after the reading was made, {without} without a cloud identifier"
+        f"after the reading was made, {without} without a cloud identifier, {withheld} withheld by the server "
+        "because another stack, environment or unit claims them"
     )
+
+
+# What each gap about the unit's applied identities document says of the checks it left unmade.
+UNIT_DOCUMENT_CLAUSES: Final[dict[str, str]] = {
+    NO_APPLIED_IDENTITIES_FOR_THE_UNIT: (
+        "the server served no applied identities document for the unit, so no resource could be matched to the unit"
+    ),
+    APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY: (
+        "the server accepted a later deployment record of the unit but no applied identities document from that "
+        "run, so a resource that run added or replaced could not be matched to the unit"
+    ),
+}
 
 
 def required_checks_missing(coverage: Coverage) -> str | None:
@@ -340,7 +358,9 @@ def required_checks_missing(coverage: Coverage) -> str | None:
         detail = f"{counts['not_evaluated']} of {coverage.evaluations} required checks were not evaluated"
     elif coverage.truncated.value:
         detail = "the list of evaluations was cut short"
-    return "; ".join(part for part in (detail, _unseen_resources_detail(coverage)) if part) or None
+    document_gaps = [gap.kind for gap in coverage.gaps if isinstance(gap, UnitDocumentGap)]
+    clauses = [UNIT_DOCUMENT_CLAUSES[kind] for kind in UNIT_DOCUMENT_CLAUSES if kind in document_gaps]
+    return "; ".join(part for part in (detail, _unseen_resources_detail(coverage), *clauses) if part) or None
 
 
 def every_required_check_made(coverage: Coverage) -> bool:
@@ -380,8 +400,9 @@ def stage_outcome(coverage: Coverage) -> StageOutcome:
     after the apply was not read; a required check was not made, whatever the verdict, so a failure never hides a
     missing check; the plan does not say it is complete; inputs were replaced with placeholders; plan resources were
     left out of scope for their identity; resources in scope come from a provider with no resource kinds, or from a
-    source its provider's kind table was not reviewed against; no required assertion found a subject in scope; or the
-    stage was required to evaluate no assertion. Only the first three change the verdict.
+    source its provider's kind table was not reviewed against; no required assertion found a subject in scope and every
+    evaluation without a subject says it applied to nothing; or the stage was required to evaluate no assertion. Only
+    the first three change the verdict.
     """
     value, incomplete = _stage_verdict(coverage)
     errors = coverage.status_counts["error"]
@@ -441,7 +462,8 @@ def stage_outcome(coverage: Coverage) -> StageOutcome:
             f"{uncompared} {'resource' if uncompared == 1 else 'resources'} it binds could not be compared with it"
         )
     per_assertion = coverage.subjects_per_assertion.values()
-    if per_assertion and not any(per_assertion):
+    # Every evaluation without a subject is one that applied to nothing: one that could not be made says otherwise.
+    if per_assertion and not any(per_assertion) and coverage.status_counts["not_applicable"] == coverage.evaluations:
         holding[NO_RESOURCE_REASON] = NO_RESOURCE_DETAIL
     if coverage.assertions_required.value == 0:
         holding[NO_ASSERTION_REASON] = NO_ASSERTION_DETAIL

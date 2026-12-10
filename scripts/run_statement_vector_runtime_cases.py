@@ -15,6 +15,11 @@ OTHER_DIGEST = "sha256:" + "9" * 64
 NO_ACCOUNTS = {"provider": "aws", "accounts": []}
 # An account no vector reading covered, built from parts so this file holds no 12-digit number.
 ANOTHER_ACCOUNT = "9999" + "8888" + "7777"
+NO_CLOUD_SETTINGS = (
+    "the settings of a run statement of an iac_change run name no expected cloud accounts, no applied identities "
+    "documents, no record that decided the current units and no units that are no longer current: the run reads no "
+    "cloud"
+)
 # The pipeline definition the record's environment allows, and one it does not.
 ALLOWED_BY_REFERENCE = {
     "repository": "example/payments",
@@ -28,6 +33,30 @@ def _a_unit_twice(predicate: dict[str, Any], _subjects: list[dict[str, Any]]) ->
     """Name the applied identities document of the record's unit a second time."""
     entries = predicate["settings"]["applied_identities"]
     entries.append(dict(entries[0]))
+
+
+def _without_the_second_unit(predicate: dict[str, Any], _subjects: list[dict[str, Any]]) -> None:
+    """Leave the second unit, which holds only an applied identities document, out of the run."""
+    left_out = predicate["run"]["units"].pop()
+    predicate["units"].pop()
+    never = predicate["gaps"]["stages_never_accepted"]
+    predicate["gaps"]["stages_never_accepted"] = [gap for gap in never if gap["unit"] != left_out]
+
+
+def _a_units_file_decided_the_current_units(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
+    """Name the record whose units file decided the current units, a unit no longer current, and a current unit with no
+    applied identities document and no stage, listed as never accepted."""
+    sets(
+        {
+            "/settings/current_units_record_digest": OTHER_DIGEST,
+            "/settings/units_no_longer_current": ["retired"],
+        }
+    )(predicate, subjects)
+    predicate["run"]["units"].append("reporting")
+    predicate["units"].append(
+        {"unit": "reporting", "stages": [], "accepted_build": None, "accepted_external_image": None}
+    )
+    predicate["gaps"]["stages_never_accepted"].append({"stage": "runtime", "unit": "reporting"})
 
 
 def _with_a_drift_check(signed: Callable[..., dict[str, Any]]) -> list[Case]:
@@ -138,9 +167,50 @@ def runtime_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case], li
         not_a_statement(
             "statement_of_a_change_naming_expected_cloud_accounts",
             {"/settings/expected_cloud_accounts": [NO_ACCOUNTS]},
-            "the settings of a run statement of an iac_change run name no expected cloud accounts and no applied "
-            "identities documents: the run reads no cloud",
+            NO_CLOUD_SETTINGS,
             {"record": CHANGE},
+        ),
+        not_a_statement(
+            "statement_of_a_change_naming_the_record_that_decided_the_current_units",
+            {"/settings/current_units_record_digest": OTHER_DIGEST},
+            NO_CLOUD_SETTINGS,
+            {"record": CHANGE},
+        ),
+        not_a_statement(
+            "statement_of_a_change_naming_units_no_longer_current",
+            {"/settings/units_no_longer_current": ["retired"]},
+            NO_CLOUD_SETTINGS,
+            {"record": CHANGE},
+        ),
+        not_a_statement(
+            "statement_of_a_runtime_check_naming_units_no_longer_current_out_of_order",
+            {"/settings/current_units_record_digest": OTHER_DIGEST, "/settings/units_no_longer_current": ["b", "a"]},
+            "the units that are no longer current are sorted and named once",
+        ),
+        not_a_statement(
+            "statement_of_a_runtime_check_naming_a_unit_no_longer_current_twice",
+            {"/settings/current_units_record_digest": OTHER_DIGEST, "/settings/units_no_longer_current": ["a", "a"]},
+            "the units that are no longer current are sorted and named once",
+        ),
+        not_a_statement(
+            "statement_of_a_runtime_check_naming_units_no_longer_current_though_no_units_file_decided",
+            {"/settings/units_no_longer_current": ["retired"]},
+            "a run names units that are no longer current only when a units file decided the current units",
+        ),
+        not_a_statement(
+            "statement_of_a_runtime_check_naming_a_unit_with_an_applied_identities_document_as_no_longer_current",
+            {"/settings/current_units_record_digest": OTHER_DIGEST, "/settings/units_no_longer_current": ["database"]},
+            "a unit with an applied identities document in the settings is a current unit",
+        ),
+        (
+            "statement_of_a_runtime_check_serving_a_document_for_a_unit_outside_the_run",
+            runtime,
+            signed(_without_the_second_unit, runtime, checked=False),
+            "development",
+            refused(
+                "payload_not_a_run_statement",
+                "every unit a run was served an applied identities document for is a unit of the run",
+            ),
         ),
         not_a_statement(
             "statement_of_a_runtime_check_naming_the_expected_accounts_of_a_provider_twice",
@@ -289,6 +359,13 @@ def runtime_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case], li
             "statement_of_a_runtime_check_with_an_empty_reading",
             empty,
             signed(sets({}), empty),
+            "development",
+            differs(),
+        ),
+        (
+            "statement_of_a_runtime_check_whose_units_file_decided_the_current_units",
+            runtime,
+            signed(_a_units_file_decided_the_current_units, runtime),
             "development",
             differs(),
         ),

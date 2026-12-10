@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "61e2f4b0-bc46-5e0a-b042-f813fc932fde",
-    "digest": "sha256:9866a26a3e1e1bc8b6c1aec48ed1d950273880b2a63c3830fbdd48bddfb39f85"
+    "digest": "sha256:b1889d7a01f18751b8247777195a67a029acdfb5da536e0387ddd4e85c220677"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,16 +23,16 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:e719aafe9e45972f28f1f16a8e7d76f2b80e12eaff6101e09ee9faac35b37e7f",
+    "digest": "sha256:909da323d4a99eba1a87ca89b8b9cec010b150a33e8a0d00015f17cd80467076",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
       "ending_reason": "completed",
       "latest_attempt_as_read": null,
       "ended_at": "2026-12-04T21:10:00.000Z",
-      "units": 1,
+      "units": 2,
       "unanswered_results": 0,
-      "stages_never_accepted": 0,
+      "stages_never_accepted": 1,
       "documents_never_accepted": 0,
       "upload_budget_exceeded": null,
       "exceptions_approved_by_the_run_starter": null
@@ -290,16 +290,20 @@
           "digest": "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7",
           "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
           "bound_at": "2026-12-03T10:00:00.000Z",
-          "withheld_addresses": []
+          "withheld_addresses": [],
+          "later_apply_without_a_document": null
         },
         {
           "unit": "left-out",
           "digest": "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
           "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
           "bound_at": "2026-12-03T10:00:00.000Z",
-          "withheld_addresses": []
+          "withheld_addresses": [],
+          "later_apply_without_a_document": null
         }
       ],
+      "current_units_record_digest": null,
+      "units_no_longer_current": [],
       "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
       "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
     },

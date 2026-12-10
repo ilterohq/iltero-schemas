@@ -1,0 +1,14 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: VEC.IAC.DEPLOYMENT.TEST.READS_AT_RUNTIME
+  version: "1.0.0"
+  title: A deployment assertion at the runtime stage, which no activity evaluates
+spec:
+  change_type: iac_change
+  stage: runtime
+  target:
+    kind: deployment
+  assert:
+    path: deployment.status
+    equal: succeeded

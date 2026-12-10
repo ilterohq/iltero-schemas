@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:99b058baedb5c02fe6eb502e3c0e2fc9d6ce1c29590377395c294a4774ab1782",
+    "digest": "sha256:991be159f9cf80ee562058148ef226c482fc05dcebd949677949d19993e24d47",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
@@ -85,6 +85,8 @@
       "scanned_image": null,
       "expected_cloud_accounts": [],
       "applied_identities": [],
+      "current_units_record_digest": null,
+      "units_no_longer_current": [],
       "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
       "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
     },

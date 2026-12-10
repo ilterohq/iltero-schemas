@@ -103,6 +103,9 @@ POST_VERIFY = Profile(
 POST_VERIFY_RESOURCE = Profile(
     "post_verify_resource", ALWAYS_REQUIRED_PARTS | {"subject", "resource", "plan", "deployment"}, _SOURCE
 )
+# What an assertion may read at the runtime stage. ``deployment`` and ``assurance`` are here so that an assertion about
+# one can be declared; a runtime check evaluates none (``evaluated_profile``). It runs no policy engine either, so an
+# assertion about a resource that no scanner check decides is recorded as not evaluated.
 RUNTIME = Profile("runtime", ALWAYS_REQUIRED_PARTS | {"subject"}, _SOURCE | {"deployment", "assurance"})
 # A build's input: the image it built, the test reports it was given, what the vulnerability scans of each of its
 # platform images found, the commit the server verified from the build job's identity, and what the server found when
@@ -165,7 +168,8 @@ _IAC_ACTIVITY_OF_STAGE: dict[Stage, ActivityName] = {
     Stage.RUNTIME: IAC_RUNTIME_CHECK_ACTIVITY,
 }
 
-# The profile of each activity at each stage and target its change type's assertions may declare.
+# The profile of each activity at each stage and target its change type's assertions may declare. Holding a profile does
+# not mean the activity evaluates such an assertion: ``evaluated_profile`` says that.
 PROFILES: Mapping[tuple[ActivityName, Stage, TargetKind], Profile] = MappingProxyType(
     {
         **{
@@ -183,6 +187,22 @@ PROFILES: Mapping[tuple[ActivityName, Stage, TargetKind], Profile] = MappingProx
         (IMAGE_DEPLOY_ACTIVITY, Stage.POST_VERIFY, TargetKind.DEPLOYMENT): IMAGE_POST_VERIFY,
     }
 )
+
+# The targets an assertion may declare at a stage that the stage's activity never evaluates: a runtime check reads the
+# deployed resources alone, so it evaluates no assertion about a deployment or the assurance history.
+_NEVER_EVALUATED: frozenset[tuple[ActivityName, Stage, TargetKind]] = frozenset(
+    {
+        (IAC_RUNTIME_CHECK_ACTIVITY, Stage.RUNTIME, TargetKind.DEPLOYMENT),
+        (IAC_RUNTIME_CHECK_ACTIVITY, Stage.RUNTIME, TargetKind.ASSURANCE),
+    }
+)
+
+
+def evaluated_profile(activity: ActivityName, stage: Stage, target_kind: TargetKind) -> Profile | None:
+    """The profile by which ``activity`` evaluates assertions about ``target_kind`` at ``stage``, or None when it
+    evaluates none."""
+    key = (activity, stage, target_kind)
+    return None if key in _NEVER_EVALUATED else PROFILES.get(key)
 
 
 def reads_server_held_parts(activity: ActivityName, stage: Stage) -> bool:

@@ -11,6 +11,8 @@ from pydantic import ValidationError
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.iac.resource_identities import KIND, ResourceIdentities
 from tests.conftest import binding, identity_record, removed
+from tests.iac.identity_resolution import CASES as RESOLUTION_CASES
+from tests.iac.identity_resolution import identities_document
 
 DOCUMENT: dict[str, Any] = {
     "apiVersion": API_VERSION,
@@ -184,3 +186,49 @@ def test_a_document_that_does_not_hold_together_is_refused(change: Any, message:
     change(document)
     with pytest.raises(ValidationError, match=message):
         ResourceIdentities.model_validate(document)
+
+
+MALFORMED_ADDRESS = 'aws_zz_unclosed.name["key'
+
+
+@pytest.mark.parametrize("half", ["resolved", "unresolved", "removed", "removed_unresolved"])
+def test_an_address_that_names_no_managed_resource_type_is_refused(half: str) -> None:
+    document = copy.deepcopy(DOCUMENT)
+    unlisted = {"address": MALFORMED_ADDRESS, "reason": "no_resolver"}
+    entries: dict[str, dict[str, Any]] = {
+        "resolved": binding(MALFORMED_ADDRESS),
+        "unresolved": unlisted,
+        "removed": removed(MALFORMED_ADDRESS),
+        "removed_unresolved": {**unlisted, "removal": "forgotten"},
+    }
+    document[half].append(entries[half])
+    with pytest.raises(ValidationError, match="names a managed resource of its tool"):
+        ResourceIdentities.model_validate(document)
+
+
+@pytest.mark.parametrize("half", ["resolved", "removed"])
+def test_an_entry_of_another_cloud_resource_type_than_its_address_is_refused(half: str) -> None:
+    """The address says a database instance; the cloud side names a bucket, with a valid bucket ARN."""
+    document = copy.deepcopy(DOCUMENT)
+    document[half][0]["cloud"] = binding("aws_s3_bucket.logs", "s3_bucket")["cloud"]
+    with pytest.raises(ValidationError, match="of the cloud resource type its address's type is of"):
+        ResourceIdentities.model_validate(document)
+
+
+def test_a_resource_that_was_not_resolved_may_be_of_a_type_outside_the_kind_table() -> None:
+    document = copy.deepcopy(DOCUMENT)
+    document["unresolved"] = [{"address": "Example-Widget.worker", "reason": "no_resolver"}]
+    assert ResourceIdentities.model_validate(document).unresolved[0].address == "Example-Widget.worker"
+
+
+def test_an_entry_of_the_cloud_resource_type_its_address_names_is_accepted() -> None:
+    assert ResourceIdentities.model_validate(DOCUMENT).resolved[1].cloud.resource_type == "s3_bucket"
+
+
+@pytest.mark.parametrize(
+    "case", RESOLUTION_CASES["refused_documents"], ids=[case["name"] for case in RESOLUTION_CASES["refused_documents"]]
+)
+def test_a_document_the_vector_refuses_is_refused_for_the_reason_it_gives(case: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError) as refused:
+        ResourceIdentities.model_validate(identities_document(case["applied"]))
+    assert [error["msg"] for error in refused.value.errors()] == [f"Value error, {case['message']}"]

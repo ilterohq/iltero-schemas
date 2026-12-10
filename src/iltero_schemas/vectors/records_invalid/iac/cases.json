@@ -14779,7 +14779,8 @@
           "digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
           "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
           "bound_at": "2026-12-03T02:00:00.000Z",
-          "withheld_addresses": []
+          "withheld_addresses": [],
+          "later_apply_without_a_document": null
         }
       ],
       "/events/0/provenance/checked_content/identities_digests": [
@@ -15284,7 +15285,7 @@
       ]
     },
     "remove": [],
-    "message": "a runtime check whose reading is empty lists no resolution, covers no account or region, and lists each of its evaluations without a subject: not applicable in a run the server opened, not evaluated for want of a resolved subject in a run the tool opened"
+    "message": "a runtime check whose reading is empty lists no resolution, covers no account or region, and lists each of its evaluations without a subject"
   },
   {
     "name": "runtime_empty_reading_with_an_evaluation_about_a_resource",
@@ -15353,7 +15354,7 @@
       }
     },
     "remove": [],
-    "message": "a runtime check whose reading is empty lists no resolution, covers no account or region, and lists each of its evaluations without a subject: not applicable in a run the server opened, not evaluated for want of a resolved subject in a run the tool opened"
+    "message": "a runtime check whose reading is empty lists no resolution, covers no account or region, and lists each of its evaluations without a subject"
   },
   {
     "name": "runtime_empty_reading_of_a_run_the_tool_opened_with_the_evaluation_not_applicable",
@@ -15363,17 +15364,17 @@
       "/events/0/evaluation/status_reason": "no_subject_in_scope"
     },
     "remove": [],
-    "message": "a runtime check whose reading is empty lists no resolution, covers no account or region, and lists each of its evaluations without a subject: not applicable in a run the server opened, not evaluated for want of a resolved subject in a run the tool opened"
+    "message": "a runtime check whose unit was served no applied identities document evaluates no resource: each of its evaluations is not evaluated for want of a resolved subject"
   },
   {
-    "name": "runtime_empty_reading_of_a_run_the_server_opened_with_the_evaluation_not_evaluated",
-    "vector": "iac/tracked_run_runtime_check_empty_reading.json",
+    "name": "runtime_empty_reading_of_a_run_the_server_opened_for_a_unit_with_no_applied_identities_with_the_evaluation_not_applicable",
+    "vector": "iac/tracked_run_runtime_check_empty_reading_no_applied_identities.json",
     "set": {
-      "/events/0/evaluation/status": "not_evaluated",
-      "/events/0/evaluation/status_reason": "subject_unresolved"
+      "/events/0/evaluation/status": "not_applicable",
+      "/events/0/evaluation/status_reason": "no_subject_in_scope"
     },
     "remove": [],
-    "message": "only a runtime check of a run the tool opened whose reading is empty lists an evaluation not evaluated for want of a resolved subject without a subject"
+    "message": "a runtime check whose unit was served no applied identities document evaluates no resource: each of its evaluations is not evaluated for want of a resolved subject"
   },
   {
     "name": "runtime_empty_reading_entry_naming_a_file_the_pipeline_gave",
@@ -15386,16 +15387,6 @@
     },
     "remove": [],
     "message": "the empty reading a runtime stage kept is an entry of the evidence register the Iltero CLI wrote: it names no file the pipeline gave and names a scanner the activity reads"
-  },
-  {
-    "name": "runtime_reading_with_findings_without_a_subject_for_an_evaluation_not_evaluated",
-    "vector": "iac/local_run_runtime_check.json",
-    "set": {
-      "/events/0/subject/key": null,
-      "/events/0/subject/identities": []
-    },
-    "remove": [],
-    "message": "only a runtime check of a run the tool opened whose reading is empty lists an evaluation not evaluated for want of a resolved subject without a subject"
   },
   {
     "name": "runtime_unresolved_subject_absent_with_an_input",
@@ -15623,15 +15614,111 @@
           "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
           "digest": "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
           "unit": "left-out",
-          "withheld_addresses": []
+          "withheld_addresses": [],
+          "later_apply_without_a_document": null
         }
       ],
       "/events/0/provenance/checked_content/identities_digests": [
         "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3"
+      ],
+      "/stages/runtime/coverage/gaps": [
+        {
+          "count": 1,
+          "kind": "not_in_the_reading",
+          "stage": null
+        },
+        {
+          "count": 2,
+          "kind": "not_in_the_reading_of_a_selected_type",
+          "stage": null
+        },
+        {
+          "kind": "no_applied_identities_for_the_unit",
+          "stage": null
+        },
+        {
+          "count": 1,
+          "kind": "subject_unresolved",
+          "stage": null
+        }
       ]
     },
     "remove": [],
     "message": "a runtime check carries a drift check only when its unit was served an applied identities document, which the readings are compared with"
+  },
+  {
+    "name": "runtime_check_listing_no_applied_identities_for_a_unit_served_a_document",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/stages/runtime/coverage/gaps": [
+        {
+          "count": 1,
+          "kind": "not_in_the_reading",
+          "stage": null
+        },
+        {
+          "kind": "no_applied_identities_for_the_unit",
+          "stage": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a runtime check lists the gap no_applied_identities_for_the_unit exactly when it is of a run the server opened and its unit was served no applied identities document"
+  },
+  {
+    "name": "runtime_check_of_a_unit_served_no_applied_identities_listing_no_such_gap",
+    "vector": "iac/tracked_run_runtime_check_no_applied_identities.json",
+    "set": {},
+    "remove": [
+      "/stages/runtime/coverage/gaps/0"
+    ],
+    "message": "a runtime check lists the gap no_applied_identities_for_the_unit exactly when it is of a run the server opened and its unit was served no applied identities document"
+  },
+  {
+    "name": "runtime_check_listing_applied_identities_older_than_the_latest_apply_for_an_entry_naming_none",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/stages/runtime/coverage/gaps": [
+        {
+          "count": 1,
+          "kind": "not_in_the_reading",
+          "stage": null
+        },
+        {
+          "kind": "applied_identities_older_than_the_latest_apply",
+          "stage": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a runtime check lists the gap applied_identities_older_than_the_latest_apply exactly when its unit's applied identities entry names a later apply whose document the server did not accept"
+  },
+  {
+    "name": "runtime_check_naming_a_later_apply_without_a_document_and_listing_no_gap",
+    "vector": "iac/tracked_run_runtime_check_applied_identities_older_than_the_latest_apply.json",
+    "set": {},
+    "remove": [
+      "/stages/runtime/coverage/gaps/1"
+    ],
+    "message": "a runtime check lists the gap applied_identities_older_than_the_latest_apply exactly when its unit's applied identities entry names a later apply whose document the server did not accept"
+  },
+  {
+    "name": "runtime_check_counting_more_resources_withheld_than_its_entry_names",
+    "vector": "iac/tracked_run_runtime_check_withheld_beside_a_passing_resource.json",
+    "set": {
+      "/change/applied_identities/0/withheld_addresses": []
+    },
+    "remove": [],
+    "message": "a runtime check lists no more resources withheld by the server than the addresses its unit's applied identities entry names"
+  },
+  {
+    "name": "runtime_check_not_evaluating_for_want_of_a_subject_that_lists_no_resource_it_could_not_see",
+    "vector": "iac/tracked_run_runtime_check_missed_instance.json",
+    "set": {
+      "/stages/runtime/coverage/gaps/0/kind": "not_in_the_reading"
+    },
+    "remove": [],
+    "message": "a runtime check lists an evaluation without a subject that was not evaluated for want of a resolved subject only when its stage lists a resource of a selected type its checks could not see, or was cut short"
   },
   {
     "name": "runtime_check_with_a_drift_check_naming_no_reading_digests",
@@ -15873,5 +15960,84 @@
     },
     "remove": [],
     "message": "a scanner requirement from the command line names exactly one scanner"
+  },
+  {
+    "name": "runtime_evaluation_that_names_the_policy_engine",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/events/0/provenance/bundle": {
+        "content_digest": "sha256:1218c228fd50f8f5ef0f930b3bebc4005bdbb3e8f47e0d06871a28c40096e92f",
+        "key_id": "dev-signing-key-vectors",
+        "kind": "server",
+        "tarball_digest": "sha256:bb68e3ad9737c3981dd706eff4299b42928a995c06ab62664a06522315504720"
+      },
+      "/events/0/provenance/compiled_digest": "sha256:a392a1cbafed3db3556da8ae1caa00cc0fed7d107831e5bd46a7ac29236ecc30",
+      "/events/0/provenance/compiler": {
+        "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
+        "contract_version": "0.1.0",
+        "install": "wheel",
+        "version": "1.0.0"
+      },
+      "/events/0/provenance/evaluator/digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
+      "/events/0/provenance/evaluator/engine": "opa",
+      "/events/0/provenance/evaluator/limits": {
+        "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+        "evaluations_per_process": 64,
+        "max_output_bytes": 1054720,
+        "memory_limit": {
+          "bytes": 536870912,
+          "enforced": false,
+          "kind": "none"
+        },
+        "platform": "darwin-aarch64",
+        "timeout_seconds": 60
+      },
+      "/events/0/provenance/evaluator/version": "1.23.2",
+      "/events/0/provenance/input_digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+      "/events/0/provenance/scanner_checks": null,
+      "/evidence_refs/6/digest": "sha256:4b0b05342a8474d414291463e59ef56d1aa442f9a62e3e395350a15251e12721",
+      "/evidence_refs/6/size_bytes": 4409,
+      "/stages/runtime/events/digest": "sha256:4b0b05342a8474d414291463e59ef56d1aa442f9a62e3e395350a15251e12721",
+      "/stages/runtime/execution/detail": null,
+      "/stages/runtime/execution/evaluator": {
+        "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
+        "engine": "opa",
+        "version": "1.23.2"
+      },
+      "/stages/runtime/execution/reason": null
+    },
+    "remove": [
+      "/events/0/provenance/evaluator/failed_rule_ids",
+      "/events/0/provenance/evaluator/local_exception",
+      "/events/0/provenance/evaluator/result_addresses",
+      "/events/0/provenance/evaluator/rule_ids",
+      "/events/0/provenance/evaluator/subject_match",
+      "/events/0/provenance/evaluator/undecided_rule_ids",
+      "/events/0/provenance/evaluator/unknown_paths"
+    ],
+    "message": "a runtime evaluation names a scanner or no evaluator, never the policy engine"
+  },
+  {
+    "name": "runtime_check_record_whose_later_apply_is_the_run_that_bound_the_document",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/applied_identities/0/later_apply_without_a_document": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8"
+    },
+    "remove": [],
+    "message": "a later apply is never the run that bound the document"
+  },
+  {
+    "name": "plan_stage_that_lists_a_gap_in_the_applied_identities_document_of_its_unit",
+    "vector": "iac/tracked_run.json",
+    "set": {
+      "/stages/plan/coverage/gaps": [
+        {
+          "kind": "no_applied_identities_for_the_unit",
+          "stage": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "only a runtime stage lists a gap in the applied identities document of its unit"
   }
 ]

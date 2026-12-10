@@ -50,6 +50,8 @@ RUN_STATEMENT_CASE_FILES = (
 )
 # The not-reviewed commit's record: a run the server opened whose pre-deploy stage kept a commit not reviewed.
 NOT_REVIEWED_CASE = "iac_record_of_a_run_the_server_opened_keeping_its_commit_review_without_a_commit_review_check"
+# The record of a runtime check whose unit has an applied identities document older than the unit's latest apply.
+_OLDER = "applied_identities_older_than_the_latest_apply"
 # Each report of ``vectors/reports``, by its path from that folder, and its source.
 REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
     "iac/verification_report.json": {"record": {"vector": "iac/local_run.json"}},
@@ -147,9 +149,17 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
         "record": {"vector": "iac/tracked_run_runtime_check_without_a_cloud_identifier.json"},
         "run_statement": {"vector": "iac/tracked_run_runtime_check_without_a_cloud_identifier.json"},
     },
-    "iac/verification_report_runtime_check_withheld_without_a_cloud_identifier_with_its_run_statement.json": {
-        "record": {"vector": "iac/tracked_run_runtime_check_withheld_without_a_cloud_identifier.json"},
-        "run_statement": {"vector": "iac/tracked_run_runtime_check_withheld_without_a_cloud_identifier.json"},
+    "iac/verification_report_runtime_check_withheld_beside_a_passing_resource_with_its_run_statement.json": {
+        "record": {"vector": "iac/tracked_run_runtime_check_withheld_beside_a_passing_resource.json"},
+        "run_statement": {"vector": "iac/tracked_run_runtime_check_withheld_beside_a_passing_resource.json"},
+    },
+    "iac/verification_report_runtime_check_no_applied_identities_with_its_run_statement.json": {
+        "record": {"vector": "iac/tracked_run_runtime_check_no_applied_identities.json"},
+        "run_statement": {"vector": "iac/tracked_run_runtime_check_no_applied_identities.json"},
+    },
+    f"iac/verification_report_runtime_check_{_OLDER}_with_its_run_statement.json": {
+        "record": {"vector": f"iac/tracked_run_runtime_check_{_OLDER}.json"},
+        "run_statement": {"vector": f"iac/tracked_run_runtime_check_{_OLDER}.json"},
     },
     "iac/verification_report_runtime_check_empty_reading_with_its_run_statement.json": {
         "record": {"vector": "iac/tracked_run_runtime_check_empty_reading.json"},

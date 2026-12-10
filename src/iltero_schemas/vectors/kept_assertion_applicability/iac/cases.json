@@ -187,5 +187,41 @@
         "file": "manifest_id_set.rego"
       }
     }
+  },
+  {
+    "name": "iac_runtime_check_that_evaluated_a_hand_written_rule_about_a_deployment",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+    "set": {},
+    "document_kept": true,
+    "problems": [
+      [
+        "events.0.assertion.id",
+        "names an assertion that the record's activity does not evaluate at this stage"
+      ],
+      [
+        "events.1.assertion.id",
+        "names an assertion that the record's activity does not evaluate at this stage"
+      ]
+    ],
+    "hand_written": {
+      "events": [
+        0,
+        1
+      ],
+      "event_stage": null,
+      "entry": {
+        "title": "The latest deployment succeeded",
+        "assertion": {
+          "id": "ACME.IAC.DEPLOYMENT.TEST.SUCCEEDED",
+          "version": "1.0.0"
+        },
+        "stage": "runtime",
+        "target": {
+          "kind": "deployment"
+        },
+        "file": "deployment_succeeded.rego"
+      }
+    }
   }
 ]

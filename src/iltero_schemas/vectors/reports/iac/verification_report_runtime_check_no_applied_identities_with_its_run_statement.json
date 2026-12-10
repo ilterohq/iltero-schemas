@@ -1,0 +1,407 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "61e2f4b0-bc46-5e0a-b042-f813fc932fde",
+    "digest": "sha256:62e20877007ffec5bc0e6507f193d1f492f19085729d78b87194bbb335de2777"
+  },
+  "trust_level": {
+    "level": "policy_enforced",
+    "reason": "run_statement"
+  },
+  "trust_root": {
+    "key_id": "dev-run-statements",
+    "listed_in": "iltero",
+    "operator": null,
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "run_statement": {
+    "digest": "sha256:e0ab640f5c7b86cc5b5b53a699f6dc2ac1ae8ce4a70155f093c45f72092453e0",
+    "listed_as": "subject",
+    "run": {
+      "ending": "closed",
+      "ending_reason": "completed",
+      "latest_attempt_as_read": null,
+      "ended_at": "2026-12-04T21:10:00.000Z",
+      "units": 1,
+      "unanswered_results": 0,
+      "stages_never_accepted": 0,
+      "documents_never_accepted": 0,
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": null
+    },
+    "replaces": null,
+    "settings": {
+      "bundle_content_digest": "sha256:1218c228fd50f8f5ef0f930b3bebc4005bdbb3e8f47e0d06871a28c40096e92f",
+      "bundle_tarball_digest": "sha256:bb68e3ad9737c3981dd706eff4299b42928a995c06ab62664a06522315504720",
+      "scanner_check_mapping_descriptor_digest": "sha256:e3277843ea3cb2b60b8537b04832e2f0693e5fd79da3bd37a21adfff07bc9a3b",
+      "scanner_pin_digest": "sha256:71acc0881c0364ba4e9d33c959f438a2cf01bf9a66e30e1ed9f3be952fbc2208",
+      "required_assertion_digests": {
+        "runtime": "sha256:5507af2dc7384fe483a24d3d89dcd8b733f498206a7cbd753dda9a6e2bf9245f"
+      },
+      "excluded_assertions": [
+        {
+          "id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.S3.ENCRYPTED_WITH_KMS_KEY",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        },
+        {
+          "id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
+          "reason": "outside_the_activity",
+          "reason_text_digest": null,
+          "ends_at": null
+        }
+      ],
+      "expected_stages": [
+        "runtime"
+      ],
+      "scanner_requirements": [],
+      "vulnerability_databases": [],
+      "vulnerability_database_age_limit": null,
+      "enforcement_mode": "enforcing",
+      "checks_enforced_in_advisory_mode": [],
+      "allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ],
+      "exceptions_approved_by_the_run_starter": null,
+      "scanned_image": null,
+      "expected_cloud_accounts": [
+        {
+          "provider": "aws",
+          "accounts": [
+            "111122223333"
+          ]
+        }
+      ],
+      "applied_identities": [],
+      "current_units_record_digest": null,
+      "units_no_longer_current": [],
+      "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
+      "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
+    },
+    "problems": [],
+    "notes": [],
+    "not_compared": []
+  },
+  "stage_trust_data_digests": {
+    "runtime": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "properties": {
+    "integrity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": "the record names no repository, so only its commit is verified; the pipeline definition the CI system's identity token named for each job: example/payments/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
+    },
+    "approval_identity": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "verified",
+      "reason": "bundle_signature_checked",
+      "detail": "the runtime stage's bundle is signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+    },
+    "bundle_used": {
+      "state": "verified",
+      "reason": "served_and_named_by_every_accepted_result",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "not_assessed",
+      "reason": "no_drift_check_supplied",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "not_assessed",
+      "reason": "no_opa_evaluation",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "claimed_by_record",
+      "reason": "report_of_deployed_resources",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "not_assessed",
+      "reason": "no_result_to_decide_again",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    }
+  }
+}

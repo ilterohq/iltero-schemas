@@ -408,10 +408,11 @@ def check_scanner_evidence() -> None:
 def check_runtime_scanner_evidence() -> None:
     """What does not follow from the report a runtime check kept, listed by the runtime scanner-problems reader."""
     for name in ("tracked_run_runtime_check", "local_run_runtime_check"):
-        base = json.loads((VECTORS / "records" / "iac" / f"{name}.json").read_text(encoding="utf-8"))
         for path, case in cases("scanner_evidence", change_types=(f"iac/{name}",)):
-            document = copy.deepcopy(base)
-            files = dict(kept_files_of(f"iac/{name}"))
+            # A case changes the record of its folder unless it names another record of the vectors.
+            vector = case.get("vector", name)
+            document = json.loads((VECTORS / "records" / "iac" / f"{vector}.json").read_text(encoding="utf-8"))
+            files = dict(kept_files_of(f"iac/{vector}"))
             for pointer, value in case.get("set_record", {}).items():
                 set_pointer(document, pointer, copy.deepcopy(value))
             for file_path, pointer, value in case.get("edit_file", []):

@@ -23,20 +23,15 @@ from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.sent_documents import SentDocumentError, SentDocumentLimits, read_sent_document
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.models.iac import runtime_resolutions
-from iltero_schemas.models.iac.applied_identities import AppliedIdentities
-from iltero_schemas.models.iac.identity_resolution import AppliedDocument, index_applied_documents
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
 from iltero_schemas.models.iac.runtime_resolutions import (
     READ_DOCUMENT_LIMITS,
     ReadDocument,
     RuntimeResolution,
-    UnreadResources,
     check_resolved_subjects,
     named_of_a_selected_type,
     read_kept_document,
     runtime_resolution_problems,
-    selects_resource,
-    unread_resources,
 )
 from iltero_schemas.models.iac.scanner_reports.prowler_reading import ProwlerReading
 from iltero_schemas.models.iac.unresolved_resources import UnresolvedResources
@@ -213,84 +208,6 @@ def _files(name: str, document: dict[str, Any]) -> Any:
     return reader_kept_files(document, dict(kept_files_of(name)))
 
 
-def _unit_document(unit: str, **changes: Any) -> dict[str, Any]:
-    """The applied identities document of ``unit`` the base record kept, with ``changes`` made to it."""
-    path = f"units/database/runtime/applied-identities-{unit}.json"
-    document: dict[str, Any] = json.loads(kept_files_of(TRACKED)[path])
-    return {**document, **changes}
-
-
-def _served(*documents: tuple[str, dict[str, Any]], bound_at: str = "2026-12-03T10:00:00.000Z") -> Any:
-    served = [
-        AppliedDocument(
-            AppliedIdentities.model_validate(
-                {
-                    "unit": unit,
-                    "digest": digest(canonical_bytes(each)),
-                    "bound_by_run": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
-                    "bound_at": bound_at,
-                    "withheld_addresses": [],
-                }
-            ),
-            ResourceIdentities.model_validate(each),
-        )
-        for unit, each in documents
-    ]
-    return served, index_applied_documents(served)
-
-
-def _unread(read_at: str | None, named: set[tuple[str, str, str]] | None = None, **changes: Any) -> UnreadResources:
-    served, index = _served(
-        ("database", _unit_document("database", **changes)), ("left-out", _unit_document("left-out"))
-    )
-    return unread_resources(served[0], index, named or set(), read_at, [TARGET])
-
-
-def test_bound_resources_are_split_by_whether_an_assertion_selects_their_type() -> None:
-    found = _unread(READ_AT)
-    # Two RDS instances are of the selected type; the security group is the twin.
-    assert (found.not_named_selected, found.not_named, found.read_before, found.read_before_selected) == (2, 1, 0, 0)
-
-
-def test_an_entry_without_a_cloud_identifier_matches_by_the_state_tool_and_type() -> None:
-    unresolved = [
-        *_unit_document("database")["unresolved"],
-        {"address": "aws_db_instance.unmanaged", "reason": "no_resolver"},
-    ]
-    unresolved.sort(key=lambda entry: entry["address"])
-    assert _unread(READ_AT, unresolved=unresolved).without_a_cloud_identifier_selected == 1
-
-
-@pytest.mark.parametrize(
-    "reason",
-    [
-        "no_resolver",
-        "provider_untrusted",
-        "resolver_unverified",
-        "identifier_sensitive",
-        "identifier_invalid",
-        "identifier_missing",
-        "identifier_ambiguous",
-    ],
-)
-def test_an_entry_without_a_cloud_identifier_counts_whatever_its_reason(reason: str) -> None:
-    unresolved = [{"address": "aws_db_instance.unmanaged", "reason": reason}]
-    assert _unread(READ_AT, unresolved=unresolved).without_a_cloud_identifier_selected == 1
-
-
-def test_an_entry_of_a_type_no_selector_names_is_not_counted() -> None:
-    # The document's own unresolved entries are a subnet group, subnets and a network: no selector names their types.
-    assert _unit_document("database")["unresolved"]
-    assert _unread(READ_AT).without_a_cloud_identifier_selected == 0
-
-
-def test_a_provider_is_not_compared_for_an_entry_without_a_cloud_identifier() -> None:
-    assert selects_resource(TARGET, "terraform", None, "aws_db_instance.any")
-    assert selects_resource(TARGET, "terraform", "aws", "aws_db_instance.any")
-    assert not selects_resource(TARGET, "terraform", "azure", "aws_db_instance.any")
-    assert not selects_resource(TARGET, "terraform", None, "aws_vpc.network")
-
-
 def test_a_selected_type_the_kind_table_does_not_hold_takes_every_identifier_of_an_unknown_kind() -> None:
     text = (
         (STARTER_ASSERTIONS / f"{ID}.yaml").read_text(encoding="utf-8").replace("aws_db_instance", "aws_unknown_thing")
@@ -303,25 +220,8 @@ def test_a_selected_type_the_kind_table_does_not_hold_takes_every_identifier_of_
         covers=AwsAccountsRead(provider="aws", accounts=[ACCOUNT], regions=["us-east-1"]),
         resource_arns=[database, queue],
     )
-    assert named_of_a_selected_type(unknown, reading) == [queue]
-    assert named_of_a_selected_type(ASSERTION, reading) == [database]
-
-
-def test_an_empty_reading_counts_every_bound_resource_as_not_named() -> None:
-    found = _unread(None)
-    assert (found.not_named_selected, found.not_named) == (2, 1)
-
-
-def test_an_empty_reading_counts_none_as_read_before_the_applied_identities() -> None:
-    found = _unread(None)
-    assert (found.read_before, found.read_before_selected) == (0, 0)
-
-
-def test_a_bound_instance_named_only_by_a_hidden_identifier_makes_the_stage_incomplete() -> None:
-    hidden = {("aws", "aws_arn", "arn:" + f"aws:rds:us-east-1:{ACCOUNT}:db:hidden")}
-    found = _unread(READ_AT, hidden)
-    assert found.not_named_selected == 2
-    assert _document("iac/tracked_run_runtime_check_missed_instance")["verdict"]["value"] == "incomplete"
+    assert named_of_a_selected_type(unknown.spec.target, reading) == [queue]
+    assert named_of_a_selected_type(ASSERTION.spec.target, reading) == [database]
 
 
 def test_a_possibly_managed_resource_of_a_selected_type_is_counted_through_the_units_entry() -> None:
@@ -336,23 +236,23 @@ def test_a_possibly_managed_resource_of_a_selected_type_is_counted_through_the_u
     assert runtime_resolution_problems(car, car.change, _files(name, document)) == []  # type: ignore[arg-type]
 
 
-def test_a_withheld_resource_is_in_no_count() -> None:
-    name = "iac/tracked_run_runtime_check_withheld_without_a_cloud_identifier"
+def test_a_withheld_resource_is_in_its_own_count_and_in_no_other() -> None:
+    name = "iac/tracked_run_runtime_check_withheld_beside_a_passing_resource"
     car = CAR.model_validate(_document(name))
-    assert "without_a_cloud_identifier_of_a_selected_type" not in [
-        gap.kind for gap in car.stages[Stage.RUNTIME].coverage.gaps
-    ]
-    assert car.verdict.value == "met"
+    kinds = [gap.kind for gap in car.stages[Stage.RUNTIME].coverage.gaps]
+    assert "without_a_cloud_identifier_of_a_selected_type" not in kinds
+    assert "withheld_by_the_server_of_a_selected_type" in kinds
+    assert car.verdict.value == "incomplete"
 
 
 def test_a_count_listed_under_its_twin_is_refused() -> None:
-    name = "iac/tracked_run_runtime_check_missed_instance"
+    name = "iac/tracked_run_runtime_check_failed_and_missed_instance"
     document = _document(name)
-    document["stages"]["runtime"]["coverage"]["gaps"][0]["kind"] = "not_in_the_reading"
+    document["stages"]["runtime"]["coverage"]["gaps"] = [{"kind": "not_in_the_reading", "count": 2, "stage": None}]
     car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     problems = runtime_resolution_problems(car, car.change, _files(name, document))  # type: ignore[arg-type]
     assert [where for where, _ in problems] == [GAPS, GAPS]
-    assert "not_in_the_reading (1)" in problems[0][1] and f"{SELECTED} (0)" in problems[1][1]
+    assert "not_in_the_reading (2)" in problems[0][1] and f"{SELECTED} (0)" in problems[1][1]
 
 
 def test_counts_are_not_compared_when_an_assertion_document_is_not_given() -> None:

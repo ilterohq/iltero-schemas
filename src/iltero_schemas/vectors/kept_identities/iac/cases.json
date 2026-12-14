@@ -99,7 +99,7 @@
       "set": {
         "/sources/read_from": "state_file",
         "/sources/plan": {
-          "digest": "sha256:85b8d922af82a84c2bea13ada4ae397ae1162b4ed2c9a2fb123db0c183f5fb21",
+          "digest": "sha256:4981e40d5296f7237fee2fcebea3754d35d67dd8e465ec2e009a007db23a9eaa",
           "digest_version": "redacted-1"
         },
         "/removed": [],

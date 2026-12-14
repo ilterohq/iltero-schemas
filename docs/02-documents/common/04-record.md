@@ -33,7 +33,7 @@ A record holds what was checked and how it came out. It never establishes compli
       "enforcement_mode": "enforcing",
       "events": {
         "count": 5,
-        "digest": "sha256:ac3323f00ca641f251169dd90649328f2f6836216135bf209dbdefa39ed60087",
+        "digest": "sha256:2839a55bf8ae9fd968059363a14cc21b770f421bbc9d5563ba40c34e609fd08c",
         "path": "units/root/plan/events.json"
       },
       "observed_at": "2026-09-22T00:00:00.000Z",

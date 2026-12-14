@@ -29,10 +29,10 @@ An audit package statement's payload, decoded and trimmed from `vectors/audit_pa
   "subject": [
     {
       "annotations": {
-        "size": 10834
+        "size": 10922
       },
       "digest": {
-        "sha256": "d296c4fdd50c734b355cf286219ddf022d5a43828c0d985e51caa8c12ef75c78"
+        "sha256": "38f1a633bfd123a9136521311d2e4d12dcc8902aedaab808a86d6502ab146282"
       },
       "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json"
     },

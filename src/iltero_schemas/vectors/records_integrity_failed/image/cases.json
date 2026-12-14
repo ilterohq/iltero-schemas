@@ -389,8 +389,8 @@
     "vector": "image/local_run_deploy_rolled_out.json",
     "set": {
       "/events/0/evaluation/status_reason": "state_not_read",
-      "/stages/pre_deploy/events/digest": "sha256:79158b10271420ee60b119cede36751c6aebce2aa4c0b757fdcdf02788e8cae0",
-      "/evidence_refs/14/digest": "sha256:79158b10271420ee60b119cede36751c6aebce2aa4c0b757fdcdf02788e8cae0",
+      "/stages/pre_deploy/events/digest": "sha256:18ba6a06fc0af4485392a1e16995f421f0ecf480125e8da53812e01a007f481d",
+      "/evidence_refs/14/digest": "sha256:18ba6a06fc0af4485392a1e16995f421f0ecf480125e8da53812e01a007f481d",
       "/evidence_refs/14/size_bytes": 7969
     },
     "remove": [],

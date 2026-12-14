@@ -5,7 +5,7 @@
     "plan"
   ],
   "kind": "ScannerObservations",
-  "kept_plan_digest": "sha256:f330ceabaa0772eee52188cf6ea3e89940000ca77a293858f10a9e40142f6542",
+  "kept_plan_digest": "sha256:757bd762352c4613479a176557c66c1d0e72217472072ba0bdd27a728ed1ad0d",
   "report_digest": "sha256:54b1403bb2c01bd5ad2baa4dbbb94acaeedd8a06d8b3027b40a91aa2859eff43",
   "results": [
     {

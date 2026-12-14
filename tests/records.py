@@ -375,7 +375,7 @@ SCANNERS: dict[str, Any] = {
         }
     ],
     # The base record's one plan the plan stage kept, redacted.
-    "redacted_plan": "units/root/artifacts/sha256-9c13fe23415bc3e324b9a6889106947af163be06cb45c1e03baf7a2c561aecb6",
+    "redacted_plan": "units/root/artifacts/sha256-4b5ec1f8c61ec1bda25cd53ae5fcc423b5665d43db3ee5a53c206da9d4b1e6f8",
     "local_exceptions": None,
 }
 

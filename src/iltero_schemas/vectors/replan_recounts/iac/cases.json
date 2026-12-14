@@ -159,16 +159,16 @@
           "tool": "terraform_plan",
           "version": "0.1.0"
         },
-        "digest": "sha256:0886b86a09c498510672c34d587e3c24cbe6bbd136510ab4bfcb99c419f2d928",
+        "digest": "sha256:588b97f7111ce238b07ad40a6c68884055965587f0c778d61388a908d6645f50",
         "media_type": "application/json",
-        "path": "units/root/artifacts/sha256-0886b86a09c498510672c34d587e3c24cbe6bbd136510ab4bfcb99c419f2d928",
+        "path": "units/root/artifacts/sha256-588b97f7111ce238b07ad40a6c68884055965587f0c778d61388a908d6645f50",
         "redaction_policy": {
           "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
           "id": "iltero.redaction",
           "version": "1"
         },
         "ref_id": "post_deploy/applied-plan",
-        "size_bytes": 16857,
+        "size_bytes": 16899,
         "source": {
           "digest": "hmac-sha256:100c79dd1ff0b1f96afdb86462a3414c32b2573025ca77ce5e19b914e147a9fb",
           "name": "create.plan.json"
@@ -178,7 +178,7 @@
     "plans": {
       "set": {},
       "only": [
-        "sha256:0886b86a09c498510672c34d587e3c24cbe6bbd136510ab4bfcb99c419f2d928"
+        "sha256:588b97f7111ce238b07ad40a6c68884055965587f0c778d61388a908d6645f50"
       ],
       "also": [
         "iac/local_run_deployed.json"
@@ -202,16 +202,16 @@
           "tool": "terraform_plan",
           "version": "0.1.0"
         },
-        "digest": "sha256:0886b86a09c498510672c34d587e3c24cbe6bbd136510ab4bfcb99c419f2d928",
+        "digest": "sha256:588b97f7111ce238b07ad40a6c68884055965587f0c778d61388a908d6645f50",
         "media_type": "application/json",
-        "path": "units/root/artifacts/sha256-0886b86a09c498510672c34d587e3c24cbe6bbd136510ab4bfcb99c419f2d928",
+        "path": "units/root/artifacts/sha256-588b97f7111ce238b07ad40a6c68884055965587f0c778d61388a908d6645f50",
         "redaction_policy": {
           "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
           "id": "iltero.redaction",
           "version": "1"
         },
-        "ref_id": "sha256-0886b86a09c498510672c34d587e3c24cbe6bbd136510ab4bfcb99c419f2d928",
-        "size_bytes": 16857,
+        "ref_id": "sha256-588b97f7111ce238b07ad40a6c68884055965587f0c778d61388a908d6645f50",
+        "size_bytes": 16899,
         "source": {
           "digest": "hmac-sha256:100c79dd1ff0b1f96afdb86462a3414c32b2573025ca77ce5e19b914e147a9fb",
           "name": "create.plan.json"

@@ -1,4 +1,4 @@
 {
   "iac/served_catalog.json": "sha256:1d13faf968205ca322837e0040511f5077856601bfbd29c9d52757011d7aecae",
-  "iac/served_catalog_signed_with_the_bundle_key.json": "sha256:38b7cf25db50de589c0251a34dd2396b1b7d6620266035a206e62165d39b59a5"
+  "iac/served_catalog_signed_with_the_bundle_key.json": "sha256:ccb24e336b69f36e3abc3bc9b65d9c731292c49c693a26795a61cbfa51701995"
 }

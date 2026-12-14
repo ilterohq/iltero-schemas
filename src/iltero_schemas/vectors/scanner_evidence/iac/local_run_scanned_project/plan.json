@@ -78,8 +78,8 @@
           "for_each_expression": {
             "constant_value": {
               "__redacted": true,
-              "reason": "configuration_value",
               "present": true,
+              "reason": "configuration_value",
               "type": "object"
             }
           },
@@ -153,10 +153,10 @@
                     ]
                   },
                   "tags": {
-                    "__redacted": true,
-                    "present": true,
-                    "reason": "declared_sensitive",
-                    "type": "object"
+                    "references": [
+                      "var.smtp_login",
+                      "var.region"
+                    ]
                   }
                 },
                 "mode": "managed",
@@ -220,48 +220,48 @@
             "allocated_storage": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "number"
               }
             },
             "backup_retention_period": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "number"
               }
             },
             "engine": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             },
             "engine_version": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             },
             "identifier": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             },
             "instance_class": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             },
@@ -272,48 +272,47 @@
               ]
             },
             "password": {
-              "__redacted": true,
-              "present": true,
-              "reason": "declared_sensitive",
-              "type": "object"
+              "references": [
+                "var.db_password"
+              ]
             },
             "publicly_accessible": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "boolean"
               }
             },
             "skip_final_snapshot": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "boolean"
               }
             },
             "storage_encrypted": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "boolean"
               }
             },
             "tags": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "object"
               }
             },
             "username": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             }
@@ -366,32 +365,34 @@
             "ami": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             },
             "instance_type": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             },
             "tags": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "object"
               }
             },
             "user_data": {
-              "__redacted": true,
-              "present": true,
-              "reason": "deny_key",
-              "type": "object"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             }
           },
           "mode": "managed",
@@ -406,16 +407,16 @@
             "description": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             },
             "enable_key_rotation": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "boolean"
               }
             }
@@ -432,16 +433,16 @@
             "bucket": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             },
             "tags": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "object"
               }
             }
@@ -458,16 +459,16 @@
             "block_public_acls": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "boolean"
               }
             },
             "block_public_policy": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "boolean"
               }
             },
@@ -480,16 +481,16 @@
             "ignore_public_acls": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "boolean"
               }
             },
             "restrict_public_buckets": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "boolean"
               }
             }
@@ -506,24 +507,24 @@
             "description": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             },
             "ingress": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "array"
               }
             },
             "name": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             }
@@ -540,24 +541,26 @@
             "name": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             },
             "type": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             },
             "value": {
-              "__redacted": true,
-              "present": true,
-              "reason": "declared_sensitive",
-              "type": "object"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "declared_sensitive",
+                "type": "string"
+              }
             }
           },
           "mode": "managed",
@@ -571,8 +574,8 @@
           "count_expression": {
             "constant_value": {
               "__redacted": true,
-              "reason": "configuration_value",
               "present": true,
+              "reason": "configuration_value",
               "type": "number"
             }
           },
@@ -603,8 +606,8 @@
             "cidr_block": {
               "constant_value": {
                 "__redacted": true,
-                "reason": "configuration_value",
                 "present": true,
+                "reason": "configuration_value",
                 "type": "string"
               }
             }
@@ -618,10 +621,13 @@
       ],
       "variables": {
         "db_password": {
-          "__redacted": true,
-          "present": true,
-          "reason": "deny_key",
-          "type": "object"
+          "default": {
+            "__redacted": true,
+            "present": true,
+            "reason": "declared_sensitive",
+            "type": "string"
+          },
+          "sensitive": true
         },
         "smtp_login": {
           "default": {

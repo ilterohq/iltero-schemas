@@ -315,8 +315,11 @@ def _fixed_values_in_arguments(expressions: dict[str, Any], here: TreePath, attr
     ]
 
 
-def _check_message_paths(checks: Any, prefix: TreePath) -> list[TreePath]:
-    """The path of the text of each problem a list of check results holds."""
+def check_message_paths(checks: Any, prefix: TreePath) -> list[TreePath]:
+    """The path, from the top of the plan, of the text of each problem in a list of check results.
+
+    ``prefix`` is the path of ``checks``: ``("checks",)`` for a plan, ``("prior_state", "checks")`` for its state.
+    """
     return [
         (*prefix, index, "instances", position, "problems", number, "message")
         for index, check in enumerate(_list(checks))
@@ -343,9 +346,9 @@ def _fixed_value_marks(document: dict[str, Any], taken: set[TreePath], fixed: li
         for name, variable in _mapping(document.get("variables")).items()
         if "value" in _mapping(variable)
     )
-    paths += _check_message_paths(document.get("checks"), ("checks",))
+    paths += check_message_paths(document.get("checks"), ("checks",))
     # A state a plan carries can hold check results too, though Terraform 1.14 writes none there.
-    paths += _check_message_paths(_mapping(document.get("prior_state")).get("checks"), ("prior_state", "checks"))
+    paths += check_message_paths(_mapping(document.get("prior_state")).get("checks"), ("prior_state", "checks"))
     return [
         Mark(path, CONFIGURATION_VALUE, declared_sensitive=False)
         for path in paths

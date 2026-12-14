@@ -76,7 +76,7 @@ CHANGED: list[tuple[str, str, Any]] = [
     ("records", "/stages/plan/coverage/failed_checks_excepted", 0),
     # The changes of local_run_on_placeholders alone (the other baseline records are written by the CLI): RDS storage
     # encryption is decided by scanners, no scanner gave a report, so its check is not evaluated and the stage is
-    # incomplete.
+    # incomplete. Its run id stays the one derived from the baseline's illustrative plan digest, not from its own.
     ("records", "/coverage/assertions_evaluated", 4),
     (
         "records",
@@ -124,7 +124,7 @@ CHANGED: list[tuple[str, str, Any]] = [
     ("records", "/evidence_refs/19/size_bytes", 462),
     ("records", "/evidence_refs/23/digest", "sha256:f442248b85aaea7b086f7d997b83b9f092d64094d35597e0d6e0737a6f5b8eff"),
     ("records", "/evidence_refs/23/size_bytes", 5182),
-    ("records", "/evidence_refs/24/digest", "sha256:5a71b0a012cb5bd8bb5fa8ac760123b9c05eb7601e10e1238f8977a83b87a97b"),
+    ("records", "/evidence_refs/24/digest", "sha256:aca541c9134e87b482bb39969fee407e3792b6df260f3909989a5469428e32bf"),
     ("records", "/evidence_refs/24/size_bytes", 10932),
     (
         "records",
@@ -143,7 +143,7 @@ CHANGED: list[tuple[str, str, Any]] = [
     (
         "records",
         "/stages/plan/events/digest",
-        "sha256:5a71b0a012cb5bd8bb5fa8ac760123b9c05eb7601e10e1238f8977a83b87a97b",
+        "sha256:aca541c9134e87b482bb39969fee407e3792b6df260f3909989a5469428e32bf",
     ),
     (
         "records",
@@ -505,7 +505,7 @@ REDACTION_POLICY_DIGESTS = {"sha256:c4c31aefa1c7afa3e0e539d237ea7e58fa719d28f425
 # names an illustrative digest, mapped here from the one it named.
 PLAN_DIGESTS_NOW = {
     "sha256:8d36fac3ad34960b42f0dec045de153882ad04198fc9b9683e713089f920d761": (
-        "sha256:f66a86856e0f3a9647b5a509491cb70548df19d843e1562c0acce97393e1e851"
+        "sha256:95820cf5f304409399bfbf2c021d139facf9f61935e3be8c1ed314fa4d5be97d"
     )
 }
 REDACTED_VERSION = REDACTED_PLAN_DIGEST_VERSIONS["terraform"]

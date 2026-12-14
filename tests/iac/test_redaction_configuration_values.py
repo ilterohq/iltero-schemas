@@ -13,7 +13,7 @@ from iltero_schemas.redaction.common.paths import TreePath
 from iltero_schemas.redaction.common.policy import BUILT_IN_REDACTION_POLICY, policy_from_document
 from iltero_schemas.redaction.common.problems import redaction_problems
 from iltero_schemas.redaction.iac.plan import redact_plan, redacted_plan_digest
-from iltero_schemas.redaction.iac.terraform import plan_reading
+from iltero_schemas.redaction.iac.terraform import check_message_paths, plan_reading
 from tests.conftest import VECTORS
 
 PLAN_CASES = json.loads((VECTORS / "redaction" / "iac" / "plan_cases.json").read_text(encoding="utf-8"))["cases"]
@@ -255,3 +255,27 @@ def test_a_hidden_fixed_value_under_a_key_that_names_a_credential_leaves_nothing
     assert _reason(kept, (*place, "constant_value")) == "configuration_value"
     marks, anchors, _names = plan_reading(kept)
     assert redaction_problems(BUILT_IN_REDACTION_POLICY, kept, marks=marks, anchors=anchors, names=()).count == 0
+
+
+def test_the_text_of_each_problem_in_a_plans_check_results_is_hidden() -> None:
+    """``check_message_paths`` names the places a plan hides the text of each problem in its check results. The Iltero
+    CLI uses it to hide the same places in its copy of a plan's checks."""
+    checks = [
+        {"instances": [{"problems": [{"message": "first"}, {"other": 1}, {"message": "second"}]}, {"problems": []}]},
+        {"instances": [{"problems": [{"message": "third"}]}]},
+        "not a check",
+        {"instances": "not a list"},
+        {},
+    ]
+    expected = [
+        ("checks", 0, "instances", 0, "problems", 0, "message"),
+        ("checks", 0, "instances", 0, "problems", 2, "message"),
+        ("checks", 1, "instances", 0, "problems", 0, "message"),
+    ]
+    assert check_message_paths(checks, ("checks",)) == expected
+    assert check_message_paths(checks, ("prior_state", "checks")) == [("prior_state", *path) for path in expected]
+    assert check_message_paths(None, ("checks",)) == []
+    assert check_message_paths("not a list", ("checks",)) == []
+    kept = _kept(_plan({"root_module": {}}), checks=checks)
+    for path in expected:
+        assert _reason(kept, path) == "configuration_value"

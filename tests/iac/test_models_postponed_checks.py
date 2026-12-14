@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast import parse_document
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.canonical import digest_of
@@ -31,7 +32,7 @@ from iltero_schemas.models.iac.postponed_checks import (
     settles_a_postponed_check,
 )
 from iltero_schemas.models.iac.scanner_evaluator import POSTPONED_REASON
-from tests.conftest import STARTER_ASSERTIONS, VECTORS
+from tests.conftest import VECTORS
 
 # The plan the scanned record's stage kept: the same plan as the postponed record's.
 KEPT_PLAN: dict[str, Any] = json.loads(
@@ -71,8 +72,8 @@ def test_a_postponed_check_does_not_hold_the_plan_gate() -> None:
 
 
 def _document(name: str) -> Any:
-    folder = VECTORS / "assertions" if name.startswith("ACME.") else STARTER_ASSERTIONS
-    return load_document((folder / f"{name}.yaml").read_text(encoding="utf-8"))
+    path = SHIPPED_DOCUMENTS.get(name, VECTORS / "assertions" / f"{name}.yaml")
+    return load_document(path.read_text(encoding="utf-8"))
 
 
 def test_a_check_is_postponable_when_its_condition_reads_only_what_post_verify_holds() -> None:
@@ -169,7 +170,7 @@ def _files(car: CAR, plan: dict[str, Any], assertions: dict[str, Any]) -> KeptFi
 def _starters() -> dict[str, Any]:
     documents = [
         load_document(p.read_text(encoding="utf-8"))
-        for p in (*STARTER_ASSERTIONS.glob("*.yaml"), VECTORS / "assertions" / f"{CONDITION}.yaml")
+        for p in (*SHIPPED_DOCUMENTS.values(), VECTORS / "assertions" / f"{CONDITION}.yaml")
     ]
     return {digest_of(document): document for document in documents}
 

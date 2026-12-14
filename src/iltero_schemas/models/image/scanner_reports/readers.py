@@ -76,7 +76,7 @@ def read_kept_image_report(
     if reader is None:
         raise ReportError("the document is not a kept report of a scanner of a container image")
     report = reader.read(document)
-    if redaction_problems(policy, document, marks=[], anchors=[()]).count:
+    if redaction_problems(policy, document, marks=[], anchors=[()], names=()).count:
         raise ReportError("the kept report holds a value or a key the record's redaction policy would hide")
     if isinstance(report, GrypeReport):
         try:

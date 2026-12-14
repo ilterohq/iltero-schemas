@@ -115,9 +115,6 @@ def test_a_run_the_server_opened_names_the_environment_it_read_and_a_run_the_too
     assert CAR.model_validate(local).subject.environment is None
 
 
-FIXED_ORDER = "lists its evaluations in the order the contract fixes"
-
-
 @cache
 def _runtime_event() -> AssuranceEvent:
     return AssuranceEvent.model_validate(_at("runtime"))
@@ -162,7 +159,7 @@ def test_a_runtime_stage_that_lists_more_evaluations_than_the_limit_is_refused()
     )
 
 
-def test_a_runtime_stage_cut_short_lists_exactly_the_limit_in_the_order_the_contract_fixes() -> None:
+def test_a_runtime_stage_cut_short_lists_exactly_the_limit_of_evaluations() -> None:
     events = _in_the_order_of_a_cut_short_stage(MAX_RUNTIME_EVENTS)
     assert runtime_events_problem(events, _cut_short()) is None
     assert runtime_events_problem(events, NOT_CUT_SHORT) is None
@@ -170,10 +167,6 @@ def test_a_runtime_stage_cut_short_lists_exactly_the_limit_in_the_order_the_cont
     assert "names its limit, 50000" in str(runtime_events_problem(events[:-1], _cut_short(MAX_RUNTIME_EVENTS - 1)))
     assert below in str(runtime_events_problem(events[:-1], _cut_short()))
     assert "names one of the reasons" in str(runtime_events_problem(events, _cut_short(reason="sampled")))
-    other_order = [*events[2:3], *events[:2], *events[3:]]
-    assert FIXED_ORDER in str(runtime_events_problem(other_order, _cut_short()))
-    passing_first = [*events[2:], *events[:2]]
-    assert FIXED_ORDER in str(runtime_events_problem(passing_first, _cut_short()))
 
 
 def test_the_limit_of_a_runtime_stage_is_below_the_most_events_a_record_holds() -> None:
@@ -291,20 +284,16 @@ def test_one_marker_names_both_lists_exactly_when_both_reach_the_limit() -> None
         assert "names its evaluations too exactly when it lists as many evaluations" in str(problem)
 
 
-def test_a_stage_cut_short_for_its_resolutions_alone_lists_fewer_evaluations_than_its_limit_or_in_the_fixed_order() -> (
-    None
-):
+def test_a_stage_cut_short_for_its_resolutions_alone_lists_fewer_evaluations_than_its_limit() -> None:
     assert runtime_events_problem([], _cut_short(reason=RESOLUTIONS_CUT_SHORT_REASON)) is None
     assert runtime_events_problem([], _cut_short(reason=BOTH_CUT_SHORT_REASON)) is not None
 
 
-def test_a_stage_that_lists_as_many_evaluations_as_its_limit_lists_them_in_the_fixed_order_whatever_it_says() -> None:
+def test_a_runtime_stage_is_not_held_to_a_separate_order_of_its_evaluations() -> None:
+    """The order of its evaluations is the one every stage lists them in (``models.common.event_order``)."""
     events = _in_the_order_of_a_cut_short_stage(MAX_RUNTIME_EVENTS)
     for marker in (NOT_CUT_SHORT, _cut_short(), _cut_short(reason=BOTH_CUT_SHORT_REASON)):
-        assert runtime_events_problem(events, marker) is None
-        assert "in the order the contract fixes" in str(runtime_events_problem(events[::-1], marker))
-    resolutions_only = _cut_short(reason=RESOLUTIONS_CUT_SHORT_REASON)
-    assert "in the order the contract fixes" in str(runtime_events_problem(events[::-1], resolutions_only))
+        assert runtime_events_problem(events[::-1], marker) is None
 
 
 def _read(read_at: str) -> dict[str, Any]:

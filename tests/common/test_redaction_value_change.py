@@ -23,7 +23,9 @@ CASES: list[dict[str, Any]] = json.loads(
 def _redacted(case: dict[str, Any]) -> Any:
     marks = [Mark(tuple(mark["path"]), mark["reason"], mark["declared_sensitive"]) for mark in case["marks"]]
     anchors = [tuple(anchor) for anchor in case["anchors"]]
-    return redact(case["tree"], marks, BUILT_IN_REDACTION_POLICY, subject=OBSERVATION_SUBJECT, anchors=anchors)
+    return redact(
+        case["tree"], marks, BUILT_IN_REDACTION_POLICY, subject=OBSERVATION_SUBJECT, anchors=anchors, names=()
+    )
 
 
 @pytest.mark.parametrize("case", CASES, ids=[case["name"] for case in CASES])
@@ -77,6 +79,7 @@ def test_only_the_report_of_what_the_plan_stage_observed_names_value_changes() -
         [Mark(("resources", 0, "after", "note"), "declared_sensitive", declared_sensitive=True)],
         BUILT_IN_REDACTION_POLICY,
         subject="artifact",
+        names=(),
     )
     assert all(entry["value_change"] is None for entry in result.report.redacted)
 

@@ -399,7 +399,7 @@
     "vector": "image/local_run_build.json",
     "set": {
       "/evidence_refs/2/redaction_policy": {
-        "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+        "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
         "id": "iltero.redaction",
         "version": "1"
       }
@@ -437,13 +437,13 @@
       },
       "/events/1/assertion/id": "ACME.IMAGE.ARTIFACT.SOURCE.COMMIT",
       "/events/1/provenance/assertion_source": "local",
-      "/evidence_refs/14/digest": "sha256:eabea89a48c575fe5f45e2cd314c4236faa2765af9b3c8874b054aec3d67246e",
+      "/evidence_refs/14/digest": "sha256:5cd29a4c0bcac9b5f36e0d600a382862c9fb00da6a234908b06ee057c293c074",
       "/evidence_refs/14/size_bytes": 4459,
       "/stages/plan/coverage/subjects_per_assertion": {
         "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN@1.0.0": 1,
         "ACME.IMAGE.ARTIFACT.SOURCE.COMMIT@1.0.0": 1
       },
-      "/stages/plan/events/digest": "sha256:eabea89a48c575fe5f45e2cd314c4236faa2765af9b3c8874b054aec3d67246e"
+      "/stages/plan/events/digest": "sha256:5cd29a4c0bcac9b5f36e0d600a382862c9fb00da6a234908b06ee057c293c074"
     },
     "remove": [],
     "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is evaluated once, at the plan stage, once it has reported"
@@ -467,13 +467,13 @@
       "/coverage/status_counts/unknown": 0,
       "/events/1/evaluation/status": "pass",
       "/events/1/evaluation/status_reason": null,
-      "/evidence_refs/14/digest": "sha256:95de9e0b5b4e13d3aff6c3d372557dfe65847ed1e3ceeb5360f18b1dd087fa53",
+      "/evidence_refs/14/digest": "sha256:851d043d6e9e575883907fa6d47be6fceb14b7f00f696b6396e499e59a5a2cb0",
       "/evidence_refs/14/size_bytes": 4472,
       "/stages/plan/coverage/evaluator_status_counts/opa/pass": 2,
       "/stages/plan/coverage/evaluator_status_counts/opa/unknown": 0,
       "/stages/plan/coverage/status_counts/pass": 2,
       "/stages/plan/coverage/status_counts/unknown": 0,
-      "/stages/plan/events/digest": "sha256:95de9e0b5b4e13d3aff6c3d372557dfe65847ed1e3ceeb5360f18b1dd087fa53",
+      "/stages/plan/events/digest": "sha256:851d043d6e9e575883907fa6d47be6fceb14b7f00f696b6396e499e59a5a2cb0",
       "/stages/plan/verdict/value": "met",
       "/verdict/value": "met"
     },
@@ -490,13 +490,13 @@
       "/coverage/status_counts/unknown": 0,
       "/events/1/evaluation/status": "fail",
       "/events/1/evaluation/status_reason": null,
-      "/evidence_refs/14/digest": "sha256:d93385326c3eb02d7849a61a94d1561f0fb7167a645c764ad9b5e94867c0ec3c",
+      "/evidence_refs/14/digest": "sha256:137bb22ad612da7e931a7a85b2669efa3cafc69b9922254db4378142eb241b0f",
       "/evidence_refs/14/size_bytes": 4472,
       "/stages/plan/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/plan/coverage/evaluator_status_counts/opa/unknown": 0,
       "/stages/plan/coverage/status_counts/fail": 1,
       "/stages/plan/coverage/status_counts/unknown": 0,
-      "/stages/plan/events/digest": "sha256:d93385326c3eb02d7849a61a94d1561f0fb7167a645c764ad9b5e94867c0ec3c",
+      "/stages/plan/events/digest": "sha256:137bb22ad612da7e931a7a85b2669efa3cafc69b9922254db4378142eb241b0f",
       "/stages/plan/verdict/value": "not_met",
       "/verdict/value": "not_met"
     },
@@ -508,9 +508,9 @@
     "vector": "image/local_run_build_with_a_build_commit.json",
     "set": {
       "/events/1/evaluation/status_reason": "path_missing",
-      "/evidence_refs/14/digest": "sha256:7faf2344f0d658642267658da1b03b4bae0f58303849d112ed0cb17a6e2fd5fb",
+      "/evidence_refs/14/digest": "sha256:de53f6ca2e258a8846249d86fa08aaa965ff8e8a7b709de539906d7c1b26c2bc",
       "/evidence_refs/14/size_bytes": 4485,
-      "/stages/plan/events/digest": "sha256:7faf2344f0d658642267658da1b03b4bae0f58303849d112ed0cb17a6e2fd5fb"
+      "/stages/plan/events/digest": "sha256:de53f6ca2e258a8846249d86fa08aaa965ff8e8a7b709de539906d7c1b26c2bc"
     },
     "remove": [],
     "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is unknown with reason not_supplied_by_the_server, never pass or fail, on a run the tool opened: only the server verifies the commit"
@@ -525,13 +525,13 @@
       "/coverage/status_counts/unknown": 0,
       "/events/1/evaluation/status": "not_applicable",
       "/events/1/evaluation/status_reason": "when_guard_excluded",
-      "/evidence_refs/14/digest": "sha256:cf8026abe6c6e9539251365190dc027fde869634b14ba8e4242d73f8fb341441",
+      "/evidence_refs/14/digest": "sha256:ac60b81c1c55061fe5cc8027dc29ca103f7aae04eed26e850f4312272155b5bf",
       "/evidence_refs/14/size_bytes": 4499,
       "/stages/plan/coverage/evaluator_status_counts/opa/not_applicable": 1,
       "/stages/plan/coverage/evaluator_status_counts/opa/unknown": 0,
       "/stages/plan/coverage/status_counts/not_applicable": 1,
       "/stages/plan/coverage/status_counts/unknown": 0,
-      "/stages/plan/events/digest": "sha256:cf8026abe6c6e9539251365190dc027fde869634b14ba8e4242d73f8fb341441",
+      "/stages/plan/events/digest": "sha256:ac60b81c1c55061fe5cc8027dc29ca103f7aae04eed26e850f4312272155b5bf",
       "/stages/plan/verdict/value": "met",
       "/verdict/value": "met"
     },
@@ -574,9 +574,9 @@
     "set": {
       "/events/0/provenance/served_by": "server",
       "/events/1/provenance/served_by": "server",
-      "/evidence_refs/14/digest": "sha256:a1de47338f205cfaf28b5d29c6213b3a6b033debe1028b159ad12b514f71b58e",
+      "/evidence_refs/14/digest": "sha256:36311e87ac8f8865c26eabafccbd9400df34a92ffca1d5da71a070724c5e61ea",
       "/evidence_refs/14/size_bytes": 4503,
-      "/stages/plan/events/digest": "sha256:a1de47338f205cfaf28b5d29c6213b3a6b033debe1028b159ad12b514f71b58e"
+      "/stages/plan/events/digest": "sha256:36311e87ac8f8865c26eabafccbd9400df34a92ffca1d5da71a070724c5e61ea"
     },
     "remove": [],
     "message": "every evaluation of a build whose run was opened by local names served_by none"
@@ -624,8 +624,8 @@
       "/evidence_refs/5/path": "units/api/plan/contexts/sha256-975a3c2f6136c104b5039747192077c413dc800fc0709af98cf4c8900f31f38e",
       "/evidence_refs/5/ref_id": "sha256-975a3c2f6136c104b5039747192077c413dc800fc0709af98cf4c8900f31f38e",
       "/evidence_refs/5/size_bytes": 1867,
-      "/evidence_refs/14/digest": "sha256:7027bd703a41acf1b542f8648d68cdab1ea006f93b30352e5cecc92a489a27bb",
-      "/stages/plan/events/digest": "sha256:7027bd703a41acf1b542f8648d68cdab1ea006f93b30352e5cecc92a489a27bb",
+      "/evidence_refs/14/digest": "sha256:bef2237bb02b5fe5597968eb68b66b72571cc8b77f192de283599de585b3481c",
+      "/stages/plan/events/digest": "sha256:bef2237bb02b5fe5597968eb68b66b72571cc8b77f192de283599de585b3481c",
       "/stages/plan/redaction/input/digest": "sha256:2a021d984a97b9dff50d7bfdd0ca1f5e6c1e6a92c78496b998d9f69373877c1e"
     },
     "remove": [],
@@ -636,7 +636,7 @@
     "vector": "image/local_run_build_with_a_build_commit.json",
     "set": {
       "/evidence_refs/0/redaction_policy": {
-        "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+        "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
         "id": "iltero.redaction",
         "version": "1"
       }
@@ -1186,8 +1186,8 @@
     "vector": "image/local_run_deploy_rolled_out.json",
     "set": {
       "/events/0/evaluation/activity": "image_build",
-      "/stages/pre_deploy/events/digest": "sha256:3956b5d1aca542916059a27cc49550de779eddfbde7ad1314eaa240b92589920",
-      "/evidence_refs/14/digest": "sha256:3956b5d1aca542916059a27cc49550de779eddfbde7ad1314eaa240b92589920",
+      "/stages/pre_deploy/events/digest": "sha256:802ec41f1872eeccb6691b1790ac6540370f4d6381762357ead4fcb4c966bcc9",
+      "/evidence_refs/14/digest": "sha256:802ec41f1872eeccb6691b1790ac6540370f4d6381762357ead4fcb4c966bcc9",
       "/evidence_refs/14/size_bytes": 7980
     },
     "remove": [],
@@ -1244,12 +1244,12 @@
       "/events/3/assertion": {
         "id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
         "version": "1.0.0",
-        "digest": "sha256:aeb5e36fb2af03939b2c1ad4bd3c7122ae30cf2918d08a686c8ac71f1e1204b8"
+        "digest": "sha256:8b64926a0522d9f0b25d085056c85dd56c6222a67194f52e072228a8cad1152a"
       },
-      "/events/3/provenance/compiled_digest": "sha256:fea3ec6c560381f77d3466b696bdb3e62124f550fd27de31410c86dd1b2491c0",
+      "/events/3/provenance/compiled_digest": "sha256:67a7fb2d0e2b9011c6b09580013b4e7f4eb8a55abd038e587d663f7b27d2a05f",
       "/events/3/provenance/assertion_source_digest": "sha256:d3a7802bf6a7b97e55e8da557e949a5224c12cbfc98428a50f4c1d6f4185993f",
-      "/stages/post_deploy/events/digest": "sha256:b5bbba6d4274c5da2b923c5ee78b4888173f5c58e0d1e0636a2fd9e2be8cced9",
-      "/evidence_refs/20/digest": "sha256:b5bbba6d4274c5da2b923c5ee78b4888173f5c58e0d1e0636a2fd9e2be8cced9",
+      "/stages/post_deploy/events/digest": "sha256:7e9bd6dd998a4653016690bf326cde9941dbc1c8518d1b35ad7a9701670d31c0",
+      "/evidence_refs/20/digest": "sha256:7e9bd6dd998a4653016690bf326cde9941dbc1c8518d1b35ad7a9701670d31c0",
       "/evidence_refs/20/size_bytes": 2649
     },
     "remove": [],
@@ -1329,8 +1329,8 @@
           "unknown": 2
         }
       },
-      "/stages/pre_deploy/events/digest": "sha256:d7d00e480f30e48fe098b97591dbb1b81fddad57c9a095057d8364397ed949ba",
-      "/evidence_refs/14/digest": "sha256:d7d00e480f30e48fe098b97591dbb1b81fddad57c9a095057d8364397ed949ba",
+      "/stages/pre_deploy/events/digest": "sha256:c167c29843a50e7dbd2d83cf7a8296599ab140383d109c656d2bb546b645749a",
+      "/evidence_refs/14/digest": "sha256:c167c29843a50e7dbd2d83cf7a8296599ab140383d109c656d2bb546b645749a",
       "/evidence_refs/14/size_bytes": 7954
     },
     "remove": [],
@@ -1341,8 +1341,8 @@
     "vector": "image/local_run_deploy_rolled_out.json",
     "set": {
       "/events/1/evaluation/status_reason": "path_missing",
-      "/stages/pre_deploy/events/digest": "sha256:40ef8bd6602cc1ef029c92d3b52364305ab3859776f733c95d5d3d878a0c6c0e",
-      "/evidence_refs/14/digest": "sha256:40ef8bd6602cc1ef029c92d3b52364305ab3859776f733c95d5d3d878a0c6c0e",
+      "/stages/pre_deploy/events/digest": "sha256:f47e374b81c44a2265d3b899884c9e85ef766a916e51769667be748e4aabcc2b",
+      "/evidence_refs/14/digest": "sha256:f47e374b81c44a2265d3b899884c9e85ef766a916e51769667be748e4aabcc2b",
       "/evidence_refs/14/size_bytes": 7967
     },
     "remove": [],
@@ -1382,8 +1382,8 @@
           "unknown": 2
         }
       },
-      "/stages/pre_deploy/events/digest": "sha256:aef3d654a1833f0660ad6929cc8bce75cd4c9fa8bd4f5f23db094743d3c475b5",
-      "/evidence_refs/14/digest": "sha256:aef3d654a1833f0660ad6929cc8bce75cd4c9fa8bd4f5f23db094743d3c475b5"
+      "/stages/pre_deploy/events/digest": "sha256:460bd7488cc178f55d7c8203d661621ad9d28bcf77288b4e291abdfb387b47f7",
+      "/evidence_refs/14/digest": "sha256:460bd7488cc178f55d7c8203d661621ad9d28bcf77288b4e291abdfb387b47f7"
     },
     "remove": [],
     "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is not_evaluated only for a fault of the evaluator, never for want of the change or its reply"
@@ -1398,7 +1398,7 @@
       "/events/1/evaluation/status_reason": "when_guard_excluded",
       "/coverage/status_counts/unknown": 2,
       "/coverage/status_counts/not_applicable": 1,
-      "/stages/pre_deploy/events/digest": "sha256:e454146fdb9b1f090056563e62197aff43534c6cbdfcb97fd8fb7799450be95e",
+      "/stages/pre_deploy/events/digest": "sha256:a2bde2653b9c1562c75ec74e0a4a366df922280f8df475e685e93a7e72ef8cbd",
       "/stages/pre_deploy/coverage/evaluator_status_counts": {
         "opa": {
           "pass": 0,
@@ -1419,7 +1419,7 @@
           "error": 0
         }
       },
-      "/evidence_refs/14/digest": "sha256:e454146fdb9b1f090056563e62197aff43534c6cbdfcb97fd8fb7799450be95e",
+      "/evidence_refs/14/digest": "sha256:a2bde2653b9c1562c75ec74e0a4a366df922280f8df475e685e93a7e72ef8cbd",
       "/evidence_refs/14/size_bytes": 7981
     },
     "remove": [],
@@ -1455,8 +1455,8 @@
           "unknown": 2
         }
       },
-      "/stages/pre_deploy/events/digest": "sha256:6ab0eebc60c939f3b1a21f850ee20753ee9943ba8d8ba67f1e566527017b92f7",
-      "/evidence_refs/14/digest": "sha256:6ab0eebc60c939f3b1a21f850ee20753ee9943ba8d8ba67f1e566527017b92f7",
+      "/stages/pre_deploy/events/digest": "sha256:ec9192c9c97c9e2feff4ad125f757de3f6cf758a01310dfd0110ca220c0b979f",
+      "/evidence_refs/14/digest": "sha256:ec9192c9c97c9e2feff4ad125f757de3f6cf758a01310dfd0110ca220c0b979f",
       "/evidence_refs/14/size_bytes": 7954
     },
     "remove": [],
@@ -1516,8 +1516,8 @@
           "unknown": 2
         }
       },
-      "/stages/pre_deploy/events/digest": "sha256:c122613ac7b1edcf7cb6999e2dc6f63c7b6f922db55bca415e8f9bdbeb89e160",
-      "/evidence_refs/14/digest": "sha256:c122613ac7b1edcf7cb6999e2dc6f63c7b6f922db55bca415e8f9bdbeb89e160",
+      "/stages/pre_deploy/events/digest": "sha256:dd22657637a21dd00fa977618f93c354b441d3d857f1ba4883570424a4979ad0",
+      "/evidence_refs/14/digest": "sha256:dd22657637a21dd00fa977618f93c354b441d3d857f1ba4883570424a4979ad0",
       "/evidence_refs/14/size_bytes": 7974
     },
     "remove": [],
@@ -1527,7 +1527,7 @@
     "name": "image_deploy_without_its_build_check",
     "vector": "image/local_run_deploy_rolled_out.json",
     "set": {
-      "/stages/pre_deploy/events/digest": "sha256:71280f45d1818bfc9b523daee2903fb26834950bdab704b80e36bca65e5c03d4",
+      "/stages/pre_deploy/events/digest": "sha256:2869c761aeb46a74a175697d5628726c0d98e23a61bb1f09b0c9be4a91248cb2",
       "/stages/pre_deploy/coverage/evaluator_status_counts": {
         "opa": {
           "pass": 0,
@@ -1548,7 +1548,7 @@
           "error": 0
         }
       },
-      "/evidence_refs/14/digest": "sha256:71280f45d1818bfc9b523daee2903fb26834950bdab704b80e36bca65e5c03d4",
+      "/evidence_refs/14/digest": "sha256:2869c761aeb46a74a175697d5628726c0d98e23a61bb1f09b0c9be4a91248cb2",
       "/evidence_refs/14/size_bytes": 5511
     },
     "remove": [
@@ -1570,7 +1570,7 @@
       "/events/0/evaluation/status_reason": null,
       "/events/0/assertion/digest": "sha256:dd7cc3120203e76fafda23c7a04a6391efc746048fda00ac0b99056f54506cbb",
       "/events/0/provenance/assertion_source_digest": "sha256:bdc96950d9cea64db15da8738a8f88a804171e90f81dbd2d96eb437a8d69fbf7",
-      "/events/0/provenance/compiled_digest": "sha256:e6e6c86aa30e7d3ccc5a2b63361010d2f9b14818879ef21d3f6f84cbb6a1557a",
+      "/events/0/provenance/compiled_digest": "sha256:17aa112f2a388220c558168f0bea6ef65e8d5664e71240ec2a5c19c5c203f9cb",
       "/stages/pre_deploy/coverage/evaluator_status_counts": {
         "opa": {
           "pass": 1,
@@ -1592,8 +1592,8 @@
         }
       },
       "/events/0/provenance/assertion_source": "contract_starter",
-      "/stages/pre_deploy/events/digest": "sha256:f7ccdb70db9cca377cc714f5cbe2ec73eb0d3a4e2e4a963b69df89e911b146c5",
-      "/evidence_refs/14/digest": "sha256:f7ccdb70db9cca377cc714f5cbe2ec73eb0d3a4e2e4a963b69df89e911b146c5",
+      "/stages/pre_deploy/events/digest": "sha256:56917f9a892b0ffe4f79a5143ea3f8e51ea15f9f7c15d0a376ddfe0bfb23254c",
+      "/evidence_refs/14/digest": "sha256:56917f9a892b0ffe4f79a5143ea3f8e51ea15f9f7c15d0a376ddfe0bfb23254c",
       "/evidence_refs/14/size_bytes": 7959
     },
     "remove": [],
@@ -1613,7 +1613,7 @@
       "/events/0/evaluation/status_reason": null,
       "/events/0/assertion/digest": "sha256:dd7cc3120203e76fafda23c7a04a6391efc746048fda00ac0b99056f54506cbb",
       "/events/0/provenance/assertion_source_digest": "sha256:bdc96950d9cea64db15da8738a8f88a804171e90f81dbd2d96eb437a8d69fbf7",
-      "/events/0/provenance/compiled_digest": "sha256:e6e6c86aa30e7d3ccc5a2b63361010d2f9b14818879ef21d3f6f84cbb6a1557a",
+      "/events/0/provenance/compiled_digest": "sha256:17aa112f2a388220c558168f0bea6ef65e8d5664e71240ec2a5c19c5c203f9cb",
       "/stages/pre_deploy/coverage/evaluator_status_counts": {
         "opa": {
           "pass": 0,
@@ -1635,8 +1635,8 @@
         }
       },
       "/events/0/provenance/assertion_source": "contract_starter",
-      "/stages/pre_deploy/events/digest": "sha256:ca076b5311477c51af45eff4bd9c071740976381107eab2a2a773d6911bda8ff",
-      "/evidence_refs/14/digest": "sha256:ca076b5311477c51af45eff4bd9c071740976381107eab2a2a773d6911bda8ff",
+      "/stages/pre_deploy/events/digest": "sha256:5f6fea1230bde26f5554b9a8f9be41dcde11cff8e01b49d07e300dd8595eeb89",
+      "/evidence_refs/14/digest": "sha256:5f6fea1230bde26f5554b9a8f9be41dcde11cff8e01b49d07e300dd8595eeb89",
       "/evidence_refs/14/size_bytes": 7959
     },
     "remove": [],
@@ -1760,13 +1760,13 @@
       "/events/1/evaluation/policy_reason": "commit_review.outcome: not_supplied_by_the_server",
       "/events/1/evaluation/status": "unknown",
       "/events/1/evaluation/status_reason": "not_supplied_by_the_server",
-      "/evidence_refs/31/digest": "sha256:0a2cafd010298a2d7f14f4d0ce4c62c8d2889f1cb271208c553e5da7135e60c5",
+      "/evidence_refs/31/digest": "sha256:2d4e03d1db9ba866bd99faa27f857c7336519b4c61749a4938b43025ad673286",
       "/evidence_refs/31/size_bytes": 17600,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 3,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 3,
       "/stages/pre_deploy/coverage/status_counts/pass": 3,
       "/stages/pre_deploy/coverage/status_counts/unknown": 3,
-      "/stages/pre_deploy/events/digest": "sha256:0a2cafd010298a2d7f14f4d0ce4c62c8d2889f1cb271208c553e5da7135e60c5"
+      "/stages/pre_deploy/events/digest": "sha256:2d4e03d1db9ba866bd99faa27f857c7336519b4c61749a4938b43025ad673286"
     },
     "remove": [],
     "message": "the pre_deploy stage keeps the unknown marker when its ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED check could not read a commit review"
@@ -1776,9 +1776,9 @@
     "vector": "image/tracked_run_deploy_rolled_out.json",
     "set": {
       "/events/1/provenance/served_by": "none",
-      "/evidence_refs/31/digest": "sha256:d1e04de7361fa5d68a9a26c0029de77aa00666e0b9dd62b6990d63cc95a10cc0",
+      "/evidence_refs/31/digest": "sha256:85ca2d86817fbe68cb6cf2ece070425f962dfe48fdd0540ba7f7c6d76f4a76c3",
       "/evidence_refs/31/size_bytes": 17471,
-      "/stages/pre_deploy/events/digest": "sha256:d1e04de7361fa5d68a9a26c0029de77aa00666e0b9dd62b6990d63cc95a10cc0"
+      "/stages/pre_deploy/events/digest": "sha256:85ca2d86817fbe68cb6cf2ece070425f962dfe48fdd0540ba7f7c6d76f4a76c3"
     },
     "remove": [],
     "message": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED passes or fails only on values read from the server"
@@ -1873,17 +1873,17 @@
             "assertion_source": "server_bundle",
             "assertion_source_digest": "sha256:4816e525fb8ba357b3528bd1cf7aafa1f3ccc4453749e63a6c8f69274bdb119e",
             "bundle": {
-              "content_digest": "sha256:581a8999d123d304496e8a326af2c48f9f6646058acb0b7146064bd4b4adc4e1",
+              "content_digest": "sha256:18f00c60e409ba79919e117cc88a220d307edc0733ee1177d521c44535c16770",
               "key_id": "dev-signing-key-vectors",
               "kind": "server",
-              "tarball_digest": "sha256:430c718336df58cd7c24bc0764c7a4731d3f844ff509c3e3bf711fb3df21db0a"
+              "tarball_digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162"
             },
             "checked_content": {
               "digest": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
               "kind": "container_image",
               "repository": "docker.io/library/nginx"
             },
-            "compiled_digest": "sha256:7b7cd870ba62ef5d67a0ea91262d123abd94377ecd767540382950615e7992e6",
+            "compiled_digest": "sha256:1b936551b122ab027418aeadf79fe5473a12adaf16400ef40e04debdf7eedb3f",
             "compiler": {
               "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
               "contract_version": "0.1.0",
@@ -1894,7 +1894,7 @@
               "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
               "engine": "opa",
               "limits": {
-                "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+                "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
                 "evaluations_per_process": 64,
                 "max_output_bytes": 1054720,
                 "memory_limit": {
@@ -1971,17 +1971,17 @@
             "assertion_source": "server_bundle",
             "assertion_source_digest": "sha256:30f1ef83832c8f796eca903fbda6b56f79b8462bbc9c4a02bd42435487307db7",
             "bundle": {
-              "content_digest": "sha256:581a8999d123d304496e8a326af2c48f9f6646058acb0b7146064bd4b4adc4e1",
+              "content_digest": "sha256:18f00c60e409ba79919e117cc88a220d307edc0733ee1177d521c44535c16770",
               "key_id": "dev-signing-key-vectors",
               "kind": "server",
-              "tarball_digest": "sha256:430c718336df58cd7c24bc0764c7a4731d3f844ff509c3e3bf711fb3df21db0a"
+              "tarball_digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162"
             },
             "checked_content": {
               "digest": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
               "kind": "container_image",
               "repository": "docker.io/library/nginx"
             },
-            "compiled_digest": "sha256:3cce9fd8b762e668296b3e705a0adb47c4ab3337f12b4d48ea01bb3d34b93f41",
+            "compiled_digest": "sha256:f3eb6535e0dd7bb70c262868b103ed4361f626506f700fffae2483bfe90fef93",
             "compiler": {
               "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
               "contract_version": "0.1.0",
@@ -1992,7 +1992,7 @@
               "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
               "engine": "opa",
               "limits": {
-                "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+                "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
                 "evaluations_per_process": 64,
                 "max_output_bytes": 1054720,
                 "memory_limit": {
@@ -2076,17 +2076,17 @@
             "assertion_source": "server_bundle",
             "assertion_source_digest": "sha256:3d058cb4c8dc941be99ac72e7f7254a83c7bfbba77dc8e1489955118136a7ea2",
             "bundle": {
-              "content_digest": "sha256:581a8999d123d304496e8a326af2c48f9f6646058acb0b7146064bd4b4adc4e1",
+              "content_digest": "sha256:18f00c60e409ba79919e117cc88a220d307edc0733ee1177d521c44535c16770",
               "key_id": "dev-signing-key-vectors",
               "kind": "server",
-              "tarball_digest": "sha256:430c718336df58cd7c24bc0764c7a4731d3f844ff509c3e3bf711fb3df21db0a"
+              "tarball_digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162"
             },
             "checked_content": {
               "digest": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
               "kind": "container_image",
               "repository": "docker.io/library/nginx"
             },
-            "compiled_digest": "sha256:6d4a92f26d5ca0e17f76d420d5859d664d0e2e5a5434300d6b8f5e9a4e67721e",
+            "compiled_digest": "sha256:dee1df22e8010d9ee5b427d3902449ef3a71593f345f219c1cde4eed6e718e7d",
             "compiler": {
               "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
               "contract_version": "0.1.0",
@@ -2097,7 +2097,7 @@
               "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
               "engine": "opa",
               "limits": {
-                "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+                "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
                 "evaluations_per_process": 64,
                 "max_output_bytes": 1054720,
                 "memory_limit": {
@@ -2194,17 +2194,17 @@
             "assertion_source": "server_bundle",
             "assertion_source_digest": "sha256:73c7a3926f8937dfc35a95e441d7d6bc52822303a1b11b1e41b8337f074f256f",
             "bundle": {
-              "content_digest": "sha256:581a8999d123d304496e8a326af2c48f9f6646058acb0b7146064bd4b4adc4e1",
+              "content_digest": "sha256:18f00c60e409ba79919e117cc88a220d307edc0733ee1177d521c44535c16770",
               "key_id": "dev-signing-key-vectors",
               "kind": "server",
-              "tarball_digest": "sha256:430c718336df58cd7c24bc0764c7a4731d3f844ff509c3e3bf711fb3df21db0a"
+              "tarball_digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162"
             },
             "checked_content": {
               "digest": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
               "kind": "container_image",
               "repository": "docker.io/library/nginx"
             },
-            "compiled_digest": "sha256:216c61c9531aefc771f82205e7edf34dfdab8cb492644b9bafc3bd02e2f525eb",
+            "compiled_digest": "sha256:c5092a2d66c258f1131b2c80dca9d98e408acd7fc6ef6709aa85cd7eb9627bcb",
             "compiler": {
               "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
               "contract_version": "0.1.0",
@@ -2215,7 +2215,7 @@
               "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
               "engine": "opa",
               "limits": {
-                "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+                "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
                 "evaluations_per_process": 64,
                 "max_output_bytes": 1054720,
                 "memory_limit": {
@@ -2295,17 +2295,17 @@
             "assertion_source": "server_bundle",
             "assertion_source_digest": "sha256:130134b48749a523a5643b9b4b9e7102bf3d39f0bb3e4aaaa7dad0dc967355b8",
             "bundle": {
-              "content_digest": "sha256:581a8999d123d304496e8a326af2c48f9f6646058acb0b7146064bd4b4adc4e1",
+              "content_digest": "sha256:18f00c60e409ba79919e117cc88a220d307edc0733ee1177d521c44535c16770",
               "key_id": "dev-signing-key-vectors",
               "kind": "server",
-              "tarball_digest": "sha256:430c718336df58cd7c24bc0764c7a4731d3f844ff509c3e3bf711fb3df21db0a"
+              "tarball_digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162"
             },
             "checked_content": {
               "digest": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
               "kind": "container_image",
               "repository": "docker.io/library/nginx"
             },
-            "compiled_digest": "sha256:a5d0d5f138bca017a251a4cfdcb476a7551b59a1a1e1feb4d4897ebcee1e4f2f",
+            "compiled_digest": "sha256:37dc5eb7a759769dd6267ac3f87cd6a394b3557db05634fb8dd2499b43942793",
             "compiler": {
               "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
               "contract_version": "0.1.0",
@@ -2316,7 +2316,7 @@
               "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
               "engine": "opa",
               "limits": {
-                "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+                "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
                 "evaluations_per_process": 64,
                 "max_output_bytes": 1054720,
                 "memory_limit": {
@@ -2396,17 +2396,17 @@
             "assertion_source": "server_bundle",
             "assertion_source_digest": "sha256:b25a6f0fdde07b2dc8912477e8a7dfbb7f135696c750183074f5e7f44d7bc9e6",
             "bundle": {
-              "content_digest": "sha256:581a8999d123d304496e8a326af2c48f9f6646058acb0b7146064bd4b4adc4e1",
+              "content_digest": "sha256:18f00c60e409ba79919e117cc88a220d307edc0733ee1177d521c44535c16770",
               "key_id": "dev-signing-key-vectors",
               "kind": "server",
-              "tarball_digest": "sha256:430c718336df58cd7c24bc0764c7a4731d3f844ff509c3e3bf711fb3df21db0a"
+              "tarball_digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162"
             },
             "checked_content": {
               "digest": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
               "kind": "container_image",
               "repository": "docker.io/library/nginx"
             },
-            "compiled_digest": "sha256:70b69f0222affb79896a5bedb6dca1782f98b8f6ccacac97bfb38b51fd46f95f",
+            "compiled_digest": "sha256:28b0ff59a979920b26c55982261c75a60e0f397b445ca6c63944d2dfab441bf1",
             "compiler": {
               "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
               "contract_version": "0.1.0",
@@ -2417,7 +2417,7 @@
               "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
               "engine": "opa",
               "limits": {
-                "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+                "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
                 "evaluations_per_process": 64,
                 "max_output_bytes": 1054720,
                 "memory_limit": {
@@ -2505,17 +2505,17 @@
             "assertion_source": "server_bundle",
             "assertion_source_digest": "sha256:a530eb4ef13e055f6dbf64d4daaf656d55fecf2853eb7f5529867bf423b595f8",
             "bundle": {
-              "content_digest": "sha256:581a8999d123d304496e8a326af2c48f9f6646058acb0b7146064bd4b4adc4e1",
+              "content_digest": "sha256:18f00c60e409ba79919e117cc88a220d307edc0733ee1177d521c44535c16770",
               "key_id": "dev-signing-key-vectors",
               "kind": "server",
-              "tarball_digest": "sha256:430c718336df58cd7c24bc0764c7a4731d3f844ff509c3e3bf711fb3df21db0a"
+              "tarball_digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162"
             },
             "checked_content": {
               "digest": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
               "kind": "container_image",
               "repository": "docker.io/library/nginx"
             },
-            "compiled_digest": "sha256:9dc0e7997cb17cfcca25de16873ab48ac23ba5e49f068fa400a1e94d6d148bd3",
+            "compiled_digest": "sha256:1f7837df6aaf4ec900f366bb5639ccb1213674f1939067da04b88e72291d3a02",
             "compiler": {
               "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
               "contract_version": "0.1.0",
@@ -2526,7 +2526,7 @@
               "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
               "engine": "opa",
               "limits": {
-                "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+                "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
                 "evaluations_per_process": 64,
                 "max_output_bytes": 1054720,
                 "memory_limit": {
@@ -2650,17 +2650,17 @@
             "assertion_source": "server_bundle",
             "assertion_source_digest": "sha256:879ae9e663fc60b79a2c08be2d1d43b138771b66565a1408f121e024baa13a8e",
             "bundle": {
-              "content_digest": "sha256:581a8999d123d304496e8a326af2c48f9f6646058acb0b7146064bd4b4adc4e1",
+              "content_digest": "sha256:18f00c60e409ba79919e117cc88a220d307edc0733ee1177d521c44535c16770",
               "key_id": "dev-signing-key-vectors",
               "kind": "server",
-              "tarball_digest": "sha256:430c718336df58cd7c24bc0764c7a4731d3f844ff509c3e3bf711fb3df21db0a"
+              "tarball_digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162"
             },
             "checked_content": {
               "digest": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
               "kind": "container_image",
               "repository": "docker.io/library/nginx"
             },
-            "compiled_digest": "sha256:e3c53e0a3c849fb7bd1ac241a98941e878a3e58852d2fa7a160004a6b3b78b40",
+            "compiled_digest": "sha256:09393b143f909099fc05f82ec6c5387e00c985ff03daea81ef3e0c489749c2db",
             "compiler": {
               "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
               "contract_version": "0.1.0",
@@ -2671,7 +2671,7 @@
               "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
               "engine": "opa",
               "limits": {
-                "capabilities_digest": "sha256:f9091311d67545e5cdc6ee0c59b037a4e350487f360ce13b61746730920dfb44",
+                "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
                 "evaluations_per_process": 64,
                 "max_output_bytes": 1054720,
                 "memory_limit": {
@@ -2719,12 +2719,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+          "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/redaction-policy.json",
           "redaction_policy": null,
           "ref_id": "pre_deploy/redaction-policy.json",
-          "size_bytes": 2229,
+          "size_bytes": 2797,
           "source": null
         },
         {
@@ -2738,7 +2738,7 @@
           "media_type": "application/json",
           "path": "units/root/pre_deploy/contexts/sha256-1aa3d408085d0bfbe6826b35947ebd26cfa2001dccc7cfef59e6e43a9b23325f",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -2757,7 +2757,7 @@
           "media_type": "application/json",
           "path": "units/root/pre_deploy/contexts/sha256-e2aeafd2727bc01fdedfb5753885fd4bff4fcc4579e145bfa35e05ab1ca0c724",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -2776,7 +2776,7 @@
           "media_type": "application/json",
           "path": "units/root/pre_deploy/contexts/sha256-73073a57544594e8bede96e84e316e650191c02d768a6c3c3db5e81b17422fbc",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -2795,7 +2795,7 @@
           "media_type": "application/json",
           "path": "units/root/pre_deploy/contexts/sha256-3114e33965e382e34eadfd425d6faecf19e28d4e928fc2f85c92b37efa6974a1",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -2814,7 +2814,7 @@
           "media_type": "application/json",
           "path": "units/root/pre_deploy/contexts/sha256-d0714ec2dc6e565cb388ddfa114820e171864cc1ddc9278f2af95cd81855712f",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -2833,7 +2833,7 @@
           "media_type": "application/json",
           "path": "units/root/pre_deploy/contexts/sha256-af4f65ef1eb9b2323ae760b6845bbc1763348f0aa59495b3ec8922205645e2e9",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -2848,12 +2848,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:430c718336df58cd7c24bc0764c7a4731d3f844ff509c3e3bf711fb3df21db0a",
+          "digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/root/pre_deploy/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "pre_deploy/bundle.tar.gz",
-          "size_bytes": 10034,
+          "size_bytes": 12457,
           "source": null
         },
         {
@@ -2878,12 +2878,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:7b7cd870ba62ef5d67a0ea91262d123abd94377ecd767540382950615e7992e6",
+          "digest": "sha256:1b936551b122ab027418aeadf79fe5473a12adaf16400ef40e04debdf7eedb3f",
           "media_type": "application/vnd.iltero.rego",
           "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego",
           "redaction_policy": null,
           "ref_id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego",
-          "size_bytes": 13816,
+          "size_bytes": 19536,
           "source": null
         },
         {
@@ -2923,12 +2923,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:3cce9fd8b762e668296b3e705a0adb47c4ab3337f12b4d48ea01bb3d34b93f41",
+          "digest": "sha256:f3eb6535e0dd7bb70c262868b103ed4361f626506f700fffae2483bfe90fef93",
           "media_type": "application/vnd.iltero.rego",
           "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION@1.0.0.rego",
           "redaction_policy": null,
           "ref_id": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION@1.0.0.rego",
-          "size_bytes": 14257,
+          "size_bytes": 19977,
           "source": null
         },
         {
@@ -2968,12 +2968,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:6d4a92f26d5ca0e17f76d420d5859d664d0e2e5a5434300d6b8f5e9a4e67721e",
+          "digest": "sha256:dee1df22e8010d9ee5b427d3902449ef3a71593f345f219c1cde4eed6e718e7d",
           "media_type": "application/vnd.iltero.rego",
           "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT@1.0.0.rego",
           "redaction_policy": null,
           "ref_id": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT@1.0.0.rego",
-          "size_bytes": 12737,
+          "size_bytes": 18457,
           "source": null
         },
         {
@@ -3013,12 +3013,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:216c61c9531aefc771f82205e7edf34dfdab8cb492644b9bafc3bd02e2f525eb",
+          "digest": "sha256:c5092a2d66c258f1131b2c80dca9d98e408acd7fc6ef6709aa85cd7eb9627bcb",
           "media_type": "application/vnd.iltero.rego",
           "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT@1.0.0.rego",
           "redaction_policy": null,
           "ref_id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT@1.0.0.rego",
-          "size_bytes": 12919,
+          "size_bytes": 18639,
           "source": null
         },
         {
@@ -3058,12 +3058,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:a5d0d5f138bca017a251a4cfdcb476a7551b59a1a1e1feb4d4897ebcee1e4f2f",
+          "digest": "sha256:37dc5eb7a759769dd6267ac3f87cd6a394b3557db05634fb8dd2499b43942793",
           "media_type": "application/vnd.iltero.rego",
           "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH@1.0.0.rego",
           "redaction_policy": null,
           "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH@1.0.0.rego",
-          "size_bytes": 13068,
+          "size_bytes": 18788,
           "source": null
         },
         {
@@ -3103,12 +3103,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:70b69f0222affb79896a5bedb6dca1782f98b8f6ccacac97bfb38b51fd46f95f",
+          "digest": "sha256:28b0ff59a979920b26c55982261c75a60e0f397b445ca6c63944d2dfab441bf1",
           "media_type": "application/vnd.iltero.rego",
           "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE@1.0.0.rego",
           "redaction_policy": null,
           "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE@1.0.0.rego",
-          "size_bytes": 13101,
+          "size_bytes": 18821,
           "source": null
         },
         {
@@ -3133,7 +3133,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:7ff8fc2de940e3a4736fe1372c9186f357a4368816e36df3abb7a8234a47f6fc",
+          "digest": "sha256:e8437ccacfb6c40e0476a8aa8b3671d44a53b9460edb0078194a0609eb26f2c5",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/assertions/compiled.json",
           "redaction_policy": null,
@@ -3148,7 +3148,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:00947a7f0637b9777621f5535c841e67053a95e22cb3204e630614cdee6a0002",
+          "digest": "sha256:c3614009cf56e406ca823b87b18213a9ebaf5d9dfaf3dabf5e82e9662eae4b73",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/events.json",
           "redaction_policy": null,
@@ -3182,7 +3182,7 @@
           "media_type": "application/json",
           "path": "units/root/post_deploy/contexts/sha256-e0bd958d0de495a84c68bee806a25c206e34f5a7dda1030e4572158d60d14498",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -3197,12 +3197,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:430c718336df58cd7c24bc0764c7a4731d3f844ff509c3e3bf711fb3df21db0a",
+          "digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/root/post_deploy/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "post_deploy/bundle.tar.gz",
-          "size_bytes": 10034,
+          "size_bytes": 12457,
           "source": null
         },
         {
@@ -3227,12 +3227,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:9dc0e7997cb17cfcca25de16873ab48ac23ba5e49f068fa400a1e94d6d148bd3",
+          "digest": "sha256:1f7837df6aaf4ec900f366bb5639ccb1213674f1939067da04b88e72291d3a02",
           "media_type": "application/vnd.iltero.rego",
           "path": "units/root/post_deploy/assertions/ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0.rego",
           "redaction_policy": null,
           "ref_id": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0.rego",
-          "size_bytes": 12812,
+          "size_bytes": 18532,
           "source": null
         },
         {
@@ -3257,7 +3257,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:0b5b51c8de40a1147f52d64d7c61b6dd69ac674dbc33dd1c410500e48d4176d7",
+          "digest": "sha256:b610871757ee59f92b8eb3ca6441c9a472ab6cb385f9eda02baac7d81112a59f",
           "media_type": "application/json",
           "path": "units/root/post_deploy/assertions/compiled.json",
           "redaction_policy": null,
@@ -3272,7 +3272,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:87a673a72c668cf924b7a4c8c6deca5833e6e238cab1683de1e2f7a5d46e4503",
+          "digest": "sha256:6812ddb292919a0239763c3f7a106075ca05604babceab45b7299c8a49a90ded",
           "media_type": "application/json",
           "path": "units/root/post_deploy/events.json",
           "redaction_policy": null,
@@ -3291,7 +3291,7 @@
           "media_type": "application/json",
           "path": "units/root/post_verify/workload-before-pods-listing.json",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -3313,7 +3313,7 @@
           "media_type": "application/json",
           "path": "units/root/post_verify/workload-after-pods-listing.json",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -3335,7 +3335,7 @@
           "media_type": "application/json",
           "path": "units/root/post_verify/pods.json",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -3357,7 +3357,7 @@
           "media_type": "application/json",
           "path": "units/root/post_verify/pod-owners.json",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -3379,7 +3379,7 @@
           "media_type": "application/json",
           "path": "units/root/post_verify/contexts/sha256-12ec98027a31ec892ace39a2b69dc059c3aedefe7cf3c6a076ded1be2c93715f",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -3394,12 +3394,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:430c718336df58cd7c24bc0764c7a4731d3f844ff509c3e3bf711fb3df21db0a",
+          "digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/root/post_verify/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "post_verify/bundle.tar.gz",
-          "size_bytes": 10034,
+          "size_bytes": 12457,
           "source": null
         },
         {
@@ -3424,12 +3424,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:e3c53e0a3c849fb7bd1ac241a98941e878a3e58852d2fa7a160004a6b3b78b40",
+          "digest": "sha256:09393b143f909099fc05f82ec6c5387e00c985ff03daea81ef3e0c489749c2db",
           "media_type": "application/vnd.iltero.rego",
           "path": "units/root/post_verify/assertions/ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE@1.0.0.rego",
           "redaction_policy": null,
           "ref_id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE@1.0.0.rego",
-          "size_bytes": 13843,
+          "size_bytes": 19563,
           "source": null
         },
         {
@@ -3454,7 +3454,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:4b58a36f4921f319f4398744ad850527627ed46507369be1adc5388365de1345",
+          "digest": "sha256:890bf1061f924d7ddc77f6785761907bf7d163f49b0d8679824d346fe4b0f366",
           "media_type": "application/json",
           "path": "units/root/post_verify/assertions/compiled.json",
           "redaction_policy": null,
@@ -3469,7 +3469,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:7b45a5a15a2bcb02f2642349c04c6b11c01e018a979494de0cdb0a7f931abfa8",
+          "digest": "sha256:5a57f27552fb5f36b488fde49449584f757779b3bccfd77d312aad804d60ebf8",
           "media_type": "application/json",
           "path": "units/root/post_verify/events.json",
           "redaction_policy": null,
@@ -3510,7 +3510,7 @@
         "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT@1.0.0": 1
       },
       "/stages/pre_deploy/events/count": 6,
-      "/stages/pre_deploy/events/digest": "sha256:00947a7f0637b9777621f5535c841e67053a95e22cb3204e630614cdee6a0002"
+      "/stages/pre_deploy/events/digest": "sha256:c3614009cf56e406ca823b87b18213a9ebaf5d9dfaf3dabf5e82e9662eae4b73"
     },
     "remove": [],
     "message": "a record of image_deploy keeps no commit review that is source_commit_not_verified_commit"
@@ -3602,7 +3602,7 @@
     "vector": "image/local_run_build.json",
     "set": {
       "/evidence_refs/3/redaction_policy": {
-        "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+        "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
         "id": "iltero.redaction",
         "version": "1"
       }
@@ -3625,7 +3625,7 @@
     "vector": "image/local_run_build.json",
     "set": {
       "/evidence_refs/1/redaction_policy": {
-        "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+        "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
         "id": "iltero.redaction",
         "version": "1"
       }
@@ -3782,7 +3782,7 @@
           "media_type": "application/json",
           "path": "units/api/plan/sha256-20ae6600a43cf55534e39ef96292d0dbe50f0a41f1b3919d60709a143145e06f",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -3801,7 +3801,7 @@
           "media_type": "application/json",
           "path": "units/api/plan/contexts/sha256-efc8506e15d5cf4dbe7fb851932f0b5a4079f5aa229bba6fdc7f61fdf31cbafe",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -3820,7 +3820,7 @@
           "media_type": "application/json",
           "path": "units/api/plan/contexts/sha256-88d70df494a02bfe291f09fc8af92cef8b53957727fbbe9419e119960fbfd505",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -3835,12 +3835,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+          "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
           "media_type": "application/json",
           "path": "units/api/plan/redaction-policy.json",
           "redaction_policy": null,
           "ref_id": "plan/redaction-policy.json",
-          "size_bytes": 2229,
+          "size_bytes": 2797,
           "source": null
         },
         {
@@ -3865,12 +3865,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ec1a198ca63693c05dc5c3f27be907be950d343d4468ba6aa95bd583fcad318e",
+          "digest": "sha256:d0d91bb5e45ee76d526f81abf414174a26b5a9f1e6a321b3ad75f9f119ebcb0b",
           "media_type": "application/vnd.iltero.rego",
           "path": "units/api/plan/assertions/ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN@1.0.0.rego",
           "redaction_policy": null,
           "ref_id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN@1.0.0.rego",
-          "size_bytes": 12991,
+          "size_bytes": 18711,
           "source": null
         },
         {
@@ -3910,12 +3910,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:1706e0c72d4b571e285f7799d1347da97da9e30596f04fed65e1a7bb9fcac53a",
+          "digest": "sha256:36599d85790ad0f1f6dabe69a323627e3c70480f14636d8a6a235374da8c8dc8",
           "media_type": "application/vnd.iltero.rego",
           "path": "units/api/plan/assertions/ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT@1.0.0.rego",
           "redaction_policy": null,
           "ref_id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT@1.0.0.rego",
-          "size_bytes": 12710,
+          "size_bytes": 18430,
           "source": null
         },
         {
@@ -3940,7 +3940,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:7f50124279d45f19edc9a96d0f720b8ef5113e29f876061f9dd6c3ded993cd69",
+          "digest": "sha256:d01b885ca3abf11e9b765f10116f603bf6e0f35753b06e49cb1f1c03ffdec0bb",
           "media_type": "application/json",
           "path": "units/api/plan/assertions/compiled.json",
           "redaction_policy": null,
@@ -3955,7 +3955,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:9c11a201a7cc8ea5ea53db4920055e5de6e446827734074b010e5f4a6e7508eb",
+          "digest": "sha256:aee63ea81d63fb687dec4e2321a57ff55fd0c1d5b13efc1b97c821cea2f604ff",
           "media_type": "application/json",
           "path": "units/api/plan/events.json",
           "redaction_policy": null,
@@ -3977,7 +3977,7 @@
           "source": null,
           "canonicalization": "RFC8785",
           "redaction_policy": {
-            "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
             "id": "iltero.redaction",
             "version": "1"
           }
@@ -4313,7 +4313,7 @@
     "vector": "image/local_run_external_scan.json",
     "set": {
       "/evidence_refs/3/redaction_policy": {
-        "digest": "sha256:b7727ae565df8cf2026b824ad24761984c907499afacfaad94bceeb9bea15913",
+        "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
         "id": "iltero.redaction",
         "version": "1"
       }
@@ -4349,7 +4349,7 @@
         "version": "1.0.0"
       },
       "/events/0/provenance/assertion_source_digest": "sha256:02e2fe5805fa1e08d62caf5da2556643f45b45e5bef7e35941b16d04df604a15",
-      "/events/0/provenance/compiled_digest": "sha256:1706e0c72d4b571e285f7799d1347da97da9e30596f04fed65e1a7bb9fcac53a"
+      "/events/0/provenance/compiled_digest": "sha256:36599d85790ad0f1f6dabe69a323627e3c70480f14636d8a6a235374da8c8dc8"
     },
     "remove": [],
     "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is a built-in assertion of another activity, not of external_image_scan"
@@ -4677,5 +4677,433 @@
     },
     "remove": [],
     "message": "a record of a run the tool opened has no scanner requirement from the server"
+  },
+  {
+    "name": "plan_stage_of_an_image_record_listing_its_evaluations_out_of_order",
+    "vector": "image/local_run_build.json",
+    "set": {
+      "/events/0": {
+        "assertion": {
+          "digest": "sha256:37e8badbeab9f642c2d9e56374269dc0ae21cb0e2e477d72bd7efeb693f65bee",
+          "id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+          "version": "1.0.0"
+        },
+        "evaluation": {
+          "activity": "image_build",
+          "observations": {
+            "predicates": [
+              {
+                "actual": null,
+                "clause": "assert",
+                "expected": {
+                  "ref": "verified_source.commit"
+                },
+                "index": 0,
+                "op": "equal",
+                "path": "artifact.build_commit",
+                "resolved": null,
+                "status": "unknown"
+              }
+            ],
+            "unknown": {
+              "path": "artifact.build_commit",
+              "reason": "not_reported_by_tool"
+            },
+            "when": null
+          },
+          "policy_reason": "artifact.build_commit: not_reported_by_tool",
+          "stage": "plan",
+          "status": "unknown",
+          "status_detail": null,
+          "status_reason": "not_reported_by_tool"
+        },
+        "observed_at": "2026-11-01T10:05:00Z",
+        "provenance": {
+          "assertion_source": "contract_starter",
+          "assertion_source_digest": "sha256:02e2fe5805fa1e08d62caf5da2556643f45b45e5bef7e35941b16d04df604a15",
+          "bundle": {
+            "content_digest": null,
+            "key_id": null,
+            "kind": "local_bundle",
+            "tarball_digest": "sha256:659834755d3f3334594e7ebc0b4b9f75a84c35143b713b6c846e7e17d6b0d496"
+          },
+          "checked_content": {
+            "digest": "sha256:6478fc1f518b0440598919a02f9f9aa093ea340511f1326095f70b904d030f8d",
+            "kind": "container_image",
+            "repository": "127.0.0.1:5000/acme/api"
+          },
+          "compiled_digest": "sha256:36599d85790ad0f1f6dabe69a323627e3c70480f14636d8a6a235374da8c8dc8",
+          "compiler": {
+            "contract_digest": null,
+            "contract_version": "0.1.0",
+            "install": "editable",
+            "version": "1.0.0"
+          },
+          "evaluator": {
+            "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
+            "engine": "opa",
+            "limits": {
+              "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
+              "evaluations_per_process": 64,
+              "max_output_bytes": 1054720,
+              "memory_limit": {
+                "bytes": 536870912,
+                "enforced": true,
+                "kind": "rlimit_data"
+              },
+              "platform": "linux-x86_64",
+              "timeout_seconds": 60
+            },
+            "version": "1.23.2"
+          },
+          "executor": {
+            "ci_run_id": null,
+            "provider": "local",
+            "type": "human"
+          },
+          "input_digest": "sha256:9582edcfd4cccb153adaaafc47c45abc46616837a7f5ad23dd4469fe5da33845",
+          "run": {
+            "id": "26d1257a-8a36-5881-a9b0-48cd4ab8e10c",
+            "unit": "api"
+          },
+          "scanner_checks": null,
+          "served_by": "none",
+          "source_commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "subject": {
+          "identities": [
+            {
+              "scheme": "iltero_unit",
+              "scope": null,
+              "value": "api"
+            }
+          ],
+          "key": "sha256:a809024ae012833745b2c821c65739d03e08c8aa6eb7fea8294a7b3550aae9aa",
+          "kind": "artifact"
+        }
+      },
+      "/events/1": {
+        "assertion": {
+          "digest": "sha256:39a3fae5217c800a09800f24ee2ba10dc68bec3de4c387bb7e3dc24964bc079a",
+          "id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+          "version": "1.0.0"
+        },
+        "evaluation": {
+          "activity": "image_build",
+          "observations": {
+            "predicates": [
+              {
+                "actual": {
+                  "count": 1,
+                  "type": "array"
+                },
+                "clause": "assert",
+                "expected": null,
+                "index": 0,
+                "matched": 1,
+                "op": "exists",
+                "path": "tests",
+                "status": "true"
+              }
+            ],
+            "unknown": null,
+            "when": null
+          },
+          "policy_reason": "assert: true",
+          "stage": "plan",
+          "status": "pass",
+          "status_detail": null,
+          "status_reason": null
+        },
+        "observed_at": "2026-11-01T10:05:00Z",
+        "provenance": {
+          "assertion_source": "contract_starter",
+          "assertion_source_digest": "sha256:0fd7a0afafeb21fde9be6b4ced849b0cb6dda459d31a87f2e1fdd9198573ab9c",
+          "bundle": {
+            "content_digest": null,
+            "key_id": null,
+            "kind": "local_bundle",
+            "tarball_digest": "sha256:659834755d3f3334594e7ebc0b4b9f75a84c35143b713b6c846e7e17d6b0d496"
+          },
+          "checked_content": {
+            "digest": "sha256:6478fc1f518b0440598919a02f9f9aa093ea340511f1326095f70b904d030f8d",
+            "kind": "container_image",
+            "repository": "127.0.0.1:5000/acme/api"
+          },
+          "compiled_digest": "sha256:d0d91bb5e45ee76d526f81abf414174a26b5a9f1e6a321b3ad75f9f119ebcb0b",
+          "compiler": {
+            "contract_digest": null,
+            "contract_version": "0.1.0",
+            "install": "editable",
+            "version": "1.0.0"
+          },
+          "evaluator": {
+            "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
+            "engine": "opa",
+            "limits": {
+              "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
+              "evaluations_per_process": 64,
+              "max_output_bytes": 1054720,
+              "memory_limit": {
+                "bytes": 536870912,
+                "enforced": true,
+                "kind": "rlimit_data"
+              },
+              "platform": "linux-x86_64",
+              "timeout_seconds": 60
+            },
+            "version": "1.23.2"
+          },
+          "executor": {
+            "ci_run_id": null,
+            "provider": "local",
+            "type": "human"
+          },
+          "input_digest": "sha256:70c143fbde6f6b266469f65a3ff8f02bf8f56fbed3851ed9bb54c56bc9550373",
+          "run": {
+            "id": "26d1257a-8a36-5881-a9b0-48cd4ab8e10c",
+            "unit": "api"
+          },
+          "scanner_checks": null,
+          "served_by": "none",
+          "source_commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "subject": {
+          "identities": [
+            {
+              "scheme": "iltero_unit",
+              "scope": null,
+              "value": "api"
+            }
+          ],
+          "key": "sha256:a809024ae012833745b2c821c65739d03e08c8aa6eb7fea8294a7b3550aae9aa",
+          "kind": "artifact"
+        }
+      }
+    },
+    "remove": [],
+    "message": "the plan stage: the evaluations of a stage are in increasing order of assertion id, version, document digest, subject key and evaluator, with none repeated"
+  },
+  {
+    "name": "pre_deploy_stage_of_an_image_record_listing_its_evaluations_out_of_order",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "set": {
+      "/events/0": {
+        "assertion": {
+          "digest": "sha256:dd7cc3120203e76fafda23c7a04a6391efc746048fda00ac0b99056f54506cbb",
+          "id": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
+          "version": "1.0.0"
+        },
+        "evaluation": {
+          "activity": "image_deploy",
+          "observations": {
+            "predicates": [
+              {
+                "actual": "reviewed",
+                "clause": "assert",
+                "expected": "reviewed",
+                "index": 0,
+                "op": "equal",
+                "path": "commit_review.outcome",
+                "status": "true"
+              }
+            ],
+            "unknown": null,
+            "when": null
+          },
+          "policy_reason": "assert: true",
+          "stage": "pre_deploy",
+          "status": "pass",
+          "status_detail": null,
+          "status_reason": null
+        },
+        "observed_at": "2026-11-10T09:00:00.000Z",
+        "provenance": {
+          "assertion_source": "server_bundle",
+          "assertion_source_digest": "sha256:bdc96950d9cea64db15da8738a8f88a804171e90f81dbd2d96eb437a8d69fbf7",
+          "bundle": {
+            "content_digest": "sha256:18f00c60e409ba79919e117cc88a220d307edc0733ee1177d521c44535c16770",
+            "key_id": "dev-signing-key-vectors",
+            "kind": "server",
+            "tarball_digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162"
+          },
+          "checked_content": {
+            "digest": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+            "kind": "container_image",
+            "repository": "docker.io/library/nginx"
+          },
+          "compiled_digest": "sha256:17aa112f2a388220c558168f0bea6ef65e8d5664e71240ec2a5c19c5c203f9cb",
+          "compiler": {
+            "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
+            "contract_version": "0.1.0",
+            "install": "wheel",
+            "version": "1.0.0"
+          },
+          "evaluator": {
+            "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
+            "engine": "opa",
+            "limits": {
+              "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
+              "evaluations_per_process": 64,
+              "max_output_bytes": 1054720,
+              "memory_limit": {
+                "bytes": 536870912,
+                "enforced": false,
+                "kind": "none"
+              },
+              "platform": "darwin-aarch64",
+              "timeout_seconds": 60
+            },
+            "version": "1.23.2"
+          },
+          "executor": {
+            "ci_run_id": "9876543",
+            "provider": "github_actions",
+            "type": "workload"
+          },
+          "input_digest": "sha256:760e13388ddedc8e1ff544071e9a9ee5ffea3addc1f9b444d02de4bb465753d1",
+          "run": {
+            "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+            "unit": "root"
+          },
+          "scanner_checks": null,
+          "served_by": "server",
+          "source_commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "subject": {
+          "identities": [
+            {
+              "scheme": "iltero_unit",
+              "scope": null,
+              "value": "root"
+            }
+          ],
+          "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5",
+          "kind": "change"
+        }
+      },
+      "/events/1": {
+        "assertion": {
+          "digest": "sha256:98cc8f1b9e0f7d43e305f902ca62128c85dddecf25a99bb3df6fd151389d915d",
+          "id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
+          "version": "1.0.0"
+        },
+        "evaluation": {
+          "activity": "image_deploy",
+          "observations": {
+            "predicates": [
+              {
+                "actual": true,
+                "clause": "when",
+                "expected": true,
+                "index": 0,
+                "op": "equal",
+                "path": "organization_scope.environment.production",
+                "status": "true"
+              },
+              {
+                "actual": {
+                  "count": 1,
+                  "type": "array"
+                },
+                "clause": "assert",
+                "expected": null,
+                "index": 1,
+                "matched": 1,
+                "op": "exists",
+                "path": "approvals",
+                "status": "true"
+              },
+              {
+                "actual": {
+                  "count": 1,
+                  "type": "array"
+                },
+                "clause": "assert",
+                "expected": null,
+                "index": 2,
+                "matched": 0,
+                "op": "exists",
+                "path": "approvals",
+                "status": "false"
+              }
+            ],
+            "unknown": null,
+            "when": "true"
+          },
+          "policy_reason": "assert: true",
+          "stage": "pre_deploy",
+          "status": "pass",
+          "status_detail": null,
+          "status_reason": null
+        },
+        "observed_at": "2026-11-10T09:00:00.000Z",
+        "provenance": {
+          "assertion_source": "server_bundle",
+          "assertion_source_digest": "sha256:4816e525fb8ba357b3528bd1cf7aafa1f3ccc4453749e63a6c8f69274bdb119e",
+          "bundle": {
+            "content_digest": "sha256:18f00c60e409ba79919e117cc88a220d307edc0733ee1177d521c44535c16770",
+            "key_id": "dev-signing-key-vectors",
+            "kind": "server",
+            "tarball_digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162"
+          },
+          "checked_content": {
+            "digest": "sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+            "kind": "container_image",
+            "repository": "docker.io/library/nginx"
+          },
+          "compiled_digest": "sha256:1b936551b122ab027418aeadf79fe5473a12adaf16400ef40e04debdf7eedb3f",
+          "compiler": {
+            "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
+            "contract_version": "0.1.0",
+            "install": "wheel",
+            "version": "1.0.0"
+          },
+          "evaluator": {
+            "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
+            "engine": "opa",
+            "limits": {
+              "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
+              "evaluations_per_process": 64,
+              "max_output_bytes": 1054720,
+              "memory_limit": {
+                "bytes": 536870912,
+                "enforced": false,
+                "kind": "none"
+              },
+              "platform": "darwin-aarch64",
+              "timeout_seconds": 60
+            },
+            "version": "1.23.2"
+          },
+          "executor": {
+            "ci_run_id": "9876543",
+            "provider": "github_actions",
+            "type": "workload"
+          },
+          "input_digest": "sha256:1aa3d408085d0bfbe6826b35947ebd26cfa2001dccc7cfef59e6e43a9b23325f",
+          "run": {
+            "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+            "unit": "root"
+          },
+          "scanner_checks": null,
+          "served_by": "server",
+          "source_commit": "c84e7a1000000000000000000000000000000000"
+        },
+        "subject": {
+          "identities": [
+            {
+              "scheme": "iltero_unit",
+              "scope": null,
+              "value": "root"
+            }
+          ],
+          "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5",
+          "kind": "change"
+        }
+      }
+    },
+    "remove": [],
+    "message": "the pre_deploy stage: the evaluations of a stage are in increasing order of assertion id, version, document digest, subject key and evaluator, with none repeated"
   }
 ]

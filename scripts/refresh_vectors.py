@@ -60,6 +60,7 @@ import json
 import sys
 from collections.abc import Collection
 from pathlib import Path
+from typing import Any
 
 from assertion_applicability_cases import cases as assertion_applicability_cases
 from attached_build_record_vectors import attached_build_record_vectors
@@ -73,6 +74,7 @@ from redaction_vector_cases import redaction_vectors
 from run_list_vector_digests import run_list_vectors
 from scanner_report_vectors import scanner_report_vectors
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast import parse, source_digest, to_json
 from iltero_schemas.canonical import (
     KEYED_PLAN_DIGEST_VERSIONS,
@@ -83,14 +85,18 @@ from iltero_schemas.canonical import (
     canonical_plan_bytes,
     digest,
     digest_of,
+    keyed_addresses_named_in_plan,
     keyed_given_file_digest,
+    keyed_plan_address_digest,
     keyed_plan_digest,
     redacted_plan_digest_of_kept,
 )
+from iltero_schemas.canonical.common.run_digest_key import PLAN_ADDRESS_DIGEST_RULE
 from iltero_schemas.compiler import COMPILER_VERSION, RUNTIME_REGO, compile
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.event import AssuranceEvent
+from iltero_schemas.models.common.fields import ADDRESS_MAX_LENGTH, MAX_RESOURCES
 from iltero_schemas.models.common.served_exceptions import ServedExceptions
 from iltero_schemas.models.common.verification import VerificationReport
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
@@ -115,7 +121,6 @@ from iltero_schemas.vectors.vulnerability_findings_cases import expected_cases
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = ROOT / "src" / "iltero_schemas"
 VECTORS = PACKAGE / "vectors"
-ASSERTION_DIRS = [PACKAGE / "assertions", VECTORS / "assertions"]
 COMPILER_VECTORS = VECTORS / "compiler"
 CANONICAL_VECTORS = VECTORS / "canonical"
 RUN_STATEMENT_VECTORS = VECTORS / "run_statements"
@@ -147,20 +152,52 @@ def _dump(document: object) -> bytes:
     return json.dumps(document, indent=2, ensure_ascii=False).encode("utf-8") + b"\n"
 
 
+def plan_address_vectors() -> dict[str, Any]:
+    """``iac/plan_address_cases.json``: the rule, the message it keys, the limits and one worked address, then the cases
+    with the keyed digests of each case's addresses, or the sentence that refuses its plan, written from the plan; the
+    addresses a case lists are kept as written."""
+    source = CANONICAL_VECTORS / "iac" / "plan_address_cases.json"
+    cases: list[dict[str, Any]] = json.loads(source.read_text(encoding="utf-8"))["cases"]
+    for case in cases:
+        case.pop("keyed_digests", None)
+        case.pop("refused", None)
+        try:
+            case["keyed_digests"] = keyed_addresses_named_in_plan(case["tool"], case["plan"], vector_run_digest_key())
+        except ValueError as error:
+            case["refused"] = str(error)
+    worked = 'module.app.aws_s3_bucket.logs["a"]'
+    message = {"rule": PLAN_ADDRESS_DIGEST_RULE, "tool": "terraform", "address": worked}
+    return {
+        "rule": PLAN_ADDRESS_DIGEST_RULE,
+        "message": "the RFC 8785 canonical JSON of an object with the keys rule, tool and address, keyed as the other "
+        "keyed digests are: HMAC-SHA-256 under the run's digest key, written hmac-sha256:<hex>",
+        "maximum_addresses": MAX_RESOURCES,
+        "maximum_address_length": ADDRESS_MAX_LENGTH,
+        "single_address": {
+            "tool": "terraform",
+            "address": worked,
+            "canonical_message": canonical_bytes(message).decode("utf-8"),
+            "keyed_digest": keyed_plan_address_digest("terraform", worked, vector_run_digest_key()),
+        },
+        "cases": cases,
+    }
+
+
 def compiler_vectors() -> dict[str, bytes]:
     files: dict[str, bytes] = {
         "COMPILER_VERSION": f"{COMPILER_VERSION}\n".encode(),
         "RUNTIME.digest": f"{digest(RUNTIME_REGO.encode('utf-8'))}\n".encode(),
     }
-    for directory in ASSERTION_DIRS:
-        for path in sorted(directory.glob("*.yaml")):
-            assertion = parse(path.read_text(encoding="utf-8"))
-            module = compile(assertion)
-            stem = path.stem
-            files[f"{stem}.ast.json"] = json.dumps(to_json(assertion), indent=2, sort_keys=True).encode() + b"\n"
-            files[f"{stem}.digest"] = f"{source_digest(assertion)}\n".encode()
-            files[f"{stem}.rego"] = module.source
-            files[f"{stem}.rego.digest"] = f"{module.digest}\n".encode()
+    for path in (*SHIPPED_DOCUMENTS.values(), *(VECTORS / "assertions").iterdir()):
+        if not path.name.endswith(".yaml"):
+            continue
+        assertion = parse(path.read_text(encoding="utf-8"))
+        module = compile(assertion)
+        name = path.name.removesuffix(".yaml")
+        files[f"{name}.ast.json"] = json.dumps(to_json(assertion), indent=2, sort_keys=True).encode() + b"\n"
+        files[f"{name}.digest"] = f"{source_digest(assertion)}\n".encode()
+        files[f"{name}.rego"] = module.source
+        files[f"{name}.rego.digest"] = f"{module.digest}\n".encode()
     return files
 
 
@@ -206,6 +243,7 @@ def canonical_vectors() -> dict[str, bytes]:
             case["refused"] = str(error)
     return {
         "cases.json": _dump(cases),
+        "iac/plan_address_cases.json": _dump(plan_address_vectors()),
         "iac/plan_digest_cases.json": _dump(document),
         "given_file_digest_cases.json": _dump(given_files),
         "assertion_set_cases.json": _dump(sets),

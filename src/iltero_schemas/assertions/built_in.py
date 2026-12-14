@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from iltero_schemas.assertions.paths import ASSERTIONS, BUILT_IN_DOCUMENTS
+from iltero_schemas.assertions.paths import BUILT_IN_DOCUMENTS, SHIPPED_DOCUMENTS
 from iltero_schemas.ast import parse_document
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.ast.nodes import Assertion
@@ -46,11 +46,7 @@ def _shipped(text: str) -> tuple[str, ShippedAssertion]:
 
 # Every assertion this package ships, by the id its document gives, and the built-ins among them.
 SHIPPED_ASSERTIONS: Mapping[str, ShippedAssertion] = MappingProxyType(
-    dict(
-        _shipped(path.read_text(encoding="utf-8"))
-        for path in sorted(ASSERTIONS.iterdir(), key=lambda path: path.name)
-        if path.name.endswith(".yaml")
-    )
+    dict(_shipped(path.read_text(encoding="utf-8")) for path in SHIPPED_DOCUMENTS.values())
 )
 BUILT_INS: Mapping[str, ShippedAssertion] = MappingProxyType(
     {assertion_id: SHIPPED_ASSERTIONS[assertion_id] for assertion_id in BUILT_IN_DOCUMENTS}

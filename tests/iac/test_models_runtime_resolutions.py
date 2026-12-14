@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.change_types.iac import runtime_check
@@ -39,7 +40,7 @@ from iltero_schemas.models.providers.aws import AwsAccountsRead, AwsReadIdentity
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.common.test_models_event import _at
-from tests.conftest import ACCOUNT, ARNS, STARTER_ASSERTIONS, VECTORS
+from tests.conftest import ACCOUNT, ARNS, VECTORS
 from tests.iac.identity_resolution import CASES, arn_of, identity_of
 from tests.iac.runtime_records import runtime_record
 
@@ -190,9 +191,7 @@ def test_an_identity_read_from_an_aws_account_is_an_arn_as_the_vector_says(case:
 
 TRACKED = "iac/tracked_run_runtime_check"
 ID = "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED"
-ASSERTION = TechnicalAssertion.model_validate(
-    load_document((STARTER_ASSERTIONS / f"{ID}.yaml").read_text(encoding="utf-8"))
-)
+ASSERTION = TechnicalAssertion.model_validate(load_document(SHIPPED_DOCUMENTS[ID].read_text(encoding="utf-8")))
 TARGET = ASSERTION.spec.target
 READ_AT = "2026-12-04T21:06:49.000Z"
 GAPS = "stages.runtime.coverage.gaps"
@@ -209,9 +208,7 @@ def _files(name: str, document: dict[str, Any]) -> Any:
 
 
 def test_a_selected_type_the_kind_table_does_not_hold_takes_every_identifier_of_an_unknown_kind() -> None:
-    text = (
-        (STARTER_ASSERTIONS / f"{ID}.yaml").read_text(encoding="utf-8").replace("aws_db_instance", "aws_unknown_thing")
-    )
+    text = SHIPPED_DOCUMENTS[ID].read_text(encoding="utf-8").replace("aws_db_instance", "aws_unknown_thing")
     unknown = TechnicalAssertion.model_validate(load_document(text))
     queue = "arn:" + f"aws:sqs:us-east-1:{ACCOUNT}:a-queue"
     database = "arn:" + f"aws:rds:us-east-1:{ACCOUNT}:db:a-database"
@@ -222,6 +219,32 @@ def test_a_selected_type_the_kind_table_does_not_hold_takes_every_identifier_of_
     )
     assert named_of_a_selected_type(unknown.spec.target, reading) == [queue]
     assert named_of_a_selected_type(ASSERTION.spec.target, reading) == [database]
+
+
+@pytest.mark.parametrize(
+    ("resource_types", "named"),
+    [
+        (["aws_iam_user"], ["a-queue"]),
+        (["aws_dynamodb_table"], ["a-queue"]),
+        (["aws_db_instance", "aws_iam_user"], ["a-database", "a-queue"]),
+    ],
+)
+def test_a_selected_kind_with_no_identifier_rule_takes_every_identifier_of_an_unknown_kind(
+    resource_types: list[str], named: list[str]
+) -> None:
+    document = load_document(SHIPPED_DOCUMENTS[ID].read_text(encoding="utf-8"))
+    for selector in document["spec"]["target"]["resources"]:
+        selector["resource_types"] = resource_types
+    target = TechnicalAssertion.model_validate(document).spec.target
+    queue = "arn:" + f"aws:sqs:us-east-1:{ACCOUNT}:a-queue"
+    database = "arn:" + f"aws:rds:us-east-1:{ACCOUNT}:db:a-database"
+    reading = ProwlerReading(
+        read_at=READ_AT,
+        covers=AwsAccountsRead(provider="aws", accounts=[ACCOUNT], regions=["us-east-1"]),
+        resource_arns=[database, queue],
+    )
+    found = named_of_a_selected_type(target, reading)
+    assert sorted(arn.rsplit(":", 1)[1] for arn in found) == named
 
 
 def test_a_possibly_managed_resource_of_a_selected_type_is_counted_through_the_units_entry() -> None:

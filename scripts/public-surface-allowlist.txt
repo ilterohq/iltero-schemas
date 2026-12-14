@@ -4,3 +4,6 @@
 # or tests/.
 # The example access key id from Amazon Web Services' own documentation, in the raw plan vectors.
 AKIAIOSFODNN7EXAMPLE
+# The start of every signature made with the test key dev-signing-key-vectors, in the sample bundles: the text of its
+# header, which holds no secret. A signature made with any other key still fails.
+eyJhbGciOiJFUzI1NiIsImtpZCI6ImRldi1zaWduaW5nLWtleS12ZWN0b3JzIiwidHlwIjoiSldUIn0.eyJ

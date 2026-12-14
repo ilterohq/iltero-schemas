@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from iltero_schemas.assertions.paths import ASSERTIONS
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.models.common.assertion import Stage
@@ -69,8 +69,7 @@ ASSERTION_DOCUMENTS: dict[str, Any] = {
     digest_of(document): document
     for document in (
         load_document(path.read_text(encoding="utf-8"))
-        for directory in (ASSERTIONS, VECTORS / "assertions")
-        for path in directory.iterdir()
+        for path in (*SHIPPED_DOCUMENTS.values(), *(VECTORS / "assertions").iterdir())
         if path.name.endswith(".yaml")
     )
 }
@@ -322,14 +321,15 @@ def test_a_stage_that_kept_no_report_reads_its_scanner_requirements_gaps_against
 
 def test_no_scanner_report_is_never_given_beside_a_scanner_requirements_gap() -> None:
     record = copy.deepcopy(REQUIRED)
-    gap = record["events"][_not_run_indexes(record)[0]]
-    explained = copy.deepcopy(gap)
+    at = _not_run_indexes(record)[0]
+    explained = copy.deepcopy(record["events"][at])
     explained["evaluation"]["status_reason"] = "no_scanner_report"
     explained["provenance"].update(evaluator=None, scanner_checks=None)
-    record["events"].append(explained)
+    # An evaluation no evaluator ran is listed after the evaluations of the checkov scanner and before those of opa.
+    record["events"].insert(at - 1, explained)
     problems = _problems(record, kept_files(REQUIRED))
     assert [
-        f"events.{len(record['events']) - 1}.evaluation",
+        f"events.{at - 1}.evaluation",
         "is no_scanner_report although its stage names trivy in a scanner requirement",
     ] in (problems)
 

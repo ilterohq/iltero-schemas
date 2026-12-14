@@ -32,6 +32,8 @@ KEYED_DIGEST_PREFIX: Final = "hmac-sha256:"
 # The rules a keyed digest is made under, named in the message so a value made under one is never another's.
 KEYED_PLAN_DIGEST_RULE: Final = "iltero.plan_digest"
 GIVEN_FILE_DIGEST_RULE: Final = "iltero.given_file_digest"
+# The rule of the keyed digest of one resource address a plan names; its version is in the name.
+PLAN_ADDRESS_DIGEST_RULE: Final = "iltero.plan_address_digest.v1"
 # The rules of a plan's and a state's digest in a run the tool opened, plain digests of the redacted plan or state,
 # named the same way.
 REDACTED_PLAN_DIGEST_RULE: Final = "iltero.redacted_plan_digest"

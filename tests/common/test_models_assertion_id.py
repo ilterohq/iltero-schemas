@@ -6,6 +6,7 @@ from typing import get_args
 
 import pytest
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.models.common.assertion import TargetKind
 from iltero_schemas.models.common.assertion_id import (
     ASSERTION_ID_MAX_LENGTH,
@@ -19,7 +20,6 @@ from iltero_schemas.models.common.assertion_id import (
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_SEGMENT, COMMON_SEGMENT, ChangeTypeName
 from iltero_schemas.models.iac.scanner_check_mapping import MappingMetadata
 from iltero_schemas.scanner_check_mappings import STARTER_MAPPING_ID
-from tests.conftest import STARTER_ASSERTIONS
 
 
 def test_every_change_type_has_one_segment_of_its_own() -> None:
@@ -33,7 +33,7 @@ def test_every_target_kind_has_its_scope_and_its_id_name() -> None:
 
 
 def test_every_starter_id_names_a_change_type_segment_and_a_target_kind() -> None:
-    ids = sorted(path.stem for path in STARTER_ASSERTIONS.glob("*.yaml"))
+    ids = sorted(SHIPPED_DOCUMENTS)
     assert ids and all(i.split(".")[1] in {*CHANGE_TYPE_SEGMENT.values(), COMMON_SEGMENT} for i in ids)
     assert all(i.split(".")[2] in {kind.value.upper() for kind in TargetKind} for i in ids)
 

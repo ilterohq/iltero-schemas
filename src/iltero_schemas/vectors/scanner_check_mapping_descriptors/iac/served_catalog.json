@@ -149,7 +149,7 @@
         },
         {
           "assertion": {
-            "digest": "sha256:5c20029daebe59249c73d94b664db819ea6daeba9b3d752c42bd27784b6205ac",
+            "digest": "sha256:b80d06281a82ccab590cf3d7531767b23b7b5c7d8dcdb9f15458fa3fa7b5e0e0",
             "id": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
             "version": "1.0.0"
           },
@@ -313,8 +313,8 @@
       ]
     }
   },
-  "digest": "sha256:a4cae2e115d27d17876e86fdc29b2fd001d2cbc3fd9afb1761d69a9894c4f3c1",
+  "digest": "sha256:7e61d12e103c11ca260f944949eaefe16d2e3573eda60ad93e7605fbbf7dfb99",
   "key_id": "dev-scanner-check-mapping-vectors",
   "algorithm": "ES256",
-  "signature": "F1VJjmH6hSYvrGopOjTQGiVz-OES-6HN-JK2Dn-QSqpeDgEMNyaeblGbWBY5z-8A5QJy5wt2dSm5hxw9mCtf1A"
+  "signature": "qMRkuCDs2haI00e9RHZZe3sFJClC8wjYe84go2ne-blmnfEBr4zGfRUOp__FXpC6AH2CVm4sJb1TCsxJMP1GxQ"
 }

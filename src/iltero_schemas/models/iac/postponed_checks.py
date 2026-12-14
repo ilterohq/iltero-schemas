@@ -80,6 +80,12 @@ class PostponedCheck(StrictModel):
 PostponedChecks = Annotated[list[PostponedCheck], Field(max_length=MAX_RESOURCES)]
 
 
+def sorted_postponed_checks(checks: Iterable[PostponedCheck]) -> list[PostponedCheck]:
+    """``checks`` in the order a plan stage lists them: by assertion id, version, document digest and subject key,
+    each compared as text."""
+    return sorted(checks, key=lambda check: check.key)
+
+
 def postponable(assertion: Assertion, activity: ActivityName) -> bool:
     """Whether a check of ``assertion`` may be postponed until after the deployment: it has a condition, is about a
     resource at plan, and reads only what a post-verify input about a resource holds."""
@@ -161,6 +167,10 @@ def check_postponed_checks(car: CAR) -> None:
         # A check left off the list stays unknown at plan and holds its gate: the list may be shorter, never longer.
         if not {check.key for check in listed} <= set(found) or len({check.key for check in listed}) != len(listed):
             raise ValueError("the plan stage lists, once each, only checks it may postpone")
+        if listed != sorted_postponed_checks(listed):
+            raise ValueError(
+                "the plan stage lists its postponed checks in order of assertion id, version, digest and subject"
+            )
         for check in listed:
             event, path = found[check.key]
             if check.plan_digest != content_digest(event.provenance.checked_content) or check.path != path:

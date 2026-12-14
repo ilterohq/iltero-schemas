@@ -18,7 +18,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from iltero_schemas.assertions import ASSERTIONS
+from iltero_schemas.assertions import SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.bundle.build import member
 from iltero_schemas.canonical import canonical_bytes
@@ -249,15 +249,14 @@ NAMING_ANOTHER_DOCUMENT = {
 
 def test_every_evaluation_in_a_record_vector_names_the_shipped_assertion_as_it_is() -> None:
     shipped = {}
-    for path in ASSERTIONS.iterdir():
-        if path.name.endswith(".yaml"):
-            assertion = member(path.read_text(encoding="utf-8"))
-            shipped[assertion.id] = (
-                assertion.version,
-                assertion.digest,
-                assertion.source_digest,
-                assertion.compiled_digest,
-            )
+    for path in SHIPPED_DOCUMENTS.values():
+        assertion = member(path.read_text(encoding="utf-8"))
+        shipped[assertion.id] = (
+            assertion.version,
+            assertion.digest,
+            assertion.source_digest,
+            assertion.compiled_digest,
+        )
     # Every record as its case changes it, so an event a case changes to another assertion is checked too.
     events = [e for p in RECORD_FILES for e in _events(_read(p))]
     for cases in (RECORD_INVALID_CASES, RECORD_VALID_CASES, RECORD_INTEGRITY_FAILED_CASES):
@@ -279,7 +278,7 @@ def test_every_evaluation_in_a_record_vector_names_the_shipped_assertion_as_it_i
 
 
 def test_a_record_vector_lists_the_shipped_assertion_files() -> None:
-    shipped = {p.name.removesuffix(".yaml"): p.read_bytes() for p in ASSERTIONS.iterdir() if p.name.endswith(".yaml")}
+    shipped = {assertion_id: path.read_bytes() for assertion_id, path in SHIPPED_DOCUMENTS.items()}
     for path in RECORD_FILES:
         record = json.loads(path.read_text(encoding="utf-8"))
         for ref in record["evidence_refs"]:

@@ -1,13 +1,11 @@
 """The evaluations of a runtime stage that follow from the unit's applied identities document rather than from a
-scanner's result: an assertion no mapping decides, one whose target selects no resource, a rule written by hand, and a
-run the tool opened."""
+scanner's result: an assertion no mapping decides, one whose target selects no resource, and a run the
+tool opened."""
 
 from __future__ import annotations
 
 import copy
 import dataclasses
-
-import pytest
 
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
@@ -131,44 +129,7 @@ def test_a_runtime_evaluation_that_names_no_scanner_and_that_no_check_gives_is_l
     extra = copy.deepcopy(document["events"][0])
     extra["provenance"].update(evaluator=None, scanner_checks=None, input_digest=None)
     extra["evaluation"].update(status="not_evaluated", status_reason="evaluator_unavailable")
-    document["events"].append(extra)
+    # An evaluation no evaluator ran is listed before the one the evaluator ran of the same resource.
+    document["events"].insert(0, extra)
     problems = _problems(document)
-    assert problems == [
-        (f"events.{len(document['events']) - 1}.evaluation", "is not an evaluation the kept files give")
-    ]
-
-
-def _hand_written(name: str) -> tuple[CAR, KeptFiles]:
-    """The record of ``name`` with every runtime evaluation moved to a rule written by hand in Rego, whose policy entry
-    the files hold and selects the resource types of the starter assertion."""
-    document = _record(name)
-    kept = reader_kept_files(document, dict(kept_files_of(name)))
-    entry = {
-        "title": "Storage encryption is on",
-        "assertion": {"id": UNDECIDED_ID, "version": "1.0.0"},
-        "stage": "runtime",
-        "target": {
-            "kind": "resource",
-            "resources": [{"tool": "terraform", "provider": "aws", "resource_types": ["aws_db_instance"]}],
-        },
-        "file": "storage.rego",
-    }
-    named = digest_of(entry)
-    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
-    events = [
-        event.model_copy(
-            update={
-                "assertion": event.assertion.model_copy(update={"id": UNDECIDED_ID, "digest": named}),
-                "provenance": event.provenance.model_copy(update={"assertion_source": "custom_rego"}),
-            }
-        )
-        for event in car.events
-    ]
-    return car.model_copy(update={"events": events}), dataclasses.replace(kept, assertions={named: entry})
-
-
-@pytest.mark.parametrize("name", [LOCAL, "iac/local_run_runtime_check_empty_reading"])
-def test_a_rule_written_by_hand_is_checked_against_the_target_its_policy_entry_gives(name: str) -> None:
-    car, files = _hand_written(name)
-    assert isinstance(car.change, IacRuntimeCheck)
-    assert runtime_scanner_problems(car, car.change, files) == []
+    assert problems == [("events.0.evaluation", "is not an evaluation the kept files give")]

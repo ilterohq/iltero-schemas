@@ -8,7 +8,9 @@ start.
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import TypeAlias
 
 from iltero_schemas.redaction.common.words import key_is_shaped_like_a_credential
@@ -37,6 +39,18 @@ class PathPattern:
             (isinstance(actual, int) if wanted is None else wanted == actual)
             for wanted, actual in zip(self.segments, relative, strict=True)
         )
+
+
+# The attributes that hold one value twice: AWS resources list their tags in ``tags``, and again in ``tags_all`` beside
+# the provider's default tags.
+COPIED_ATTRIBUTES: Mapping[str, str] = MappingProxyType({"tags": "tags_all", "tags_all": "tags"})
+
+
+def path_of_copy(relative: TreePath) -> TreePath | None:
+    """Where the value at ``relative``, a path under a resource's values, is held a second time, or None when its
+    attribute has no copy."""
+    copy = COPIED_ATTRIBUTES.get(relative[0]) if relative and isinstance(relative[0], str) else None
+    return None if copy is None else (copy, *relative[1:])
 
 
 def parse_path(text: str) -> PathPattern:

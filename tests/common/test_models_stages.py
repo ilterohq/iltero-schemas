@@ -26,6 +26,7 @@ from tests.records import (
     THROUGH_PRE_DEPLOY,
     VERIFIED,
     add_built_in,
+    in_event_order,
     stage_record,
 )
 from tests.records import set_path as _set
@@ -77,11 +78,20 @@ POST_VERIFY = {"post_verify": _stage("post_verify")}
         (
             stage_record(
                 out_of_scope=[
+                    {"stage": "post_deploy", "reason": "not_supported", "declared_in": None},
+                    {"stage": "post_verify", "reason": "project_config", "declared_in": PROJECT_CONFIG},
+                ]
+            ),
+            "a stage is expected or not in scope, never both",
+        ),
+        (
+            stage_record(
+                out_of_scope=[
                     {"stage": "post_verify", "reason": "project_config", "declared_in": PROJECT_CONFIG},
                     {"stage": "post_deploy", "reason": "not_supported", "declared_in": None},
                 ]
             ),
-            "a stage is expected or not in scope, never both",
+            "the stages not in scope are listed in the order the stages run",
         ),
         (
             stage_record(expected_stages=["plan", "pre_deploy", "post_deploy"], out_of_scope=[]),
@@ -122,7 +132,9 @@ POST_VERIFY = {"post_verify": _stage("post_verify")}
             "grouped by stage, in the order the stages run",
         ),
         (
-            served_stage_record(CHECKED_PRE_DEPLOY, events=[*RECORD["events"], _moved_event(-1, "pre_deploy")]),
+            in_event_order(
+                served_stage_record(CHECKED_PRE_DEPLOY, events=[*RECORD["events"], _moved_event(-1, "pre_deploy")])
+            ),
             "an assertion is evaluated by one stage only",
         ),
         (
@@ -145,6 +157,7 @@ POST_VERIFY = {"post_verify": _stage("post_verify")}
         "runtime expected",
         "a stage named not in scope twice",
         "a stage both expected and not in scope",
+        "stages not in scope out of order",
         "a lifecycle stage not accounted for",
         "verified before deployed",
         "another plan's resources",

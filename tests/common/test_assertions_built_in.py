@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from iltero_schemas.assertions import BUILT_IN_IDS, BUILT_INS, SHIPPED_ASSERTIONS
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast import parse
-from tests.conftest import STARTER_ASSERTIONS
 
 
 def test_every_shipped_assertion_is_named_by_its_documents_id_and_file() -> None:
-    by_document = {parse(path.read_text(encoding="utf-8")).id: path.stem for path in STARTER_ASSERTIONS.glob("*.yaml")}
-    assert all(assertion_id == stem for assertion_id, stem in by_document.items())
+    by_document = {parse(path.read_text(encoding="utf-8")).id: name for name, path in SHIPPED_DOCUMENTS.items()}
+    assert all(assertion_id == name for assertion_id, name in by_document.items())
     assert set(SHIPPED_ASSERTIONS) == set(by_document)
 
 

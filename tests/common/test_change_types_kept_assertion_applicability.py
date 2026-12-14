@@ -23,7 +23,7 @@ CASES: dict[str, dict[str, Any]] = {
 }
 # The events of the postponed-and-settled record that name its assertion: the plan stage's and the post-verify stage's
 # settling of the check the plan stage postponed.
-EVENTS = [0, 3]
+EVENTS = [0, 2]
 
 
 def _problems(name: str) -> list[tuple[str, str]]:
@@ -76,6 +76,6 @@ def test_an_event_of_a_rule_written_by_hand_in_rego_whose_policy_entry_is_not_gi
     assert _problems("iac_record_whose_hand_written_rule_has_no_policy_entry_given") == expected
 
 
-def test_an_event_of_a_rule_written_by_hand_in_rego_for_a_stage_its_activity_has_no_check_at_is_listed() -> None:
-    problems = _problems("iac_record_whose_hand_written_rule_names_a_stage_its_activity_has_no_check_at")
-    assert problems == [("events.0.assertion.id", ASSERTION_NOT_EVALUATED_BY_THE_ACTIVITY)]
+def test_an_event_of_a_rule_written_by_hand_in_rego_for_the_runtime_stage_has_no_valid_policy_entry() -> None:
+    problems = _problems("iac_record_whose_hand_written_rule_has_a_policy_entry_for_the_runtime_stage")
+    assert problems == [("events.0.assertion", ASSERTION_NOT_GIVEN)]

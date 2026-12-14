@@ -2883,6 +2883,126 @@
     },
     {
       "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_ADDRESS_RANGES",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_ADDRESS_RANGES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_ADDRESS_RANGES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_ADDRESS_RANGES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_ADDRESS_RANGES",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_HIDDEN_ELEMENTS",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_HIDDEN_ELEMENTS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_HIDDEN_ELEMENTS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_HIDDEN_ELEMENTS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_HIDDEN_ELEMENTS",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
       "assertion": "VEC.IAC.RESOURCE.VEC.THING.OPS_MEMBERSHIP",
       "applies": true,
       "applies_at": {

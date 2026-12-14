@@ -8,8 +8,9 @@ for no deployment of the environment. It names the environment it read, and the 
 reading (``CheckedDeployedResources``). Its checks give no result that an exception covers.
 
 A runtime stage lists at most ``MAX_RUNTIME_EVENTS`` evaluations. A reading that holds more is cut short at exactly
-that many, in a fixed order (``cut_short_order``), and the stage says so in its ``truncated`` marker,
-which also makes its verdict incomplete. The same bound holds for the resolutions the record lists.
+that many, those the fixed order ``cut_short_order`` puts first, and the stage says so in its ``truncated`` marker,
+which also makes its verdict incomplete. The evaluations it keeps are listed in the order every stage lists them in
+(``models.common.event_order``). The same bound holds for the resolutions the record lists.
 
 The reading covers a whole environment, so the record keeps only what resolves to its own unit: for each resource of the
 reading that is the identifier a tracked change bound to a resource of the unit (``RuntimeResolution``), and the applied
@@ -54,7 +55,7 @@ from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
 from iltero_schemas.models.common.verification_states import first_problem_detail
 from iltero_schemas.models.iac.applied_identities import AppliedIdentitiesList, check_applied_identities
 from iltero_schemas.models.iac.drift_check import RuntimeDriftCheck
-from iltero_schemas.models.iac.runtime_cut_short import CUT_SHORT_REASON, cut_short_for_evaluations, cut_short_order
+from iltero_schemas.models.iac.runtime_cut_short import CUT_SHORT_REASON, cut_short_for_evaluations
 from iltero_schemas.models.iac.runtime_drift_check import check_runtime_drift_check, runtime_drift_check_results
 from iltero_schemas.models.iac.runtime_resolutions import (
     BOTH_CUT_SHORT_REASON,
@@ -137,8 +138,7 @@ def _checked_content(car: CAR) -> CheckedDeployedResources:
 def runtime_events_problem(events: Sequence[AssuranceEvent], cut_short: Truncated) -> str | None:
     """Why the evaluations a runtime stage lists, and whether it says it was cut short, do not hold together, or None.
 
-    A stage lists at most ``MAX_RUNTIME_EVENTS`` evaluations, and one that lists that many lists them in the order of
-    ``cut_short_order``, however it says its lists were cut short. One cut short for its evaluations (the reason
+    A stage lists at most ``MAX_RUNTIME_EVENTS`` evaluations. One cut short for its evaluations (the reason
     ``evaluations_over_the_limit`` or ``evaluations_and_resolutions_over_the_limit``) lists exactly that many and names
     the limit; one not cut short, or cut short for its resolutions alone, names no more than the limit allows."""
     listed = len(events)
@@ -159,13 +159,6 @@ def runtime_events_problem(events: Sequence[AssuranceEvent], cut_short: Truncate
             return (
                 f"a runtime stage that was cut short lists exactly {MAX_RUNTIME_EVENTS} evaluations, its limit, "
                 f"for the reason {CUT_SHORT_REASON}"
-            )
-    if listed == MAX_RUNTIME_EVENTS:
-        keys = [cut_short_order(event) for event in events]
-        if keys != sorted(keys):
-            return (
-                "a runtime stage that lists as many evaluations as its limit lists its evaluations in the order the "
-                "contract fixes: by status, assertion id, subject and evaluator"
             )
     return None
 
@@ -291,6 +284,8 @@ def _check_record(car: CAR) -> None:
         raise ValueError(problem)
     if any(isinstance(event.provenance.evaluator, OpaEvaluator) for event in runtime):
         raise ValueError("a runtime evaluation names a scanner or no evaluator, never the policy engine")
+    if any(event.provenance.assertion_source == "custom_rego" for event in runtime):
+        raise ValueError("a runtime check evaluates no rule written by hand in Rego: it runs no policy engine")
     if stage.execution.evaluator is not None:
         raise ValueError("the runtime stage ran no policy engine, so it names no evaluator")
     check_runtime_drift_check(car, body)

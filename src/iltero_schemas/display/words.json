@@ -180,6 +180,13 @@
           "placeholders": []
         }
       },
+      "not_an_address_range": {
+        "group": "input_incomplete",
+        "sentence": {
+          "text": "A value it reads as an address range is not one, so nothing shows which addresses it names. Write it as an address with a slash and the number of bits, such as 10.0.0.0/8.",
+          "placeholders": []
+        }
+      },
       "not_reported_by_tool": {
         "group": "not_supplied",
         "sentence": {
@@ -1571,7 +1578,7 @@
           "state": "claimed_by_record",
           "reason": "redacted_plan_only",
           "sentence": {
-            "text": "The record compared just the digests of the redacted plans, so hidden values were not compared; only the record says so.",
+            "text": "The record compared only the digests of the redacted plans, and they match. Hidden values, such as provider settings and variable values, were not compared; only the record says so.",
             "placeholders": []
           }
         }

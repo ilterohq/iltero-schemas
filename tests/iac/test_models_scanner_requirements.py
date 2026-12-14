@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.models.common.assertion import TechnicalAssertion
 from iltero_schemas.models.common.scanners import ScannerRequirement
 from iltero_schemas.models.iac.scanner_requirements import MAPS_NOTHING, scanner_requirement_problems
 from iltero_schemas.scanner_check_mappings.iac.shipped import SHIPPED_MAPPING
-from tests.conftest import STARTER_ASSERTIONS
 
 ASSERTIONS = [
     TechnicalAssertion.model_validate(load_document(path.read_text(encoding="utf-8")))
-    for path in sorted(STARTER_ASSERTIONS.glob("*.yaml"))
+    for path in SHIPPED_DOCUMENTS.values()
 ]
 
 

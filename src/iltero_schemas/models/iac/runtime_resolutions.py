@@ -39,6 +39,7 @@ from iltero_schemas.models.iac.identity_resolution import (
     ReadIdentity,
     identity_key,
     index_applied_documents,
+    kind_an_identifier_tells,
     resolve_in_index,
 )
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
@@ -182,10 +183,11 @@ def check_resolved_subjects(
 
 def named_of_a_selected_type(target: Target, reading: ProwlerReading) -> list[str]:
     """The identifiers the reading names of a kind ``target`` selects, whether or not they resolve. A type
-    the kind table does not hold has no kind: an identifier whose kind the contract does not know is then taken for one
-    of it, so the stage is never taken for complete for want of knowing."""
+    the kind table does not hold has no kind, and neither has a kind its provider's identifiers have no rule for: an
+    identifier whose kind the contract does not know is then taken for one of it, so the stage is never taken for
+    complete for want of knowing."""
     kinds = {
-        kind_of(selector.tool, selector.provider, resource_type)
+        kind_an_identifier_tells(selector.provider, kind_of(selector.tool, selector.provider, resource_type))
         for selector in target.resources or []
         if isinstance(selector, ToolSelector)
         for resource_type in selector.resource_types

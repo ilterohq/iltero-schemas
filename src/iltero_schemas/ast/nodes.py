@@ -34,12 +34,15 @@ class Operator(StrEnum):
     IN = "in"
     NOT_IN = "not_in"
     CONTAINS = "contains"
+    INCLUDES_ADDRESS_RANGE_AT_LEAST_AS_WIDE_AS = "includes_address_range_at_least_as_wide_as"
 
 
 ORDERING_OPERATORS = frozenset(
     {Operator.GREATER_THAN, Operator.GREATER_THAN_OR_EQUAL, Operator.LESS_THAN, Operator.LESS_THAN_OR_EQUAL}
 )
 LIST_OPERATORS = frozenset({Operator.IN, Operator.NOT_IN})
+# The operator whose operand is the two limits of an address range, IPv4 first, then IPv6.
+ADDRESS_RANGE_OPERATOR = Operator.INCLUDES_ADDRESS_RANGE_AT_LEAST_AS_WIDE_AS
 # The operators that may compare with null: whether a value is null, or is not.
 NULL_OPERATORS = frozenset({Operator.EQUAL, Operator.NOT_EQUAL})
 
@@ -60,8 +63,8 @@ class Path:
 
 @dataclass(frozen=True)
 class Literal:
-    """A constant operand: one scalar, null for ``equal`` / ``not_equal``, or a list of scalars for ``in`` /
-    ``not_in``."""
+    """A constant operand: one scalar, null for ``equal`` / ``not_equal``, a list of scalars for ``in`` / ``not_in``,
+    or the two limits of ``includes_address_range_at_least_as_wide_as``."""
 
     value: Scalar | tuple[Scalar, ...] | None
 

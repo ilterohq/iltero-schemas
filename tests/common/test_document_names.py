@@ -14,6 +14,7 @@ from typing import Any, get_args
 import pytest
 from pydantic import BaseModel, ValidationError
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.models.common.assertion import TechnicalAssertion
 from iltero_schemas.models.common.base import API_VERSION
@@ -31,7 +32,7 @@ from iltero_schemas.models.iac.scanner_observations import ScannerObservations
 from iltero_schemas.trust import OPERATOR_TRUST_FILE_KIND, TRUST_FILE_KIND
 from tests.common.test_models_bundle import DESCRIPTOR
 from tests.common.test_models_policy_source import CHANGE, _source
-from tests.conftest import STARTER_ASSERTIONS, VECTORS
+from tests.conftest import VECTORS
 from tests.exceptions import FILE
 
 
@@ -54,9 +55,7 @@ DOCUMENTS: list[tuple[type[BaseModel], dict[str, Any], str]] = [
     (ScannerCheckMapping, _vector("scanner_check_mappings/iac/payments.json"), "iltero.io/v1"),
     (
         TechnicalAssertion,
-        load_document(
-            (STARTER_ASSERTIONS / "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED.yaml").read_text(encoding="utf-8")
-        ),
+        load_document(SHIPPED_DOCUMENTS["ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED"].read_text(encoding="utf-8")),
         "iltero.io/v1",
     ),
     (BundleDescriptor, DESCRIPTOR, "iltero.io/assertion-bundle/v1"),

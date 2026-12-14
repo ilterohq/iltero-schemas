@@ -32,6 +32,7 @@ from iltero_schemas.models.common.assertion import (
     VERSION_PATTERN,
     ProcessTarget,
     ResourceTarget,
+    Stage,
     Target,
     check_target,
 )
@@ -86,6 +87,10 @@ class PolicyEntry(StrictModel):
             raise ValueError("a hand-written policy names no resources: no compiler writes its scope guard")
         # A hand-written policy is a project's own: its assertion is never one of Iltero's.
         check_project_id(self.assertion.id)
+        if self.stage is Stage.RUNTIME:
+            raise ValueError(
+                "a hand-written policy is never for the runtime stage: a runtime check runs no policy engine"
+            )
         change_type = change_type_of_id(self.assertion.id)
         provider = self.target.resources[0].provider if isinstance(self.target, ResourceTarget) else None
         check_assertion_id(self.assertion.id, change_type, self.target.kind, provider)

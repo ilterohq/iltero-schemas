@@ -46,7 +46,7 @@ from iltero_schemas.models.common.fields import (
     check_server_bundle,
     plain_text,
 )
-from iltero_schemas.models.common.subjects import check_subject
+from iltero_schemas.models.common.subjects import check_identities_order, check_subject
 from iltero_schemas.models.iac.scanner_evaluator import (
     NO_RESULT_IN_THE_REPORT,
     NO_RESULT_OF_THE_MAPPED_CHECKS,
@@ -88,6 +88,7 @@ STATUS_REASONS: dict[str, frozenset[str]] = {
             "redacted",
             "path_missing",
             "not_a_list",
+            "not_an_address_range",
             "unspecified",
             "not_supplied_by_the_server",
             "not_reported_by_tool",
@@ -449,6 +450,7 @@ class AssuranceEvent(StrictModel):
         if subject.key is not None:
             stage, unit = self.evaluation.stage.value, self.provenance.run.unit
             check_subject(subject.kind, subject.key, subject.identities, stage, unit)
+            check_identities_order(subject.identities)
         if no_subject and self.provenance.input_digest is not None:
             raise ValueError("no input was built when no subject was in scope")
         if self.evaluation.status in POLICY_STATUSES and not no_subject and self.provenance.input_digest is None:

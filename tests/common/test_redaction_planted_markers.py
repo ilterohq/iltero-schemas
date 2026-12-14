@@ -16,7 +16,7 @@ from iltero_schemas.redaction.common.planted_markers import refuse_planted_marke
 from iltero_schemas.redaction.common.policy import BUILT_IN_REDACTION_POLICY
 from iltero_schemas.redaction.iac.plan import redact_plan
 from iltero_schemas.redaction.iac.state import redact_state
-from iltero_schemas.redaction.iac.terraform import plan_marks_and_anchors
+from iltero_schemas.redaction.iac.terraform import plan_reading
 from tests.conftest import VECTORS
 
 REDACTED = {"__redacted": True, "reason": "declared_sensitive", "present": True, "type": "string"}
@@ -61,7 +61,7 @@ def test_a_raw_input_holding_a_marker_is_refused_while_a_redacted_copy_holding_m
         redact_plan("terraform", planted["plan"], BUILT_IN_REDACTION_POLICY)
     kept_plan = _case("plan", "terraform_plan_with_each_kind_of_mark")["kept_plan"]
     assert "__redacted" in json.dumps(kept_plan) and "__unknown" in json.dumps(kept_plan)
-    plan_marks_and_anchors(kept_plan)
+    plan_reading(kept_plan)
     redacted_plan_digest_of_kept("terraform", kept_plan)
     state = _case("state", "terraform_state_holding_a_planted_unknown_marker")["state"]
     with pytest.raises(RedactionError, match="the state holds an object at values.root_module.resources"):
@@ -83,4 +83,4 @@ def test_the_path_before_a_credential_key_is_shared_by_both_refusals() -> None:
     assert path_before_credential_key(("tags", "irk_fakekeyvalue00160000", "x")) == ("tags",)
     assert path_before_credential_key(("tags", "owner")) is None
     with pytest.raises(RedactionError, match="an object key at tags is shaped like a credential"):
-        redact({"tags": {"irk_fakekeyvalue00160000": "x"}}, [], BUILT_IN_REDACTION_POLICY, subject="vector")
+        redact({"tags": {"irk_fakekeyvalue00160000": "x"}}, [], BUILT_IN_REDACTION_POLICY, subject="vector", names=())

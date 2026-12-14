@@ -7,8 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from iltero_schemas.assertions.built_in import SHIPPED_ASSERTIONS
-from iltero_schemas.assertions.paths import ASSERTIONS
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast import parse
 from iltero_schemas.change_types import ACTIVITIES, evaluates_assertion, evaluates_assertion_at
 from iltero_schemas.models.common.assertion import Stage
@@ -28,9 +27,7 @@ DESCRIPTION = (
 
 def _documents() -> list[str]:
     """The text of every assertion the cases cover: each shipped starter, and each ``VEC.`` vector assertion."""
-    starters = [
-        (ASSERTIONS / f"{assertion_id}.yaml").read_text(encoding="utf-8") for assertion_id in SHIPPED_ASSERTIONS
-    ]
+    starters = [path.read_text(encoding="utf-8") for path in SHIPPED_DOCUMENTS.values()]
     vectors = [
         path.read_text(encoding="utf-8")
         for path in (VECTORS / "assertions").iterdir()

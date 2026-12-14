@@ -18,6 +18,7 @@ from typing import Any
 import pytest
 from pydantic import BaseModel, TypeAdapter
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast import AssertionSyntaxError, parse, source_digest, to_json
 from iltero_schemas.ast.parse import parse_document
 from iltero_schemas.bundle.build import member
@@ -61,7 +62,6 @@ from iltero_schemas.vectors.vector_run_statements import PACKAGED_RECORD
 from tests.conftest import (
     CHANGE_TYPES,
     SPLIT_CASE_FOLDERS,
-    STARTER_ASSERTIONS,
     VECTORS,
     documents,
     evaluate_with_opa,
@@ -74,7 +74,9 @@ from tests.records import (
 from tests.server_runs import verify_es256
 
 COMPILER = VECTORS / "compiler"
-ASSERTION_FILES = sorted(STARTER_ASSERTIONS.glob("*.yaml")) + sorted((VECTORS / "assertions").glob("*.yaml"))
+ASSERTION_FILES = [Path(str(path)) for path in SHIPPED_DOCUMENTS.values()] + sorted(
+    (VECTORS / "assertions").glob("*.yaml")
+)
 CANONICAL_CASES = json.loads((VECTORS / "canonical" / "cases.json").read_text(encoding="utf-8"))
 PLAN_DIGEST_DOCUMENT = json.loads(
     (VECTORS / "canonical" / "iac" / "plan_digest_cases.json").read_text(encoding="utf-8")
@@ -224,7 +226,7 @@ def test_the_starter_set_vector_holds_every_starter_assertion() -> None:
     starter = next(c for c in ASSERTION_SET_CASES["cases"] if c["name"] == "starter_set")
     assert sorted(tuple(triple) for triple in starter["assertions"]) == sorted(
         (shipped.id, shipped.version, shipped.digest)
-        for shipped in (member(path.read_text(encoding="utf-8")) for path in STARTER_ASSERTIONS.glob("*.yaml"))
+        for shipped in (member(path.read_text(encoding="utf-8")) for path in SHIPPED_DOCUMENTS.values())
     )
 
 

@@ -196,6 +196,15 @@
       "vector": "iac/tracked_run_post_verify.json",
       "changes": [],
       "leave_out_the_last_outcome": true
+    },
+    {
+      "name": "seventy_inputs_of_one_assertion_run_in_two_groups",
+      "vector": "iac/local_run.json",
+      "repeat_event": {
+        "event": 2,
+        "times": 70
+      },
+      "changes": []
     }
   ]
 }

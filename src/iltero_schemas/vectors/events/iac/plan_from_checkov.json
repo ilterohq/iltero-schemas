@@ -19,7 +19,7 @@
     "assertion_source_digest": "sha256:3d306a8f9f94c29e5610ebde88004115d4a2d03f7d70767a1899bff64a93d0a2",
     "bundle": null,
     "checked_content": {
-      "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
+      "digest": "sha256:f66a86856e0f3a9647b5a509491cb70548df19d843e1562c0acce97393e1e851",
       "digest_version": "redacted-1",
       "kind": "plan",
       "tool": "terraform"

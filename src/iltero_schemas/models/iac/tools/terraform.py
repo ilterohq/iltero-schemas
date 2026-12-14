@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal, NamedTuple
 
 from pydantic import Field, model_validator
 
@@ -84,16 +84,33 @@ def _mapping(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def configured_modules(configuration: Any) -> dict[str, dict[str, Any]]:
-    """Every module of a plan's ``configuration`` by its address prefix (``""`` for the root, ``module.a.`` below it).
-    A section of the wrong shape is read as absent."""
-    modules: dict[str, dict[str, Any]] = {}
-    pending = [(_mapping(_mapping(configuration).get("root_module")), "")]
+class ConfiguredModule(NamedTuple):
+    """A module of a plan's configuration: its address prefix (``""`` for the root, ``module.a.`` below it), the module,
+    and the path where it starts in the plan."""
+
+    prefix: str
+    module: dict[str, Any]
+    path: tuple[str | int, ...]
+
+
+def configured_modules(configuration: Any) -> list[ConfiguredModule]:
+    """Every module of a plan's ``configuration``, the root first among them. A section of the wrong shape is read as
+    absent."""
+    modules: list[ConfiguredModule] = []
+    pending = [
+        ConfiguredModule("", _mapping(_mapping(configuration).get("root_module")), ("configuration", "root_module"))
+    ]
     while pending:
-        module, prefix = pending.pop()
-        modules[prefix] = module
-        for name, call in _mapping(module.get("module_calls")).items():
-            pending.append((_mapping(_mapping(call).get("module")), f"{prefix}module.{name}."))
+        found = pending.pop()
+        modules.append(found)
+        for name, call in _mapping(found.module.get("module_calls")).items():
+            pending.append(
+                ConfiguredModule(
+                    f"{found.prefix}module.{name}.",
+                    _mapping(_mapping(call).get("module")),
+                    (*found.path, "module_calls", name, "module"),
+                )
+            )
     return modules
 
 
@@ -101,7 +118,7 @@ def configured_provisioners(plan: Any) -> Mapping[str, bool]:
     """Whether each resource the plan's configuration declares has a provisioner, by its configured address. A
     resource of a module the configuration leaves out is not listed."""
     provisioners: dict[str, bool] = {}
-    for prefix, module in configured_modules(_mapping(plan).get("configuration")).items():
+    for prefix, module, _path in configured_modules(_mapping(plan).get("configuration")):
         resources = module.get("resources")
         for resource in resources if isinstance(resources, list) else []:
             if isinstance(resource, dict) and isinstance(resource.get("address"), str):

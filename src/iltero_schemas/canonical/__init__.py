@@ -35,6 +35,12 @@ from iltero_schemas.canonical.iac.plan import (
     keyed_plan_digest,
     redacted_plan_digest_of_kept,
 )
+from iltero_schemas.canonical.iac.plan_addresses import (
+    PLAN_ADDRESS_READERS,
+    addresses_named_in_plan,
+    keyed_addresses_named_in_plan,
+    keyed_plan_address_digest,
+)
 from iltero_schemas.canonical.iac.state import (
     KEYED_STATE_DIGEST_VERSIONS,
     REDACTED_STATE_DIGEST_VERSIONS,
@@ -53,6 +59,7 @@ __all__ = [
     "KEYED_PLAN_DIGEST_VERSIONS",
     "KEYED_STATE_DIGEST_VERSIONS",
     "RECORD_UUID_NAMESPACE",
+    "PLAN_ADDRESS_READERS",
     "PLAN_EXCLUDED_TOP_LEVEL_KEYS",
     "REDACTED_PLAN_DIGEST_VERSIONS",
     "REDACTED_STATE_DIGEST_VERSIONS",
@@ -63,6 +70,7 @@ __all__ = [
     "STATE_EXCLUDED_TOP_LEVEL_KEYS",
     "CanonicalizationError",
     "canonical_assertion_set_bytes",
+    "addresses_named_in_plan",
     "canonical_bytes",
     "canonical_change_bytes",
     "canonical_plan_bytes",
@@ -72,9 +80,11 @@ __all__ = [
     "check_state_digest_version",
     "digest",
     "digest_of",
+    "keyed_addresses_named_in_plan",
     "keyed_digest",
-    "keyed_plan_digest",
     "keyed_given_file_digest",
+    "keyed_plan_address_digest",
+    "keyed_plan_digest",
     "now_rfc3339_milliseconds",
     "record_uuid",
     "redacted_plan_digest_of_kept",

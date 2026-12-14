@@ -140,10 +140,11 @@ def test_a_stage_with_no_evaluator_runs_no_process() -> None:
 def test_postponed_checks_run_after_the_post_verify_stages_own_in_their_listed_order() -> None:
     document = json.loads((RECORDS / "iac" / "local_run_postponed_settled.json").read_bytes())
     car = _record(document)
-    own, settled = (index for index, event in enumerate(car.events) if event.evaluation.stage is Stage.POST_VERIFY)
+    verify = [index for index, event in enumerate(car.events) if event.evaluation.stage is Stage.POST_VERIFY]
     listed = car.stages[Stage.PLAN].postponed_checks
     assert listed is not None and len(listed) == 1
-    assert car.events[settled].subject.key == listed[0].subject_key
+    (settled,) = (index for index in verify if car.events[index].subject.key == listed[0].subject_key)
+    (own,) = (index for index in verify if index != settled)
     assert evaluation_batches(car, Stage.POST_VERIFY) == [[own], [settled]]
 
 

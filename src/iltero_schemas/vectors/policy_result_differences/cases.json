@@ -17,6 +17,41 @@
         10,
         11
       ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
+      ],
       "outcomes": [
         {
           "answer": {
@@ -516,6 +551,41 @@
         9,
         10,
         11
+      ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
       ],
       "outcomes": [
         {
@@ -1021,6 +1091,41 @@
         10,
         11
       ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
+      ],
       "outcomes": [
         {
           "answer": {
@@ -1525,6 +1630,41 @@
         9,
         10,
         11
+      ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
       ],
       "outcomes": [
         {
@@ -2035,6 +2175,41 @@
         10,
         11
       ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
+      ],
       "outcomes": [
         {
           "answer": {
@@ -2515,6 +2690,41 @@
         9,
         10,
         11
+      ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
       ],
       "outcomes": [
         {
@@ -3009,6 +3219,41 @@
         10,
         11
       ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
+      ],
       "outcomes": [
         {
           "answer": {
@@ -3490,6 +3735,41 @@
         9,
         10,
         11
+      ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
       ],
       "outcomes": [
         {
@@ -3996,6 +4276,41 @@
         10,
         11
       ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
+      ],
       "outcomes": [
         {
           "answer": {
@@ -4482,6 +4797,41 @@
         10,
         11
       ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
+      ],
       "outcomes": [
         {
           "answer": {
@@ -4955,6 +5305,41 @@
         9,
         10,
         11
+      ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
       ],
       "outcomes": [
         {
@@ -5435,12 +5820,33 @@
         7,
         8
       ],
+      "groups": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          8
+        ]
+      ],
       "outcomes": [
         {
           "answer": {
             "subject": {
               "kind": "resource",
-              "key": "sha256:d6fec4dfaa27caac8b815b3fced6fb353b7228a61c7117e6cdd25f2613e78ac5"
+              "key": "sha256:bac40fed1245a05d1c1b35eb67df713b647a21d6edcb63382aee53b83ecfd317"
             },
             "status": "pass",
             "policy_reason": "assert: false; resource.after.storage_encrypted equal is false",
@@ -5466,7 +5872,7 @@
           "answer": {
             "subject": {
               "kind": "resource",
-              "key": "sha256:bac40fed1245a05d1c1b35eb67df713b647a21d6edcb63382aee53b83ecfd317"
+              "key": "sha256:d6fec4dfaa27caac8b815b3fced6fb353b7228a61c7117e6cdd25f2613e78ac5"
             },
             "status": "fail",
             "policy_reason": "assert: false; resource.after.storage_encrypted equal is false",
@@ -5492,35 +5898,6 @@
           "answer": {
             "subject": {
               "kind": "resource",
-              "key": "sha256:d6fec4dfaa27caac8b815b3fced6fb353b7228a61c7117e6cdd25f2613e78ac5"
-            },
-            "status": "unknown",
-            "policy_reason": "resource.after.backup_retention_period: known_after_deploy",
-            "observations": {
-              "predicates": [
-                {
-                  "actual": null,
-                  "clause": "assert",
-                  "expected": 7,
-                  "index": 0,
-                  "op": "greater_than_or_equal",
-                  "path": "resource.after.backup_retention_period",
-                  "status": "unknown"
-                }
-              ],
-              "unknown": {
-                "path": "resource.after.backup_retention_period",
-                "reason": "known_after_deploy"
-              },
-              "when": null
-            }
-          },
-          "beyond_runner_limits": false
-        },
-        {
-          "answer": {
-            "subject": {
-              "kind": "resource",
               "key": "sha256:bac40fed1245a05d1c1b35eb67df713b647a21d6edcb63382aee53b83ecfd317"
             },
             "status": "unknown",
@@ -5552,21 +5929,24 @@
               "kind": "resource",
               "key": "sha256:d6fec4dfaa27caac8b815b3fced6fb353b7228a61c7117e6cdd25f2613e78ac5"
             },
-            "status": "pass",
-            "policy_reason": "assert: true",
+            "status": "unknown",
+            "policy_reason": "resource.after.backup_retention_period: known_after_deploy",
             "observations": {
               "predicates": [
                 {
-                  "actual": false,
+                  "actual": null,
                   "clause": "assert",
-                  "expected": false,
+                  "expected": 7,
                   "index": 0,
-                  "op": "equal",
-                  "path": "resource.after.publicly_accessible",
-                  "status": "true"
+                  "op": "greater_than_or_equal",
+                  "path": "resource.after.backup_retention_period",
+                  "status": "unknown"
                 }
               ],
-              "unknown": null,
+              "unknown": {
+                "path": "resource.after.backup_retention_period",
+                "reason": "known_after_deploy"
+              },
               "when": null
             }
           },
@@ -5603,6 +5983,32 @@
             "subject": {
               "kind": "resource",
               "key": "sha256:d6fec4dfaa27caac8b815b3fced6fb353b7228a61c7117e6cdd25f2613e78ac5"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:bac40fed1245a05d1c1b35eb67df713b647a21d6edcb63382aee53b83ecfd317"
             },
             "status": "fail",
             "policy_reason": "assert: false; resource.after.storage_encrypted equal is false",
@@ -5667,7 +6073,7 @@
           "answer": {
             "subject": {
               "kind": "resource",
-              "key": "sha256:bac40fed1245a05d1c1b35eb67df713b647a21d6edcb63382aee53b83ecfd317"
+              "key": "sha256:d6fec4dfaa27caac8b815b3fced6fb353b7228a61c7117e6cdd25f2613e78ac5"
             },
             "status": "pass",
             "policy_reason": "assert: false; resource.after.storage_encrypted equal is false",
@@ -5787,6 +6193,41 @@
         9,
         10,
         11
+      ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
       ],
       "outcomes": [
         {
@@ -6236,6 +6677,2152 @@
         }
       ],
       "refused": "the server gives one outcome for each evaluation it decides again"
+    },
+    {
+      "name": "seventy_inputs_of_one_assertion_run_in_two_groups",
+      "vector": "iac/local_run.json",
+      "repeat_event": {
+        "event": 2,
+        "times": 70
+      },
+      "changes": [],
+      "decided_again": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73
+      ],
+      "groups": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65
+        ],
+        [
+          66,
+          67,
+          68,
+          69,
+          70,
+          71
+        ],
+        [
+          72
+        ],
+        [
+          73
+        ]
+      ],
+      "outcomes": [
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:b4a6e085a27299da641df0f6014d58551f6af1a059c92d76e75d8ac3b1cba193"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": true,
+                  "clause": "assert",
+                  "expected": true,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.storage_encrypted",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:b4a6e085a27299da641df0f6014d58551f6af1a059c92d76e75d8ac3b1cba193"
+            },
+            "status": "fail",
+            "policy_reason": "assert: false; resource.after.backup_retention_period greater_than_or_equal is false",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": 3,
+                  "clause": "assert",
+                  "expected": 7,
+                  "index": 0,
+                  "op": "greater_than_or_equal",
+                  "path": "resource.after.backup_retention_period",
+                  "status": "false"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:02d8730b9c3cc23ec1a18b5b4d4f6442877bb74ef8dcf95579486713f3c30028"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:05c59b2bba11946fadb43664da82fd2727f9b2feb989235ca3c6fc39450d125c"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:11aba3479a49c471f3aae1202ca50900a0a9b98eb9a333b6a5c9d95b4daa2f57"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:12c23cff581d033ef2255857ecca46e02c9022176233c824051d1e6153eb2f01"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:13d87479c686e542c40a4c145858c6bfa1495cb8592f3537993bda9fd3179e76"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:157c73345ab6bf5199a792e2ee86d4e3c8e1ead05d8262c422872edbbd464f4d"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:16c78416f7ea5985961f9a58016d88dfa282f1d58580e9bd378be9c8c33e6609"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:18d794021b40a913d7453c29fdc8e49a97adaea6d10c2a747a6946ee4bc498c1"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:19ceeacfdeb61a166c14ab36e1ba691a0c60e6e3d7de220e1c6ca758d8909925"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:23fa210c7ff2f4c65b1c65c8e613e312e4c489634542ecd0e82389a673b178a6"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:2cb7f18d44fb9b1f9871b81075c63af790541ae2c4d482e768df8bf401176d63"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:2de3a968b2d818d3672810a1db7e9b9ccab4ee2b9aacf5254af9ba4c5d5a8296"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:2edf58310fc39012977eac4e8c020a2414f50a05057725d0ec0f6221a5728839"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:332b59db207aab4c35b0e1747a1742cfddb9de06141855ecf223eaa363fd042f"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:34d43748099a9c0c5bb91c45f769f9ff717d613997cf99cda30985a59c344b8f"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:37a08a0b9ff1c75b2f25f35994454cfc2e1ffecfedfa896aedb72a29c0c71764"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:39732385f4639eb39d0498f6c80b93c455ad4f1a3101a25cde64cd0a9c5259cf"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:3b1448e47040f11fd4d0373172e51a9dfe9ffbde9ae809ac8fc9982f3b32f401"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:3dbff47f6e2b957036ded22339c923f8bfba5e6a0671e693d45b7fbea9531cac"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:3f7ca259f4d4b0c902f3363f6d37c6a089ddcb564dbd7c66359e4bc906a9b024"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:3fef54ae9fc5aa320b14e28797e234c5035c1cd03775c0779c20b8c0bf75af1c"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:42685a6c2e9999e3a5587cfa9b097e10f3ca93e20055ad08c32d95838967d4bc"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:5c7347ec51f8953e0953513303e2a364a6d12c49bfcd7807983a8e04431638f8"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:63da0399d4f3e5f92c6528dd7c60723419f78ca65edf5229fb0fcd37c85526a0"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:690587d6d81b53fe22f0a64074cb77e4d313df527928a482029ed78fc95fd5a0"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:699ad777343f9decc37158846ff86a023bad701aec872b705acf55abb98c939f"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:6b5b40715992b6c362885b00c1783d1ab8d378d1bbdcd5033cb83adf082a4a35"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:6fdf65b8996b51d6a12c04a1b8eb309ee765e9f144b5bf466cf7d60dab7b94d8"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:721c534066af88febbb62decbcac40eefe2d00a0ee6447f80d80f7d8058f1d07"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:7496b44cd9a9de0b93984b824461f69f8c532aa825807721a8f0f43cb7b7aba2"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:762941b44e711fcc85ba59ef0b61b6ad4f56062fdd1c4463d3c136f9a81b9529"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:7ecfbae84749c669b8fe59edac093abdf8b1ba9b7cdae42a1557aefbb61aa9b8"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:85a0c2bdd5df5bb4318345c4362af268ac4d35ffcbeb6972c098924cd630c431"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:863cc8fa507f5f679c7600ee0a482e7e897c5e9adf1ea83ec2233dcd4c7bb3c0"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:8b3bdc29a6e0aee8d9e2b70beca2a1a77b1831679b3e7a1627e76fcc01e0041d"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:8e2110582d69b76e2bef76db8de7b3fd021c696559c986ebe119b7a8435d053a"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:9221548224cadb6ac3b11deba04350b34c6e4220e8816a93fc0ad6fd9a6d1cf4"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:92af8389224ba38119770e3fcbcf6926f231a10885913a53a362512f7f6c3dde"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:931f23953f68d278d6566abe037f59a3b828d9c27ad85490976c42a7283d9676"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:967c286382f67f01464653d5d0c37806ba66234f7d844d83e1b6ee7a83e2fc66"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:9f8ab917225d258f862cf5deb50bea914d13a06c7f12ca1aabe97d3e666a455c"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:a13d9e1a2c792ef15da2e182b90de2398b6cfebf2b8045ae8dc16cc59b2d4b9e"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:a22f0f19f673a73f89db0b60545a68772694cfd5f0e17a08afbe7df6bca607b2"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:a7d783ae452c33eed763bfb41af31346d34e705c90a47c6db59b10f1b48b1246"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:a945838551322f1876f9bb76093c0e61429523fb5c75318b84d4dcf9e9c13a49"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:aae8ad16ff6f685ad82ef6cd17e94316f410ecf09a45623d7b743a06fa611745"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:afd16cfcec2f039b8473b87177fe8866a846c4f815ce352cf92c716af0ff7756"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:b03baf6ffb7b6bbf5cb4db1a7d91e9160befa86a6d6317986b16c1913b7468dd"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:b0f67fddfb020672e487adf5770412171e4dec9f2015fa06f34fb7511a6d5668"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:b62da9fd181b993ac8e6c9a26b39dcd1c4882abd61001660bebf6341f3549dec"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:bbb83c374fca64d495c5c29fbeb84f7cdf79b22d7c3db90648b738039427a3c0"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:bbd6c8bd5a8af91fa5d553f29808a6398fe37fb55b485ac14e42bd8a9d13a1af"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:c201f4b918b974bf95656883cc5f660d785cc97ae167d6c5f4341a32c0b5e57d"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:c3be80afca243a09a58c8734712828a6022d53c9c941452da6fe3d315b087044"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:c9438ee16f1b5970f8acddd9f60e8f6bd8adfbb20fca3844a664db0ba58b920c"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:c9b9786f6d547ea9a405686b0c1b60aa1b7b13a0f17ba4c84ce9527ffd86392e"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:cada7ed866d8d0783e1020d53dc6794388173d0c8ee0a1889b11d9e555edbad9"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:d30f58e3f5c092175d50712fb5e02a83580c8d2b1bf13806c64f6263e1f28b5e"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:d96c4e78cbd9f8ee9d33582a1e7619aa0923a988c144e8c1ea9be4fdec548ff8"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:dbbcd91ace6c43636137be2aee17e13092bcc3a178bd61219bb251de508273f6"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:e16419cf7695bcaea5969759baf5c24de8073eaf9e3c2c817e78508482b8f78f"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:e23cc8f4d4e98de8fb8c105f17472213eac967ba6f46fbc3e7aa9ff88d20c043"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:ea92f94e20af190bd38eb77c2788d8cf00f0e30bd50bc24206a53d1c9efa9f00"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:ebec9799a0efacd05473a1877dfbdf3d5d03ca988bf823afc84582e3ec1f019c"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:edf2066863ea432144d4414ec38be8a6407aec935504985babe7e7717d5380d4"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:f016a07b6e3cdb16cd3f5bbc7fba500be6832a63a99c5fd049aa94c75d0fedba"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:f26a0aa0b4c1ea6bdbce93821b22188e902184c1dd1f0e424e8ed895d413dc29"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:f3bf51d7c5c7284bb19630e5317adf59eac846c4cc67727ccae1d983db539d0c"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:f8a0fd9b65e66a713d7a7fb3f9972ae8b34308b1b3fb5e63d1dcf8e1852da60e"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:fa58fd1b4d92d0d36038f0d2c71dd321783f263eb1ec6654c96fc5565cc6f661"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:b4a6e085a27299da641df0f6014d58551f6af1a059c92d76e75d8ac3b1cba193"
+            },
+            "status": "unknown",
+            "policy_reason": "organization_scope.environment.production: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "when",
+                  "expected": true,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "organization_scope.environment.production",
+                  "status": "unknown"
+                },
+                {
+                  "actual": true,
+                  "clause": "assert",
+                  "expected": true,
+                  "index": 1,
+                  "op": "equal",
+                  "path": "resource.after.storage_encrypted",
+                  "status": "true"
+                },
+                {
+                  "actual": false,
+                  "clause": "assert",
+                  "expected": false,
+                  "index": 2,
+                  "op": "equal",
+                  "path": "resource.after.publicly_accessible",
+                  "status": "true"
+                },
+                {
+                  "actual": 3,
+                  "clause": "assert",
+                  "expected": 7,
+                  "index": 3,
+                  "op": "greater_than_or_equal",
+                  "path": "resource.after.backup_retention_period",
+                  "status": "false"
+                },
+                {
+                  "actual": "db.t3.micro",
+                  "clause": "assert",
+                  "expected": [
+                    "db.t3.micro",
+                    "db.t3.small"
+                  ],
+                  "index": 4,
+                  "op": "not_in",
+                  "path": "resource.after.instance_class",
+                  "status": "false"
+                }
+              ],
+              "unknown": {
+                "path": "organization_scope.environment.production",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": "unknown"
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "resource",
+              "key": "sha256:15e2b99b7bed7f56ca8cac008e9a365e61fa04beb3f98e501b2bcd046e63a826"
+            },
+            "status": "fail",
+            "policy_reason": "assert: false; resource.related exists is false",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": {
+                    "count": 3,
+                    "type": "array"
+                  },
+                  "clause": "assert",
+                  "expected": null,
+                  "index": 0,
+                  "matched": 0,
+                  "op": "exists",
+                  "path": "resource.related",
+                  "status": "false"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        }
+      ],
+      "differences": []
     }
   ]
 }

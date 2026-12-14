@@ -21,6 +21,7 @@ from typing import Any
 
 import pytest
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.canonical import (
     CANONICALIZATION,
     REDACTED_PLAN_DIGEST_VERSIONS,
@@ -35,9 +36,10 @@ from iltero_schemas.models.common.events_file import EVENTS_FILE_KIND
 from iltero_schemas.models.common.redaction import path_order
 from iltero_schemas.models.common.stage_counts import evaluator_status_counts
 from iltero_schemas.opa import OPA_RELEASE_PIN
+from iltero_schemas.opa.capabilities import CAPABILITIES_DIGEST
 from iltero_schemas.redaction.common.policy import BUILT_IN_REDACTION_POLICY as BUILT_IN
 from iltero_schemas.redaction.common.value_change import paired_before
-from tests.conftest import ROOT, STARTER_ASSERTIONS, VECTORS
+from tests.conftest import ROOT, VECTORS
 from tests.records import UNKNOWN
 
 BASELINE = ROOT / "tests" / "baseline"
@@ -102,26 +104,32 @@ CHANGED: list[tuple[str, str, Any]] = [
     (
         "records",
         "/events/3/provenance/compiled_digest",
-        "sha256:a392a1cbafed3db3556da8ae1caa00cc0fed7d107831e5bd46a7ac29236ecc30",
+        "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
     ),
     ("records", "/events/3/provenance/evaluator", None),
     # The pinned OPA release the evaluator runs, named by every event it decided and by the stage.
     *(("records", f"/events/{index}/provenance/evaluator/version", OPA_RELEASE_PIN.version) for index in (0, 1, 2, 4)),
     ("records", "/stages/plan/execution/evaluator/version", OPA_RELEASE_PIN.version),
+    # The list of engine functions a policy may call gained two, so its digest changed, and every module it compiled.
+    *(
+        ("records", f"/events/{index}/provenance/evaluator/limits/capabilities_digest", CAPABILITIES_DIGEST)
+        for index in (0, 1, 2, 4)
+    ),
+    ("records", "/stages/plan/execution/bundle/capabilities_digest", CAPABILITIES_DIGEST),
     ("records", "/evidence_refs/17/digest", "sha256:3ccaff8daf4966f4f1e91aaa7c136e18b69fa35ede14cd2c969448ebdcb41d95"),
     ("records", "/evidence_refs/17/size_bytes", 1295),
-    ("records", "/evidence_refs/18/digest", "sha256:a392a1cbafed3db3556da8ae1caa00cc0fed7d107831e5bd46a7ac29236ecc30"),
-    ("records", "/evidence_refs/18/size_bytes", 12689),
+    ("records", "/evidence_refs/18/digest", "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8"),
+    ("records", "/evidence_refs/18/size_bytes", 18409),
     ("records", "/evidence_refs/19/digest", "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f"),
     ("records", "/evidence_refs/19/size_bytes", 462),
-    ("records", "/evidence_refs/23/digest", "sha256:a814303c0278d1eab4ed47874e4c267f0b644c9934d8e3e1708cc17fd11c36ae"),
+    ("records", "/evidence_refs/23/digest", "sha256:f442248b85aaea7b086f7d997b83b9f092d64094d35597e0d6e0737a6f5b8eff"),
     ("records", "/evidence_refs/23/size_bytes", 5182),
-    ("records", "/evidence_refs/24/digest", "sha256:6680293f044fad3097db260b5764d182ce3cfb1e410f4ba68c53e12fadd4dd78"),
+    ("records", "/evidence_refs/24/digest", "sha256:5a71b0a012cb5bd8bb5fa8ac760123b9c05eb7601e10e1238f8977a83b87a97b"),
     ("records", "/evidence_refs/24/size_bytes", 10932),
     (
         "records",
         "/stages/plan/assertions/digest",
-        "sha256:a814303c0278d1eab4ed47874e4c267f0b644c9934d8e3e1708cc17fd11c36ae",
+        "sha256:f442248b85aaea7b086f7d997b83b9f092d64094d35597e0d6e0737a6f5b8eff",
     ),
     ("records", "/stages/plan/coverage/assertions_evaluated", 4),
     (
@@ -135,7 +143,7 @@ CHANGED: list[tuple[str, str, Any]] = [
     (
         "records",
         "/stages/plan/events/digest",
-        "sha256:6680293f044fad3097db260b5764d182ce3cfb1e410f4ba68c53e12fadd4dd78",
+        "sha256:5a71b0a012cb5bd8bb5fa8ac760123b9c05eb7601e10e1238f8977a83b87a97b",
     ),
     (
         "records",
@@ -497,7 +505,7 @@ REDACTION_POLICY_DIGESTS = {"sha256:c4c31aefa1c7afa3e0e539d237ea7e58fa719d28f425
 # names an illustrative digest, mapped here from the one it named.
 PLAN_DIGESTS_NOW = {
     "sha256:8d36fac3ad34960b42f0dec045de153882ad04198fc9b9683e713089f920d761": (
-        "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7"
+        "sha256:f66a86856e0f3a9647b5a509491cb70548df19d843e1562c0acce97393e1e851"
     )
 }
 REDACTED_VERSION = REDACTED_PLAN_DIGEST_VERSIONS["terraform"]
@@ -587,7 +595,7 @@ def _new_change_digest(document: dict[str, Any]) -> dict[str, str]:
 
 
 # Every starter assertion was renamed to the positional id form and kept its check word, the last segment of its id.
-STARTER_IDS = {path.stem.rsplit(".", 1)[1]: path.stem for path in STARTER_ASSERTIONS.glob("*.yaml")}
+STARTER_IDS = {assertion_id.rsplit(".", 1)[1]: assertion_id for assertion_id in SHIPPED_DOCUMENTS}
 _OLD_STARTER_ID = re.compile(r"\bILT\.[A-Z0-9_]+\.(?:[A-Z0-9_]+\.)?([A-Z0-9_]+)\b")
 
 
@@ -700,6 +708,31 @@ def _reshaped_report(report: dict[str, Any]) -> None:
     report["unknown"] = sorted((_segments(path) for path in report["unknown"]), key=path_order)
 
 
+def _in_the_contract_order(moved: dict[str, Any]) -> None:
+    """The record's events in the order the contract now lists them (by stage, then assertion id, version, document
+    digest, subject key and evaluator), and its input documents in the order of the events that name them."""
+    stage_order = list(moved["stages"])
+    moved["events"].sort(
+        key=lambda event: (
+            stage_order.index(event["evaluation"]["stage"]),
+            event["assertion"]["id"],
+            event["assertion"]["version"],
+            event["assertion"]["digest"],
+            event["subject"]["key"] or "",
+            (event["provenance"]["evaluator"] or {"engine": "none"})["engine"],
+        )
+    )
+    first: dict[str, int] = {}
+    for position, event in enumerate(moved["events"]):
+        first.setdefault(event["provenance"]["input_digest"], position)
+    slots = [
+        i for i, ref in enumerate(moved["evidence_refs"]) if "/contexts/" in ref["path"] and ref["digest"] in first
+    ]
+    named = sorted((moved["evidence_refs"][i] for i in slots), key=lambda ref: first[ref["digest"]])
+    for slot, ref in zip(slots, named, strict=True):
+        moved["evidence_refs"][slot] = ref
+
+
 def _moved_record(document: dict[str, Any], name: str) -> dict[str, Any]:
     """The baseline record ``name`` in the change-type envelope, with the change digest the new rule gives and every
     value bound to it, and each stage's events file digested from its events."""
@@ -728,6 +761,7 @@ def _moved_record(document: dict[str, Any], name: str) -> dict[str, Any]:
     _with_plan_observation(moved, name)
     for event in moved["events"]:
         event["evaluation"]["policy_reason"] = _reworded_reason(event["evaluation"]["policy_reason"])
+    _in_the_contract_order(moved)
     for stage, record in moved["stages"].items():
         events = [event for event in moved["events"] if event["evaluation"]["stage"] == stage]
         data = canonical_bytes({**EVENTS_FILE, "events": events})

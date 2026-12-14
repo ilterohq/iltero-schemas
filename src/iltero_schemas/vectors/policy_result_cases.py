@@ -12,8 +12,13 @@
   Pointers set in the record, read without its integrity checks) and to the outcomes the server got (``changes``: a
   ``position`` among the evaluations decided again, the ``failure`` that outcome is (``reason``) or the fields
   ``answer_set`` replaces in the answer the record states, and ``beyond_runner_limits``), or that a case leaves out its
-  last outcome (``leave_out_the_last_outcome``). The server's outcomes start as what the record
-  states; ``cases.json`` adds ``decided_again`` (the index of each such evaluation's event, in the order they run),
+  last outcome (``leave_out_the_last_outcome``). A case may also repeat one evaluation of the record
+  (``repeat_event``: its ``event`` index and the number of ``times`` it is listed): the copies are evaluations of
+  resources named like the first one with a number of at least three digits added (``payments`` becomes
+  ``payments_001``, ``payments_002``, and so on), each with the key of its own subject, listed in increasing order of
+  their keys where the first stood. The server's outcomes start as what the record states; ``cases.json`` adds
+  ``decided_again`` (the index of each such evaluation's event, in the order they run), ``groups`` (the same indices
+  in the groups the evaluator runs them in),
   the ``outcomes`` and what ``policy_result_differences`` gives (``differences``: ``event_index`` and ``field``), or
   its refusal.
 - ``input_event_ties``: a case names the evaluation whose kept input is read (``input_of``) and the evaluation the
@@ -33,13 +38,15 @@ from typing import Any, cast
 
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import AssuranceContext
-from iltero_schemas.models.common.evaluation_batches import decided_again_order
+from iltero_schemas.models.common.evaluation_batches import all_evaluation_batches
 from iltero_schemas.models.common.evaluation_fields import evaluation_fields
 from iltero_schemas.models.common.event import AssuranceEvent
+from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.input_event_ties import input_event_problem
 from iltero_schemas.models.common.kept_input_reader import read_kept_input
 from iltero_schemas.models.common.policy_result_differences import ServerOutcome, policy_result_differences
 from iltero_schemas.models.common.served_input_parts import served_input_part_problems
+from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.opa.output import EvaluatorFailure, PolicyAnswer, PolicyStatus, answers_from_output
 from iltero_schemas.profiles.stage import SERVER_HELD_PARTS
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
@@ -97,10 +104,27 @@ def evaluation_field_cases() -> list[dict[str, Any]]:
     return cases
 
 
+def repeat_event(document: dict[str, Any], event: int, times: int) -> None:
+    """Replace the evaluation at index ``event`` of ``document`` by ``times`` copies of it, about resources
+    named like its resource with ``_001``, ``_002`` and so on added, listed in increasing order of subject key."""
+    first = document["events"][event]
+    copies = []
+    for number in range(1, times + 1):
+        copied = copy.deepcopy(first)
+        for identity in copied["subject"]["identities"]:
+            identity["value"] = f"{identity['value']}_{number:03d}"
+        identities = [Identity.model_validate(identity) for identity in copied["subject"]["identities"]]
+        copied["subject"]["key"] = subject_key(copied["subject"]["kind"], identities)
+        copies.append(copied)
+    document["events"][event : event + 1] = sorted(copies, key=lambda copied: copied["subject"]["key"])
+
+
 def _record_of(case: Mapping[str, Any]) -> CAR:
     document = json.loads((VECTORS / "records" / case["vector"]).read_bytes())
     for pointer, value in case.get("record_set", {}).items():
         set_pointer(document, pointer, copy.deepcopy(value))
+    if "repeat_event" in case:
+        repeat_event(document, case["repeat_event"]["event"], case["repeat_event"]["times"])
     return CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
 
@@ -136,14 +160,15 @@ def difference_cases() -> list[dict[str, Any]]:
     cases = []
     for case in inputs_of("policy_result_differences"):
         car = _record_of(case)
-        order = decided_again_order(car)
+        groups = all_evaluation_batches(car)
+        order = [index for group in groups for index in group]
         outcomes = [_stated(car.events[index]) for index in order]
         for change in case["changes"]:
             position = change["position"]
             outcomes[position] = _changed(outcomes[position], change, car.events[order[position]])
         given = outcomes[:-1] if case.get("leave_out_the_last_outcome") else outcomes
         written = [{**_written(each.outcome), "beyond_runner_limits": each.beyond_runner_limits} for each in given]
-        result: dict[str, Any] = {"decided_again": order, "outcomes": written}
+        result: dict[str, Any] = {"decided_again": order, "groups": groups, "outcomes": written}
         try:
             found = policy_result_differences(car, given)
         except ValueError as error:

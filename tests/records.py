@@ -205,6 +205,23 @@ def add_built_in(document: dict[str, Any], name: str) -> dict[str, Any]:
     return keep_events_files(document)
 
 
+def in_event_order(document: dict[str, Any]) -> dict[str, Any]:
+    """``document`` with its events in the order a record lists them, after a test changed some of them, so that the one
+    rule a case breaks is the one it names."""
+    stages = list(Stage)
+    document["events"].sort(
+        key=lambda event: (
+            stages.index(Stage(event["evaluation"]["stage"])),
+            event["assertion"]["id"],
+            event["assertion"]["version"],
+            event["assertion"]["digest"],
+            event["subject"]["key"] or "",
+            (event["provenance"]["evaluator"] or {}).get("engine", "none"),
+        )
+    )
+    return document
+
+
 def keep_events_files(document: dict[str, Any]) -> dict[str, Any]:
     """``document`` with each stage naming its own events file by the digest of its events, kept in the register at
     that digest and size: a stage a test added gets an entry of its own, beside the plan stage's."""
@@ -358,7 +375,7 @@ SCANNERS: dict[str, Any] = {
         }
     ],
     # The base record's one plan the plan stage kept, redacted.
-    "redacted_plan": "units/root/artifacts/sha256-f5f26f89d90bf515331191c979d01c84206b4ddb44f4d2d218977be3d7073054",
+    "redacted_plan": "units/root/artifacts/sha256-9c13fe23415bc3e324b9a6889106947af163be06cb45c1e03baf7a2c561aecb6",
     "local_exceptions": None,
 }
 

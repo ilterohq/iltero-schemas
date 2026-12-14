@@ -25,10 +25,11 @@ class StageSentLimits:
     max_stage_bytes: int
 
 
-# The plan stage of a change made with an IaC tool. A whole plan of a change of about a thousand resources, at about
-# 5 KiB and 20 bytes a value per resource, fits the plan's limits; a larger change's plan is over them. A scanner's
-# report and its observations, at about 24 bytes a value, fill 2 MiB at about 90,000 values. Each value limit leaves
-# room above that and bounds the memory a hostile file of that size can take.
+# The plan stage of a change made with an IaC tool. A whole plan of a change of about nine hundred resources, at about
+# 6.5 KiB and 20 bytes a value per resource (a hidden fixed value is a marker of about 80 bytes and 4 values), fits the
+# plan's limits; a larger change's plan is over them. A scanner's report and its observations, at about 24 bytes a
+# value, fill 2 MiB at about 90,000 values. Each value limit leaves room above that and bounds the memory a hostile file
+# of that size can take.
 _PLAN_STAGE = StageSentLimits(
     documents=MappingProxyType(
         {

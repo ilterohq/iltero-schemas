@@ -35,6 +35,7 @@ from iltero_schemas.vectors import kept_files_of
 from tests.conftest import VECTORS
 from tests.records import (
     RECORD,
+    in_event_order,
     keep_events_files,
 )
 from tests.server_runs import (
@@ -192,7 +193,7 @@ def _with_provenance_event(status: str, reason: str | None) -> dict[str, Any]:
     for coverage in (record["coverage"], record["stages"]["plan"]["coverage"]):
         counted = coverage["subjects_per_assertion"]
         counted[f"{SIGNED_PROVENANCE_MATCHES_RUN_ID}@1.0.0"] = counted.pop(f"{COVERAGE_ID}@1.0.0")
-    return record
+    return in_event_order(record)
 
 
 @pytest.mark.parametrize(

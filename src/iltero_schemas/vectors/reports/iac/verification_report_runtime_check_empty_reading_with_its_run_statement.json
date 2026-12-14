@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "61e2f4b0-bc46-5e0a-b042-f813fc932fde",
-    "digest": "sha256:8d124a8bad193c26837ca0cf23131a727e11b0adaa4022d784b2dc7ff94fb57d"
+    "digest": "sha256:38cd65312605ef5ae24cdd554270180813a47e4daa1a8bfefa19d4137e07f5df"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:41b417d179e49dcc227ab522ebf4dcec5f1f5b484a5cf063604f6b2563825fac",
+    "digest": "sha256:1b755853238bab1e50784228c3881fce2900a8ccbb252fca6fa7e3b8534f2ae1",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
@@ -39,8 +39,8 @@
     },
     "replaces": null,
     "settings": {
-      "bundle_content_digest": "sha256:1218c228fd50f8f5ef0f930b3bebc4005bdbb3e8f47e0d06871a28c40096e92f",
-      "bundle_tarball_digest": "sha256:bb68e3ad9737c3981dd706eff4299b42928a995c06ab62664a06522315504720",
+      "bundle_content_digest": "sha256:a7a0bd6f0af64ece1ef7b8227cdd31ff75c39962686abe5a4bb5c444848f5ec4",
+      "bundle_tarball_digest": "sha256:3b6f31b487a5c72508035c9566699c34c975fc77352011916e5e367c8f70d272",
       "scanner_check_mapping_descriptor_digest": null,
       "scanner_pin_digest": null,
       "required_assertion_digests": {

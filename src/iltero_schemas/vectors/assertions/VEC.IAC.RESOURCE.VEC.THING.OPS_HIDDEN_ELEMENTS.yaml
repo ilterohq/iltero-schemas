@@ -1,0 +1,52 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: VEC.IAC.RESOURCE.VEC.THING.OPS_HIDDEN_ELEMENTS
+  version: "1.0.0"
+  title: Comparisons over a list with a hidden element
+spec:
+  change_type: iac_change
+  stage: plan
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: vec
+        resource_types: [thing]
+  assert:
+    all:
+      - any:
+          - path: resource.after.operator
+            not_equal: contains
+          - path: resource.after.list
+            contains: owner
+      - any:
+          - path: resource.after.operator
+            not_equal: contains_reference
+          - path: resource.after.list
+            contains:
+              path: resource.after.kind
+      - any:
+          - path: resource.after.operator
+            not_equal: in
+          - path: resource.after.kind
+            in:
+              path: resource.after.list
+      - any:
+          - path: resource.after.operator
+            not_equal: not_in
+          - path: resource.after.kind
+            not_in:
+              path: resource.after.list
+      - any:
+          - path: resource.after.operator
+            not_equal: equal
+          - path: resource.after.list
+            equal:
+              path: resource.after.other
+      - any:
+          - path: resource.after.operator
+            not_equal: not_equal
+          - path: resource.after.list
+            not_equal:
+              path: resource.after.other

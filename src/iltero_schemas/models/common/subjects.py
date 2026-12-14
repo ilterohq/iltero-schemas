@@ -64,6 +64,13 @@ def subject_key(kind: str, identities: Sequence[Identity]) -> str:
     )
 
 
+def check_identities_order(identities: Sequence[Identity]) -> None:
+    """Raise ``ValueError`` unless a subject lists the identity its project gave before the identity of the cloud."""
+    in_the_cloud = [identity.scheme in CLOUD_IDENTITY_SCHEMES for identity in identities]
+    if in_the_cloud != sorted(in_the_cloud):
+        raise ValueError("a subject lists its local identity before its cloud identity")
+
+
 def unit_of(identity: Identity) -> str:
     """The unit a local identity belongs to; ``ValueError`` for one only the cloud knows."""
     if identity.scheme == SCHEME_UNIT:

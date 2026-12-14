@@ -25,6 +25,8 @@ def check_scope(car: CAR, activity: Activity) -> None:
     left_out = [item.stage for item in car.out_of_scope]
     if len(set(left_out)) != len(left_out):
         raise ValueError("a stage is named not in scope once")
+    if left_out != sorted(left_out, key=_ORDER.index):
+        raise ValueError("the stages not in scope are listed in the order the stages run")
     if set(left_out) & set(car.expected_stages):
         raise ValueError("a stage is expected or not in scope, never both")
     for item in car.out_of_scope:

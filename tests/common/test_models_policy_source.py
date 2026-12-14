@@ -115,8 +115,34 @@ def test_two_policies_may_not_decide_one_assertion_at_one_stage() -> None:
 
 
 def test_the_same_assertion_may_be_decided_at_another_stage() -> None:
-    later = {**copy.deepcopy(RESOURCE), "stage": "runtime", "file": "later.rego"}
-    assert len(PolicySource.model_validate(_source(RESOURCE, later)).spec.policies) == 2
+    after_the_deployment = {
+        **copy.deepcopy(CHANGE),
+        "assertion": {"id": "ACME.IAC.DEPLOYMENT.WINDOW.DEPLOYED_IN_WINDOW", "version": "1.0.0"},
+        "stage": "post_deploy",
+        "target": {"kind": "deployment"},
+    }
+    at_verification = {**copy.deepcopy(after_the_deployment), "stage": "post_verify", "file": "later.rego"}
+    assert len(PolicySource.model_validate(_source(after_the_deployment, at_verification)).spec.policies) == 2
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"assertion": RESOURCE["assertion"], "target": RESOURCE["target"]},
+        {
+            "assertion": {"id": "ACME.IAC.DEPLOYMENT.WINDOW.DEPLOYED_IN_WINDOW", "version": "1.0.0"},
+            "target": {"kind": "deployment"},
+        },
+        {
+            "assertion": {"id": "ACME.IAC.ASSURANCE.WINDOW.CHECKED_IN_WINDOW", "version": "1.0.0"},
+            "target": {"kind": "assurance"},
+        },
+    ],
+    ids=["resource", "deployment", "assurance"],
+)
+def test_a_policy_for_the_runtime_stage_is_refused(changes: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError, match="a hand-written policy is never for the runtime stage"):
+        PolicyEntry.model_validate({**copy.deepcopy(CHANGE), **copy.deepcopy(changes), "stage": "runtime"})
 
 
 def test_two_policies_may_not_be_written_in_one_file() -> None:

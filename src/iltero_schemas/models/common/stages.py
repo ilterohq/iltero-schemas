@@ -32,6 +32,7 @@ from iltero_schemas.models.common.coverage_gaps import (
     count_of,
 )
 from iltero_schemas.models.common.event import OpaEvaluator
+from iltero_schemas.models.common.event_order import check_event_order
 from iltero_schemas.models.common.events_file import events_file_bytes
 from iltero_schemas.models.common.evidence_status import STATE_REASON
 from iltero_schemas.models.common.member_paths import check_cited_paths
@@ -282,6 +283,7 @@ def check_structure(car: CAR) -> None:
     check_postponed_checks(car)
     if stages_of_events != sorted(stages_of_events, key=_ORDER.index):
         raise ValueError("the events are grouped by stage, in the order the stages run")
+    check_event_order(car)
     seen: set[str] = set()
     evaluated_ids = {e.assertion.id for e in car.events}
     for stage, record in car.stages.items():

@@ -123,7 +123,7 @@ def platform_manifest_of(data: bytes, policy: RedactionPolicy, what: str) -> Pla
     for number, layer in enumerate(layers):
         _descriptor(layer, f"{what} layer {number}")
     configuration_digest = _descriptor(document.get("config"), f"{what} config")
-    if redaction_problems(policy, document, marks=[], anchors=[()]).count:
+    if redaction_problems(policy, document, marks=[], anchors=[()], names=()).count:
         raise PlatformManifestError(f"{what} holds a value or a key the record's redaction policy would hide")
     return PlatformManifest(digest(data), media_type, configuration_digest, len(layers))
 

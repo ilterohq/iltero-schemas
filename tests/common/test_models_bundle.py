@@ -11,13 +11,14 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import MAX_DOCUMENT_BYTES
 from iltero_schemas.canonical import required_assertion_digest
 from iltero_schemas.canonical.common.encoding import canonical_bytes
 from iltero_schemas.models.common import bundle as bundle_model
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.bundle import KIND, MAX_TARBALL_BYTES, BundleDescriptor
-from tests.conftest import STARTER_ASSERTIONS, VECTORS
+from tests.conftest import VECTORS
 
 COMPILER = VECTORS / "compiler"
 STARTER_SET = next(
@@ -34,7 +35,7 @@ def _assertion(assertion_id: str, version: str, document_digest: str) -> dict[st
         "digest": document_digest,
         "source_digest": (COMPILER / f"{assertion_id}.digest").read_text(encoding="utf-8").strip(),
         "compiled_digest": (COMPILER / f"{assertion_id}.rego.digest").read_text(encoding="utf-8").strip(),
-        "source": (STARTER_ASSERTIONS / f"{assertion_id}.yaml").read_text(encoding="utf-8"),
+        "source": SHIPPED_DOCUMENTS[assertion_id].read_text(encoding="utf-8"),
     }
 
 
@@ -70,7 +71,7 @@ def _with_assertions(assertions: list[dict[str, str]]) -> dict[str, Any]:
 
 def test_a_descriptor_of_the_starter_set_validates() -> None:
     descriptor = BundleDescriptor.model_validate(DESCRIPTOR)
-    assert [a.id for a in descriptor.assertions] == sorted(p.stem for p in STARTER_ASSERTIONS.glob("*.yaml"))
+    assert [a.id for a in descriptor.assertions] == sorted(SHIPPED_DOCUMENTS)
 
 
 def test_the_set_digest_must_be_the_digest_of_the_bundles_assertions() -> None:

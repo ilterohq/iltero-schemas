@@ -6,12 +6,15 @@ import json
 
 import pytest
 
+from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.redaction import RedactionPolicyDocument
 from iltero_schemas.redaction.common.credentials import ASSIGNMENT
 from iltero_schemas.redaction.common.paths import parse_path
 from iltero_schemas.redaction.common.policy import (
     BUILT_IN_REDACTION_POLICY,
+    HIDDEN_PLAN_PLACES,
+    NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS,
     POLICY_ID,
     POLICY_VERSION,
     RedactionPolicy,
@@ -56,6 +59,24 @@ def test_the_policy_digest_covers_the_named_value_pairs_and_the_assignment_rule(
     recorded = NO_PATHS.as_dict()
     assert ["name", "value"] in recorded["named_value_pairs"]
     assert recorded["assignment_pattern"] == ASSIGNMENT.pattern
+
+
+def test_the_policy_digest_covers_the_attributes_that_hold_one_value_twice() -> None:
+    assert NO_PATHS.as_dict()["copied_attributes"] == {"tags": "tags_all", "tags_all": "tags"}
+
+
+def test_the_policy_digest_covers_the_places_whose_values_are_hidden_whatever_the_policy_says() -> None:
+    document = NO_PATHS.as_dict()
+    fewer = {**document, "hidden_plan_places": HIDDEN_PLAN_PLACES[:-1]}
+    assert len(set(HIDDEN_PLAN_PLACES)) == len(HIDDEN_PLAN_PLACES)
+    assert digest_of(fewer) != NO_PATHS.digest
+
+
+def test_the_policy_digest_covers_the_names_that_are_not_tested_as_credential_keys() -> None:
+    document = NO_PATHS.as_dict()
+    fewer = {**document, "names_not_tested_as_credential_keys": NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS[:-1]}
+    assert len(set(NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS)) == len(NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS)
+    assert digest_of(fewer) != NO_PATHS.digest
 
 
 def test_a_shipped_record_written_by_the_iltero_cli_names_the_policy_with_no_configured_paths() -> None:

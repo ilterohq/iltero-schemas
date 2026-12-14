@@ -1,4 +1,4 @@
 {
-  "iac/served_catalog.json": "sha256:facbe3d28079e93b940c505e776030201d057bea3c65d2a5f63965f886e51143",
-  "iac/served_catalog_signed_with_the_bundle_key.json": "sha256:e3277843ea3cb2b60b8537b04832e2f0693e5fd79da3bd37a21adfff07bc9a3b"
+  "iac/served_catalog.json": "sha256:1d13faf968205ca322837e0040511f5077856601bfbd29c9d52757011d7aecae",
+  "iac/served_catalog_signed_with_the_bundle_key.json": "sha256:38b7cf25db50de589c0251a34dd2396b1b7d6620266035a206e62165d39b59a5"
 }

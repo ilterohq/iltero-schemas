@@ -20,8 +20,9 @@ recomputes it. In a run the tool opened, there is no key: a plan digest is
 the digest of the plan as the record's redaction policy leaves it
 (``redacted_plan_digest_of_kept``, versions from
 ``REDACTED_PLAN_DIGEST_VERSIONS``), which any reader recomputes from the
-redacted plan the record keeps. Each table gives its own version values, so
-a tool and a version name one rule.
+redacted plan the record keeps. Two plans that differ only in a hidden value, such as a root variable that feeds only
+a provider's region or a provisioner, have one such digest; a keyed digest tells them apart. Each table gives its own
+version values, so a tool and a version name one rule.
 """
 
 from __future__ import annotations
@@ -82,7 +83,9 @@ def keyed_plan_digest(tool: IacTool, plan: dict[str, Any], key: RunDigestKey) ->
 
 
 def redacted_plan_digest_of_kept(tool: IacTool, redacted_plan: dict[str, Any]) -> str:
-    """``sha256:<hex>``: the plan's digest in a run the tool opened, from the plan as its record keeps it, redacted."""
+    """``sha256:<hex>``: the plan's digest in a run the tool opened, from the plan as its record keeps it, redacted. It
+    does not cover what redaction hides, so two plans that differ only there, such as a variable's value or a provider's
+    region, have the same digest."""
     without = _without_rendering(tool, redacted_plan)
     return digest_of(
         {

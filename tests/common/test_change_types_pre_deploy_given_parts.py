@@ -63,7 +63,7 @@ def test_the_parts_a_pre_deploy_stage_is_given_are_the_parts_of_its_profile_the_
 def test_the_digest_is_the_one_the_redaction_report_gives_for_the_parts(name: str) -> None:
     car, document = _pre_deploy(name)
     given_parts = pre_deploy_given_parts_of(document, pre_deploy_given_parts(car.change.activity))
-    redacted = redact(given_parts, [], BUILT_IN_REDACTION_POLICY, subject="given_parts")
+    redacted = redact(given_parts, [], BUILT_IN_REDACTION_POLICY, subject="given_parts", names=())
     assert redacted.tree == given_parts
     assert pre_deploy_given_parts_digest(given_parts) == redacted.report.subject["digest"]
     stage = next(record for key, record in car.stages.items() if key.value == "pre_deploy")

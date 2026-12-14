@@ -15,7 +15,7 @@ from wheel_check_support import NotReproducedError, cases, read_vector, refused_
 from wheel_checks_kept import bundle_case_inputs
 
 from iltero_schemas.assertions.built_in import SHIPPED_ASSERTIONS
-from iltero_schemas.assertions.paths import ASSERTIONS
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast import parse
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.change_types import ACTIVITIES, evaluates_assertion, evaluates_assertion_at
@@ -24,7 +24,7 @@ from iltero_schemas.models.common.assertion_origin import assertion_origin
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import AssuranceContext
-from iltero_schemas.models.common.evaluation_batches import decided_again_order
+from iltero_schemas.models.common.evaluation_batches import all_evaluation_batches, decided_again_order
 from iltero_schemas.models.common.evaluation_fields import evaluation_fields
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.fields import Identity
@@ -63,6 +63,7 @@ from iltero_schemas.trust.operator import ListedIn, TrustedKey
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import set_pointer
+from iltero_schemas.vectors.policy_result_cases import repeat_event
 
 # The documentation account AWS reserves and the stand-in identifiers of the resource identity vectors, built from
 # parts so that no line holds a cloud identifier.
@@ -101,6 +102,8 @@ def _record_of(case: dict[str, Any]) -> CAR:
     document = json.loads((VECTORS / "records" / case["vector"]).read_bytes())
     for pointer, value in case.get("record_set", {}).items():
         set_pointer(document, pointer, copy.deepcopy(value))
+    if "repeat_event" in case:
+        repeat_event(document, case["repeat_event"]["event"], case["repeat_event"]["times"])
     return CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
 
@@ -137,6 +140,7 @@ def check_policy_results() -> None:
     for path, case in _policy_cases("policy_result_differences"):
         car = _record_of(case)
         require(decided_again_order(car) == case["decided_again"], path)
+        require(all_evaluation_batches(car) == case["groups"], path)
         outcomes = [ServerOutcome(_read(each), each["beyond_runner_limits"]) for each in case["outcomes"]]
         if "refused" in case:
             refused_with(path, case["refused"], partial(policy_result_differences, car), outcomes, exact=False)
@@ -425,8 +429,8 @@ def check_assertion_applicability() -> None:
         [(case["assertion"], case["activity"]) for case in found] == [(i, n) for i in ids for n in ACTIVITIES], path
     )
     for case in found:
-        folder = ASSERTIONS if case["assertion"] in SHIPPED_ASSERTIONS else VECTORS / "assertions"
-        assertion = parse((folder / f"{case['assertion']}.yaml").read_text(encoding="utf-8"))
+        document = SHIPPED_DOCUMENTS.get(case["assertion"], VECTORS / "assertions" / f"{case['assertion']}.yaml")
+        assertion = parse(document.read_text(encoding="utf-8"))
         applies_at = {stage.value: evaluates_assertion_at(case["activity"], assertion, stage) for stage in Stage}
         where = f"{path} ({case['assertion']}, {case['activity']})"
         require(case["applies"] == evaluates_assertion(case["activity"], assertion), where)

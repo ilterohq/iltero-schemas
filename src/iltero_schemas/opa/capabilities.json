@@ -1279,6 +1279,49 @@
       "infix": "!="
     },
     {
+      "name": "net.cidr_contains",
+      "description": "Checks if a CIDR or IP is contained within another CIDR. `output` is `true` if `cidr_or_ip` (e.g. `127.0.0.64/26` or `127.0.0.1`) is contained within `cidr` (e.g. `127.0.0.1/24`) and `false` otherwise. Supports both IPv4 and IPv6 notations.",
+      "decl": {
+        "args": [
+          {
+            "description": "CIDR to check against",
+            "name": "cidr",
+            "type": "string"
+          },
+          {
+            "description": "CIDR or IP to check",
+            "name": "cidr_or_ip",
+            "type": "string"
+          }
+        ],
+        "result": {
+          "description": "`true` if `cidr_or_ip` is contained within `cidr`",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      }
+    },
+    {
+      "name": "net.cidr_is_valid",
+      "description": "Parses an IPv4/IPv6 CIDR and returns a boolean indicating if the provided CIDR is valid.",
+      "decl": {
+        "args": [
+          {
+            "description": "CIDR to validate",
+            "name": "cidr",
+            "type": "string"
+          }
+        ],
+        "result": {
+          "description": "`true` if `cidr` is a valid CIDR",
+          "name": "result",
+          "type": "boolean"
+        },
+        "type": "function"
+      }
+    },
+    {
       "name": "numbers.range",
       "description": "Returns an array of numbers in the given (inclusive) range. If `a==b`, then `range == [a]`; if `a > b`, then `range` is in descending order.",
       "decl": {

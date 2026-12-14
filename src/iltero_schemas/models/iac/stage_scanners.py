@@ -170,6 +170,8 @@ class Scanners(StrictModel):
             )
         if len({report.tool for report in self.reports}) != len(self.reports):
             raise ValueError("one report per tool per stage")
+        if [report.tool for report in self.reports] != sorted(report.tool for report in self.reports):
+            raise ValueError("a stage's scanner reports are listed in order of their tool")
         check_requirement_declared_in(
             self.scanner_requirements, self.scanner_requirements_declared_in, "a stage's scanners"
         )

@@ -894,6 +894,261 @@
           "false"
         ]
       }
+    },
+    {
+      "name": "sensitive_change_is_in_scope_for_iam_user_console_password",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "set": {
+        "approvals": [],
+        "change": {
+          "resources": [
+            {
+              "action": "create",
+              "id": "aws_iam_user_login_profile.example",
+              "module": null,
+              "provider": "aws",
+              "type": "aws_iam_user_login_profile",
+              "kind": "iam_user_console_password"
+            }
+          ],
+          "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+        }
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "sensitive_change_is_in_scope_for_identity_center_group_membership",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "set": {
+        "approvals": [],
+        "change": {
+          "resources": [
+            {
+              "action": "create",
+              "id": "aws_identitystore_group_membership.example",
+              "module": null,
+              "provider": "aws",
+              "type": "aws_identitystore_group_membership",
+              "kind": "identity_center_group_membership"
+            }
+          ],
+          "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+        }
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "sensitive_change_is_in_scope_for_identity_center_permission_set",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "set": {
+        "approvals": [],
+        "change": {
+          "resources": [
+            {
+              "action": "create",
+              "id": "aws_ssoadmin_permission_set.example",
+              "module": null,
+              "provider": "aws",
+              "type": "aws_ssoadmin_permission_set",
+              "kind": "identity_center_permission_set"
+            }
+          ],
+          "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+        }
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "sensitive_change_is_in_scope_for_identity_center_account_assignment",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "set": {
+        "approvals": [],
+        "change": {
+          "resources": [
+            {
+              "action": "create",
+              "id": "aws_ssoadmin_account_assignment.example",
+              "module": null,
+              "provider": "aws",
+              "type": "aws_ssoadmin_account_assignment",
+              "kind": "identity_center_account_assignment"
+            }
+          ],
+          "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+        }
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "sensitive_change_is_in_scope_for_identity_center_policy_attachment",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "set": {
+        "approvals": [],
+        "change": {
+          "resources": [
+            {
+              "action": "create",
+              "id": "aws_ssoadmin_managed_policy_attachment.example",
+              "module": null,
+              "provider": "aws",
+              "type": "aws_ssoadmin_managed_policy_attachment",
+              "kind": "identity_center_policy_attachment"
+            }
+          ],
+          "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+        }
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "sensitive_change_is_in_scope_for_identity_center_inline_policy",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "set": {
+        "approvals": [],
+        "change": {
+          "resources": [
+            {
+              "action": "create",
+              "id": "aws_ssoadmin_permission_set_inline_policy.example",
+              "module": null,
+              "provider": "aws",
+              "type": "aws_ssoadmin_permission_set_inline_policy",
+              "kind": "identity_center_inline_policy"
+            }
+          ],
+          "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+        }
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "sensitive_change_is_in_scope_for_identity_center_permissions_boundary",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "set": {
+        "approvals": [],
+        "change": {
+          "resources": [
+            {
+              "action": "create",
+              "id": "aws_ssoadmin_permissions_boundary_attachment.example",
+              "module": null,
+              "provider": "aws",
+              "type": "aws_ssoadmin_permissions_boundary_attachment",
+              "kind": "identity_center_permissions_boundary"
+            }
+          ],
+          "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+        }
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "a_database_cluster_alone_is_not_a_sensitive_change",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "set": {
+        "approvals": [],
+        "change": {
+          "resources": [
+            {
+              "action": "create",
+              "id": "aws_rds_cluster.example",
+              "module": null,
+              "provider": "aws",
+              "type": "aws_rds_cluster",
+              "kind": "rds_cluster"
+            }
+          ],
+          "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+        }
+      },
+      "expected": {
+        "status": "not_applicable",
+        "reason": "when: false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "a_type_with_no_kind_leaves_the_sensitive_change_unknown",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "set": {
+        "approvals": [],
+        "change": {
+          "resources": [
+            {
+              "action": "create",
+              "id": "aws_lambda_function.example",
+              "module": null,
+              "provider": "aws",
+              "type": "aws_lambda_function",
+              "kind": {
+                "__unknown": true,
+                "reason": "kind_unmapped"
+              }
+            }
+          ],
+          "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+        }
+      },
+      "expected": {
+        "status": "unknown",
+        "reason": "item.kind: kind_unmapped",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
     }
   ]
 }

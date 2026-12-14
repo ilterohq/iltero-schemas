@@ -33,14 +33,18 @@ from iltero_schemas.redaction.common.value_change import (
 )
 from iltero_schemas.redaction.common.words import key_is_shaped_like_a_credential
 
-# What a tool says about a value it hides whatever the policy says: the tool declared it sensitive, or it sits in a
-# provider's, a provisioner's or an unplanned resource's configuration, or in a field the reading of a workload does not
-# use, which can hold a container's environment values, its arguments, or text another tool or the container wrote.
+# What a tool says about a value it hides whatever the policy says: the tool declared it sensitive; it sits in a
+# provider's or a provisioner's configuration, or is a fixed value in an unplanned resource's arguments; it is a fixed
+# value a plan repeats from how it was written (``configuration_value``: a constant, a variable's default or value,
+# the text of a failed check or a generated configuration, hidden whether or not it is a secret; the reason does not
+# say which); or it sits in a field the reading of a workload does not use, which can hold a container's environment
+# values, its arguments, or text another tool or the container wrote.
 SensitiveMarkReason = Literal[
     "declared_sensitive",
     "provider_configuration",
     "provisioner_configuration",
     "unplanned_configuration",
+    "configuration_value",
     "field_not_read",
 ]
 # Why a policy's own rules hid a value: it equals or holds a value a tool declared sensitive, it sits at a path the

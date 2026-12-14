@@ -1,0 +1,19 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: VEC.IAC.RESOURCE.VEC.THING.OPS_ADDRESS_RANGES
+  version: "1.0.0"
+  title: Address range operator
+spec:
+  change_type: iac_change
+  stage: plan
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: vec
+        resource_types: [thing]
+  assert:
+    not:
+      path: resource.after.range
+      includes_address_range_at_least_as_wide_as: ["0.0.0.0/7", "::/6"]

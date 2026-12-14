@@ -1,0 +1,133 @@
+{
+  "assert": {
+    "all": [
+      {
+        "any": [
+          {
+            "predicate": {
+              "literal": "contains",
+              "op": "not_equal",
+              "path": "resource.after.operator"
+            }
+          },
+          {
+            "predicate": {
+              "literal": "owner",
+              "op": "contains",
+              "path": "resource.after.list"
+            }
+          }
+        ]
+      },
+      {
+        "any": [
+          {
+            "predicate": {
+              "literal": "contains_reference",
+              "op": "not_equal",
+              "path": "resource.after.operator"
+            }
+          },
+          {
+            "predicate": {
+              "op": "contains",
+              "path": "resource.after.list",
+              "ref": "resource.after.kind"
+            }
+          }
+        ]
+      },
+      {
+        "any": [
+          {
+            "predicate": {
+              "literal": "in",
+              "op": "not_equal",
+              "path": "resource.after.operator"
+            }
+          },
+          {
+            "predicate": {
+              "op": "in",
+              "path": "resource.after.kind",
+              "ref": "resource.after.list"
+            }
+          }
+        ]
+      },
+      {
+        "any": [
+          {
+            "predicate": {
+              "literal": "not_in",
+              "op": "not_equal",
+              "path": "resource.after.operator"
+            }
+          },
+          {
+            "predicate": {
+              "op": "not_in",
+              "path": "resource.after.kind",
+              "ref": "resource.after.list"
+            }
+          }
+        ]
+      },
+      {
+        "any": [
+          {
+            "predicate": {
+              "literal": "equal",
+              "op": "not_equal",
+              "path": "resource.after.operator"
+            }
+          },
+          {
+            "predicate": {
+              "op": "equal",
+              "path": "resource.after.list",
+              "ref": "resource.after.other"
+            }
+          }
+        ]
+      },
+      {
+        "any": [
+          {
+            "predicate": {
+              "literal": "not_equal",
+              "op": "not_equal",
+              "path": "resource.after.operator"
+            }
+          },
+          {
+            "predicate": {
+              "op": "not_equal",
+              "path": "resource.after.list",
+              "ref": "resource.after.other"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "ast_version": 1,
+  "change_type": "iac_change",
+  "id": "VEC.IAC.RESOURCE.VEC.THING.OPS_HIDDEN_ELEMENTS",
+  "stage": "plan",
+  "target": {
+    "kind": "resource",
+    "resources": [
+      {
+        "provider": "vec",
+        "resource_types": [
+          "thing"
+        ],
+        "tool": "terraform"
+      }
+    ]
+  },
+  "type": "state",
+  "version": "1.0.0",
+  "when": null
+}

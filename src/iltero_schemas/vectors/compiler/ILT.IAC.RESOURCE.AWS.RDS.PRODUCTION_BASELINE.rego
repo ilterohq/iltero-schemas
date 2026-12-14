@@ -25,8 +25,8 @@ _check := all_of([
 # generated module after the assertion's own rules, so a module is complete
 # on its own. Evaluation is three-valued: every expression yields a result
 # {"status": "true" | "false" | "unknown", "predicates": [...]} and, when the
-# status is "unknown", an "unknown" entry {"path", "reason"} naming the first
-# operand that could not be resolved.
+# status is "unknown", an "unknown" entry {"path", "reason"} naming the most
+# pressing operand that could not be resolved (see _reason_rank), not the first.
 
 # A value no evaluation input can contain, used to tell "absent" from "null".
 _missing := {"__iltero_missing": true}
@@ -151,6 +151,45 @@ compare("contains", left, right) if {
 	right in left
 } else := false
 
+# `includes_address_range_at_least_as_wide_as` reads a value that is one address range, or a list of them, and its two
+# limits, of IPv4 and of IPv6: each is the narrowest range that counts as wide. Only the number after the slash counts, and a
+# smaller number is a wider range. A range is wide enough when it holds its own address written with the width of the
+# limit of its family. IPv4 written inside IPv6 (the block ::ffff:0:0/96) counts as the IPv4 range it names.
+_prefix_length(limit) := to_number(split(limit, "/")[1])
+
+_limits(operand) := {"ipv4": _prefix_length(operand[0]), "ipv6": _prefix_length(operand[1])}
+
+_is_range(value) if {
+	is_string(value)
+	net.cidr_is_valid(value)
+}
+
+_names_ipv4(value) if net.cidr_contains("0.0.0.0/0", value)
+
+_limit_for(value, limits) := limits.ipv4 if {
+	_names_ipv4(value)
+	not contains(value, ":")
+} else := limits.ipv4 + 96 if {
+	_names_ipv4(value)
+} else := limits.ipv6
+
+_wide_enough(value, limits) if {
+	_is_range(value)
+	net.cidr_contains(value, sprintf("%s/%d", [split(value, "/")[0], _limit_for(value, limits)]))
+}
+
+# The values a range check reads: the elements of a list, the one value otherwise, none for null.
+_range_values(value) := value if {
+	is_array(value)
+} else := [] if {
+	is_null(value)
+} else := [value]
+
+compare("includes_address_range_at_least_as_wide_as", left, right) if {
+	some value in _range_values(left)
+	_wide_enough(value, _limits(right))
+} else := false
+
 _status(true) := "true"
 
 _status(false) := "false"
@@ -193,16 +232,29 @@ _summary(value) := value if {
 # A reference operand for `in` / `not_in` must resolve to a list.
 _list_operators := {"in", "not_in"}
 
-_shape_unknown(op, right) := {"path": right.path, "reason": "not_a_list"} if {
+_shape_unknowns(op, right) := [{"path": right.path, "reason": "not_a_list"}] if {
 	op in _list_operators
 	right.known
 	right.path
 	not is_array(right.value)
-}
+} else := []
 
-_first_unknown(operands) := {"path": u.path, "reason": u.reason} if {
-	unknowns := [o | some o in operands; not o.known]
-	u := unknowns[0]
+# Which unknown to name when several are met: a value that is not an address range first, then a value that was hidden,
+# then any other (a reference that is not a list included), and a value known only after the deployment last. A check
+# is postponed until after the deployment only for that last reason, so it never hides a value already known to be
+# unreadable. Among equals the first is named.
+_reason_rank(reason) := 0 if {
+	reason == "not_an_address_range"
+} else := 1 if {
+	reason == "redacted"
+} else := 3 if {
+	reason == "known_after_deploy"
+} else := 2
+
+_most_pressing(unknowns) := {"path": best.path, "reason": best.reason} if {
+	ranks := [_reason_rank(u.reason) | some u in unknowns]
+	lowest := min(ranks)
+	best := [u | some i, u in unknowns; ranks[i] == lowest][0]
 }
 
 # What the observation records of the operand: a reference by path and its
@@ -219,12 +271,108 @@ _observation(op, left, right, actual, status) := object.union(
 	_expected(right),
 )
 
+_is_composite(value) if is_array(value)
+
+_is_composite(value) if is_object(value)
+
+# The markers inside an operand, each named by the operand's path: at any depth, or only as elements of its list. None
+# for an operand that is not known, which is named on its own.
+_markers_at_any_depth(operand) := [{"path": operand.path, "reason": reason} |
+	operand.known
+	walk(operand.value, [_, node])
+	reason := _sentinel_reason(node)
+]
+
+_marker_elements(operand) := [{"path": operand.path, "reason": reason} |
+	operand.known
+	some element in operand.value
+	reason := _sentinel_reason(element)
+]
+
+# The operators that look for a value in a list: which operand is the value and which the list.
+_lookup_in_list("contains", left, right) := {"value": right, "list": left}
+
+_lookup_in_list(op, left, right) := {"value": left, "list": right} if op in _list_operators
+
+# The value is in the list and holds nothing hidden, so no hidden element can change the answer.
+_found(pair) if {
+	pair.value.known
+	pair.list.known
+	count(_markers_at_any_depth(pair.value)) == 0
+	pair.value.value in pair.list.value
+}
+
+_not_a_list(operand) if {
+	operand.known
+	not is_array(operand.value)
+}
+
+# A hidden element can be any value. A marker deeper inside an element matters only to a value that is itself a list or
+# an object, or that is not known.
+_hidden_in_list(pair) := _marker_elements(pair.list) if {
+	pair.value.known
+	not _is_composite(pair.value.value)
+} else := _markers_at_any_depth(pair.list)
+
+# What a marker inside a value leaves undecided: the operator would decide as if the hidden value were not there, or were
+# equal to another hidden value. Empty when nothing hidden keeps the operator from being decided. One case is left
+# unknown though it could be decided: a list or an object that holds something hidden, looked for in a list that holds
+# no list or object.
+_hidden_unknowns(op, left, right) := unknowns if {
+	pair := _lookup_in_list(op, left, right)
+	not _not_a_list(pair.list)
+	not _found(pair)
+	unknowns := array.concat(_markers_at_any_depth(pair.value), _hidden_in_list(pair))
+} else := unknowns if {
+	op in {"equal", "not_equal"}
+	not _differ_whatever_is_hidden(left, right)
+	unknowns := array.concat(_markers_at_any_depth(left), _markers_at_any_depth(right))
+} else := unknowns if {
+	op == "includes_address_range_at_least_as_wide_as"
+	left.known
+	not compare(op, left.value, right.value)
+	unknowns := [{"path": left.path, "reason": reason} |
+		some value in _range_values(left.value)
+		reason := _range_problem(value)
+	]
+} else := []
+
+# A list or an object never equals a value that is neither.
+_differ_whatever_is_hidden(left, right) if {
+	left.known
+	right.known
+	not _both_composite(left.value, right.value)
+}
+
+_both_composite(left, right) if {
+	_is_composite(left)
+	_is_composite(right)
+}
+
+# Why one value of a range check cannot be judged: a marker's reason, or that it is not a range.
+_range_problem(value) := _sentinel_reason(value)
+
+_range_problem(value) := "not_an_address_range" if {
+	not _sentinel_reason(value)
+	not _is_range(value)
+}
+
+# Everything that keeps an operator from being decided, of both operands together: a check is postponed until after the
+# deployment for one of them only when nothing about the other is already known to be unreadable.
+_unknowns(op, left, right) := array.concat(
+	[{"path": operand.path, "reason": operand.reason} | some operand in [left, right]; not operand.known],
+	array.concat(_shape_unknowns(op, right), _hidden_unknowns(op, left, right)),
+)
+
+# What an undecided predicate records of the value read: nothing when either operand could not be resolved.
+_undecided_actual(left, right) := _summary(left.value) if {
+	left.known
+	right.known
+} else := null
+
 predicate(op, left, right) := {"status": "unknown", "unknown": unknown, "predicates": [obs]} if {
-	unknown := _first_unknown([left, right])
-	obs := _observation(op, left, right, null, "unknown")
-} else := {"status": "unknown", "unknown": unknown, "predicates": [obs]} if {
-	unknown := _shape_unknown(op, right)
-	obs := _observation(op, left, right, _summary(left.value), "unknown")
+	unknown := _most_pressing(_unknowns(op, left, right))
+	obs := _observation(op, left, right, _undecided_actual(left, right), "unknown")
 } else := {"status": status, "predicates": [obs], "decided": [obs]} if {
 	status := _status(compare(op, left.value, right.value))
 	obs := _observation(op, left, right, _summary(left.value), status)
@@ -232,8 +380,9 @@ predicate(op, left, right) := {"status": "unknown", "unknown": unknown, "predica
 
 _predicates(results) := [p | some r in results; some p in r.predicates]
 
-_first_unknown_result(results) := unknowns[0] if {
+_most_pressing_result(results) := _most_pressing(unknowns) if {
 	unknowns := [r.unknown | some r in results; r.status == "unknown"]
+	count(unknowns) > 0
 }
 
 # The predicates that decided a result: a false `all` is decided by its first false
@@ -251,14 +400,14 @@ all_of(results) := {"status": "false", "predicates": _predicates(results), "deci
 	some r in results
 	r.status == "false"
 } else := {"status": "unknown", "unknown": unknown, "predicates": _predicates(results)} if {
-	unknown := _first_unknown_result(results)
+	unknown := _most_pressing_result(results)
 } else := {"status": "true", "predicates": _predicates(results), "decided": _all_decided(results)}
 
 any_of(results) := {"status": "true", "predicates": _predicates(results), "decided": _first_decided(results, "true")} if {
 	some r in results
 	r.status == "true"
 } else := {"status": "unknown", "unknown": unknown, "predicates": _predicates(results)} if {
-	unknown := _first_unknown_result(results)
+	unknown := _most_pressing_result(results)
 } else := {"status": "false", "predicates": _predicates(results), "decided": _all_decided(results)}
 
 # A negation flips its result. The predicates that decided it are marked as negated
@@ -307,7 +456,7 @@ exists_of(collection, results) := {"status": "unknown", "unknown": unknown, "pre
 	matched > 0
 	obs := _exists_obs(collection, "true", matched)
 } else := {"status": "unknown", "unknown": unknown, "predicates": [obs]} if {
-	unknown := _first_unknown_result(results)
+	unknown := _most_pressing_result(results)
 	obs := _exists_obs(collection, "unknown", 0)
 } else := {"status": "false", "predicates": [obs], "decided": [obs]} if {
 	obs := _exists_obs(collection, "false", 0)

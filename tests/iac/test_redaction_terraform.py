@@ -12,7 +12,7 @@ from iltero_schemas.redaction.common.apply import RedactionError
 from iltero_schemas.redaction.common.marks import Mark
 from iltero_schemas.redaction.common.policy import policy_from_document
 from iltero_schemas.redaction.common.problems import redaction_problems
-from iltero_schemas.redaction.iac.terraform import marks_from_flags, plan_marks_and_anchors
+from iltero_schemas.redaction.iac.terraform import marks_from_flags, plan_reading
 from tests.conftest import VECTORS
 
 
@@ -38,7 +38,7 @@ def test_a_flag_of_true_at_the_root_marks_the_whole_value() -> None:
     ids=["null", "a list", "changes not a list", "entries of the wrong shape", "configuration not an object"],
 )
 def test_a_plan_section_of_the_wrong_shape_gives_no_mark(document: Any) -> None:
-    assert plan_marks_and_anchors(document)[0] == []
+    assert plan_reading(document)[0] == []
 
 
 PLAN_CASES = json.loads((VECTORS / "redaction" / "iac" / "plan_cases.json").read_text(encoding="utf-8"))["cases"]
@@ -47,13 +47,17 @@ READ = [case for case in PLAN_CASES if "refused" not in case]
 
 @pytest.mark.parametrize("case", READ, ids=lambda case: case["name"])
 def test_a_redacted_plan_gives_the_marks_and_anchors_of_the_plan_it_was_redacted_from(case: dict[str, Any]) -> None:
-    raw_marks, raw_anchors = plan_marks_and_anchors(case["plan"])
-    redacted_marks, redacted_anchors = plan_marks_and_anchors(case["redacted"])
+    raw_marks, raw_anchors, raw_names = plan_reading(case["plan"])
+    redacted_marks, redacted_anchors, redacted_names = plan_reading(case["redacted"])
     assert redacted_anchors == raw_anchors
+    assert set(redacted_names) <= set(raw_names)
     # A mark under a value redaction hid whole names nothing in the redacted plan.
     assert set(redacted_marks) <= set(raw_marks)
     policy = policy_from_document(RedactionPolicyDocument.model_validate(case["policy"]))
-    assert redaction_problems(policy, case["redacted"], marks=redacted_marks, anchors=redacted_anchors).count == 0
+    found = redaction_problems(
+        policy, case["redacted"], marks=redacted_marks, anchors=redacted_anchors, names=redacted_names
+    )
+    assert found.count == 0
 
 
 @pytest.mark.parametrize("holder", ["planned_values", "prior_state"])
@@ -61,7 +65,7 @@ def test_a_plan_resource_that_names_no_sensitive_values_is_refused(holder: str) 
     module = {"root_module": {"resources": [{"address": "terraform_data.bare", "values": {"input": "v1"}}]}}
     plan = {holder: {"values": module} if holder == "prior_state" else module}
     with pytest.raises(RedactionError, match="every resource names its sensitive values, as the tool writes them"):
-        plan_marks_and_anchors(plan)
+        plan_reading(plan)
     refused = next(case for case in PLAN_CASES if "refused" in case)
     assert refused["refused"].startswith("every resource names its sensitive values")
 
@@ -80,7 +84,7 @@ def test_every_string_inside_a_sensitive_object_output_of_a_plan_is_hidden_where
 def test_a_plan_resource_whose_sensitive_values_hold_a_flag_that_is_not_a_boolean_is_refused() -> None:
     resource = {"address": "terraform_data.odd", "values": {"input": "v"}, "sensitive_values": {"input": "yes"}}
     with pytest.raises(RedactionError, match="hold only objects, lists and booleans"):
-        plan_marks_and_anchors({"planned_values": {"root_module": {"resources": [resource]}}})
+        plan_reading({"planned_values": {"root_module": {"resources": [resource]}}})
 
 
 def test_every_string_inside_a_sensitive_object_variable_of_a_plan_is_hidden_wherever_it_appears() -> None:

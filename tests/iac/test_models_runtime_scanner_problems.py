@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.canonical import canonical_bytes, digest, digest_of
 from iltero_schemas.change_types.common.registry import ACTIVITIES
@@ -42,7 +43,6 @@ from iltero_schemas.vectors.prowler_report_cases import case_report, source_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.common.test_models_event import _at
 from tests.conftest import ACCOUNT, VECTORS
-from tests.conftest import STARTER_ASSERTIONS as ASSERTIONS
 
 TRACKED = "iac/tracked_run_runtime_check"
 LOCAL = "iac/local_run_runtime_check"
@@ -353,8 +353,9 @@ def test_a_tracked_runtime_stage_listing_a_resource_the_unit_does_not_select_nam
     nothing["evaluation"].update(status="not_applicable", status_reason="no_subject_in_scope")
     nothing["subject"] = {"identities": [], "key": None, "kind": "resource"}
     nothing["provenance"].update(evaluator=None, scanner_checks=None, input_digest=None)
-    document["events"].append(nothing)
-    assert ("events.2.subject", "names no resource although the target selects some") in _problems(document)
+    # An evaluation with no subject is listed before the evaluations of the assertion's resources.
+    document["events"].insert(0, nothing)
+    assert ("events.0.subject", "names no resource although the target selects some") in _problems(document)
 
 
 def test_a_stage_whose_resolutions_were_cut_short_lists_none_as_resolving_to_no_unit() -> None:
@@ -473,7 +474,7 @@ def test_scanner_check_mappings_that_name_no_check_of_the_reports_scanner_for_th
 def _assertion_document(stages: list[str]) -> dict[str, Any]:
     """The starter that RDS storage encryption is on, changed to be evaluated at ``stages`` alone."""
     document = load_document(
-        (ASSERTIONS / "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED.yaml").read_text(encoding="utf-8")
+        SHIPPED_DOCUMENTS["ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED"].read_text(encoding="utf-8")
     )
     document["spec"]["evidence"]["stages"] = stages
     return document

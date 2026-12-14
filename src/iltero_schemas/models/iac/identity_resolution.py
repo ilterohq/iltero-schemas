@@ -31,6 +31,7 @@ from iltero_schemas.models.iac.applied_identities import AppliedIdentities
 from iltero_schemas.models.iac.resource_identities import ResolvedIdentity, ResourceIdentities
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.providers.aws import (
+    ARN_SHAPES,
     SCHEME_AWS_ARN,
     AwsReadIdentity,
     account_and_region_of_arn,
@@ -55,6 +56,10 @@ UnresolvedReasonAtRuntime = Literal[
 # What each provider's identifier says of the kind of resource it names, as a kind the contract knows (None for one it
 # does not). One entry per provider.
 KIND_OF_IDENTITY: Mapping[str, Callable[[str], str | None]] = MappingProxyType({"aws": resource_type_of_arn})
+# The kinds each provider's identifier can say a resource is: those it has a rule for. A resource of any other kind has
+# an identifier that is told as no kind, the same as an identifier of a kind the contract does not know. One entry per
+# provider.
+IDENTIFIED_KINDS: Mapping[str, frozenset[str]] = MappingProxyType({"aws": frozenset(ARN_SHAPES)})
 # The account and the region each provider's identifier names, each None when it names none. One entry per provider.
 ACCOUNT_AND_REGION_OF_IDENTITY: Mapping[str, Callable[[str], tuple[str | None, str | None]]] = MappingProxyType(
     {"aws": account_and_region_of_arn}
@@ -226,3 +231,9 @@ def resolve_cloud_identity(
     could not read when a unit lists an unresolved resource that could be of its kind.
     """
     return resolve_in_index(identity, index_applied_documents(applied), read_at)
+
+
+def kind_an_identifier_tells(provider: str, kind: str | None) -> str | None:
+    """``kind`` when the identifiers of ``provider`` can say a resource is of it, else None, as the identifier of a
+    resource of a kind with no identifier rule is told as no kind."""
+    return kind if kind in IDENTIFIED_KINDS.get(provider, frozenset()) else None

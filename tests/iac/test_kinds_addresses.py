@@ -39,6 +39,8 @@ def test_the_resource_type_of_a_terraform_address(address: str, resource_type: s
         ("aws_db_instance.main", "rds_instance", True),
         ("aws_kms_key.main", "rds_instance", False),
         ("aws_rds_cluster_instance.main", "rds_instance", True),
+        ("aws_rds_cluster.main", "rds_instance", False),
+        ("aws_rds_cluster.main", None, True),
         ("aws_lambda_function.worker", None, True),
         ("google_sql_database_instance.main", "rds_instance", False),
         ("data.aws_caller_identity.current", "rds_instance", True),

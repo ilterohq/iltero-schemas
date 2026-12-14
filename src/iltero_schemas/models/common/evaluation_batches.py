@@ -68,17 +68,16 @@ def evaluation_batches(car: CAR, stage: Stage) -> list[list[int]]:
     return batches
 
 
-def decided_again_order(car: CAR) -> list[int]:
-    """The indices in ``car.events`` of every evaluation decided again, in the order the evaluator processes run: stage
-    by stage in the order of the lifecycle, each stage's groups one after the other."""
+def all_evaluation_batches(car: CAR) -> list[list[int]]:
+    """The groups of every evaluation decided again, in the order the evaluator processes run: stage by stage in the
+    order of the lifecycle, each stage's groups one after the other."""
     held = {stage.value for stage in car.stages}
-    return [
-        index
-        for name in RUN_STAGES
-        if name in held
-        for batch in evaluation_batches(car, Stage(name))
-        for index in batch
-    ]
+    return [batch for name in RUN_STAGES if name in held for batch in evaluation_batches(car, Stage(name))]
+
+
+def decided_again_order(car: CAR) -> list[int]:
+    """The indices in ``car.events`` of every evaluation decided again, in the order the evaluator processes run."""
+    return [index for batch in all_evaluation_batches(car) for index in batch]
 
 
 def evaluation_counts(car: CAR) -> tuple[int, int, int, int]:

@@ -19,13 +19,15 @@ from iltero_schemas.models.iac.scanner_addresses import split_address
 
 
 def _references(node: Any) -> Iterator[str]:
-    """Every reference an argument's expression, or a nested block of them, names."""
+    """Every reference an argument's expression, or a nested block of them, names. What a fixed value
+    (``constant_value``) holds is not looked at."""
     if isinstance(node, dict):
         refs = node.get("references")
         if isinstance(refs, list):
             yield from (ref for ref in refs if isinstance(ref, str))
-        for value in node.values():
-            if isinstance(value, dict | list):
+        for key, value in node.items():
+            # A fixed value is a value, never an expression: a map written with a key ``references`` names nothing.
+            if key != "constant_value" and isinstance(value, dict | list):
                 yield from _references(value)
     elif isinstance(node, list):
         for value in node:
@@ -42,7 +44,13 @@ def _configured(module: Any, path: str) -> Iterator[tuple[str, str]]:
         if not isinstance(resource, dict) or resource.get("mode") != "managed":
             continue
         own = f"{prefix}{resource.get('address')}"
-        for ref in _references(resource.get("expressions", {})):
+        # The arguments' names are the keys of ``expressions``, whatever they are called; only what each holds is read.
+        arguments = resource.get("expressions")
+        for ref in (
+            ref
+            for expression in (arguments.values() if isinstance(arguments, dict) else ())
+            for ref in _references(expression)
+        ):
             parts = ref.split(".")
             if len(parts) >= 2 and not ref.startswith(("var.", "local.", "module.", "data.", "each.", "count.")):
                 referred = f"{prefix}{parts[0]}.{parts[1]}"

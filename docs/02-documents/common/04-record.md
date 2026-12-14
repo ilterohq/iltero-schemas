@@ -69,6 +69,7 @@ Trimmed from `vectors/records/iac/tracked_run.json`. `…` marks a cut.
 | `evidence_refs` | Every file the record cites, such as a plan or a scanner report, each with its digest. |
 
 Sensitive values, such as credentials in a plan, are replaced by a marker that says why they were hidden.
+Fixed values a plan repeats from its configuration and variables are hidden too, whether or not they are sensitive.
 
 ## Model and checks
 

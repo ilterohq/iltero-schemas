@@ -23,7 +23,7 @@ from wheel_check_support import (
     verify_es256,
 )
 
-from iltero_schemas.assertions.paths import ASSERTIONS
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.canonical import canonical_bytes, digest, digest_of
 from iltero_schemas.change_types.common.kept_assertion_applicability import kept_assertion_applicability_problems
@@ -353,10 +353,9 @@ def _scanner_evidence_files(record: dict[str, Any], folder: str) -> dict[str, An
     reports = {report["tool"]: report for report in scanners["reports"]}
     documents = {
         digest_of(document): document
-        for directory in (ASSERTIONS, VECTORS / "assertions")
         for document in (
             load_document(path.read_text(encoding="utf-8"))
-            for path in directory.iterdir()
+            for path in (*SHIPPED_DOCUMENTS.values(), *(VECTORS / "assertions").iterdir())
             if path.name.endswith(".yaml")
         )
     }

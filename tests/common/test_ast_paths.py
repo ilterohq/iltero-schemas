@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from iltero_schemas.assertions.paths import ASSERTIONS
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast import (
     All,
     Assertion,
@@ -23,7 +23,7 @@ TESTS_RAN = "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN"
 
 
 def _starter(assertion_id: str) -> Assertion:
-    return parse((ASSERTIONS / f"{assertion_id}.yaml").read_text(encoding="utf-8"))
+    return parse(SHIPPED_DOCUMENTS[assertion_id].read_text(encoding="utf-8"))
 
 
 def _equals(*segments: str, to: Path | None = None) -> Predicate:

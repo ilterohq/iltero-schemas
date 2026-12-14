@@ -73,11 +73,9 @@ json.match_schema
 json.pointer_escape
 json.unmarshal
 json.verify_schema
-net.cidr_contains
 net.cidr_contains_matches
 net.cidr_expand
 net.cidr_intersects
-net.cidr_is_valid
 net.cidr_merge
 net.cidr_overlap
 net.lookup_ip_addr

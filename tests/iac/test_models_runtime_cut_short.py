@@ -12,6 +12,7 @@ from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.event import AssuranceEvent
+from iltero_schemas.models.common.event_order import event_order, sorted_events
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.iac.runtime_cut_short import cut_short_order
 from iltero_schemas.models.iac.runtime_scanner_problems import runtime_scanner_problems
@@ -98,3 +99,14 @@ def test_the_order_of_a_cut_short_stage_is_the_one_the_vectors_give(case: dict[s
     kept = sorted(named, key=lambda name: cut_short_order(named[name]))
     assert kept == case["kept_order"]
     assert sorted(case["kept_order"]) == sorted(named)
+
+
+@pytest.mark.parametrize("case", ORDER_CASES, ids=lambda case: case["name"])
+def test_the_evaluations_a_cut_short_stage_keeps_are_then_listed_in_the_order_every_stage_lists_them_in(
+    case: dict[str, Any],
+) -> None:
+    named = {each["name"]: _vector_event(each) for each in case["events"]}
+    kept = sorted(named.values(), key=cut_short_order)
+    listed = sorted_events(kept)
+    assert sorted(map(id, listed)) == sorted(map(id, kept))
+    assert [event_order(event) for event in listed] == sorted(event_order(event) for event in kept)

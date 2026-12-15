@@ -1,0 +1,60 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "RuntimeEvaluations",
+  "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+  "run": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
+  "unit": "database",
+  "number": 1,
+  "evaluations": [
+    {
+      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "subject": {
+        "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6",
+        "identities": [
+          {
+            "scheme": "terraform_address",
+            "value": "aws_db_instance.fails",
+            "scope": {
+              "unit": "database"
+            }
+          },
+          {
+            "scheme": "aws_arn",
+            "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+            "scope": null
+          }
+        ]
+      },
+      "status": "not_evaluated",
+      "status_reason": "evaluator_unavailable",
+      "result_addresses": [],
+      "failed_rule_ids": [],
+      "undecided_rule_ids": []
+    },
+    {
+      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "subject": {
+        "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb",
+        "identities": [
+          {
+            "scheme": "terraform_address",
+            "value": "aws_db_instance.passes",
+            "scope": {
+              "unit": "database"
+            }
+          },
+          {
+            "scheme": "aws_arn",
+            "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+            "scope": null
+          }
+        ]
+      },
+      "status": "not_evaluated",
+      "status_reason": "evaluator_unavailable",
+      "result_addresses": [],
+      "failed_rule_ids": [],
+      "undecided_rule_ids": []
+    }
+  ]
+}

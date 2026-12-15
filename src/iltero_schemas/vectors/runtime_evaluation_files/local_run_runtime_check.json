@@ -1,0 +1,64 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "RuntimeEvaluations",
+  "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+  "run": "6aaaa41b-c04a-5031-9dc2-2378829fd870",
+  "unit": "database",
+  "number": 1,
+  "evaluations": [
+    {
+      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "subject": {
+        "key": "sha256:2240379f10bebd6a9a762977d900d24d28960f6c2ad29d6d73435d8895b71f94",
+        "identities": [
+          {
+            "scheme": "aws_arn",
+            "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+            "scope": null
+          }
+        ]
+      },
+      "status": "not_evaluated",
+      "status_reason": "subject_unresolved",
+      "result_addresses": [],
+      "failed_rule_ids": [],
+      "undecided_rule_ids": []
+    },
+    {
+      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "subject": {
+        "key": "sha256:7dc159151f8f40481e3411b031cd60d977669494c8c07638b146f59b6c732f2f",
+        "identities": [
+          {
+            "scheme": "aws_arn",
+            "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged",
+            "scope": null
+          }
+        ]
+      },
+      "status": "not_evaluated",
+      "status_reason": "subject_unresolved",
+      "result_addresses": [],
+      "failed_rule_ids": [],
+      "undecided_rule_ids": []
+    },
+    {
+      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "subject": {
+        "key": "sha256:8d12480ffda18a08afb63cae2017042f4d92fdc380d98e324e3f70246972aa2e",
+        "identities": [
+          {
+            "scheme": "aws_arn",
+            "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+            "scope": null
+          }
+        ]
+      },
+      "status": "not_evaluated",
+      "status_reason": "subject_unresolved",
+      "result_addresses": [],
+      "failed_rule_ids": [],
+      "undecided_rule_ids": []
+    }
+  ]
+}

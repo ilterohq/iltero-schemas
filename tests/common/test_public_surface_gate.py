@@ -208,6 +208,9 @@ def _arn(account: str) -> str:
         "src/iltero_schemas/vectors/scanner_verdicts/iac/runtime_cases.json",
         "src/iltero_schemas/vectors/scanner_evidence/iac/tracked_run_runtime_check/cases.json",
         "src/iltero_schemas/vectors/scanner_evidence/iac/local_run_runtime_check/cases.json",
+        "src/iltero_schemas/vectors/runtime_evaluation_files/tracked_run_runtime_check.json",
+        "src/iltero_schemas/vectors/runtime_evaluation_files_invalid/cases.json",
+        "src/iltero_schemas/vectors/numbered_files/cases.json",
     ],
 )
 def test_the_placeholder_account_and_its_arns_pass_in_the_runtime_vectors(repo: Path, rel: str) -> None:

@@ -29,6 +29,9 @@ case of ``audit_package_run_cases.py`` and what the run and cited file checks gi
 each run list under ``vectors/run_lists``, and each case of ``run_list_invalid_cases.py`` with its message.
 Attached build record vectors: the manifests of ``attached_build_records`` and the manifests the reader refuses, in
 ``attached_build_records_invalid``, with the message each gives (``attached_build_record_vectors.py``).
+Runtime evaluation file vectors: the sample file of each runtime check record, the files
+``runtime_evaluation_files_invalid`` refuses and the cuts and sequences of ``numbered_files``, each with what reading,
+cutting or checking it gives (``runtime_evaluation_file_cases.py``).
 Report vectors: each verification report of ``vectors.vector_reports.REPORT_VECTORS``, as
 ``verifier.verification_report`` gives it for its source. Display words vectors: what ``display.render`` gives each
 case of ``display_words/inputs.json``, its text or the message it is refused with. Image scanner report vectors: each
@@ -100,6 +103,7 @@ from iltero_schemas.models.common.fields import ADDRESS_MAX_LENGTH, MAX_RESOURCE
 from iltero_schemas.models.common.served_exceptions import ServedExceptions
 from iltero_schemas.models.common.verification import VerificationReport
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
+from iltero_schemas.models.iac.runtime_evaluation_files import RuntimeEvaluationFile
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.models.iac.scanner_check_mapping_descriptor import ScannerCheckMappingDescriptor
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
@@ -112,6 +116,21 @@ from iltero_schemas.vectors.policy_result_cases import (
     tie_cases,
 )
 from iltero_schemas.vectors.run_digest_key import vector_run_digest_key
+from iltero_schemas.vectors.runtime_evaluation_file_cases import (
+    FILES as RUNTIME_EVALUATION_FILES,
+)
+from iltero_schemas.vectors.runtime_evaluation_file_cases import (
+    INVALID_FILES as RUNTIME_EVALUATION_FILES_INVALID,
+)
+from iltero_schemas.vectors.runtime_evaluation_file_cases import (
+    NUMBERED as NUMBERED_FILES,
+)
+from iltero_schemas.vectors.runtime_evaluation_file_cases import (
+    invalid_file_cases,
+    numbered_file_cases,
+    sample_files,
+    written,
+)
 from iltero_schemas.vectors.vector_display_words import rendered_case
 from iltero_schemas.vectors.vector_reports import REPORT_VECTORS, vector_report
 from iltero_schemas.vectors.vector_run_statements import PACKAGED_RECORD
@@ -144,6 +163,7 @@ DOCUMENT_VECTORS: dict[Path, type[BaseModel]] = {
     VECTORS / "records": CAR,
     VECTORS / "reports": VerificationReport,
     VECTORS / "scanner_observations": ScannerObservations,
+    VECTORS / RUNTIME_EVALUATION_FILES: RuntimeEvaluationFile,
     VECTORS / "served_exceptions": ServedExceptions,
 }
 
@@ -354,6 +374,17 @@ def policy_result_vectors() -> dict[Path, bytes]:
     return {VECTORS / folder / "cases.json": _dump({"cases": found}) for folder, found in cases.items()}
 
 
+def runtime_evaluation_file_vectors() -> dict[Path, bytes]:
+    """The sample file of each runtime check record, and what reading each file of ``runtime_evaluation_files_invalid``
+    and cutting and checking the lists of ``numbered_files`` give."""
+    files = sample_files()
+    return {
+        **{VECTORS / RUNTIME_EVALUATION_FILES / name: written(document) for name, document in files.items()},
+        VECTORS / RUNTIME_EVALUATION_FILES_INVALID / "cases.json": written(invalid_file_cases(files)),
+        VECTORS / NUMBERED_FILES / "cases.json": written(numbered_file_cases()),
+    }
+
+
 def unwritten_digests(vectors: Path, written: Collection[Path]) -> list[Path]:
     """Every digests.json under ``vectors`` that is not in ``written``: nothing would check it."""
     return sorted(set(vectors.rglob("digests.json")) - set(written))
@@ -367,6 +398,7 @@ def main(argv: list[str]) -> int:
     expected = {COMPILER_VECTORS / name: data for name, data in compiler_vectors().items()}
     expected.update({CANONICAL_VECTORS / name: data for name, data in canonical_vectors().items()})
     expected.update(report_vectors())
+    expected.update(runtime_evaluation_file_vectors())
     expected.update(document_vectors(expected))
     expected.update(redaction_vectors())
     expected.update(run_statement_vectors())

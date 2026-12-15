@@ -1,0 +1,1105 @@
+{
+  "cases": [
+    {
+      "name": "no_evaluation_gives_no_file",
+      "kind": "split",
+      "entries_per_file": null,
+      "bytes_per_file": null,
+      "evaluations": 0,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "cut_files": []
+    },
+    {
+      "name": "one_evaluation_gives_one_file",
+      "kind": "split",
+      "entries_per_file": null,
+      "bytes_per_file": null,
+      "evaluations": 1,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "cut_files": [
+        {
+          "entries": 1,
+          "size_bytes": 728,
+          "digest": "sha256:ae08e2cbc9d92b780978011cb69328cd725879a759fff6b6bfc380667b37f044"
+        }
+      ]
+    },
+    {
+      "name": "5000_evaluations_fill_one_file",
+      "kind": "split",
+      "entries_per_file": null,
+      "bytes_per_file": null,
+      "evaluations": 5000,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "cut_files": [
+        {
+          "entries": 5000,
+          "size_bytes": 2470234,
+          "digest": "sha256:5594f3be39f910a4b5606f33ac190e28118d335a76502ad3f13c11d7746e3526"
+        }
+      ]
+    },
+    {
+      "name": "5001_evaluations_give_a_second_file",
+      "kind": "split",
+      "entries_per_file": null,
+      "bytes_per_file": null,
+      "evaluations": 5001,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "cut_files": [
+        {
+          "entries": 5000,
+          "size_bytes": 2470234,
+          "digest": "sha256:03b74f936b2bb83c3c846adae41c02a25f23779cef122e4b962fb2cb0bdc3f90"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 728,
+          "digest": "sha256:b9ff6368a07af31099d0fd0b2d92e65eebf6884c4c1e3b3897186fd310abf326"
+        }
+      ]
+    },
+    {
+      "name": "a_file_takes_entries_until_the_next_would_pass_its_limit",
+      "kind": "split",
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "evaluations": 7,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "cut_files": [
+        {
+          "entries": 3,
+          "size_bytes": 1716,
+          "digest": "sha256:402ab568e3e2e871ec364605f1644900c92352cd188154c7d4ce93363d0c5fe1"
+        },
+        {
+          "entries": 3,
+          "size_bytes": 1716,
+          "digest": "sha256:68d93e7f699665cf7d41a07b1958211d5642f52be4bc67bdad9599f8931beb07"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 728,
+          "digest": "sha256:8ae5da79e89fa4dfcd9b68b33b58b5509170a2db60ff7ebed4fff7d497d16793"
+        }
+      ]
+    },
+    {
+      "name": "a_number_with_one_more_digit_makes_the_file_one_byte_larger_from_file_9_to_10",
+      "kind": "split",
+      "entries_per_file": null,
+      "bytes_per_file": 1222,
+      "evaluations": 25,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "cut_files": [
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:e6e63da37d64d5e214ba97b417f4c494636aeefcda04ff21cbe63035c83a117f"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:e40a62ac50a8d06251d841c0e1bebc6136b78daf9412030ed8a33f224fc4461d"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:e7cae07994d8bc8ce9154e4496e547571aca2d3d81f3c923006333eeee7085ca"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:f4d376ea1d0ced4e84f9f22f785dfdef2ce6b4e21135dd068649503afecbcf51"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:c9f8f87f2b602c89624e7742d2e04780085f0bf1addfe89d82d07bd47d056022"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:ca9b9b7ce7bad4298aec2ba9b6ae7bf0f9e0a3d7de74dfc14c0518ce964e3211"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:59b0d5fa42109a2826ec7e3a83d6ce962ea1d58941b431521ba4ca9c9423815f"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:9fc765e3be459d41e3841047ff2f93eaaf7224e3146d923081ab4f7c77bd8b28"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:4d8e7149985ae764dd1d56c651e48b3b9f06187a4577e63c19826ac06735ebf4"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 729,
+          "digest": "sha256:448c3f26a715b4329144a1cd7660600c19542949cf476ded1b9b1afd69f0697d"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 729,
+          "digest": "sha256:cfa1b2e04046ed304752351ce55fa75a5236a4a23c6b14da90414c16f6b275e6"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 729,
+          "digest": "sha256:ed17c97c48f05630a714fa94c9fd6d5703c20d547d8a1c8aed7ab5c35c089be2"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 729,
+          "digest": "sha256:6a8a30a9d191985092c929660ae148d780727d08a7841572273257c09732998b"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 729,
+          "digest": "sha256:e93cd16f9f55a6f103c77527d945ae26e2376563a6dd4d97340a9735d31c296c"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 729,
+          "digest": "sha256:1e31fbf078597a49c56f0f1430f6055461e0c79720197b6073fa5610d42b3fe8"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 729,
+          "digest": "sha256:96d440af2f4708992916173478dbb4fefee4e53c114ce6ee56a79e69e8bf4737"
+        }
+      ]
+    },
+    {
+      "name": "a_number_with_one_more_digit_makes_the_file_one_byte_larger_from_file_99_to_100",
+      "kind": "split",
+      "entries_per_file": null,
+      "bytes_per_file": 1223,
+      "evaluations": 205,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "cut_files": [
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:ee0ba22ea4b9b10f886d42688002f7f40bf54dc816443737b27cebbed4e01bec"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:55564ff7950608d17663df6868c14a0717390ff86c91e4693d2ad2aef2f79874"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:e472c2dff431c5ef5bc94ba326e9a38a64d5cc9a314faa6e915e709c7e8c219f"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:94614e2cb5be69ab4003881a5b4b64e311a394e689cc56dc0a1d391f5686ee19"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:daed8d9f92660287340864a843ae61fc0cb99328c5822a6ab2e0b73ac4f858ef"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:c297ab875be6c663b2baeaa20b0f5502597463cee37f70dc9c00204829be6f37"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:409342d1fd36a01122b043f6b2af29c1dde58867521b13011d7c7fed65623c11"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:9b7d9dad38b9bfd3f5132c343aec705e65208c177101d52e3f559bb8d9067310"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1222,
+          "digest": "sha256:55fb50d5892ca3906aa132b8269553ff2f7ba6b345187dc42b50477dee0265dc"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:34c9151d08fd981cf07757587caf95c031892e3a0fe6cb51a081549c965d7c09"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:a28787f4d54ac5dd06614d1da0784a46cdc5edb824d0f093f1573d4b8e59be99"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:4df3547606291df91887c9d616cba3c7127a904d35b62c2c0566d0bfbcac0ed6"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:eec46a55d869910fb45ae4674f7c5d0faf047189892a3554ff4f5736563b86fe"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:d47845014e60c0a3096425527dc209d6095397bf72ad6032571e35cc745ea808"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:bba0c6c4e8053c94f2af465ac5dd0f881584980700f38189bc41840c67e05768"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:5e1ee020ca2c1e8aed270049368968faa7c83a4561e3d159920032a073a259cd"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:a5d9a5fc1b1b9209bd8419c1fdc6da235a450f528297574645e632935f2be070"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:5ca0ad021b6422f9ef0b81f7cf4ff719d71ae50e0536e2562964a38f4985dea8"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:eda2946dcf6224da90b73e1e934c43d4c35ad6b4588f556f64cb8beac4e0f4d2"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:7152e7e0f9152255b134e5679d519bf6252e8f387694ed3604547ed42bd082cb"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:d64de5eac4720c217e30c4e7e8f3516e63e90ef7319b0bf83eb3c033cf35972c"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:b45614e31839b329d3dbc0f16ff3ded7a602f466375cac79475fb76e0687ef3a"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:a426e3c8d95ac149fb2343c83d0773cdc9e33228fe41a5fd248bd025a3fbc596"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:64a42a7fc87d0a960b33f79ec926d7dfce859b0c2a3cf26dd7047f4739b35fc7"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:5f418ea7200ec4f1085c22032065a1cfe03016d8be9ffd37f1f6de16ca22e57d"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:a24109d1990de0786a5021bc6b56f2a095cc4204c50baa30639d69f3d1326bbe"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:c0cc797d94ae21be7236e820c0a731f8abc39d6dc6b779bef1aaadace79c0c45"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:07144ce5055c19521ddaf7b4eab533322ac8d29b647cb332ccf8c4721dac5d71"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:ff3ec2d9fba0c9eb19402c81c28efdb4c2988befad1353bb967d3c9320a5d63d"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:92cf9a5fffff0a95907bda326353c9457cb7fbd729ffcca39c409615c3ec6829"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:41e8d384ea5c73214c2cc04a6c52f037e1e1aa53e0822a50e29d3f59cab784b1"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:6be9950e6ac8584c3f56c5900582efd8582fa378030c6c7e3bd2d8d6565b1ff5"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:3d30929d20391197eacaabee38f7373d3f128430a036374339929a621133df4a"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:717d3b85a850a6f666ef72bca676c274006a5d3043a1af4151f73eabbff96a3c"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:fdf2d0771020183b8c520945bf7d2cc7254c0bb66e6276ced7692a802f355579"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:9658466604ac05fbf560926c5bd02e52af8718fb1c7b772333955cf60c27ce68"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:92a1cc144adbbc97d15142dbe7bc4bb651a7e3e4b5445d48fa0b4426fbbc68e2"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:4c21726f17401c550102a8a4edbb3fd8efa1767d17b0756abfe7a378c4107f7c"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:6d9cb52e2713770e8c272bab5b0bc33504d19d8c5cacbe59ea52b51b4320b24b"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:3d281cfda7397fed211f28058188ab3d1dde149672465700eceec04b588e4150"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:534261e5cf4e3b44f26a7aedcf6857389dca0d9665912e70aeb58333aee1f082"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:db4ba6c44fbcbdfb24b90e258f918994dc2dfb7daf0e9dbfa946e06560e74d94"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:f24eca234536e051ac0c8890e7f73b818b4408a3da9f2dcb2fee692c5ba848a7"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:0a1f8526d571f0455c75b3d363288099d333c348b0be74e10e05cd5c44e292d9"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:40c0517b736e0715d489e8b4e1ee66d8ad39bc0b7b147f4b2e7a83cd5b18a8a6"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:e685ec3dbe0a8286ceb5c2ff7085d1c6f0e68a9c257d3c396c202e8a383fd3ad"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:1d214b44041f82ee2077ea9da717a1c6220650f3273558623c3357ee85cd80bd"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:16669480e65536b09732151fa5b4205fe886fd4ba7975c9aebe4d88f574e9bc1"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:18bc1338ab1f0cee574f6c35f391f35246856370960bc904f85c8c8611e00f08"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:b57391406ca99ce134a40aa8e82f702cb960d9cce8d4e519a6a856357d06fc04"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:0a1190146290730f1ffec60fc279efa79b85ac64b4b838e647d10a10c9d76fe1"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:75aeb86fa8ebbb164a24cead9120a7a4d46c088eb3cbc251ac34b06f2bc5fdf6"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:0c5acbc93a4691ac462adaf36381e139c76364db668f8f9169ae4f6345ebe4e7"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:650d187e66abde6bda1a5b74458efdd49afc116496bb863f918a231360adaeb7"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:394fbdfc91e5b6823dfb2d3dc142021e7cc2d98fd9075d73210cf432b3ab29de"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:9b7e05d5dcca4709c5b596f5d5d573963e9f7cf68630415a711909cd5d764e2f"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:935daec0024fee96329f223617cb2d3156be41edd7b5c6b97d06878c680ee68a"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:1d823d188c38835261e45e3f38f95940ea9cc282f3193cbef8b7073b794f286d"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:08d9b784a3bda697996cef2a3a454b95348de8ef73db54e1bcf1cf517aaf662f"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:a51f29aefa6d0d171fe7aaa8eecdb9cd89637ad280f5ede9b46d2aaa58a13d28"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:46bbee4303ae5d39aa7a9ab38fa10d9d93c8105985f6637908424a571676683e"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:c5e5c04cd6268b6d316d1838856cd01546d86062d2071feb84c6900665a2c3ab"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:4656b3aeb5d0979897b0676aba1d011a97063e7f293dc9142fb9410c46d28e1c"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:d86f9f9d63e322012103ea152d695528d0935b0ead954a861d5f374d365a18ce"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:ee3147a62ef67339c3140c55831888b889cf0eb8639eba3c75ccd65a6afc074f"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:dea577cc386e7d9bf4bef7737afe2770c40787614a9de6456ba65ca4aafbfa9d"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:f24c440d2a6cf754b32fb7f8855335c9d960271145edcaf6469177cc827ba7a0"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:1a2b206e1afeb0b8623f32ba3afe68188171a7e23a5bdf097889aa9ce2a6013b"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:2d16f0ad9b15aeccb1d4c94f11ed14dd473bbb5bce89f163b00348ece23df20d"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:220d22c023ed53bd9be26090b7ac32837dfde9c338ba8bf604ebd22a67f58d72"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:a8b8225b774d788c99688a82b1499c3072cc2945b8f88aa2de62dbed6f30bec4"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:e7e5b72d93c0673f30264c1047d79450d3197f699e7c7d91e88547c0d65e08e2"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:78f1e9a91a12e77f0b10130a0edfb372ff86dc5566d1b461f39a19d6bdb33900"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:302214fcece8c060121a0eaca6bbdb827ed9094843d3527cbb2b4addf42ae344"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:a84b46fca9e6c092d156cd82bf53b7dccd44fcf002445c04f459b8a7b23dc4b5"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:014573d8cb59889cf97f3a5fc23373595057d81fea7d4ef3c71169db54e1f0ad"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:950d19bea2e932218306363c8eea354a029e62e8bfa63d7535cfc5faa0b2f379"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:0c61c5c547168bba7a89fbaad04a8456ab91c2170e3d965e4a2963bd8e43007f"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:924a3a66b370a4bc8c895182cf8d09faa07e07b5e0ac035ae276caf1a23effbb"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:4db98fbf4e0a3f6e8b5f6ca4dc22f825e4e0531046c7e0fa37b3bc9e63c36f28"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:e9ad85a8a3c996a7eb6372384c150e8a6cdf39e9196f92525e2d0426bfd3de72"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:d92a990f5316394bc6dcc2bd49c7b376923cec59742734a100118e1b79f99711"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:fe750d8600332448ad9e469930eabab800a3baeb2559fe0092008d53b449d0fb"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:3fd17bc7d4cbc3c2ac2d0e1eedfefe72ad7ed1aae60fb9f50ee0c14b7bbb56aa"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:78c154e44a36d29c34a38d79bfca994d2b4ebef6c51657943ef83dacc1cbdf7a"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:b47946c3767599efae1002d57da0dbcd498f348520b1088f607a4f18397b8d16"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:778aa318b2697a27d512d93ab264ff26503f15c73e6339d9240d3dc82f3d3b19"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:a188f8da0e53f0478832db2d8780d11e5898b34a6bc59b1c3d1df1ba31230be0"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:bfd71d3cf17eb7a22e5f57454f121cdf51b3fc8cea6629ae660220a131e56932"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:5e53e5748004ffb87970bd4d2de9243b72d9b3a2a40fceefc0243a66e7b26001"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:ab94ff9a901e4ce53a91ff89dd2a316e2017e0614340f6dc84aa59820ee846fc"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:443d7e382fbb489a3aa761f0810d8253eb8a8a78ce840b5e825dd5887554926c"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:e8b86b29953926f273e5a1f7722a005be7dfdaa7d580f26b8becace4564f071c"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:59b4f2c9940a290fa745300a65e42f01803ea904bc2849772b69dfc072bacd6b"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:4ab3fa5b3ba01484e11d9f4962394893f46999cb23318bf83bfe606a6f83c4b5"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:4a9d6bd408bc69d8e5d00b8f61074caae1e6dc5c35c7b983d50e1e2692a410f2"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:ab0fe1648bf4c7aca5f9beca589d3a72771ce349c51a07172d5258ea57c5f111"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:1088e991a006a2fdce75b5baf436cf30c918e0dc08e7043e6749e76d0f0e2615"
+        },
+        {
+          "entries": 2,
+          "size_bytes": 1223,
+          "digest": "sha256:f7c21d45c1e9721a63b29f514606fa492c9ab399f70391fe98e055e96ac1e841"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 730,
+          "digest": "sha256:ec62e3f53201024a6565b036d85eea1247e724341d0f54c358eb446e8fc1530d"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 730,
+          "digest": "sha256:24704c824a88bbd0436bc74f64fa57260af7aa2cf6b5029d1c5fbbfb62ce1d57"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 730,
+          "digest": "sha256:8085f7302d87645726af3b9b040bf25c6d527b8c764a97fced56a7d482fe5954"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 730,
+          "digest": "sha256:19bf16736613587bed0a3e7f500e5eaf8c77260563f4f4dadf5ee49b53dc9626"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 730,
+          "digest": "sha256:f3da6180244cfe82d568ca40aa9972b64481fae766ddb0f86cb5bdf1efc7e120"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 730,
+          "digest": "sha256:08b8c98cf86961a02cda2fc33f8bc2ec2e4e7583efa7d322e3001b78004b986f"
+        },
+        {
+          "entries": 1,
+          "size_bytes": 730,
+          "digest": "sha256:2fb88ccc1d472c68153b120c2f9e19ddd3217d31d1e0f3d388bca01651228300"
+        }
+      ]
+    },
+    {
+      "name": "files_cut_by_the_rule_are_in_order",
+      "kind": "sequence",
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "evaluations": 7,
+      "change": "none",
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": []
+    },
+    {
+      "name": "a_missing_file_is_found",
+      "kind": "sequence",
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "evaluations": 7,
+      "change": "a_file_is_missing",
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": [
+        {
+          "type": "absent",
+          "message": "A file the record lists is not given.",
+          "place": 2
+        }
+      ]
+    },
+    {
+      "name": "a_changed_file_is_found_and_is_not_taken_for_a_missing_one",
+      "kind": "sequence",
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "evaluations": 7,
+      "change": "a_file_is_changed",
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": [
+        {
+          "type": "not_the_named_file",
+          "message": "A file of the list is not the file its digest names.",
+          "place": 2
+        }
+      ]
+    },
+    {
+      "name": "files_in_another_order_are_found",
+      "kind": "sequence",
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "evaluations": 7,
+      "change": "files_are_swapped",
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": [
+        {
+          "type": "files_not_as_listed",
+          "message": "The files given are not the files the record lists.",
+          "place": 1
+        },
+        {
+          "type": "numbering",
+          "message": "The files are not numbered one after the other from 1, in the order the record lists them.",
+          "place": 1
+        },
+        {
+          "type": "files_not_as_listed",
+          "message": "The files given are not the files the record lists.",
+          "place": 2
+        },
+        {
+          "type": "numbering",
+          "message": "The files are not numbered one after the other from 1, in the order the record lists them.",
+          "place": 2
+        },
+        {
+          "type": "order_across_files",
+          "message": "The order of the entries does not go on from one file to the next.",
+          "place": 2
+        }
+      ]
+    },
+    {
+      "name": "a_count_that_does_not_add_up_is_found",
+      "kind": "sequence",
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "evaluations": 7,
+      "change": "the_count_is_too_large",
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": [
+        {
+          "type": "count_not_as_listed",
+          "message": "The entries of the files do not add up to the count the record gives.",
+          "place": null
+        }
+      ]
+    },
+    {
+      "name": "an_entry_sent_twice_is_found",
+      "kind": "sequence",
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "evaluations": 7,
+      "change": "the_next_file_repeats_entries",
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": [
+        {
+          "type": "order_across_files",
+          "message": "The order of the entries does not go on from one file to the next.",
+          "place": 2
+        }
+      ]
+    },
+    {
+      "name": "a_file_that_ends_before_it_is_full_is_found",
+      "kind": "sequence",
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "evaluations": 7,
+      "change": "a_file_ends_before_it_is_full",
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": [
+        {
+          "type": "cut_not_by_rule",
+          "message": "A file ends where the rule for cutting the list does not end it.",
+          "place": 1
+        }
+      ]
+    },
+    {
+      "name": "a_file_with_no_entry_is_found",
+      "kind": "sequence",
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "evaluations": 7,
+      "change": "a_file_holds_no_entry",
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": [
+        {
+          "type": "listed_file_holds_no_entry",
+          "message": "The record lists a file that holds no entry.",
+          "place": 2
+        },
+        {
+          "type": "not_of_this_form",
+          "message": "A file of the list is not a numbered file of its kind with at least one entry, or it nests or counts more values than a file may.",
+          "place": 2
+        }
+      ]
+    },
+    {
+      "name": "a_list_within_the_limits_is_accepted",
+      "kind": "listing",
+      "listed": [
+        {
+          "count": 3,
+          "size_bytes": 100
+        },
+        {
+          "count": 3,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        }
+      ],
+      "count": 7,
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": []
+    },
+    {
+      "name": "more_files_than_a_list_may_have_are_refused",
+      "kind": "listing",
+      "listed": [
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        }
+      ],
+      "count": 3,
+      "entries_per_file": null,
+      "bytes_per_file": null,
+      "files": 2,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": [
+        {
+          "type": "too_many_files",
+          "message": "The record lists more files than a list may have.",
+          "place": null
+        }
+      ]
+    },
+    {
+      "name": "more_entries_than_a_list_may_have_are_refused",
+      "kind": "listing",
+      "listed": [
+        {
+          "count": 3,
+          "size_bytes": 100
+        },
+        {
+          "count": 3,
+          "size_bytes": 100
+        }
+      ],
+      "count": 6,
+      "entries_per_file": null,
+      "bytes_per_file": null,
+      "files": null,
+      "entries_in_all": 5,
+      "bytes_in_all": null,
+      "problems": [
+        {
+          "type": "too_many_entries_in_all",
+          "message": "The record counts more entries than a list may have.",
+          "place": null
+        }
+      ]
+    },
+    {
+      "name": "a_file_with_more_entries_than_a_file_may_hold_is_refused",
+      "kind": "listing",
+      "listed": [
+        {
+          "count": 4,
+          "size_bytes": 100
+        }
+      ],
+      "count": 4,
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": [
+        {
+          "type": "listed_count_over_limit",
+          "message": "The record lists a file with more entries than a file may hold.",
+          "place": 1
+        }
+      ]
+    },
+    {
+      "name": "a_listed_file_with_no_entry_is_refused",
+      "kind": "listing",
+      "listed": [
+        {
+          "count": 3,
+          "size_bytes": 100
+        },
+        {
+          "count": 0,
+          "size_bytes": 100
+        }
+      ],
+      "count": 3,
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": [
+        {
+          "type": "listed_file_holds_no_entry",
+          "message": "The record lists a file that holds no entry.",
+          "place": 2
+        }
+      ]
+    },
+    {
+      "name": "a_count_that_does_not_add_up_is_refused",
+      "kind": "listing",
+      "listed": [
+        {
+          "count": 3,
+          "size_bytes": 100
+        },
+        {
+          "count": 3,
+          "size_bytes": 100
+        }
+      ],
+      "count": 7,
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": [
+        {
+          "type": "count_not_as_listed",
+          "message": "The entries of the files do not add up to the count the record gives.",
+          "place": null
+        }
+      ]
+    },
+    {
+      "name": "a_listed_file_larger_than_a_file_may_be_is_refused",
+      "kind": "listing",
+      "listed": [
+        {
+          "count": 1,
+          "size_bytes": 101
+        }
+      ],
+      "count": 1,
+      "entries_per_file": null,
+      "bytes_per_file": 100,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null,
+      "problems": [
+        {
+          "type": "listed_size_over_limit",
+          "message": "The record lists a file larger than a file may be.",
+          "place": 1
+        }
+      ]
+    },
+    {
+      "name": "files_larger_together_than_a_list_may_be_are_refused",
+      "kind": "listing",
+      "listed": [
+        {
+          "count": 1,
+          "size_bytes": 60
+        },
+        {
+          "count": 1,
+          "size_bytes": 60
+        }
+      ],
+      "count": 2,
+      "entries_per_file": null,
+      "bytes_per_file": null,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": 100,
+      "problems": [
+        {
+          "type": "too_many_bytes_in_all",
+          "message": "The files the record lists are larger together than a list may be.",
+          "place": null
+        }
+      ]
+    }
+  ]
+}

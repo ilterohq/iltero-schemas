@@ -160,8 +160,11 @@ STATUS_SEVERITY: tuple[Status, ...] = ("not_evaluated", "error", "unknown", "fai
 # Statuses a policy answer may carry; the others come only from the runner's own observation.
 POLICY_STATUSES = frozenset({"pass", "fail", "unknown", "not_applicable"})
 # The evaluations for which no evaluator ran, so none can be named: there was none to run, or nothing to run it on.
+EVALUATOR_UNAVAILABLE_REASON = "evaluator_unavailable"
+NO_SUBJECT_IN_SCOPE_REASON = "no_subject_in_scope"
+SUBJECT_UNRESOLVED_REASON = "subject_unresolved"
 NO_EVALUATOR_REASONS = frozenset(
-    {"evaluator_unavailable", "no_subject_in_scope", "subject_unresolved", NO_SCANNER_REPORT}
+    {EVALUATOR_UNAVAILABLE_REASON, NO_SUBJECT_IN_SCOPE_REASON, SUBJECT_UNRESOLVED_REASON, NO_SCANNER_REPORT}
 )
 # The runner's own words about a status (what went wrong, in one sentence): the same cap as a policy's reason.
 DETAIL_MAX_LENGTH = REASON_MAX_BYTES

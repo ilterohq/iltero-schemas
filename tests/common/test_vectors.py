@@ -49,6 +49,7 @@ from iltero_schemas.models.common.reference_time import ReferenceTime
 from iltero_schemas.models.common.served_exceptions import ServedExceptions
 from iltero_schemas.models.common.verification import VerificationReport
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
+from iltero_schemas.models.iac.runtime_evaluation_files import RuntimeEvaluationFile
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.models.iac.scanner_check_mapping_descriptor import ScannerCheckMappingDescriptor
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
@@ -103,6 +104,7 @@ DOCUMENT_MODELS: dict[str, type[BaseModel]] = {
     "reports": VerificationReport,
     "scanner_observations": ScannerObservations,
     "served_exceptions": ServedExceptions,
+    "runtime_evaluation_files": RuntimeEvaluationFile,
 }
 # Every document folder but scanner check mappings and identities, and every folder of their cases, holds one subfolder
 # per change type it has documents of; events are of IaC changes only. A document folder also holds its one
@@ -443,6 +445,8 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "policy_result_differences",
         "input_event_ties",
         "served_input_parts",
+        "runtime_evaluation_files_invalid",
+        "numbered_files",
     }
     assert folders == known | set(DOCUMENT_MODELS)
 

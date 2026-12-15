@@ -19,10 +19,9 @@ from iltero_schemas.models.common.assertion import Stage, TargetKind
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_OF, CHECKED_CONTENT_KIND_OF
 from iltero_schemas.models.common.checked_content import CheckedDeployedResources, checked_deployed_resources
-from iltero_schemas.models.common.coverage import SubjectsInScope, Truncated
+from iltero_schemas.models.common.coverage import RESOLUTIONS_CUT_SHORT_REASON, SubjectsInScope, Truncated
 from iltero_schemas.models.common.fields import MOST_STAGES_OF_AN_ACTIVITY
 from iltero_schemas.models.common.stages import scope_counted_from
-from iltero_schemas.models.iac.runtime_resolutions import RESOLUTIONS_CUT_SHORT_REASON
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_reports import vector_report

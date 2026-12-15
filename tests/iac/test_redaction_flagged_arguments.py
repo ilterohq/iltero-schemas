@@ -162,16 +162,23 @@ def test_each_kind_of_name_the_policy_lists_is_one_the_walk_finds_and_each_it_fi
         "resources": [{"address": BUCKET, "mode": "managed", "expressions": arguments}],
     }
     plan = {
+        "variables": {"r": {"value": 1}},
         "configuration": {
-            "root_module": {"module_calls": {"m": {"module": module, "expressions": arguments}}},
-        }
+            "root_module": {
+                "variables": {"r": {}},
+                "module_calls": {"m": {"module": module, "expressions": arguments}},
+            },
+        },
     }
     _marks, _anchors, names = plan_reading(plan)
     kinds = set()
     for path in names:
-        parent = str(path[-2]) if len(path) > 1 else ""
+        parent = "root_variables" if path[0] == "variables" else str(path[-2]) if len(path) > 1 else ""
         kinds.add(
             {
+                "root_variables": (
+                    "the name of a root variable the configuration declares, among the values a plan was run with"
+                ),
                 "module_calls": "the name of a module call",
                 "variables": "the name of a variable",
                 "outputs": "the name of an output",

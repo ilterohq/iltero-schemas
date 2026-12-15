@@ -5,7 +5,7 @@
     "plan"
   ],
   "kind": "ScannerObservations",
-  "kept_plan_digest": "sha256:4b5ec1f8c61ec1bda25cd53ae5fcc423b5665d43db3ee5a53c206da9d4b1e6f8",
+  "kept_plan_digest": "sha256:0f756834d21a064f64165934e89161791cbce80053c277ae26c065caac424ff2",
   "ran_by": "pipeline",
   "report_digest": "sha256:537aff4b21bee6e55a92e6ddffb7b7281d6c1fb6645e6474d2ad4aa0bdb0db53",
   "results": [

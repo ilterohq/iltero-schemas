@@ -88,6 +88,14 @@ def change_type_of_id(assertion_id: str) -> ChangeTypeName | None:
     return _CHANGE_TYPE_OF_SEGMENT[segment]
 
 
+def check_no_device_name_segment(assertion_id: str) -> None:
+    """Raise ``ValueError`` when any dot-separated segment of ``assertion_id`` is a name Windows reserves for a device
+    (``CON``, ``AUX``, ``COM1``, ``LPT1`` and so on, in any letter case), so that a segment a consumer uses alone as a
+    file or folder name is safe on Windows."""
+    if any(is_windows_device_name(segment) for segment in assertion_id.split(".")):
+        raise ValueError("an assertion id must not have a segment that is a name Windows reserves for a device")
+
+
 def check_assertion_id(
     assertion_id: str, change_type: ChangeTypeName | None, target_kind: TargetKindName, provider: str | None
 ) -> None:
@@ -98,8 +106,7 @@ def check_assertion_id(
     parts = assertion_id.split(".")
     if any(len(part) > SEGMENT_MAX_LENGTH for part in parts):
         raise ValueError(f"each segment of an assertion id must be at most {SEGMENT_MAX_LENGTH} characters")
-    if is_windows_device_name(parts[0]):
-        raise ValueError("an assertion id must not start with a name Windows reserves for a device")
+    check_no_device_name_segment(assertion_id)
     if parts[0] != ILTERO_NAMESPACE and parts[0].startswith(ILTERO_NAMESPACE):
         raise ValueError(
             f"an assertion id's namespace must be {ILTERO_NAMESPACE} or one not starting {ILTERO_NAMESPACE}"

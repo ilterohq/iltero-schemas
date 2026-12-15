@@ -132,7 +132,7 @@ def test_the_names_of_a_plan_are_those_of_modules_variables_outputs_and_the_argu
         (*inside, "resources", 1, "expressions", "bucket"),
         (*inside, "resources", 1, "expressions", "secret_id"),
     }
-    assert len(NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS) == 4
+    assert len(NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS) == 5
 
 
 def test_a_key_below_a_name_is_still_tested_as_a_credential_key() -> None:
@@ -157,3 +157,60 @@ def test_the_sample_plan_with_a_module_named_secrets_keeps_its_relations_when_ke
     written = plan_configures(case["plan"])
     assert written
     assert plan_configures(case["kept_plan"]) == written
+
+
+def _plan_with_root_variable(name: str) -> dict[str, Any]:
+    return {
+        "format_version": "1.2",
+        "variables": {name: {"value": "a-plain-text-value"}},
+        "configuration": {"root_module": {"variables": {name: {"description": "what it is"}}}},
+    }
+
+
+@pytest.mark.parametrize("name", ["db_password", "secrets", "token"])
+def test_a_root_variable_keeps_its_name_and_its_value_is_hidden(name: str) -> None:
+    kept = _kept(_plan_with_root_variable(name))
+    assert set(kept["variables"]) == {name}
+    assert is_redaction_marker(kept["variables"][name]["value"])
+    assert kept["variables"][name]["value"]["reason"] == "configuration_value"
+
+
+def test_the_names_of_a_plan_include_each_root_variable() -> None:
+    _marks, _anchors, names = plan_reading(_plan_with_root_variable("db_password"))
+    assert ("variables", "db_password") in names
+
+
+def test_a_root_variable_holding_an_object_is_hidden_whole_whatever_its_keys_are_called() -> None:
+    plan = _plan_with_root_variable("db_password")
+    plan["variables"]["db_password"]["value"] = {"password": "a-plain-text-value", "list": [{"token": "another-value"}]}
+    value = _kept(plan)["variables"]["db_password"]["value"]
+    assert is_redaction_marker(value)
+    assert value["reason"] == "configuration_value"
+
+
+def test_a_sensitive_root_variable_keeps_its_name_and_its_string_is_hidden_wherever_it_appears() -> None:
+    plan = _plan_with_root_variable("db_password")
+    plan["configuration"]["root_module"]["variables"]["db_password"]["sensitive"] = True
+    plan["resource_changes"] = [
+        {
+            "address": "aws_db_instance.main",
+            "mode": "managed",
+            "change": {"actions": ["create"], "before": None, "after": {"comment": "a-plain-text-value"}},
+        }
+    ]
+    kept = _kept(plan)
+    assert kept["variables"]["db_password"]["value"]["reason"] == "declared_sensitive"
+    assert "a-plain-text-value" not in json.dumps(kept)
+
+
+def test_a_root_variable_named_like_a_credential_value_is_still_refused() -> None:
+    with pytest.raises(RedactionError, match="shaped like a credential"):
+        _kept(_plan_with_root_variable("AKIAIOSFODNN7EXAMPLE"))
+
+
+def test_a_root_variable_the_configuration_does_not_declare_is_hidden_whole_as_before() -> None:
+    plan = _plan_with_root_variable("db_password")
+    plan["configuration"]["root_module"]["variables"] = {}
+    kept = _kept(plan)
+    assert is_redaction_marker(kept["variables"]["db_password"])
+    assert kept["variables"]["db_password"]["reason"] == "deny_key"

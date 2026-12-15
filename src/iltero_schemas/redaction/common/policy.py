@@ -17,7 +17,8 @@ whether or not it is a secret, and its reason (``configuration_value``) does not
 the rule that hides a value shaped like a credential. What a resource gets stays in its planned values and its
 changes, where the policy's paths apply.
 
-A name an author chose in a plan's configuration is never tested as a credential's key, whatever it is called
+A name an author chose in a plan's configuration, or the name of a root variable it declares, among the values the
+plan was run with, is never tested as a credential's key, whatever it is called
 (``NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS``): a module named ``secrets`` keeps its resources and their references, and an
 argument named ``secret_id`` keeps its references. Everything below a name is judged by every rule, and a name shaped
 like a credential's value is still refused.
@@ -91,13 +92,14 @@ HIDDEN_PLAN_PLACES: tuple[str, ...] = (
     "the configuration a plan generates",
 )
 
-# The names an author chose in a plan's configuration, which are never tested as a credential's key. Part of what
-# identifies the policy, like the places above.
+# The names an author chose in a plan's configuration, and the names of the declared root variables, which are never
+# tested as a credential's key. Part of what identifies the policy, like the places above.
 NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS: tuple[str, ...] = (
     "the name of a module call",
     "the name of a variable",
     "the name of an output",
     "the name of an argument of a resource or a module call",
+    "the name of a root variable the configuration declares, among the values a plan was run with",
 )
 
 # Paths whose values a policy keeps, each with the reason it keeps them.

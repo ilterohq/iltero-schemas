@@ -34,6 +34,7 @@ from typing import TYPE_CHECKING
 from pydantic import ValidationError
 
 from iltero_schemas.models.common.assertion import Stage, Target
+from iltero_schemas.models.common.coverage import RESOLUTIONS_CUT_SHORT_REASON
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.kept_assertions import ASSERTION_NOT_GIVEN, kept_target
@@ -47,7 +48,6 @@ from iltero_schemas.models.iac.identity_resolution import (
 from iltero_schemas.models.iac.runtime_evaluation_reading import EVALUATION_PLACE
 from iltero_schemas.models.iac.runtime_resolutions import (
     NOTHING_SELECTED,
-    RESOLUTIONS_CUT_SHORT_REASON,
     SUBJECT_UNRESOLVED,
     KeptApplied,
     TypedResolution,

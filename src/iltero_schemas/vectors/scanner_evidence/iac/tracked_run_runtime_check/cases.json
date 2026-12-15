@@ -432,7 +432,7 @@
               "kind": "deployed_resources"
             },
             "policy": {
-              "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+              "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
               "id": "iltero.redaction",
               "version": "1"
             },
@@ -523,12 +523,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
           "media_type": "application/json",
           "path": "units/database/runtime/redaction-policy.json",
           "redaction_policy": null,
           "ref_id": "runtime/redaction-policy.json",
-          "size_bytes": 2797,
+          "size_bytes": 2892,
           "source": null
         },
         {
@@ -617,7 +617,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
           "redaction_policy": {
-            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -639,7 +639,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/prowler-observations.json",
           "redaction_policy": {
-            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -1181,7 +1181,7 @@
               "kind": "deployed_resources"
             },
             "policy": {
-              "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+              "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
               "id": "iltero.redaction",
               "version": "1"
             },
@@ -1272,12 +1272,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
           "media_type": "application/json",
           "path": "units/database/runtime/redaction-policy.json",
           "redaction_policy": null,
           "ref_id": "runtime/redaction-policy.json",
-          "size_bytes": 2797,
+          "size_bytes": 2892,
           "source": null
         },
         {
@@ -1381,7 +1381,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
           "redaction_policy": {
-            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -1403,7 +1403,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/prowler-observations.json",
           "redaction_policy": {
-            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -2045,7 +2045,7 @@
               "kind": "deployed_resources"
             },
             "policy": {
-              "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+              "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
               "id": "iltero.redaction",
               "version": "1"
             },
@@ -2661,7 +2661,7 @@
               "kind": "deployed_resources"
             },
             "policy": {
-              "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+              "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
               "id": "iltero.redaction",
               "version": "1"
             },
@@ -2752,12 +2752,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
           "media_type": "application/json",
           "path": "units/database/runtime/redaction-policy.json",
           "redaction_policy": null,
           "ref_id": "runtime/redaction-policy.json",
-          "size_bytes": 2797,
+          "size_bytes": 2892,
           "source": null
         },
         {
@@ -2861,7 +2861,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
           "redaction_policy": {
-            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
@@ -2883,7 +2883,7 @@
           "media_type": "application/json",
           "path": "units/database/runtime/prowler-observations.json",
           "redaction_policy": {
-            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },

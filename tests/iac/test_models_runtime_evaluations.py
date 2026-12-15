@@ -15,7 +15,7 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.coverage import stage_outcome
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.models.common.numbered_files import NumberedFilesError
+from iltero_schemas.models.common.numbered_files import NumberedFilesWriterFaultError
 from iltero_schemas.models.iac.runtime_scanner_problems import runtime_scanner_problems
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
@@ -170,5 +170,5 @@ def test_a_runtime_evaluation_that_repeats_an_assertion_and_a_subject_cannot_be_
     document = with_events(TRACKED)
     extra = copy.deepcopy(document["events"][0])
     document["events"].insert(0, extra)
-    with pytest.raises(NumberedFilesError, match="strictly increasing order"):
+    with pytest.raises(NumberedFilesWriterFaultError, match="strictly increasing order"):
         keep_events(document, dict(kept_files_of(TRACKED)))

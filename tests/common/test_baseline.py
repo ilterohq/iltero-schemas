@@ -124,7 +124,7 @@ CHANGED: list[tuple[str, str, Any]] = [
     ("records", "/evidence_refs/19/size_bytes", 462),
     ("records", "/evidence_refs/23/digest", "sha256:f442248b85aaea7b086f7d997b83b9f092d64094d35597e0d6e0737a6f5b8eff"),
     ("records", "/evidence_refs/23/size_bytes", 5182),
-    ("records", "/evidence_refs/24/digest", "sha256:aca541c9134e87b482bb39969fee407e3792b6df260f3909989a5469428e32bf"),
+    ("records", "/evidence_refs/24/digest", "sha256:f04d8279dc61b28e6a0d311189be19d95cb38e20a22004e918e2a27e04b07e1b"),
     ("records", "/evidence_refs/24/size_bytes", 10932),
     (
         "records",
@@ -143,7 +143,7 @@ CHANGED: list[tuple[str, str, Any]] = [
     (
         "records",
         "/stages/plan/events/digest",
-        "sha256:aca541c9134e87b482bb39969fee407e3792b6df260f3909989a5469428e32bf",
+        "sha256:f04d8279dc61b28e6a0d311189be19d95cb38e20a22004e918e2a27e04b07e1b",
     ),
     (
         "records",
@@ -505,7 +505,7 @@ REDACTION_POLICY_DIGESTS = {"sha256:c4c31aefa1c7afa3e0e539d237ea7e58fa719d28f425
 # names an illustrative digest, mapped here from the one it named.
 PLAN_DIGESTS_NOW = {
     "sha256:8d36fac3ad34960b42f0dec045de153882ad04198fc9b9683e713089f920d761": (
-        "sha256:95820cf5f304409399bfbf2c021d139facf9f61935e3be8c1ed314fa4d5be97d"
+        "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157"
     )
 }
 REDACTED_VERSION = REDACTED_PLAN_DIGEST_VERSIONS["terraform"]

@@ -63,6 +63,10 @@
     "path": "metadata",
     "message": "reserves for a device"
   },
+  "reserved_device_name_in_a_later_segment": {
+    "path": "metadata",
+    "message": "reserves for a device"
+  },
   "observed_without_description": {
     "path": "document",
     "message": "has a metadata.description saying exactly what it checks"

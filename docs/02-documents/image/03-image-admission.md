@@ -21,7 +21,7 @@ The attached build record, trimmed from `vectors/attached_build_records/tracked_
       "size": 18518
     },
     {
-      "digest": "sha256:88f0ad22ccb60014a80da2bf95bd74403263a6a12d57a0f4c33be436af6c428f",
+      "digest": "sha256:0903e597b1168b8b9d7391497111afeec27cc5db26e3c082b4b1ddd548e70a06",
       "mediaType": "application/vnd.dsse.envelope.v1+json",
       "size": 5002
     }

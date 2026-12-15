@@ -16,7 +16,7 @@ from iltero_schemas.models.common.change_type import IAC_RUNTIME_CHECK_ACTIVITY
 from iltero_schemas.models.common.checked_content import CheckedDeployedResources
 from iltero_schemas.models.common.event import AssuranceEvent, Executor
 from iltero_schemas.models.common.fields import Digest
-from iltero_schemas.models.common.numbered_files import split_into_files
+from iltero_schemas.models.common.numbered_files import NumberedFilesWriterFaultError, split_into_files
 from iltero_schemas.models.iac.runtime_check_rows import (
     ListedEvaluationFile,
     RuntimeCheckEvaluations,
@@ -94,13 +94,14 @@ def _differs(event: AssuranceEvent, facts: RecordFacts) -> str | None:
 
 def write_evaluations(events: Iterable[AssuranceEvent], facts: RecordFacts) -> WrittenEvaluations:
     """The body's part and the files for the evaluations ``events`` of a unit's runtime check, which agree with
-    ``facts``. ``ValueError`` when an event is not a runtime check's (``rows_of``, ``short_evaluation_of``), says
-    something other than the record says once, or passes a limit of the files."""
+    ``facts``. ``ValueError`` when an event is not a runtime check's (``rows_of``, ``short_evaluation_of``);
+    ``NumberedFilesWriterFaultError`` when one says something other than the record says once;
+    ``NumberedFilesLimitError`` when the evaluations pass a limit of the files."""
     listed = list(events)
     for event in listed:
         differs = _differs(event, facts)
         if differs is not None:
-            raise ValueError(f"a runtime check's evaluation names {differs} other than the record's")
+            raise NumberedFilesWriterFaultError(f"a runtime check's evaluation names {differs} other than the record's")
     rows = rows_of(listed)
     shorts = sorted((short_evaluation_of(event) for event in listed), key=lambda each: each.order_key)
     identity = evaluation_files_identity(facts.run, facts.unit, facts.reading_digest, checks_digest_of(rows))

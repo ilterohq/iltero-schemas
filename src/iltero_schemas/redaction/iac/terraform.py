@@ -34,13 +34,11 @@ from iltero_schemas.redaction.common.words import key_is_shaped_like_a_credentia
 
 # What a plan's flags say of a value the tool declared sensitive.
 SENSITIVE: MarkReason = "declared_sensitive"
-# Why a fixed value the plan repeats from its configuration is hidden. It is not "declared sensitive": that would hide
-# every copy of the value elsewhere in the plan, and a short or common constant would be hidden all over it.
+# Why a fixed value the plan repeats from its configuration is hidden. Not "declared sensitive": that would hide every
+# copy of the value elsewhere in the plan, so a short or common constant would vanish all over it.
 CONFIGURATION_VALUE: MarkReason = "configuration_value"
-# The key that holds a fixed value in a plan's configuration.
-CONSTANT_KEY = "constant_value"
-# The keys a state holds at its top level, and under its ``values``.
-# ``checks`` holds the results of the configuration's checks: accepted with any value, and never read.
+CONSTANT_KEY = "constant_value"  # The key that holds a fixed value in a plan's configuration.
+# The keys a state holds at its top level and under its ``values``; ``checks`` holds check results, never read.
 STATE_KEYS = frozenset({"format_version", "terraform_version", "values", "checks"})
 STATE_VALUES_KEYS = frozenset({"root_module", "outputs"})
 # An unknown key a refusal may name: letters, digits and ``_``, at most 64 characters.
@@ -242,8 +240,8 @@ def _configuration_marks(
 # (a variable's, an output's, a module's, an argument's), a name such as ``constant_value`` is a name; only inside an
 # expression is the key ``constant_value`` a fixed value. An argument named ``constant_value`` inside a nested block or
 # an ``actions`` entry is still read as a fixed value, since the plan's shape cannot tell the two apart. Each part of
-# the configuration has a role, and a role says what its children are. A role that lists names or items gives each
-# child the same role; any other gives the role of the key, else "plain".
+# the configuration has a role, and a role says what its children are: a role that lists names or items gives each child
+# the same role; any other gives the role of the key, else "plain".
 _ROLE_OF_EACH_CHILD = {
     "names": "plain",
     "module_call_names": "module_call",
@@ -267,7 +265,7 @@ _ROLE_OF_KEY = {
 }
 
 
-# The roles whose children are names an author chose.
+# The roles whose children are names an author chose; ``plan_reading`` adds the names of the declared root variables.
 _ROLES_OF_NAMES = frozenset({"names", "module_call_names", "variable_names"})
 
 
@@ -374,8 +372,8 @@ def _change_marks_and_anchors(change: dict[str, Any], prefix: TreePath) -> tuple
 def plan_reading(document: Any) -> Reading:
     """Marks, anchors and names over a whole plan: every place the tool flags a value as sensitive or unknown, every
     setting hidden whatever it looks like, where each resource's values start, and the names an author chose in the
-    configuration (a module's, a variable's, an output's, an argument's), which are never tested as a credential's
-    key."""
+    configuration and in the declared root variables (a module's, a variable's, a root variable's, an output's, an
+    argument's), which are never tested as a credential's key."""
     document = _mapping(document)
     marks: list[Mark] = []
     anchors: list[TreePath] = []
@@ -423,6 +421,8 @@ def plan_reading(document: Any) -> Reading:
     _configuration_marks(document, _changes(document), marks, anchors)
     taken = {mark.path for mark in marks}
     fixed, names = _walk(document.get("configuration"), ("configuration",), "configuration", taken)
+    root = _mapping(_mapping(_mapping(document.get("configuration")).get("root_module")).get("variables"))
+    names += [("variables", name) for name in _mapping(document.get("variables")) if name in root]
     marks += _fixed_value_marks(document, taken, fixed)
     return Reading(marks, anchors, names)
 

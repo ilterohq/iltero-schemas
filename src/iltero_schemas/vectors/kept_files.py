@@ -91,8 +91,9 @@ def case_files_of(case: Mapping[str, Any]) -> Mapping[str, bytes]:
 
 
 def kept_files_of_case(case: Mapping[str, Any]) -> Mapping[str, bytes]:
-    """The files a case of the vectors kept: those of the record it is built on, each replaced by the case's own file at
-    the same path."""
+    """The files a case of the vectors kept: those of the record it is built on, plus the case's own. A case file at a
+    path the record already keeps replaces it; one at a new path, such as an input named by its own digest, is added
+    beside the record's file, which stays. A reader that wants the case's file first reads ``case_files_of``."""
     return MappingProxyType({**kept_files_of(str(case["vector"])), **case_files_of(case)})
 
 

@@ -42,7 +42,7 @@ from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.change_type import IAC_CHANGE_TYPE, IAC_RUNTIME_CHECK_ACTIVITY
 from iltero_schemas.models.common.checked_content import CheckedDeployedResources, checked_deployed_resources
 from iltero_schemas.models.common.cloud_accounts import MAX_CLOUD_PROVIDERS, AccountsRead, check_one_entry_per_provider
-from iltero_schemas.models.common.coverage import Truncated
+from iltero_schemas.models.common.coverage import RESOLUTIONS_CUT_SHORT_REASON, Truncated
 from iltero_schemas.models.common.fields import (
     NANOSECONDS_PER_SECOND,
     RUNNER_CLOCK_ALLOWANCE_SECONDS,
@@ -60,7 +60,6 @@ from iltero_schemas.models.iac.runtime_evaluation_files import check_evaluation_
 from iltero_schemas.models.iac.runtime_events import event_of
 from iltero_schemas.models.iac.runtime_listed_evaluations import listed_problems
 from iltero_schemas.models.iac.runtime_resolutions import (
-    RESOLUTIONS_CUT_SHORT_REASON,
     RuntimeResolution,
     check_resolution_copies,
     check_resolutions,

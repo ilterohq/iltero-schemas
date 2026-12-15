@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from iltero_schemas.change_types import IacRuntimeCheck
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.event import AssuranceEvent
+from iltero_schemas.models.common.numbered_files import NumberedFilesWriterFaultError
 from iltero_schemas.models.iac.runtime_check_rows import checks_digest_of
 from iltero_schemas.models.iac.runtime_evaluation_files import BYTES_PER_FILE, MAX_CITED_FILES_BYTES
 from iltero_schemas.models.iac.runtime_evaluation_reading import read_evaluations
@@ -34,7 +35,7 @@ def _car(name: str, document: dict[str, Any] | None = None) -> CAR:
 def test_the_writer_refuses_an_evaluation_made_at_another_time_than_the_stage_says() -> None:
     events = events_of(TRACKED)
     events[0] = events[0].model_copy(update={"observed_at": "2020-01-01T00:00:00.000Z"})
-    with pytest.raises(ValueError, match="names the time it was made other than the record's"):
+    with pytest.raises(NumberedFilesWriterFaultError, match="names the time it was made other than the record's"):
         write_evaluations(events, record_facts(_car(TRACKED)))
 
 
@@ -42,7 +43,7 @@ def test_the_writer_refuses_an_evaluation_of_another_source_commit_than_the_reco
     events = events_of(TRACKED)
     changed = events[0].provenance.model_copy(update={"source_commit": "0" * 40})
     events[0] = events[0].model_copy(update={"provenance": changed})
-    with pytest.raises(ValueError, match="names the source commit other than the record's"):
+    with pytest.raises(NumberedFilesWriterFaultError, match="names the source commit other than the record's"):
         write_evaluations(events, record_facts(_car(TRACKED)))
 
 
@@ -52,7 +53,7 @@ def test_the_writer_refuses_an_evaluation_that_names_other_applied_identities_th
     events[0] = events[0].model_copy(
         update={"provenance": events[0].provenance.model_copy(update={"checked_content": checked})}
     )
-    with pytest.raises(ValueError, match="names the reading other than the record's"):
+    with pytest.raises(NumberedFilesWriterFaultError, match="names the reading other than the record's"):
         write_evaluations(events, record_facts(_car(TRACKED)))
 
 
@@ -62,7 +63,7 @@ def test_the_writer_refuses_an_evaluation_of_another_executor_than_the_record() 
     events[0] = events[0].model_copy(
         update={"provenance": events[0].provenance.model_copy(update={"executor": executor})}
     )
-    with pytest.raises(ValueError, match="names the executor other than the record's"):
+    with pytest.raises(NumberedFilesWriterFaultError, match="names the executor other than the record's"):
         write_evaluations(events, record_facts(_car(TRACKED)))
 
 

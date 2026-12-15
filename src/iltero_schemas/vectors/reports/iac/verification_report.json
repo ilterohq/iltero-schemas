@@ -9,8 +9,8 @@
     "verified_at": "2026-09-22T13:10:00.000Z"
   },
   "record": {
-    "uuid": "2405fc71-8b7b-5b3e-9fee-d840ffcc1a89",
-    "digest": "sha256:47cbb76df7e1e1e21a7369c5dc5583932ff4bfec3708715362e47ac3f2c4a9c0"
+    "uuid": "59513f58-9f81-52fb-9f0b-73ba8be57054",
+    "digest": "sha256:53238205c370b13b6e75fb937808c915a651258c6483c31a0c025cbb565ea2a7"
   },
   "trust_level": {
     "level": "self_attested",

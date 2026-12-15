@@ -23,6 +23,7 @@ from iltero_schemas.kinds.iac.addresses import RESOURCE_TYPE_OF_ADDRESS
 from iltero_schemas.kinds.iac.tables import kind_of
 from iltero_schemas.models.common.assertion import Stage, Target, ToolSelector
 from iltero_schemas.models.common.base import StrictModel
+from iltero_schemas.models.common.coverage import RESOLUTIONS_CUT_SHORT_REASON
 from iltero_schemas.models.common.coverage_gaps import count_of
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.fields import Identity
@@ -55,8 +56,6 @@ if TYPE_CHECKING:
     from iltero_schemas.models.iac.scanner_reports.prowler_reading import ProwlerReading
 
 
-# Why a runtime stage names its list of resolutions cut short.
-RESOLUTIONS_CUT_SHORT_REASON: Final = "resolutions_over_the_limit"
 # The documents a reader reads to resolve a runtime check's reading again, which the stage's sent documents do not
 # include, and the limits it reads each within (checked before the document is parsed). Measured: a unit's resource
 # identities document that binds 100,000 resources (the most a list may hold), each to an ARN of 100 characters, is

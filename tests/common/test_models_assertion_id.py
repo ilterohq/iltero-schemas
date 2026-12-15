@@ -15,6 +15,7 @@ from iltero_schemas.models.common.assertion_id import (
     TargetKindName,
     change_type_of_id,
     check_assertion_id,
+    check_no_device_name_segment,
     provider_segment,
 )
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_SEGMENT, COMMON_SEGMENT, ChangeTypeName
@@ -95,3 +96,14 @@ def test_an_ids_change_type_is_read_from_its_second_segment() -> None:
 
 def test_a_scanner_check_mapping_id_is_not_held_to_the_assertion_form() -> None:
     assert MappingMetadata(id=STARTER_MAPPING_ID, version="1.0.0").id == "ILT.SCANNER_CHECKS.STARTER"
+
+
+@pytest.mark.parametrize("segment", ["CON", "prn", "Aux", "NUL", "COM1", "com9", "LPT1", "lpt9"])
+def test_a_segment_that_is_a_name_windows_reserves_for_a_device_is_refused_wherever_it_stands(segment: str) -> None:
+    for assertion_id in (f"{segment}.IAC.RESOURCE.AWS.RDS.X", f"ACME.COMMON.CHANGE.{segment}.X"):
+        with pytest.raises(ValueError, match="reserves for a device"):
+            check_no_device_name_segment(assertion_id)
+
+
+def test_a_segment_that_only_starts_like_a_device_name_is_accepted() -> None:
+    check_no_device_name_segment("ACME.COMMON.CHANGE.CONSOLE.COM10")

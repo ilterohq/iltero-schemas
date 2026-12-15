@@ -22,6 +22,8 @@ from iltero_schemas.models.common.numbered_files import (
     ListedFile,
     NumberedFileKind,
     NumberedFilesError,
+    NumberedFilesLimitError,
+    NumberedFilesWriterFaultError,
     SplitFile,
     check_sequence,
     empty_file_size,
@@ -115,7 +117,7 @@ def test_a_number_with_one_more_digit_makes_the_file_one_byte_larger(last_with_f
 
 def test_an_entry_larger_than_a_file_may_be_is_refused() -> None:
     kind = _under(bytes_per_file=empty_file_size(KIND, IDENTITY, 1) + 5)
-    with pytest.raises(NumberedFilesError, match="larger than the file it goes into"):
+    with pytest.raises(NumberedFilesLimitError, match="larger than the file it goes into"):
         _split(1, kind)
 
 
@@ -125,21 +127,21 @@ def test_an_entry_larger_than_the_file_it_goes_into_is_refused_after_the_cut_not
     entry = len(canonical_bytes({"k": "000000"}))
     kind = _under(bytes_per_file=empty_file_size(KIND, IDENTITY, 9) + entry, files=1_000, entries_in_all=1_000)
     assert [each.summary.count for each in _split(9, kind)] == [1] * 9
-    with pytest.raises(NumberedFilesError, match="larger than the file it goes into"):
+    with pytest.raises(NumberedFilesLimitError, match="larger than the file it goes into"):
         _split(10, kind)
 
 
 def test_a_list_with_more_files_or_entries_than_a_list_may_have_is_refused_by_the_cut() -> None:
-    with pytest.raises(NumberedFilesError, match="more files"):
+    with pytest.raises(NumberedFilesLimitError, match="more files"):
         _split(7, _under(files=2))
-    with pytest.raises(NumberedFilesError, match="more entries"):
+    with pytest.raises(NumberedFilesLimitError, match="more entries"):
         _split(7, _under(entries_in_all=6))
     assert len(_split(6, _under(files=2, entries_in_all=6))) == 2
 
 
 def test_entries_out_of_order_or_repeated_are_refused() -> None:
     for entries in ([{"k": "b"}, {"k": "a"}], [{"k": "a"}, {"k": "a"}]):
-        with pytest.raises(NumberedFilesError, match="strictly increasing"):
+        with pytest.raises(NumberedFilesWriterFaultError, match="strictly increasing"):
             list(split_into_files(KIND, IDENTITY, entries))
 
 
@@ -403,7 +405,7 @@ def test_a_list_with_more_bytes_than_a_list_may_have_is_refused_by_the_cut() -> 
     each_file = [each.summary.size_bytes for each in _split(7)]
     exact = _under(bytes_in_all=sum(each_file))
     assert len(_split(7, exact)) == 3
-    with pytest.raises(NumberedFilesError, match="more bytes"):
+    with pytest.raises(NumberedFilesLimitError, match="more bytes"):
         _split(7, _under(bytes_in_all=sum(each_file) - 1))
 
 
@@ -435,3 +437,17 @@ def test_every_file_the_reader_refuses_for_its_shape_is_one_the_model_of_the_fil
     for entries, number in ((_entries(0), 1), (_entries(1), 0), (_entries(1), 51)):
         data = canonical_bytes(file_document(KIND, IDENTITY, number, entries))
         assert isinstance(_read(data, number=number), FileProblem)
+
+
+def test_a_refusal_for_a_limit_is_a_limit_error_and_not_a_writer_error() -> None:
+    with pytest.raises(NumberedFilesLimitError) as raised:
+        _split(7, _under(files=2))
+    assert isinstance(raised.value, NumberedFilesError)
+    assert not isinstance(raised.value, NumberedFilesWriterFaultError)
+
+
+def test_a_refusal_for_the_writer_s_own_fault_is_a_writer_error_and_not_a_limit_error() -> None:
+    with pytest.raises(NumberedFilesWriterFaultError) as raised:
+        list(split_into_files(KIND, IDENTITY, [{"k": "b"}, {"k": "a"}]))
+    assert isinstance(raised.value, NumberedFilesError)
+    assert not isinstance(raised.value, NumberedFilesLimitError)

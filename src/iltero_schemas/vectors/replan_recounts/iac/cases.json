@@ -163,7 +163,7 @@
         "media_type": "application/json",
         "path": "units/root/artifacts/sha256-588b97f7111ce238b07ad40a6c68884055965587f0c778d61388a908d6645f50",
         "redaction_policy": {
-          "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
           "id": "iltero.redaction",
           "version": "1"
         },
@@ -206,7 +206,7 @@
         "media_type": "application/json",
         "path": "units/root/artifacts/sha256-588b97f7111ce238b07ad40a6c68884055965587f0c778d61388a908d6645f50",
         "redaction_policy": {
-          "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
+          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
           "id": "iltero.redaction",
           "version": "1"
         },

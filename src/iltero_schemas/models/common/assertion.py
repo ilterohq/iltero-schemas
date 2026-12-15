@@ -29,9 +29,12 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from iltero_schemas.kinds.common.vocabulary import RESOURCE_KINDS
-from iltero_schemas.models.common.assertion_id import ASSERTION_ID_MAX_LENGTH, check_assertion_id
+from iltero_schemas.models.common.assertion_id import (
+    ASSERTION_ID_MAX_LENGTH,
+    check_assertion_id,
+    check_no_device_name_segment,
+)
 from iltero_schemas.models.common.change_type import IAC_CHANGE_TYPE, IMAGE_RELEASE_TYPE, ChangeTypeName
-from iltero_schemas.models.common.device_names import is_windows_device_name
 from iltero_schemas.models.iac.tool_names import RESOURCE_TYPE_PATTERNS, IacTool
 
 # The document's kind. Its apiVersion is ``models.common.base.API_VERSION``, which this module cannot import: the base
@@ -184,8 +187,7 @@ class Metadata(_Strict):
 
     @model_validator(mode="after")
     def _check(self) -> Metadata:
-        if is_windows_device_name(self.id):
-            raise ValueError("id must not start with a name Windows reserves for a device")
+        check_no_device_name_segment(self.id)
         _title(self.title)
         for name in ("remediation", "description"):
             value = getattr(self, name)

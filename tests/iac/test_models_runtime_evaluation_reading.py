@@ -16,7 +16,7 @@ from iltero_schemas.models.common.coverage_gaps import CountGap, EvaluatorDidNot
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.numbered_files import (
     ENTRIES_OUT_OF_ORDER,
-    NumberedFilesError,
+    NumberedFilesWriterFaultError,
     file_document,
     read_numbered_file,
     split_into_files,
@@ -84,7 +84,7 @@ def test_a_runtime_stage_holds_one_evaluation_for_each_assertion_and_subject() -
     problem = read_numbered_file(EVALUATION_FILES, identity, twice, digest(twice), 1)
     assert getattr(problem, "message", None) == ENTRIES_OUT_OF_ORDER
     parsed = [EVALUATION_FILES.parse(each, identity) for each in entries]
-    with pytest.raises(NumberedFilesError, match="strictly increasing order"):
+    with pytest.raises(NumberedFilesWriterFaultError, match="strictly increasing order"):
         list(split_into_files(EVALUATION_FILES, identity, [parsed[0], parsed[0]]))
 
 

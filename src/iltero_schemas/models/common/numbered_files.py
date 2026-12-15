@@ -162,7 +162,18 @@ class ReadFile(Generic[Entry]):
 
 
 class NumberedFilesError(ValueError):
-    """The writer was given what no list of files can hold."""
+    """The writer could not write the list of files: it was given what no list can hold, or it was itself at fault.
+    Catch ``NumberedFilesLimitError`` or ``NumberedFilesWriterFaultError`` to tell the two apart."""
+
+
+class NumberedFilesLimitError(NumberedFilesError):
+    """The list passes a limit: an entry larger than a file may be, or more entries, files or bytes than a list may
+    have."""
+
+
+class NumberedFilesWriterFaultError(NumberedFilesError):
+    """The writer's own fault, whatever the list holds: entries not in strictly increasing order, a file that does not
+    name its entries once, or entries that disagree with the record they belong to."""
 
 
 def file_document(
@@ -185,7 +196,7 @@ def _empty_file(kind: NumberedFileKind[Entry], identity: Mapping[str, str], numb
     marker = f'"{kind.entries_key}":[]'.encode()
     before, found, after = empty.partition(marker)
     if not found or marker in after:
-        raise NumberedFilesError("a file names its entries once")
+        raise NumberedFilesWriterFaultError("a file names its entries once")
     return before + marker[:-1], b"]" + after
 
 
@@ -207,9 +218,9 @@ def split_into_files(
     """The files that hold ``entries``, each given as soon as it is full.
 
     ``entries`` come one at a time, in strictly increasing order of ``kind.order_key``; a file takes entries until the
-    next would pass the entries or the bytes a file may hold. No entries give no file. Raises ``NumberedFilesError``
-    when the entries are not in order, one is larger than the file it would go into, or the list would pass the files
-    the entries or the bytes a list may have.
+    next would pass the entries or the bytes a file may hold. No entries give no file. Raises
+    ``NumberedFilesWriterFaultError`` when the entries are not in order, and ``NumberedFilesLimitError`` when one is
+    larger than the file it would go into, or the list would pass the files, the entries or the bytes a list may have.
     """
     limits = kind.limits
     number = FIRST_FILE_NUMBER
@@ -231,25 +242,25 @@ def split_into_files(
     for entry in entries:
         key = kind.order_key(entry)
         if previous is not None and key <= previous:
-            raise NumberedFilesError("entries are given in strictly increasing order")
+            raise NumberedFilesWriterFaultError("entries are given in strictly increasing order")
         previous = key
         piece = canonical_bytes(kind.dump(entry))
         in_all += 1
         if in_all > limits.entries_in_all:
-            raise NumberedFilesError("the list has more entries than a list may have")
+            raise NumberedFilesLimitError("the list has more entries than a list may have")
         if pieces and (len(pieces) + 1 > limits.entries_per_file or size + 1 + len(piece) > limits.bytes_per_file):
             yield finished()
             number += 1
             if number > limits.files:
-                raise NumberedFilesError("the list has more files than a list may have")
+                raise NumberedFilesLimitError("the list has more files than a list may have")
             start, end = _empty_file(kind, identity, number)
             size = len(start) + len(end)
             pieces, keys = [], []
         if size + (1 if pieces else 0) + len(piece) > limits.bytes_per_file:
-            raise NumberedFilesError("an entry is larger than the file it goes into may be")
+            raise NumberedFilesLimitError("an entry is larger than the file it goes into may be")
         size += (1 if pieces else 0) + len(piece)
         if bytes_done + size > limits.bytes_in_all:
-            raise NumberedFilesError("the list has more bytes than a list may have")
+            raise NumberedFilesLimitError("the list has more bytes than a list may have")
         pieces.append(piece)
         keys.append(key)
     if pieces:

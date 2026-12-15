@@ -28,6 +28,8 @@
   "iac/tracked_run_deployed_without_server_reply.json": "sha256:ea46b211d367e2a9cb58e2ced559bb26a41636299025edcf80e45004bdaf2420",
   "iac/tracked_run_every_failure_excepted.json": "sha256:9adb3c892a1df63ac076a093533f673c7801a86e4b18381cfcc92d4f6e621d3b",
   "iac/tracked_run_every_failure_excepted_one_check_undecided.json": "sha256:59570c96957e0147e6c52714cce57b7d9de95791eec609a488bccd265c63c431",
+  "iac/tracked_run_failed_at_plan_and_closed.json": "sha256:c16165fb80c7c8b021bb789bd66ee66e37b47be696091ee17e517374b0de6b2c",
+  "iac/tracked_run_met_and_closed.json": "sha256:c3890561821d39faea82176923af963967635c6297e5bc9d67e3e019f7ed52c5",
   "iac/tracked_run_post_verify.json": "sha256:8c51ce0654a0a7078366afa31c57d0ef6314d1b593c75ed4914abc92dc003d8b",
   "iac/tracked_run_post_verify_packaged.json": "sha256:5fd37429907cb66a27b7aee7bfd89f57aeee4ad8b6c4c47f641d192d12a2dfeb",
   "iac/tracked_run_runtime_check.json": "sha256:d9960b31bb8b0505eb86148a625787db7c3f0ec5b722ce8d49f87083d5754859",
@@ -57,6 +59,7 @@
   "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json": "sha256:225a7cd45492a59e87775cef489f9c38238c3579e541aa742800f3bf008c1d32",
   "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan_whose_database_is_too_old.json": "sha256:4736338b2d926fb4ff658db6461f7837f568b80a628e14360ab59aa45d0d0f03",
   "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json": "sha256:456e221caa02aef76209c1f44582a0fd09c27aab996f455557df50f580d2e608",
+  "image/tracked_run_deploy_approved_and_closed.json": "sha256:14e566b258d40707e6465df666b1e8348f0a436b55c30f21d4f1d48a375d0017",
   "image/tracked_run_deploy_rolled_out.json": "sha256:41fe6e6d81ed4916f768d00002ba8793481caa8e6e55b32b22223324b28e8bbb",
   "image/tracked_run_external_scan.json": "sha256:92a45f751dd34dcb86cccfeefc0458e078c35d6a1d02bc5883b606f681447075",
   "image/tracked_run_external_scan_with_a_high_finding.json": "sha256:38774ff35332bbd8854a87115d208caeda7782f67dfbef6e25a95fb134c9bb3c"

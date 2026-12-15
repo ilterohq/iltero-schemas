@@ -20,13 +20,16 @@ would sign it: the CI job the served verified source names and a server reply fo
 the reply it issued, its retention rule, and the records each stage before the record's latest accepted
 (``earlier_record_digest``), since the vectors keep only each run's final record. The settings name the required
 assertions of each expected stage the record never reached as the empty set
-(``NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS``), and the pipeline definitions the record's environment allows, none when
-it holds the unknown marker, and that the server records an exception approved by the run's starter (none for a run
-whose activity applies no served exception), the assertions its record's first stage lists as outside the activity as
-excluded for that reason, and the image a scan of an external image was opened for, the record's;
-for a runtime check, the cloud accounts its record's reading covered as the accounts expected and the applied
-identities documents and the unresolved resources document the record names. Each accepted record names the
-contract version its stage was compiled with.
+(``NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS``), except for a run of
+``vector_sample_runs.RUNS_CLOSED_BEFORE_EVERY_EXPECTED_STAGE_REPORTED``, which names those its served bundle holds for
+that stage; a sample run may also sign other CI jobs for its stages, an earlier opening and a later ending than its
+record dates (see ``vector_sample_runs``). The settings name the pipeline definitions the
+record's environment allows, none when it holds the unknown marker, and that the server records an exception
+approved by the run's starter (none for a run whose activity applies no served exception), the assertions its
+record's first stage lists as outside the activity as excluded for that reason, and the image a scan of an external
+image was opened for, the record's; for a runtime check, the cloud accounts its record's reading covered as the
+accounts expected and the applied identities documents and the unresolved resources document the record names. Each
+accepted record names the contract version its stage was compiled with.
 The trust sets their cases name are defined in ``run_statements_valid/trust_sets.json``
 (``vector_trust_sets.RUN_STATEMENT_TRUST_SETS``).
 ``case_record`` reads the record a case names, changed by the JSON Pointers of its ``record_set``; a case may also
@@ -62,6 +65,14 @@ from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.reader_files import reader_kept_files
+from iltero_schemas.vectors.vector_sample_runs import (
+    CI_JOB_IDS_BY_RUN,
+    RUN_ENDED_SECONDS_AFTER_LAST_OBSERVATION,
+    RUN_OPENED_AT,
+    RUNS_CLOSED_BEFORE_EVERY_EXPECTED_STAGE_REPORTED,
+    seconds_after,
+    unreached_stage_required_assertions,
+)
 from iltero_schemas.vectors.vector_scan_settings import served_scan_settings
 from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, vector_signing_keys
 
@@ -120,9 +131,8 @@ VERIFIED_CI_FIELDS = (
     "job_definition_admitted_by_protected_tag",
 )
 RETENTION_DAYS = 365
-# The required assertions a statement names for an expected stage its record never reached: the vectors keep no record
-# of that stage, and the contract has no rule that gives the assertions an activity requires of it, so they are the
-# empty set.
+# The required assertions a statement names for an expected stage its record never reached. The vectors keep no record
+# of that stage, so they are the empty set, except for a sample run (``unreached_stage_required_assertions``).
 NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS = required_assertion_digest([])
 CITATION = "The record retention rule of the organization that owns the conformance vectors' run"
 
@@ -274,6 +284,7 @@ def _stage(car: CAR, record_digest: str, name: str, kept: Mapping[str, bytes], *
     definition = {"repository": CI_JOB["repository"], **CI_JOB_DEFINITION, "commit": commit}
     ci_job = {
         **CI_JOB,
+        **({"ci_job_id": job_id} if (job_id := CI_JOB_IDS_BY_RUN.get(car.run.id, {}).get(name)) else {}),
         "attempt_started_by": ATTEMPT_STARTER,
         "pipeline_definition": definition,
         "job_definition": definition,
@@ -351,6 +362,8 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
     first = car.stages[next(stage for stage in car.stages if stage.value == names[0])]
     times = [stage.observed_at for stage in car.stages.values()]
     ended_at = max(times, key=parse_timestamp)
+    if car.run.id in RUN_ENDED_SECONDS_AFTER_LAST_OBSERVATION:
+        ended_at = seconds_after(ended_at, RUN_ENDED_SECONDS_AFTER_LAST_OBSERVATION[car.run.id])
     expected = [stage.value for stage in car.expected_stages]
     bundle = first.execution.bundle
     # A record of a run the tool opened names no bundle the server served: its statement names a stand-in.
@@ -373,7 +386,8 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
                     for name, held in car.stages.items()
                     if name.value == stage
                 ),
-                NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS,
+                unreached_stage_required_assertions(car, stage, tarball, kept)
+                or NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS,
             )
             for stage in expected
         },
@@ -409,7 +423,7 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
         "machine_users_digest": digest_of(MACHINE_USERS),
     }
     ends = days_after(ended_at, RETENTION_DAYS)
-    closed = car.all_expected_stages_reported
+    closed = car.all_expected_stages_reported or car.run.id in RUNS_CLOSED_BEFORE_EVERY_EXPECTED_STAGE_REPORTED
     stages = [_stage(car, record_digest, name, kept, latest=name == names[-1]) for name in names]
     # The server read the abandoned run's CI run as it ended the run, and found its latest attempt failed.
     reading = (
@@ -423,7 +437,9 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
         }
     )
     units = _run_units(car)
-    opened_at = min([*times, *(stage.reference_time.value for stage in car.stages.values())], key=parse_timestamp)
+    opened_at = RUN_OPENED_AT.get(car.run.id) or min(
+        [*times, *(stage.reference_time.value for stage in car.stages.values())], key=parse_timestamp
+    )
     return {
         "run": {
             "id": car.run.id,

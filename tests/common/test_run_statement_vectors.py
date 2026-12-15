@@ -31,6 +31,7 @@ from iltero_schemas.vectors.vector_run_statements import (
     server_reply,
     tracked_records,
 )
+from iltero_schemas.vectors.vector_sample_runs import RUNS_CLOSED_BEFORE_EVERY_EXPECTED_STAGE_REPORTED
 from iltero_schemas.vectors.vector_trust_sets import RUN_STATEMENT_TRUST_SETS, vector_trust_sets
 from tests.conftest import CHANGE_TYPES, VECTORS
 from tests.server_runs import verify_es256
@@ -112,6 +113,51 @@ def test_each_statement_stage_names_the_reply_and_the_ci_job_the_server_served_i
             fields = (*VERIFIED_CI_FIELDS, "commit")
             job = signed.ci_job.model_dump(mode="json")
             assert {field: job[field] for field in fields} == {f: served["verified_source"][f] for f in fields}
+
+
+def test_each_run_closed_before_every_expected_stage_reported_names_one_record_and_its_statement_lists_the_gaps() -> (
+    None
+):
+    for run_id in RUNS_CLOSED_BEFORE_EVERY_EXPECTED_STAGE_REPORTED:
+        names = [name for name in tracked_records() if case_record({"record": name}).run.id == run_id]
+        assert len(names) == 1, run_id
+        car = case_record({"record": names[0]})
+        assert not car.all_expected_stages_reported
+        statement = verify_run_statement(
+            (VECTORS / "run_statements" / names[0]).read_bytes(), TRUST_SETS["development"], verify_es256
+        ).statement.predicate
+        reported = {key.value for key in car.stages}
+        unreached = [stage.value for stage in car.expected_stages if stage.value not in reported]
+        assert unreached
+        assert (statement.run.ending, statement.run.ending_reason) == ("closed", "completed")
+        assert [gap.stage for gap in statement.gaps.stages_never_accepted] == unreached
+        assert {signed.stage for signed in statement.units[0].stages} == reported
+
+
+# The samples whose statements sign the job their deployment review approved.
+SAMPLES_WITH_APPROVED_JOBS = (
+    "iac/tracked_run_met_and_closed.json",
+    "image/tracked_run_deploy_approved_and_closed.json",
+)
+
+
+@pytest.mark.parametrize("name", SAMPLES_WITH_APPROVED_JOBS)
+def test_a_stage_the_ci_provider_approved_deploying_ran_in_the_job_the_approval_names(name: str) -> None:
+    car = case_record({"record": name})
+    verified = verify_run_statement(
+        (VECTORS / "run_statements" / name).read_bytes(), TRUST_SETS["development"], verify_es256
+    )
+    jobs = {signed.stage: signed.ci_job for signed in verified.statement.predicate.units[0].stages}
+    for key, record in car.stages.items():
+        approvals = (
+            [each.model_dump(mode="json") for each in record.approvals] if isinstance(record.approvals, list) else []
+        )
+        for approval in approvals:
+            bound = approval["bound_to"]
+            if bound is not None:
+                ci_job = jobs[key.value]
+                assert ci_job is not None
+                assert ci_job.ci_job_id == bound["ci_job_id"], (name, key.value)
 
 
 @pytest.mark.parametrize("name", tracked_records())

@@ -64,6 +64,18 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
         "record": {"vector": "iac/tracked_run_deployed.json"},
         "run_statement": {"vector": "iac/tracked_run_deployed.json"},
     },
+    "iac/verification_report_tracked_run_met_and_closed_with_its_run_statement.json": {
+        "record": {"vector": "iac/tracked_run_met_and_closed.json"},
+        "run_statement": {"vector": "iac/tracked_run_met_and_closed.json"},
+    },
+    "iac/verification_report_tracked_run_failed_at_plan_and_closed_with_its_run_statement.json": {
+        "record": {"vector": "iac/tracked_run_failed_at_plan_and_closed.json"},
+        "run_statement": {"vector": "iac/tracked_run_failed_at_plan_and_closed.json"},
+    },
+    "image/verification_report_tracked_run_deploy_approved_and_closed_with_its_run_statement.json": {
+        "record": {"vector": "image/tracked_run_deploy_approved_and_closed.json"},
+        "run_statement": {"vector": "image/tracked_run_deploy_approved_and_closed.json"},
+    },
     "iac/verification_report_packaged_record_with_its_run_statement.json": {
         "record": {"run_statement_case": "iac/packaged_record_against_its_statement"}
     },

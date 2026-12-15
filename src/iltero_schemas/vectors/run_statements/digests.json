@@ -4,6 +4,8 @@
   "iac/tracked_run_deployed_without_server_reply.json": "sha256:9e17f84e1036fb4b10239dd21c4caaf274ac25e0ffb2ad7b9e3865bcb2c42575",
   "iac/tracked_run_every_failure_excepted.json": "sha256:3d5fda990e3fd810a54044208104cd20c5b2f4622d7581535edfad134ffb8d97",
   "iac/tracked_run_every_failure_excepted_one_check_undecided.json": "sha256:a79f3d2859b6ae3b20169b0080629f956ca7115a6a367038c01ecac1b8ee3e10",
+  "iac/tracked_run_failed_at_plan_and_closed.json": "sha256:f131195a695ebf5f8b4c179f1f54a44d8950b5e01f2aa19e1f59416e00e16b83",
+  "iac/tracked_run_met_and_closed.json": "sha256:10b38bdaa09cf47666a2fe1ae9801e2558d351e05c320b8b9616bdde576f90bb",
   "iac/tracked_run_post_verify.json": "sha256:f74cbea692564333aded5599276de6d9a4c440791e163ae17640224785be415a",
   "iac/tracked_run_runtime_check.json": "sha256:1c03a789232cffc154bd2d3acd3a757b5538bcecddffcb03f824f8e410b28796",
   "iac/tracked_run_runtime_check_applied_identities_older_than_the_latest_apply.json": "sha256:9ee3cb182a14c8bf51e5eb5f28609d66b439862d3add47da39efe11c091a7741",
@@ -27,6 +29,7 @@
   "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json": "sha256:e820ba85b11d9b4738f57e24f189dcda984527f142212ae3f526d35eecdcb836",
   "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan_whose_database_is_too_old.json": "sha256:84dcae69db5d91cd88b2c2c555e7775e43d234301bc861a91040b17c123bc066",
   "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json": "sha256:42d5c92fe4b26e4314cb5122d40594143976e09a697543dd02ec1e4a5623fb73",
+  "image/tracked_run_deploy_approved_and_closed.json": "sha256:0599756ea814a0c067aaf0560d8234a2d6f29db83c9b7d5547a5f959deb0aa82",
   "image/tracked_run_deploy_rolled_out.json": "sha256:18e13a579b51d31cbefbbd890137e0b1da296c41370a11983d631188aab4396d",
   "image/tracked_run_external_scan.json": "sha256:df234ecdce76b4309822f67899cdb065a63bdfe93f013f5f52d4edaed916853e",
   "image/tracked_run_external_scan_with_a_high_finding.json": "sha256:5f41909ef7202df4012d4f9671167de6c83876343cc1be22d0599a62f3f952c7"

@@ -27,7 +27,10 @@ VALID_CASES = [
     for case in json.loads((VECTORS / "records_valid" / change_type / "cases.json").read_text(encoding="utf-8"))
 ]
 # The saved plan file each record of a run that applies it names by its digest, as the pipeline gave it.
-SAVED_PLANS = {"iac/tracked_run_deployed.json": "iac/tracked_run_deployed.tfplan"}
+SAVED_PLANS = {
+    "iac/tracked_run_deployed.json": "iac/tracked_run_deployed.tfplan",
+    "iac/tracked_run_met_and_closed.json": "iac/tracked_run_met_and_closed.tfplan",
+}
 
 
 def test_every_hand_made_record_is_a_record_vector() -> None:

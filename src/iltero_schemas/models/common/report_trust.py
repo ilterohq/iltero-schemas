@@ -300,9 +300,10 @@ def trust_level_problem(
         (
             (reason == "evaluation_files_not_given")
             or integrity != EVALUATION_FILES_NOT_GIVEN
-            or reason in ("refused_by_server", "run_statement_does_not_hold"),
+            or reason in ("refused_by_server", "not_checked_by_the_server", "run_statement_does_not_hold"),
             "a record's integrity could not be decided for want of its files only when its trust level reason is "
-            "evaluation_files_not_given, or the run statement's own: refused_by_server or run_statement_does_not_hold",
+            "evaluation_files_not_given, or the run statement's own: refused_by_server, not_checked_by_the_server or "
+            "run_statement_does_not_hold",
         ),
         (
             reason != "evaluation_files_not_given" or integrity == EVALUATION_FILES_NOT_GIVEN,

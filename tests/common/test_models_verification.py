@@ -426,6 +426,19 @@ def test_a_report_whose_integrity_is_not_decided_for_want_of_files_names_no_othe
         VerificationReport.model_validate(document)
 
 
+def test_a_report_of_a_record_the_server_did_not_check_without_its_evaluation_files_is_accepted() -> None:
+    name_of_file = "verification_report_record_the_server_received_and_did_not_check.json"
+    document = json.loads((VECTORS / "reports" / "iac" / name_of_file).read_text(encoding="utf-8"))
+    for name in document["properties"]:
+        document["properties"][name] = {
+            "state": "could_not_decide",
+            "reason": "evaluation_files_not_given",
+            "detail": None,
+        }
+    assert document["trust_level"]["reason"] == "not_checked_by_the_server"
+    VerificationReport.model_validate(document)
+
+
 def test_a_report_of_a_refused_record_without_its_evaluation_files_is_accepted() -> None:
     document = json.loads(
         (VECTORS / "reports" / "iac" / "verification_report_record_the_server_refused.json").read_text(encoding="utf-8")

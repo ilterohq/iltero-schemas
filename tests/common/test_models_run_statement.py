@@ -356,7 +356,7 @@ def test_settings_name_the_required_assertions_of_every_expected_stage_and_of_no
 
 
 def test_settings_name_an_expected_stage_with_no_required_assertion_by_the_digest_of_the_empty_set() -> None:
-    statement = _read(lambda _s, _p: None)
+    statement = _read(lambda _s, _p: None, "iac/tracked_run.json")
     assert statement.predicate.settings.required_assertion_digests["post_verify"] == required_assertion_digest([])
 
 

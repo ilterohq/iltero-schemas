@@ -1,11 +1,11 @@
 """What the statements of the sample runs of the conformance vectors say that their records do not date: the runs closed
 before every expected stage reported, the CI job each of their stages ran in, when the server opened and ended them, and
-the assertions their served bundle requires of the stages they never reached."""
+the assertions the served bundle requires of each stage a run never reached."""
 
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from datetime import timedelta
 
 from iltero_schemas.assertions import SHIPPED_ASSERTIONS
@@ -65,15 +65,21 @@ def _kept_assertion(document_digest: str, kept: Mapping[str, bytes]) -> Assertio
 
 
 def unreached_stage_required_assertions(
-    car: CAR, stage: str, tarball_digest: str | None, kept: Mapping[str, bytes]
+    car: CAR, stage: str, tarball_digest: str | None, excluded: Collection[str], kept: Mapping[str, bytes]
 ) -> str | None:
     """The digest of the assertions the served bundle holds that the activity of ``car`` evaluates at ``stage``, a stage
-    its record never reached, for a run closed before every expected stage reported; ``None`` for any other run."""
-    if car.run.id not in RUNS_CLOSED_BEFORE_EVERY_EXPECTED_STAGE_REPORTED or tarball_digest is None:
+    its record never reached, less the ids in ``excluded``, those its first stage lists; ``None`` where the record names
+    no served bundle or its run was opened by the tool, whose bundle is its own and not kept. A server-opened record
+    whose named tarball is not among ``kept`` is a ``KeyError``."""
+    if tarball_digest is None or car.run.opened_by != "server":
         return None
+    if tarball_digest not in kept:
+        raise KeyError(f"the record names the served bundle tarball {tarball_digest} but kept no copy of it")
     held = json.loads(read_tarball(kept[tarball_digest])[".manifest"])["metadata"]["iltero"]["assertions"]
     required = []
     for each in held:
+        if each["id"] in excluded:
+            continue
         shipped = SHIPPED_ASSERTIONS.get(each["id"])
         assertion = (
             shipped.assertion

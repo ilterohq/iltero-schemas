@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:d1f594e3e2783c8701132b0deccdd8eabd49edf82561cfeb9bf07cb8cc487a08",
+    "digest": "sha256:2043464f45f224db7a5a2b1323b597cbd990382ad9f1cf6a0d78d7a3acda88a5",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",

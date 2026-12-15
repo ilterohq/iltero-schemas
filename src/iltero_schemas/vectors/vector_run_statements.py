@@ -16,20 +16,19 @@ keys of ``signing_keys/development.json`` and of that file, by key id.
 it.
 ``vector_run_statement_predicate`` gives the predicate of the statement of a record, as the server that opened its run
 would sign it: the CI job the served verified source names and a server reply for each stage served reply
-(``server_reply``), with stand-ins for what only that server knows: the rest of its CI job, its environment policy,
-the reply it issued, its retention rule, and the records each stage before the record's latest accepted
+(``server_reply``), with stand-ins for what only that server knows: the rest of its CI job, its environment policy, the
+reply it issued, its retention rule, and the records each stage before the record's latest accepted
 (``earlier_record_digest``), since the vectors keep only each run's final record. The settings name the required
-assertions of each expected stage the record never reached as the empty set
-(``NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS``), except for a run of
-``vector_sample_runs.RUNS_CLOSED_BEFORE_EVERY_EXPECTED_STAGE_REPORTED``, which names those its served bundle holds for
-that stage; a sample run may also sign other CI jobs for its stages, an earlier opening and a later ending than its
-record dates (see ``vector_sample_runs``). The settings name the pipeline definitions the
-record's environment allows, none when it holds the unknown marker, and that the server records an exception
-approved by the run's starter (none for a run whose activity applies no served exception), the assertions its
-record's first stage lists as outside the activity as excluded for that reason, and the image a scan of an external
-image was opened for, the record's; for a runtime check, the cloud accounts its record's reading covered as the
-accounts expected and the applied identities documents and the unresolved resources document the record names. Each
-accepted record names the contract version its stage was compiled with.
+assertions of each expected stage the record never reached as those its served bundle holds that the run's activity
+evaluates at that stage, less the ones its first stage excludes, or the empty set
+(``NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS``) where the record names no served bundle or its run was opened by the tool;
+a sample run may also sign other CI jobs for its stages, an earlier opening and a later ending than its record dates
+(see ``vector_sample_runs``). The settings name the pipeline definitions the record's environment allows, none when it
+holds the unknown marker, and that the server records an exception approved by the run's starter (none for a run whose
+activity applies no served exception), the assertions its record's first stage lists as outside the activity as excluded
+for that reason, and the image a scan of an external image was opened for, the record's; for a runtime check, the cloud
+accounts its record's reading covered as the accounts expected and the applied identities documents and the unresolved
+resources document the record names. Each accepted record names the contract version its stage was compiled with.
 The trust sets their cases name are defined in ``run_statements_valid/trust_sets.json``
 (``vector_trust_sets.RUN_STATEMENT_TRUST_SETS``).
 ``case_record`` reads the record a case names, changed by the JSON Pointers of its ``record_set``; a case may also
@@ -131,8 +130,9 @@ VERIFIED_CI_FIELDS = (
     "job_definition_admitted_by_protected_tag",
 )
 RETENTION_DAYS = 365
-# The required assertions a statement names for an expected stage its record never reached. The vectors keep no record
-# of that stage, so they are the empty set, except for a sample run (``unreached_stage_required_assertions``).
+# The required assertions a statement names for an expected stage its record never reached, when the record names no
+# served bundle or its run was opened by the tool (its bundle is its own, not kept), so its assertions cannot be
+# listed: the empty set. Any other run names those the bundle requires (``unreached_stage_required_assertions``).
 NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS = required_assertion_digest([])
 CITATION = "The record retention rule of the organization that owns the conformance vectors' run"
 
@@ -371,6 +371,7 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
     tarball = bundle.tarball_digest if bundle is not None else None
     scanners = [stage.scanners for stage in car.stages.values() if stage.scanners is not None]
     descriptors = [used.descriptor_digest for found in scanners for used in found.scanner_check_mappings]
+    excluded_ids = {each.id for each in first.excluded_assertions}
     scan_settings = served_scan_settings(car)
     pin = scan_settings.pop("scanner_pin_digest")
     settings = {
@@ -386,7 +387,7 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
                     for name, held in car.stages.items()
                     if name.value == stage
                 ),
-                unreached_stage_required_assertions(car, stage, tarball, kept)
+                unreached_stage_required_assertions(car, stage, tarball, excluded_ids, kept)
                 or NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS,
             )
             for stage in expected

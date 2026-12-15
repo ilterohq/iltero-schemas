@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:cb87868b1df13ffe55f6a61a9324101fb52cef85e4f706035b89e19e9da9aef1",
+    "digest": "sha256:b8fc8e5a9b8ec972cc96b7202ca727875d82e1d4f99f51b2507d5cebc75c3234",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
@@ -52,7 +52,7 @@
       "required_assertion_digests": {
         "plan": "sha256:6e23b25036ed08f2cd8eb58f2a70698142908440c7798147c1a35a74f2306486",
         "post_deploy": "sha256:02818adfb1827b474084f9af2d86e6b57aa1a8dcc927a3c8079d379ed3ce473a",
-        "post_verify": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "post_verify": "sha256:d8f2bbf5328c37434ea11992c551344c09c410d5c345116bd878bbae7bff9062",
         "pre_deploy": "sha256:99908a9132e6f9a83b49468827efe6bcda3b4cca48afbe7a916d5dfd4654b4b6"
       },
       "excluded_assertions": [],

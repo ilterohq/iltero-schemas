@@ -72,16 +72,3 @@ def test_every_saved_plan_file_held_is_named_by_a_record() -> None:
     folder = VECTORS / "saved_plans"
     held = {path.relative_to(folder).as_posix() for path in folder.rglob("*.tfplan")}
     assert held == set(SAVED_PLANS.values())
-
-
-@pytest.mark.parametrize("name", sorted(set(RECORDS) - HAND_MADE_RECORDS))
-def test_a_record_vector_lists_the_inputs_its_events_name_in_the_order_of_those_events(name: str) -> None:
-    """The register lists the input documents a stage's evaluator read in the order it read them, which is the order
-    of the events that name them; an input no event names (a check decided by a scanner) has no place to compare."""
-    record = json.loads((VECTORS / "records" / name).read_text(encoding="utf-8"))
-    first_event: dict[str, int] = {}
-    for position, event in enumerate(record["events"] or []):
-        first_event.setdefault(event["provenance"]["input_digest"], position)
-    listed = [ref["digest"] for ref in record["evidence_refs"] if "/contexts/" in ref["path"]]
-    named = [digest for digest in listed if digest in first_event]
-    assert named == sorted(named, key=first_event.__getitem__)

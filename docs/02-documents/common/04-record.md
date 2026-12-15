@@ -66,7 +66,7 @@ Trimmed from `vectors/records/iac/tracked_run.json`. `…` marks a cut.
 | `change` | What the change was, in the shape of its activity: an IaC change, a runtime check, an image build or deploy. |
 | `verdict` | What the required checks came to: `met`, `not_met`, `undecided` or `incomplete`. |
 | `evidence_status` | `whole`, or `has_gaps` with every reason for a gap. |
-| `evidence_refs` | Every file the record cites, such as a plan or a scanner report, each with its digest. |
+| `evidence_refs` | Every file the record cites, each with its digest, in order of the files' paths (UTF-8 bytes). |
 
 Sensitive values, such as credentials in a plan, are replaced by a marker that says why they were hidden.
 Fixed values a plan repeats from its configuration and variables are hidden too, whether or not they are sensitive.

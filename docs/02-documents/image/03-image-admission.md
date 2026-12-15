@@ -16,14 +16,14 @@ The attached build record, trimmed from `vectors/attached_build_records/tracked_
   "artifactType": "application/vnd.iltero.build-record.v1+json",
   "layers": [
     {
-      "digest": "sha256:e95b6db5f2db0ff3dcc1c016067775aab751c6eeb8e6e7b222c2b680b1332dd5",
+      "digest": "sha256:63001ae34ef85be08f920be9f836a4c5f01532191c90e14f3e8df29643483feb",
       "mediaType": "application/vnd.iltero.change-assurance-record.v1+json",
       "size": 18518
     },
     {
-      "digest": "sha256:0903e597b1168b8b9d7391497111afeec27cc5db26e3c082b4b1ddd548e70a06",
+      "digest": "sha256:63815e803957f832d6537a59876bd946bb270ead6706a20369ef743274c8971e",
       "mediaType": "application/vnd.dsse.envelope.v1+json",
-      "size": 5002
+      "size": 5034
     }
   ],
   "mediaType": "application/vnd.oci.image.manifest.v1+json",

@@ -39,6 +39,7 @@ def redacted_plan_entry(car: CAR, stage: Stage) -> EvidenceRef | None:
     scanners = car.stages[stage].scanners
     if scanners is None or scanners.redacted_plan is None:
         return None
+    # The register lists its entries in order of their paths, so the first entry of a path is the first by name.
     return next((ref for ref in car.evidence_refs if ref.path == scanners.redacted_plan), None)
 
 
@@ -65,6 +66,8 @@ def named_scanner_documents(car: CAR) -> Mapping[Stage, Mapping[DocumentName, tu
     if car.run.opened_by != "server":
         return MappingProxyType({})
     named: dict[Stage, Mapping[DocumentName, tuple[str, ...]]] = {}
+    # The register lists its entries in order of their paths, so when a digest or path names several entries the last
+    # in that order is the one kept here.
     by_digest = {ref.digest: ref.ref_id for ref in car.evidence_refs}
     by_path = {ref.path: ref.ref_id for ref in car.evidence_refs}
     for stage, record in car.stages.items():

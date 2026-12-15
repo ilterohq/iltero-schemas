@@ -41,6 +41,7 @@ from iltero_schemas.redaction.common.policy import BUILT_IN_REDACTION_POLICY as 
 from iltero_schemas.redaction.common.value_change import paired_before
 from tests.conftest import ROOT, VECTORS
 from tests.records import UNKNOWN
+from tests.register_order import list_register_in_order
 
 BASELINE = ROOT / "tests" / "baseline"
 # The record's fields moved into its change, the body of the record's activity, which names that activity.
@@ -76,7 +77,10 @@ CHANGED: list[tuple[str, str, Any]] = [
     ("records", "/stages/plan/coverage/failed_checks_excepted", 0),
     # The changes of local_run_on_placeholders alone (the other baseline records are written by the CLI): RDS storage
     # encryption is decided by scanners, no scanner gave a report, so its check is not evaluated and the stage is
-    # incomplete. Its run id stays the one derived from the baseline's illustrative plan digest, not from its own.
+    # incomplete. Its run id is the one its own plan digest gives, and its events name it.
+    ("records", "/run/id", "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4"),
+    ("records", "/metadata/uuid", "59513f58-9f81-52fb-9f0b-73ba8be57054"),
+    *[("records", f"/events/{n}/provenance/run/id", "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4") for n in range(5)],
     ("records", "/coverage/assertions_evaluated", 4),
     (
         "records",
@@ -116,16 +120,16 @@ CHANGED: list[tuple[str, str, Any]] = [
         for index in (0, 1, 2, 4)
     ),
     ("records", "/stages/plan/execution/bundle/capabilities_digest", CAPABILITIES_DIGEST),
-    ("records", "/evidence_refs/17/digest", "sha256:3ccaff8daf4966f4f1e91aaa7c136e18b69fa35ede14cd2c969448ebdcb41d95"),
-    ("records", "/evidence_refs/17/size_bytes", 1295),
-    ("records", "/evidence_refs/18/digest", "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8"),
-    ("records", "/evidence_refs/18/size_bytes", 18409),
-    ("records", "/evidence_refs/19/digest", "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f"),
-    ("records", "/evidence_refs/19/size_bytes", 462),
-    ("records", "/evidence_refs/23/digest", "sha256:f442248b85aaea7b086f7d997b83b9f092d64094d35597e0d6e0737a6f5b8eff"),
-    ("records", "/evidence_refs/23/size_bytes", 5182),
-    ("records", "/evidence_refs/24/digest", "sha256:f04d8279dc61b28e6a0d311189be19d95cb38e20a22004e918e2a27e04b07e1b"),
-    ("records", "/evidence_refs/24/size_bytes", 10932),
+    ("records", "/evidence_refs/12/digest", "sha256:3ccaff8daf4966f4f1e91aaa7c136e18b69fa35ede14cd2c969448ebdcb41d95"),
+    ("records", "/evidence_refs/12/size_bytes", 1295),
+    ("records", "/evidence_refs/11/digest", "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8"),
+    ("records", "/evidence_refs/11/size_bytes", 18409),
+    ("records", "/evidence_refs/10/digest", "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f"),
+    ("records", "/evidence_refs/10/size_bytes", 462),
+    ("records", "/evidence_refs/16/digest", "sha256:f442248b85aaea7b086f7d997b83b9f092d64094d35597e0d6e0737a6f5b8eff"),
+    ("records", "/evidence_refs/16/size_bytes", 5182),
+    ("records", "/evidence_refs/22/digest", "sha256:1ad260127a6a1983204795556e7cff0adff5bc16a1cf891f4eee2db46d08ddc2"),
+    ("records", "/evidence_refs/22/size_bytes", 10932),
     (
         "records",
         "/stages/plan/assertions/digest",
@@ -143,7 +147,7 @@ CHANGED: list[tuple[str, str, Any]] = [
     (
         "records",
         "/stages/plan/events/digest",
-        "sha256:f04d8279dc61b28e6a0d311189be19d95cb38e20a22004e918e2a27e04b07e1b",
+        "sha256:1ad260127a6a1983204795556e7cff0adff5bc16a1cf891f4eee2db46d08ddc2",
     ),
     (
         "records",
@@ -781,6 +785,8 @@ def _moved_record(document: dict[str, Any], name: str) -> dict[str, Any]:
     environment = moved["subject"]["environment"]
     if isinstance(environment, dict) and "allowed_pipeline_definitions" not in environment:
         environment["allowed_pipeline_definitions"] = dict(UNKNOWN)
+    # A register is listed in order of its entries' paths; the baseline listed it in the order its writer wrote.
+    list_register_in_order(moved)
     return moved
 
 

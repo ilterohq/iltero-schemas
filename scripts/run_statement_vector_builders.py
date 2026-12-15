@@ -187,11 +187,17 @@ def final_is(digest: str, *, also: list[dict[str, Any]] | None = None) -> Edit:
 
 def unpackaged_paths() -> dict[str, str]:
     """The path each path field of the packaged record vector held in the record it was packaged from."""
-    before = record_path_fields(case_record({"record": UNPACKAGED_RECORD}))
-    after = record_path_fields(case_record({"record": PACKAGED_RECORD}))
+    unpackaged = case_record({"record": UNPACKAGED_RECORD})
+    packaged = case_record({"record": PACKAGED_RECORD})
+    before = record_path_fields(unpackaged)
+    after = record_path_fields(packaged)
     if set(before) != set(after):
         raise ValueError("the packaged record vector has other path fields than the record it was packaged from")
-    return {pointer: before[pointer] for pointer in after}
+    # Each register is listed in order of its own paths, so an entry sits at another place in each record: it is found
+    # by its name.
+    original = {ref.ref_id: ref.path for ref in unpackaged.evidence_refs}
+    named = {f"/evidence_refs/{index}/path": ref.ref_id for index, ref in enumerate(packaged.evidence_refs)}
+    return {pointer: original[named[pointer]] if pointer in named else before[pointer] for pointer in after}
 
 
 def packaged_case(signer: Signer) -> dict[str, Any]:

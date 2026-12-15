@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from iltero_schemas.models.common.car import CAR, MAX_EVIDENCE_REFS, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.vectors.paths import VECTORS
 from tests.records import RECORD, SCANNERS, keep_the_scanner_files, valid_case_record
+from tests.register_order import list_register_in_order
 
 
 def _without_ref(digest: str) -> dict[str, Any]:
@@ -161,6 +162,7 @@ def test_two_scanners_reports_with_the_same_bytes_are_never_kept_as_the_same_ent
     scanners["reports"].append(second)
     observations = next(ref for ref in document["evidence_refs"] if ref["path"] == first["observations"])
     document["evidence_refs"].append({**copy.deepcopy(observations), "ref_id": "trivy", "path": second["observations"]})
+    list_register_in_order(document)
     with pytest.raises(
         ValidationError, match="the trivy report the plan stage kept is an entry of the evidence register"
     ):
@@ -173,6 +175,7 @@ def test_a_scanner_report_is_kept_from_one_file_the_pipeline_gave() -> None:
     entry = next(ref for ref in document["evidence_refs"] if ref["digest"] == kept)
     other = {**copy.deepcopy(entry), "ref_id": "other", "path": "units/root/artifacts/other"}
     document["evidence_refs"].append({**other, "source": {"name": "other.json", "digest": "sha256:" + "1" * 64}})
+    list_register_in_order(document)
     with pytest.raises(ValidationError, match="kept is an entry of the evidence register, redacted from the file"):
         CAR.model_validate(document)
 
@@ -288,6 +291,7 @@ def test_a_report_kept_twice_is_kept_from_one_file_by_its_name(document: dict[st
     again.update(ref_id="report-kept-again", path="units/root/plan/report-kept-again.json")
     again["source"]["name"] = "another-report.json"
     document["evidence_refs"].append(again)
+    list_register_in_order(document)
     with pytest.raises(ValidationError, match="kept is an entry of the evidence register, redacted from the file"):
         CAR.model_validate(document)
 

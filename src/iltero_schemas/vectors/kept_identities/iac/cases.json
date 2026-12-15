@@ -23,10 +23,11 @@
     "identities": null,
     "problems": [
       [
-        "evidence_refs.16",
+        "evidence_refs.21",
         "is the post-verify stage's resource identities document, and the files given do not hold it with the digest the entry names"
       ]
-    ]
+    ],
+    "set": {}
   },
   {
     "name": "identities_whose_bytes_have_another_digest",
@@ -39,10 +40,11 @@
     },
     "problems": [
       [
-        "evidence_refs.16",
+        "evidence_refs.21",
         "is the post-verify stage's resource identities document, and the files given do not hold it with the digest the entry names"
       ]
-    ]
+    ],
+    "set": {}
   },
   {
     "name": "kept_file_that_is_not_a_resource_identities_document",
@@ -55,10 +57,11 @@
     },
     "problems": [
       [
-        "evidence_refs.16",
+        "evidence_refs.21",
         "is the post-verify stage's resource identities document, and it is not a resource identities document the contract can read"
       ]
-    ]
+    ],
+    "set": {}
   },
   {
     "name": "identities_about_a_unit_other_than_the_records",
@@ -71,10 +74,11 @@
     },
     "problems": [
       [
-        "evidence_refs.16",
+        "evidence_refs.21",
         "is the post-verify stage's resource identities document, and it is about a unit other than the record's"
       ]
-    ]
+    ],
+    "set": {}
   },
   {
     "name": "identities_read_from_the_state_file",
@@ -87,10 +91,11 @@
     },
     "problems": [
       [
-        "evidence_refs.16",
+        "evidence_refs.21",
         "is the post-verify stage's resource identities document, and it does not say it was read from a refresh-only plan"
       ]
-    ]
+    ],
+    "set": {}
   },
   {
     "name": "identities_read_from_the_state_file_naming_an_applied_plan",
@@ -110,14 +115,15 @@
     },
     "problems": [
       [
-        "evidence_refs.16",
+        "evidence_refs.21",
         "is the post-verify stage's resource identities document, and it does not say it was read from a refresh-only plan"
       ],
       [
-        "evidence_refs.16",
+        "evidence_refs.21",
         "is the post-verify stage's resource identities document, and it names an applied plan, which identities read from a refresh-only plan never name"
       ]
-    ]
+    ],
+    "set": {}
   },
   {
     "name": "identities_of_a_run_the_tool_opened_naming_the_state_by_no_digest",
@@ -130,10 +136,11 @@
     },
     "problems": [
       [
-        "evidence_refs.16",
+        "evidence_refs.21",
         "is the post-verify stage's resource identities document, and it is not a resource identities document the contract can read"
       ]
-    ]
+    ],
+    "set": {}
   },
   {
     "name": "identities_of_a_run_the_tool_opened_naming_the_state_by_a_keyed_digest",
@@ -147,10 +154,11 @@
     },
     "problems": [
       [
-        "evidence_refs.16",
+        "evidence_refs.21",
         "is the post-verify stage's resource identities document, and it names the state it read by a keyed digest, where a record of a run the tool opened names it by the digest of the state as its redaction policy leaves it"
       ]
-    ]
+    ],
+    "set": {}
   },
   {
     "name": "identities_of_a_run_the_tool_opened_naming_another_redacted_state_digest",
@@ -185,10 +193,11 @@
     },
     "problems": [
       [
-        "evidence_refs.59",
+        "evidence_refs.25",
         "is the post-verify stage's resource identities document, and it does not name the refresh-only plan it was read from by its keyed digest, as a record of a run the server opened does"
       ]
-    ]
+    ],
+    "set": {}
   },
   {
     "name": "identities_of_a_run_the_server_opened_naming_another_reading_than_the_second",
@@ -202,9 +211,10 @@
     },
     "problems": [
       [
-        "evidence_refs.59",
+        "evidence_refs.25",
         "is the post-verify stage's resource identities document, and the refresh-only plan it names is not the drift check's second reading"
       ]
-    ]
+    ],
+    "set": {}
   }
 ]

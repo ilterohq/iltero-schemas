@@ -38,6 +38,7 @@ from iltero_schemas.profiles.stage import pre_deploy_given_parts
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from tests.conftest import VECTORS
 from tests.records import keep_events_files
+from tests.register_order import list_register_in_order
 from tests.server_runs import SERVED_ALLOWED_PIPELINE_DEFINITIONS
 
 RECORD: dict[str, Any] = json.loads((VECTORS / "records" / "iac" / "local_run.json").read_text(encoding="utf-8"))
@@ -291,6 +292,7 @@ def _record_with_one_pre_deploy_input_holding_another_ci_run_attempt() -> tuple[
             "path": f"units/root/pre_deploy/contexts/sha256-{hex_digest}",
         }
     )
+    list_register_in_order(record)
     keep_events_files(record)
     return CAR.model_validate(record, context={SKIP_INTEGRITY_CHECKS: True}), {**kept, digest(data): data}
 
@@ -352,6 +354,7 @@ def _record_whose_first_pre_deploy_evaluation_names_a_post_deploy_input(
                 "path": f"units/root/pre_deploy/contexts/sha256-{hex_digest}",
             }
         )
+        list_register_in_order(record)
     keep_events_files(record)
     return CAR.model_validate(record, context={SKIP_INTEGRITY_CHECKS: True}), {**kept, digest(data): data}, first
 

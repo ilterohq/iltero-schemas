@@ -75,6 +75,12 @@ from iltero_schemas.models.common.provenance import check_provenance
 from iltero_schemas.models.common.record_subject import RecordSubject
 from iltero_schemas.models.common.redaction import RedactionPolicyDocument, RedactionPolicyRef, RedactionReport
 from iltero_schemas.models.common.reference_time import ReferenceTime
+from iltero_schemas.models.common.register_order import (
+    REGISTER_OUT_OF_ORDER,
+    REGISTER_REPEATS_A_PATH,
+    has_a_repeated_path,
+    is_in_register_order,
+)
 from iltero_schemas.models.common.served_exceptions import ServedExceptionsUsed
 from iltero_schemas.models.common.server_held_parts import Approval, Approvals
 from iltero_schemas.models.common.stages import change_digest_problems, check_structure, integrity_problems
@@ -408,6 +414,9 @@ class CAR(StrictModel):
                 raise ValueError(PATH_OF_TWO_DIGESTS)
             if known != file:
                 raise ValueError(PATH_OF_TWO_FILES)
+        paths = [ref.path for ref in self.evidence_refs]
+        if not is_in_register_order(self.evidence_refs, lambda ref: (ref.path, ref.ref_id)):
+            raise ValueError(REGISTER_OUT_OF_ORDER)
         ref_ids = [ref.ref_id for ref in self.evidence_refs]
         if len(set(ref_ids)) != len(ref_ids):
             raise ValueError("no two entries of the evidence register share a name")
@@ -427,6 +436,8 @@ class CAR(StrictModel):
         if checks_integrity:
             # A record as uploaded cites its files inside its unit's folder; a packaged one cites package-root paths.
             check_uploaded_paths(self)
+            if has_a_repeated_path(paths):
+                raise ValueError(REGISTER_REPEATS_A_PATH)
             _raise_first(integrity_problems(self))
         return self
 

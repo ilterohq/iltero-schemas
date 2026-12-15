@@ -44,6 +44,7 @@ from tests.records import (
     top_level,
 )
 from tests.records import record as _record
+from tests.register_order import list_register_in_order
 from tests.server_runs import (
     expecting_the_stages_that_need_the_server,
     keep_no_served_exceptions,
@@ -238,12 +239,16 @@ def test_limits_a_record_names_must_be_limits(path: str, value: Any, message: st
 
 def test_the_evidence_register_names_each_file_by_one_digest_and_each_entry_once() -> None:
     document = _record()
-    document["evidence_refs"].append(copy.deepcopy(document["evidence_refs"][0]))
-    document["evidence_refs"][-1].update(ref_id="elsewhere.json", digest="sha256:" + "0" * 64)
+    first_name = document["evidence_refs"][0]["ref_id"]
+    entry = copy.deepcopy(document["evidence_refs"][0])
+    entry.update(ref_id="elsewhere.json", digest="sha256:" + "0" * 64)
+    document["evidence_refs"].append(entry)
+    list_register_in_order(document)
     with pytest.raises(ValidationError, match=PATH_OF_TWO_DIGESTS):
         CAR.model_validate(document)
-    document["evidence_refs"][-1]["path"] = "units/root/elsewhere.json"
-    document["evidence_refs"][-1]["ref_id"] = document["evidence_refs"][0]["ref_id"]
+    entry["path"] = "units/root/elsewhere.json"
+    entry["ref_id"] = first_name
+    list_register_in_order(document)
     with pytest.raises(ValidationError, match="share a name"):
         CAR.model_validate(document)
 
@@ -260,6 +265,7 @@ def test_two_entries_naming_one_file_name_it_by_one_size_media_type_and_canonica
     entry["ref_id"] = "a-second-name.json"
     entry[field] = value if entry[field] != value else "application/json"
     document["evidence_refs"].append(entry)
+    list_register_in_order(document)
     with pytest.raises(ValidationError, match=PATH_OF_TWO_FILES):
         CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
@@ -269,7 +275,9 @@ def test_two_entries_of_one_digest_may_name_one_file_as_a_record_package_keeps_t
     entry = copy.deepcopy(document["evidence_refs"][0])
     entry["ref_id"] = "a-second-name.json"
     document["evidence_refs"].append(entry)
-    assert CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True}).evidence_refs[-1].path == entry["path"]
+    list_register_in_order(document)
+    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    assert [ref.path for ref in car.evidence_refs].count(entry["path"]) == 2
 
 
 def test_a_stage_given_no_scanner_report_says_so() -> None:

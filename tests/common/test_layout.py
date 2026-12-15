@@ -39,6 +39,7 @@ SPLIT_LAYERS = {
         "json_pointer.py",
         "kept_bundle_cases.py",
         "records.py",
+        "register_order.py",
         "run_lists.py",
         "server_runs.py",
         "statements.py",

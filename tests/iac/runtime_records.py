@@ -37,6 +37,7 @@ from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.conftest import ACCOUNT, REGION, arn
 from tests.iac.identity_resolution import applied_documents, arn_of, identity_of
+from tests.register_order import list_register_in_order
 
 RECORD = "iac/tracked_run_runtime_check"
 # The record whose one evaluation has no subject, which a case that evaluates an assertion takes it from.
@@ -50,6 +51,7 @@ def _keep(document: dict[str, Any], files: dict[str, bytes], name: str, data: by
     entry = {**copy.deepcopy(template), "ref_id": f"runtime/{name}", "path": f"{FOLDER}/{name}"}
     entry.update(digest=digest(data), size_bytes=len(data), canonicalization=CANONICALIZATION)
     document["evidence_refs"].append(entry)
+    list_register_in_order(document)
     files[entry["path"]] = data
     return str(entry["digest"])
 
@@ -197,6 +199,7 @@ def _keep_evaluations(document: dict[str, Any], files: dict[str, bytes], events:
                 "size_bytes": len(data),
             }
         )
+        list_register_in_order(document)
         files[path] = data
 
 

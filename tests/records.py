@@ -34,6 +34,7 @@ from iltero_schemas.vectors.kept_files import case_files_of, kept_files_of
 from iltero_schemas.vectors.record_cases import case_document, valid_case
 from iltero_schemas.vectors.run_digest_key import vector_run_digest_key
 from tests.conftest import VECTORS
+from tests.register_order import list_register_in_order
 
 # The unknown marker a stage keeps for a part its input carries when no values were read from the server.
 UNKNOWN: dict[str, Any] = {"__unknown": True, "reason": "not_supplied_by_the_server"}
@@ -290,6 +291,7 @@ def keep_the_apply_log(document: dict[str, Any]) -> None:
     log = document["change"]["deployment"]["apply"]["source"]["digest"]
     kept = next(ref for ref in DEPLOYED["evidence_refs"] if ref["ref_id"] == "post_deploy/apply-log-reading")
     document["evidence_refs"].append({**copy.deepcopy(kept), "source": {**kept["source"], "digest": log}})
+    list_register_in_order(document)
 
 
 def with_commit_review_check(source: dict[str, Any], status: str, reason: str | None) -> dict[str, Any]:
@@ -407,6 +409,7 @@ def keep_the_scanner_files(document: dict[str, Any], stage: str = "plan") -> Non
         entry = {**copy.deepcopy(template), "ref_id": name, "path": path, "digest": digest, "source": source}
         entry["collector"] = {**entry["collector"], "tool": collector}
         document["evidence_refs"].append({**entry, "redaction_policy": redaction_policy})
+        list_register_in_order(document)
 
 
 def case_record(case: dict[str, Any]) -> dict[str, Any]:

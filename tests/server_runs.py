@@ -42,6 +42,7 @@ from tests.records import (
     stage_record,
     with_top_level,
 )
+from tests.register_order import list_register_in_order
 
 # The production value a test gives the environment of a run the server opened when the test is not about it: the
 # sample records' environment is called production, and a server's policy is the test's to choose.
@@ -414,6 +415,7 @@ def keep_served_exceptions(document: dict[str, Any], served: dict[str, Any], exc
             "source": None,
         }
     )
+    list_register_in_order(document)
 
 
 def names_the_servers_bundle(car: CAR) -> bool:

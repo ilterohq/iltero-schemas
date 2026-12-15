@@ -15,7 +15,7 @@ A report has no overall verdict, and never establishes compliance with a framewo
   "kind": "VerificationReport",
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:a4babe1f13541aa1bbc3109651324eb1b9ba1d2e6bfeb2e7098f71fadf5db487"
+    "digest": "sha256:c18cd107414ef255a7874e0a80f144b9ff6cf4234b43a82b8bd38292eed255f2"
   },
   "trust_level": {
     "level": "policy_enforced",

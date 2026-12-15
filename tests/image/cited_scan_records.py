@@ -151,6 +151,7 @@ def scanned_deploy(
             )
             for name, (data, media_type) in FILES.items()
         ]
+        refs.sort(key=lambda ref: (ref.path.encode("utf-8"), ref.ref_id.encode("utf-8")))
     stage = car.stages[Stage.PRE_DEPLOY]
     # A tracked stage that holds scans takes its reference time from the server.
     time = stage.reference_time.model_copy(update={"value": reference_time, "source": "server"})

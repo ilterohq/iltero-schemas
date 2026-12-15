@@ -25,6 +25,7 @@ from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.common.test_kept_files_vectors import VECTOR_SIGNING_KEYS
 from tests.conftest import VECTORS
+from tests.register_order import list_register_in_order
 from tests.server_runs import verify_es256
 
 TRACKED = "iac/tracked_run_runtime_check"
@@ -115,6 +116,7 @@ def test_a_register_that_holds_a_file_the_body_does_not_list_is_refused() -> Non
     first = next(ref for ref in document["evidence_refs"] if ref["ref_id"] == "runtime/evaluations/001.json")
     second = {**copy.deepcopy(first), "ref_id": "runtime/evaluations/002.json"}
     document["evidence_refs"].append({**second, "path": evaluation_file_path(document["unit"], 2)})
+    list_register_in_order(document)
     with pytest.raises(ValidationError, match="the same files, each by name and digest"):
         CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 

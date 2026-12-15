@@ -15,7 +15,14 @@ from iltero_schemas.canonical.common.encoding import (
     digest,
     digest_of,
 )
-from iltero_schemas.canonical.common.record import RECORD_UUID_NAMESPACE, record_uuid
+from iltero_schemas.canonical.common.record import (
+    LOCAL_RUN_UUID_NAMESPACE,
+    RECORD_UUID_NAMESPACE,
+    local_iac_change_run_id,
+    local_run_id,
+    local_runtime_check_run_id,
+    record_uuid,
+)
 from iltero_schemas.canonical.common.run_digest_key import (
     KEYED_DIGEST_PREFIX,
     RUN_DIGEST_KEY_BYTES,
@@ -58,6 +65,7 @@ __all__ = [
     "KEYED_DIGEST_PREFIX",
     "KEYED_PLAN_DIGEST_VERSIONS",
     "KEYED_STATE_DIGEST_VERSIONS",
+    "LOCAL_RUN_UUID_NAMESPACE",
     "RECORD_UUID_NAMESPACE",
     "PLAN_ADDRESS_READERS",
     "PLAN_EXCLUDED_TOP_LEVEL_KEYS",
@@ -85,6 +93,9 @@ __all__ = [
     "keyed_given_file_digest",
     "keyed_plan_address_digest",
     "keyed_plan_digest",
+    "local_iac_change_run_id",
+    "local_run_id",
+    "local_runtime_check_run_id",
     "now_rfc3339_milliseconds",
     "record_uuid",
     "redacted_plan_digest_of_kept",

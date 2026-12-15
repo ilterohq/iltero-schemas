@@ -14,7 +14,8 @@ The server accepted the record as it was before it was packaged, so a run statem
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -22,6 +23,7 @@ from pydantic import ValidationError
 
 from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.common.register_order import in_register_order
 
 
 class PackagedRecordError(ValueError):
@@ -75,10 +77,15 @@ def _set(document: dict[str, Any], pointer: str, value: str) -> None:
     target[parts[-1]] = value
 
 
-def _with_paths(record: CAR, paths: Mapping[str, str]) -> CAR:
+def _with_paths(record: CAR, paths: Mapping[str, str], *, order: Sequence[int] | None = None) -> CAR:
+    """``record`` with each path field set, its register first listed in ``order`` (indexes of its entries, as the
+    pointers in ``paths`` count them) and then, as a record's register always is, in order of the entries' paths."""
     document = record.model_dump(mode="json", by_alias=True)
+    if order is not None:
+        document["evidence_refs"] = [document["evidence_refs"][index] for index in order]
     for pointer, path in paths.items():
         _set(document, pointer, path)
+    document["evidence_refs"] = in_register_order(document["evidence_refs"], lambda ref: (ref["path"], ref["ref_id"]))
     try:
         return CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     except ValidationError as error:
@@ -87,16 +94,27 @@ def _with_paths(record: CAR, paths: Mapping[str, str]) -> CAR:
         ) from None
 
 
+_REGISTER_PATH = re.compile(r"^/evidence_refs/(\d+)/path$")
+
+
 def package_record(record: CAR, moved: Mapping[str, str]) -> PackagedRecord:
     """``record`` with every path field rewritten to where the package keeps the file, ``moved`` giving the new path
-    of each path the record names. Raises ``PackagedRecordError`` when ``moved`` gives none for a path, or the
-    rewritten record is not a record."""
+    of each path the record names, and its register listed in order of the new paths. Raises ``PackagedRecordError``
+    when ``moved`` gives none for a path, or the rewritten record is not a record."""
     fields = record_path_fields(record)
     missing = sorted({path for path in fields.values() if path not in moved})
     if missing:
         raise PackagedRecordError(f"no place in the package is given for {len(missing)} of the record's files")
-    packaged = _with_paths(record, {pointer: moved[path] for pointer, path in fields.items()})
-    return PackagedRecord(packaged, dict(fields))
+    refs = record.evidence_refs
+    order = in_register_order(range(len(refs)), lambda index: (moved[refs[index].path], refs[index].ref_id))
+    position = {index: place for place, index in enumerate(order)}
+
+    def listed(pointer: str) -> str:
+        found = _REGISTER_PATH.match(pointer)
+        return pointer if found is None else _pointer("evidence_refs", position[int(found.group(1))], "path")
+
+    packaged = _with_paths(record, {listed(pointer): moved[path] for pointer, path in fields.items()}, order=order)
+    return PackagedRecord(packaged, {listed(pointer): path for pointer, path in fields.items()})
 
 
 def unpackaged_record(packaged: CAR, unpackaged_paths: Mapping[str, str]) -> CAR:

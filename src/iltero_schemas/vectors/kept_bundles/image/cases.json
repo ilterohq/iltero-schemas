@@ -12,8 +12,8 @@
     "vector": "image/tracked_run_deploy_rolled_out.json",
     "trust_set": "development",
     "set": {
-      "/evidence_refs/8/digest": "sha256:4c14e3acb08c6f07aa55cc268a350feb9e7dd9714269f0c6049bfaa860edde49",
-      "/evidence_refs/8/size_bytes": 11947,
+      "/evidence_refs/40/digest": "sha256:4c14e3acb08c6f07aa55cc268a350feb9e7dd9714269f0c6049bfaa860edde49",
+      "/evidence_refs/40/size_bytes": 11947,
       "/stages/pre_deploy/execution/bundle/tarball_digest": "sha256:4c14e3acb08c6f07aa55cc268a350feb9e7dd9714269f0c6049bfaa860edde49",
       "/stages/pre_deploy/execution/bundle/content_digest": "sha256:8e16cca5e026cd1f7d682faa4d7db3149df18d3bb6f1db7ff5940a2460dcf5fb",
       "/events/0/provenance/bundle/tarball_digest": "sha256:4c14e3acb08c6f07aa55cc268a350feb9e7dd9714269f0c6049bfaa860edde49",

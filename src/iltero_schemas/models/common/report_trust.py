@@ -57,7 +57,8 @@ TrustLevel = Literal["policy_enforced", "self_attested"]
 # the record as one the server accepted (the record that counts, or an earlier copy, for the stages it holds), and the
 # record differs from it in nothing. run_opened_locally: the tool opened the run, so no server signs for it.
 # no_statement_given: the record says the server opened the run, and no run statement was given. refused_by_server: the
-# run statement lists the record as one the server refused. run_statement_does_not_hold: the statement given does not
+# run statement lists the record as one the server refused. not_checked_by_the_server: the run statement lists the
+# record as one the server received and could not check. run_statement_does_not_hold: the statement given does not
 # verify, or does not hold for this record; the report lists why. integrity_failed: the record and the files it cites
 # do not hold together, so whatever a statement says of it, nothing it says of itself is taken.
 # evaluation_files_not_given: an evaluation file the record lists is not given and the run statement, if one is given,
@@ -69,6 +70,7 @@ TRUST_LEVEL_RESULTS: frozenset[tuple[TrustLevel, str]] = frozenset(
         ("self_attested", "run_opened_locally"),
         ("self_attested", "no_statement_given"),
         ("self_attested", "refused_by_server"),
+        ("self_attested", "not_checked_by_the_server"),
         ("self_attested", "run_statement_does_not_hold"),
         ("self_attested", "integrity_failed"),
         ("self_attested", "evaluation_files_not_given"),
@@ -125,11 +127,11 @@ class ReportedRunEnd(StrictModel):
     """How the run ended, as its statement says: closed or abandoned, why, when by the server's clock, how many units
     the run was held to (0 for a run that held none, which accepted no record), how many results it required that no
     accepted record answered, how many expected stages accepted no record, how many documents its stages were to send
-    beside their records the server never accepted, and the upload that exceeded the run's upload budget (its stage,
-    unit, when the server received it and the digest of the bytes received; null when no upload did). The server
-    refused that upload and every later upload of the run, and listed none of them.
-    ``latest_attempt_as_read`` is the server's reading of the CI run's latest attempt, copied from the statement
-    (``run_end.LatestAttemptAsRead``); null for a run that ended without one.
+    beside their records the server never accepted, how many records it received and could not check, and the upload
+    that exceeded the run's upload budget (its stage, unit, when the server received it and the digest of the bytes
+    received; null when no upload did). The server refused that upload and every later upload of the run, and
+    listed none of them. ``latest_attempt_as_read`` is the server's reading of the CI run's latest attempt, copied
+    from the statement (``run_end.LatestAttemptAsRead``); null for a run that ended without one.
     ``exceptions_approved_by_the_run_starter`` is the run's setting for an exception approved by the person who started
     the run (``RunSettings.exceptions_approved_by_the_run_starter``); null for a run whose activity applies no served
     exception."""
@@ -142,6 +144,7 @@ class ReportedRunEnd(StrictModel):
     unanswered_results: Annotated[int, Field(ge=0)]
     stages_never_accepted: Annotated[int, Field(ge=0)]
     documents_never_accepted: Annotated[int, Field(ge=0)]
+    records_not_checked: Annotated[int, Field(ge=0)]
     upload_budget_exceeded: UploadBudgetExceeded | None
     exceptions_approved_by_the_run_starter: ExceptionsApprovedByTheRunStarter | None
 
@@ -234,7 +237,9 @@ class RunStatementFindings(StrictModel):
 
 # The trust level reasons of a record read with no run statement, and those a statement with a problem may give.
 NO_STATEMENT_REASONS = frozenset({"run_opened_locally", "no_statement_given"})
-WITH_A_PROBLEM_REASONS = frozenset({"run_statement_does_not_hold", "refused_by_server", "integrity_failed"})
+WITH_A_PROBLEM_REASONS = frozenset(
+    {"run_statement_does_not_hold", "refused_by_server", "not_checked_by_the_server", "integrity_failed"}
+)
 
 
 def trust_level_problem(
@@ -270,6 +275,11 @@ def trust_level_problem(
         (
             reason != "refused_by_server" or (found is not None and found.listed_as == "refused"),
             "a record whose trust level reason is refused_by_server is one the run statement lists as refused",
+        ),
+        (
+            reason != "not_checked_by_the_server" or (found is not None and found.listed_as == "not_checked"),
+            "a record whose trust level reason is not_checked_by_the_server is one the run statement lists as not "
+            "checked",
         ),
         (
             integrity == EVALUATION_FILES_NOT_GIVEN

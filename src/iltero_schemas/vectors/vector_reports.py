@@ -122,6 +122,9 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
         }
         for reason in sorted(POLICY_RESULTS_REFUSALS)
     },
+    "iac/verification_report_record_the_server_received_and_did_not_check.json": {
+        "record": {"run_statement_case": "iac/statement_listing_the_record_as_not_checked"}
+    },
     "iac/verification_report_local_run_runtime_check.json": {"record": {"vector": "iac/local_run_runtime_check.json"}},
     "iac/verification_report_tracked_run_runtime_check_without_its_run_statement.json": {
         "record": {"vector": "iac/tracked_run_runtime_check.json"}

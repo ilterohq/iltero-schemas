@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:d5c346e3646c37cc9526c8626f1e0c5e28c07bf2131423c94a1017587586d585",
+    "digest": "sha256:3ffaf40467eeb9004f74c1ff130bb6d648c29ff42f618b2b9e332f7ae97f2324",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
@@ -39,6 +39,7 @@
       "unanswered_results": 0,
       "stages_never_accepted": 1,
       "documents_never_accepted": 0,
+      "records_not_checked": 0,
       "upload_budget_exceeded": null,
       "exceptions_approved_by_the_run_starter": "recorded"
     },

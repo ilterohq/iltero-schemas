@@ -35,6 +35,7 @@ from run_statement_vector_cited_scan_cases import cited_scan_cases
 from run_statement_vector_ending_cases import ending_cases
 from run_statement_vector_exception_cases import exception_setting_cases
 from run_statement_vector_image_cases import image_invalid_cases, image_valid_cases
+from run_statement_vector_not_checked_cases import image_not_checked_cases, not_checked_cases
 from run_statement_vector_policy_cases import policy_results_cases
 from run_statement_vector_reissue_cases import ReissueCases
 from run_statement_vector_rule_cases import image_rule_cases, rule_cases
@@ -434,6 +435,8 @@ def cases(
     ]
     valid_image = image_valid_cases(signer)
     invalid_rules, valid_rules = rule_cases(signed)
+    invalid_not_checked, valid_not_checked = not_checked_cases(signed)
+    invalid_image_not_checked, valid_image_not_checked = image_not_checked_cases(signed)
     invalid_reissues, valid_reissues = reissues.verification_cases()
     invalid_image_rules, valid_image_rules = image_rule_cases(signed)
     approvers, advisory = exception_setting_cases(signed), advisory_cases(signed)
@@ -443,11 +446,12 @@ def cases(
     endings, policy, approvals = ending_cases(signed), policy_results_cases(signed), approval_cases(signed)
     invalid_cited, valid_cited = cited_scan_cases(signed)
     invalid_iac += invalid_rules + invalid_reissues + approvers.iac_invalid + advisory.iac_invalid + invalid_runtime
-    invalid_iac += endings.invalid_iac + policy.invalid + approvals.iac_invalid
+    invalid_iac += endings.invalid_iac + policy.invalid + approvals.iac_invalid + invalid_not_checked
     valid_iac += valid_rules + valid_reissues + approvers.iac_valid + valid_runtime + endings.valid_iac + policy.valid
-    valid_iac += approvals.iac_valid
+    valid_iac += approvals.iac_valid + valid_not_checked
     invalid_image += (
         invalid_image_rules
+        + invalid_image_not_checked
         + approvers.image_invalid
         + invalid_external
         + advisory.image_invalid
@@ -458,7 +462,7 @@ def cases(
     valid_image += (
         valid_image_rules + approvers.image_valid + valid_external + advisory.image_valid + valid_scan + valid_cited
     )
-    valid_image += endings.valid_image
+    valid_image += endings.valid_image + valid_image_not_checked
 
     def written(listed: list[Case]) -> list[dict[str, Any]]:
         return [

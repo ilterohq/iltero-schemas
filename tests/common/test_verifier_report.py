@@ -148,6 +148,21 @@ def test_a_record_the_server_refused_fails_its_integrity_and_lists_no_refusal_as
     assert report.run_statement is not None and report.run_statement.problems == []
 
 
+def test_a_record_the_server_could_not_check_is_self_attested_and_its_statement_says_why() -> None:
+    case = {"record": {"run_statement_case": "iac/statement_listing_the_record_as_not_checked"}}
+    report = vector_report("iac", case, verify_es256)
+    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "not_checked_by_the_server")
+    assert report.run_statement is not None and report.run_statement.listed_as == "not_checked"
+    assert report.run_statement.run is not None and report.run_statement.run.records_not_checked == 1
+    problem = next(each for each in report.run_statement.problems if each.reason == "record_not_checked_by_the_server")
+    assert (
+        problem.sentence == "the run statement lists this record as received but not checked: its check did not finish"
+    )
+    assert all(
+        note.reason != "record_may_have_been_refused_for_the_upload_budget" for note in report.run_statement.notes
+    )
+
+
 def test_bytes_that_are_not_a_run_statement_are_refused_and_give_no_report() -> None:
     with pytest.raises(RunStatementError) as refused:
         _report(report_source("iac", DEPLOYED), statement=b"not a run statement")

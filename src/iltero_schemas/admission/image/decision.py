@@ -136,7 +136,7 @@ def _check_run(verified: VerifiedRunStatement[TrustedKey], expectations: Admissi
 def _check_gaps(car: CAR, verified: VerifiedRunStatement[TrustedKey]) -> None:
     """Check 10: for the record's unit the run left no required result unanswered and no document unaccepted. The other
     lists of gaps do not bear on an accepted record: a build has one stage, where the record that counts is the
-    subject, and refused records and uploads are other uploads."""
+    subject, and refused records, refused uploads and records not checked are other uploads."""
     gaps = verified.statement.predicate.gaps
     if any(gap.unit == car.unit for gap in gaps.unanswered_results) or any(
         gap.unit == car.unit for gap in gaps.documents_never_accepted

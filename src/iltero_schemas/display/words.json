@@ -904,6 +904,10 @@
           "text": "The run statement says the server refused this record.",
           "placeholders": []
         },
+        "not_checked_by_the_server": {
+          "text": "The run statement says the server received this record but never checked it.",
+          "placeholders": []
+        },
         "run_statement_does_not_hold": {
           "text": "The run statement given could not be verified, or does not match this record; the problems listed say why.",
           "placeholders": []

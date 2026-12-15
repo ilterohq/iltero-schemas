@@ -152,6 +152,12 @@ GAPS: dict[str, dict[str, Any]] = {
         "contract_version": CONTRACT_VERSION,
     },
     "refused_uploads": {"unit": "root", "stage": "pre_deploy", "digest": OTHER, "reason": "too_large"},
+    "records_not_checked": {
+        "unit": "root",
+        "stage": "pre_deploy",
+        "digest": OTHER,
+        "reason": "run_ended_before_check",
+    },
 }
 
 

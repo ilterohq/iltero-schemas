@@ -96,6 +96,7 @@ ANOTHER_EXTERNAL_IMAGE: Final = "another_external_image"
 ANOTHER_SCANNED_IMAGE: Final = "another_scanned_image"
 RECORD_NOT_LISTED: Final = "record_not_listed"
 RECORD_REFUSED_BY_THE_SERVER: Final = "record_refused_by_the_server"
+RECORD_NOT_CHECKED_BY_THE_SERVER: Final = "record_not_checked_by_the_server"
 RECORD_IS_A_CONFLICTING_UPLOAD: Final = "record_is_a_conflicting_upload"
 RUN_NOT_OPENED_BY_THE_SERVER: Final = "run_not_opened_by_the_server"
 REFERENCE_TIME_DIFFERS: Final = "reference_time_differs"
@@ -184,6 +185,7 @@ RECORD_DIFFERENCES: Final = frozenset(
         ANOTHER_SCANNED_IMAGE,
         RECORD_NOT_LISTED,
         RECORD_REFUSED_BY_THE_SERVER,
+        RECORD_NOT_CHECKED_BY_THE_SERVER,
         RECORD_IS_A_CONFLICTING_UPLOAD,
         RUN_NOT_OPENED_BY_THE_SERVER,
         STAGE_NOT_LISTED,

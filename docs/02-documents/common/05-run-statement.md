@@ -79,7 +79,7 @@ the [README example](../../../README.md#read-a-record) prints for `records/iac/t
 | `predicate.run` | The run: its id, activity, environment, who started it, and how and when it ended. |
 | `predicate.units` | For each unit and stage, the records accepted and what Iltero Platform served the stage. |
 | `predicate.settings` | The settings the run was held to, such as the allowed pipeline definitions. |
-| `predicate.gaps` | What the run left unanswered or refused, such as a stage that never reported. |
+| `predicate.gaps` | What the run left unanswered or refused, and the records it received but could not check. |
 
 ## Model and checks
 

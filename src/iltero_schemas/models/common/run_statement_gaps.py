@@ -30,12 +30,16 @@ from iltero_schemas.models.common.units_file import MAX_UNITS
 
 # The most records a stage of one unit may have uploaded, accepted or not: far more than the re-runs of one stage.
 MAX_UPLOADS_PER_STAGE = 64
-# The most refusals one run statement lists, refused records and refused uploads together: every stage of every unit
-# at its upload limit. A server's upload budget for one run must allow no more.
-MAX_REFUSALS = MAX_UNITS * MOST_STAGES_OF_AN_ACTIVITY * MAX_UPLOADS_PER_STAGE
+# The most refused records, refused uploads and records not checked one run statement lists together, which is every
+# stage of every unit at its upload limit; a server's upload budget for one run must allow no more.
+MAX_UPLOADS_REFUSED_OR_NOT_CHECKED = MAX_UNITS * MOST_STAGES_OF_AN_ACTIVITY * MAX_UPLOADS_PER_STAGE
 # The reason a server gives for an upload past the run's upload budget. A run statement names that upload in
 # ``Gaps.upload_budget_exceeded``, never in a list of refusals.
 UPLOAD_BUDGET_EXCEEDED = "upload_budget_exceeded"
+# Why the server could not check a record it received: ``check_did_not_finish`` when its check failed after its retries,
+# was stopped, or passed its time limit; ``run_ended_before_check`` when the run was closed or abandoned while the
+# record was still waiting to be checked.
+RecordNotCheckedReason = Literal["check_did_not_finish", "run_ended_before_check"]
 # Why a document a stage sends beside its record was never accepted: the server kept no copy of it, or refused it.
 DocumentNotAcceptedReason = Literal["not_received", "refused"]
 
@@ -89,6 +93,22 @@ class RefusedUpload(StrictModel):
     reason: ReasonCode
 
 
+class RecordNotChecked(StrictModel):
+    """A record the server received and could not check, so it neither accepted nor refused it: its unit, the stage
+    whose token it came with, the digest of its canonical JSON and why it was not checked. A run statement never
+    counts a stage as accepted through such a record, and never lists it as refused.
+
+    ``check_did_not_finish``: the server's check of the record failed after its retries, was stopped, or passed its time
+    limit. ``run_ended_before_check``: the run was closed or abandoned while the record was still waiting to be
+    checked. The unit follows the rule of ``RefusedRecord``: the one the record's token named, or, when the token named
+    none, the unit the record names for itself if the run's units hold it, and null otherwise."""
+
+    unit: UnitName | None
+    stage: RunStage
+    digest: Digest
+    reason: RecordNotCheckedReason
+
+
 class DocumentNeverAccepted(StrictModel):
     """A document other than the record that a stage which accepted a record was to send beside it, and which the
     server never accepted, as the server states it: the unit, the stage, the document's name, the ``ref_id`` of the
@@ -122,8 +142,9 @@ class UploadBudgetExceeded(StrictModel):
     the server's clock, and the digest of the bytes received.
 
     This upload and every later upload of the run were refused, and none of them is listed: after it,
-    ``refused_records`` and ``refused_uploads`` may be incomplete, while ``stages_never_accepted``,
-    ``documents_never_accepted`` and ``unanswered_results`` stay complete."""
+    ``refused_records`` and ``refused_uploads`` may be incomplete, while ``records_not_checked`` (the server received
+    each such record within its budget), ``stages_never_accepted``, ``documents_never_accepted`` and
+    ``unanswered_results`` stay complete."""
 
     stage: RunStage
     unit: UnitName | None
@@ -148,17 +169,27 @@ class Gaps(StrictModel):
     a run that holds no unit, each expected stage once with no unit.
     ``unanswered_results`` and ``documents_never_accepted`` cover only stages that accepted a record: a stage that
     accepted none is a stage never accepted, whatever it required. Every gap names an expected stage and a unit of the
-    run, but a refusal, the upload that exceeded the run's upload budget, and a stage never accepted of a run that
-    holds no unit may name no unit. Each list names each
+    run, but a refusal, a record not checked, the upload that exceeded the run's upload budget, and a stage never
+    accepted of a run that holds no unit may name no unit. Each list names each
     entry once, sorted by unit (an entry with no unit first), then stage in the order of the lifecycle, then assertion
     id, document and its evidence register entry, or digest. No refused record or refused upload names the digest of a
     record any stage accepted or of an upload that conflicted: the server takes an upload of a record it already
     accepted as that record again, never as a refusal.
 
-    ``refused_records`` and ``refused_uploads`` together list at most ``MAX_REFUSALS`` entries: a server's upload
-    budget for one run, the most uploads it takes before it refuses the rest, must allow no more.
-    ``upload_budget_exceeded`` names the upload that exceeded that budget (``UploadBudgetExceeded``); when it is null,
-    the two lists name every record and upload the server refused. No refusal names the budget as its reason.
+    ``records_not_checked`` lists the records the server received and could not check (``RecordNotChecked``). Such a
+    record is neither accepted nor refused: no entry names a digest in ``refused_records`` or ``refused_uploads``, or a
+    record a stage accepted or an upload that conflicted, and no stage counts as accepted through it, so a stage whose
+    only record was not checked is in ``stages_never_accepted`` and its documents are not in
+    ``documents_never_accepted``. A record later accepted, refused or found conflicting (the same digest) leaves
+    ``records_not_checked``; a different record accepted at the same stage leaves the entry listed, as it does for a
+    refused record.
+
+    ``refused_records``, ``refused_uploads`` and ``records_not_checked`` together list at most
+    ``MAX_UPLOADS_REFUSED_OR_NOT_CHECKED`` entries, since each is an upload the server took within its budget: a
+    server's upload budget for one run, the most uploads it takes before it refuses the rest, must allow no more.
+    ``upload_budget_exceeded`` names the upload that exceeded that budget (``UploadBudgetExceeded``); when it is
+    null, the two lists of refusals name every record and upload the server refused.
+    No refusal names the budget as its reason.
     """
 
     unanswered_results: Annotated[
@@ -166,15 +197,18 @@ class Gaps(StrictModel):
     ]
     stages_never_accepted: Annotated[list[StageNeverAccepted], Field(max_length=MAX_UNITS * len(RUN_STAGES))]
     documents_never_accepted: Annotated[list[DocumentNeverAccepted], Field(max_length=MAX_UNITS * MAX_EVIDENCE_REFS)]
-    refused_records: Annotated[list[RefusedRecord], Field(max_length=MAX_REFUSALS)]
-    refused_uploads: Annotated[list[RefusedUpload], Field(max_length=MAX_REFUSALS)]
+    refused_records: Annotated[list[RefusedRecord], Field(max_length=MAX_UPLOADS_REFUSED_OR_NOT_CHECKED)]
+    refused_uploads: Annotated[list[RefusedUpload], Field(max_length=MAX_UPLOADS_REFUSED_OR_NOT_CHECKED)]
+    records_not_checked: Annotated[list[RecordNotChecked], Field(max_length=MAX_UPLOADS_REFUSED_OR_NOT_CHECKED)]
     upload_budget_exceeded: UploadBudgetExceeded | None
 
     @model_validator(mode="after")
-    def _refusals_within_the_upload_budget(self) -> Gaps:
-        if len(self.refused_records) + len(self.refused_uploads) > MAX_REFUSALS:
+    def _refused_and_not_checked_within_the_upload_budget(self) -> Gaps:
+        listed = len(self.refused_records) + len(self.refused_uploads) + len(self.records_not_checked)
+        if listed > MAX_UPLOADS_REFUSED_OR_NOT_CHECKED:
             raise ValueError(
-                f"a run statement lists at most {MAX_REFUSALS} refused records and refused uploads together"
+                f"a run statement lists at most {MAX_UPLOADS_REFUSED_OR_NOT_CHECKED} refused records, refused "
+                "uploads and records not checked together"
             )
         if any(refused.reason == UPLOAD_BUDGET_EXCEEDED for refused in self.refusals):
             raise ValueError(
@@ -193,6 +227,7 @@ class Gaps(StrictModel):
             ],
             "refused_records": [(*_stage_key(g.unit, g.stage), g.digest) for g in self.refused_records],
             "refused_uploads": [(*_stage_key(g.unit, g.stage), g.digest) for g in self.refused_uploads],
+            "records_not_checked": [(*_stage_key(g.unit, g.stage), g.digest) for g in self.records_not_checked],
         }
         for name, keys in lists.items():
             if not _sorted_once(keys):
@@ -200,6 +235,13 @@ class Gaps(StrictModel):
                     f"{name} names each entry once, sorted by unit, then stage in the order of the lifecycle, then "
                     "assertion id, document and its evidence register entry, or digest"
                 )
+        return self
+
+    @model_validator(mode="after")
+    def _not_checked_is_not_refused(self) -> Gaps:
+        refused = {refusal.digest for refusal in self.refusals}
+        if refused & {not_checked.digest for not_checked in self.records_not_checked}:
+            raise ValueError("a record the server could not check is never also listed as refused")
         return self
 
     @property
@@ -219,13 +261,13 @@ def check_gaps(
     named: Mapping[str, Collection[str]],
 ) -> None:
     """Raise ``ValueError`` unless ``gaps`` are those of a run of ``units`` that expects the stages ``expected``:
-    every gap names an expected stage and a unit of ``units`` (a refusal or the upload that exceeded the run's upload
-    budget may name no unit), the stages never accepted are exactly the expected stages of each unit that are not in
-    ``accepting``, the stages that accepted a record (each expected stage once with no unit when ``units`` is empty),
-    unanswered results and documents never accepted are of those stages, each such document is one of ``required``,
-    the stage's required documents other than the record, or of ``named``, the documents the record may name beside
-    them, by stage, naming its evidence register entry exactly when it is a named one, and nothing of
-    ``accepted_or_conflicting``, the digests accepted or conflicting, is also refused."""
+    every gap names an expected stage and a unit of ``units`` (a refusal, a record not checked or the upload that
+    exceeded the run's upload budget may name no unit), the stages never accepted are exactly the expected stages of
+    each unit that are not in ``accepting``, the stages that accepted a record (each expected stage once with no unit
+    when ``units`` is empty), unanswered results and documents never accepted are of those stages, each such document
+    is one of ``required``, the stage's required documents other than the record, or of ``named``, the documents the
+    record may name beside them, by stage, naming its evidence register entry exactly when it is a named one, and
+    nothing of ``accepted_or_conflicting``, the digests accepted or conflicting, is also refused or not checked."""
     exceeded = [] if gaps.upload_budget_exceeded is None else [gaps.upload_budget_exceeded]
     gap_stages: list[tuple[str | None, str]] = [
         (gap.unit, gap.stage)
@@ -234,6 +276,7 @@ def check_gaps(
             *gaps.stages_never_accepted,
             *gaps.documents_never_accepted,
             *gaps.refusals,
+            *gaps.records_not_checked,
             *exceeded,
         ]
     ]
@@ -265,3 +308,5 @@ def check_gaps(
         )
     if set(accepted_or_conflicting) & {refused.digest for refused in gaps.refusals}:
         raise ValueError("an upload the server refused is never a record it accepted or one that conflicted")
+    if set(accepted_or_conflicting) & {entry.digest for entry in gaps.records_not_checked}:
+        raise ValueError("a record the server could not check is never a record it accepted or one that conflicted")

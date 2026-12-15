@@ -146,6 +146,35 @@ def test_a_record_the_statement_lists_as_refused_is_refused_by_the_server() -> N
     assert (found.listed_as, [d.reason for d in found.differences]) == ("refused", ["record_refused_by_the_server"])
 
 
+@pytest.mark.parametrize(
+    ("reason", "why"),
+    [
+        ("check_did_not_finish", "its check did not finish"),
+        ("run_ended_before_check", "the run ended before it was checked"),
+    ],
+)
+def test_a_record_the_statement_lists_as_not_checked_says_the_statements_own_reason(reason: str, why: str) -> None:
+    def not_checked(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        digest = "sha256:" + subjects.pop()["digest"]["sha256"]
+        for stage in predicate["units"][0]["stages"]:
+            stage["accepted_records"] = []
+        expected = predicate["settings"]["expected_stages"]
+        predicate["gaps"]["stages_never_accepted"] = [{"unit": "root", "stage": stage} for stage in expected]
+        predicate["gaps"]["records_not_checked"] = [
+            {"unit": "root", "stage": "plan", "digest": digest, "reason": reason}
+        ]
+
+    found = compare_with_statement(not_checked)
+    assert found.listed_as == "not_checked"
+    assert [(d.reason, d.problem) for d in found.differences] == [
+        (
+            "record_not_checked_by_the_server",
+            f"the run statement lists this record as received but not checked: {why}",
+        )
+    ]
+    assert found.notes == []
+
+
 def test_a_record_the_statement_lists_as_a_conflicting_upload_is_not_listed_as_accepted() -> None:
     def conflicting(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         digest = "sha256:" + subjects[0]["digest"]["sha256"]

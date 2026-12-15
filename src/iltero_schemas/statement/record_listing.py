@@ -12,6 +12,7 @@ from iltero_schemas.statement.reasons import (
     RECORD_EXCEEDED_THE_UPLOAD_BUDGET,
     RECORD_IS_A_CONFLICTING_UPLOAD,
     RECORD_MAY_HAVE_BEEN_REFUSED_FOR_THE_UPLOAD_BUDGET,
+    RECORD_NOT_CHECKED_BY_THE_SERVER,
     RECORD_NOT_LISTED,
     RECORD_NOT_THE_ONE_THAT_COUNTS,
     RECORD_REFUSED_BY_THE_SERVER,
@@ -25,6 +26,8 @@ def listing_of(
     gaps = statement.predicate.gaps
     if record_digest in {refused.digest for refused in gaps.refusals}:
         return "refused", None
+    if record_digest in {not_checked.digest for not_checked in gaps.records_not_checked}:
+        return "not_checked", None
     if any(subject.name == car.unit and subject.record_digest == record_digest for subject in statement.subject):
         return "subject", None
     stages = unit.stages if unit is not None else []
@@ -47,6 +50,22 @@ LISTING_DIFFERENCES: Mapping[RecordListing, tuple[str, str]] = {
     ),
     "not_listed": (RECORD_NOT_LISTED, "the run statement does not list this record"),
 }
+
+
+_NOT_CHECKED_WHY = {
+    "check_did_not_finish": "its check did not finish",
+    "run_ended_before_check": "the run ended before it was checked",
+}
+
+
+def listing_difference(listed_as: RecordListing, record_digest: str, gaps: Gaps) -> tuple[str, str] | None:
+    """The difference a listing other than an accepted one gives: its reason code and sentence, or None for an accepted
+    listing. A record listed as not checked says why, in the statement's own reason."""
+    if listed_as == "not_checked":
+        entry = next(each for each in gaps.records_not_checked if each.digest == record_digest)
+        sentence = f"the run statement lists this record as received but not checked: {_NOT_CHECKED_WHY[entry.reason]}"
+        return RECORD_NOT_CHECKED_BY_THE_SERVER, sentence
+    return LISTING_DIFFERENCES.get(listed_as)
 
 
 def notes_of(

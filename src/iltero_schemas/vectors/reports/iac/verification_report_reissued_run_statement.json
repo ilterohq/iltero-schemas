@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:6aecc64ca6a9c730fe0937f1f8fef74370b86180fb5caa7bf23f3598f5b3719a",
+    "digest": "sha256:f2e1c4f55552e6467ebebb3aa8ed66cdf1fdd9ac76806753b12c5d2b99a7b4ed",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
@@ -39,11 +39,12 @@
       "unanswered_results": 0,
       "stages_never_accepted": 1,
       "documents_never_accepted": 0,
+      "records_not_checked": 0,
       "upload_budget_exceeded": null,
       "exceptions_approved_by_the_run_starter": "recorded"
     },
     "replaces": {
-      "digest": "sha256:c23d96ba60646bc1a62ea0e4baca16d39a55508aa55f8a4ec41b6e20819e4e2d",
+      "digest": "sha256:efd4f6e4948ed87df2ea4eff138c42d782d588b1aa27915a436515f2ef3e73de",
       "key_id": "dev-run-statements",
       "reason": "signing_key_revoked",
       "reissued_at": "2026-11-27T12:00:00Z"

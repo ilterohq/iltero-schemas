@@ -8,7 +8,8 @@ that digest (``RecordListing``) and lists, in this order, every way the record s
 2. a record of a run the server did not open;
 3. another unit (left out for a record the statement lists as refused, whose unit need not be one of the run's),
    activity or environment;
-4. a record the statement refused (as a record or as an upload), lists as a conflicting upload, or does not list;
+4. a record the statement refused (as a record or as an upload), lists as received but not checked, lists as a
+   conflicting upload, or does not list;
 5. other expected stages than the run's settings, then, for a record of an environment, other allowed pipeline
    definitions than the settings (the unknown marker in their place is never the settings' list);
 6. for each stage of the record, in the order of the lifecycle: a stage the statement does not list; a served part the
@@ -110,7 +111,7 @@ from iltero_schemas.statement.reasons import (
     SERVED_PART_DIFFERS,
     STAGE_NOT_LISTED,
 )
-from iltero_schemas.statement.record_listing import LISTING_DIFFERENCES, listing_of, notes_of
+from iltero_schemas.statement.record_listing import listing_difference, listing_of, notes_of
 from iltero_schemas.statement.runtime_differences import runtime_differences
 from iltero_schemas.statement.scan_settings import (
     scan_settings_differences,
@@ -412,8 +413,9 @@ def compare_record(
         )
     unit = next((listed for listed in predicate.units if listed.unit == car.unit), None)
     listed_as, replaced_by = listing_of(car, record_digest, unit, statement)
-    # A refused record's unit need not be one of the run's: the refusal is the difference that matters.
-    if unit is None and listed_as != "refused":
+    # A refused record's, or a record not checked's, unit need not be one of the run's: that is the difference that
+    # matters.
+    if unit is None and listed_as not in ("refused", "not_checked"):
         found.append(StatementDifference(ANOTHER_UNIT, "the record's unit is not a unit of the run statement"))
     if car.change.activity != run.activity:
         found.append(StatementDifference(ANOTHER_ACTIVITY, "the record's activity is not the run's"))
@@ -422,8 +424,9 @@ def compare_record(
     served = car.subject.environment.production if car.subject.environment is not None else None
     if isinstance(served, bool) and served != run.production:
         found.append(StatementDifference(ANOTHER_PRODUCTION_FLAG, "the record's production flag is not the run's"))
-    if listed_as in LISTING_DIFFERENCES:
-        found.append(StatementDifference(*LISTING_DIFFERENCES[listed_as]))
+    listing = listing_difference(listed_as, record_digest, predicate.gaps)
+    if listing is not None:
+        found.append(StatementDifference(*listing))
     notes = [StatementDifference(*each) for each in notes_of(car, unit, listed_as, record_digest, predicate.gaps)]
     settings = predicate.settings
     if [stage.value for stage in car.expected_stages] != settings.expected_stages:

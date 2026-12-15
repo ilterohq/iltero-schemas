@@ -11,7 +11,7 @@ from pydantic import ValidationError
 
 from iltero_schemas.change_types import ACTIVITIES
 from iltero_schemas.models.common.run_statement import RunStatement
-from iltero_schemas.models.common.run_statement_gaps import MAX_REFUSALS, Gaps
+from iltero_schemas.models.common.run_statement_gaps import MAX_UPLOADS_REFUSED_OR_NOT_CHECKED, Gaps
 from iltero_schemas.vectors.vector_run_statements import tracked_records
 from tests.statements import DEPLOYED, IMAGE_DEPLOY, record_of, statement_document, statement_parts
 
@@ -25,6 +25,7 @@ RECORD_REFUSED_WITH_NO_UNIT = {
     "reason": "record_not_accepted",
     "contract_version": "0.1.0",
 }
+NOT_CHECKED = {"unit": "root", "stage": "post_deploy", "digest": OTHER, "reason": "check_did_not_finish"}
 BUDGET_RULE = "no refused record or refused upload names the reason upload_budget_exceeded"
 BUDGET_TIME_RULE = (
     "the server received the upload that exceeded the run's upload budget no earlier than the run opened and no later "
@@ -202,8 +203,9 @@ def test_no_refusal_names_the_upload_budget_as_its_reason(refused_list: str, ent
     _refused(lambda _s, p: p["gaps"].update({refused_list: [budget]}), BUDGET_RULE)
 
 
-def _gaps_with_refusals(records: int, uploads: int) -> dict[str, Any]:
-    """Gaps that list ``records`` refused records and ``uploads`` refused uploads, each of its own digest, sorted."""
+def _gaps_listing_uploads(records: int, uploads: int, not_checked: int = 0) -> dict[str, Any]:
+    """Gaps that list ``records`` refused records, ``uploads`` refused uploads and ``not_checked`` records not
+    checked, each of its own digest, sorted."""
 
     def digest(number: int) -> str:
         return f"sha256:{number:064x}"
@@ -214,17 +216,27 @@ def _gaps_with_refusals(records: int, uploads: int) -> dict[str, Any]:
         "documents_never_accepted": [],
         "refused_records": [{**RECORD_REFUSED_WITH_NO_UNIT, "digest": digest(n)} for n in range(records)],
         "refused_uploads": [{**REFUSED_WITH_NO_UNIT, "digest": digest(n)} for n in range(uploads)],
+        "records_not_checked": [
+            {**NOT_CHECKED, "unit": None, "stage": "plan", "digest": digest(n + MAX_UPLOADS_REFUSED_OR_NOT_CHECKED)}
+            for n in range(not_checked)
+        ],
         "upload_budget_exceeded": None,
     }
 
 
-def test_the_refused_records_and_uploads_together_are_at_most_the_most_a_run_may_refuse() -> None:
+def test_refused_and_not_checked_uploads_together_are_at_most_the_most_a_run_may_take() -> None:
     # The most stages any activity has, of every unit, at the upload limit.
-    assert MAX_REFUSALS == 64 * 4 * 64
-    half = MAX_REFUSALS // 2
-    Gaps.model_validate(_gaps_with_refusals(half, MAX_REFUSALS - half))
-    with pytest.raises(ValidationError, match=f"lists at most {MAX_REFUSALS} refused records and refused"):
-        Gaps.model_validate(_gaps_with_refusals(half + 1, MAX_REFUSALS - half))
+    assert MAX_UPLOADS_REFUSED_OR_NOT_CHECKED == 64 * 4 * 64
+    half = MAX_UPLOADS_REFUSED_OR_NOT_CHECKED // 2
+    message = (
+        f"lists at most {MAX_UPLOADS_REFUSED_OR_NOT_CHECKED} refused records, refused uploads and records not checked"
+    )
+    Gaps.model_validate(_gaps_listing_uploads(half, MAX_UPLOADS_REFUSED_OR_NOT_CHECKED - half))
+    Gaps.model_validate(_gaps_listing_uploads(half, 1, MAX_UPLOADS_REFUSED_OR_NOT_CHECKED - half - 1))
+    with pytest.raises(ValidationError, match=message):
+        Gaps.model_validate(_gaps_listing_uploads(half + 1, MAX_UPLOADS_REFUSED_OR_NOT_CHECKED - half))
+    with pytest.raises(ValidationError, match=message):
+        Gaps.model_validate(_gaps_listing_uploads(half, 1, MAX_UPLOADS_REFUSED_OR_NOT_CHECKED - half))
 
 
 def _budget_exceeded(stage: str = "plan", unit: str | None = None, received_at: str | None = None) -> Edit:
@@ -291,3 +303,112 @@ def test_unanswered_results_are_of_stages_that_accepted_a_record_only() -> None:
 def test_a_refused_upload_names_the_unit_and_stage_whose_token_it_came_with() -> None:
     refused = {"digest": OTHER, "reason": "too_large"}
     _refused(lambda _s, p: p["gaps"].update(refused_uploads=[refused]), "Field required")
+
+
+def _not_checked(*entries: dict[str, Any]) -> Edit:
+    return lambda _s, p: p["gaps"].update(records_not_checked=list(entries))
+
+
+@pytest.mark.parametrize("reason", ["check_did_not_finish", "run_ended_before_check"])
+def test_a_record_not_checked_is_read_with_its_unit_stage_digest_and_one_of_two_reasons(reason: str) -> None:
+    gaps = _read(_not_checked({**NOT_CHECKED, "reason": reason})).predicate.gaps
+    assert [(gap.unit, gap.stage, gap.digest, gap.reason) for gap in gaps.records_not_checked] == [
+        ("root", "post_deploy", OTHER, reason)
+    ]
+    _refused(_not_checked({**NOT_CHECKED, "reason": "retries_exhausted"}), "reason")
+    _refused(_not_checked({**NOT_CHECKED, "record_digest": OTHER}), "Extra inputs are not permitted")
+
+
+def test_a_record_not_checked_is_never_also_listed_as_refused() -> None:
+    rule = "a record the server could not check is never also listed as refused"
+    _refused(
+        lambda _s, p: p["gaps"].update(
+            records_not_checked=[NOT_CHECKED],
+            refused_records=[{**RECORD_REFUSED_WITH_NO_UNIT, "unit": "root", "stage": "plan"}],
+        ),
+        rule,
+    )
+    _refused(
+        lambda _s, p: p["gaps"].update(
+            records_not_checked=[NOT_CHECKED],
+            refused_uploads=[{**REFUSED_WITH_NO_UNIT, "unit": "root", "stage": "plan"}],
+        ),
+        rule,
+    )
+
+
+def test_a_record_not_checked_is_never_an_accepted_or_conflicting_record() -> None:
+    rule = "a record the server could not check is never a record it accepted or one that conflicted"
+
+    def accepted(_s: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        digest = predicate["units"][0]["stages"][0]["accepted_records"][0]["digest"]
+        predicate["gaps"]["records_not_checked"] = [{**NOT_CHECKED, "stage": "plan", "digest": digest}]
+
+    def conflicting(_s: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        predicate["units"][0]["stages"][0]["conflicting_uploads"] = [OTHER]
+        predicate["gaps"]["records_not_checked"] = [{**NOT_CHECKED, "stage": "plan"}]
+
+    _refused(accepted, rule)
+    _refused(conflicting, rule)
+
+
+def test_a_record_not_checked_names_a_unit_of_the_run_and_a_stage_it_expects() -> None:
+    _refused(_not_checked({**NOT_CHECKED, "unit": "network"}), "gaps name units of the run")
+    _refused(
+        lambda _s, p: p["gaps"].update(records_not_checked=[{**NOT_CHECKED, "stage": "runtime"}]),
+        "gaps name units of the run and stages it expects only",
+    )
+
+
+def test_a_record_not_checked_names_no_unit_only_in_a_run_whose_upload_tokens_name_none() -> None:
+    no_unit = {**NOT_CHECKED, "unit": None, "stage": "pre_deploy"}
+    _refused(
+        _not_checked(no_unit),
+        "every upload token of an iac_change run names a unit, so every record the server could not check names one",
+    )
+    gaps = _read(_not_checked(no_unit), IMAGE_DEPLOY).predicate.gaps
+    assert [gap.unit for gap in gaps.records_not_checked] == [None]
+
+
+def test_the_records_not_checked_are_sorted_by_unit_stage_and_digest_each_once() -> None:
+    plan = {**NOT_CHECKED, "stage": "plan"}
+    _read(_not_checked(plan, NOT_CHECKED))
+    rule = "records_not_checked names each entry once, sorted by unit"
+    _refused(_not_checked(NOT_CHECKED, plan), rule)
+    _refused(_not_checked(plan, plan), rule)
+
+
+def _nothing_accepted_but_one_record_not_checked(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+    subjects.clear()
+    for stage in predicate["units"][0]["stages"]:
+        stage["accepted_records"] = []
+    predicate["gaps"]["stages_never_accepted"] = [
+        {"unit": "root", "stage": stage} for stage in predicate["settings"]["expected_stages"]
+    ]
+    predicate["gaps"]["records_not_checked"] = [NOT_CHECKED]
+
+
+def test_a_stage_whose_only_record_was_not_checked_is_a_stage_never_accepted() -> None:
+    gaps = _read(_nothing_accepted_but_one_record_not_checked).predicate.gaps
+    assert ("root", "post_deploy") in {(gap.unit, gap.stage) for gap in gaps.stages_never_accepted}
+    assert [gap.stage for gap in gaps.records_not_checked] == ["post_deploy"]
+
+    def counted_as_accepted(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        _nothing_accepted_but_one_record_not_checked(subjects, predicate)
+        predicate["gaps"]["stages_never_accepted"].pop()
+
+    _refused(counted_as_accepted, "stages_never_accepted names exactly the expected stages")
+
+
+def test_no_document_is_listed_as_never_accepted_for_a_stage_whose_only_record_was_not_checked() -> None:
+    def with_a_document(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        _nothing_accepted_but_one_record_not_checked(subjects, predicate)
+        predicate["gaps"]["documents_never_accepted"] = [_document("post_deploy", "resource_identities")]
+
+    _refused(with_a_document, "documents_never_accepted names documents of stages that accepted a record only")
+
+
+def test_a_record_not_checked_stays_listed_when_its_stage_accepted_another_record() -> None:
+    gaps = _read(_not_checked(NOT_CHECKED)).predicate.gaps
+    stage = next(each for each in statement_parts(DEPLOYED)[1]["units"][0]["stages"] if each["stage"] == "post_deploy")
+    assert stage["accepted_records"] and [gap.stage for gap in gaps.records_not_checked] == ["post_deploy"]

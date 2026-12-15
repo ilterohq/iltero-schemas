@@ -464,6 +464,7 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
             "documents_never_accepted": [],
             "refused_records": [],
             "refused_uploads": [],
+            "records_not_checked": [],
             "upload_budget_exceeded": None,
         },
         "latest_run_list": None,

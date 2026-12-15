@@ -90,9 +90,11 @@ RunStatementPredicateType = Literal["https://iltero.com/statements/run-close/v1"
 RUN_STATEMENT_PREDICATE_TYPE: Final[RunStatementPredicateType] = "https://iltero.com/statements/run-close/v1"
 # How a statement lists a record's digest: as its unit's subject; as the record that counts at a stage, a later one
 # being the subject; as a record a stage accepted that a later one replaced; as an upload that conflicted with the one
-# that counts; as a record it refused; or not at all. Of these, only the first three list the record as accepted
-# (``ACCEPTED_LISTINGS``).
-RecordListing = Literal["subject", "counting_record", "earlier_copy", "conflicting_upload", "refused", "not_listed"]
+# that counts; as a record it refused; as a record it received and could not check; or not at all. Of these, only the
+# first three list the record as accepted (``ACCEPTED_LISTINGS``).
+RecordListing = Literal[
+    "subject", "counting_record", "earlier_copy", "conflicting_upload", "refused", "not_checked", "not_listed"
+]
 ACCEPTED_LISTINGS: frozenset[RecordListing] = frozenset({"subject", "counting_record", "earlier_copy"})
 # Why a server re-issued a run statement: the key that signed the statement it replaces was revoked.
 RunStatementReissueReason = Literal["signing_key_revoked"]
@@ -411,13 +413,16 @@ class RunClosePredicate(StrictModel):
                 "the server received the upload that exceeded the run's upload budget no earlier than the run opened "
                 "and no later than it ended"
             )
-        if ACTIVITIES[self.run.activity].upload_tokens_name_a_unit and any(
-            refused.unit is None for refused in self.gaps.refused_records
-        ):
-            raise ValueError(
-                f"every upload token of an {self.run.activity} run names a unit, so every record the server refused "
-                "names one"
-            )
+        if ACTIVITIES[self.run.activity].upload_tokens_name_a_unit:
+            for listed, verb in (
+                (self.gaps.refused_records, "refused"),
+                (self.gaps.records_not_checked, "could not check"),
+            ):
+                if any(entry.unit is None for entry in listed):
+                    raise ValueError(
+                        f"every upload token of an {self.run.activity} run names a unit, so every record the server "
+                        f"{verb} names one"
+                    )
         _check_gaps(self)
         stages = [stage for unit in self.units for stage in unit.stages]
         jobs = [stage.ci_job for stage in stages]

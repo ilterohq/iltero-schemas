@@ -125,6 +125,7 @@ def _findings(
         unanswered_results=len(predicate.gaps.unanswered_results),
         stages_never_accepted=len(predicate.gaps.stages_never_accepted),
         documents_never_accepted=len(predicate.gaps.documents_never_accepted),
+        records_not_checked=len(predicate.gaps.records_not_checked),
         upload_budget_exceeded=predicate.gaps.upload_budget_exceeded,
         exceptions_approved_by_the_run_starter=predicate.settings.exceptions_approved_by_the_run_starter,
     )
@@ -172,6 +173,8 @@ def _trust_level(
         )
     elif findings.listed_as == "refused":
         reason = "refused_by_server"
+    elif findings.listed_as == "not_checked":
+        reason = "not_checked_by_the_server"
     elif findings.problems or findings.listed_as not in ACCEPTED_LISTINGS:
         reason = "run_statement_does_not_hold"
     elif files_not_given:

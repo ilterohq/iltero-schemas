@@ -265,6 +265,7 @@ def _reported(**changes: Any) -> dict[str, Any]:
         "unanswered_results": 0,
         "stages_never_accepted": 0,
         "documents_never_accepted": 0,
+        "records_not_checked": 0,
         "upload_budget_exceeded": None,
         "exceptions_approved_by_the_run_starter": None,
     }

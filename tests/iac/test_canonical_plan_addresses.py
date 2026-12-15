@@ -167,9 +167,19 @@ def test_exactly_the_most_resources_a_plan_may_name_is_read() -> None:
     assert len(_named(plan)) == MAX_RESOURCES
 
 
-def test_only_current_addresses_count_toward_the_limit() -> None:
-    entries = [_entry(f"a.r{i}", previous_address=f"b.r{i}") for i in range(MAX_RESOURCES)]
-    assert len(_named({"resource_changes": entries})) == 2 * MAX_RESOURCES
+def test_previous_addresses_count_toward_the_limit() -> None:
+    assert MAX_RESOURCES % 2 == 0, "the pairs below reach the limit exactly only when it is even"
+    entries = [_entry(f"a.r{i}", previous_address=f"b.r{i}") for i in range(MAX_RESOURCES // 2)]
+    assert len(_named({"resource_changes": entries})) == MAX_RESOURCES
+    entries.append(_entry("a.last", previous_address="b.last"))
+    with pytest.raises(ValueError, match="more than"):
+        _named({"resource_changes": entries})
+
+
+def test_an_address_named_twice_counts_once_toward_the_limit() -> None:
+    entries = [_entry(f"a.r{i}") for i in range(MAX_RESOURCES)]
+    entries.append(_entry("a.r1", previous_address="a.r0"))
+    assert len(_named({"resource_changes": entries, "resource_drift": [_entry("a.r2")]})) == MAX_RESOURCES
 
 
 @pytest.mark.parametrize("format_version", [None, 1.2, "2.0", "", "x1.2"])

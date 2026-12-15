@@ -59,8 +59,7 @@ def _terraform_addresses(plan: Any) -> list[str]:
     version = plan.get("format_version")
     if not isinstance(version, str) or not version.startswith(_FORMAT_VERSION_PREFIX):
         raise ValueError(f"the plan's format version is not text starting with {_FORMAT_VERSION_PREFIX}")
-    current: set[str] = set()
-    previous: set[str] = set()
+    addresses: set[str] = set()
     for section in _TERRAFORM_SECTIONS:
         entries = plan.get(section, [])
         if not isinstance(entries, list):
@@ -75,13 +74,12 @@ def _terraform_addresses(plan: Any) -> list[str]:
                 continue
             if mode != _MANAGED:
                 raise ValueError(f"an entry of the plan's {section} has a mode that is neither managed nor data")
-            current.add(_address_text(entry.get("address"), section, "an address"))
-            # Each entry adds at most one previous address, so the limit on current addresses bounds the total.
-            if len(current) > MAX_RESOURCES:
-                raise ValueError(f"the plan names more than {MAX_RESOURCES} resource addresses")
+            addresses.add(_address_text(entry.get("address"), section, "an address"))
             if "previous_address" in entry:
-                previous.add(_address_text(entry["previous_address"], section, "a previous address"))
-    return sorted(current | previous)
+                addresses.add(_address_text(entry["previous_address"], section, "a previous address"))
+            if len(addresses) > MAX_RESOURCES:
+                raise ValueError(f"the plan names more than {MAX_RESOURCES} resource addresses")
+    return sorted(addresses)
 
 
 # The reader of each IaC tool's plan, as ``PLAN_MARK_READERS`` holds the reader of its marks.
@@ -96,8 +94,8 @@ def addresses_named_in_plan(tool: IacTool, plan: Any) -> list[str]:
     Raises ``ValueError`` for a tool with no reader; a plan that is not an object; a Terraform plan whose format
     version is not text starting with ``1.``; a section that is not a list; an entry that is not an object; an entry
     whose mode is missing, not text or unknown; a managed entry whose address, or whose previous address when it has
-    one, is empty, not text or longer than ``ADDRESS_MAX_LENGTH``; and a plan with more than ``MAX_RESOURCES`` current
-    addresses. A message never quotes an address."""
+    one, is empty, not text or longer than ``ADDRESS_MAX_LENGTH``; and a plan with more than ``MAX_RESOURCES``
+    addresses, current and previous together. A message never quotes an address."""
     reader = PLAN_ADDRESS_READERS.get(tool)
     if reader is None:
         raise ValueError("no plan address reader for this tool")

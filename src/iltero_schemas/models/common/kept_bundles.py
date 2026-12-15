@@ -40,6 +40,7 @@ from iltero_schemas.bundle.read_back import (
 )
 from iltero_schemas.canonical.common.encoding import digest
 from iltero_schemas.models.common.strict_json import strict_json
+from iltero_schemas.models.iac.runtime_record_rows import row_events
 from iltero_schemas.trust import SignatureCheck, SigningKey
 from iltero_schemas.trust.operator import TrustedKey
 
@@ -236,26 +237,26 @@ def _read_back(
     return None, _ReadStage(read, listed)
 
 
-def _event_problems(index: int, event: AssuranceEvent, stage: _ReadStage) -> list[tuple[str, str]]:
+def _event_problems(where: str, event: AssuranceEvent, stage: _ReadStage) -> list[tuple[str, str]]:
     """The problems of one event at a stage whose bundle was read back: the first of the module its bundle names and the
     assertion the signed manifest lists, or every field of the event that is not the manifest's."""
     provenance = event.provenance
     if provenance.bundle is not None and provenance.bundle.kind == "server":
         module = stage.read.files.get(f"{event.assertion.id}.rego")
         if module is None:
-            return [(f"events.{index}.assertion.id", MODULE_NOT_IN_THE_BUNDLE)]
+            return [(f"{where}.assertion.id", MODULE_NOT_IN_THE_BUNDLE)]
         if digest(module) != provenance.compiled_digest:
-            return [(f"events.{index}.provenance.compiled_digest", ANOTHER_MODULE)]
+            return [(f"{where}.provenance.compiled_digest", ANOTHER_MODULE)]
     entry = stage.entries.get(event.assertion.id)
     if entry is None:
-        return [(f"events.{index}.assertion.id", ASSERTION_NOT_IN_THE_MANIFEST)]
+        return [(f"{where}.assertion.id", ASSERTION_NOT_IN_THE_MANIFEST)]
     return [
         (where, ANOTHER_MANIFEST_ENTRY)
         for where, named, signed in (
-            (f"events.{index}.assertion.version", event.assertion.version, entry.version),
-            (f"events.{index}.assertion.digest", event.assertion.digest, entry.digest),
+            (f"{where}.assertion.version", event.assertion.version, entry.version),
+            (f"{where}.assertion.digest", event.assertion.digest, entry.digest),
             (
-                f"events.{index}.provenance.assertion_source_digest",
+                f"{where}.provenance.assertion_source_digest",
                 provenance.assertion_source_digest,
                 entry.source_digest,
             ),
@@ -313,7 +314,11 @@ def served_bundle_results(
             problems.append(problem)
         if read_back is not None:
             read[name.value] = read_back
-    for index, event in enumerate(car.events):
+    # A runtime check's record lists no event: each check's row stands for its evaluations, which name the same
+    # assertion and where it came from.
+    listed = [(f"events.{index}", event) for index, event in enumerate(car.events_if_listed)]
+    listed += [(f"change.evaluations.checks.{index}", event) for index, event in enumerate(row_events(car))]
+    for where, event in listed:
         stage_name = event.evaluation.stage.value
         named = event.provenance.bundle
         if named is not None and named.kind == "server":
@@ -325,13 +330,13 @@ def served_bundle_results(
                 ran.content_digest,
                 ran.key_id,
             ):
-                problems.append((f"events.{index}.provenance.bundle", ANOTHER_BUNDLE))
+                problems.append((f"{where}.provenance.bundle", ANOTHER_BUNDLE))
                 failed.add(stage_name)
                 continue
         read_stage = read.get(stage_name)
         if read_stage is None:
             continue
-        found = _event_problems(index, event, read_stage)
+        found = _event_problems(where, event, read_stage)
         problems += found
         if found:
             failed.add(stage_name)

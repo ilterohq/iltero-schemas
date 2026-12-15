@@ -2061,5 +2061,210 @@
         "is not unknown, what the record's change gives"
       ]
     ]
+  },
+  {
+    "name": "runtime_check_counting_other_assertions_than_its_rows",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/coverage/assertions_evaluated": 0,
+      "/stages/runtime/coverage/assertions_evaluated": 0
+    },
+    "remove": [],
+    "problems": [
+      [
+        "stages.runtime.coverage",
+        "does not count the assertions the stage's evaluations reached a result for, or the subjects each required assertion was evaluated about"
+      ]
+    ]
+  },
+  {
+    "name": "runtime_check_counting_more_resources_than_its_rows_reach",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/coverage/subjects_evaluated": 5,
+      "/stages/runtime/coverage/subjects_evaluated": 5
+    },
+    "remove": [],
+    "problems": [
+      [
+        "stages.runtime.coverage",
+        "does not count the subjects the stage's evaluations reached a result for"
+      ]
+    ]
+  },
+  {
+    "name": "runtime_check_counting_other_statuses_than_its_rows",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/coverage/status_counts": {
+        "error": 0,
+        "fail": 0,
+        "not_applicable": 0,
+        "not_evaluated": 0,
+        "pass": 2,
+        "unknown": 0
+      },
+      "/stages/runtime/coverage/status_counts": {
+        "error": 0,
+        "fail": 0,
+        "not_applicable": 0,
+        "not_evaluated": 0,
+        "pass": 2,
+        "unknown": 0
+      }
+    },
+    "remove": [],
+    "problems": [
+      [
+        "stages.runtime.coverage",
+        "does not count the combined statuses of the stage's evaluations"
+      ],
+      [
+        "stages.runtime.verdict",
+        "is not the verdict the stage's counts give"
+      ]
+    ]
+  },
+  {
+    "name": "runtime_check_counting_other_statuses_per_evaluator_than_its_rows",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/coverage/evaluator_status_counts": {
+        "prowler": {
+          "error": 0,
+          "fail": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "pass": 2,
+          "unknown": 0
+        }
+      },
+      "/stages/runtime/coverage/evaluator_status_counts": {
+        "prowler": {
+          "error": 0,
+          "fail": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "pass": 2,
+          "unknown": 0
+        }
+      }
+    },
+    "remove": [],
+    "problems": [
+      [
+        "stages.runtime.coverage",
+        "does not count, for each evaluator, the statuses of the evaluations it gave"
+      ]
+    ]
+  },
+  {
+    "name": "runtime_check_counting_other_gaps_than_its_rows",
+    "vector": "iac/tracked_run_runtime_check_missed_instance.json",
+    "set": {
+      "/coverage/gaps": [
+        {
+          "count": 1,
+          "kind": "not_in_the_reading_of_a_selected_type",
+          "stage": null
+        }
+      ],
+      "/stages/runtime/coverage/gaps": [
+        {
+          "count": 1,
+          "kind": "not_in_the_reading_of_a_selected_type",
+          "stage": null
+        }
+      ]
+    },
+    "remove": [],
+    "problems": [
+      [
+        "stages.runtime.coverage",
+        "does not count, for each reason, the verdicts of the stage that the reason left without a decision"
+      ],
+      [
+        "coverage",
+        "is not the record's stages combined"
+      ]
+    ]
+  },
+  {
+    "name": "runtime_check_counting_other_evaluations_than_its_rows_in_the_stage",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/coverage/evaluations": 3,
+      "/stages/runtime/coverage/evaluations": 3,
+      "/coverage/status_counts": {
+        "error": 0,
+        "fail": 1,
+        "not_applicable": 0,
+        "not_evaluated": 0,
+        "pass": 2,
+        "unknown": 0
+      },
+      "/stages/runtime/coverage/status_counts": {
+        "error": 0,
+        "fail": 1,
+        "not_applicable": 0,
+        "not_evaluated": 0,
+        "pass": 2,
+        "unknown": 0
+      }
+    },
+    "remove": [],
+    "problems": [
+      [
+        "stages.runtime.coverage",
+        "does not count one evaluation per assertion and subject of the stage"
+      ],
+      [
+        "stages.runtime.coverage",
+        "does not count the combined statuses of the stage's evaluations"
+      ]
+    ]
+  },
+  {
+    "name": "runtime_check_counting_an_evaluator_that_could_not_decide_that_its_rows_do_not_give",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/coverage/gaps": [
+        {
+          "count": 1,
+          "kind": "not_in_the_reading",
+          "stage": null
+        },
+        {
+          "kind": "evaluator_did_not_decide",
+          "engine": "prowler",
+          "reason": "subject_unresolved",
+          "count": 1
+        }
+      ],
+      "/stages/runtime/coverage/gaps": [
+        {
+          "count": 1,
+          "kind": "not_in_the_reading",
+          "stage": null
+        },
+        {
+          "kind": "evaluator_did_not_decide",
+          "engine": "prowler",
+          "reason": "subject_unresolved",
+          "count": 1
+        }
+      ]
+    },
+    "remove": [],
+    "problems": [
+      [
+        "stages.runtime.coverage",
+        "does not count, for each evaluator and reason, the evaluations that could not decide where the stage's verdict about the same assertion and subject reached a decision or decided nothing for another reason"
+      ],
+      [
+        "coverage",
+        "is not the record's stages combined"
+      ]
+    ]
   }
 ]

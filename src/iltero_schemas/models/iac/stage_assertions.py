@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from iltero_schemas.models.common.assertion import Stage, Target
 from iltero_schemas.models.common.kept_assertions import kept_target
+from iltero_schemas.models.iac.runtime_record_rows import row_events
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
@@ -19,7 +20,8 @@ def stage_targets(car: CAR, stage: Stage, files: KeptFiles) -> tuple[list[Target
     found: list[Target] = []
     missing: list[int] = []
     read: dict[tuple[str, str, str, str], Target | None] = {}
-    for index, event in enumerate(car.events):
+    # A runtime check's record lists no event: each row of its checks names the assertion its evaluations are of.
+    for index, event in enumerate([*car.events_if_listed, *row_events(car)]):
         if event.evaluation.stage is not stage:
             continue
         cite = (event.assertion.id, event.assertion.version, event.assertion.digest, event.provenance.assertion_source)

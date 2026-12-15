@@ -17,8 +17,12 @@ An assertion of the stage gets, for the unit:
 An assertion about a deployment or the assurance history is never evaluated by a runtime check
 (``profiles.evaluated_profile``): ``change_types.common.kept_assertion_applicability`` lists an evaluation of one.
 
-An evaluation the stage did not list is accepted only when the stage was cut short for its evaluations
-(``runtime_cut_short``).
+An evaluation the stage lacks is a problem: a stage that holds more than a record may keep is refused by the writer
+and has no record.
+
+The evaluations are those of the record's files (``runtime_evaluation_reading``), put back together with what their
+check's row and the record say once (``runtime_events``); a problem names an evaluation by its place in the order of
+all the files, counted from 0.
 """
 
 from __future__ import annotations
@@ -40,15 +44,10 @@ from iltero_schemas.models.iac.identity_resolution import (
     identity_key,
     read_identity_named,
 )
-from iltero_schemas.models.iac.runtime_cut_short import (
-    Place,
-    cut_short_for_evaluations,
-    dropped_problems,
-    place_of,
-)
+from iltero_schemas.models.iac.runtime_evaluation_reading import EVALUATION_PLACE
 from iltero_schemas.models.iac.runtime_resolutions import (
     NOTHING_SELECTED,
-    RESOLUTIONS_CUT_REASONS,
+    RESOLUTIONS_CUT_SHORT_REASON,
     SUBJECT_UNRESOLVED,
     KeptApplied,
     TypedResolution,
@@ -73,12 +72,9 @@ if TYPE_CHECKING:
 
 WHERE = "stages.runtime.scanners"
 # Where the problems of a stage whose reading is empty are: it keeps no scanners block, only its evaluations.
-EMPTY_READING_WHERE = "stages.runtime.events"
+EMPTY_READING_WHERE = "change.evaluations"
 # The status and reason of an evaluation about a resource no kept scanner check mapping decides: no evaluator ran.
 EVALUATOR_UNAVAILABLE = ("not_evaluated", "evaluator_unavailable")
-# The evaluations of one assertion by the cloud identity they are about (none for the one without a subject) that were
-# looked for and not listed, each with its place in the order of a stage cut short and the problem it is listed as.
-Dropped = list[tuple[Place, tuple[str, str]]]
 
 
 @dataclass(frozen=True)
@@ -102,14 +98,15 @@ def tracked_key(tool: IacTool, unit: str, address: str, identity: ReadIdentity) 
     return subject_key("resource", [local, Identity(scheme=identity.scheme, value=identity.value, scope=None)])
 
 
-def evaluations_by_assertion(car: CAR) -> dict[tuple[str, str, str], list[tuple[int, AssuranceEvent]]]:
-    """The evaluations of the runtime stage, each with its index in the record, by the assertion each cites (its id,
-    version and digest)."""
+def evaluations_by_assertion(
+    events: Sequence[AssuranceEvent],
+) -> dict[tuple[str, str, str], list[tuple[int, AssuranceEvent]]]:
+    """The evaluations of the runtime stage, each with its place in the order of the files, by the assertion each cites
+    (its id, version and digest)."""
     by_assertion: dict[tuple[str, str, str], list[tuple[int, AssuranceEvent]]] = {}
-    for index, event in enumerate(car.events):
-        if event.evaluation.stage is Stage.RUNTIME:
-            cite = (event.assertion.id, event.assertion.version, event.assertion.digest)
-            by_assertion.setdefault(cite, []).append((index, event))
+    for index, event in enumerate(events):
+        cite = (event.assertion.id, event.assertion.version, event.assertion.digest)
+        by_assertion.setdefault(cite, []).append((index, event))
     return by_assertion
 
 
@@ -125,12 +122,10 @@ def listed_evaluation_problems(
     where: str,
     one_for: str,
     checked: set[int],
-    dropped: Dropped,
 ) -> Problems:
-    """What differs between an assertion's listed evaluations and ``expected``, by the cloud identity each is about
-    (none for an evaluation without a subject). An evaluation not listed goes to ``dropped``, for the reader to accept
-    if the stage was cut short. The problem of the evaluations as a whole is at ``where``; it says the stage "does not
-    list exactly one evaluation of" the assertion, then ``one_for``."""
+    """What differs between an assertion's evaluations and ``expected``, by the cloud identity each is about (none for
+    an evaluation without a subject). The problem of the evaluations as a whole is at ``where``; it says the stage
+    "does not list exactly one evaluation of" the assertion, then ``one_for``."""
     not_one_each = (where, f"does not list exactly one evaluation of {assertion_id}{one_for}")
     problems: Problems = []
     found: dict[str | None, tuple[int, AssuranceEvent]] = {}
@@ -144,12 +139,12 @@ def listed_evaluation_problems(
             found[about] = (index, event)
     for about, wanted in expected.items():
         if about not in found:
-            dropped.append((place_of(wanted.statuses[0][0], assertion_id, wanted.key), not_one_each))
+            extra = True
             continue
         index, event = found[about]
         if (event.evaluation.status, event.evaluation.status_reason) not in wanted.statuses:
             says = " or ".join(f"{status} with the reason {reason}" for status, reason in wanted.statuses)
-            problems.append((f"events.{index}.evaluation", f"should be {says}"))
+            problems.append((f"{EVALUATION_PLACE}.{index}.evaluation", f"should be {says}"))
     if extra:
         problems.append(not_one_each)
     return problems
@@ -181,7 +176,7 @@ def unit_unread(
         applied is None
         or named is None
         or unit_document is None
-        or (cut_short.value and cut_short.reason in RESOLUTIONS_CUT_REASONS)
+        or (cut_short.value and cut_short.reason == RESOLUTIONS_CUT_SHORT_REASON)
     ):
         return None
     kinds = {
@@ -199,7 +194,6 @@ def problems_without_a_subject(
     events: Sequence[tuple[int, AssuranceEvent]],
     unread: Sequence[UnreadEntry] | None,
     checked: set[int],
-    dropped: Dropped,
 ) -> Problems:
     """The evaluations of an assertion whose ``target`` selects no resource of the unit that the reading names and
     resolves to it (see the module docstring). ``unread`` is what the unit's document leaves unseen, or None when the
@@ -222,7 +216,6 @@ def problems_without_a_subject(
                 where_of(car),
                 " for each resource of its kind the reading names",
                 checked,
-                dropped,
             )
         allowed: tuple[tuple[str, str], ...] = (SUBJECT_UNRESOLVED,)
     elif unread is None:
@@ -231,7 +224,7 @@ def problems_without_a_subject(
         selected = any(selected_by(entry, [target]) for entry in unread)
         allowed = (SUBJECT_UNRESOLVED if selected else NOTHING_SELECTED,)
     return listed_evaluation_problems(
-        assertion_id, events, {None: Expected(allowed, None)}, where_of(car), ", without a subject", checked, dropped
+        assertion_id, events, {None: Expected(allowed, None)}, where_of(car), ", without a subject", checked
     )
 
 
@@ -244,7 +237,6 @@ def undecided_problems(
     unread: Sequence[UnreadEntry] | None,
     typed: Sequence[TypedResolution],
     checked: set[int],
-    dropped: Dropped,
 ) -> Problems:
     """The evaluations of an assertion no kept scanner check mapping decides at the runtime stage, whatever evaluator
     they name: about each resource of the unit its target selects, not evaluated for want of an evaluator, and when
@@ -252,10 +244,10 @@ def undecided_problems(
     target = kept_target(events[0][1], files)
     if target is None:
         checked.update(index for index, _ in events)
-        return [(f"events.{index}.assertion", ASSERTION_NOT_GIVEN) for index, _ in events]
+        return [(f"{EVALUATION_PLACE}.{index}.assertion", ASSERTION_NOT_GIVEN) for index, _ in events]
     subjects = selected_resolutions(target, typed)
     if not subjects:
-        return problems_without_a_subject(car, change, target, reading, events, unread, checked, dropped)
+        return problems_without_a_subject(car, change, target, reading, events, unread, checked)
     expected: dict[str | None, Expected] = {
         each.identity.value: Expected(
             (EVALUATOR_UNAVAILABLE,),
@@ -270,11 +262,10 @@ def undecided_problems(
         where_of(car),
         " for each resource of the unit its target selects",
         checked,
-        dropped,
     )
     problems += [
         (
-            f"events.{index}.provenance.evaluator",
+            f"{EVALUATION_PLACE}.{index}.provenance.evaluator",
             "names an evaluator, although no scanner check mapping decides the assertion",
         )
         for index, event in events
@@ -283,23 +274,15 @@ def undecided_problems(
     return problems
 
 
-def listed_dropped_problems(car: CAR, dropped: Dropped) -> Problems:
-    """The problems of the evaluations the stage did not list that its being cut short for its evaluations does not
-    account for (``runtime_cut_short.dropped_problems``)."""
-    truncated = car.stages[Stage.RUNTIME].coverage.truncated
-    listed = [event for event in car.events if event.evaluation.stage is Stage.RUNTIME]
-    cut = truncated.value and cut_short_for_evaluations(truncated.reason)
-    return dropped_problems(listed, cut, truncated.limit, dropped)
-
-
-def empty_reading_problems(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> Problems:
+def empty_reading_problems(
+    car: CAR, change: IacRuntimeCheck, files: KeptFiles, events: Sequence[AssuranceEvent]
+) -> Problems:
     """The evaluations of a stage whose reading is empty, checked against the unit's document alone: the stage keeps
     no report and no mapping, so every assertion is one no mapping decides, and none selects a resource the reading
     names."""
     unread = unit_unread(car, change, kept_applied(change, files), set())
     typed = typed_resolutions(change.resolutions)
     problems: Problems = []
-    dropped: Dropped = []
-    for events in evaluations_by_assertion(car).values():
-        problems += undecided_problems(car, change, None, events, files, unread, typed, set(), dropped)
-    return problems + listed_dropped_problems(car, dropped)
+    for of_assertion in evaluations_by_assertion(events).values():
+        problems += undecided_problems(car, change, None, of_assertion, files, unread, typed, set())
+    return problems

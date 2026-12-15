@@ -280,7 +280,7 @@ def test_each_scanner_verdict_comes_from_the_mapping_allowed_to_decide_its_asser
     shipped = set(scanner_checks_by_digest([SHIPPED_MAPPING]))
     verdicts = [
         ((event.assertion.id, event.engine, event.evaluation.status), event.provenance.scanner_checks.digest)
-        for event in CAR.model_validate(PROJECT_SCANNED).events
+        for event in CAR.model_validate(PROJECT_SCANNED).events_if_listed
         if event.provenance.scanner_checks is not None
     ]
     assert sorted(key for key, digest in verdicts if digest in project) == [
@@ -309,6 +309,7 @@ def _served_copy_problem(change: dict[str, Any]) -> str | None:
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
     )
     return scanner_evidence_reading.mapping_copy(used, files)[1]
 

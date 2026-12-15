@@ -199,7 +199,7 @@ def input_problems(
     the part, is that check's to list."""
     written = canonical_bytes(part_dump(expected))
     problems: Problems = []
-    for index, event in enumerate(car.events):
+    for index, event in enumerate(car.listed_events):
         named = event.provenance.input_digest
         if named is None or event.evaluation.stage is not stage or event.provenance.scanner_checks is not None:
             continue

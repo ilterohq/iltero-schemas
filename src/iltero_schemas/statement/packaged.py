@@ -45,7 +45,8 @@ def record_path_fields(record: CAR) -> dict[str, str]:
     fields = {_pointer("evidence_refs", index, "path"): ref.path for index, ref in enumerate(record.evidence_refs)}
     for stage, kept in record.stages.items():
         name = stage.value
-        fields[_pointer("stages", name, "events", "path")] = kept.events.path
+        if kept.events is not None:
+            fields[_pointer("stages", name, "events", "path")] = kept.events.path
         fields[_pointer("stages", name, "assertions", "index")] = kept.assertions.index
         if kept.served_exceptions is not None:
             fields[_pointer("stages", name, "served_exceptions", "copy_path")] = kept.served_exceptions.copy_path

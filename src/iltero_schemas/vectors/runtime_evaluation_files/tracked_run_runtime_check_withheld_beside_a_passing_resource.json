@@ -1,37 +1,38 @@
 {
   "apiVersion": "iltero.com/v1",
-  "kind": "RuntimeEvaluations",
-  "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-  "run": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
-  "unit": "database",
-  "number": 1,
+  "checks_digest": "sha256:a63e0ec74f4fc50eb3af408fc906e9c5a9efef3ce23479bedc8cb33012285bf6",
   "evaluations": [
     {
       "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-      "subject": {
-        "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb",
-        "identities": [
-          {
-            "scheme": "terraform_address",
-            "value": "aws_db_instance.passes",
-            "scope": {
-              "unit": "database"
-            }
-          },
-          {
-            "scheme": "aws_arn",
-            "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
-            "scope": null
-          }
-        ]
-      },
-      "status": "pass",
-      "status_reason": null,
+      "failed_rule_ids": [],
       "result_addresses": [
         "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
       ],
-      "failed_rule_ids": [],
+      "status": "pass",
+      "status_reason": null,
+      "subject": {
+        "identities": [
+          {
+            "scheme": "terraform_address",
+            "scope": {
+              "unit": "database"
+            },
+            "value": "aws_db_instance.passes"
+          },
+          {
+            "scheme": "aws_arn",
+            "scope": null,
+            "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+          }
+        ],
+        "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb"
+      },
       "undecided_rule_ids": []
     }
-  ]
+  ],
+  "kind": "RuntimeEvaluations",
+  "number": 1,
+  "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+  "run": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
+  "unit": "database"
 }

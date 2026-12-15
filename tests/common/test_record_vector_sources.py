@@ -77,7 +77,7 @@ def test_a_record_vector_lists_the_inputs_its_events_name_in_the_order_of_those_
     of the events that name them; an input no event names (a check decided by a scanner) has no place to compare."""
     record = json.loads((VECTORS / "records" / name).read_text(encoding="utf-8"))
     first_event: dict[str, int] = {}
-    for position, event in enumerate(record["events"]):
+    for position, event in enumerate(record["events"] or []):
         first_event.setdefault(event["provenance"]["input_digest"], position)
     listed = [ref["digest"] for ref in record["evidence_refs"] if "/contexts/" in ref["path"]]
     named = [digest for digest in listed if digest in first_event]

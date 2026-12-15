@@ -221,7 +221,7 @@ def _with_error(car: CAR, name: str, result: Result) -> Result:
         event.evaluation.stage is Stage.PRE_DEPLOY
         and event.assertion.id == CHECK_OF_PROPERTY[name]
         and event.evaluation.status == "error"
-        for event in car.events
+        for event in car.listed_events
     )
     if not errored:
         return result

@@ -291,10 +291,10 @@ def test_counts_are_not_compared_when_an_assertion_document_is_not_given() -> No
 
 def test_a_stage_cut_short_for_its_resolutions_lists_none_of_the_counts(monkeypatch: pytest.MonkeyPatch) -> None:
     # The record the vectors keep is far under the limit, so the limit is lowered to the base's own two resolutions.
-    monkeypatch.setattr(runtime_check, "MAX_RUNTIME_EVENTS", 2)
+    monkeypatch.setattr(runtime_check, "MAX_RUNTIME_RESOLUTIONS", 2)
     document = copy.deepcopy(_document(TRACKED))
     coverage = document["stages"]["runtime"]["coverage"]
-    coverage["truncated"] = {"value": True, "limit": 2, "reason": "evaluations_and_resolutions_over_the_limit"}
+    coverage["truncated"] = {"value": True, "limit": 2, "reason": "resolutions_over_the_limit"}
     coverage["subjects_in_scope"]["value"] = 3
     car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     problems = runtime_resolution_problems(car, car.change, _files(TRACKED, document))  # type: ignore[arg-type]

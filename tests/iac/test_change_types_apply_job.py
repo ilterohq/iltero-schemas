@@ -170,7 +170,9 @@ def test_a_record_of_a_run_that_applies_later_holds_each_check_of_the_apply_job_
 ):
     expected = apply_job_expected_statuses(DEPLOYED, _change(DEPLOYED))
     assert expected == dict.fromkeys(PRE_DEPLOY_BUILT_INS, "pass")
-    found = {e.assertion.id: e.evaluation.status for e in DEPLOYED.events if e.assertion.id in PRE_DEPLOY_BUILT_INS}
+    found = {
+        e.assertion.id: e.evaluation.status for e in DEPLOYED.events_if_listed if e.assertion.id in PRE_DEPLOY_BUILT_INS
+    }
     assert found == expected
     assert apply_job_expected_statuses(WITHOUT_SERVER_FACTS, _change(WITHOUT_SERVER_FACTS)) == dict.fromkeys(
         PRE_DEPLOY_BUILT_INS, "unknown"
@@ -284,7 +286,7 @@ def _with_rendered_event(car: CAR, status: str, reason: str | None) -> CAR:
         )
         if event.assertion.id == RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID
         else event
-        for event in car.events
+        for event in car.events_if_listed
     ]
     return car.model_copy(update={"events": events})
 
@@ -294,7 +296,9 @@ def test_the_rendered_plan_check_names_a_rendered_plan_not_sent_exactly_when_the
         DEPLOYED,
         apply_job_details=SAMPLE_DETAILS.model_copy(update={"rendered_plan": RenderedPlanNotSent(outcome="not_sent")}),
     )
-    index = next(n for n, e in enumerate(DEPLOYED.events) if e.assertion.id == RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID)
+    index = next(
+        n for n, e in enumerate(DEPLOYED.events_if_listed) if e.assertion.id == RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID
+    )
     where = f"events.{index}.evaluation.status_reason"
     assert rendered_plan_reason_problems(_with_rendered_event(not_sent, "unknown", RENDERED_PLAN_NOT_SENT)) == []
     assert rendered_plan_reason_problems(_with_rendered_event(not_sent, "unknown", "path_missing")) == [

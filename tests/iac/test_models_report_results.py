@@ -61,6 +61,7 @@ def _served_files() -> KeptFiles:
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
     )
 
 
@@ -269,7 +270,7 @@ def _deployed(status: str) -> CAR:
         event.model_copy(update={"evaluation": event.evaluation.model_copy(update={"status": status})})
         if event.assertion.id == APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID
         else event
-        for event in car.events
+        for event in car.events_if_listed
     ]
     return car.model_copy(update={"events": events})
 

@@ -131,8 +131,10 @@ def test_a_digest_the_pin_does_not_give_for_the_platform_is_listed() -> None:
 def test_a_report_no_evaluation_reads_is_listed_too() -> None:
     other_platform = "sha256:" + SCANNER_PIN.programs["trivy"].platforms["windows-x86_64"].program_sha256
     car = _record(trivy={"scanner_digest": other_platform})
-    without_trivy = [event for event in car.events if getattr(event.provenance.evaluator, "engine", None) != "trivy"]
-    assert len(without_trivy) < len(car.events)
+    without_trivy = [
+        event for event in car.events_if_listed if getattr(event.provenance.evaluator, "engine", None) != "trivy"
+    ]
+    assert len(without_trivy) < len(car.events_if_listed)
     car = car.model_copy(update={"events": without_trivy})
     assert pinned_scanner_problems(car) == [
         (f"{TRIVY}.scanner_digest", "is not a digest the pinned trivy release gives for its platform")

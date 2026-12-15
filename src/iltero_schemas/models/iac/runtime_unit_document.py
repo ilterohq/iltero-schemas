@@ -54,15 +54,15 @@ def unit_document_problem(car: CAR, body: IacRuntimeCheck) -> str | None:
             "a runtime check lists no more resources withheld by the server than the addresses its unit's applied "
             "identities entry names"
         )
-    runtime = [event for event in car.events if event.evaluation.stage is Stage.RUNTIME]
+    outcomes = [outcome for row in body.evaluations.checks for outcome in row.outcomes]
     if entry is None:
-        if any((event.evaluation.status, event.evaluation.status_reason) != SUBJECT_UNRESOLVED for event in runtime):
+        if any((outcome.status, outcome.status_reason) != SUBJECT_UNRESOLVED for outcome in outcomes):
             return (
                 "a runtime check whose unit was served no applied identities document evaluates no resource: each of "
                 "its evaluations is not evaluated for want of a resolved subject"
             )
     elif not (count_of(gaps, *SELECTED_TYPE_GAP_KINDS) or stage.coverage.truncated.value) and any(
-        event.subject.key is None and event.evaluation.status_reason == SUBJECT_UNRESOLVED[1] for event in runtime
+        not outcome.about_a_resource and outcome.status_reason == SUBJECT_UNRESOLVED[1] for outcome in outcomes
     ):
         return (
             "a runtime check lists an evaluation without a subject that was not evaluated for want of a resolved "

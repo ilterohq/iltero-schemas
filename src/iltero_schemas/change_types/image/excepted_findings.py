@@ -59,7 +59,7 @@ def findings_failures_covered(
     )
     related = related_ids_of(scans)
     covered: dict[str, ExceptedFindingsFailure] = {}
-    for event in car.events:
+    for event in car.listed_events:
         if (
             event.evaluation.stage is not stage
             or event.evaluation.status != FAILED

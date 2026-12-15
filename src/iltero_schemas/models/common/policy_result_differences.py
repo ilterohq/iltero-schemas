@@ -85,7 +85,7 @@ def policy_result_differences(car: CAR, outcomes: Sequence[ServerOutcome]) -> li
         raise ValueError("the server gives one outcome for each evaluation it decides again")
     found: list[PolicyResultDifference] = []
     for index, server in zip(indices, outcomes, strict=True):
-        event = car.events[index]
+        event = car.events_if_listed[index]
         stated = EvaluationFields(
             event.evaluation.status,
             event.evaluation.status_reason,

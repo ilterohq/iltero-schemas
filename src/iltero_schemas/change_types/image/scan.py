@@ -117,7 +117,7 @@ def _check_served_by(car: CAR) -> None:
     exactly when it opened the run: every evaluation names where its reply came from accordingly."""
     opened_by = car.run.opened_by
     expected_source = "server" if opened_by == "server" else "none"
-    if any(event.provenance.served_by != expected_source for event in car.events):
+    if any(event.provenance.served_by != expected_source for event in car.listed_events):
         raise ValueError(
             f"every evaluation of a scan whose run was opened by {opened_by} names served_by {expected_source}"
         )

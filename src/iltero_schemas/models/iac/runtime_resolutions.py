@@ -55,11 +55,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.iac.scanner_reports.prowler_reading import ProwlerReading
 
 
-# Why a runtime stage names its lists cut short: its resolutions, or its evaluations and its resolutions. (A stage cut
-# short for its evaluations alone names ``runtime_cut_short.CUT_SHORT_REASON``.)
+# Why a runtime stage names its list of resolutions cut short.
 RESOLUTIONS_CUT_SHORT_REASON: Final = "resolutions_over_the_limit"
-BOTH_CUT_SHORT_REASON: Final = "evaluations_and_resolutions_over_the_limit"
-RESOLUTIONS_CUT_REASONS: Final = frozenset({RESOLUTIONS_CUT_SHORT_REASON, BOTH_CUT_SHORT_REASON})
 # The documents a reader reads to resolve a runtime check's reading again, which the stage's sent documents do not
 # include, and the limits it reads each within (checked before the document is parsed). Measured: a unit's resource
 # identities document that binds 100,000 resources (the most a list may hold), each to an ARN of 100 characters, is
@@ -331,7 +328,7 @@ def runtime_resolution_problems(car: CAR, change: IacRuntimeCheck, files: KeptFi
     unread = NOTHING_UNREAD
     if unit_document is not None:
         unread = unread_resources(unit_document, index, named | named_unresolved, change.read_at, targets)
-        if cut_short.value and cut_short.reason in RESOLUTIONS_CUT_REASONS:
+        if cut_short.value and cut_short.reason == RESOLUTIONS_CUT_SHORT_REASON:
             # The resolutions the stage lists are only some of them, so what the reading did not name is unknown;
             # what the server withheld does not depend on the reading.
             unread = replace(NOTHING_UNREAD, withheld_selected=unread.withheld_selected)
@@ -369,7 +366,7 @@ def reading_names_problems(
         return []
     index = applied.index
     cut_short = car.stages[Stage.RUNTIME].coverage.truncated
-    resolutions_listed_in_full = not (cut_short.value and cut_short.reason in RESOLUTIONS_CUT_REASONS)
+    resolutions_listed_in_full = not (cut_short.value and cut_short.reason == RESOLUTIONS_CUT_SHORT_REASON)
     here = {identity_key(each.identity) for each in change.resolutions}
     elsewhere = {identity_key(resource.identity) for resource in unresolved.resources}
     problems: list[tuple[str, str]] = []

@@ -128,7 +128,7 @@ def kept_input_problems(car: CAR, inputs: Mapping[str, bytes]) -> list[tuple[str
     read: dict[tuple[str, Stage], str | None] = {}
     inputs_given_parts: list[dict[str, Any]] = []
     problems: list[tuple[str, str]] = []
-    for index, event in enumerate(car.events):
+    for index, event in enumerate(car.events_if_listed):
         named = event.provenance.input_digest
         if named is None or event.provenance.scanner_checks is not None:
             continue

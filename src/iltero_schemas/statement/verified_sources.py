@@ -33,7 +33,7 @@ def verified_source_differences(
     record's kept evaluation inputs, by the digest each evaluation names its input by."""
     named = {
         event.provenance.input_digest
-        for event in car.events
+        for event in car.events_if_listed
         if event.evaluation.stage.value == signed.stage
         and event.provenance.input_digest is not None
         and event.provenance.scanner_checks is None

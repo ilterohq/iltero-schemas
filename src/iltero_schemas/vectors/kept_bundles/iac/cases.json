@@ -576,17 +576,12 @@
     "vector": "iac/tracked_run_runtime_check.json",
     "trust_set": "development",
     "set": {
-      "/events/0/assertion/digest": "sha256:0000000000000000000000000000000000000000000000000000000000000001",
-      "/events/1/assertion/digest": "sha256:0000000000000000000000000000000000000000000000000000000000000001"
+      "/change/evaluations/checks/0/assertion/digest": "sha256:0000000000000000000000000000000000000000000000000000000000000001"
     },
     "tarballs": "kept",
     "problems": [
       [
-        "events.0.assertion.digest",
-        "is not the value the signed manifest of the stage's kept bundle gives for the event's assertion"
-      ],
-      [
-        "events.1.assertion.digest",
+        "change.evaluations.checks.0.assertion.digest",
         "is not the value the signed manifest of the stage's kept bundle gives for the event's assertion"
       ]
     ]
@@ -599,17 +594,13 @@
       "/stages/runtime/coverage/subjects_per_assertion": {
         "ILT.IAC.RESOURCE.AWS.S3.NOT_IN_THE_BUNDLE@1.0.0": 2
       },
-      "/events/0/assertion/id": "ILT.IAC.RESOURCE.AWS.S3.NOT_IN_THE_BUNDLE",
-      "/events/1/assertion/id": "ILT.IAC.RESOURCE.AWS.S3.NOT_IN_THE_BUNDLE"
+      "/change/evaluations/checks/0/assertion/id": "ILT.IAC.RESOURCE.AWS.S3.NOT_IN_THE_BUNDLE",
+      "/change/evaluations/failed_or_undecided/0/assertion_id": "ILT.IAC.RESOURCE.AWS.S3.NOT_IN_THE_BUNDLE"
     },
     "tarballs": "kept",
     "problems": [
       [
-        "events.0.assertion.id",
-        "names an assertion that the signed manifest of the stage's kept bundle does not list"
-      ],
-      [
-        "events.1.assertion.id",
+        "change.evaluations.checks.0.assertion.id",
         "names an assertion that the signed manifest of the stage's kept bundle does not list"
       ]
     ]
@@ -622,12 +613,13 @@
       "/stages/runtime/coverage/subjects_per_assertion": {
         "ILT.IAC.RESOURCE.AWS.S3.NOT_IN_THE_BUNDLE@1.0.0": 0
       },
-      "/events/0/assertion/id": "ILT.IAC.RESOURCE.AWS.S3.NOT_IN_THE_BUNDLE"
+      "/change/evaluations/checks/0/assertion/id": "ILT.IAC.RESOURCE.AWS.S3.NOT_IN_THE_BUNDLE",
+      "/change/evaluations/failed_or_undecided/0/assertion_id": "ILT.IAC.RESOURCE.AWS.S3.NOT_IN_THE_BUNDLE"
     },
     "tarballs": "kept",
     "problems": [
       [
-        "events.0.assertion.id",
+        "change.evaluations.checks.0.assertion.id",
         "names an assertion that the signed manifest of the stage's kept bundle does not list"
       ]
     ]

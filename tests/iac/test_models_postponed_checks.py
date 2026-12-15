@@ -50,7 +50,7 @@ def test_a_plan_stage_lists_and_counts_each_check_it_postpones() -> None:
     car = CAR.model_validate(POSTPONED)
     plan = car.stages[next(iter(car.stages))]
     assert plan.postponed_checks is not None and len(plan.postponed_checks) == 1
-    found = postponable_checks(car.events)
+    found = postponable_checks(car.events_if_listed)
     assert {check.key for check in plan.postponed_checks} == set(found)
 
 
@@ -98,7 +98,7 @@ def _events_with_scanner(
     status: str, reason: str | None, assertion_id: str = CONDITION, path: str = "resource.after.storage_encrypted"
 ) -> list[Any]:
     car = CAR.model_validate(POSTPONED)
-    own = next(e for e in car.events if e.assertion.id == assertion_id)
+    own = next(e for e in car.events_if_listed if e.assertion.id == assertion_id)
     if own.evaluation.status != "unknown":
         # The condition the record settled over a plan that leaves its value unknown.
         observations: dict[str, Any] = {
@@ -164,6 +164,7 @@ def _files(car: CAR, plan: dict[str, Any], assertions: dict[str, Any]) -> KeptFi
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
     )
 
 
@@ -220,7 +221,7 @@ def test_one_open_check_reads_in_the_singular() -> None:
 def _settling_event(status: str, reason: str | None) -> AssuranceEvent:
     """The postponed record's postponed evaluation, evaluated again at post-verify with no evaluator."""
     car = CAR.model_validate(POSTPONED)
-    planned = next(e for e in car.events if e.evaluation.status_reason == "known_after_deploy")
+    planned = next(e for e in car.events_if_listed if e.evaluation.status_reason == "known_after_deploy")
     evaluation = planned.evaluation.model_copy(
         update={
             "stage": Stage.POST_VERIFY,
@@ -237,16 +238,16 @@ def _settling_event(status: str, reason: str | None) -> AssuranceEvent:
 def test_an_evaluation_about_a_resource_at_post_verify_settles_a_postponed_check() -> None:
     car = CAR.model_validate(POSTPONED)
     assert settles_a_postponed_check(_settling_event("not_evaluated", "evaluator_unavailable"))
-    assert not any(settles_a_postponed_check(event) for event in car.events)
+    assert not any(settles_a_postponed_check(event) for event in car.events_if_listed)
 
 
 def test_a_check_settled_where_no_evaluator_could_run_stays_not_evaluated() -> None:
     car = CAR.model_validate(POSTPONED)
     settled = car.model_copy(
-        update={"events": [*car.events, _settling_event("not_evaluated", "evaluator_unavailable")]}
+        update={"events": [*car.listed_events, _settling_event("not_evaluated", "evaluator_unavailable")]}
     )
     check_postponed_checks(settled)
-    passed = car.model_copy(update={"events": [*car.events, _settling_event("pass", None)]})
+    passed = car.model_copy(update={"events": [*car.listed_events, _settling_event("pass", None)]})
     with pytest.raises(ValueError, match="settles, once, a check the plan stage postponed"):
         check_postponed_checks(passed)
 
@@ -263,7 +264,7 @@ def test_a_record_that_reached_post_verify_settles_its_postponed_check_and_lists
     car = CAR.model_validate(SETTLED)
     plan = car.stages[Stage.PLAN]
     assert plan.postponed_checks is not None and len(plan.postponed_checks) == 1
-    settling = [event for event in car.events if settles_a_postponed_check(event)]
+    settling = [event for event in car.events_if_listed if settles_a_postponed_check(event)]
     assert [(event.assertion.id, event.evaluation.status) for event in settling] == [
         ("ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET", "pass")
     ]

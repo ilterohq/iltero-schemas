@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import copy
 import json
-from functools import cache
 from typing import Any
 
 import pytest
@@ -12,8 +11,8 @@ from pydantic import ValidationError
 
 from iltero_schemas.change_types import ACTIVITIES, CHANGE_TYPES, IAC_RUNTIME_CHECK, IacRuntimeCheck
 from iltero_schemas.change_types.iac.runtime_check import (
-    MAX_RUNTIME_EVENTS,
-    runtime_events_problem,
+    MAX_RUNTIME_RESOLUTIONS,
+    runtime_cut_short_problem,
     runtime_resolutions_problem,
 )
 from iltero_schemas.models.common.assertion import Stage, TargetKind
@@ -21,15 +20,12 @@ from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_OF, CHECKED_CONTENT_KIND_OF
 from iltero_schemas.models.common.checked_content import CheckedDeployedResources, checked_deployed_resources
 from iltero_schemas.models.common.coverage import SubjectsInScope, Truncated
-from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.fields import MOST_STAGES_OF_AN_ACTIVITY
 from iltero_schemas.models.common.stages import scope_counted_from
-from iltero_schemas.models.iac.runtime_cut_short import CUT_SHORT_REASON
-from iltero_schemas.models.iac.runtime_resolutions import BOTH_CUT_SHORT_REASON, RESOLUTIONS_CUT_SHORT_REASON
+from iltero_schemas.models.iac.runtime_resolutions import RESOLUTIONS_CUT_SHORT_REASON
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_reports import vector_report
-from tests.common.test_models_event import _at
 from tests.conftest import VECTORS
 from tests.server_runs import verify_es256
 
@@ -115,62 +111,29 @@ def test_a_run_the_server_opened_names_the_environment_it_read_and_a_run_the_too
     assert CAR.model_validate(local).subject.environment is None
 
 
-@cache
-def _runtime_event() -> AssuranceEvent:
-    return AssuranceEvent.model_validate(_at("runtime"))
-
-
-def _event(status: str, assertion_id: str, subject_key: str) -> AssuranceEvent:
-    """An evaluation at the runtime stage, with what the order of a stage cut short reads."""
-    event = _runtime_event()
-    return event.model_copy(
-        update={
-            "assertion": event.assertion.model_copy(update={"id": assertion_id}),
-            "subject": event.subject.model_copy(update={"key": subject_key}),
-            "evaluation": event.evaluation.model_copy(update={"status": status}),
-        }
-    )
-
-
-def _in_the_order_of_a_cut_short_stage(count: int) -> list[AssuranceEvent]:
-    """``count`` evaluations: the first two fail, the others pass, each in the order a stage cut short keeps."""
-    return [
-        _event("fail" if index < 2 else "pass", f"ILT.IAC.RESOURCE.VEC.CHECK{index:06d}", "sha256:" + "a" * 64)
-        for index in range(count)
-    ]
-
-
-def _cut_short(limit: int = MAX_RUNTIME_EVENTS, reason: str = CUT_SHORT_REASON) -> Truncated:
-    return Truncated(value=True, limit=limit, reason=reason)
-
-
 NOT_CUT_SHORT = Truncated(value=False, limit=None, reason=None)
 
 
-def test_a_runtime_stage_that_lists_more_evaluations_than_the_limit_is_refused() -> None:
-    events = _in_the_order_of_a_cut_short_stage(MAX_RUNTIME_EVENTS + 1)
-    assert (
-        runtime_events_problem(events, NOT_CUT_SHORT)
-        == f"a runtime stage lists at most {MAX_RUNTIME_EVENTS} evaluations"
-    )
-    assert (
-        runtime_events_problem(events, _cut_short())
-        == f"a runtime stage lists at most {MAX_RUNTIME_EVENTS} evaluations"
-    )
+def _cut_short(limit: int = MAX_RUNTIME_RESOLUTIONS, reason: str = RESOLUTIONS_CUT_SHORT_REASON) -> Truncated:
+    return Truncated(value=True, limit=limit, reason=reason)
 
 
-def test_a_runtime_stage_cut_short_lists_exactly_the_limit_of_evaluations() -> None:
-    events = _in_the_order_of_a_cut_short_stage(MAX_RUNTIME_EVENTS)
-    assert runtime_events_problem(events, _cut_short()) is None
-    assert runtime_events_problem(events, NOT_CUT_SHORT) is None
-    below = "lists exactly 50000 evaluations, its limit"
-    assert "names its limit, 50000" in str(runtime_events_problem(events[:-1], _cut_short(MAX_RUNTIME_EVENTS - 1)))
-    assert below in str(runtime_events_problem(events[:-1], _cut_short()))
-    assert "names one of the reasons" in str(runtime_events_problem(events, _cut_short(reason="sampled")))
+def test_a_runtime_stage_is_cut_short_only_for_its_resolutions_and_at_the_limit() -> None:
+    assert runtime_cut_short_problem(NOT_CUT_SHORT) is None
+    assert runtime_cut_short_problem(_cut_short()) is None
+    assert "names its limit" in str(runtime_cut_short_problem(_cut_short(limit=MAX_RUNTIME_RESOLUTIONS - 1)))
+    assert "names the reason resolutions_over_the_limit" in str(runtime_cut_short_problem(_cut_short(reason="sampled")))
+    assert "exactly when it was" in str(runtime_cut_short_problem(Truncated(value=False, limit=5, reason=None)))
 
 
-def test_the_limit_of_a_runtime_stage_is_below_the_most_events_a_record_holds() -> None:
-    assert MAX_RUNTIME_EVENTS < CAR.model_fields["events"].metadata[0].max_length
+def test_a_runtime_stage_is_never_cut_short_for_its_evaluations() -> None:
+    """The evaluations are in the files the body lists, so no reason names them as cut short."""
+    for reason in ("evaluations_over_the_limit", "evaluations_and_resolutions_over_the_limit"):
+        assert runtime_cut_short_problem(_cut_short(reason=reason)) is not None
+
+
+def test_the_limit_of_a_runtime_stage_is_below_the_most_resolutions_a_record_holds() -> None:
+    assert MAX_RUNTIME_RESOLUTIONS < IacRuntimeCheck.model_fields["resolutions"].metadata[0].max_length + 1
 
 
 def test_a_runtime_stage_claims_its_report_of_deployed_resources_with_zero_or_many_evaluations() -> None:
@@ -180,7 +143,7 @@ def test_a_runtime_stage_claims_its_report_of_deployed_resources_with_zero_or_ma
     assert dict(IAC_RUNTIME_CHECK.scanner_reports_results(car, files)) == claimed
     tracked = CAR.model_validate(_document(TRACKED))
     tracked_files = reader_kept_files(_document(TRACKED), kept_files_of(TRACKED))
-    assert len(tracked.events) == 2
+    assert isinstance(tracked.change, IacRuntimeCheck) and tracked.change.evaluations.count == 2
     assert dict(IAC_RUNTIME_CHECK.scanner_reports_results(tracked, tracked_files)) == claimed
 
 
@@ -258,42 +221,20 @@ def test_a_runtime_stage_in_a_record_of_a_change_that_applies_a_plan_is_refused(
 
 
 def test_a_runtime_stage_counts_the_resources_that_resolve_to_its_unit_and_lists_each() -> None:
-    assert runtime_resolutions_problem(0, NOT_CUT_SHORT, 0, 0) is None
-    assert "counts the resources that resolve to its unit" in str(runtime_resolutions_problem(0, NOT_CUT_SHORT, 1, 0))
+    assert runtime_resolutions_problem(0, NOT_CUT_SHORT, 0) is None
+    assert "counts the resources that resolve to its unit" in str(runtime_resolutions_problem(0, NOT_CUT_SHORT, 1))
 
 
 def test_a_runtime_stage_whose_resolutions_were_cut_short_lists_the_limit_and_counts_more() -> None:
-    cut = _cut_short(reason=RESOLUTIONS_CUT_SHORT_REASON)
-    assert runtime_resolutions_problem(MAX_RUNTIME_EVENTS, cut, MAX_RUNTIME_EVENTS + 1, 0) is None
+    cut = _cut_short()
+    assert runtime_resolutions_problem(MAX_RUNTIME_RESOLUTIONS, cut, MAX_RUNTIME_RESOLUTIONS + 1) is None
     for listed, limit, counted in (
-        (MAX_RUNTIME_EVENTS - 1, MAX_RUNTIME_EVENTS, MAX_RUNTIME_EVENTS + 1),
-        (MAX_RUNTIME_EVENTS, MAX_RUNTIME_EVENTS - 1, MAX_RUNTIME_EVENTS + 1),
-        (MAX_RUNTIME_EVENTS, MAX_RUNTIME_EVENTS, MAX_RUNTIME_EVENTS),
+        (MAX_RUNTIME_RESOLUTIONS - 1, MAX_RUNTIME_RESOLUTIONS, MAX_RUNTIME_RESOLUTIONS + 1),
+        (MAX_RUNTIME_RESOLUTIONS, MAX_RUNTIME_RESOLUTIONS - 1, MAX_RUNTIME_RESOLUTIONS + 1),
+        (MAX_RUNTIME_RESOLUTIONS, MAX_RUNTIME_RESOLUTIONS, MAX_RUNTIME_RESOLUTIONS),
     ):
-        problem = runtime_resolutions_problem(listed, _cut_short(limit, RESOLUTIONS_CUT_SHORT_REASON), counted, 0)
+        problem = runtime_resolutions_problem(listed, _cut_short(limit), counted)
         assert "cut short lists exactly" in str(problem)
-
-
-def test_one_marker_names_both_lists_exactly_when_both_reach_the_limit() -> None:
-    over = MAX_RUNTIME_EVENTS + 1
-    both = _cut_short(reason=BOTH_CUT_SHORT_REASON)
-    assert runtime_resolutions_problem(MAX_RUNTIME_EVENTS, both, over, MAX_RUNTIME_EVENTS) is None
-    resolutions_only = _cut_short(reason=RESOLUTIONS_CUT_SHORT_REASON)
-    for marker, events in ((both, 0), (resolutions_only, MAX_RUNTIME_EVENTS)):
-        problem = runtime_resolutions_problem(MAX_RUNTIME_EVENTS, marker, over, events)
-        assert "names its evaluations too exactly when it lists as many evaluations" in str(problem)
-
-
-def test_a_stage_cut_short_for_its_resolutions_alone_lists_fewer_evaluations_than_its_limit() -> None:
-    assert runtime_events_problem([], _cut_short(reason=RESOLUTIONS_CUT_SHORT_REASON)) is None
-    assert runtime_events_problem([], _cut_short(reason=BOTH_CUT_SHORT_REASON)) is not None
-
-
-def test_a_runtime_stage_is_not_held_to_a_separate_order_of_its_evaluations() -> None:
-    """The order of its evaluations is the one every stage lists them in (``models.common.event_order``)."""
-    events = _in_the_order_of_a_cut_short_stage(MAX_RUNTIME_EVENTS)
-    for marker in (NOT_CUT_SHORT, _cut_short(), _cut_short(reason=BOTH_CUT_SHORT_REASON)):
-        assert runtime_events_problem(events[::-1], marker) is None
 
 
 def _read(read_at: str) -> dict[str, Any]:

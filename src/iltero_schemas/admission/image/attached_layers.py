@@ -29,7 +29,7 @@ from iltero_schemas.change_types.image.build import ImageBuild
 from iltero_schemas.models.common.accepted_record import AcceptedRecord
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR
-from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.kept_files import NO_EVALUATION_FILES, KeptFiles
 from iltero_schemas.models.common.run_statement import StageStatement
 from iltero_schemas.models.common.sent_documents import RECORD_LIMITS, SentDocumentError, read_sent_document
 from iltero_schemas.models.image.attached_build_record import LayerRef
@@ -64,6 +64,7 @@ NO_KEPT_FILES: Final = KeptFiles(
     package_counts={},
     vulnerability_database_metadata={},
     image_indexes={},
+    evaluation_files=NO_EVALUATION_FILES,
 )
 LAYER_SENTENCES: Final[Mapping[AttachedLayersReason, str]] = {
     "record_unreadable": "the attached record is not the layer it names, or is not a record",

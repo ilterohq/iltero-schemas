@@ -60,6 +60,7 @@ def problems_of(case: dict[str, Any]) -> list[list[str]]:
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
     )
     return [list(problem) for problem in post_verify_identities_problems(car, car.change, files)]
 

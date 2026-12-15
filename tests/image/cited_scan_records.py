@@ -178,6 +178,7 @@ def deploy_files(*, inputs: dict[str, bytes] | None = None, **changed: dict[str,
         "package_counts": {digest(COUNTS): COUNTS},
         "vulnerability_database_metadata": {},
         "image_indexes": {},
+        "evaluation_files": {},
     }
     return KeptFiles(**{**kept, **changed})
 
@@ -197,10 +198,14 @@ def with_kept_input(car: CAR, part: Any) -> tuple[CAR, dict[str, bytes]]:
     }
     context.update(evaluations=[], approvals=[], vulnerability_findings=part)
     data = canonical_bytes(context)
-    index = next(i for i, event in enumerate(car.events) if event.evaluation.stage is Stage.PRE_DEPLOY)
-    event = car.events[index]
+    index = next(i for i, event in enumerate(car.events_if_listed) if event.evaluation.stage is Stage.PRE_DEPLOY)
+    event = car.events_if_listed[index]
     provenance = event.provenance.model_copy(update={"input_digest": digest(data)})
-    events = [*car.events[:index], event.model_copy(update={"provenance": provenance}), *car.events[index + 1 :]]
+    events = [
+        *car.events_if_listed[:index],
+        event.model_copy(update={"provenance": provenance}),
+        *car.events_if_listed[index + 1 :],
+    ]
     return car.model_copy(update={"events": events}), {digest(data): data}
 
 

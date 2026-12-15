@@ -33,7 +33,9 @@ RECORDS = [
 def _pre_deploy(name: str) -> tuple[CAR, dict[str, Any]]:
     """The record ``name`` and the canonical JSON of the input its first pre-deploy evaluation names."""
     car = CAR.model_validate(json.loads((VECTORS / "records" / f"{name}.json").read_text(encoding="utf-8")))
-    event = next(e for e in car.events if e.evaluation.stage.value == "pre_deploy" and e.provenance.input_digest)
+    event = next(
+        e for e in car.events_if_listed if e.evaluation.stage.value == "pre_deploy" and e.provenance.input_digest
+    )
     named = event.provenance.input_digest
     assert named is not None
     read = read_kept_input_document(kept_files_by_digest(name)[named], named)

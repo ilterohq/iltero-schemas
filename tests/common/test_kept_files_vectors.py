@@ -63,7 +63,8 @@ def test_every_check_a_reader_makes_holds_for_a_record_whose_kept_files_the_vect
     # Only a record whose every evaluation found no subject in scope, or stands on a scanner's report (which is no kept
     # input), names no input.
     assert named or all(
-        event.provenance.input_digest is None or event.provenance.scanner_checks is not None for event in record.events
+        event.provenance.input_digest is None or event.provenance.scanner_checks is not None
+        for event in record.events_if_listed
     )
     if set(kept) == every_file:
         assert named | served <= set(kept)
@@ -180,7 +181,7 @@ def valid_case_reader_files(document: dict[str, Any], by_path: Mapping[str, byte
     files = reader_kept_files(document, by_path)
     named = {
         event.provenance.input_digest
-        for event in record.events
+        for event in record.events_if_listed
         if event.provenance.input_digest is not None and event.provenance.scanner_checks is None
     }
     served = {stage.served_exceptions.digest for stage in record.stages.values() if stage.served_exceptions is not None}

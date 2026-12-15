@@ -319,7 +319,7 @@ def _state_problems(car: CAR) -> list[tuple[str, str]]:
     if stage is not None and any(isinstance(gap, StateNotReadGap) for gap in stage.coverage.gaps) != not_read:
         where, what = "stages.post_deploy.coverage.gaps", "does not match change.deployment.apply.state"
         problems.append((where, f"{what}: one state-not-read gap exactly when the state after the apply was not read"))
-    for index, event in enumerate(car.events):
+    for index, event in enumerate(car.listed_events):
         reason = event.evaluation.status_reason
         if reason == STATE_REASON and (not not_read or event.evaluation.stage is not Stage.POST_DEPLOY):
             problems.append(state_not_read_reason_problem(index))

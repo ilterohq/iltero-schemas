@@ -162,10 +162,10 @@ def difference_cases() -> list[dict[str, Any]]:
         car = _record_of(case)
         groups = all_evaluation_batches(car)
         order = [index for group in groups for index in group]
-        outcomes = [_stated(car.events[index]) for index in order]
+        outcomes = [_stated(car.events_if_listed[index]) for index in order]
         for change in case["changes"]:
             position = change["position"]
-            outcomes[position] = _changed(outcomes[position], change, car.events[order[position]])
+            outcomes[position] = _changed(outcomes[position], change, car.events_if_listed[order[position]])
         given = outcomes[:-1] if case.get("leave_out_the_last_outcome") else outcomes
         written = [{**_written(each.outcome), "beyond_runner_limits": each.beyond_runner_limits} for each in given]
         result: dict[str, Any] = {"decided_again": order, "groups": groups, "outcomes": written}
@@ -181,7 +181,7 @@ def difference_cases() -> list[dict[str, Any]]:
 
 def _event(named: Mapping[str, Any]) -> AssuranceEvent:
     car = CAR.model_validate(json.loads((VECTORS / "records" / named["vector"]).read_bytes()))
-    event: AssuranceEvent = car.events[int(named["event"])]
+    event: AssuranceEvent = car.events_if_listed[int(named["event"])]
     return event
 
 

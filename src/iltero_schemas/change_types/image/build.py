@@ -270,13 +270,13 @@ def _check_served_by(car: CAR, build: ImageBuild) -> None:
     unknown for want of the build commit, or of the server's reply."""
     opened_by = car.run.opened_by
     expected_source = "server" if opened_by == "server" else "none"
-    if any(event.provenance.served_by != expected_source for event in car.events):
+    if any(event.provenance.served_by != expected_source for event in car.listed_events):
         raise ValueError(
             f"every evaluation of a build whose run was opened by {opened_by} names served_by {expected_source}"
         )
     if expected_source == "none" and _sent_to_server(build):
         raise ValueError("a run the tool opened sent the server no attestation")
-    provenance = [event for event in car.events if event.assertion.id == SIGNED_PROVENANCE_MATCHES_RUN_ID]
+    provenance = [event for event in car.listed_events if event.assertion.id == SIGNED_PROVENANCE_MATCHES_RUN_ID]
     if expected_source == "none" and any(
         event.evaluation.status in ("pass", "fail", "not_applicable")
         or (event.evaluation.status == "unknown" and event.evaluation.status_reason != "not_supplied_by_the_server")
@@ -300,7 +300,7 @@ def _check_served_by(car: CAR, build: ImageBuild) -> None:
     if any(
         event.evaluation.status in ("pass", "fail")
         or (event.evaluation.status == "unknown" and event.evaluation.status_reason != reason)
-        for event in car.events
+        for event in car.listed_events
         if event.assertion.id == BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID
     ):
         raise ValueError(

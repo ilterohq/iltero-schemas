@@ -26,7 +26,7 @@ def iac_project_exception_results(car: CAR, files: KeptFiles) -> ProjectExceptio
     holding: dict[tuple[VerificationState, str], None] = {}
     if any(
         isinstance(event.provenance.evaluator, ScannerEvaluator) and event.provenance.evaluator.local_exception
-        for event in car.events
+        for event in car.events_if_listed
     ):
         holding[("claimed_by_record", "project_exception_relied_on")] = None
     elif any(record.scanners is not None and record.scanners.local_exceptions for record in car.stages.values()):

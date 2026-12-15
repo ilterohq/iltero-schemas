@@ -57,6 +57,7 @@ def _served_problems(record: dict[str, Any], kept: dict[str, bytes]) -> list[tup
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
     )
     return served_exception_problems(car, files)
 

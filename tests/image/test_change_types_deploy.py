@@ -70,7 +70,7 @@ def test_the_change_digest_of_a_deploy_is_of_its_image_in_its_unit_and_environme
 def test_a_local_deploy_names_no_build_and_its_reading_matches_the_deployed_image() -> None:
     car = CAR.model_validate(DEPLOY)
     assert isinstance(car.change, ImageDeploy) and car.change.build is None and car.all_expected_stages_reported
-    statuses = {event.assertion.id: event.evaluation.status for event in car.events}
+    statuses = {event.assertion.id: event.evaluation.status for event in car.events_if_listed}
     assert (
         statuses[REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID] == statuses[RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID] == "pass"
     )

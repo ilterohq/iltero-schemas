@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 def _unmet_requirement(car: CAR) -> str | None:
     """The detail of the first stage whose required group of scanners gave only gaps for a check, or None."""
     for stage, record in car.stages.items():
-        events = [event for event in car.events if event.evaluation.stage == stage]
+        events = [event for event in car.listed_events if event.evaluation.stage == stage]
         unmet = unmet_scanner_requirement(events, scanner_requirements=stage_scanner_requirements(record))
         if unmet is not None:
             scanners = ", ".join(sorted(unmet))

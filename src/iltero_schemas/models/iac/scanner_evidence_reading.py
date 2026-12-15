@@ -157,8 +157,10 @@ def subject_problem(
     checks: ScannerChecks,
     given: tuple[int, AssuranceEvent, ScannerEvaluator],
     verdict: ScannerVerdict,
+    place: str = "events",
 ) -> tuple[str, str] | None:
-    """How one subject's evaluation from ``checks.tool``'s results differs from what the kept files give it."""
+    """How one subject's evaluation from ``checks.tool``'s results differs from what the kept files give it; ``place``
+    is where the evaluations are in the record: its events, or for a runtime check its evaluations."""
     index, event, scanner = given
     named = event.provenance.scanner_checks
     issue: tuple[str, str] | None
@@ -170,4 +172,4 @@ def subject_problem(
         )
     else:
         issue = scanner_checks_problem(event, scanner, (entry, checks)) or event_problem(event, scanner, verdict)
-    return None if issue is None else (f"events.{index}.{issue[0]}", issue[1])
+    return None if issue is None else (f"{place}.{index}.{issue[0]}", issue[1])

@@ -45,7 +45,6 @@ from iltero_schemas.models.iac.identity_resolution import (
     resolve_cloud_identity,
 )
 from iltero_schemas.models.iac.resource_identities import KIND, ResourceIdentities
-from iltero_schemas.models.iac.runtime_cut_short import cut_short_order
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerChecks
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
 from iltero_schemas.models.iac.scanner_verdicts import deployed_resource_verdicts, scanner_verdicts
@@ -115,7 +114,7 @@ def change_of_context(context: object, path: str) -> AssuranceContext:
 
 def _input_and_event(named: dict[str, Any]) -> tuple[AssuranceContext, Any]:
     car = CAR.model_validate(json.loads((VECTORS / "records" / named["vector"]).read_bytes()))
-    event = car.events[named["event"]]
+    event = car.listed_events[named["event"]]
     input_digest = event.provenance.input_digest
     kept = kept_files_by_digest(named["vector"].removesuffix(".json"))[str(input_digest)]
     context = read_kept_input(kept, str(input_digest))
@@ -386,36 +385,6 @@ def check_scanner_verdicts() -> None:
             ScannerChecks.model_validate(case["scanner_checks"]), ScannerObservations.model_validate(raw), [identity]
         )[identity_key(identity)]
         require((found.status, found.status_reason) == (case["status"], case["status_reason"]), path)
-
-
-def check_runtime_cut_short_order() -> None:
-    """The order a runtime stage cut short keeps its evaluations in, over the runtime events of a sample record."""
-    record = CAR.model_validate(read_vector("records", "iac", "local_run_runtime_check.json"))
-    base = next(event for event in record.events if event.evaluation.stage.value == "runtime")
-    # An evaluation by the policy evaluator, from a sample record that ran one: the order reads its engine and digest.
-    evaluated = CAR.model_validate(read_vector("records", "iac", "local_run.json"))
-    evaluator_of = next(e.provenance.evaluator for e in evaluated.events if e.provenance.evaluator is not None)
-
-    def event_of(description: dict[str, Any]) -> AssuranceEvent:
-        named = description["evaluator"]
-        evaluator = None
-        if named is not None:
-            evaluator = evaluator_of.model_copy(
-                update={"engine": named["engine"], "version": named["version"], "digest": named["digest"]}
-            )
-        return base.model_copy(
-            update={
-                "assertion": base.assertion.model_copy(update={"id": description["assertion_id"]}),
-                "subject": base.subject.model_copy(update={"key": description["subject_key"]}),
-                "evaluation": base.evaluation.model_copy(update={"status": description["status"]}),
-                "provenance": base.provenance.model_copy(update={"evaluator": evaluator}),
-            }
-        )
-
-    for path, case in cases("runtime_cut_short_order", key="cases"):
-        named = {each["name"]: event_of(each) for each in case["events"]}
-        kept = sorted(named, key=lambda name: cut_short_order(named[name]))
-        require(kept == case["kept_order"], path)
 
 
 def check_assertion_applicability() -> None:

@@ -65,7 +65,7 @@ def test_the_verified_detail_counts_what_was_and_was_not_decided_again() -> None
 def test_an_error_is_among_the_evaluations_decided_again() -> None:
     case = run_statement_case(ENDED_BADLY)
     car = case_record(case)
-    statuses = {event.evaluation.status for event in car.events}
+    statuses = {event.evaluation.status for event in car.events_if_listed}
     assert "error" in statuses
     assert len(decided_again_order(car)) == 10
     decided = policy_results_held(car, _statement_of(ENDED_BADLY), _digest(car))

@@ -67,7 +67,7 @@ def check_event_order(car: CAR) -> None:
     """Raise ``ValueError`` unless each stage holds one version and one document of each assertion and lists its
     evaluations in the order of ``event_order``."""
     for stage in car.stages:
-        events = [event for event in car.events if event.evaluation.stage is stage]
+        events = [event for event in car.events_if_listed if event.evaluation.stage is stage]
         for problem in (one_version_of_each_assertion_problem(events), events_order_problem(events)):
             if problem is not None:
                 raise ValueError(f"the {stage.value} stage: {problem}")

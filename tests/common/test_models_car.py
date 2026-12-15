@@ -55,7 +55,7 @@ def test_a_record_a_run_wrote_validates() -> None:
     car = CAR.model_validate(RECORD)
     assert car.run.opened_by == "local" and car.all_expected_stages_reported is False
     assert iac_change(car).plan.tool == "terraform"
-    assert len(car.events) == car.coverage.evaluations == 5
+    assert len(car.events_if_listed) == car.coverage.evaluations == 5
     assert car.evidence_refs and all(not ref.path.startswith("/") for ref in car.evidence_refs)
 
 

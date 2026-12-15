@@ -167,31 +167,19 @@ def test_an_event_naming_another_source_digest_than_the_signed_manifest_is_liste
 
 
 def test_events_that_name_no_bundle_are_held_to_their_stages_manifest() -> None:
+    """A runtime check's check row names the assertion its evaluations are of, and is held to the stage's manifest."""
     prowler = _case("scanner_event_naming_another_document_digest_than_its_signed_manifest")
-    # A stage holds one document of an assertion, so the case names the other document for both of its events.
-    assert problems_of(prowler) == [
-        ["events.0.assertion.digest", ANOTHER_MANIFEST_ENTRY],
-        ["events.1.assertion.digest", ANOTHER_MANIFEST_ENTRY],
-    ]
-    no_evaluator = {
-        **prowler,
-        "vector": "iac/tracked_run_runtime_check_missed_instance.json",
-        "set": {"/events/0/assertion/digest": prowler["set"]["/events/0/assertion/digest"]},
-    }
-    assert problems_of(no_evaluator) == [["events.0.assertion.digest", ANOTHER_MANIFEST_ENTRY]]
+    assert problems_of(prowler) == [["change.evaluations.checks.0.assertion.digest", ANOTHER_MANIFEST_ENTRY]]
 
 
 def test_a_scanner_event_whose_assertion_the_signed_manifest_does_not_list_is_listed() -> None:
     name = "scanner_event_whose_assertion_its_signed_manifest_does_not_list"
-    assert problems_of(_case(name)) == [
-        ["events.0.assertion.id", ASSERTION_NOT_IN_THE_MANIFEST],
-        ["events.1.assertion.id", ASSERTION_NOT_IN_THE_MANIFEST],
-    ]
+    assert problems_of(_case(name)) == [["change.evaluations.checks.0.assertion.id", ASSERTION_NOT_IN_THE_MANIFEST]]
 
 
 def test_an_event_no_evaluator_ran_whose_assertion_the_signed_manifest_does_not_list_is_listed() -> None:
     name = "event_no_evaluator_ran_whose_assertion_its_signed_manifest_does_not_list"
-    assert problems_of(_case(name)) == [["events.0.assertion.id", ASSERTION_NOT_IN_THE_MANIFEST]]
+    assert problems_of(_case(name)) == [["change.evaluations.checks.0.assertion.id", ASSERTION_NOT_IN_THE_MANIFEST]]
 
 
 def test_a_manifest_entry_naming_another_digest_than_its_module_is_a_bundle_problem() -> None:

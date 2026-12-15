@@ -36,7 +36,7 @@ VECTOR_FILES = sorted(
     if path.name != "digests.json" and BAD_ON_PURPOSE_FOLDER not in path.relative_to(VECTORS).parts
 )
 # The number of served mapping entries the vectors name; a vector that adds or drops one changes it here.
-SERVED_ENTRIES = 25
+SERVED_ENTRIES = 24
 
 
 def _verifies(key_id: str, mapping_digest: str, signature: str) -> bool:

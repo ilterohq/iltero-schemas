@@ -57,7 +57,7 @@ def _statuses(name: str) -> dict[str, tuple[str, str | None]]:
     car = case_record({"record": name})
     return {
         event.assertion.id.rsplit(".", 1)[1]: (event.evaluation.status, event.evaluation.status_reason)
-        for event in car.events
+        for event in car.events_if_listed
     }
 
 

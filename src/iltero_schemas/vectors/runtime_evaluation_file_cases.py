@@ -1,9 +1,8 @@
 """The cases of the numbered files of a runtime check's evaluations: what ``cases.json`` of each folder gives for the
 case its ``inputs.json`` writes, and the sample files made from the runtime check records.
 
-- ``runtime_evaluation_files/``: one file for each record of a runtime check, holding the record's evaluations in short
-  form (``short_evaluation_of``), numbered 1, in the order the record lists them. Each names the run, unit and reading
-  of its record.
+- ``runtime_evaluation_files/``: the first evaluation file of each record of a runtime check, as the record's sample
+  kept files hold it. Each names the run, unit and reading of its record, and the digest of the record's check rows.
 - ``runtime_evaluation_files_invalid/``: a case names a file above (``vector``), the changes made to it (``set`` and
   ``remove``, JSON Pointers), how its bytes are written (``bytes``: ``canonical``, or ``indented`` for a reader that
   would write them differently), the digest the record names for it (``named_digest``: ``own``, or ``another`` file's),
@@ -36,8 +35,6 @@ from dataclasses import replace
 from typing import Any
 
 from iltero_schemas.canonical import canonical_bytes, digest
-from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.checked_content import CheckedDeployedResources
 from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.numbered_files import (
     ABSENT,
@@ -57,8 +54,8 @@ from iltero_schemas.models.iac.runtime_evaluation_files import (
     EVALUATION_FILES,
     RuntimeEvaluation,
     RuntimeSubject,
+    evaluation_file_path,
     evaluation_files_identity,
-    short_evaluation_of,
 )
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import remove_pointer, set_pointer
@@ -69,6 +66,8 @@ SAMPLE_UNIT = "app"
 PLACEHOLDER_ACCOUNT = "1111" + "2222" + "3333"
 ARN_START = "arn:" + "aws:"
 SAMPLE_READING_DIGEST = digest(b"reading")
+# The digest of the check rows the generated files say they belong to.
+SAMPLE_CHECKS_DIGEST = digest(b"checks")
 GENERATED_ASSERTION = "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC"
 FILES = "runtime_evaluation_files"
 INVALID_FILES = "runtime_evaluation_files_invalid"
@@ -82,28 +81,17 @@ def inputs_of(folder: str) -> list[dict[str, Any]]:
 
 
 def sample_files() -> dict[str, dict[str, Any]]:
-    """The sample file of each runtime check record under ``vectors/records/iac``, by file name: the record's
-    evaluations in short form, numbered 1."""
+    """The first evaluation file each runtime check record under ``vectors/records/iac`` keeps, by the record's file
+    name, as its sample file under ``vectors/kept_files/iac`` holds it."""
     files: dict[str, dict[str, Any]] = {}
-    folder = VECTORS / "records" / "iac"
-    for path in sorted(folder.iterdir(), key=lambda each: each.name):
+    for path in sorted((VECTORS / "records" / "iac").iterdir(), key=lambda each: each.name):
         if "runtime_check" not in path.name:
             continue
-        record = CAR.model_validate_json(path.read_bytes(), context={SKIP_INTEGRITY_CHECKS: True})
-        if not record.events:
-            continue
-        first = record.events[0]
-        content = first.provenance.checked_content
-        if not isinstance(content, CheckedDeployedResources):
-            raise TypeError("a runtime check's evaluations check the deployed resources")
-        identity = evaluation_files_identity(first.provenance.run.id, record.unit, content.reading_digest)
-        files[path.name] = {
-            "apiVersion": "iltero.com/v1",
-            "kind": EVALUATION_FILES.kind,
-            **identity,
-            "number": 1,
-            "evaluations": [EVALUATION_FILES.dump(short_evaluation_of(event)) for event in record.events],
-        }
+        record = json.loads(path.read_bytes())
+        kept = json.loads((VECTORS / "kept_files" / "iac" / path.name).read_bytes())["files"]
+        found = kept.get(evaluation_file_path(record["unit"], 1))
+        if found is not None:
+            files[path.name] = json.loads(found["text"])
     return files
 
 
@@ -131,7 +119,7 @@ def generated_evaluations(count: int) -> list[RuntimeEvaluation]:
 
 def sample_identity() -> dict[str, str]:
     """What the files of the generated evaluations say they share."""
-    return evaluation_files_identity(SAMPLE_RUN, SAMPLE_UNIT, SAMPLE_READING_DIGEST)
+    return evaluation_files_identity(SAMPLE_RUN, SAMPLE_UNIT, SAMPLE_READING_DIGEST, SAMPLE_CHECKS_DIGEST)
 
 
 def kind_under(case: Mapping[str, Any]) -> NumberedFileKind[RuntimeEvaluation]:
@@ -251,7 +239,7 @@ def invalid_file_case(case: Mapping[str, Any], files: Mapping[str, dict[str, Any
         named = digest(data)
     sample = files[case["vector"]]
     unit = case["reader_unit"] or sample["unit"]
-    identity = evaluation_files_identity(sample["run"], unit, sample["reading_digest"])
+    identity = evaluation_files_identity(sample["run"], unit, sample["reading_digest"], sample["checks_digest"])
     read = read_numbered_file(kind_under(case), identity, data, named, case["number"])
     problem = {"type": read.type, "message": read.message} if isinstance(read, FileProblem) else None
     return {**case, "problem": problem}

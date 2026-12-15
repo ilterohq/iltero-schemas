@@ -110,7 +110,7 @@ def test_every_policy_result_difference_vector_gives_its_differences(case: dict[
 
 def _input_and_event(named: dict[str, Any]) -> tuple[AssuranceContext, Any]:
     car = CAR.model_validate(json.loads((VECTORS / "records" / named["vector"]).read_bytes()))
-    event = car.events[named["event"]]
+    event = car.events_if_listed[named["event"]]
     digest = event.provenance.input_digest
     assert digest is not None
     context = read_kept_input(kept_files_by_digest(named["vector"].removesuffix(".json"))[digest], digest)

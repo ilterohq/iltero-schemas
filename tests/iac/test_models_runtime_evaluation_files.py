@@ -12,6 +12,7 @@ import pytest
 from pydantic import BaseModel, ValidationError
 
 from iltero_schemas.canonical import canonical_bytes
+from iltero_schemas.change_types import IacRuntimeCheck
 from iltero_schemas.models.common.assertion import ID_MAX_LENGTH
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.event import (
@@ -53,9 +54,13 @@ from iltero_schemas.models.iac.runtime_evaluation_files import (
     input_digest_of,
     short_evaluation_of,
 )
+from iltero_schemas.models.iac.runtime_evaluation_reading import read_evaluations
 from iltero_schemas.models.iac.scanner_check_mapping import MAX_RULE_IDS, RULE_ID_MAX_LENGTH
+from iltero_schemas.vectors.kept_files import kept_files_of
+from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.conftest import VECTORS
 
+CHECKS_DIGEST = "sha256:" + "c" * 64
 RECORDS = sorted((VECTORS / "records" / "iac").iterdir(), key=lambda path: path.name)
 RUNTIME_RECORDS = [path for path in RECORDS if "runtime_check" in path.name]
 UNIT = "app"
@@ -65,7 +70,12 @@ CLOUD = f"{ARN_START}rds:us-east-1:{ACCOUNT}:db:one"
 
 
 def _events(path: Any) -> list[AssuranceEvent]:
-    return CAR.model_validate_json(path.read_bytes(), context={SKIP_INTEGRITY_CHECKS: True}).events
+    """The evaluations of the record at ``path``: those its files give for a runtime check, else its events."""
+    car = CAR.model_validate_json(path.read_bytes(), context={SKIP_INTEGRITY_CHECKS: True})
+    if not isinstance(car.change, IacRuntimeCheck):
+        return car.events_if_listed
+    files = reader_kept_files(json.loads(path.read_bytes()), kept_files_of(f"iac/{path.stem}"))
+    return read_evaluations(car, car.change, files).events
 
 
 def _identities() -> list[Identity]:
@@ -148,7 +158,7 @@ def test_every_event_of_a_runtime_check_record_has_a_short_form_the_file_holds(p
     shorts = [short_evaluation_of(event) for event in events]
     first = events[0].provenance
     reading = first.checked_content.reading_digest  # type: ignore[union-attr]
-    identity = evaluation_files_identity(first.run.id, first.run.unit, reading)
+    identity = evaluation_files_identity(first.run.id, first.run.unit, reading, CHECKS_DIGEST)
     document = _document(identity, 1, shorts)
     file = RuntimeEvaluationFile.model_validate(document)
     assert file.evaluations == shorts
@@ -370,7 +380,9 @@ def test_a_subject_lists_its_local_identity_before_its_cloud_identity() -> None:
 
 
 def test_the_model_of_a_file_refuses_a_number_out_of_range_and_no_evaluation() -> None:
-    document = _document(evaluation_files_identity("run", UNIT, "sha256:" + "a" * 64), 1, [_evaluation()])
+    document = _document(
+        evaluation_files_identity("run", UNIT, "sha256:" + "a" * 64, CHECKS_DIGEST), 1, [_evaluation()]
+    )
     assert RuntimeEvaluationFile.model_validate(document)
     for number in (0, MAX_EVALUATION_FILES + 1):
         with pytest.raises(ValidationError):
@@ -382,14 +394,16 @@ def test_the_model_of_a_file_refuses_a_number_out_of_range_and_no_evaluation() -
 def test_the_evaluations_of_a_file_are_in_strictly_increasing_order() -> None:
     first = _evaluation()
     second = _without_subject(assertion_id="ILT.IAC.A.B.C")
-    identity = evaluation_files_identity("run", UNIT, "sha256:" + "a" * 64)
+    identity = evaluation_files_identity("run", UNIT, "sha256:" + "a" * 64, CHECKS_DIGEST)
     for evaluations in ([first, second], [first, first]):
         with pytest.raises(ValidationError, match="strictly increasing"):
             RuntimeEvaluationFile.model_validate(_document(identity, 1, evaluations))
 
 
 def test_a_file_names_no_key_it_does_not_have() -> None:
-    document = _document(evaluation_files_identity("run", UNIT, "sha256:" + "a" * 64), 1, [_evaluation()])
+    document = _document(
+        evaluation_files_identity("run", UNIT, "sha256:" + "a" * 64, CHECKS_DIGEST), 1, [_evaluation()]
+    )
     with pytest.raises(ValidationError):
         RuntimeEvaluationFile.model_validate({**document, "spare": 1})
 
@@ -437,7 +451,7 @@ def test_a_file_of_the_evaluations_with_the_most_values_is_within_the_limit_of_v
     evaluations = sorted(
         (_most_values_evaluation(index) for index in range(EVALUATIONS_PER_FILE)), key=lambda e: e.order_key
     )
-    identity = evaluation_files_identity("run", UNIT, "sha256:" + "a" * 64)
+    identity = evaluation_files_identity("run", UNIT, "sha256:" + "a" * 64, CHECKS_DIGEST)
     files = list(split_into_files(EVALUATION_FILES, identity, evaluations))
     assert [each.summary.count for each in files] == [EVALUATIONS_PER_FILE]
     assert within_json_shape(files[0].data, VALUES_PER_FILE)
@@ -458,7 +472,7 @@ def _letters(index: int) -> str:
 def test_a_file_of_the_longest_evaluations_is_cut_by_its_bytes_and_is_read_within_every_limit() -> None:
     longest = _longest_evaluation()
     one = len(canonical_bytes(EVALUATION_FILES.dump(longest)))
-    identity = evaluation_files_identity("run", UNIT, "sha256:" + "a" * 64)
+    identity = evaluation_files_identity("run", UNIT, "sha256:" + "a" * 64, CHECKS_DIGEST)
     fits = BYTES_PER_FILE // (one + 1)
     assert fits < EVALUATIONS_PER_FILE
     evaluations = [

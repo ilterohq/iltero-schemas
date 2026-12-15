@@ -151,7 +151,7 @@ def test_each_reason_counts_once_per_verdict_it_left_without_a_decision() -> Non
     """Two evaluators that each decided nothing, for their own reasons, give each reason one count; a decided verdict
     gives none."""
     document = json.loads((VECTORS / "records" / "iac" / "local_run_scanner_required.json").read_text(encoding="utf-8"))
-    events = CAR.model_validate(document).events
+    events = CAR.model_validate(document).listed_events
     assert no_decision_reason_counts(events, scanner_requirements=TRIVY) == {"scanner_not_run": 2}
     gap = next(e for e in events if e.evaluation.status_reason == "scanner_not_run")
     silent = gap.model_copy(
@@ -183,7 +183,7 @@ def test_a_required_checkovs_report_counting_results_it_does_not_list_leaves_a_p
 SCANNED = CAR.model_validate(json.loads((VECTORS / "records" / "iac" / "local_run_scanned.json").read_text("utf-8")))
 LOGS_EVENTS = [
     event
-    for event in SCANNED.events
+    for event in SCANNED.events_if_listed
     if event.assertion.id.endswith("S3.PUBLIC_ACCESS_BLOCKED") and event.subject.identities[0].value.endswith(".logs")
 ]
 

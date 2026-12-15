@@ -21,6 +21,7 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.scanners import ILTERO_CLI
 from iltero_schemas.models.common.stage_platform import check_one_platform_per_stage
+from iltero_schemas.models.iac.runtime_record_rows import row_events
 from iltero_schemas.models.iac.scanner_check_mapping import STAGE_INPUT_KINDS, TOOL_READS
 from iltero_schemas.models.iac.scanner_evaluator import SCANNER_NOT_RUN, ScannerEvaluator
 from iltero_schemas.scanner_check_mappings.iac.shipped import (
@@ -130,7 +131,8 @@ def check_scanner_results(car: CAR) -> None:
     for stage, record in car.stages.items():
         _check_stage_scanners(activity, stage, record)
     from_scanner: dict[Stage, list[AssuranceEvent]] = {}
-    for event in car.events:
+    # A runtime check's record lists no event: each check a scanner decided has a row that names it the same way.
+    for event in [*car.events_if_listed, *row_events(car)]:
         evaluator = event.provenance.evaluator
         if not isinstance(evaluator, ScannerEvaluator):
             continue

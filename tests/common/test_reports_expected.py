@@ -125,7 +125,7 @@ def _the_value_its_reason_rests_on_holds(car: CAR, property_name: str, state: st
     if reason == "project_exception_relied_on":
         assert any(
             isinstance(event.provenance.evaluator, ScannerEvaluator) and event.provenance.evaluator.local_exception
-            for event in car.events
+            for event in car.events_if_listed
         )
     if reason == "served_exceptions_not_relied_on":
         assert car.run.opened_by == "server"

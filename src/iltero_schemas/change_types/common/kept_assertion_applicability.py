@@ -24,6 +24,7 @@ from iltero_schemas.ast.parse import AssertionSyntaxError, parse_document
 from iltero_schemas.change_types.common.applicability import evaluates_assertion_at, evaluates_policy_entry_at
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.models.common.kept_assertions import ASSERTION_NOT_GIVEN, kept_assertion, kept_policy_entry
+from iltero_schemas.models.iac.runtime_record_rows import row_events
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
@@ -82,5 +83,12 @@ def kept_assertion_applicability_problems(car: CAR, files: KeptFiles) -> list[tu
     An event whose document is not given is also listed by the checks that read it for their own purpose
     (``kept_file_problems`` lists each pair once).
     """
-    found = ((index, _problem(car, event, files)) for index, event in enumerate(car.events))
-    return [(f"events.{index}.{problem[0]}", problem[1]) for index, problem in found if problem is not None]
+    found = ((index, _problem(car, event, files)) for index, event in enumerate(car.events_if_listed))
+    listed = [(f"events.{index}.{problem[0]}", problem[1]) for index, problem in found if problem is not None]
+    # A runtime check's record lists no event: each check's row names the assertion its evaluations are of.
+    rows = [(index, _problem(car, event, files)) for index, event in enumerate(row_events(car))]
+    return listed + [
+        (f"change.evaluations.checks.{index}.{problem[0]}", problem[1])
+        for index, problem in rows
+        if problem is not None
+    ]

@@ -23,14 +23,14 @@ if TYPE_CHECKING:
 
 def _results_read_server_held_parts(car: CAR, stage: Stage) -> bool:
     """Whether any of a stage's results read values from the server."""
-    return any(e.evaluation.stage is stage and e.provenance.served_by == "server" for e in car.events)
+    return any(e.evaluation.stage is stage and e.provenance.served_by == "server" for e in car.events_if_listed)
 
 
 def _inputs_carry_server_held_parts(car: CAR, stage: Stage) -> bool:
     """Whether any of a stage's evaluations ran over an input that carries the server's reply, supplied or not."""
     return any(
         e.evaluation.stage is stage and e.provenance.served_by is not None and e.provenance.input_digest is not None
-        for e in car.events
+        for e in car.events_if_listed
     )
 
 
@@ -87,7 +87,11 @@ def check_commit_review(car: CAR, activity: Activity, stage: Stage, record: Stag
         )
     if review is None:
         return
-    checks = [e.evaluation for e in car.events if e.evaluation.stage is stage and e.assertion.id == COMMITS_REVIEWED_ID]
+    checks = [
+        e.evaluation
+        for e in car.events_if_listed
+        if e.evaluation.stage is stage and e.assertion.id == COMMITS_REVIEWED_ID
+    ]
     if len(checks) > 1:
         raise ValueError(
             f"the {stage.value} stage evaluates {COMMITS_REVIEWED_ID} at most once, so it keeps one reading"

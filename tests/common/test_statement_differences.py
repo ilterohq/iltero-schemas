@@ -214,7 +214,7 @@ def test_a_differing_input_before_a_missing_one_still_leaves_the_ci_job_not_comp
     car, _ = record_of()
     last = max(
         event.provenance.input_digest
-        for event in car.events
+        for event in car.events_if_listed
         if event.evaluation.stage.value == "pre_deploy"
         and event.provenance.input_digest is not None
         and event.provenance.scanner_checks is None
@@ -301,7 +301,7 @@ def test_a_kept_input_naming_another_job_definition_than_the_signed_ci_job_diffe
     fails the record's source identity: that property rests on the input's verified source."""
     car, _ = record_of(DEPLOYED)
     kept = kept_files_by_digest(DEPLOYED)
-    named = {e.provenance.input_digest for e in car.events if e.evaluation.stage is Stage.PRE_DEPLOY}
+    named = {e.provenance.input_digest for e in car.events_if_listed if e.evaluation.stage is Stage.PRE_DEPLOY}
     inputs = dict(kept)
     document = car.model_dump(mode="json", by_alias=True)
     for old in sorted(d for d in named if d is not None):

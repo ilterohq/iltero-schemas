@@ -14616,7 +14616,7 @@
       }
     },
     "remove": [],
-    "message": "a runtime stage that was cut short names one of the reasons evaluations_over_the_limit, resolutions_over_the_limit and evaluations_and_resolutions_over_the_limit"
+    "message": "a runtime stage that was cut short names the reason resolutions_over_the_limit"
   },
   {
     "name": "runtime_stage_naming_a_limit_it_was_not_cut_at",
@@ -14643,113 +14643,6 @@
     },
     "remove": [],
     "message": "a runtime stage that was cut short names its limit, 50000"
-  },
-  {
-    "name": "runtime_evaluation_that_names_another_reading_than_the_stage_counted",
-    "vector": "iac/local_run_runtime_check.json",
-    "set": {
-      "/events/-": {
-        "assertion": {
-          "id": "ACME.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
-          "version": "1.0.0",
-          "digest": "sha256:d59f095aadcaa1e4047978dac556a7c128d3d29d822fe9d948f72bf415ca7b6b"
-        },
-        "subject": {
-          "kind": "resource",
-          "key": "sha256:b4a6e085a27299da641df0f6014d58551f6af1a059c92d76e75d8ac3b1cba193",
-          "identities": [
-            {
-              "scheme": "terraform_address",
-              "value": "aws_db_instance.payments",
-              "scope": {
-                "unit": "root"
-              }
-            }
-          ]
-        },
-        "evaluation": {
-          "activity": "iac_runtime_check",
-          "stage": "runtime",
-          "status": "pass",
-          "status_reason": null,
-          "status_detail": null,
-          "policy_reason": "assert: true",
-          "observations": {
-            "subject": {
-              "kind": "resource"
-            },
-            "when": null,
-            "unknown": null,
-            "predicates": [
-              {
-                "path": "resource.after.storage_encrypted",
-                "op": "equal",
-                "expected": true,
-                "clause": "assert",
-                "index": 0,
-                "actual": true,
-                "status": "true"
-              }
-            ]
-          }
-        },
-        "provenance": {
-          "run": {
-            "id": "run_001",
-            "unit": "root"
-          },
-          "source_commit": "c84e7a1000000000000000000000000000000000",
-          "checked_content": {
-            "kind": "deployed_resources",
-            "reading_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-            "identities_digests": []
-          },
-          "input_digest": "sha256:634949b8b2ce11c8bf968dd798be85b9236901a7284637cc935df9be409e5bfe",
-          "evaluator": {
-            "engine": "opa",
-            "version": "1.23.2",
-            "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
-            "limits": {
-              "timeout_seconds": 30.0,
-              "memory_limit": {
-                "bytes": 536870912,
-                "enforced": true,
-                "kind": "rlimit_as"
-              },
-              "max_output_bytes": 1054720,
-              "evaluations_per_process": 64,
-              "capabilities_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
-              "platform": "linux-x86_64"
-            }
-          },
-          "bundle": {
-            "kind": "local_bundle",
-            "tarball_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
-            "content_digest": null,
-            "key_id": null
-          },
-          "scanner_checks": null,
-          "assertion_source": "local",
-          "assertion_source_digest": "sha256:7d0e58fd64fad627fc20be7a6c45da5a483572aa79b977fd8b6cf86b2ad71d0a",
-          "compiled_digest": "sha256:a6141829534248fe1b300c823d8b727ec9eb351e0b04f45f7676bce3b783b8a9",
-          "compiler": {
-            "version": "1",
-            "contract_version": "0.1.0",
-            "contract_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
-            "install": "wheel"
-          },
-          "executor": {
-            "type": "human",
-            "provider": "local",
-            "ci_run_id": null
-          },
-          "served_by": null
-        },
-        "observed_at": "2026-09-16T18:05:00.000Z"
-      }
-    },
-    "remove": [],
-    "message": "every event names the content the record's change checked"
   },
   {
     "name": "runtime_stage_whose_redacted_reading_the_register_does_not_hold",
@@ -14782,15 +14675,6 @@
           "withheld_addresses": [],
           "later_apply_without_a_document": null
         }
-      ],
-      "/events/0/provenance/checked_content/identities_digests": [
-        "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
-      ],
-      "/events/1/provenance/checked_content/identities_digests": [
-        "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
-      ],
-      "/events/2/provenance/checked_content/identities_digests": [
-        "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
       ]
     },
     "remove": [],
@@ -15027,12 +14911,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:3f7dac2e4a855137d5510a96f8432c842cb2549a21ede96d263cb23da0c114a6",
+          "digest": "sha256:6af3f32ba598afb86959a642908689482953892a2ba197fe401ba31101d83a58",
           "media_type": "application/json",
-          "path": "units/database/runtime/events.json",
+          "path": "units/database/runtime/evaluations/001.json",
           "redaction_policy": null,
-          "ref_id": "runtime/events.json",
-          "size_bytes": 4340,
+          "ref_id": "runtime/evaluations/001.json",
+          "size_bytes": 1555,
           "source": null
         },
         {
@@ -15173,10 +15057,7 @@
     "vector": "iac/local_run_runtime_check.json",
     "set": {
       "/stages/runtime/redaction/input/digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5",
-      "/stages/runtime/coverage/subjects_in_scope/source_digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5",
-      "/events/0/provenance/checked_content/reading_digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5",
-      "/events/1/provenance/checked_content/reading_digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5",
-      "/events/2/provenance/checked_content/reading_digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5"
+      "/stages/runtime/coverage/subjects_in_scope/source_digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5"
     },
     "remove": [],
     "message": "a runtime stage keeps the one report of the deployed resources it read, unless the pipeline said the scanner wrote no report: then it keeps no scanner report and its reading is the empty list"
@@ -15190,22 +15071,6 @@
     },
     "remove": [],
     "message": "keeps a report of prowler, which reads an input the stage does not read"
-  },
-  {
-    "name": "runtime_check_of_a_run_the_tool_opened_evaluating_a_resource_a_unit_resolves",
-    "vector": "iac/local_run_runtime_check.json",
-    "set": {
-      "/events/0/subject/identities/0": {
-        "scheme": "terraform_address",
-        "value": "aws_db_instance.fails",
-        "scope": {
-          "unit": "database"
-        }
-      },
-      "/events/0/subject/key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
-    },
-    "remove": [],
-    "message": "an evaluation of a runtime stage of a run that resolves no resource is about a resource only the cloud knows"
   },
   {
     "name": "runtime_stage_with_its_scanners_block_removed",
@@ -15291,67 +15156,7 @@
     "name": "runtime_empty_reading_with_an_evaluation_about_a_resource",
     "vector": "iac/local_run_runtime_check_empty_reading.json",
     "set": {
-      "/events/0": {
-        "assertion": {
-          "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
-          "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-          "version": "1.0.0"
-        },
-        "evaluation": {
-          "activity": "iac_runtime_check",
-          "observations": null,
-          "policy_reason": null,
-          "stage": "runtime",
-          "status": "not_evaluated",
-          "status_detail": null,
-          "status_reason": "subject_unresolved"
-        },
-        "observed_at": "2026-12-04T21:10:00.000Z",
-        "provenance": {
-          "assertion_source": "contract_starter",
-          "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
-          "bundle": null,
-          "checked_content": {
-            "identities_digests": [],
-            "kind": "deployed_resources",
-            "reading_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-          },
-          "compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
-          "compiler": {
-            "contract_digest": null,
-            "contract_version": "0.1.0",
-            "install": "editable",
-            "version": "1.0.0"
-          },
-          "evaluator": null,
-          "executor": {
-            "ci_run_id": null,
-            "provider": "local",
-            "type": "human"
-          },
-          "input_digest": null,
-          "run": {
-            "id": "6ef10611-a570-52ce-8551-7555679f8613",
-            "unit": "database"
-          },
-          "scanner_checks": null,
-          "served_by": null,
-          "source_commit": "c84e7a1000000000000000000000000000000000"
-        },
-        "subject": {
-          "identities": [
-            {
-              "scheme": "terraform_address",
-              "scope": {
-                "unit": "database"
-              },
-              "value": "aws_db_instance.fails"
-            }
-          ],
-          "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6",
-          "kind": "resource"
-        }
-      }
+      "/change/evaluations/checks/0/outcomes/0/about_a_resource": true
     },
     "remove": [],
     "message": "a runtime check whose reading is empty lists no resolution, covers no account or region, and lists each of its evaluations without a subject"
@@ -15360,8 +15165,8 @@
     "name": "runtime_empty_reading_of_a_run_the_tool_opened_with_the_evaluation_not_applicable",
     "vector": "iac/local_run_runtime_check_empty_reading.json",
     "set": {
-      "/events/0/evaluation/status": "not_applicable",
-      "/events/0/evaluation/status_reason": "no_subject_in_scope"
+      "/change/evaluations/checks/0/outcomes/0/status": "not_applicable",
+      "/change/evaluations/checks/0/outcomes/0/status_reason": "no_subject_in_scope"
     },
     "remove": [],
     "message": "a runtime check whose unit was served no applied identities document evaluates no resource: each of its evaluations is not evaluated for want of a resolved subject"
@@ -15370,8 +15175,8 @@
     "name": "runtime_empty_reading_of_a_run_the_server_opened_for_a_unit_with_no_applied_identities_with_the_evaluation_not_applicable",
     "vector": "iac/tracked_run_runtime_check_empty_reading_no_applied_identities.json",
     "set": {
-      "/events/0/evaluation/status": "not_applicable",
-      "/events/0/evaluation/status_reason": "no_subject_in_scope"
+      "/change/evaluations/checks/0/outcomes/0/status": "not_applicable",
+      "/change/evaluations/checks/0/outcomes/0/status_reason": "no_subject_in_scope"
     },
     "remove": [],
     "message": "a runtime check whose unit was served no applied identities document evaluates no resource: each of its evaluations is not evaluated for want of a resolved subject"
@@ -15389,34 +15194,23 @@
     "message": "the empty reading a runtime stage kept is an entry of the evidence register the Iltero CLI wrote: it names no file the pipeline gave and names a scanner the activity reads"
   },
   {
-    "name": "runtime_unresolved_subject_absent_with_an_input",
-    "vector": "iac/local_run_runtime_check_empty_reading.json",
-    "set": {
-      "/events/0/provenance/input_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
-    },
-    "remove": [],
-    "message": "a subject that could not be resolved names no input and no evaluator"
-  },
-  {
     "name": "runtime_unresolved_subject_absent_with_an_evaluator",
     "vector": "iac/local_run_runtime_check_empty_reading.json",
     "set": {
-      "/events/0/provenance/evaluator": {
+      "/change/evaluations/checks/0/scanner": {
         "engine": "prowler",
-        "failed_rule_ids": [],
-        "local_exception": null,
-        "result_addresses": [],
         "rule_ids": [
           "rds_instance_storage_encrypted"
         ],
         "subject_match": "cloud_identity",
-        "undecided_rule_ids": [],
-        "unknown_paths": [],
         "version": "5.53.0"
+      },
+      "/change/evaluations/checks/0/scanner_checks": {
+        "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
       }
     },
     "remove": [],
-    "message": "a subject that could not be resolved names no input and no evaluator"
+    "message": "a check names a scanner exactly when a scanner's results decided one of its evaluations"
   },
   {
     "name": "runtime_check_read_after_its_stage_observed",
@@ -15431,15 +15225,7 @@
     "name": "runtime_check_resolved_against_a_document_the_register_does_not_hold",
     "vector": "iac/tracked_run_runtime_check.json",
     "set": {
-      "/change/applied_identities/0/digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-      "/events/0/provenance/checked_content/identities_digests": [
-        "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
-        "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
-      ],
-      "/events/1/provenance/checked_content/identities_digests": [
-        "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
-        "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
-      ]
+      "/change/applied_identities/0/digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
     },
     "remove": [],
     "message": "the applied identities documents a runtime check was resolved against and its unresolved resources document are entries of the evidence register"
@@ -15453,99 +15239,6 @@
     },
     "remove": [],
     "message": "only a runtime check's runtime stage may name the bundle it loaded although no evaluator ran"
-  },
-  {
-    "name": "runtime_stage_naming_its_bundle_and_no_evaluator_that_lists_an_evaluation_an_opa_evaluator_decided",
-    "vector": "iac/tracked_run_runtime_check.json",
-    "set": {
-      "/events/0": {
-        "assertion": {
-          "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
-          "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-          "version": "1.0.0"
-        },
-        "evaluation": {
-          "activity": "iac_runtime_check",
-          "observations": null,
-          "policy_reason": null,
-          "stage": "runtime",
-          "status": "fail",
-          "status_detail": null,
-          "status_reason": null
-        },
-        "observed_at": "2026-12-04T21:10:00.000Z",
-        "provenance": {
-          "assertion_source": "server_bundle",
-          "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
-          "bundle": {
-            "content_digest": "sha256:c0c21c0395d7183e40bbd05d97f2c035d83bba1304757fb52dcaf791e47ac833",
-            "key_id": "dev-signing-key-vectors",
-            "kind": "server",
-            "tarball_digest": "sha256:460cabce1fd1c66d7307f0ca31c92e7d18711b5acf21beb31b9f3ac049588ca7"
-          },
-          "checked_content": {
-            "identities_digests": [
-              "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
-              "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7"
-            ],
-            "kind": "deployed_resources",
-            "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4"
-          },
-          "compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
-          "compiler": {
-            "contract_digest": null,
-            "contract_version": "0.1.0",
-            "install": "editable",
-            "version": "1.0.0"
-          },
-          "evaluator": {
-            "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
-            "engine": "opa",
-            "limits": {
-              "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
-              "evaluations_per_process": 64,
-              "max_output_bytes": 1054720,
-              "memory_limit": {
-                "bytes": 536870912,
-                "enforced": false,
-                "kind": "none"
-              },
-              "platform": "darwin-aarch64",
-              "timeout_seconds": 60
-            },
-            "version": "1.23.2"
-          },
-          "executor": {
-            "ci_run_id": "9876543",
-            "provider": "github_actions",
-            "type": "workload"
-          },
-          "input_digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
-          "run": {
-            "id": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
-            "unit": "database"
-          },
-          "scanner_checks": null,
-          "served_by": null,
-          "source_commit": "c84e7a1000000000000000000000000000000000"
-        },
-        "subject": {
-          "identities": [
-            {
-              "scheme": "terraform_address",
-              "scope": {
-                "unit": "database"
-              },
-              "value": "aws_db_instance.fails"
-            }
-          ],
-          "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6",
-          "kind": "resource"
-        }
-      }
-    },
-    "remove": [],
-    "message": "the runtime stage ran no evaluator, so it lists no evaluation a policy evaluator (OPA, Open Policy Agent) decided"
   },
   {
     "name": "stage_that_ran_an_evaluator_without_the_bundle_it_loaded",
@@ -15617,9 +15310,6 @@
           "withheld_addresses": [],
           "later_apply_without_a_document": null
         }
-      ],
-      "/events/0/provenance/checked_content/identities_digests": [
-        "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3"
       ],
       "/stages/runtime/coverage/gaps": [
         {
@@ -15962,80 +15652,22 @@
     "message": "a scanner requirement from the command line names exactly one scanner"
   },
   {
-    "name": "runtime_evaluation_that_names_the_policy_engine",
+    "name": "runtime_check_row_naming_the_policy_engine_as_its_scanner",
     "vector": "iac/tracked_run_runtime_check.json",
     "set": {
-      "/events/0/provenance/bundle": {
-        "content_digest": "sha256:a7a0bd6f0af64ece1ef7b8227cdd31ff75c39962686abe5a4bb5c444848f5ec4",
-        "key_id": "dev-signing-key-vectors",
-        "kind": "server",
-        "tarball_digest": "sha256:3b6f31b487a5c72508035c9566699c34c975fc77352011916e5e367c8f70d272"
-      },
-      "/events/0/provenance/compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
-      "/events/0/provenance/compiler": {
-        "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
-        "contract_version": "0.1.0",
-        "install": "wheel",
-        "version": "1.0.0"
-      },
-      "/events/0/provenance/evaluator/digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
-      "/events/0/provenance/evaluator/engine": "opa",
-      "/events/0/provenance/evaluator/limits": {
-        "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
-        "evaluations_per_process": 64,
-        "max_output_bytes": 1054720,
-        "memory_limit": {
-          "bytes": 536870912,
-          "enforced": false,
-          "kind": "none"
-        },
-        "platform": "darwin-aarch64",
-        "timeout_seconds": 60
-      },
-      "/events/0/provenance/evaluator/version": "1.23.2",
-      "/events/0/provenance/input_digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
-      "/events/0/provenance/scanner_checks": null,
-      "/evidence_refs/6/digest": "sha256:c413da498f8ad823992243de5800ba7c3bf93be06c6c3a6c7cd2ed2a1d93b6c2",
-      "/evidence_refs/6/size_bytes": 4409,
-      "/stages/runtime/events/digest": "sha256:c413da498f8ad823992243de5800ba7c3bf93be06c6c3a6c7cd2ed2a1d93b6c2",
-      "/stages/runtime/execution/detail": null,
-      "/stages/runtime/execution/evaluator": {
-        "digest": "sha256:be2c309fcc165ff6a8b265ff04b5e96be8b7898c9e3f655542d3a40999479088",
-        "engine": "opa",
-        "version": "1.23.2"
-      },
-      "/stages/runtime/execution/reason": null
+      "/change/evaluations/checks/0/scanner/engine": "opa"
     },
-    "remove": [
-      "/events/0/provenance/evaluator/failed_rule_ids",
-      "/events/0/provenance/evaluator/local_exception",
-      "/events/0/provenance/evaluator/result_addresses",
-      "/events/0/provenance/evaluator/rule_ids",
-      "/events/0/provenance/evaluator/subject_match",
-      "/events/0/provenance/evaluator/undecided_rule_ids",
-      "/events/0/provenance/evaluator/unknown_paths"
-    ],
-    "message": "a runtime evaluation names a scanner or no evaluator, never the policy engine"
+    "remove": [],
+    "message": "Input should be 'checkov', 'prowler' or 'trivy'"
   },
   {
     "name": "runtime_evaluation_of_a_rule_written_by_hand_in_rego",
     "vector": "iac/local_run_runtime_check.json",
     "set": {
-      "/events/0/assertion/id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-      "/events/0/provenance/assertion_source": "custom_rego",
-      "/events/1/assertion/id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-      "/events/1/provenance/assertion_source": "custom_rego",
-      "/events/2/assertion/id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-      "/events/2/provenance/assertion_source": "custom_rego",
-      "/coverage/subjects_per_assertion": {
-        "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 3
-      },
-      "/stages/runtime/coverage/subjects_per_assertion": {
-        "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 3
-      }
+      "/change/evaluations/checks/0/assertion_source": "custom_rego"
     },
     "remove": [],
-    "message": "a runtime check evaluates no rule written by hand in Rego: it runs no policy engine"
+    "message": "Input should be 'server_bundle', 'local' or 'contract_starter'"
   },
   {
     "name": "runtime_check_record_whose_later_apply_is_the_run_that_bound_the_document",
@@ -16522,5 +16154,514 @@
     },
     "remove": [],
     "message": "the stages not in scope are listed in the order the stages run"
+  },
+  {
+    "name": "runtime_check_row_with_no_outcome",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/evaluations/checks/0/outcomes": []
+    },
+    "remove": [],
+    "message": "List should have at least 1 item after validation, not 0"
+  },
+  {
+    "name": "runtime_check_row_with_outcomes_out_of_order",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/evaluations/checks/0/outcomes": [
+        {
+          "about_a_resource": true,
+          "count": 1,
+          "status": "pass",
+          "status_reason": null
+        },
+        {
+          "about_a_resource": true,
+          "count": 1,
+          "status": "fail",
+          "status_reason": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "the outcomes of a check are sorted by status, reason and whether about a resource"
+  },
+  {
+    "name": "runtime_check_row_naming_a_scanner_and_no_scanner_checks",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/evaluations/checks/0/scanner_checks": null
+    },
+    "remove": [],
+    "message": "a check names its scanner and its scanner checks entry together"
+  },
+  {
+    "name": "runtime_check_row_with_a_pass_no_scanner_gave",
+    "vector": "iac/tracked_run_runtime_check_assertion_without_a_scanner_check.json",
+    "set": {
+      "/change/evaluations/checks/0/outcomes/0/status": "pass",
+      "/change/evaluations/checks/0/outcomes/0/status_reason": null
+    },
+    "remove": [],
+    "message": "a check names a scanner exactly when a scanner's results decided one of its evaluations"
+  },
+  {
+    "name": "runtime_check_row_with_no_module_and_no_scanner",
+    "vector": "iac/tracked_run_runtime_check_assertion_without_a_scanner_check.json",
+    "set": {
+      "/change/evaluations/checks/0/compiled_digest": null
+    },
+    "remove": [],
+    "message": "a check names the module it was compiled into and its compiler exactly when no scanner decided it"
+  },
+  {
+    "name": "runtime_check_outcome_no_runtime_check_gives",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/evaluations/checks/0/outcomes/0/status_reason": "known_after_deploy"
+    },
+    "remove": [],
+    "message": "an outcome of a runtime check is one of the outcomes a runtime check gives"
+  },
+  {
+    "name": "runtime_check_outcome_not_applicable_about_a_resource",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/evaluations/checks/0/outcomes/0": {
+        "about_a_resource": true,
+        "count": 1,
+        "status": "not_applicable",
+        "status_reason": "no_subject_in_scope"
+      }
+    },
+    "remove": [],
+    "message": "an outcome of an evaluation for which no subject was in scope is about no resource"
+  },
+  {
+    "name": "runtime_check_row_naming_a_scanner_beside_only_evaluations_no_scanner_decided",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/evaluations/checks/0/outcomes": [
+        {
+          "about_a_resource": false,
+          "count": 2,
+          "status": "not_applicable",
+          "status_reason": "no_subject_in_scope"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a check names a scanner exactly when a scanner's results decided one of its evaluations"
+  },
+  {
+    "name": "runtime_check_with_two_rows_for_one_check",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/evaluations/checks": [
+        {
+          "assertion": {
+            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "version": "1.0.0"
+          },
+          "assertion_source": "server_bundle",
+          "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+          "compiled_digest": null,
+          "compiler": null,
+          "outcomes": [
+            {
+              "about_a_resource": true,
+              "count": 1,
+              "status": "fail",
+              "status_reason": null
+            },
+            {
+              "about_a_resource": true,
+              "count": 1,
+              "status": "pass",
+              "status_reason": null
+            }
+          ],
+          "scanner": {
+            "engine": "prowler",
+            "rule_ids": [
+              "rds_instance_storage_encrypted"
+            ],
+            "subject_match": "cloud_identity",
+            "version": "5.53.0"
+          },
+          "scanner_checks": {
+            "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
+          }
+        },
+        {
+          "assertion": {
+            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "version": "1.0.0"
+          },
+          "assertion_source": "server_bundle",
+          "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+          "compiled_digest": null,
+          "compiler": null,
+          "outcomes": [
+            {
+              "about_a_resource": true,
+              "count": 1,
+              "status": "fail",
+              "status_reason": null
+            },
+            {
+              "about_a_resource": true,
+              "count": 1,
+              "status": "pass",
+              "status_reason": null
+            }
+          ],
+          "scanner": {
+            "engine": "prowler",
+            "rule_ids": [
+              "rds_instance_storage_encrypted"
+            ],
+            "subject_match": "cloud_identity",
+            "version": "5.53.0"
+          },
+          "scanner_checks": {
+            "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
+          }
+        }
+      ],
+      "/change/evaluations/count": 4
+    },
+    "remove": [],
+    "message": "the checks of a runtime stage are sorted by assertion id, one row for each assertion"
+  },
+  {
+    "name": "runtime_check_counting_other_evaluations_than_its_rows",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/evaluations/count": 3
+    },
+    "remove": [],
+    "message": "the evaluations of a runtime check's rows add up to the count the record gives"
+  },
+  {
+    "name": "runtime_check_counting_other_evaluations_than_its_files",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/evaluations/files/0/count": 1
+    },
+    "remove": [],
+    "message": "the evaluations of a runtime check's files add up to the count the record gives"
+  },
+  {
+    "name": "runtime_check_listing_one_file_twice",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/evaluations/files": [
+        {
+          "count": 1,
+          "digest": "sha256:97de8af25695fffcaf178760f05a765ef924150017390866478d7bc9b169f33d"
+        },
+        {
+          "count": 1,
+          "digest": "sha256:97de8af25695fffcaf178760f05a765ef924150017390866478d7bc9b169f33d"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a runtime check lists each file of evaluations once"
+  },
+  {
+    "name": "runtime_check_record_listing_events",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/events": []
+    },
+    "remove": [],
+    "message": "a runtime check's record lists no events and its stages name no events file: its evaluations are in the files its body lists"
+  },
+  {
+    "name": "record_that_is_not_a_runtime_checks_listing_no_events",
+    "vector": "iac/tracked_run.json",
+    "set": {
+      "/events": null
+    },
+    "remove": [],
+    "message": "a record lists its events and each of its stages names its events file"
+  },
+  {
+    "name": "runtime_check_register_lacking_a_file_the_body_lists",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {},
+    "remove": [
+      "/evidence_refs/6"
+    ],
+    "message": "the evaluation files a runtime check lists and the entries of the evidence register named as evaluation files are the same files, each by name and digest"
+  },
+  {
+    "name": "runtime_check_register_holding_a_file_the_body_does_not_list",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/evidence_refs/-": {
+        "canonicalization": "RFC8785",
+        "collected_at": "2026-12-04T21:10:00.000Z",
+        "collector": {
+          "tool": "iltero",
+          "version": "0.1.0"
+        },
+        "digest": "sha256:97de8af25695fffcaf178760f05a765ef924150017390866478d7bc9b169f33d",
+        "media_type": "application/json",
+        "path": "units/database/runtime/evaluations/002.json",
+        "redaction_policy": null,
+        "ref_id": "runtime/evaluations/002.json",
+        "size_bytes": 1442,
+        "source": null
+      }
+    },
+    "remove": [],
+    "message": "the evaluation files a runtime check lists and the entries of the evidence register named as evaluation files are the same files, each by name and digest"
+  },
+  {
+    "name": "runtime_check_register_keeping_an_evaluation_file_not_as_canonical_json",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/evidence_refs/6/canonicalization": null
+    },
+    "remove": [],
+    "message": "the evaluation files of a runtime check are kept as canonical JSON (RFC8785)"
+  },
+  {
+    "name": "record_that_is_not_a_runtime_checks_naming_an_evaluation_file_in_its_register",
+    "vector": "iac/tracked_run.json",
+    "set": {
+      "/evidence_refs/-": {
+        "canonicalization": "RFC8785",
+        "collected_at": "2026-12-04T21:10:00.000Z",
+        "collector": {
+          "tool": "iltero",
+          "version": "0.1.0"
+        },
+        "digest": "sha256:97de8af25695fffcaf178760f05a765ef924150017390866478d7bc9b169f33d",
+        "media_type": "application/json",
+        "path": "units/database/runtime/evaluations/002.json",
+        "redaction_policy": null,
+        "ref_id": "runtime/evaluations/002.json",
+        "size_bytes": 1442,
+        "source": null
+      }
+    },
+    "remove": [],
+    "message": "only a runtime check's record names evaluation files in its evidence register"
+  },
+  {
+    "name": "runtime_check_listing_an_evaluation_of_no_check",
+    "vector": "iac/tracked_run_runtime_check_failed_and_missed_instance.json",
+    "set": {
+      "/change/evaluations/failed_or_undecided/0/assertion_id": "ILT.IAC.RESOURCE.AWS.S3.NOT_A_CHECK"
+    },
+    "remove": [],
+    "message": "an evaluation the record lists is one of the evaluations its check's row counts"
+  },
+  {
+    "name": "runtime_check_listing_an_evaluation_that_passed",
+    "vector": "iac/tracked_run_runtime_check_failed_and_missed_instance.json",
+    "set": {
+      "/change/evaluations/failed_or_undecided/0/status": "pass",
+      "/change/evaluations/failed_or_undecided/0/failed_rule_ids": []
+    },
+    "remove": [],
+    "message": "the record lists only evaluations that failed or could not be decided"
+  },
+  {
+    "name": "runtime_check_listing_an_evaluation_whose_subject_key_is_not_its_identities",
+    "vector": "iac/tracked_run_runtime_check_failed_and_missed_instance.json",
+    "set": {
+      "/change/evaluations/failed_or_undecided/0/subject/key": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "remove": [],
+    "message": "a subject's key is the digest of its kind and its local identity"
+  },
+  {
+    "name": "runtime_check_leaving_out_an_evaluation_it_should_list",
+    "vector": "iac/tracked_run_runtime_check_failed_and_missed_instance.json",
+    "set": {
+      "/change/evaluations/failed_or_undecided": []
+    },
+    "remove": [],
+    "message": "the record lists the first evaluation that did not pass when there is one"
+  },
+  {
+    "name": "runtime_check_counting_a_failed_check_as_excepted",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/coverage/failed_checks_excepted": 1,
+      "/stages/runtime/coverage/failed_checks_excepted": 1
+    },
+    "remove": [],
+    "message": "a stage that applies no served exceptions counts no failure as excepted"
+  },
+  {
+    "name": "runtime_check_row_naming_a_scanner_the_activity_does_not_read",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/evaluations/checks/0/scanner/engine": "checkov"
+    },
+    "remove": [],
+    "message": "the runtime stage kept the checkov report an evaluation from checkov's results reads"
+  },
+  {
+    "name": "runtime_check_listing_an_evaluation_without_a_subject_its_row_counts_as_about_a_resource",
+    "vector": "iac/tracked_run_runtime_check_assertion_without_a_scanner_check.json",
+    "set": {
+      "/change/evaluations/count": 3,
+      "/change/evaluations/files/0/count": 3,
+      "/change/evaluations/checks/0/outcomes": [
+        {
+          "about_a_resource": true,
+          "count": 2,
+          "status": "not_evaluated",
+          "status_reason": "evaluator_unavailable"
+        },
+        {
+          "about_a_resource": true,
+          "count": 1,
+          "status": "not_evaluated",
+          "status_reason": "subject_unresolved"
+        }
+      ],
+      "/change/evaluations/failed_or_undecided": [
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "subject": {
+            "key": null,
+            "identities": []
+          },
+          "status": "not_evaluated",
+          "status_reason": "subject_unresolved",
+          "result_addresses": [],
+          "failed_rule_ids": [],
+          "undecided_rule_ids": []
+        },
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "subject": {
+            "key": "sha256:5d044029df8156b11a3345da9937b6136bb13ee16c6ec81ec9796f7e8ad60a81",
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "value": "aws_db_instance.one",
+                "scope": {
+                  "unit": "database"
+                }
+              }
+            ]
+          },
+          "status": "not_evaluated",
+          "status_reason": "evaluator_unavailable",
+          "result_addresses": [],
+          "failed_rule_ids": [],
+          "undecided_rule_ids": []
+        }
+      ]
+    },
+    "remove": [],
+    "message": "an evaluation the record lists is one of the evaluations its check's row counts"
+  },
+  {
+    "name": "runtime_check_row_naming_a_scanner_beside_an_evaluation_no_evaluator_ran_for",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/evaluations/checks/0/outcomes": [
+        {
+          "about_a_resource": true,
+          "count": 1,
+          "status": "fail",
+          "status_reason": null
+        },
+        {
+          "about_a_resource": false,
+          "count": 1,
+          "status": "not_evaluated",
+          "status_reason": "subject_unresolved"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a check a scanner decided has no evaluation that no evaluator ran for"
+  },
+  {
+    "name": "runtime_check_listing_an_evaluation_about_a_resource_the_record_does_not_resolve",
+    "vector": "iac/tracked_run_runtime_check_failed_and_missed_instance.json",
+    "set": {
+      "/change/evaluations/failed_or_undecided/0/subject/identities/0/value": "aws_db_instance.other",
+      "/change/evaluations/failed_or_undecided/0/subject/key": "sha256:a663397d6de70c04ec7a6bc45c87fb857f000d2371dbb5c7a1f549d568f1f7ae"
+    },
+    "remove": [],
+    "message": "an evaluation of a runtime stage is about a resource a resolution of the record names, with the address that resolution gives and its cloud identity"
+  },
+  {
+    "name": "runtime_check_of_a_run_the_tool_opened_listing_an_evaluation_about_a_resource_a_unit_resolves",
+    "vector": "iac/local_run_runtime_check.json",
+    "set": {
+      "/change/evaluations/failed_or_undecided/0/subject": {
+        "identities": [
+          {
+            "scheme": "terraform_address",
+            "value": "aws_db_instance.fails",
+            "scope": {
+              "unit": "database"
+            }
+          }
+        ],
+        "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+      }
+    },
+    "remove": [],
+    "message": "an evaluation of a runtime stage of a run that resolves no resource is about a resource only the cloud knows, by its cloud identity, and is not evaluated for want of a subject"
+  },
+  {
+    "name": "runtime_check_listing_the_same_evaluation_twice",
+    "vector": "iac/tracked_run_runtime_check_missed_instance.json",
+    "set": {
+      "/change/evaluations/count": 2,
+      "/change/evaluations/files/0/count": 2,
+      "/change/evaluations/checks/0/outcomes": [
+        {
+          "about_a_resource": false,
+          "count": 2,
+          "status": "not_evaluated",
+          "status_reason": "subject_unresolved"
+        }
+      ],
+      "/change/evaluations/failed_or_undecided": [
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "failed_rule_ids": [],
+          "result_addresses": [],
+          "status": "not_evaluated",
+          "status_reason": "subject_unresolved",
+          "subject": {
+            "identities": [],
+            "key": null
+          },
+          "undecided_rule_ids": []
+        },
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "failed_rule_ids": [],
+          "result_addresses": [],
+          "status": "not_evaluated",
+          "status_reason": "subject_unresolved",
+          "subject": {
+            "identities": [],
+            "key": null
+          },
+          "undecided_rule_ids": []
+        }
+      ]
+    },
+    "remove": [],
+    "message": "the evaluations the record lists are in strictly increasing order of status, check and subject"
   }
 ]

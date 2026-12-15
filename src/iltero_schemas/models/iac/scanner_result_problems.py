@@ -100,7 +100,7 @@ def _scope(
 ) -> tuple[PlanScope | None, frozenset[int]] | None:
     """What the kept plan keeps in scope, and the events whose assertion document is not given, after checking the
     stage's exclusions and plan coverage against the plan. None when the plan cannot be read."""
-    content = next((e.provenance.checked_content for e in car.events if e.evaluation.stage is stage), None)
+    content = next((e.provenance.checked_content for e in car.listed_events if e.evaluation.stage is stage), None)
     excluded = car.stages[stage].coverage.subjects_in_scope.excluded
     try:
         plan = next(iter(plans.values())) if plans else None
@@ -284,7 +284,7 @@ def _stage_problems(car: CAR, stage: Stage, scanners: Scanners, files: KeptFiles
     kept, not_given = scope
     not_run = frozenset(scanners.required_members - {report.tool for report in scanners.reports})
     reading = _StageReading(stage, where, by_digest, observations, not_run, kept, not_given)
-    events = [(i, e) for i, e in enumerate(car.events) if e.evaluation.stage is stage]
+    events = [(i, e) for i, e in enumerate(car.listed_events) if e.evaluation.stage is stage]
     by_assertion: dict[tuple[str, str, str], IndexedEvents] = {}
     for index, event in events:
         by_assertion.setdefault((event.assertion.id, event.assertion.version, event.assertion.digest), []).append(
@@ -315,7 +315,7 @@ def scanner_evidence_problems(car: CAR, files: KeptFiles, only: Stage | None = N
     for stage, record in car.stages.items():
         if record.scanners is not None and only in (None, stage):
             _stage_problems(car, stage, record.scanners, files, problems)
-    for index, event in enumerate(car.events):
+    for index, event in enumerate(car.listed_events):
         if only not in (None, event.evaluation.stage):
             continue
         scanners = car.stages[event.evaluation.stage].scanners

@@ -24,6 +24,7 @@ from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.conftest import VECTORS
+from tests.iac.runtime_records import keep_events, with_events
 
 TRACKED = "iac/tracked_run_runtime_check"
 LOCAL = "iac/local_run_runtime_check"
@@ -112,23 +113,38 @@ def test_an_empty_reading_lists_no_resolution_and_covers_nothing() -> None:
     _refused(listed, EMPTY_RULE)
 
 
-def _reader_problems(name: str, document: dict[str, Any]) -> list[tuple[str, str]]:
+def _reader_problems(
+    name: str, document: dict[str, Any], files: dict[str, bytes] | None = None
+) -> list[tuple[str, str]]:
     car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     assert isinstance(car.change, IacRuntimeCheck)
-    return runtime_scanner_problems(car, car.change, reader_kept_files(document, dict(kept_files_of(name))))
+    kept = dict(kept_files_of(name)) if files is None else files
+    return runtime_scanner_problems(car, car.change, reader_kept_files(document, kept))
+
+
+def _outcomes(document: dict[str, Any]) -> list[tuple[bool, str, str | None]]:
+    car = CAR.model_validate(document)
+    assert isinstance(car.change, IacRuntimeCheck)
+    return [
+        (outcome.about_a_resource, outcome.status, outcome.status_reason)
+        for row in car.change.evaluations.checks
+        for outcome in row.outcomes
+    ]
+
+
+def _kept_with_events(name: str, **pointers: Any) -> tuple[dict[str, Any], dict[str, bytes]]:
+    """The sample ``name`` with the evaluation edits ``pointers`` (into its events), kept again as its files."""
+    document = with_events(name)
+    for pointer, value in pointers.items():
+        set_pointer(document, "/" + pointer.replace(".", "/"), copy.deepcopy(value))
+    return keep_events(document, dict(kept_files_of(name)))
 
 
 def test_a_tracked_empty_reading_lists_each_evaluation_without_a_subject_as_its_unit_document_says() -> None:
     """The unit's document names resources of the selected type that the empty reading did not name, so the one
     evaluation could not be made; a document that names none leaves it applying to nothing."""
-    unseen = CAR.model_validate(_document(TRACKED_EMPTY))
-    assert [(e.subject.key, e.evaluation.status, e.evaluation.status_reason) for e in unseen.events] == [
-        (None, "not_evaluated", "subject_unresolved")
-    ]
-    names_none = CAR.model_validate(_document(TRACKED_EMPTY_NO_SELECTED_TYPE))
-    assert [(e.subject.key, e.evaluation.status, e.evaluation.status_reason) for e in names_none.events] == [
-        (None, "not_applicable", "no_subject_in_scope")
-    ]
+    assert _outcomes(_document(TRACKED_EMPTY)) == [(False, "not_evaluated", "subject_unresolved")]
+    assert _outcomes(_document(TRACKED_EMPTY_NO_SELECTED_TYPE)) == [(False, "not_applicable", "no_subject_in_scope")]
     assert _reader_problems(TRACKED_EMPTY, _document(TRACKED_EMPTY)) == []
     assert _reader_problems(TRACKED_EMPTY_NO_SELECTED_TYPE, _document(TRACKED_EMPTY_NO_SELECTED_TYPE)) == []
 
@@ -139,25 +155,22 @@ def test_an_empty_reading_that_applies_to_nothing_beside_a_resource_its_document
         "events.0.evaluation.status": "not_applicable",
         "events.0.evaluation.status_reason": "no_subject_in_scope",
     }
-    unseen = _changed(TRACKED_EMPTY, **nothing)
-    assert _reader_problems(TRACKED_EMPTY, unseen) == [
-        ("events.0.evaluation", "should be not_evaluated with the reason subject_unresolved")
+    unseen, files = _kept_with_events(TRACKED_EMPTY, **nothing)
+    assert _reader_problems(TRACKED_EMPTY, unseen, files) == [
+        ("evaluations.0.evaluation", "should be not_evaluated with the reason subject_unresolved")
     ]
     unresolved = {
         "events.0.evaluation.status": "not_evaluated",
         "events.0.evaluation.status_reason": "subject_unresolved",
     }
     # The record alone refuses the other form: its stage lists no resource of a selected type its checks could not see.
-    seen = _changed(TRACKED_EMPTY_NO_SELECTED_TYPE, **unresolved)
+    seen, _ = _kept_with_events(TRACKED_EMPTY_NO_SELECTED_TYPE, **unresolved)
     _refused(seen, "only when its stage lists a resource of a selected type its checks could not see")
 
 
 def test_a_local_empty_reading_lists_evaluations_not_evaluated_without_a_subject() -> None:
-    car = CAR.model_validate(_document(LOCAL_EMPTY))
-    assert [(e.subject.key, e.evaluation.status, e.evaluation.status_reason) for e in car.events] == [
-        (None, "not_evaluated", "subject_unresolved")
-    ]
-    wrong = _changed(
+    assert _outcomes(_document(LOCAL_EMPTY)) == [(False, "not_evaluated", "subject_unresolved")]
+    wrong, _ = _kept_with_events(
         LOCAL_EMPTY,
         **{"events.0.evaluation.status": "not_applicable", "events.0.evaluation.status_reason": "no_subject_in_scope"},
     )
@@ -170,8 +183,8 @@ def test_a_local_empty_reading_is_incomplete() -> None:
 
 
 def test_a_local_reading_with_findings_of_a_selected_kind_never_takes_the_subject_less_form() -> None:
-    document = _changed(LOCAL, **{"events.0.subject.key": None, "events.0.subject.identities": []})
-    assert _reader_problems(LOCAL, document) == [
+    document, files = _kept_with_events(LOCAL, **{"events.0.subject.key": None, "events.0.subject.identities": []})
+    assert _reader_problems(LOCAL, document, files) == [
         (
             "stages.runtime.scanners",
             "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED "

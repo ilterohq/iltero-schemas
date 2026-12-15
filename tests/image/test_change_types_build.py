@@ -163,7 +163,7 @@ def test_a_build_has_no_change_digest_and_nothing_to_approve() -> None:
 
 def test_a_local_build_is_undecided_until_a_server_verifies_its_commit() -> None:
     car = CAR.model_validate(BUILD)
-    statuses = {event.assertion.id: event.evaluation.status for event in car.events}
+    statuses = {event.assertion.id: event.evaluation.status for event in car.events_if_listed}
     assert statuses["ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT"] == "unknown"
     assert car.verdict.value == "undecided" and car.all_expected_stages_reported
 
@@ -172,7 +172,7 @@ def test_a_build_that_names_no_vulnerability_scan_fails_its_coverage_check_and_l
     car = CAR.model_validate(ATTESTED)
     outcomes = {
         event.assertion.id: (event.evaluation.status, event.evaluation.status_reason)
-        for event in car.events
+        for event in car.events_if_listed
         if ".VULNERABILITIES." in event.assertion.id
     }
     assert outcomes == {

@@ -165,7 +165,7 @@ def _check_plan_stage(
         job.job_definition, job.job_definition_admitted_by_protected_tag, allowed
     ):
         raise _refuse("pipeline_definition_not_allowed")
-    evaluated = {event.assertion.digest for event in car.events if event.evaluation.stage is Stage.PLAN}
+    evaluated = {event.assertion.digest for event in car.listed_events if event.evaluation.stage is Stage.PLAN}
     if expectations.required_assertions is not None and not expectations.required_assertions <= evaluated:
         raise _refuse("expected_assertion_not_required")
     if expectations.require_policy_results_decided_again and counting.policy_results_decided_again != "same_results":

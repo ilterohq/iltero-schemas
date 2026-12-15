@@ -24,7 +24,7 @@ from typing import Any
 
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.kept_files import NO_EVALUATION_FILES, KeptFiles
 from iltero_schemas.models.common.served_exception_problems import served_exception_problems
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.paths import VECTORS
@@ -84,6 +84,7 @@ def iac_case_problems(case: Mapping[str, Any]) -> list[list[str]]:
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files=NO_EVALUATION_FILES,
     )
     return [list(problem) for problem in served_exception_problems(car, files)]
 

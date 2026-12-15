@@ -69,6 +69,7 @@ def _files(case: str | None = None) -> KeptFiles:
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
     )
 
 
@@ -101,7 +102,7 @@ def test_a_verdict_the_counts_do_not_give_is_listed_even_when_the_model_skipped_
 
 def test_a_cases_kept_inputs_are_exactly_the_inputs_its_evaluations_name() -> None:
     car = CAR.model_validate(valid_case_record("iac", NOTHING_ELSE_OPEN), context={SKIP_INTEGRITY_CHECKS: True})
-    named = {event.provenance.input_digest for event in car.events if event.provenance.scanner_checks is None}
+    named = {event.provenance.input_digest for event in car.events_if_listed if event.provenance.scanner_checks is None}
     assert set(_files(NOTHING_ELSE_OPEN).inputs) == named - {None}
 
 
@@ -137,10 +138,10 @@ def test_a_problem_two_checks_both_find_is_listed_once() -> None:
     record = json.loads((VECTORS / "records" / vector).read_text(encoding="utf-8"))
     files = reader_kept_files(record, kept_files_of(vector))
     car = CAR.model_validate(record)
-    scanned = next(event for event in car.events if event.provenance.scanner_checks is not None)
+    scanned = next(event for event in car.events_if_listed if event.provenance.scanner_checks is not None)
     kept = {key: value for key, value in files.assertions.items() if key != scanned.assertion.digest}
     files = dataclasses.replace(files, assertions=kept)
-    where = (f"events.{car.events.index(scanned)}.assertion", ASSERTION_NOT_GIVEN)
+    where = (f"events.{car.events_if_listed.index(scanned)}.assertion", ASSERTION_NOT_GIVEN)
     # The scanner evaluation check and the assertion check each list the event's missing document.
     assert where in scanner_evidence_problems(car, files)
     assert where in kept_assertion_applicability_problems(car, files)

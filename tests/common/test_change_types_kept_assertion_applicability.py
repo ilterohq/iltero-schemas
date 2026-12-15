@@ -42,7 +42,7 @@ def test_an_event_whose_assertion_names_a_stage_its_activity_has_no_check_at_is_
 def test_an_event_that_settles_a_postponed_check_is_asked_at_the_plan_stage_not_its_own() -> None:
     # The postponed check's document names only the plan stage, and the valid record's post-verify event passes.
     car, files = edited_assertion_case(CASES["iac_record_whose_assertions_its_activity_evaluates"])
-    settling = [e for e in car.events if e.evaluation.stage.value == "post_verify"]
+    settling = [e for e in car.events_if_listed if e.evaluation.stage.value == "post_verify"]
     assert settling
     assert kept_assertion_applicability_problems(car, files) == []
 
@@ -59,7 +59,7 @@ def test_an_event_whose_assertion_document_the_contract_cannot_read_is_listed() 
 
 def test_a_built_in_assertion_whose_document_is_not_kept_is_read_from_the_one_this_package_ships() -> None:
     car, files = edited_assertion_case(CASES["iac_record_whose_assertions_its_activity_evaluates"])
-    built_ins = {event.assertion.digest for event in car.events if event.assertion.id in BUILT_INS}
+    built_ins = {event.assertion.digest for event in car.events_if_listed if event.assertion.id in BUILT_INS}
     assert built_ins
     kept = {key: value for key, value in files.assertions.items() if key not in built_ins}
     assert kept_assertion_applicability_problems(car, dataclasses.replace(files, assertions=kept)) == []

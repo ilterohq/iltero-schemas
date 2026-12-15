@@ -129,6 +129,8 @@ OPEN_REASON_FIELDS: Final[dict[str, str]] = {
     f"{_MODELS}.image.external_images.AcceptedExternalImage.reason": FREE_TEXT,
     f"{_MODELS}.common.served_exceptions.ServedException.reason": FREE_TEXT,
     f"{_MODELS}.iac.local_exceptions.LocalException.reason": FREE_TEXT,
+    f"{_MODELS}.iac.runtime_check_rows.RuntimeOutcome.status_reason": f"{_MODELS}.common.event.STATUS_REASONS",
+    f"{_MODELS}.iac.runtime_evaluation_files.RuntimeEvaluation.status_reason": f"{_MODELS}.common.event.STATUS_REASONS",
     f"{_MODELS}.iac.tools.terraform.TerraformResourceData.action_reason": TOOL_VALUE,
 }
 

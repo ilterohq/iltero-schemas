@@ -106,7 +106,7 @@ def check_apply_job(car: CAR, change: IacChange) -> None:
     if any(
         event.evaluation.stage is Stage.PRE_DEPLOY
         and event.provenance.executor.ci_run_id != details.apply_job.ci_run_id
-        for event in car.events
+        for event in car.listed_events
     ):
         raise ValueError("every pre-deploy evaluation ran in the CI run of the apply job the details name")
     deployment = change.deployment
@@ -223,5 +223,5 @@ def rendered_plan_reason_problems(car: CAR) -> list[tuple[str, str]]:
         else "the stage kept no apply job's details"
     )
     return one_check_reason_problems(
-        car.events, RENDERED_PLAN_NOT_SENT, not_sent, "what the apply job's details give", details_say
+        car.listed_events, RENDERED_PLAN_NOT_SENT, not_sent, "what the apply job's details give", details_say
     )

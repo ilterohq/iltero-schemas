@@ -206,7 +206,7 @@ BUILD = "image/tracked_run_build.json"
 def test_the_served_parts_of_a_stage_need_every_input_its_evaluations_name() -> None:
     car = case_record({"record": BUILD})
     kept = kept_files_by_digest(BUILD)
-    named = car.events[0].provenance.input_digest
+    named = car.events_if_listed[0].provenance.input_digest
     with pytest.raises(ValueError, match="names an evaluation input .* its record did not keep"):
         server_reply(car, "plan", {key: data for key, data in kept.items() if key != named})
 
@@ -214,7 +214,7 @@ def test_the_served_parts_of_a_stage_need_every_input_its_evaluations_name() -> 
 def test_the_served_parts_of_a_stage_are_refused_when_two_of_its_inputs_disagree() -> None:
     car = case_record({"record": BUILD})
     kept = dict(kept_files_by_digest(BUILD))
-    named = car.events[0].provenance.input_digest
+    named = car.events_if_listed[0].provenance.input_digest
     assert named is not None
     context = json.loads(kept[named])
     context["verified_source"] = {**context["verified_source"], "repository": "acme/other"}

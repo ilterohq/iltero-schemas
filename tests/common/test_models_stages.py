@@ -616,9 +616,9 @@ def test_a_stage_other_than_a_runtime_checks_runtime_stage_may_not_name_a_bundle
 
 def test_a_runtime_stage_that_names_its_bundle_and_no_evaluator_lists_no_evaluation_an_opa_evaluator_decided() -> None:
     cases = json.loads((VECTORS / "records_invalid" / "iac" / "cases.json").read_text(encoding="utf-8"))
-    case = next(c for c in cases if c["name"].startswith("runtime_stage_naming_its_bundle_and_no_evaluator"))
+    case = next(c for c in cases if c["name"] == "runtime_check_row_naming_the_policy_engine_as_its_scanner")
     document = _vector("iac/tracked_run_runtime_check.json")
     for pointer, value in case["set"].items():
         set_pointer(document, pointer, value)
-    with pytest.raises(ValidationError, match="lists no evaluation a policy evaluator"):
+    with pytest.raises(ValidationError, match="Input should be .checkov., .prowler. or .trivy."):
         CAR.model_validate(document)

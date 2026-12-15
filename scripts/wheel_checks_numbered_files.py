@@ -32,7 +32,7 @@ def check_runtime_evaluation_files() -> None:
         RuntimeEvaluationFile.model_validate(document)
         data = canonical_bytes(document)
         require(digest(data) == named, f"{FILES}/{name}")
-        identity = {key: document[key] for key in ("reading_digest", "run", "unit")}
+        identity = {key: document[key] for key in ("checks_digest", "reading_digest", "run", "unit")}
         require(
             not isinstance(read_numbered_file(EVALUATION_FILES, identity, data, digest(data), 1), FileProblem),
             f"{FILES}/{name}",

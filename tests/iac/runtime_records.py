@@ -5,17 +5,29 @@ and the resolutions it lists, on the record of the vectors that has none. No tra
 from __future__ import annotations
 
 import copy
+import dataclasses
 import json
 from typing import Any
 
 from iltero_schemas.canonical import CANONICALIZATION, canonical_bytes, digest, record_uuid, required_assertion_digest
+from iltero_schemas.change_types import IacRuntimeCheck
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.coverage import Coverage, stage_outcome
 from iltero_schemas.models.common.coverage_gaps import NOT_IN_THE_READING, READ_BEFORE_THE_APPLIED_IDENTITIES, CountGap
+from iltero_schemas.models.common.event import AssuranceEvent, Executor
+from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.stages import record_outcome
+from iltero_schemas.models.iac.runtime_evaluation_files import (
+    evaluation_file_path,
+    evaluation_file_ref_id,
+    evaluation_files_folder,
+)
+from iltero_schemas.models.iac.runtime_evaluation_reading import read_evaluations
+from iltero_schemas.models.iac.runtime_evaluation_writing import RecordFacts, record_facts, write_evaluations
 from iltero_schemas.models.providers.aws import account_and_region_of_arn
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.paths import VECTORS
+from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.iac.identity_resolution import applied_documents, arn_of, identity_of
 
 RECORD = "iac/tracked_run_runtime_check"
@@ -26,7 +38,7 @@ FOLDER = "units/root/runtime"
 
 def _keep(document: dict[str, Any], files: dict[str, bytes], name: str, data: bytes) -> str:
     """Keep ``data`` as the register entry ``runtime/<name>`` of ``document``, and return its digest."""
-    template = next(ref for ref in document["evidence_refs"] if ref["ref_id"] == "runtime/events.json")
+    template = next(ref for ref in document["evidence_refs"] if ref["ref_id"] == "runtime/compiled.json")
     entry = {**copy.deepcopy(template), "ref_id": f"runtime/{name}", "path": f"{FOLDER}/{name}"}
     entry.update(digest=digest(data), size_bytes=len(data), canonicalization=CANONICALIZATION)
     document["evidence_refs"].append(entry)
@@ -63,14 +75,9 @@ def _without_evaluations(document: dict[str, Any], files: dict[str, bytes]) -> N
     stage.update(observed_at="2026-11-26T00:30:00.000Z")
     stage["reference_time"]["value"] = "2026-11-26T00:18:00Z"
     document["change"]["read_at"] = "2026-11-26T00:30:00.000Z"
-    document["events"] = []
-    path = stage["events"]["path"]
-    old = json.loads(files[path])
-    files[path] = canonical_bytes({"apiVersion": old["apiVersion"], "kind": old["kind"], "events": []})
-    stage["events"].update(count=0, digest=digest(files[path]))
-    for ref in document["evidence_refs"]:
-        if ref["path"] == path:
-            ref.update(digest=digest(files[path]), size_bytes=len(files[path]))
+    document["events"] = None
+    stage["events"] = None
+    _keep_evaluations(document, files, [])
     compiled = json.loads(files[stage["assertions"]["index"]])
     compiled["assertions"] = []
     index = stage["assertions"]["index"]
@@ -91,16 +98,110 @@ def _without_evaluations(document: dict[str, Any], files: dict[str, bytes]) -> N
     )
 
 
-def _keep_events(document: dict[str, Any], files: dict[str, bytes]) -> None:
-    """Write the stage's events file from the record's events, and name its digest in the stage and the register."""
+def _of_the_record(event: AssuranceEvent, facts: RecordFacts) -> AssuranceEvent:
+    """``event`` as an evaluation of the record ``facts`` describe: its run, executor, time, source commit and reading
+    are the record's, which a case that takes an evaluation of another sample needs."""
+    provenance = event.provenance
+    checked = provenance.checked_content.model_copy(
+        update={"reading_digest": facts.reading_digest, "identities_digests": facts.identities_digests}
+    )
+    run = provenance.run.model_copy(update={"id": facts.run, "unit": facts.unit})
+    changed = provenance.model_copy(
+        update={
+            "run": run,
+            "executor": facts.executor,
+            "source_commit": facts.source_commit,
+            "checked_content": checked,
+        }
+    )
+    return event.model_copy(update={"provenance": changed, "observed_at": facts.observed_at})
+
+
+def _keep_evaluations(document: dict[str, Any], files: dict[str, bytes], events: list[AssuranceEvent]) -> None:
+    """Keep ``events`` as the evaluation files of the record, listed in its body and named in its register."""
     stage = document["stages"]["runtime"]
-    path = stage["events"]["path"]
-    old = json.loads(files[path])
-    files[path] = canonical_bytes({"apiVersion": old["apiVersion"], "kind": old["kind"], "events": document["events"]})
-    stage["events"].update(count=len(document["events"]), digest=digest(files[path]))
-    for ref in document["evidence_refs"]:
-        if ref["path"] == path:
-            ref.update(digest=digest(files[path]), size_bytes=len(files[path]))
+    folder = evaluation_files_folder(document["unit"])
+    body = document["change"]["evaluations"]
+    template = copy.deepcopy(next(ref for ref in document["evidence_refs"] if ref["ref_id"] == "runtime/compiled.json"))
+    document["evidence_refs"] = [ref for ref in document["evidence_refs"] if not ref["path"].startswith(folder)]
+    for path in [path for path in files if path.startswith(folder)]:
+        del files[path]
+    facts = RecordFacts(
+        run=document["run"]["id"],
+        unit=document["unit"],
+        reading_digest=stage["redaction"]["input"]["digest"],
+        executor=Executor.model_validate(body["executor"]),
+        observed_at=stage["observed_at"],
+        source_commit=document["subject"]["source"]["commit"]["sha"],
+        identities_digests=sorted(entry["digest"] for entry in document["change"]["applied_identities"]),
+    )
+    written = write_evaluations([_of_the_record(event, facts) for event in events], facts)
+    body.update(written.body.model_dump(mode="json"))
+    for number, data in enumerate(written.files, 1):
+        path = evaluation_file_path(document["unit"], number)
+        document["evidence_refs"].append(
+            {
+                **template,
+                "canonicalization": CANONICALIZATION,
+                "digest": digest(data),
+                "path": path,
+                "ref_id": evaluation_file_ref_id(number),
+                "size_bytes": len(data),
+            }
+        )
+        files[path] = data
+
+
+def keep_events(document: dict[str, Any], files: dict[str, bytes]) -> tuple[dict[str, Any], dict[str, bytes]]:
+    """A copy of ``document`` whose ``events`` (each as JSON) are kept as the record's evaluation files, and the files
+    with them; the record then lists no event. For a test that edits the evaluations of a sample as events."""
+    changed = copy.deepcopy(document)
+    kept = dict(files)
+    events = [AssuranceEvent.model_validate(each) for each in changed["events"]]
+    changed["events"] = None
+    _keep_evaluations(changed, kept, events)
+    return changed, kept
+
+
+def with_evaluations_of(car: CAR, files: KeptFiles, events: list[AssuranceEvent]) -> tuple[CAR, KeptFiles]:
+    """``car`` and ``files`` with the evaluations of ``car``'s runtime check changed to ``events``, written as its files
+    and listed in its body (its stage and register are left as they are: for a reader that only reads the files)."""
+    change = car.change
+    assert isinstance(change, IacRuntimeCheck)
+    facts = record_facts(car)
+    written = write_evaluations(events, facts)
+    folder = evaluation_files_folder(car.unit)
+    template = next(ref for ref in car.evidence_refs if ref.path.startswith(folder))
+    refs = [ref for ref in car.evidence_refs if not ref.path.startswith(folder)] + [
+        template.model_copy(
+            update={
+                "digest": digest(data),
+                "path": evaluation_file_path(car.unit, number),
+                "ref_id": evaluation_file_ref_id(number),
+                "size_bytes": len(data),
+            }
+        )
+        for number, data in enumerate(written.files, 1)
+    ]
+    changed = car.model_copy(
+        update={"change": change.model_copy(update={"evaluations": written.body}), "evidence_refs": refs}
+    )
+    return changed, dataclasses.replace(files, evaluation_files={digest(data): data for data in written.files})
+
+
+def with_events(name: str) -> dict[str, Any]:
+    """The sample record ``name`` with its evaluations listed in ``events``, each as JSON, for ``keep_events``."""
+    document: dict[str, Any] = json.loads((VECTORS / "records" / f"{name}.json").read_bytes())
+    document["events"] = [event.model_dump(mode="json", by_alias=True) for event in events_of(name)]
+    return document
+
+
+def events_of(name: str) -> list[AssuranceEvent]:
+    """The evaluations of the sample record ``name``, as events."""
+    document = json.loads((VECTORS / "records" / f"{name}.json").read_bytes())
+    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    assert isinstance(car.change, IacRuntimeCheck)
+    return read_evaluations(car, car.change, reader_kept_files(document, kept_files_of(name))).events
 
 
 def _evaluating_one_assertion(document: dict[str, Any], files: dict[str, bytes], compiled: bytes) -> None:
@@ -111,16 +212,14 @@ def _evaluating_one_assertion(document: dict[str, Any], files: dict[str, bytes],
     files[index] = compiled
     stage["assertions"].update(count=1, digest=digest(compiled))
     entries = json.loads(compiled)["assertions"]
-    event = copy.deepcopy(json.loads((VECTORS / "records" / f"{NO_SUBJECT_RECORD}.json").read_bytes())["events"][0])
-    event["provenance"]["run"]["unit"] = "root"
-    document["events"] = [event]
-    _keep_events(document, files)
+    event = events_of(NO_SUBJECT_RECORD)[0]
+    _keep_evaluations(document, files, [event])
     for ref in document["evidence_refs"]:
         if ref["path"] == index:
             ref.update(digest=digest(files[index]), size_bytes=len(files[index]))
     statuses = dict.fromkeys(stage["coverage"]["status_counts"], 0)
     statuses["not_applicable"] = 1
-    key = f"{event['assertion']['id']}@{event['assertion']['version']}"
+    key = f"{event.assertion.id}@{event.assertion.version}"
     stage["coverage"]["assertions_required"].update(
         value=1,
         required_assertion_digest=required_assertion_digest(
@@ -208,12 +307,6 @@ def runtime_record(case: dict[str, Any]) -> tuple[dict[str, Any], dict[str, byte
         **case.get("listed_gaps", {}),
     }
     gaps = [CountGap(kind=kind, count=count).model_dump(mode="json") for kind, count in listed.items() if count]
-    if case.get("keeps_the_base_evaluation"):
-        content = {**document["events"][0]["provenance"]["checked_content"]}
-        content["identities_digests"] = sorted(entry["digest"] for entry in entries)
-        content["reading_digest"] = stage["redaction"]["input"]["digest"]
-        document["events"][0]["provenance"]["checked_content"] = content
-        _keep_events(document, files)
     stage["coverage"].update(gaps=gaps)
     stage["coverage"]["subjects_in_scope"]["value"] = len(resolutions)
     outcome = stage_outcome(Coverage.model_validate(stage["coverage"]))

@@ -30,7 +30,7 @@ def plan_apply_match_result(car: CAR) -> PropertyResult:
         return PropertyResult(state="not_performed", reason="no_post_deploy_stage", detail=None)
     answers = [
         event.evaluation.status
-        for event in car.events
+        for event in car.listed_events
         if event.assertion.id == APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID and event.evaluation.stage is Stage.POST_DEPLOY
     ]
     answer = answers[0] if len(answers) == 1 else None

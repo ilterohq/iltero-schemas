@@ -32,7 +32,7 @@ def _named_plan_digests(car: CAR, change: IacChange) -> list[str]:
         named.append(change.identity.sources.plan.digest)
     named += [
         event.provenance.checked_content.digest
-        for event in car.events
+        for event in car.listed_events
         if isinstance(event.provenance.checked_content, CheckedPlan)
     ]
     return named

@@ -7,20 +7,30 @@ from __future__ import annotations
 import copy
 import dataclasses
 
+import pytest
+
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.coverage import stage_outcome
 from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.numbered_files import NumberedFilesError
 from iltero_schemas.models.iac.runtime_scanner_problems import runtime_scanner_problems
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
-from tests.iac.test_models_runtime_scanner_problems import LOCAL, TRACKED, _assertion_document, _problems, _record
+from tests.iac.runtime_records import events_of, keep_events, with_evaluations_of, with_events
+from tests.iac.test_models_runtime_scanner_problems import (
+    LOCAL,
+    TRACKED,
+    _assertion_document,
+    _edited,
+    _record,
+)
 
 
 def test_a_local_runtime_check_decides_no_assertion_about_a_resource() -> None:
-    document = _record(LOCAL)
+    document = with_events(LOCAL)
     assert document["change"]["resolutions"] == [] and document["change"]["applied_identities"] == []
     statuses = {(e["evaluation"]["status"], e["evaluation"]["status_reason"]) for e in document["events"]}
     assert statuses == {("not_evaluated", "subject_unresolved")}
@@ -34,9 +44,7 @@ def test_a_local_runtime_check_naming_a_resource_of_a_required_kind_is_incomplet
 
 
 def test_a_local_check_with_fewer_evaluations_than_resources_the_reading_names_is_listed() -> None:
-    document = _record(LOCAL)
-    document["events"] = [document["events"][0]]
-    problems = _problems(document)
+    problems = _edited(LOCAL, lambda events: events.__delitem__(slice(1, None)))
     assert problems == [
         (
             "stages.runtime.scanners",
@@ -46,6 +54,7 @@ def test_a_local_check_with_fewer_evaluations_than_resources_the_reading_names_i
     ]
 
 
+COMPILED = events_of("iac/tracked_run_runtime_check_assertion_without_a_scanner_check")[0].provenance
 UNDECIDED_ID = "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED"
 
 
@@ -53,6 +62,13 @@ EVALUATOR_UNAVAILABLE = ("not_evaluated", "evaluator_unavailable")
 
 
 SUBJECT_UNRESOLVED_STATUS = ("not_evaluated", "subject_unresolved")
+
+
+def _reaching_no_result(car: CAR) -> CAR:
+    """``car`` with the stage counting that its evaluations reached a result for no resource."""
+    stage = car.stages[Stage.RUNTIME]
+    coverage = stage.coverage.model_copy(update={"subjects_evaluated": 0})
+    return car.model_copy(update={"stages": {Stage.RUNTIME: stage.model_copy(update={"coverage": coverage})}})
 
 
 def _of_an_assertion_no_mapping_decides(
@@ -68,7 +84,7 @@ def _of_an_assertion_no_mapping_decides(
     named = digest_of(own)
     car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     events = []
-    for event in car.events:
+    for event in events_of(TRACKED):
         moved = event.model_copy(
             update={"assertion": event.assertion.model_copy(update={"id": UNDECIDED_ID, "digest": named})}
         )
@@ -77,12 +93,21 @@ def _of_an_assertion_no_mapping_decides(
                 update={
                     "evaluation": moved.evaluation.model_copy(update={"status": status[0], "status_reason": status[1]}),
                     "provenance": moved.provenance.model_copy(
-                        update={"evaluator": None, "scanner_checks": None, "input_digest": None}
+                        update={
+                            "evaluator": None,
+                            "scanner_checks": None,
+                            "input_digest": None,
+                            "compiled_digest": COMPILED.compiled_digest,
+                            "compiler": COMPILED.compiler,
+                        }
                     ),
                 }
             )
         events.append(moved)
-    return car.model_copy(update={"events": events}), dataclasses.replace(kept, assertions={named: own})
+    car, files = with_evaluations_of(car, kept, events)
+    if status is not None:
+        car = _reaching_no_result(car)
+    return car, dataclasses.replace(files, assertions={named: own})
 
 
 def test_an_assertion_no_mapping_decides_is_not_evaluated_for_each_resource_of_its_type() -> None:
@@ -94,15 +119,31 @@ def test_an_assertion_no_mapping_decides_is_not_evaluated_for_each_resource_of_i
 def test_an_assertion_no_mapping_decides_is_never_not_applicable_beside_resources_of_its_type() -> None:
     car, files = _of_an_assertion_no_mapping_decides(EVALUATOR_UNAVAILABLE)
     assert isinstance(car.change, IacRuntimeCheck)
-    nothing = car.events[0].model_copy(
+    first = events_of(TRACKED)[0]
+    nothing = first.model_copy(
         update={
-            "evaluation": car.events[0].evaluation.model_copy(
+            "assertion": first.assertion.model_copy(
+                update={"id": UNDECIDED_ID, "digest": car.change.evaluations.checks[0].assertion.digest}
+            ),
+            "evaluation": first.evaluation.model_copy(
                 update={"status": "not_applicable", "status_reason": "no_subject_in_scope"}
             ),
-            "subject": car.events[0].subject.model_copy(update={"identities": [], "key": None}),
+            "subject": first.subject.model_copy(update={"identities": [], "key": None}),
+            "provenance": first.provenance.model_copy(
+                update={
+                    "evaluator": None,
+                    "scanner_checks": None,
+                    "input_digest": None,
+                    "compiled_digest": COMPILED.compiled_digest,
+                    "compiler": COMPILED.compiler,
+                }
+            ),
         }
     )
-    problems = runtime_scanner_problems(car.model_copy(update={"events": [nothing]}), car.change, files)
+    car, files = with_evaluations_of(car, files, [nothing])
+    car = _reaching_no_result(car)
+    assert isinstance(car.change, IacRuntimeCheck)
+    problems = runtime_scanner_problems(car, car.change, files)
     assert problems == [
         (
             "stages.runtime.scanners",
@@ -117,19 +158,17 @@ def test_an_assertion_no_mapping_decides_gives_no_pass_or_fail_from_a_scanner() 
     wrong = "should be not_evaluated with the reason evaluator_unavailable"
     unexpected = "names an evaluator, although no scanner check mapping decides the assertion"
     assert runtime_scanner_problems(car, car.change, files) == [
-        ("events.0.evaluation", wrong),
-        ("events.1.evaluation", wrong),
-        ("events.0.provenance.evaluator", unexpected),
-        ("events.1.provenance.evaluator", unexpected),
+        ("evaluations.0.evaluation", wrong),
+        ("evaluations.1.evaluation", wrong),
+        ("evaluations.0.provenance.evaluator", unexpected),
+        ("evaluations.1.provenance.evaluator", unexpected),
     ]
 
 
-def test_a_runtime_evaluation_that_names_no_scanner_and_that_no_check_gives_is_listed() -> None:
-    document = _record(TRACKED)
+def test_a_runtime_evaluation_that_repeats_an_assertion_and_a_subject_cannot_be_kept() -> None:
+    """A runtime stage holds one evaluation for each assertion and subject: the files refuse a repeat."""
+    document = with_events(TRACKED)
     extra = copy.deepcopy(document["events"][0])
-    extra["provenance"].update(evaluator=None, scanner_checks=None, input_digest=None)
-    extra["evaluation"].update(status="not_evaluated", status_reason="evaluator_unavailable")
-    # An evaluation no evaluator ran is listed before the one the evaluator ran of the same resource.
     document["events"].insert(0, extra)
-    problems = _problems(document)
-    assert problems == [("events.0.evaluation", "is not an evaluation the kept files give")]
+    with pytest.raises(NumberedFilesError, match="strictly increasing order"):
+        keep_events(document, dict(kept_files_of(TRACKED)))

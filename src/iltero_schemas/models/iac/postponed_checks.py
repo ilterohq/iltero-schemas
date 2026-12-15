@@ -138,7 +138,7 @@ def settles_a_postponed_check(event: AssuranceEvent) -> bool:
 
 
 def _settling(car: CAR) -> list[AssuranceEvent]:
-    return [event for event in car.events if settles_a_postponed_check(event)]
+    return [event for event in car.events_if_listed if settles_a_postponed_check(event)]
 
 
 def check_postponed_checks(car: CAR) -> None:
@@ -163,7 +163,7 @@ def check_postponed_checks(car: CAR) -> None:
     listed = plan.postponed_checks if plan is not None and plan.postponed_checks is not None else []
     counted = postponed_count(plan.coverage.gaps) if plan is not None else 0
     if plan is not None and plan.postponed_checks is not None:
-        found = postponable_checks(e for e in car.events if e.evaluation.stage is Stage.PLAN)
+        found = postponable_checks(e for e in car.events_if_listed if e.evaluation.stage is Stage.PLAN)
         # A check left off the list stays unknown at plan and holds its gate: the list may be shorter, never longer.
         if not {check.key for check in listed} <= set(found) or len({check.key for check in listed}) != len(listed):
             raise ValueError("the plan stage lists, once each, only checks it may postpone")
@@ -238,7 +238,7 @@ def postponed_check_problems(car: CAR, files: KeptFiles) -> list[tuple[str, str]
             unknown[change["address"]] = plan_unknown_paths(body.get("after_unknown"))
     subjects = {
         e.subject.key: local_identity(e.subject.kind, e.subject.identities).value
-        for e in car.events
+        for e in car.events_if_listed
         if e.evaluation.stage is Stage.PLAN and e.subject.key is not None
     }
     problems = []

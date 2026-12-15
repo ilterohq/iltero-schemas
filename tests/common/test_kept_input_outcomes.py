@@ -65,7 +65,7 @@ def _decided(document: Mapping[str, Any]) -> list[tuple[int, dict[str, Any]]]:
     """Each event of ``document`` the policy evaluator decided over an input it names, by its index."""
     return [
         (index, event)
-        for index, event in enumerate(document["events"])
+        for index, event in enumerate(document["events"] or [])
         if (event["provenance"].get("evaluator") or {}).get("engine") == "opa"
         and event["provenance"]["input_digest"] is not None
         and event["evaluation"]["status"] in DECIDED

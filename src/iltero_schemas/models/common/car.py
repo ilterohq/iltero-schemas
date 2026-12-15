@@ -114,6 +114,12 @@ FILES_PER_STAGE = 256
 MAX_EVIDENCE_REFS = FILES_PER_EVENT * MAX_EVENTS + MOST_STAGES_OF_AN_ACTIVITY * FILES_PER_STAGE
 
 
+# Why a reader that reads a record's listed events is refused a runtime check's record.
+RUNTIME_RECORD_LISTS_NO_EVENTS = (
+    "a runtime check's record lists no events: its evaluations are in the files its body lists"
+)
+
+
 class RecordRun(StrictModel):
     """The run the record belongs to: its id, and who opened it, the server or the tool on its own."""
 
@@ -255,7 +261,9 @@ class StageRecord(StrictModel):
     apply_job_details: ApplyJobDetails | NotSuppliedByTheServer | None
     compiler: Compiler
     redaction: RedactionReport
-    events: EventsFile
+    # The file the stage wrote its events to; null at a runtime check's runtime stage, which keeps its evaluations in
+    # numbered files beside the record (``IacRuntimeCheck.evaluations``).
+    events: EventsFile | None
     assertions: AssertionIndex
     # The assertions the stage loaded that its activity does not evaluate, sorted by id, each once: the writer's claim.
     # Empty when the stage loaded no assertions or every one is evaluated. No event of the record names one.
@@ -356,7 +364,9 @@ class CAR(StrictModel):
     # The redaction policy every stage ran, written out so a reader rebuilds it; each stage names it by digest.
     redaction_policy: RedactionPolicyDocument
     stages: dict[StageValue, StageRecord]
-    events: Annotated[list[AssuranceEvent], Field(max_length=MAX_EVENTS)]
+    # Every evaluation of the record, in the order of ``event_order``; null for a runtime check's record, whose
+    # evaluations are in the files its body lists.
+    events: Annotated[list[AssuranceEvent], Field(max_length=MAX_EVENTS)] | None
     coverage: Coverage
     verdict: Verdict
     evidence_status: EvidenceStatus
@@ -371,6 +381,21 @@ class CAR(StrictModel):
     @property
     def outcome(self) -> StageOutcome:
         return StageOutcome(coverage=self.coverage, verdict=self.verdict, evidence_status=self.evidence_status)
+
+    @property
+    def listed_events(self) -> list[AssuranceEvent]:
+        """The evaluations the record lists. A runtime check's record lists none (its ``events`` is null): its
+        evaluations are in the files its body lists, so a reader that gets here with one has missed that."""
+        if self.events is None:
+            raise ValueError(RUNTIME_RECORD_LISTS_NO_EVENTS)
+        return self.events
+
+    @property
+    def events_if_listed(self) -> list[AssuranceEvent]:
+        """The evaluations the record lists, none for a runtime check's record. Only a check that has nothing to say
+        of a runtime check's evaluations reads them this way; every other one reads its rows or its files
+        (``tests/common/test_runtime_event_readers.py`` says which, for each reader)."""
+        return [] if self.events is None else self.events
 
     @model_validator(mode="after")
     def _consistent(self, info: ValidationInfo) -> CAR:

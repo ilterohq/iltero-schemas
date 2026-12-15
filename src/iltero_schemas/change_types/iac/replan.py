@@ -81,7 +81,7 @@ def replan_reason_problems(car: CAR, change: IacChange) -> list[tuple[str, str]]
         "the record names a re-plan it compared" if isinstance(replan, ReplanCheck) else "the record names no re-plan"
     )
     return one_check_reason_problems(
-        car.events,
+        car.listed_events,
         REPLAN_NOT_COMPARED,
         isinstance(replan, ReplanNotCompared),
         "what the record's re-plan check gives",

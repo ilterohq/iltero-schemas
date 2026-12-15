@@ -159,7 +159,7 @@ def record_results(car: CAR, files: KeptFiles, *, finished: bool) -> dict[str, P
         "exceptions": exceptions_result(car, files, served_copy_signed=False, approved_by_the_run_starter=None),
         "commit_review": _commit_review(car),
         "reference_time": _reference_time(car),
-        "evaluator_binary": evaluator_binary_result(car.events),
+        "evaluator_binary": evaluator_binary_result(car.events_if_listed),
         "scanner_reports": scanner_reports_result(car, files),
         "policy_results": policy_results_of_the_record(car),
         **apply_job_results(car),

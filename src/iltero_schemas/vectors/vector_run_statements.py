@@ -233,7 +233,7 @@ def server_reply(car: CAR, name: str, kept: Mapping[str, bytes]) -> dict[str, An
     supply (``NotSuppliedByTheServer``). Raises ``ValueError`` when an evaluation names an input
     the files do not hold, or when two inputs of the stage carry different values for one part."""
     found: dict[str, Any] = {}
-    for event in car.events:
+    for event in car.events_if_listed:
         named = event.provenance.input_digest
         if event.evaluation.stage.value != name or event.provenance.served_by != "server" or named is None:
             continue
@@ -257,7 +257,7 @@ def _decided_again(car: CAR, name: str, *, latest: bool) -> str:
     if latest:
         return policy_results_when_decided_again(car)
     held = RUN_STAGES[: RUN_STAGES.index(name) + 1]
-    again = any(is_decided_again(event) and event.evaluation.stage in held for event in car.events)
+    again = any(is_decided_again(event) and event.evaluation.stage in held for event in car.events_if_listed)
     return "same_results" if again else "no_result_to_decide_again"
 
 

@@ -22,8 +22,9 @@ from iltero_schemas.change_types.image.kept_build_metadata import build_metadata
 from iltero_schemas.change_types.image.scan import ExternalImageScan
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.kept_files import NO_EVALUATION_FILES, KeptFiles
 from iltero_schemas.models.iac.post_verify_identities import POST_VERIFY_IDENTITIES_REF_ID
+from iltero_schemas.models.iac.runtime_record_rows import row_events
 from iltero_schemas.models.image.cited_scans import cited_files
 from iltero_schemas.models.image.deploy import accepted_image_scans
 from iltero_schemas.vectors.kept_files import kept_served_bundles
@@ -84,6 +85,7 @@ def _scanner_files(record: CAR, by_path: Mapping[str, bytes], kept: dict[str, by
             package_counts={},
             vulnerability_database_metadata={},
             image_indexes={},
+            evaluation_files=NO_EVALUATION_FILES,
         )
     observations = {
         report.observations: json.loads(by_path[report.observations])
@@ -126,6 +128,7 @@ def _scanner_files(record: CAR, by_path: Mapping[str, bytes], kept: dict[str, by
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files=NO_EVALUATION_FILES,
     )
 
 
@@ -173,9 +176,16 @@ def _evaluation_inputs(record: CAR) -> set[str]:
     """The digests the record's evaluations name their inputs by, of the policy evaluator only."""
     return {
         event.provenance.input_digest
-        for event in record.events
+        for event in [*record.events_if_listed, *row_events(record)]
         if event.provenance.input_digest is not None and event.provenance.scanner_checks is None
     }
+
+
+def _evaluation_file_digests(record: CAR) -> list[str]:
+    """The digests a runtime check's body lists its evaluation files by."""
+    return (
+        [each.digest for each in record.change.evaluations.files] if isinstance(record.change, IacRuntimeCheck) else []
+    )
 
 
 def _served(record: CAR) -> set[str]:
@@ -198,4 +208,5 @@ def reader_kept_files(document: Mapping[str, Any], by_path: Mapping[str, bytes])
         identities=_identities(record, by_path),
         build_metadata=_build_metadata(record, kept),
         served_bundles=kept_served_bundles(document, by_path),
+        evaluation_files={each: kept[each] for each in _evaluation_file_digests(record) if each in kept},
     )

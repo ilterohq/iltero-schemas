@@ -84,7 +84,7 @@ def _deploy(served: bytes, excepted: list[dict[str, Any]], *, unscanned: bool = 
         ),
     ]
     events = []
-    for event in car.events:
+    for event in car.events_if_listed:
         if event.evaluation.stage is Stage.PRE_DEPLOY and event.assertion.id == NO_CRITICAL_OR_HIGH_AT_DEPLOY_ID:
             evaluation = event.evaluation.model_copy(update={"status": "fail", "status_reason": None})
             event = event.model_copy(update={"evaluation": evaluation})
@@ -134,7 +134,7 @@ def test_a_failed_check_whose_every_critical_or_high_finding_an_exception_covers
 def test_a_stage_whose_every_failure_is_excepted_counts_its_failed_check_as_excepted() -> None:
     car = _deploy(_served(), [_failure()])
     record = car.stages[Stage.PRE_DEPLOY]
-    events = [event for event in car.events if event.evaluation.stage is Stage.PRE_DEPLOY]
+    events = [event for event in car.events_if_listed if event.evaluation.stage is Stage.PRE_DEPLOY]
     assert record.served_exceptions is not None
     excepted = record.served_exceptions.excepted_failures
     requirements = stage_scanner_requirements(record)
@@ -180,7 +180,7 @@ def test_an_excepted_failure_about_findings_names_a_failed_check_of_the_stage() 
         event.model_copy(update={"evaluation": event.evaluation.model_copy(update={"status": "unknown"})})
         if event.assertion.id == NO_CRITICAL_OR_HIGH_AT_DEPLOY_ID
         else event
-        for event in car.events
+        for event in car.events_if_listed
     ]
     with pytest.raises(ValueError, match="each failed check of findings a served exception covers is a failed result"):
         check_provenance(car.model_copy(update={"events": events}))
@@ -259,7 +259,7 @@ def test_an_acceptance_that_names_no_scan_run_has_nothing_covered_by_an_exceptio
         event.model_copy(update={"evaluation": event.evaluation.model_copy(update={"status": "fail"})})
         if event.assertion.id == NO_CRITICAL_OR_HIGH_AT_DEPLOY_ID
         else event
-        for event in record.events
+        for event in record.events_if_listed
     ]
     record = record.model_copy(update={"events": failed})
     assert findings_failures_covered(record, deploy, Stage.PRE_DEPLOY, exceptions, kept) == []

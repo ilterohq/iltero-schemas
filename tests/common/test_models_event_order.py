@@ -21,6 +21,7 @@ from iltero_schemas.models.common.event_order import (
 from iltero_schemas.models.common.subjects import check_identities_order
 from iltero_schemas.models.iac.postponed_checks import PostponedCheck, check_postponed_checks, sorted_postponed_checks
 from tests.conftest import VECTORS
+from tests.iac.runtime_records import with_events
 
 
 def _vector(name: str) -> dict[str, Any]:
@@ -30,7 +31,7 @@ def _vector(name: str) -> dict[str, Any]:
 
 SCANNED = _vector("iac/local_run_scanned.json")
 DEPLOYED = _vector("iac/local_run_deployed.json")
-RUNTIME_CHECK = _vector("iac/tracked_run_runtime_check.json")
+RUNTIME_CHECK = with_events("iac/tracked_run_runtime_check")
 POSTPONED = _vector("iac/local_run_postponed_storage_encryption.json")
 
 
@@ -117,9 +118,9 @@ def test_a_record_with_one_evaluation_listed_twice_is_still_refused_for_its_repe
 
 
 def test_a_runtime_stage_lists_its_evaluations_in_the_same_order_as_every_other_stage() -> None:
-    car = CAR.model_validate(RUNTIME_CHECK)
-    assert car.events == sorted_events(car.events)
-    assert {event.evaluation.stage for event in car.events} == {Stage.RUNTIME}
+    events = _events(RUNTIME_CHECK)
+    assert events == sorted_events(events)
+    assert {event.evaluation.stage for event in events} == {Stage.RUNTIME}
 
 
 def test_a_stage_lists_its_scanner_reports_in_order_of_their_tool() -> None:
@@ -148,7 +149,7 @@ def test_a_plan_stage_that_lists_postponed_checks_out_of_order_is_refused(monkey
     assert plan.postponed_checks is not None
     first = plan.postponed_checks[0]
     later = first.model_copy(update={"subject_key": "sha256:" + "f" * 64})
-    found = {first.key: (car.events[0], first.path), later.key: (car.events[0], first.path)}
+    found = {first.key: (car.events_if_listed[0], first.path), later.key: (car.events_if_listed[0], first.path)}
     monkeypatch.setattr("iltero_schemas.models.iac.postponed_checks.postponable_checks", lambda _events: found)
     stage = plan.model_copy(update={"postponed_checks": [later, first]})
     with pytest.raises(ValueError, match="lists its postponed checks in order"):

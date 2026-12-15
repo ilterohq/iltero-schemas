@@ -82,6 +82,7 @@ def _files(identities: dict[str, bytes]) -> KeptFiles:
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
     )
 
 

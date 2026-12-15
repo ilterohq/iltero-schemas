@@ -42,7 +42,6 @@ from wheel_checks_readers import (  # noqa: E402
     check_external_scans,
     check_identity_resolution,
     check_policy_results,
-    check_runtime_cut_short_order,
     check_scanner_verdicts,
     check_sent_documents,
     check_subject_keys,
@@ -136,7 +135,6 @@ CHECKS: tuple[tuple[tuple[str, ...], Callable[[], None]], ...] = (
     (("assertion_origins",), check_assertion_origins),
     (("assertion_applicability",), check_assertion_applicability),
     (("scanner_verdicts",), check_scanner_verdicts),
-    (("runtime_cut_short_order",), check_runtime_cut_short_order),
     (
         ("runtime_evaluation_files", "runtime_evaluation_files_invalid", "numbered_files"),
         check_runtime_evaluation_files,

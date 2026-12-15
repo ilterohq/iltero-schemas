@@ -122,7 +122,8 @@ def packaged(document: dict[str, Any], by_path: Mapping[str, bytes]) -> tuple[di
     for ref in record["evidence_refs"]:
         ref["path"] = moved[ref["path"]]
     for stage in record["stages"].values():
-        stage["events"]["path"] = moved[stage["events"]["path"]]
+        if stage["events"] is not None:
+            stage["events"]["path"] = moved[stage["events"]["path"]]
         stage["assertions"]["index"] = moved[stage["assertions"]["index"]]
         scanners = stage.get("scanners")
         if scanners:

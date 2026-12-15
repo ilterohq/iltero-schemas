@@ -32,7 +32,9 @@ NUMBERED_CASES = json.loads((VECTORS / NUMBERED / "cases.json").read_text(encodi
 
 def test_there_is_a_sample_file_for_each_runtime_check_record_that_has_an_evaluation() -> None:
     records = sorted((VECTORS / "records" / "iac").glob("*runtime_check*.json"))
-    with_evaluations = [path.name for path in records if json.loads(path.read_text(encoding="utf-8"))["events"]]
+    with_evaluations = [
+        path.name for path in records if json.loads(path.read_text(encoding="utf-8"))["change"]["evaluations"]["files"]
+    ]
     assert [path.name for path in SAMPLES] == with_evaluations
     assert sorted(sample_files()) == with_evaluations
 
@@ -43,7 +45,7 @@ def test_a_sample_file_is_the_one_its_digest_names_and_is_read_as_a_file_of_its_
     RuntimeEvaluationFile.model_validate(document)
     assert DIGESTS[path.name] == digest_of(document)
     data = canonical_bytes(document)
-    identity = {name: document[name] for name in ("reading_digest", "run", "unit")}
+    identity = {name: document[name] for name in ("checks_digest", "reading_digest", "run", "unit")}
     read = read_numbered_file(EVALUATION_FILES, identity, data, digest(data), 1)
     assert not isinstance(read, FileProblem)
 

@@ -4,6 +4,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
+
+# The files of evaluations a reader gives when the record is not a runtime check's, which keeps none.
+NO_EVALUATION_FILES: Mapping[str, bytes] = MappingProxyType({})
 
 
 @dataclass(frozen=True)
@@ -27,7 +31,8 @@ class KeptFiles:
     file an image build kept (``ImageBuild.build_commit`` and the tag's ``read_from_evidence_ref``), and
     ``served_bundles`` by the digest of the tarball of each served bundle a stage kept (``models.common.kept_bundles``),
     each the bytes of the stage's copy, unparsed, so the contract checks the digest and reads the file one way for
-    every reader.
+    every reader; ``evaluation_files`` by the digest the record's body lists each file of a runtime check's evaluations
+    by, each as its bytes, which a reader may give from a mapping that opens a file only when it is asked for.
     """
 
     scanner_check_mappings: Mapping[str, object]
@@ -45,3 +50,4 @@ class KeptFiles:
     package_counts: Mapping[str, bytes]
     vulnerability_database_metadata: Mapping[str, bytes]
     image_indexes: Mapping[str, bytes]
+    evaluation_files: Mapping[str, bytes]

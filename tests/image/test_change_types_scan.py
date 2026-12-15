@@ -79,7 +79,7 @@ def test_a_sample_scan_record_is_a_record_of_the_scan_activity_that_checks_the_i
     assert EXTERNAL_IMAGE_SCAN.checked_content(car) == CheckedImage(
         kind="container_image", repository=car.change.image.repository, digest=car.change.image.digest
     )
-    assert {event.assertion.id for event in car.events} == STARTERS
+    assert {event.assertion.id for event in car.events_if_listed} == STARTERS
     assert car.subject.environment is None
 
 

@@ -42,8 +42,11 @@ def _gap_kinds(document: dict[str, Any]) -> list[str]:
 
 
 def _evaluations(document: dict[str, Any]) -> set[tuple[str, str | None, str | None]]:
+    """The outcomes the rows count, each as its status, reason and whether it is about a resource (a string) or not."""
     return {
-        (e["evaluation"]["status"], e["evaluation"]["status_reason"], e["subject"]["key"]) for e in document["events"]
+        (outcome["status"], outcome["status_reason"], "a resource" if outcome["about_a_resource"] else None)
+        for row in document["change"]["evaluations"]["checks"]
+        for outcome in row["outcomes"]
     }
 
 

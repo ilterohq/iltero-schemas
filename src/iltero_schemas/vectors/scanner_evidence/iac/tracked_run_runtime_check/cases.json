@@ -1,569 +1,44 @@
 [
   {
-    "name": "an_evaluation_about_a_resource_of_the_unit_the_target_does_not_select",
-    "set_record": {
-      "/events": [
-        {
-          "assertion": {
-            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
-            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-            "version": "1.0.0"
-          },
-          "evaluation": {
-            "activity": "iac_runtime_check",
-            "observations": null,
-            "policy_reason": null,
-            "stage": "runtime",
-            "status": "fail",
-            "status_detail": null,
-            "status_reason": null
-          },
-          "observed_at": "2026-12-04T21:10:00.000Z",
-          "provenance": {
-            "assertion_source": "server_bundle",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
-            "bundle": null,
-            "checked_content": {
-              "identities_digests": [
-                "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
-                "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7"
-              ],
-              "kind": "deployed_resources",
-              "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4"
-            },
-            "compiled_digest": null,
-            "compiler": null,
-            "evaluator": {
-              "engine": "prowler",
-              "failed_rule_ids": [
-                "rds_instance_storage_encrypted"
-              ],
-              "local_exception": null,
-              "result_addresses": [
-                "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
-              ],
-              "rule_ids": [
-                "rds_instance_storage_encrypted"
-              ],
-              "subject_match": "cloud_identity",
-              "undecided_rule_ids": [],
-              "unknown_paths": [],
-              "version": "5.53.0"
-            },
-            "executor": {
-              "ci_run_id": "9876543",
-              "provider": "github_actions",
-              "type": "workload"
-            },
-            "input_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-            "run": {
-              "id": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
-              "unit": "database"
-            },
-            "scanner_checks": {
-              "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
-            },
-            "served_by": null,
-            "source_commit": "c84e7a1000000000000000000000000000000000"
-          },
-          "subject": {
-            "identities": [
-              {
-                "scheme": "terraform_address",
-                "scope": {
-                  "unit": "database"
-                },
-                "value": "aws_security_group.database"
-              },
-              {
-                "scheme": "aws_arn",
-                "scope": null,
-                "value": "arn:aws:ec2:us-east-1:111122223333:security-group/sg-0a1b2c3d4e5f60718"
-              }
-            ],
-            "key": "sha256:1c79404c912189a5a7f2ab5f91fa89cb96b78633a931f4f610fa3a1c18c6d132",
-            "kind": "resource"
-          }
-        }
+    "name": "no_evaluation_though_the_target_selects_resources_the_report_names",
+    "problems": [
+      [
+        "change.resolutions",
+        "is not where resolving a resource the reading names puts it"
       ],
-      "/change": {
-        "activity": "iac_runtime_check",
-        "applied_identities": [
-          {
-            "bound_at": "2026-12-03T10:00:00.000Z",
-            "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
-            "digest": "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7",
-            "unit": "database",
-            "withheld_addresses": [],
-            "later_apply_without_a_document": null
-          },
-          {
-            "bound_at": "2026-12-03T10:00:00.000Z",
-            "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
-            "digest": "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
-            "unit": "left-out",
-            "withheld_addresses": [],
-            "later_apply_without_a_document": null
-          }
-        ],
-        "drift_check": null,
-        "read_at": "2026-12-04T21:06:49Z",
-        "reading_covers": [
-          {
-            "accounts": [
-              "111122223333"
-            ],
-            "provider": "aws",
-            "regions": [
-              "us-east-1"
-            ]
-          }
-        ],
-        "resolutions": [
-          {
-            "identity": {
-              "provider": "aws",
-              "scheme": "aws_arn",
-              "value": "arn:aws:ec2:us-east-1:111122223333:security-group/sg-0a1b2c3d4e5f60718"
-            },
-            "resolution": {
-              "address": "aws_security_group.database",
-              "bound_at": "2026-12-03T10:00:00.000Z",
-              "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
-              "outcome": "matched_by_identifier",
-              "tool": "terraform",
-              "unit": "database"
-            }
-          }
-        ],
-        "unresolved_resources_digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9"
-      },
-      "/stages": {
-        "runtime": {
-          "apply_job_details": null,
-          "approvals": null,
-          "assertions": {
-            "count": 1,
-            "digest": "sha256:10a964102b57d83384fea862c33524f3bee1f78eaf9c7f3bf21a782c2a3607a4",
-            "index": "units/database/runtime/assertions/compiled.json"
-          },
-          "checks_enforced_in_advisory_mode": null,
-          "commit_review": null,
-          "compiler": {
-            "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
-            "contract_version": "0.1.0",
-            "install": "wheel",
-            "version": "1.0.0"
-          },
-          "coverage": {
-            "assertions_evaluated": 1,
-            "assertions_required": {
-              "origin": "server_pinned",
-              "required_assertion_digest": "sha256:5507af2dc7384fe483a24d3d89dcd8b733f498206a7cbd753dda9a6e2bf9245f",
-              "value": 1
-            },
-            "evaluations": 1,
-            "evaluator_status_counts": {
-              "prowler": {
-                "error": 0,
-                "fail": 1,
-                "not_applicable": 0,
-                "not_evaluated": 0,
-                "pass": 0,
-                "unknown": 0
-              }
-            },
-            "failed_checks_excepted": 0,
-            "gaps": [
-              {
-                "count": 1,
-                "kind": "not_in_the_reading",
-                "stage": null
-              }
-            ],
-            "sampled": false,
-            "status_counts": {
-              "error": 0,
-              "fail": 1,
-              "not_applicable": 0,
-              "not_evaluated": 0,
-              "pass": 0,
-              "unknown": 0
-            },
-            "subjects_evaluated": 1,
-            "subjects_in_scope": {
-              "counted_from": "runtime_reading",
-              "excluded": [],
-              "removed_by_plan": 0,
-              "source_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-              "value": 1
-            },
-            "subjects_per_assertion": {
-              "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1
-            },
-            "substituted_inputs": [],
-            "truncated": {
-              "limit": null,
-              "reason": null,
-              "value": false
-            }
-          },
-          "enforcement_mode": "enforcing",
-          "events": {
-            "count": 1,
-            "digest": "sha256:1b337eed6350691d5c18ac4bd00f10b3aeba913069a8a443847d3d605ccfe2d9",
-            "path": "units/database/runtime/events.json"
-          },
-          "evidence_status": {
-            "value": "has_gaps",
-            "reasons": [
-              {
-                "reason": "resources_not_in_the_reading",
-                "stage": null,
-                "detail": "1 resource a tracked change bound in the unit is not among those the reading named"
-              }
-            ]
-          },
-          "excluded_assertions": [
-            {
-              "digest": "sha256:98cc8f1b9e0f7d43e305f902ca62128c85dddecf25a99bb3df6fd151389d915d",
-              "id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:207b06d97edd872e1a329a5dd32ab356da0cebf62728ac96579b4ea74c317fc5",
-              "id": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:dd7cc3120203e76fafda23c7a04a6391efc746048fda00ac0b99056f54506cbb",
-              "id": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:6412eb3f312854c48d26a650742dba0b88eb63643871a69708f3a0f08877b451",
-              "id": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:00fe5492692ca8517a1f3ff9aa86f3c814c2245ea0874544f9329247845655d4",
-              "id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:59cf7953d26528518d159cb04ad13ab2d7c8220366754115429a36f2357e6f21",
-              "id": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:d1ad1b49d227bb88509bf4248a3e8be19347c3b788eea551de34ec13bfae9087",
-              "id": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:7659bed79b60844c25f38167e6620f4cf745dcf1656dbf42a618e269bd1a35a8",
-              "id": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:f2001ab305e4dea5226c92a2f901d26dd9ae3915fc309e40967fdb84d710ef6b",
-              "id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:175d812a039d967f2c78e31b4f1991d179d7e7bdd28ac9873981d7a687f91a9b",
-              "id": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:09c1ea9cf22b1afebc270bdaac8ed7b02bdfc2aa580317a0f2aebee73b0ecbb8",
-              "id": "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:8b64926a0522d9f0b25d085056c85dd56c6222a67194f52e072228a8cad1152a",
-              "id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:8e4cf850250c03da12f756281409f8626d30a413d83a39da8a7d9eb690a6eeb4",
-              "id": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:fd812f1950cc411f848a0dabb51a09b7a5be55996f0a2c00a4d015981aa24c03",
-              "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:8266a48d92f4f623df00af1d44a7c78c85e7905797821ef7e04ce8a6201d0d98",
-              "id": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:c5620ff5ce130afaeff2c3c276496d822449d52a8e96c5b1e4656ea3950f6de2",
-              "id": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:1ee1e696b95bab2379236dca1db8ca2921f8b1d8acb79b50ec0ca04a274ccfb6",
-              "id": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:b80d06281a82ccab590cf3d7531767b23b7b5c7d8dcdb9f15458fa3fa7b5e0e0",
-              "id": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:0709623a10af4e005ea3f8e8540b0abd07eac9ba594c7baddd73e545240440c6",
-              "id": "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:ec6df87595883ffe18ae330382951dcb2c13d8df456106d455a2ad02c49f2b14",
-              "id": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e",
-              "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:b1e56effe69a6d208a046913031105c3f9cecb110970c160b8addde03bd04767",
-              "id": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:1d9eddead1ad718aa071dc978de4fd881a9419a88c2cffd4ddf2dc538ac60377",
-              "id": "ILT.IAC.RESOURCE.AWS.S3.ENCRYPTED_WITH_KMS_KEY",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:662db1ad89b2b03393462c174da22739ed5e8a0226f13e40cbc23282d0fd0c57",
-              "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:39a3fae5217c800a09800f24ee2ba10dc68bec3de4c387bb7e3dc24964bc079a",
-              "id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:b53b5cd7b051ea021bb255445946fd3c9c5c85655823137895e6c29edb26a1d1",
-              "id": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:37e8badbeab9f642c2d9e56374269dc0ae21cb0e2e477d72bd7efeb693f65bee",
-              "id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:8204486199607279a19ba4f44796db16f9830aa33f42c9328e90a393915553f2",
-              "id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:101046631dd59b877b91c209da37dc3b8bc8d26d372dc61bcceb79f8e31c846a",
-              "id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:edb77edb7bc37f00cc0c6ed97cbf1056798a5e0677522203a12a3f76c9552f13",
-              "id": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:3bd87f3373ae4d93bf70eb1b2ce65f10cf62196cccb6c4e99033c18b8488532e",
-              "id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:1bb262d3ce341dcd97ada11773abb9d9317712f3bfc8314e3d5f416ff1563888",
-              "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:a4465df751135271b488276f01b90fbcc5dfe9f884b4e92734ec0cbe9f78d27d",
-              "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:2eb24328d7be3d5e9b71c4a4c7d73885da30032c671d23c5150db2bd5cd919d9",
-              "id": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            },
-            {
-              "digest": "sha256:02c7d9d6123ba383fdaf455d84ce8d39e780b9b2bc54b26fd2bca1b08d302884",
-              "id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
-              "reason": "outside_the_activity",
-              "version": "1.0.0"
-            }
-          ],
-          "execution": {
-            "bundle": {
-              "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
-              "content_digest": "sha256:a7a0bd6f0af64ece1ef7b8227cdd31ff75c39962686abe5a4bb5c444848f5ec4",
-              "key_id": "dev-signing-key-vectors",
-              "kind": "server",
-              "tarball_digest": "sha256:3b6f31b487a5c72508035c9566699c34c975fc77352011916e5e367c8f70d272",
-              "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
-            },
-            "detail": "the checks of the runtime stage are decided from the scanner's report, so no policy check ran",
-            "evaluator": null,
-            "reason": "no_policy_check_at_the_stage"
-          },
-          "observed_at": "2026-12-04T21:10:00.000Z",
-          "postponed_checks": null,
-          "redaction": {
-            "exempted": [],
-            "input": {
-              "digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-              "kind": "deployed_resources"
-            },
-            "policy": {
-              "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
-              "id": "iltero.redaction",
-              "version": "1"
-            },
-            "redacted": [],
-            "unknown": []
-          },
-          "reference_time": {
-            "source": "server",
-            "value": "2026-12-04T21:00:00Z"
-          },
-          "resource_redaction": null,
-          "scanners": {
-            "local_exceptions": null,
-            "redacted_plan": null,
-            "reports": [
-              {
-                "configuration_digest": null,
-                "input_kinds": [
-                  "deployed_resources"
-                ],
-                "malformed_results": 0,
-                "observations": "units/database/runtime/prowler-observations.json",
-                "outbound_network": null,
-                "python_version": null,
-                "ran_by": "pipeline",
-                "redacted_results": 0,
-                "redacted_values": {},
-                "report_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-                "results_about_other_inputs": 0,
-                "results_not_listed": null,
-                "results_read": 3,
-                "scanner_digest": null,
-                "scanner_platform": null,
-                "tool": "prowler",
-                "tool_parsing_errors": null,
-                "tool_version": "5.53.0",
-                "written_configuration_results": 0
-              }
-            ],
-            "scanner_check_mappings": [
-              {
-                "assertions_mapped": 10,
-                "copy_path": "units/database/runtime/scanner-check-mapping.json",
-                "descriptor_digest": "sha256:ccb24e336b69f36e3abc3bc9b65d9c731292c49c693a26795a61cbfa51701995",
-                "digest": "sha256:7e61d12e103c11ca260f944949eaefe16d2e3573eda60ad93e7605fbbf7dfb99",
-                "file_path": null,
-                "id": "ILT.SCANNER_CHECKS.CATALOG",
-                "key_id": "dev-signing-key-vectors",
-                "origin": "served",
-                "signature": "HMGnOrkSRpke92q3GxyJCrxlEP5Gslqpq4_wT0pCP6NEoEJfppaUoJ-11b4Fi_pTSYsSGgtqlfsOJyI33ksqTw",
-                "version": "1.0.0"
-              }
-            ],
-            "scanner_requirements": [],
-            "scanner_requirements_declared_in": null
-          },
-          "served_exceptions": null,
-          "stage": "runtime",
-          "values_known_after_deployment": null,
-          "verdict": {
-            "value": "not_met",
-            "reason": null,
-            "computed_from": "status_counts",
-            "stage": null
-          }
-        }
-      },
+      [
+        "change.resolutions",
+        "is not where resolving a resource the reading names puts it"
+      ]
+    ],
+    "set_record": {
       "/coverage": {
         "subjects_in_scope": {
-          "value": 1,
+          "value": 0,
           "counted_from": "runtime_reading",
           "source_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
           "removed_by_plan": 0,
           "excluded": []
         },
-        "subjects_evaluated": 1,
+        "subjects_evaluated": 0,
         "assertions_required": {
           "value": 1,
           "origin": "server_pinned",
           "required_assertion_digest": "sha256:5e698761a0ad23164ff25c5eb384efc1e6f6657f6bfc66350664af26be1edf9b"
         },
-        "assertions_evaluated": 1,
-        "subjects_per_assertion": {
-          "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1
-        },
+        "assertions_evaluated": 0,
+        "subjects_per_assertion": {},
         "status_counts": {
           "pass": 0,
-          "fail": 1,
+          "fail": 0,
           "unknown": 0,
           "not_applicable": 0,
           "not_evaluated": 0,
           "error": 0
         },
         "failed_checks_excepted": 0,
-        "evaluator_status_counts": {
-          "prowler": {
-            "pass": 0,
-            "fail": 1,
-            "unknown": 0,
-            "not_applicable": 0,
-            "not_evaluated": 0,
-            "error": 0
-          }
-        },
-        "evaluations": 1,
+        "evaluator_status_counts": {},
+        "evaluations": 0,
         "gaps": [
           {
             "stage": "runtime",
@@ -579,241 +54,27 @@
         "sampled": false,
         "substituted_inputs": []
       },
-      "/evidence_refs": [
-        {
-          "canonicalization": null,
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
+      "/verdict": {
+        "value": "incomplete",
+        "reason": "not_evaluated",
+        "computed_from": "stage_precedence",
+        "stage": "runtime"
+      },
+      "/evidence_status": {
+        "value": "has_gaps",
+        "reasons": [
+          {
+            "reason": "required_checks_not_evaluated",
+            "stage": "runtime",
+            "detail": "1 of 1 required assertions have no evaluation"
           },
-          "digest": "sha256:3b6f31b487a5c72508035c9566699c34c975fc77352011916e5e367c8f70d272",
-          "media_type": "application/vnd.openpolicyagent.bundle",
-          "path": "units/database/runtime/bundle.tar.gz",
-          "redaction_policy": null,
-          "ref_id": "runtime/bundle.tar.gz",
-          "size_bytes": 29133,
-          "source": null
-        },
-        {
-          "canonicalization": null,
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
-          "media_type": "application/json",
-          "path": "units/database/runtime/redaction-policy.json",
-          "redaction_policy": null,
-          "ref_id": "runtime/redaction-policy.json",
-          "size_bytes": 2797,
-          "source": null
-        },
-        {
-          "canonicalization": null,
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:3ccaff8daf4966f4f1e91aaa7c136e18b69fa35ede14cd2c969448ebdcb41d95",
-          "media_type": "application/yaml",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
-          "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
-          "size_bytes": 1295,
-          "source": null
-        },
-        {
-          "canonicalization": null,
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
-          "media_type": "application/vnd.iltero.rego",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
-          "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
-          "size_bytes": 18409,
-          "source": null
-        },
-        {
-          "canonicalization": null,
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f",
-          "media_type": "application/json",
-          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
-          "redaction_policy": null,
-          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
-          "size_bytes": 462,
-          "source": null
-        },
-        {
-          "canonicalization": null,
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:10a964102b57d83384fea862c33524f3bee1f78eaf9c7f3bf21a782c2a3607a4",
-          "media_type": "application/json",
-          "path": "units/database/runtime/assertions/compiled.json",
-          "redaction_policy": null,
-          "ref_id": "runtime/compiled.json",
-          "size_bytes": 1243,
-          "source": null
-        },
-        {
-          "canonicalization": "RFC8785",
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:1b337eed6350691d5c18ac4bd00f10b3aeba913069a8a443847d3d605ccfe2d9",
-          "media_type": "application/json",
-          "path": "units/database/runtime/events.json",
-          "redaction_policy": null,
-          "ref_id": "runtime/events.json",
-          "size_bytes": 2043,
-          "source": null
-        },
-        {
-          "canonicalization": "RFC8785",
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:7e61d12e103c11ca260f944949eaefe16d2e3573eda60ad93e7605fbbf7dfb99",
-          "media_type": "application/json",
-          "path": "units/database/runtime/scanner-check-mapping.json",
-          "redaction_policy": null,
-          "ref_id": "scanner-check-mapping.json",
-          "size_bytes": 5154,
-          "source": null
-        },
-        {
-          "canonicalization": "RFC8785",
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "prowler",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-          "media_type": "application/json",
-          "path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-          "redaction_policy": {
-            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
-            "id": "iltero.redaction",
-            "version": "1"
-          },
-          "ref_id": "sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-          "size_bytes": 1095,
-          "source": {
-            "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
-            "name": "report.ocsf.json"
+          {
+            "reason": "resources_not_in_the_reading",
+            "stage": "runtime",
+            "detail": "1 resource a tracked change bound in the unit is not among those the reading named"
           }
-        },
-        {
-          "canonicalization": "RFC8785",
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5",
-          "media_type": "application/json",
-          "path": "units/database/runtime/prowler-observations.json",
-          "redaction_policy": {
-            "digest": "sha256:1f46ba5a1da722ed13c4d9b864cd49131e2baadcbdbd8e2e056f8216888dcf90",
-            "id": "iltero.redaction",
-            "version": "1"
-          },
-          "ref_id": "prowler-observations.json",
-          "size_bytes": 1658,
-          "source": {
-            "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
-            "name": "report.ocsf.json"
-          }
-        },
-        {
-          "canonicalization": "RFC8785",
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7",
-          "media_type": "application/json",
-          "path": "units/database/runtime/applied-identities-database.json",
-          "redaction_policy": null,
-          "ref_id": "runtime/applied-identities-database.json",
-          "size_bytes": 1714,
-          "source": null
-        },
-        {
-          "canonicalization": "RFC8785",
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
-          "media_type": "application/json",
-          "path": "units/database/runtime/applied-identities-left-out.json",
-          "redaction_policy": null,
-          "ref_id": "runtime/applied-identities-left-out.json",
-          "size_bytes": 923,
-          "source": null
-        },
-        {
-          "canonicalization": "RFC8785",
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9",
-          "media_type": "application/json",
-          "path": "units/database/runtime/unresolved-resources.json",
-          "redaction_policy": null,
-          "ref_id": "runtime/unresolved-resources.json",
-          "size_bytes": 455,
-          "source": null
-        }
-      ]
-    },
-    "problems": [
-      [
-        "change.resolutions",
-        "is not where resolving a resource the reading names puts it"
-      ],
-      [
-        "change.resolutions",
-        "is not where resolving a resource the reading names puts it"
-      ],
-      [
-        "change.resolutions",
-        "lists a resource the reading does not name"
-      ],
-      [
-        "stages.runtime.scanners",
-        "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED, without a subject"
-      ]
-    ]
-  },
-  {
-    "name": "no_evaluation_though_the_target_selects_resources_the_report_names",
-    "set_record": {
-      "/events": [],
+        ]
+      },
       "/change": {
         "activity": "iac_runtime_check",
         "applied_identities": [
@@ -848,7 +109,18 @@
           }
         ],
         "resolutions": [],
-        "unresolved_resources_digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9"
+        "unresolved_resources_digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9",
+        "evaluations": {
+          "checks": [],
+          "count": 0,
+          "executor": {
+            "type": "workload",
+            "provider": "github_actions",
+            "ci_run_id": "9876543"
+          },
+          "failed_or_undecided": [],
+          "files": []
+        }
       },
       "/stages": {
         "runtime": {
@@ -910,11 +182,7 @@
             }
           },
           "enforcement_mode": "enforcing",
-          "events": {
-            "count": 0,
-            "digest": "sha256:0434c426ad822884376b91a48a4f84ebd5c41e96a87b8354780a2057e3de8fbc",
-            "path": "units/database/runtime/events.json"
-          },
+          "events": null,
           "evidence_status": {
             "value": "has_gaps",
             "reasons": [
@@ -1232,69 +500,6 @@
           }
         }
       },
-      "/coverage": {
-        "subjects_in_scope": {
-          "value": 0,
-          "counted_from": "runtime_reading",
-          "source_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-          "removed_by_plan": 0,
-          "excluded": []
-        },
-        "subjects_evaluated": 0,
-        "assertions_required": {
-          "value": 1,
-          "origin": "server_pinned",
-          "required_assertion_digest": "sha256:5e698761a0ad23164ff25c5eb384efc1e6f6657f6bfc66350664af26be1edf9b"
-        },
-        "assertions_evaluated": 0,
-        "subjects_per_assertion": {},
-        "status_counts": {
-          "pass": 0,
-          "fail": 0,
-          "unknown": 0,
-          "not_applicable": 0,
-          "not_evaluated": 0,
-          "error": 0
-        },
-        "failed_checks_excepted": 0,
-        "evaluator_status_counts": {},
-        "evaluations": 0,
-        "gaps": [
-          {
-            "stage": "runtime",
-            "kind": "not_in_the_reading",
-            "count": 1
-          }
-        ],
-        "truncated": {
-          "value": false,
-          "limit": null,
-          "reason": null
-        },
-        "sampled": false,
-        "substituted_inputs": []
-      },
-      "/verdict": {
-        "value": "incomplete",
-        "reason": "not_evaluated",
-        "computed_from": "stage_precedence",
-        "stage": "runtime"
-      },
-      "/evidence_status": {
-        "value": "has_gaps",
-        "reasons": [
-          {
-            "reason": "required_checks_not_evaluated",
-            "stage": "runtime",
-            "detail": "1 of 1 required assertions have no evaluation"
-          },
-          {
-            "reason": "resources_not_in_the_reading",
-            "stage": "runtime",
-            "detail": "1 resource a tracked change bound in the unit is not among those the reading named"
-          }
-        ]
-      },
       "/evidence_refs": [
         {
           "canonicalization": null,
@@ -1384,21 +589,6 @@
           "redaction_policy": null,
           "ref_id": "runtime/compiled.json",
           "size_bytes": 1243,
-          "source": null
-        },
-        {
-          "canonicalization": "RFC8785",
-          "collected_at": "2026-12-04T21:10:00.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:0434c426ad822884376b91a48a4f84ebd5c41e96a87b8354780a2057e3de8fbc",
-          "media_type": "application/json",
-          "path": "units/database/runtime/events.json",
-          "redaction_policy": null,
-          "ref_id": "runtime/events.json",
-          "size_bytes": 67,
           "source": null
         },
         {
@@ -1506,103 +696,76 @@
           "source": null
         }
       ]
-    },
+    }
+  },
+  {
+    "name": "a_failing_resource_the_report_names_is_left_out_of_the_resolutions",
     "problems": [
       [
         "change.resolutions",
         "is not where resolving a resource the reading names puts it"
-      ],
-      [
-        "change.resolutions",
-        "is not where resolving a resource the reading names puts it"
       ]
-    ]
-  },
-  {
-    "name": "a_failing_resource_the_report_names_is_left_out_of_the_resolutions",
+    ],
     "set_record": {
-      "/events": [
-        {
-          "assertion": {
-            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
-            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-            "version": "1.0.0"
-          },
-          "evaluation": {
-            "activity": "iac_runtime_check",
-            "observations": null,
-            "policy_reason": null,
-            "stage": "runtime",
-            "status": "pass",
-            "status_detail": null,
-            "status_reason": null
-          },
-          "observed_at": "2026-12-04T21:10:00.000Z",
-          "provenance": {
-            "assertion_source": "server_bundle",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
-            "bundle": null,
-            "checked_content": {
-              "identities_digests": [
-                "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
-                "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7"
-              ],
-              "kind": "deployed_resources",
-              "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4"
-            },
-            "compiled_digest": null,
-            "compiler": null,
-            "evaluator": {
-              "engine": "prowler",
-              "failed_rule_ids": [],
-              "local_exception": null,
-              "result_addresses": [
-                "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
-              ],
-              "rule_ids": [
-                "rds_instance_storage_encrypted"
-              ],
-              "subject_match": "cloud_identity",
-              "undecided_rule_ids": [],
-              "unknown_paths": [],
-              "version": "5.53.0"
-            },
-            "executor": {
-              "ci_run_id": "9876543",
-              "provider": "github_actions",
-              "type": "workload"
-            },
-            "input_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-            "run": {
-              "id": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
-              "unit": "database"
-            },
-            "scanner_checks": {
-              "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
-            },
-            "served_by": null,
-            "source_commit": "c84e7a1000000000000000000000000000000000"
-          },
-          "subject": {
-            "identities": [
-              {
-                "scheme": "terraform_address",
-                "scope": {
-                  "unit": "database"
-                },
-                "value": "aws_db_instance.passes"
-              },
-              {
-                "scheme": "aws_arn",
-                "scope": null,
-                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
-              }
-            ],
-            "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb",
-            "kind": "resource"
+      "/coverage": {
+        "subjects_in_scope": {
+          "value": 1,
+          "counted_from": "runtime_reading",
+          "source_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "removed_by_plan": 0,
+          "excluded": []
+        },
+        "subjects_evaluated": 1,
+        "assertions_required": {
+          "value": 1,
+          "origin": "server_pinned",
+          "required_assertion_digest": "sha256:5e698761a0ad23164ff25c5eb384efc1e6f6657f6bfc66350664af26be1edf9b"
+        },
+        "assertions_evaluated": 1,
+        "subjects_per_assertion": {
+          "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1
+        },
+        "status_counts": {
+          "pass": 1,
+          "fail": 0,
+          "unknown": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "error": 0
+        },
+        "failed_checks_excepted": 0,
+        "evaluator_status_counts": {
+          "prowler": {
+            "pass": 1,
+            "fail": 0,
+            "unknown": 0,
+            "not_applicable": 0,
+            "not_evaluated": 0,
+            "error": 0
           }
-        }
-      ],
+        },
+        "evaluations": 1,
+        "gaps": [
+          {
+            "stage": "runtime",
+            "kind": "not_in_the_reading",
+            "count": 1
+          }
+        ],
+        "truncated": {
+          "value": false,
+          "limit": null,
+          "reason": null
+        },
+        "sampled": false,
+        "substituted_inputs": []
+      },
+      "/verdict": {
+        "value": "met",
+        "reason": null,
+        "computed_from": "stage_precedence",
+        "stage": "runtime"
+      },
       "/change": {
         "activity": "iac_runtime_check",
         "applied_identities": [
@@ -1653,7 +816,54 @@
             }
           }
         ],
-        "unresolved_resources_digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9"
+        "unresolved_resources_digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9",
+        "evaluations": {
+          "checks": [
+            {
+              "assertion": {
+                "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+                "version": "1.0.0",
+                "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb"
+              },
+              "assertion_source": "server_bundle",
+              "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+              "scanner": {
+                "engine": "prowler",
+                "version": "5.53.0",
+                "rule_ids": [
+                  "rds_instance_storage_encrypted"
+                ],
+                "subject_match": "cloud_identity"
+              },
+              "scanner_checks": {
+                "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
+              },
+              "compiled_digest": null,
+              "compiler": null,
+              "outcomes": [
+                {
+                  "status": "pass",
+                  "status_reason": null,
+                  "about_a_resource": true,
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "count": 1,
+          "executor": {
+            "type": "workload",
+            "provider": "github_actions",
+            "ci_run_id": "9876543"
+          },
+          "failed_or_undecided": [],
+          "files": [
+            {
+              "digest": "sha256:9ba4d79d341e0a3d747cb7506f6b01e0e4eb8b21f19eac034dc483263d838330",
+              "count": 1
+            }
+          ]
+        }
       },
       "/stages": {
         "runtime": {
@@ -1726,11 +936,7 @@
             }
           },
           "enforcement_mode": "enforcing",
-          "events": {
-            "count": 1,
-            "digest": "sha256:da3c00c42b480d24b32ddd9d8029fe37253da21fbe523041d6de7f139490ce59",
-            "path": "units/database/runtime/events.json"
-          },
+          "events": null,
           "evidence_status": {
             "value": "has_gaps",
             "reasons": [
@@ -2043,65 +1249,6 @@
           }
         }
       },
-      "/coverage": {
-        "subjects_in_scope": {
-          "value": 1,
-          "counted_from": "runtime_reading",
-          "source_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-          "removed_by_plan": 0,
-          "excluded": []
-        },
-        "subjects_evaluated": 1,
-        "assertions_required": {
-          "value": 1,
-          "origin": "server_pinned",
-          "required_assertion_digest": "sha256:5e698761a0ad23164ff25c5eb384efc1e6f6657f6bfc66350664af26be1edf9b"
-        },
-        "assertions_evaluated": 1,
-        "subjects_per_assertion": {
-          "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1
-        },
-        "status_counts": {
-          "pass": 1,
-          "fail": 0,
-          "unknown": 0,
-          "not_applicable": 0,
-          "not_evaluated": 0,
-          "error": 0
-        },
-        "failed_checks_excepted": 0,
-        "evaluator_status_counts": {
-          "prowler": {
-            "pass": 1,
-            "fail": 0,
-            "unknown": 0,
-            "not_applicable": 0,
-            "not_evaluated": 0,
-            "error": 0
-          }
-        },
-        "evaluations": 1,
-        "gaps": [
-          {
-            "stage": "runtime",
-            "kind": "not_in_the_reading",
-            "count": 1
-          }
-        ],
-        "truncated": {
-          "value": false,
-          "limit": null,
-          "reason": null
-        },
-        "sampled": false,
-        "substituted_inputs": []
-      },
-      "/verdict": {
-        "value": "met",
-        "reason": null,
-        "computed_from": "stage_precedence",
-        "stage": "runtime"
-      },
       "/evidence_refs": [
         {
           "canonicalization": null,
@@ -2200,12 +1347,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:da3c00c42b480d24b32ddd9d8029fe37253da21fbe523041d6de7f139490ce59",
+          "digest": "sha256:9ba4d79d341e0a3d747cb7506f6b01e0e4eb8b21f19eac034dc483263d838330",
           "media_type": "application/json",
-          "path": "units/database/runtime/events.json",
+          "path": "units/database/runtime/evaluations/001.json",
           "redaction_policy": null,
-          "ref_id": "runtime/events.json",
-          "size_bytes": 2002,
+          "ref_id": "runtime/evaluations/001.json",
+          "size_bytes": 871,
           "source": null
         },
         {
@@ -2314,180 +1461,109 @@
         }
       ]
     },
-    "problems": [
+    "edit_file": [
       [
-        "change.resolutions",
-        "is not where resolving a resource the reading names puts it"
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+            ],
+            "status": "pass",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.passes"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+                }
+              ],
+              "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb"
+            },
+            "undecided_rule_ids": []
+          }
+        ]
+      ],
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/checks_digest",
+        "sha256:a63e0ec74f4fc50eb3af408fc906e9c5a9efef3ce23479bedc8cb33012285bf6"
       ]
     ]
   },
   {
     "name": "a_resource_the_unit_binds_that_the_report_does_not_name_is_listed_as_resolved",
+    "problems": [
+      [
+        "change.resolutions",
+        "lists a resource the reading does not name"
+      ]
+    ],
     "set_record": {
-      "/events": [
-        {
-          "assertion": {
-            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
-            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-            "version": "1.0.0"
-          },
-          "evaluation": {
-            "activity": "iac_runtime_check",
-            "observations": null,
-            "policy_reason": null,
-            "stage": "runtime",
-            "status": "fail",
-            "status_detail": null,
-            "status_reason": null
-          },
-          "observed_at": "2026-12-04T21:10:00.000Z",
-          "provenance": {
-            "assertion_source": "server_bundle",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
-            "bundle": null,
-            "checked_content": {
-              "identities_digests": [
-                "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
-                "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7"
-              ],
-              "kind": "deployed_resources",
-              "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4"
-            },
-            "compiled_digest": null,
-            "compiler": null,
-            "evaluator": {
-              "engine": "prowler",
-              "failed_rule_ids": [
-                "rds_instance_storage_encrypted"
-              ],
-              "local_exception": null,
-              "result_addresses": [
-                "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
-              ],
-              "rule_ids": [
-                "rds_instance_storage_encrypted"
-              ],
-              "subject_match": "cloud_identity",
-              "undecided_rule_ids": [],
-              "unknown_paths": [],
-              "version": "5.53.0"
-            },
-            "executor": {
-              "ci_run_id": "9876543",
-              "provider": "github_actions",
-              "type": "workload"
-            },
-            "input_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-            "run": {
-              "id": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
-              "unit": "database"
-            },
-            "scanner_checks": {
-              "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
-            },
-            "served_by": null,
-            "source_commit": "c84e7a1000000000000000000000000000000000"
-          },
-          "subject": {
-            "identities": [
-              {
-                "scheme": "terraform_address",
-                "scope": {
-                  "unit": "database"
-                },
-                "value": "aws_db_instance.fails"
-              },
-              {
-                "scheme": "aws_arn",
-                "scope": null,
-                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
-              }
-            ],
-            "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6",
-            "kind": "resource"
+      "/coverage": {
+        "subjects_in_scope": {
+          "value": 3,
+          "counted_from": "runtime_reading",
+          "source_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "removed_by_plan": 0,
+          "excluded": []
+        },
+        "subjects_evaluated": 2,
+        "assertions_required": {
+          "value": 1,
+          "origin": "server_pinned",
+          "required_assertion_digest": "sha256:5e698761a0ad23164ff25c5eb384efc1e6f6657f6bfc66350664af26be1edf9b"
+        },
+        "assertions_evaluated": 1,
+        "subjects_per_assertion": {
+          "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 2
+        },
+        "status_counts": {
+          "pass": 1,
+          "fail": 1,
+          "unknown": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "error": 0
+        },
+        "failed_checks_excepted": 0,
+        "evaluator_status_counts": {
+          "prowler": {
+            "pass": 1,
+            "fail": 1,
+            "unknown": 0,
+            "not_applicable": 0,
+            "not_evaluated": 0,
+            "error": 0
           }
         },
-        {
-          "assertion": {
-            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
-            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-            "version": "1.0.0"
-          },
-          "evaluation": {
-            "activity": "iac_runtime_check",
-            "observations": null,
-            "policy_reason": null,
+        "evaluations": 2,
+        "gaps": [
+          {
             "stage": "runtime",
-            "status": "pass",
-            "status_detail": null,
-            "status_reason": null
-          },
-          "observed_at": "2026-12-04T21:10:00.000Z",
-          "provenance": {
-            "assertion_source": "server_bundle",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
-            "bundle": null,
-            "checked_content": {
-              "identities_digests": [
-                "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
-                "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7"
-              ],
-              "kind": "deployed_resources",
-              "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4"
-            },
-            "compiled_digest": null,
-            "compiler": null,
-            "evaluator": {
-              "engine": "prowler",
-              "failed_rule_ids": [],
-              "local_exception": null,
-              "result_addresses": [
-                "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
-              ],
-              "rule_ids": [
-                "rds_instance_storage_encrypted"
-              ],
-              "subject_match": "cloud_identity",
-              "undecided_rule_ids": [],
-              "unknown_paths": [],
-              "version": "5.53.0"
-            },
-            "executor": {
-              "ci_run_id": "9876543",
-              "provider": "github_actions",
-              "type": "workload"
-            },
-            "input_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-            "run": {
-              "id": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
-              "unit": "database"
-            },
-            "scanner_checks": {
-              "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
-            },
-            "served_by": null,
-            "source_commit": "c84e7a1000000000000000000000000000000000"
-          },
-          "subject": {
-            "identities": [
-              {
-                "scheme": "terraform_address",
-                "scope": {
-                  "unit": "database"
-                },
-                "value": "aws_db_instance.passes"
-              },
-              {
-                "scheme": "aws_arn",
-                "scope": null,
-                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
-              }
-            ],
-            "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb",
-            "kind": "resource"
+            "kind": "not_in_the_reading",
+            "count": 1
           }
-        }
-      ],
+        ],
+        "truncated": {
+          "value": false,
+          "limit": null,
+          "reason": null
+        },
+        "sampled": false,
+        "substituted_inputs": []
+      },
       "/change": {
         "activity": "iac_runtime_check",
         "applied_identities": [
@@ -2568,7 +1644,90 @@
             }
           }
         ],
-        "unresolved_resources_digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9"
+        "unresolved_resources_digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9",
+        "evaluations": {
+          "checks": [
+            {
+              "assertion": {
+                "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+                "version": "1.0.0",
+                "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb"
+              },
+              "assertion_source": "server_bundle",
+              "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+              "scanner": {
+                "engine": "prowler",
+                "version": "5.53.0",
+                "rule_ids": [
+                  "rds_instance_storage_encrypted"
+                ],
+                "subject_match": "cloud_identity"
+              },
+              "scanner_checks": {
+                "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
+              },
+              "compiled_digest": null,
+              "compiler": null,
+              "outcomes": [
+                {
+                  "status": "fail",
+                  "status_reason": null,
+                  "about_a_resource": true,
+                  "count": 1
+                },
+                {
+                  "status": "pass",
+                  "status_reason": null,
+                  "about_a_resource": true,
+                  "count": 1
+                }
+              ]
+            }
+          ],
+          "count": 2,
+          "executor": {
+            "type": "workload",
+            "provider": "github_actions",
+            "ci_run_id": "9876543"
+          },
+          "failed_or_undecided": [
+            {
+              "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "subject": {
+                "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6",
+                "identities": [
+                  {
+                    "scheme": "terraform_address",
+                    "value": "aws_db_instance.fails",
+                    "scope": {
+                      "unit": "database"
+                    }
+                  },
+                  {
+                    "scheme": "aws_arn",
+                    "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+                    "scope": null
+                  }
+                ]
+              },
+              "status": "fail",
+              "status_reason": null,
+              "result_addresses": [
+                "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+              ],
+              "failed_rule_ids": [
+                "rds_instance_storage_encrypted"
+              ],
+              "undecided_rule_ids": []
+            }
+          ],
+          "files": [
+            {
+              "digest": "sha256:97de8af25695fffcaf178760f05a765ef924150017390866478d7bc9b169f33d",
+              "count": 2
+            }
+          ]
+        }
       },
       "/stages": {
         "runtime": {
@@ -2641,11 +1800,7 @@
             }
           },
           "enforcement_mode": "enforcing",
-          "events": {
-            "count": 2,
-            "digest": "sha256:3a3c9f45625bbf6a14f4dabf692722bce8a390dd2c486084e808a0156a5f1c11",
-            "path": "units/database/runtime/events.json"
-          },
+          "events": null,
           "evidence_status": {
             "value": "has_gaps",
             "reasons": [
@@ -2957,65 +2112,75 @@
             "stage": null
           }
         }
-      },
-      "/coverage": {
-        "subjects_in_scope": {
-          "value": 3,
-          "counted_from": "runtime_reading",
-          "source_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-          "removed_by_plan": 0,
-          "excluded": []
-        },
-        "subjects_evaluated": 2,
-        "assertions_required": {
-          "value": 1,
-          "origin": "server_pinned",
-          "required_assertion_digest": "sha256:5e698761a0ad23164ff25c5eb384efc1e6f6657f6bfc66350664af26be1edf9b"
-        },
-        "assertions_evaluated": 1,
-        "subjects_per_assertion": {
-          "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 2
-        },
-        "status_counts": {
-          "pass": 1,
-          "fail": 1,
-          "unknown": 0,
-          "not_applicable": 0,
-          "not_evaluated": 0,
-          "error": 0
-        },
-        "failed_checks_excepted": 0,
-        "evaluator_status_counts": {
-          "prowler": {
-            "pass": 1,
-            "fail": 1,
-            "unknown": 0,
-            "not_applicable": 0,
-            "not_evaluated": 0,
-            "error": 0
-          }
-        },
-        "evaluations": 2,
-        "gaps": [
-          {
-            "stage": "runtime",
-            "kind": "not_in_the_reading",
-            "count": 1
-          }
-        ],
-        "truncated": {
-          "value": false,
-          "limit": null,
-          "reason": null
-        },
-        "sampled": false,
-        "substituted_inputs": []
       }
     },
-    "problems": [
+    "edit_file": [
       [
-        "change.resolutions",
-        "lists a resource the reading does not name"
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [
+              "rds_instance_storage_encrypted"
+            ],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+            ],
+            "status": "fail",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.fails"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+                }
+              ],
+              "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+            },
+            "undecided_rule_ids": []
+          },
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+            ],
+            "status": "pass",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.passes"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+                }
+              ],
+              "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb"
+            },
+            "undecided_rule_ids": []
+          }
+        ]
+      ],
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/checks_digest",
+        "sha256:a63e0ec74f4fc50eb3af408fc906e9c5a9efef3ce23479bedc8cb33012285bf6"
       ]
     ]
   },
@@ -3067,89 +2232,119 @@
   },
   {
     "name": "removed_fail_event",
+    "problems": [
+      [
+        "stages.runtime.scanners",
+        "keeps a prowler report that gives an evaluation the record lacks"
+      ]
+    ],
     "set_record": {
-      "/events": [
-        {
-          "assertion": {
-            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
-            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-            "version": "1.0.0"
-          },
-          "evaluation": {
-            "activity": "iac_runtime_check",
-            "observations": null,
-            "policy_reason": null,
+      "/coverage": {
+        "subjects_in_scope": {
+          "value": 2,
+          "counted_from": "runtime_reading",
+          "source_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "removed_by_plan": 0,
+          "excluded": []
+        },
+        "subjects_evaluated": 1,
+        "assertions_required": {
+          "value": 1,
+          "origin": "server_pinned",
+          "required_assertion_digest": "sha256:5e698761a0ad23164ff25c5eb384efc1e6f6657f6bfc66350664af26be1edf9b"
+        },
+        "assertions_evaluated": 1,
+        "subjects_per_assertion": {
+          "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1
+        },
+        "status_counts": {
+          "pass": 1,
+          "fail": 0,
+          "unknown": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "error": 0
+        },
+        "failed_checks_excepted": 0,
+        "evaluator_status_counts": {
+          "prowler": {
+            "pass": 1,
+            "fail": 0,
+            "unknown": 0,
+            "not_applicable": 0,
+            "not_evaluated": 0,
+            "error": 0
+          }
+        },
+        "evaluations": 1,
+        "gaps": [
+          {
             "stage": "runtime",
-            "status": "pass",
-            "status_detail": null,
-            "status_reason": null
-          },
-          "observed_at": "2026-12-04T21:10:00.000Z",
-          "provenance": {
+            "kind": "not_in_the_reading",
+            "count": 1
+          }
+        ],
+        "truncated": {
+          "value": false,
+          "limit": null,
+          "reason": null
+        },
+        "sampled": false,
+        "substituted_inputs": []
+      },
+      "/verdict": {
+        "value": "met",
+        "reason": null,
+        "computed_from": "stage_precedence",
+        "stage": "runtime"
+      },
+      "/change/evaluations": {
+        "checks": [
+          {
+            "assertion": {
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "version": "1.0.0",
+              "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb"
+            },
             "assertion_source": "server_bundle",
             "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
-            "bundle": null,
-            "checked_content": {
-              "identities_digests": [
-                "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
-                "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7"
-              ],
-              "kind": "deployed_resources",
-              "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4"
-            },
-            "compiled_digest": null,
-            "compiler": null,
-            "evaluator": {
+            "scanner": {
               "engine": "prowler",
-              "failed_rule_ids": [],
-              "local_exception": null,
-              "result_addresses": [
-                "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
-              ],
+              "version": "5.53.0",
               "rule_ids": [
                 "rds_instance_storage_encrypted"
               ],
-              "subject_match": "cloud_identity",
-              "undecided_rule_ids": [],
-              "unknown_paths": [],
-              "version": "5.53.0"
-            },
-            "executor": {
-              "ci_run_id": "9876543",
-              "provider": "github_actions",
-              "type": "workload"
-            },
-            "input_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-            "run": {
-              "id": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
-              "unit": "database"
+              "subject_match": "cloud_identity"
             },
             "scanner_checks": {
               "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
             },
-            "served_by": null,
-            "source_commit": "c84e7a1000000000000000000000000000000000"
-          },
-          "subject": {
-            "identities": [
+            "compiled_digest": null,
+            "compiler": null,
+            "outcomes": [
               {
-                "scheme": "terraform_address",
-                "scope": {
-                  "unit": "database"
-                },
-                "value": "aws_db_instance.passes"
-              },
-              {
-                "scheme": "aws_arn",
-                "scope": null,
-                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+                "status": "pass",
+                "status_reason": null,
+                "about_a_resource": true,
+                "count": 1
               }
-            ],
-            "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb",
-            "kind": "resource"
+            ]
           }
-        }
-      ],
+        ],
+        "count": 1,
+        "executor": {
+          "type": "workload",
+          "provider": "github_actions",
+          "ci_run_id": "9876543"
+        },
+        "failed_or_undecided": [],
+        "files": [
+          {
+            "digest": "sha256:9ba4d79d341e0a3d747cb7506f6b01e0e4eb8b21f19eac034dc483263d838330",
+            "count": 1
+          }
+        ]
+      },
       "/stages": {
         "runtime": {
           "apply_job_details": null,
@@ -3221,11 +2416,7 @@
             }
           },
           "enforcement_mode": "enforcing",
-          "events": {
-            "count": 1,
-            "digest": "sha256:da3c00c42b480d24b32ddd9d8029fe37253da21fbe523041d6de7f139490ce59",
-            "path": "units/database/runtime/events.json"
-          },
+          "events": null,
           "evidence_status": {
             "value": "has_gaps",
             "reasons": [
@@ -3538,65 +2729,6 @@
           }
         }
       },
-      "/coverage": {
-        "subjects_in_scope": {
-          "value": 2,
-          "counted_from": "runtime_reading",
-          "source_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-          "removed_by_plan": 0,
-          "excluded": []
-        },
-        "subjects_evaluated": 1,
-        "assertions_required": {
-          "value": 1,
-          "origin": "server_pinned",
-          "required_assertion_digest": "sha256:5e698761a0ad23164ff25c5eb384efc1e6f6657f6bfc66350664af26be1edf9b"
-        },
-        "assertions_evaluated": 1,
-        "subjects_per_assertion": {
-          "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1
-        },
-        "status_counts": {
-          "pass": 1,
-          "fail": 0,
-          "unknown": 0,
-          "not_applicable": 0,
-          "not_evaluated": 0,
-          "error": 0
-        },
-        "failed_checks_excepted": 0,
-        "evaluator_status_counts": {
-          "prowler": {
-            "pass": 1,
-            "fail": 0,
-            "unknown": 0,
-            "not_applicable": 0,
-            "not_evaluated": 0,
-            "error": 0
-          }
-        },
-        "evaluations": 1,
-        "gaps": [
-          {
-            "stage": "runtime",
-            "kind": "not_in_the_reading",
-            "count": 1
-          }
-        ],
-        "truncated": {
-          "value": false,
-          "limit": null,
-          "reason": null
-        },
-        "sampled": false,
-        "substituted_inputs": []
-      },
-      "/verdict": {
-        "value": "met",
-        "reason": null,
-        "computed_from": "stage_precedence",
-        "stage": "runtime"
-      },
       "/evidence_refs": [
         {
           "canonicalization": null,
@@ -3695,12 +2827,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:da3c00c42b480d24b32ddd9d8029fe37253da21fbe523041d6de7f139490ce59",
+          "digest": "sha256:9ba4d79d341e0a3d747cb7506f6b01e0e4eb8b21f19eac034dc483263d838330",
           "media_type": "application/json",
-          "path": "units/database/runtime/events.json",
+          "path": "units/database/runtime/evaluations/001.json",
           "redaction_policy": null,
-          "ref_id": "runtime/events.json",
-          "size_bytes": 2002,
+          "ref_id": "runtime/evaluations/001.json",
+          "size_bytes": 871,
           "source": null
         },
         {
@@ -3809,46 +2941,44 @@
         }
       ]
     },
-    "problems": [
+    "edit_file": [
       [
-        "stages.runtime.scanners",
-        "keeps a prowler report that gives an evaluation the record lacks"
-      ]
-    ]
-  },
-  {
-    "name": "changed_status",
-    "set_record": {
-      "/coverage/evaluator_status_counts/prowler/fail": 0,
-      "/coverage/evaluator_status_counts/prowler/pass": 2,
-      "/coverage/status_counts/fail": 0,
-      "/coverage/status_counts/pass": 2,
-      "/events/0/evaluation/status": "pass",
-      "/evidence_refs/6/digest": "sha256:f0def3f03fb53aec2b364a8aa724875030b6fb6f695b8ecde39a40d18d278465",
-      "/stages/runtime/coverage/evaluator_status_counts/prowler/fail": 0,
-      "/stages/runtime/coverage/evaluator_status_counts/prowler/pass": 2,
-      "/stages/runtime/coverage/status_counts/fail": 0,
-      "/stages/runtime/coverage/status_counts/pass": 2,
-      "/stages/runtime/events/digest": "sha256:f0def3f03fb53aec2b364a8aa724875030b6fb6f695b8ecde39a40d18d278465",
-      "/stages/runtime/verdict/value": "met",
-      "/verdict/value": "met"
-    },
-    "problems": [
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+            ],
+            "status": "pass",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.passes"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+                }
+              ],
+              "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb"
+            },
+            "undecided_rule_ids": []
+          }
+        ]
+      ],
       [
-        "events.0.evaluation",
-        "is not the verdict its scanner's results give"
-      ]
-    ]
-  },
-  {
-    "name": "another_scanner_checks_entry",
-    "set_record": {
-      "/events/0/provenance/scanner_checks/digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-    },
-    "problems": [
-      [
-        "events.0.provenance.scanner_checks",
-        "names no scanner checks entry of its stage's scanner check mappings"
+        "units/database/runtime/evaluations/001.json",
+        "/checks_digest",
+        "sha256:a63e0ec74f4fc50eb3af408fc906e9c5a9efef3ce23479bedc8cb33012285bf6"
       ]
     ]
   },
@@ -3882,6 +3012,12 @@
   {
     "name": "an_assertion_no_scanner_check_decides_that_is_not_applicable_beside_its_resources",
     "vector": "tracked_run_runtime_check_assertion_without_a_scanner_check",
+    "problems": [
+      [
+        "stages.runtime.scanners",
+        "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED for each resource of the unit its target selects"
+      ]
+    ],
     "set_record": {
       "/coverage/assertions_evaluated": 1,
       "/coverage/evaluations": 1,
@@ -3897,66 +3033,6 @@
       "/coverage/status_counts/not_applicable": 1,
       "/coverage/status_counts/not_evaluated": 0,
       "/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0,
-      "/events": [
-        {
-          "assertion": {
-            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
-            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-            "version": "1.0.0"
-          },
-          "evaluation": {
-            "activity": "iac_runtime_check",
-            "observations": null,
-            "policy_reason": null,
-            "stage": "runtime",
-            "status": "not_applicable",
-            "status_detail": null,
-            "status_reason": "no_subject_in_scope"
-          },
-          "observed_at": "2026-12-04T21:10:00.000Z",
-          "provenance": {
-            "assertion_source": "server_bundle",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
-            "bundle": null,
-            "checked_content": {
-              "identities_digests": [
-                "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
-                "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7"
-              ],
-              "kind": "deployed_resources",
-              "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4"
-            },
-            "compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
-            "compiler": {
-              "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
-              "contract_version": "0.1.0",
-              "install": "wheel",
-              "version": "1.0.0"
-            },
-            "evaluator": null,
-            "executor": {
-              "ci_run_id": "9876543",
-              "provider": "github_actions",
-              "type": "workload"
-            },
-            "input_digest": null,
-            "run": {
-              "id": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
-              "unit": "database"
-            },
-            "scanner_checks": null,
-            "served_by": null,
-            "source_commit": "c84e7a1000000000000000000000000000000000"
-          },
-          "subject": {
-            "identities": [],
-            "key": null,
-            "kind": "resource"
-          }
-        }
-      ],
-      "/evidence_refs/6/digest": "sha256:4baf1871d2d00b729c7f61f28890d038fd628daa3447070f8b94a2dbb1f18bd0",
-      "/evidence_refs/6/size_bytes": 1541,
       "/evidence_status/reasons/0/detail": "1 resource a tracked change bound in the unit is not among those the reading named",
       "/evidence_status/reasons/0/reason": "resources_not_in_the_reading",
       "/evidence_status/reasons/1/detail": "no required assertion had a subject in scope",
@@ -3975,8 +3051,6 @@
       "/stages/runtime/coverage/status_counts/not_applicable": 1,
       "/stages/runtime/coverage/status_counts/not_evaluated": 0,
       "/stages/runtime/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0,
-      "/stages/runtime/events/count": 1,
-      "/stages/runtime/events/digest": "sha256:4baf1871d2d00b729c7f61f28890d038fd628daa3447070f8b94a2dbb1f18bd0",
       "/stages/runtime/evidence_status/reasons/0/detail": "1 resource a tracked change bound in the unit is not among those the reading named",
       "/stages/runtime/evidence_status/reasons/0/reason": "resources_not_in_the_reading",
       "/stages/runtime/evidence_status/reasons/1/detail": "no required assertion had a subject in scope",
@@ -3984,198 +3058,86 @@
       "/stages/runtime/verdict/reason": null,
       "/stages/runtime/verdict/value": "met",
       "/verdict/reason": null,
-      "/verdict/value": "met"
-    },
-    "problems": [
-      [
-        "stages.runtime.scanners",
-        "does not list exactly one evaluation of ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED for each resource of the unit its target selects"
-      ]
-    ]
-  },
-  {
-    "name": "an_assertion_no_scanner_check_decides_that_passes",
-    "vector": "tracked_run_runtime_check_assertion_without_a_scanner_check",
-    "set_record": {
-      "/coverage/assertions_evaluated": 1,
-      "/coverage/evaluator_status_counts": {
-        "none": {
-          "pass": 0,
-          "fail": 0,
-          "unknown": 0,
-          "not_applicable": 0,
-          "not_evaluated": 1,
-          "error": 0
-        },
-        "prowler": {
-          "pass": 1,
-          "fail": 0,
-          "unknown": 0,
-          "not_applicable": 0,
-          "not_evaluated": 0,
-          "error": 0
-        }
-      },
-      "/coverage/gaps/1/count": 1,
-      "/coverage/status_counts/not_evaluated": 1,
-      "/coverage/status_counts/pass": 1,
-      "/coverage/subjects_evaluated": 1,
-      "/events/0/evaluation/status": "pass",
-      "/events/0/evaluation/status_reason": null,
-      "/events/0/provenance/compiled_digest": null,
-      "/events/0/provenance/compiler": null,
-      "/events/0/provenance/evaluator": {
-        "engine": "prowler",
-        "failed_rule_ids": [],
-        "local_exception": null,
-        "result_addresses": [
-          "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+      "/verdict/value": "met",
+      "/change/evaluations": {
+        "checks": [
+          {
+            "assertion": {
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "version": "1.0.0",
+              "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb"
+            },
+            "assertion_source": "server_bundle",
+            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "scanner": null,
+            "scanner_checks": null,
+            "compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+            "compiler": {
+              "version": "1.0.0",
+              "contract_version": "0.1.0",
+              "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
+              "install": "wheel"
+            },
+            "outcomes": [
+              {
+                "status": "not_applicable",
+                "status_reason": "no_subject_in_scope",
+                "about_a_resource": false,
+                "count": 1
+              }
+            ]
+          }
         ],
-        "rule_ids": [
-          "rds_instance_storage_encrypted"
-        ],
-        "subject_match": "cloud_identity",
-        "undecided_rule_ids": [],
-        "unknown_paths": [],
-        "version": "5.53.0"
-      },
-      "/events/0/provenance/input_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-      "/events/0/provenance/scanner_checks": {
-        "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
-      },
-      "/evidence_refs/6/digest": "sha256:c251b6ea1c5484710387754741d42c2f82357ba72554d202a29004bfbc53f006",
-      "/evidence_refs/6/size_bytes": 3746,
-      "/evidence_status/reasons/0/detail": "1 of 2 required checks were not evaluated",
-      "/stages/runtime/coverage/assertions_evaluated": 1,
-      "/stages/runtime/coverage/evaluator_status_counts": {
-        "none": {
-          "error": 0,
-          "fail": 0,
-          "not_applicable": 0,
-          "not_evaluated": 1,
-          "pass": 0,
-          "unknown": 0
+        "count": 1,
+        "executor": {
+          "type": "workload",
+          "provider": "github_actions",
+          "ci_run_id": "9876543"
         },
-        "prowler": {
-          "error": 0,
-          "fail": 0,
-          "not_applicable": 0,
-          "not_evaluated": 0,
-          "pass": 1,
-          "unknown": 0
-        }
-      },
-      "/stages/runtime/coverage/gaps/1/count": 1,
-      "/stages/runtime/coverage/status_counts/not_evaluated": 1,
-      "/stages/runtime/coverage/status_counts/pass": 1,
-      "/stages/runtime/coverage/subjects_evaluated": 1,
-      "/stages/runtime/events/digest": "sha256:c251b6ea1c5484710387754741d42c2f82357ba72554d202a29004bfbc53f006",
-      "/stages/runtime/evidence_status/reasons/0/detail": "1 of 2 required checks were not evaluated"
+        "failed_or_undecided": [],
+        "files": [
+          {
+            "digest": "sha256:96defac5079723ef1e1479db8aaaf138619d14559794a7d6117f470dadccd535",
+            "count": 1
+          }
+        ]
+      }
     },
-    "problems": [
+    "edit_file": [
       [
-        "events.0.evaluation",
-        "should be not_evaluated with the reason evaluator_unavailable"
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [],
+            "status": "not_applicable",
+            "status_reason": "no_subject_in_scope",
+            "subject": {
+              "identities": [],
+              "key": null
+            },
+            "undecided_rule_ids": []
+          }
+        ]
       ],
       [
-        "events.0.provenance.evaluator",
-        "names an evaluator, although no scanner check mapping decides the assertion"
-      ]
-    ]
-  },
-  {
-    "name": "an_assertion_no_scanner_check_decides_that_names_a_scanner",
-    "vector": "tracked_run_runtime_check_assertion_without_a_scanner_check",
-    "set_record": {
-      "/coverage/assertions_evaluated": 1,
-      "/coverage/evaluator_status_counts": {
-        "none": {
-          "pass": 0,
-          "fail": 0,
-          "unknown": 0,
-          "not_applicable": 0,
-          "not_evaluated": 1,
-          "error": 0
-        },
-        "prowler": {
-          "pass": 0,
-          "fail": 0,
-          "unknown": 1,
-          "not_applicable": 0,
-          "not_evaluated": 0,
-          "error": 0
-        }
-      },
-      "/coverage/gaps/1/count": 1,
-      "/coverage/status_counts/not_evaluated": 1,
-      "/coverage/status_counts/unknown": 1,
-      "/coverage/subjects_evaluated": 1,
-      "/events/0/evaluation/status": "unknown",
-      "/events/0/evaluation/status_reason": "known_after_deploy",
-      "/events/0/provenance/compiled_digest": null,
-      "/events/0/provenance/compiler": null,
-      "/events/0/provenance/evaluator": {
-        "engine": "prowler",
-        "failed_rule_ids": [],
-        "local_exception": null,
-        "result_addresses": [
-          "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
-        ],
-        "rule_ids": [
-          "rds_instance_storage_encrypted"
-        ],
-        "subject_match": "cloud_identity",
-        "undecided_rule_ids": [],
-        "unknown_paths": [],
-        "version": "5.53.0"
-      },
-      "/events/0/provenance/input_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-      "/events/0/provenance/scanner_checks": {
-        "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
-      },
-      "/evidence_refs/6/digest": "sha256:1c9d9254d99f8ff187e270059a0f10f78d8240fe9013db20f1f33909d2ed8c89",
-      "/evidence_refs/6/size_bytes": 3765,
-      "/evidence_status/reasons/0/detail": "1 of 2 required checks were not evaluated",
-      "/stages/runtime/coverage/assertions_evaluated": 1,
-      "/stages/runtime/coverage/evaluator_status_counts": {
-        "none": {
-          "error": 0,
-          "fail": 0,
-          "not_applicable": 0,
-          "not_evaluated": 1,
-          "pass": 0,
-          "unknown": 0
-        },
-        "prowler": {
-          "error": 0,
-          "fail": 0,
-          "not_applicable": 0,
-          "not_evaluated": 0,
-          "pass": 0,
-          "unknown": 1
-        }
-      },
-      "/stages/runtime/coverage/gaps/1/count": 1,
-      "/stages/runtime/coverage/status_counts/not_evaluated": 1,
-      "/stages/runtime/coverage/status_counts/unknown": 1,
-      "/stages/runtime/coverage/subjects_evaluated": 1,
-      "/stages/runtime/events/digest": "sha256:1c9d9254d99f8ff187e270059a0f10f78d8240fe9013db20f1f33909d2ed8c89",
-      "/stages/runtime/evidence_status/reasons/0/detail": "1 of 2 required checks were not evaluated"
-    },
-    "problems": [
-      [
-        "events.0.evaluation",
-        "should be not_evaluated with the reason evaluator_unavailable"
-      ],
-      [
-        "events.0.provenance.evaluator",
-        "names an evaluator, although no scanner check mapping decides the assertion"
+        "units/database/runtime/evaluations/001.json",
+        "/checks_digest",
+        "sha256:1e9e178f1139c83ffac84795bcfd1defd830f736c0756132f4d97eee86eb4d0a"
       ]
     ]
   },
   {
     "name": "an_evaluation_not_applicable_beside_a_resource_of_its_type_the_reading_did_not_name",
     "vector": "tracked_run_runtime_check_missed_instance",
+    "problems": [
+      [
+        "evaluations.0.evaluation",
+        "should be not_evaluated with the reason subject_unresolved"
+      ]
+    ],
     "set_record": {
       "/coverage/assertions_evaluated": 1,
       "/coverage/evaluator_status_counts/none/not_applicable": 1,
@@ -4189,10 +3151,6 @@
       ],
       "/coverage/status_counts/not_applicable": 1,
       "/coverage/status_counts/not_evaluated": 0,
-      "/events/0/evaluation/status": "not_applicable",
-      "/events/0/evaluation/status_reason": "no_subject_in_scope",
-      "/evidence_refs/6/digest": "sha256:8c225581e49f2f7f45ce4c7bae5e9601f77a425a04a8ac154b7a941a78177d72",
-      "/evidence_refs/6/size_bytes": 1541,
       "/evidence_status/reasons": [
         {
           "reason": "required_checks_not_evaluated",
@@ -4222,7 +3180,6 @@
       ],
       "/stages/runtime/coverage/status_counts/not_applicable": 1,
       "/stages/runtime/coverage/status_counts/not_evaluated": 0,
-      "/stages/runtime/events/digest": "sha256:8c225581e49f2f7f45ce4c7bae5e9601f77a425a04a8ac154b7a941a78177d72",
       "/stages/runtime/evidence_status/reasons": [
         {
           "reason": "required_checks_not_evaluated",
@@ -4239,18 +3196,86 @@
           "stage": null,
           "detail": "no required assertion had a subject in scope"
         }
-      ]
+      ],
+      "/change/evaluations": {
+        "checks": [
+          {
+            "assertion": {
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "version": "1.0.0",
+              "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb"
+            },
+            "assertion_source": "server_bundle",
+            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "scanner": null,
+            "scanner_checks": null,
+            "compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+            "compiler": {
+              "version": "1.0.0",
+              "contract_version": "0.1.0",
+              "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
+              "install": "wheel"
+            },
+            "outcomes": [
+              {
+                "status": "not_applicable",
+                "status_reason": "no_subject_in_scope",
+                "about_a_resource": false,
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "count": 1,
+        "executor": {
+          "type": "workload",
+          "provider": "github_actions",
+          "ci_run_id": "9876543"
+        },
+        "failed_or_undecided": [],
+        "files": [
+          {
+            "digest": "sha256:126c1bedfbccdf76e780376ecf1f126b963e7b93236743b6cbc1871df19e5406",
+            "count": 1
+          }
+        ]
+      }
     },
-    "problems": [
+    "edit_file": [
       [
-        "events.0.evaluation",
-        "should be not_evaluated with the reason subject_unresolved"
+        "units/left-out/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [],
+            "status": "not_applicable",
+            "status_reason": "no_subject_in_scope",
+            "subject": {
+              "identities": [],
+              "key": null
+            },
+            "undecided_rule_ids": []
+          }
+        ]
+      ],
+      [
+        "units/left-out/runtime/evaluations/001.json",
+        "/checks_digest",
+        "sha256:1e9e178f1139c83ffac84795bcfd1defd830f736c0756132f4d97eee86eb4d0a"
       ]
     ]
   },
   {
     "name": "an_empty_reading_that_is_not_applicable_beside_a_resource_of_its_type_the_document_names",
     "vector": "tracked_run_runtime_check_empty_reading",
+    "problems": [
+      [
+        "evaluations.0.evaluation",
+        "should be not_evaluated with the reason subject_unresolved"
+      ]
+    ],
     "set_record": {
       "/coverage/assertions_evaluated": 1,
       "/coverage/evaluator_status_counts/none/not_applicable": 1,
@@ -4269,10 +3294,6 @@
       ],
       "/coverage/status_counts/not_applicable": 1,
       "/coverage/status_counts/not_evaluated": 0,
-      "/events/0/evaluation/status": "not_applicable",
-      "/events/0/evaluation/status_reason": "no_subject_in_scope",
-      "/evidence_refs/6/digest": "sha256:65f4288607713e1f80658235f55c1a49b4a99ea2d6cf16f29cb769e0c8b653f1",
-      "/evidence_refs/6/size_bytes": 1541,
       "/evidence_status/reasons": [
         {
           "reason": "required_checks_not_evaluated",
@@ -4307,7 +3328,6 @@
       ],
       "/stages/runtime/coverage/status_counts/not_applicable": 1,
       "/stages/runtime/coverage/status_counts/not_evaluated": 0,
-      "/stages/runtime/events/digest": "sha256:65f4288607713e1f80658235f55c1a49b4a99ea2d6cf16f29cb769e0c8b653f1",
       "/stages/runtime/evidence_status/reasons": [
         {
           "reason": "required_checks_not_evaluated",
@@ -4324,102 +3344,378 @@
           "stage": null,
           "detail": "no required assertion had a subject in scope"
         }
+      ],
+      "/change/evaluations": {
+        "checks": [
+          {
+            "assertion": {
+              "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+              "version": "1.0.0",
+              "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb"
+            },
+            "assertion_source": "server_bundle",
+            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
+            "scanner": null,
+            "scanner_checks": null,
+            "compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+            "compiler": {
+              "version": "1.0.0",
+              "contract_version": "0.1.0",
+              "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
+              "install": "wheel"
+            },
+            "outcomes": [
+              {
+                "status": "not_applicable",
+                "status_reason": "no_subject_in_scope",
+                "about_a_resource": false,
+                "count": 1
+              }
+            ]
+          }
+        ],
+        "count": 1,
+        "executor": {
+          "type": "workload",
+          "provider": "github_actions",
+          "ci_run_id": "9876543"
+        },
+        "failed_or_undecided": [],
+        "files": [
+          {
+            "digest": "sha256:507c10b8c461522cb21fe869eb756c6cddd75db2417a38ff83d83857129688be",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "edit_file": [
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [],
+            "status": "not_applicable",
+            "status_reason": "no_subject_in_scope",
+            "subject": {
+              "identities": [],
+              "key": null
+            },
+            "undecided_rule_ids": []
+          }
+        ]
+      ],
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/checks_digest",
+        "sha256:1e9e178f1139c83ffac84795bcfd1defd830f736c0756132f4d97eee86eb4d0a"
       ]
+    ]
+  },
+  {
+    "name": "a_pass_over_a_failure_the_scanner_reported",
+    "set_record": {
+      "/change/evaluations/files/0/digest": "sha256:d8a1c810bd7ebde41c97372b0c57de15159256c1477a8d47bc9a45525df85985",
+      "/change/evaluations/failed_or_undecided": [],
+      "/coverage/status_counts": {
+        "error": 0,
+        "fail": 0,
+        "not_applicable": 0,
+        "not_evaluated": 0,
+        "pass": 2,
+        "unknown": 0
+      },
+      "/coverage/evaluator_status_counts": {
+        "prowler": {
+          "error": 0,
+          "fail": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "pass": 2,
+          "unknown": 0
+        }
+      },
+      "/stages/runtime/coverage/status_counts": {
+        "error": 0,
+        "fail": 0,
+        "not_applicable": 0,
+        "not_evaluated": 0,
+        "pass": 2,
+        "unknown": 0
+      },
+      "/stages/runtime/coverage/evaluator_status_counts": {
+        "prowler": {
+          "error": 0,
+          "fail": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "pass": 2,
+          "unknown": 0
+        }
+      },
+      "/change/evaluations/checks/0/outcomes": [
+        {
+          "about_a_resource": true,
+          "count": 2,
+          "status": "pass",
+          "status_reason": null
+        }
+      ],
+      "/verdict/value": "met",
+      "/stages/runtime/verdict/value": "met"
+    },
+    "edit_file": [
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+            ],
+            "status": "pass",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.fails"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+                }
+              ],
+              "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+            },
+            "undecided_rule_ids": []
+          },
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+            ],
+            "status": "pass",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.passes"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+                }
+              ],
+              "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb"
+            },
+            "undecided_rule_ids": []
+          }
+        ]
+      ]
+    ],
+    "problems": [
+      [
+        "evaluations.0.evaluation",
+        "is not the verdict its scanner's results give"
+      ]
+    ]
+  },
+  {
+    "name": "a_row_naming_another_scanner_checks_entry",
+    "set_record": {
+      "/change/evaluations/checks/0/scanner_checks/digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
     "problems": [
       [
-        "events.0.evaluation",
-        "should be not_evaluated with the reason subject_unresolved"
+        "change.evaluations.files.0",
+        "A file of the list belongs to another list than the record's."
+      ]
+    ]
+  },
+  {
+    "name": "a_check_none_of_whose_evaluations_are_in_the_files",
+    "set_record": {
+      "/change/evaluations/files/0/digest": "sha256:238c28d3e4ad70c252ec36d51bd76d1d2041906686050150f488026d0d9f0e23",
+      "/change/evaluations/failed_or_undecided": [
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "failed_rule_ids": [
+            "rds_instance_storage_encrypted"
+          ],
+          "result_addresses": [
+            "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+          ],
+          "status": "fail",
+          "status_reason": null,
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "database"
+                },
+                "value": "aws_db_instance.fails"
+              },
+              {
+                "scheme": "aws_arn",
+                "scope": null,
+                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+              }
+            ],
+            "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+          },
+          "undecided_rule_ids": []
+        }
+      ]
+    },
+    "edit_file": [
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.S3.NOT_A_CHECK_OF_THE_RECORD",
+            "failed_rule_ids": [
+              "rds_instance_storage_encrypted"
+            ],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+            ],
+            "status": "fail",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.fails"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+                }
+              ],
+              "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+            },
+            "undecided_rule_ids": []
+          },
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.S3.NOT_A_CHECK_OF_THE_RECORD",
+            "failed_rule_ids": [],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+            ],
+            "status": "pass",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.passes"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+                }
+              ],
+              "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb"
+            },
+            "undecided_rule_ids": []
+          }
+        ]
+      ]
+    ],
+    "problems": [
+      [
+        "change.evaluations.files",
+        "is an evaluation of a check the record has no row for"
+      ],
+      [
+        "change.evaluations.checks.0",
+        "counts evaluations of its check, and the files hold none of them"
       ]
     ]
   },
   {
     "name": "a_mapped_assertion_with_one_evaluation_not_applicable_beside_resources_it_selects",
     "set_record": {
+      "/change/evaluations/files/0/digest": "sha256:96defac5079723ef1e1479db8aaaf138619d14559794a7d6117f470dadccd535",
+      "/change/evaluations/failed_or_undecided": [],
+      "/change/evaluations/checks/0/outcomes": [
+        {
+          "about_a_resource": false,
+          "count": 1,
+          "status": "not_applicable",
+          "status_reason": "no_subject_in_scope"
+        }
+      ],
+      "/change/evaluations/checks/0/scanner": null,
+      "/change/evaluations/checks/0/scanner_checks": null,
+      "/change/evaluations/checks/0/compiled_digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+      "/change/evaluations/checks/0/compiler": {
+        "contract_digest": "sha256:7c63da6215288747267868dcd66a193fd05f456ff2d242bd34a29d24bb955210",
+        "contract_version": "0.1.0",
+        "install": "wheel",
+        "version": "1.0.0"
+      },
+      "/change/evaluations/count": 1,
+      "/change/evaluations/files/0/count": 1,
       "/coverage/evaluations": 1,
+      "/coverage/subjects_evaluated": 0,
+      "/coverage/status_counts": {
+        "error": 0,
+        "fail": 0,
+        "not_applicable": 1,
+        "not_evaluated": 0,
+        "pass": 0,
+        "unknown": 0
+      },
       "/coverage/evaluator_status_counts": {
         "none": {
-          "pass": 0,
+          "error": 0,
           "fail": 0,
-          "unknown": 0,
           "not_applicable": 1,
           "not_evaluated": 0,
-          "error": 0
+          "pass": 0,
+          "unknown": 0
         }
       },
-      "/coverage/status_counts/fail": 0,
-      "/coverage/status_counts/not_applicable": 1,
-      "/coverage/status_counts/pass": 0,
-      "/coverage/subjects_evaluated": 0,
-      "/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0,
-      "/events": [
-        {
-          "assertion": {
-            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
-            "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-            "version": "1.0.0"
-          },
-          "evaluation": {
-            "activity": "iac_runtime_check",
-            "observations": null,
-            "policy_reason": null,
-            "stage": "runtime",
-            "status": "not_applicable",
-            "status_detail": null,
-            "status_reason": "no_subject_in_scope"
-          },
-          "observed_at": "2026-12-04T21:10:00.000Z",
-          "provenance": {
-            "assertion_source": "server_bundle",
-            "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
-            "bundle": null,
-            "checked_content": {
-              "identities_digests": [
-                "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
-                "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7"
-              ],
-              "kind": "deployed_resources",
-              "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4"
-            },
-            "compiled_digest": null,
-            "compiler": null,
-            "evaluator": null,
-            "executor": {
-              "ci_run_id": "9876543",
-              "provider": "github_actions",
-              "type": "workload"
-            },
-            "input_digest": null,
-            "run": {
-              "id": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
-              "unit": "database"
-            },
-            "scanner_checks": null,
-            "served_by": null,
-            "source_commit": "c84e7a1000000000000000000000000000000000"
-          },
-          "subject": {
-            "identities": [],
-            "key": null,
-            "kind": "resource"
-          }
-        }
-      ],
-      "/evidence_refs/6/digest": "sha256:23a3b5fa034b42844067c0964f68f947fc7f2fd6e89fcf3626af3c70869c913c",
-      "/evidence_refs/6/size_bytes": 1320,
-      "/evidence_status/reasons": [
-        {
-          "reason": "resources_not_in_the_reading",
-          "stage": "runtime",
-          "detail": "1 resource a tracked change bound in the unit is not among those the reading named"
-        },
-        {
-          "reason": "no_resource_in_scope_for_any_check",
-          "stage": "runtime",
-          "detail": "no required assertion had a subject in scope"
-        }
-      ],
+      "/coverage/subjects_per_assertion": {
+        "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0
+      },
       "/stages/runtime/coverage/evaluations": 1,
+      "/stages/runtime/coverage/subjects_evaluated": 0,
+      "/stages/runtime/coverage/status_counts": {
+        "error": 0,
+        "fail": 0,
+        "not_applicable": 1,
+        "not_evaluated": 0,
+        "pass": 0,
+        "unknown": 0
+      },
       "/stages/runtime/coverage/evaluator_status_counts": {
         "none": {
           "error": 0,
@@ -4430,31 +3726,38 @@
           "unknown": 0
         }
       },
-      "/stages/runtime/coverage/status_counts/fail": 0,
-      "/stages/runtime/coverage/status_counts/not_applicable": 1,
-      "/stages/runtime/coverage/status_counts/pass": 0,
-      "/stages/runtime/coverage/subjects_evaluated": 0,
-      "/stages/runtime/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0,
-      "/stages/runtime/events/count": 1,
-      "/stages/runtime/events/digest": "sha256:23a3b5fa034b42844067c0964f68f947fc7f2fd6e89fcf3626af3c70869c913c",
-      "/stages/runtime/evidence_status/reasons": [
-        {
-          "reason": "resources_not_in_the_reading",
-          "stage": null,
-          "detail": "1 resource a tracked change bound in the unit is not among those the reading named"
-        },
-        {
-          "reason": "no_resource_in_scope_for_any_check",
-          "stage": null,
-          "detail": "no required assertion had a subject in scope"
-        }
-      ],
-      "/stages/runtime/verdict/value": "met",
-      "/verdict/value": "met"
+      "/stages/runtime/coverage/subjects_per_assertion": {
+        "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0
+      }
     },
+    "edit_file": [
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [],
+            "status": "not_applicable",
+            "status_reason": "no_subject_in_scope",
+            "subject": {
+              "identities": [],
+              "key": null
+            },
+            "undecided_rule_ids": []
+          }
+        ]
+      ],
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/checks_digest",
+        "sha256:1e9e178f1139c83ffac84795bcfd1defd830f736c0756132f4d97eee86eb4d0a"
+      ]
+    ],
     "problems": [
       [
-        "events.0.subject",
+        "evaluations.0.subject",
         "names no resource although the target selects some"
       ],
       [
@@ -4462,83 +3765,684 @@
         "keeps a prowler report that gives an evaluation the record lacks"
       ],
       [
-        "events.0.evaluation",
+        "evaluations.0.evaluation",
         "is not an evaluation the kept files give"
       ]
     ]
   },
   {
-    "name": "a_failing_resource_replaced_by_one_not_applicable_beside_a_passing_one",
+    "name": "an_evaluation_the_row_of_its_check_does_not_count",
     "set_record": {
-      "/coverage/evaluator_status_counts": {
-        "none": {
-          "pass": 0,
-          "fail": 0,
-          "unknown": 0,
-          "not_applicable": 1,
-          "not_evaluated": 0,
-          "error": 0
-        },
-        "prowler": {
-          "pass": 1,
-          "fail": 0,
-          "unknown": 0,
-          "not_applicable": 0,
-          "not_evaluated": 0,
-          "error": 0
+      "/change/evaluations/files/0/digest": "sha256:4ca3060c9643147d80380dfa747799751688524fa7f1ae90acd3b3ac467893ac",
+      "/change/evaluations/failed_or_undecided": [
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "failed_rule_ids": [
+            "rds_instance_storage_encrypted"
+          ],
+          "result_addresses": [
+            "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+          ],
+          "status": "fail",
+          "status_reason": null,
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "database"
+                },
+                "value": "aws_db_instance.fails"
+              },
+              {
+                "scheme": "aws_arn",
+                "scope": null,
+                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+              }
+            ],
+            "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+          },
+          "undecided_rule_ids": []
         }
-      },
-      "/coverage/status_counts/fail": 0,
-      "/coverage/status_counts/not_applicable": 1,
+      ]
+    },
+    "edit_file": [
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [
+              "rds_instance_storage_encrypted"
+            ],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+            ],
+            "status": "fail",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.fails"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+                }
+              ],
+              "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+            },
+            "undecided_rule_ids": []
+          },
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+            ],
+            "status": "unknown",
+            "status_reason": "scanner_result_unresolved",
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.passes"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+                }
+              ],
+              "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb"
+            },
+            "undecided_rule_ids": []
+          }
+        ]
+      ],
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/checks_digest",
+        "sha256:a63e0ec74f4fc50eb3af408fc906e9c5a9efef3ce23479bedc8cb33012285bf6"
+      ]
+    ],
+    "problems": [
+      [
+        "change.evaluations.checks.0",
+        "does not count the evaluations the files give for the check, by status and reason"
+      ]
+    ]
+  },
+  {
+    "name": "a_listing_that_is_not_the_first_the_files_give",
+    "set_record": {
+      "/change/evaluations/files/0/digest": "sha256:4702ff22370394df63f93b07cec0d645569e196eb2ccb266c8d8c12b6a210bf2",
+      "/change/evaluations/failed_or_undecided": [
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "failed_rule_ids": [
+            "rds_instance_storage_encrypted"
+          ],
+          "result_addresses": [
+            "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+          ],
+          "status": "fail",
+          "status_reason": null,
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "database"
+                },
+                "value": "aws_db_instance.fails"
+              },
+              {
+                "scheme": "aws_arn",
+                "scope": null,
+                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+              }
+            ],
+            "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+          },
+          "undecided_rule_ids": []
+        }
+      ]
+    },
+    "edit_file": [
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+            ],
+            "status": "pass",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.fails"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+                }
+              ],
+              "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+            },
+            "undecided_rule_ids": []
+          },
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [
+              "rds_instance_storage_encrypted"
+            ],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+            ],
+            "status": "fail",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.passes"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+                }
+              ],
+              "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb"
+            },
+            "undecided_rule_ids": []
+          }
+        ]
+      ],
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/checks_digest",
+        "sha256:a63e0ec74f4fc50eb3af408fc906e9c5a9efef3ce23479bedc8cb33012285bf6"
+      ]
+    ],
+    "problems": [
+      [
+        "change.evaluations.failed_or_undecided",
+        "does not list the evaluations of the files that come first in its order, as many as it may list"
+      ]
+    ]
+  },
+  {
+    "name": "an_evaluation_its_check_cannot_give",
+    "set_record": {
+      "/change/evaluations/files/0/digest": "sha256:a1ecde0a5007a747c9053cae5f047c8c6e1e71c08fe761b3ebdff8d3edc4399f",
+      "/change/evaluations/failed_or_undecided": [
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "failed_rule_ids": [
+            "rds_instance_storage_encrypted"
+          ],
+          "result_addresses": [
+            "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+          ],
+          "status": "fail",
+          "status_reason": null,
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "database"
+                },
+                "value": "aws_db_instance.fails"
+              },
+              {
+                "scheme": "aws_arn",
+                "scope": null,
+                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+              }
+            ],
+            "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+          },
+          "undecided_rule_ids": []
+        }
+      ]
+    },
+    "edit_file": [
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [
+              "a_rule_the_check_does_not_run"
+            ],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+            ],
+            "status": "fail",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.fails"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+                }
+              ],
+              "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+            },
+            "undecided_rule_ids": []
+          },
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+            ],
+            "status": "pass",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.passes"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+                }
+              ],
+              "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb"
+            },
+            "undecided_rule_ids": []
+          }
+        ]
+      ],
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/checks_digest",
+        "sha256:a63e0ec74f4fc50eb3af408fc906e9c5a9efef3ce23479bedc8cb33012285bf6"
+      ]
+    ],
+    "problems": [
+      [
+        "evaluations.0",
+        "is not an evaluation its check's row and the record can give"
+      ],
+      [
+        "change.evaluations.failed_or_undecided",
+        "does not list the evaluations of the files that come first in its order, as many as it may list"
+      ],
+      [
+        "stages.runtime.coverage",
+        "does not count the resources the files' evaluations reached a result for"
+      ]
+    ]
+  },
+  {
+    "name": "a_count_of_resources_the_files_do_not_give",
+    "set_record": {
       "/coverage/subjects_evaluated": 1,
-      "/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1,
-      "/events/0/evaluation/status": "not_applicable",
-      "/events/0/evaluation/status_reason": "no_subject_in_scope",
-      "/events/0/provenance/evaluator": null,
-      "/events/0/provenance/input_digest": null,
-      "/events/0/provenance/scanner_checks": null,
-      "/events/0/subject/identities": [],
-      "/events/0/subject/key": null,
-      "/evidence_refs/6/digest": "sha256:53bec1edbf72fc05a62b3aaa1fbad9b0bd7a4e8ccf0d54167931d9308fa9aff8",
-      "/evidence_refs/6/size_bytes": 3256,
-      "/stages/runtime/coverage/evaluator_status_counts": {
-        "none": {
-          "error": 0,
-          "fail": 0,
-          "not_applicable": 1,
-          "not_evaluated": 0,
-          "pass": 0,
-          "unknown": 0
-        },
-        "prowler": {
-          "error": 0,
-          "fail": 0,
-          "not_applicable": 0,
-          "not_evaluated": 0,
-          "pass": 1,
-          "unknown": 0
-        }
-      },
-      "/stages/runtime/coverage/status_counts/fail": 0,
-      "/stages/runtime/coverage/status_counts/not_applicable": 1,
-      "/stages/runtime/coverage/subjects_evaluated": 1,
-      "/stages/runtime/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 1,
-      "/stages/runtime/events/digest": "sha256:53bec1edbf72fc05a62b3aaa1fbad9b0bd7a4e8ccf0d54167931d9308fa9aff8",
-      "/stages/runtime/verdict/value": "met",
-      "/verdict/value": "met"
+      "/stages/runtime/coverage/subjects_evaluated": 1
     },
     "problems": [
       [
-        "events.0.subject",
-        "names no resource although the target selects some"
+        "stages.runtime.coverage",
+        "does not count the resources the files' evaluations reached a result for"
+      ]
+    ]
+  },
+  {
+    "name": "an_evaluation_about_a_resource_of_the_unit_the_target_does_not_select",
+    "set_record": {
+      "/change/evaluations/files/0/digest": "sha256:1076e4a962aab1b4dd1a67aaa1b4231b95b763e70d29bd0eac48fc8fe028eb73",
+      "/change/evaluations/failed_or_undecided": [
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "subject": {
+            "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6",
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "value": "aws_db_instance.fails",
+                "scope": {
+                  "unit": "database"
+                }
+              },
+              {
+                "scheme": "aws_arn",
+                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+                "scope": null
+              }
+            ]
+          },
+          "status": "fail",
+          "status_reason": null,
+          "result_addresses": [
+            "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+          ],
+          "failed_rule_ids": [
+            "rds_instance_storage_encrypted"
+          ],
+          "undecided_rule_ids": []
+        }
+      ]
+    },
+    "edit_file": [
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+            ],
+            "status": "pass",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "value": "aws_db_instance.unselected",
+                  "scope": {
+                    "unit": "database"
+                  }
+                },
+                {
+                  "scheme": "aws_arn",
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+                  "scope": null
+                }
+              ],
+              "key": "sha256:136974295c8bc05f3c79ca711e1df829cf895fe3da39f33bde103233be8c5713"
+            },
+            "undecided_rule_ids": []
+          },
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [
+              "rds_instance_storage_encrypted"
+            ],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+            ],
+            "status": "fail",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.fails"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+                }
+              ],
+              "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+            },
+            "undecided_rule_ids": []
+          }
+        ]
       ],
       [
-        "stages.runtime.scanners",
-        "keeps a prowler report that gives an evaluation the record lacks"
+        "units/database/runtime/evaluations/001.json",
+        "/checks_digest",
+        "sha256:a63e0ec74f4fc50eb3af408fc906e9c5a9efef3ce23479bedc8cb33012285bf6"
+      ]
+    ],
+    "problems": [
+      [
+        "evaluations",
+        "an evaluation of a runtime stage is about a resource a resolution of the record names, with the address that resolution gives and its cloud identity"
+      ]
+    ]
+  },
+  {
+    "name": "an_assertion_no_scanner_check_decides_that_names_a_scanner",
+    "set_record": {
+      "/change/evaluations/files/0/digest": "sha256:1963140c6acf604a45d116a13a30d4e394aa7564acdd01eb1510b1a241ab8b2e",
+      "/change/evaluations/failed_or_undecided": [
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "subject": {
+            "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6",
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "value": "aws_db_instance.fails",
+                "scope": {
+                  "unit": "database"
+                }
+              },
+              {
+                "scheme": "aws_arn",
+                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails",
+                "scope": null
+              }
+            ]
+          },
+          "status": "unknown",
+          "status_reason": "scanner_result_unresolved",
+          "result_addresses": [
+            "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+          ],
+          "failed_rule_ids": [],
+          "undecided_rule_ids": []
+        },
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "subject": {
+            "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb",
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "value": "aws_db_instance.passes",
+                "scope": {
+                  "unit": "database"
+                }
+              },
+              {
+                "scheme": "aws_arn",
+                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes",
+                "scope": null
+              }
+            ]
+          },
+          "status": "unknown",
+          "status_reason": "scanner_result_unresolved",
+          "result_addresses": [
+            "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+          ],
+          "failed_rule_ids": [],
+          "undecided_rule_ids": []
+        }
+      ],
+      "/change/evaluations/checks/0/outcomes": [
+        {
+          "about_a_resource": true,
+          "count": 2,
+          "status": "unknown",
+          "status_reason": "scanner_result_unresolved"
+        }
+      ],
+      "/change/evaluations/checks/0/scanner": {
+        "engine": "prowler",
+        "rule_ids": [
+          "rds_instance_storage_encrypted"
+        ],
+        "subject_match": "cloud_identity",
+        "version": "5.53.0"
+      },
+      "/change/evaluations/checks/0/scanner_checks": {
+        "digest": "sha256:d025f2dae3595647911155451068a21964cb41a4ed6c671dcc6537177d9d12e6"
+      },
+      "/change/evaluations/checks/0/compiled_digest": null,
+      "/change/evaluations/checks/0/compiler": null,
+      "/coverage/subjects_evaluated": 2,
+      "/coverage/status_counts": {
+        "error": 0,
+        "fail": 0,
+        "not_applicable": 0,
+        "not_evaluated": 0,
+        "pass": 0,
+        "unknown": 2
+      },
+      "/coverage/evaluator_status_counts": {
+        "prowler": {
+          "error": 0,
+          "fail": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "pass": 0,
+          "unknown": 2
+        }
+      },
+      "/stages/runtime/coverage/subjects_evaluated": 2,
+      "/stages/runtime/coverage/status_counts": {
+        "error": 0,
+        "fail": 0,
+        "not_applicable": 0,
+        "not_evaluated": 0,
+        "pass": 0,
+        "unknown": 2
+      },
+      "/stages/runtime/coverage/evaluator_status_counts": {
+        "prowler": {
+          "error": 0,
+          "fail": 0,
+          "not_applicable": 0,
+          "not_evaluated": 0,
+          "pass": 0,
+          "unknown": 2
+        }
+      }
+    },
+    "edit_file": [
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+            ],
+            "status": "unknown",
+            "status_reason": "scanner_result_unresolved",
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.fails"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+                }
+              ],
+              "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+            },
+            "undecided_rule_ids": []
+          },
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+            ],
+            "status": "unknown",
+            "status_reason": "scanner_result_unresolved",
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.passes"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+                }
+              ],
+              "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb"
+            },
+            "undecided_rule_ids": []
+          }
+        ]
       ],
       [
-        "events.0.evaluation",
-        "is not an evaluation the kept files give"
+        "units/database/runtime/evaluations/001.json",
+        "/checks_digest",
+        "sha256:a63e0ec74f4fc50eb3af408fc906e9c5a9efef3ce23479bedc8cb33012285bf6"
+      ]
+    ],
+    "vector": "tracked_run_runtime_check_assertion_without_a_scanner_check",
+    "problems": [
+      [
+        "evaluations.0.evaluation",
+        "should be not_evaluated with the reason evaluator_unavailable"
+      ],
+      [
+        "evaluations.1.evaluation",
+        "should be not_evaluated with the reason evaluator_unavailable"
+      ],
+      [
+        "evaluations.0.provenance.evaluator",
+        "names an evaluator, although no scanner check mapping decides the assertion"
+      ],
+      [
+        "evaluations.1.provenance.evaluator",
+        "names an evaluator, although no scanner check mapping decides the assertion"
       ]
     ]
   }

@@ -9,8 +9,9 @@ refused (``short_evaluation_of``), never dropped.
 A file holds at most ``EVALUATIONS_PER_FILE`` evaluations and ``BYTES_PER_FILE`` bytes, in the order every stage lists
 its evaluations in (``models.common.event_order``), which across the files of one list never repeats an evaluation.
 The shared rules for cutting a list into files, reading one file and checking the files together are those of
-``models.common.numbered_files``. Each file names the run, the unit and the reading it was made from, so a file of
-another run, unit or attempt is not taken for it.
+``models.common.numbered_files``. Each file names the run, the unit, the reading it was made from and the digest of the
+check rows of the record that lists it (``checks_digest``), so a file of another run, unit, reading or set of checks is
+not taken for it.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from typing import Annotated, Any, Final, Literal
 from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
+from iltero_schemas.models.common.bundle import MAX_BUNDLE_ASSERTIONS
 from iltero_schemas.models.common.checked_content import CheckedDeployedResources
 from iltero_schemas.models.common.event import (
     EVALUATOR_UNAVAILABLE_REASON,
@@ -67,10 +69,17 @@ VALUES_PER_FILE: Final = 200_000
 # file of 5,000 gives 200 files, and the byte limit may cut some sooner.
 MAX_EVALUATION_FILES: Final = 400
 MAX_EVALUATIONS: Final = 1_000_000
+# The most checks a unit's runtime check has a row for: a check is one assertion of the served bundle, which holds at
+# most this many.
+MAX_CHECKS: Final = MAX_BUNDLE_ASSERTIONS
 # The most bytes of all of a unit's evaluation files. It is two thirds of ``MAX_CITED_FILES_BYTES``; the rest is for the
 # unit's resource files, so a record within every limit stays within ``MAX_CITED_FILES_BYTES``. Files of the largest
 # evaluations reach it before the evaluations limit (400 files of 5 MiB would be 2000 MiB).
 MAX_EVALUATION_FILES_BYTES: Final = 1024 * 1024 * 1024
+# The most evaluations, and the most canonical bytes of the whole list, a record lists itself
+# (``runtime_listed_evaluations``).
+LISTED_EVALUATIONS_MAX_COUNT: Final = 2_000
+LISTED_EVALUATIONS_MAX_BYTES: Final = 1024 * 1024
 # The most files one unit's runtime stage may send, every upload counted: its evaluation files and its resource files,
 # with room for a record and one corrected record. The reports, and what the run holds once, are not the unit's and are
 # not counted here.
@@ -120,11 +129,11 @@ NO_RESULT_REASONS: Final = frozenset({SCANNER_VERSION_NOT_ALLOWED, NO_RESULT_IN_
 
 
 class FieldPlace(Enum):
-    """Where a field of an event is said, for a runtime check's evaluation. A record does not carry the executor in its
-    body or the fields of a check row yet."""
+    """Where a field of an event is said, for a runtime check's evaluation."""
 
     IN_EACH_EVALUATION = "kept in each evaluation"
     IN_THE_RECORD_BODY = "said once, in the body of the record"
+    IN_THE_STAGE = "said once, in the runtime stage of the record"
     IN_THE_CHECK_ROW = "said once for each check, in the check's row of the record"
     THE_SAME_IN_EVERY_EVALUATION = "the same in every evaluation of a runtime check, so not kept"
     NEVER_GIVEN = "never given by a runtime check, and refused when it is"
@@ -145,7 +154,7 @@ FIELD_PLACES: Final[Mapping[str, FieldPlace]] = {
     "evaluation.status_detail": FieldPlace.NEVER_GIVEN,
     "evaluation.policy_reason": FieldPlace.NEVER_GIVEN,
     "evaluation.observations": FieldPlace.NEVER_GIVEN,
-    "observed_at": FieldPlace.IN_THE_RECORD_BODY,
+    "observed_at": FieldPlace.IN_THE_STAGE,
     "provenance.run": FieldPlace.IN_THE_RECORD_BODY,
     "provenance.source_commit": FieldPlace.IN_THE_RECORD_BODY,
     "provenance.checked_content": FieldPlace.IN_THE_RECORD_BODY,
@@ -246,14 +255,15 @@ class RuntimeEvaluation(StrictModel):
 
 
 class RuntimeEvaluationFile(StrictModel):
-    """A file of a unit's runtime evaluations: the run, unit and reading they come from, its place in the list, and the
-    evaluations, in strictly increasing order."""
+    """A file of a unit's runtime evaluations: the run, unit, reading and set of checks they come from, its place in
+    the list, and the evaluations, in strictly increasing order."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
     kind: Literal["RuntimeEvaluations"]
     run: Identifier
     unit: UnitName
     reading_digest: Digest
+    checks_digest: Digest
     number: Annotated[int, Field(ge=1, le=MAX_EVALUATION_FILES)]
     evaluations: Annotated[list[RuntimeEvaluation], Field(min_length=1, max_length=EVALUATIONS_PER_FILE)]
 
@@ -292,9 +302,29 @@ EVALUATION_FILES: Final[NumberedFileKind[RuntimeEvaluation]] = NumberedFileKind(
 )
 
 
-def evaluation_files_identity(run: str, unit: str, reading_digest: str) -> dict[str, str]:
-    """What every file of one unit's evaluations says: the run, the unit and the digest of the reading."""
-    return {"reading_digest": reading_digest, "run": run, "unit": unit}
+def evaluation_files_identity(run: str, unit: str, reading_digest: str, checks_digest: str) -> dict[str, str]:
+    """What every file of one unit's evaluations says: the run, the unit, the digest of the reading and the digest of
+    the checks the evaluations were decided under (``runtime_check_rows.checks_digest_of``)."""
+    return {"checks_digest": checks_digest, "reading_digest": reading_digest, "run": run, "unit": unit}
+
+
+def evaluation_files_folder(unit: str) -> str:
+    """The folder of a unit's evaluation files in a record as uploaded; the register names each file in it."""
+    return f"units/{unit}/runtime/evaluations/"
+
+
+EVALUATION_FILE_REF_ID_FOLDER: Final = "runtime/evaluations/"
+
+
+def evaluation_file_ref_id(number: int) -> str:
+    """The name the register gives the evaluation file ``number``; a package moves a file's path and keeps this name."""
+    return f"{EVALUATION_FILE_REF_ID_FOLDER}{number:03d}.json"
+
+
+def evaluation_file_path(unit: str, number: int) -> str:
+    """The path the register of the record of ``unit`` names the evaluation file ``number`` at. Three digits keep the
+    paths of up to ``MAX_EVALUATION_FILES`` files in the order of their numbers."""
+    return f"{evaluation_files_folder(unit)}{number:03d}.json"
 
 
 def cited_files_size_problem(sizes: Iterable[int]) -> str | None:

@@ -340,7 +340,7 @@ def test_a_report_vector_names_its_record_by_id_and_digest(report: str, source: 
 @pytest.mark.parametrize(("report", "source"), REPORT_VECTORS.items(), ids=list(REPORT_VECTORS))
 def test_a_report_vectors_evaluator_binary_is_the_one_its_record_gives(report: str, source: dict[str, Any]) -> None:
     result = json.loads((VECTORS / "reports" / report).read_text(encoding="utf-8"))["properties"]["evaluator_binary"]
-    events = report_source(report.split("/")[0], source).record.events
+    events = report_source(report.split("/")[0], source).record.events_if_listed
     assert result == evaluator_binary_result(events).model_dump(mode="json")
 
 
@@ -349,7 +349,11 @@ def test_each_stage_names_its_events_file_by_the_digest_of_its_events(path: Path
     record = CAR.model_validate(json.loads(path.read_text(encoding="utf-8")), context=_context(path.name))
     register = {ref.path: ref for ref in record.evidence_refs}
     for stage, kept in record.stages.items():
-        data = events_file_bytes([event for event in record.events if event.evaluation.stage is stage])
+        if kept.events is None:
+            # A runtime check keeps its evaluations in files its body lists, and no events file.
+            assert record.events is None
+            continue
+        data = events_file_bytes([event for event in record.events_if_listed if event.evaluation.stage is stage])
         entry = register[kept.events.path]
         assert kept.events.digest == entry.digest == digest(data), stage
         assert (entry.size_bytes, entry.canonicalization) == (len(data), CANONICALIZATION), stage
@@ -370,7 +374,6 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "apply_job_timing",
         "assertion_applicability",
         "assertion_origins",
-        "runtime_cut_short_order",
         "identity_resolution",
         "external_scans",
         "scanner_run_fills",

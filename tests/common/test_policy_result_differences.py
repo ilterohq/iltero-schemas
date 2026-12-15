@@ -43,7 +43,7 @@ def _outcome(event: AssuranceEvent) -> ServerOutcome:
 
 
 def _server_outcomes(car: CAR) -> list[ServerOutcome]:
-    return [_outcome(car.events[index]) for index in decided_again_order(car)]
+    return [_outcome(car.events_if_listed[index]) for index in decided_again_order(car)]
 
 
 def _with_evaluation(**changes: Any) -> CAR:
@@ -92,7 +92,7 @@ def test_a_different_status_is_a_difference() -> None:
 
 def test_a_different_status_reason_alone_is_a_difference() -> None:
     car = _record(POST_VERIFY)
-    event = car.events[FIRST]
+    event = car.events_if_listed[FIRST]
     assert (event.evaluation.status, event.evaluation.status_reason) == ("unknown", "not_supplied_by_the_server")
     unknown = {"unknown": {"reason": "path_missing", "path": "a"}}
     found = _differences(car, lambda outcomes: outcomes.__setitem__(0, _changed(outcomes[0], observations=unknown)))

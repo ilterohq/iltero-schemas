@@ -193,7 +193,7 @@ def _check_accepted_build_checks(car: CAR) -> None:
     error, only for a fault of the evaluator, since they always have the change; on a run the tool opened each is
     unknown for want of the server's reply."""
     opened_by_tool = not _opened_by_server(car)
-    for event in car.events:
+    for event in car.listed_events:
         assertion_id = event.assertion.id
         if assertion_id not in ACCEPTANCE_CHECK_IDS:
             continue

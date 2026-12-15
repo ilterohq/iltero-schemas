@@ -50,7 +50,7 @@ def edited_assertion_case(case: Mapping[str, Any]) -> tuple[CAR, KeptFiles]:
     if hand_written is not None:
         entry = hand_written["entry"]
         car = car.model_copy(
-            update={"events": [_hand_written(event, i, hand_written) for i, event in enumerate(car.events)]}
+            update={"events": [_hand_written(event, i, hand_written) for i, event in enumerate(car.events_if_listed)]}
         )
         if case["document_kept"]:
             kept[digest_of(entry)] = entry

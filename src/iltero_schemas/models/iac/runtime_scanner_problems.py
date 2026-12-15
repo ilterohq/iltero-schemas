@@ -40,16 +40,13 @@ from iltero_schemas.models.iac.identity_resolution import (
     identity_key,
     read_identity_named,
 )
-from iltero_schemas.models.iac.runtime_cut_short import place_of
+from iltero_schemas.models.iac.runtime_evaluation_reading import EVALUATION_PLACE, read_evaluations
 from iltero_schemas.models.iac.runtime_evaluations import (
     WHERE,
-    Dropped,
     empty_reading_problems,
     evaluations_by_assertion,
-    listed_dropped_problems,
     problems_without_a_subject,
     reading_names,
-    tracked_key,
     undecided_problems,
     unit_unread,
 )
@@ -127,24 +124,24 @@ def _assertion_problems(
     checked: set[int],
     unread: Sequence[UnreadEntry] | None,
     typed: Sequence[TypedResolution],
-    dropped: Dropped,
 ) -> Problems:
     """The evaluations of one assertion a runtime entry decides: one for each resource of the unit its target selects,
-    the one the observations give it, and otherwise as ``problems_without_a_subject`` says. An evaluation not listed
-    goes to ``dropped``."""
+    the one the observations give it, and otherwise as ``problems_without_a_subject`` says."""
     files, by_digest, observed = context
     assertion = kept_assertion(events[0][1], files)
     if assertion is None:
-        return [(f"events.{index}.assertion", ASSERTION_NOT_GIVEN) for index, _ in events]
+        return [(f"{EVALUATION_PLACE}.{index}.assertion", ASSERTION_NOT_GIVEN) for index, _ in events]
     if checks.stage not in assertion.spec.stages:
         return [(WHERE, "maps an assertion at a stage it is not evaluated at")]
     subjects = selected_resolutions(assertion.spec.target, typed)
     without = [(index, event) for index, event in events if event.subject.key is None]
     if not subjects:
-        return problems_without_a_subject(car, change, assertion.spec.target, reading, events, unread, checked, dropped)
+        return problems_without_a_subject(car, change, assertion.spec.target, reading, events, unread, checked)
     problems: Problems = []
     if without:
-        problems.append((f"events.{without[0][0]}.subject", "names no resource although the target selects some"))
+        problems.append(
+            (f"{EVALUATION_PLACE}.{without[0][0]}.subject", "names no resource although the target selects some")
+        )
     verdicts = deployed_resource_verdicts(checks, observed, [resolution.identity for resolution in subjects])
     given = _subject_events(events)
     for resolution in subjects:
@@ -153,11 +150,10 @@ def _assertion_problems(
         verdict = verdicts[identity_key(identity)]
         if found is None:
             missing = (WHERE, f"keeps a {checks.tool} report that gives an evaluation the record lacks")
-            key = tracked_key(resolution.resolution.tool, car.unit, resolution.resolution.address, identity)
-            dropped.append((place_of(verdict.status, assertion.metadata.id, key), missing))
+            problems.append(missing)
             continue
         checked.add(found[0])
-        issue = subject_problem(by_digest, entry, checks, found, verdict)
+        issue = subject_problem(by_digest, entry, checks, found, verdict, EVALUATION_PLACE)
         if issue is not None:
             problems.append(issue)
     return problems
@@ -171,16 +167,17 @@ def _event_problems(
     report: ScannerReport,
     applied: KeptApplied | None,
     context: tuple[KeptFiles, Mapping[str, tuple[AssertionMapping, ScannerChecks]], ScannerObservations],
+    evaluations: Sequence[AssuranceEvent],
 ) -> Problems:
-    """Every way the stage's evaluations are not what the kept files give: see the module docstring."""
-    by_assertion = evaluations_by_assertion(car)
+    """Every way the stage's evaluations (``evaluations``, in the order of the files) are not what the kept files give:
+    see the module docstring."""
+    by_assertion = evaluations_by_assertion(evaluations)
     events = sorted((pair for of_assertion in by_assertion.values() for pair in of_assertion), key=lambda pair: pair[0])
     files = context[0]
     unread = unit_unread(car, change, applied, reading_names(reading))
     typed = typed_resolutions(change.resolutions)
     problems: Problems = []
     checked: set[int] = set()
-    dropped: Dropped = []
     decided: set[tuple[str, str, str]] = set()
     for mapping in mappings:
         for entry in mapping.spec.assertion_mappings:
@@ -190,25 +187,24 @@ def _event_problems(
                 if of_assertion and checks.stage is Stage.RUNTIME and checks.tool == report.tool:
                     decided.add(cite)
                     problems += _assertion_problems(
-                        car, change, reading, entry, checks, of_assertion, context, checked, unread, typed, dropped
+                        car, change, reading, entry, checks, of_assertion, context, checked, unread, typed
                     )
     for cite, of_assertion in by_assertion.items():
         if cite not in decided:
-            problems += undecided_problems(car, change, reading, of_assertion, files, unread, typed, checked, dropped)
-    problems += listed_dropped_problems(car, dropped)
+            problems += undecided_problems(car, change, reading, of_assertion, files, unread, typed, checked)
     for index, event in events:
         if index in checked:
             continue
         if isinstance(event.provenance.evaluator, ScannerEvaluator):
             problems.append(
                 (
-                    f"events.{index}.provenance.scanner_checks",
+                    f"{EVALUATION_PLACE}.{index}.provenance.scanner_checks",
                     "names no scanner checks entry of its stage's scanner check mappings, or a resource of the unit "
                     "the report does not name",
                 )
             )
         else:
-            problems.append((f"events.{index}.evaluation", "is not an evaluation the kept files give"))
+            problems.append((f"{EVALUATION_PLACE}.{index}.evaluation", "is not an evaluation the kept files give"))
     return list(dict.fromkeys(problems))
 
 
@@ -228,34 +224,46 @@ def runtime_scanner_problems(car: CAR, change: IacRuntimeCheck, files: KeptFiles
     module docstring). Call only on a record whose structure holds (``check_structure``)."""
     stage = car.stages[Stage.RUNTIME]
     scanners = stage.scanners
+    read = read_evaluations(car, change, files)
+    # The problems of the evaluation files come first; what does not need the evaluations is checked all the same.
+    problems: Problems = list(read.problems)
     if scanners is None:
         # Only an empty reading keeps no scanner report: it has no observation to follow from, and no mapping.
+        if read.problems:
+            return problems
         if stage.redaction.input.digest == EMPTY_READING_DIGEST:
-            return empty_reading_problems(car, change, files)
+            return empty_reading_problems(car, change, files, read.events)
         return [(WHERE, "is missing although the reading is not empty")]
-    problems: Problems = []
     mappings = kept_mappings(scanners, files, WHERE, problems)
     if len(mappings) != len(scanners.scanner_check_mappings):
         return problems
     try:
         by_digest = scanner_checks_by_digest(mappings)
     except ValueError as refused:
-        return [(f"{WHERE}.scanner_check_mappings", str(refused))]
+        return [*problems, (f"{WHERE}.scanner_check_mappings", str(refused))]
     report = scanners.reports[0]
     try:
         mapped = checks_to_run(mappings, report.tool, Stage.RUNTIME)
     except ValueError:
-        return [(WHERE, f"keeps scanner check mappings that name no check of {report.tool} for the runtime stage")]
+        return [
+            *problems,
+            (WHERE, f"keeps scanner check mappings that name no check of {report.tool} for the runtime stage"),
+        ]
     observed, document, problem = runtime_observations_problem(report, files, mapped)
     if observed is None:
-        return [(f"{WHERE}.reports.0", problem or "")]
+        return [*problems, (f"{WHERE}.reports.0", problem or "")]
     # The reading refuses exactly the reports the observations' reader refuses, which it has just read.
     reading = TOOL_READINGS[report.tool](document, mapped)
     # The applied identities documents are read again by ``runtime_resolution_problems``: the record's kept-file checks
     # run it apart from this one, each from the files alone, so neither is handed the other's read.
     applied = kept_applied(change, files)
-    return [
+    problems += [
         *reading_problems(change, reading),
         *reading_resource_problems(car, change, files, applied, reading),
-        *_event_problems(car, change, reading, mappings, report, applied, (files, by_digest, observed)),
+    ]
+    if read.problems:
+        return problems
+    return [
+        *problems,
+        *_event_problems(car, change, reading, mappings, report, applied, (files, by_digest, observed), read.events),
     ]

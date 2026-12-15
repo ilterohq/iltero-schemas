@@ -7,6 +7,8 @@ from __future__ import annotations
 import copy
 import dataclasses
 import json
+from collections.abc import Iterable
+from dataclasses import dataclass, field
 from typing import Any
 
 from iltero_schemas.canonical import CANONICALIZATION, canonical_bytes, digest, record_uuid, required_assertion_digest
@@ -15,19 +17,25 @@ from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.coverage import Coverage, stage_outcome
 from iltero_schemas.models.common.coverage_gaps import NOT_IN_THE_READING, READ_BEFORE_THE_APPLIED_IDENTITIES, CountGap
 from iltero_schemas.models.common.event import AssuranceEvent, Executor
+from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.stages import record_outcome
+from iltero_schemas.models.common.subjects import subject_key
+from iltero_schemas.models.iac.runtime_check_rows import RuntimeCheckEvaluations
 from iltero_schemas.models.iac.runtime_evaluation_files import (
+    EVALUATIONS_PER_FILE,
     evaluation_file_path,
     evaluation_file_ref_id,
     evaluation_files_folder,
+    short_evaluation_of,
 )
-from iltero_schemas.models.iac.runtime_evaluation_reading import read_evaluations
-from iltero_schemas.models.iac.runtime_evaluation_writing import RecordFacts, record_facts, write_evaluations
+from iltero_schemas.models.iac.runtime_evaluation_reading import check_evaluations
+from iltero_schemas.models.iac.runtime_evaluation_writing import EvaluationFileWriter, RecordFacts, record_facts
 from iltero_schemas.models.providers.aws import account_and_region_of_arn
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.reader_files import reader_kept_files
+from tests.conftest import ACCOUNT, REGION, arn
 from tests.iac.identity_resolution import applied_documents, arn_of, identity_of
 
 RECORD = "iac/tracked_run_runtime_check"
@@ -98,6 +106,46 @@ def _without_evaluations(document: dict[str, Any], files: dict[str, bytes]) -> N
     )
 
 
+@dataclass(frozen=True)
+class EvaluationsRead:
+    """What reading a runtime check's evaluation files gave: the evaluations as events, in the order of the files, and
+    the problems, as (where, what) pairs. A reading with problems gives no events."""
+
+    events: list[AssuranceEvent] = field(default_factory=list)
+    problems: list[tuple[str, str]] = field(default_factory=list)
+
+
+class _CollectedEvents:
+    def __init__(self) -> None:
+        self.events: list[AssuranceEvent] = []
+
+    def see(self, index: int, event: AssuranceEvent) -> None:
+        self.events.append(event)
+
+
+def read_evaluations(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> EvaluationsRead:
+    """The evaluations of ``car`` as events, held all at once, or the problems that keep them from being read."""
+    collected = _CollectedEvents()
+    problems = check_evaluations(car, change, files, collected).problems
+    return EvaluationsRead(problems=problems) if problems else EvaluationsRead(events=collected.events)
+
+
+@dataclass(frozen=True)
+class WrittenEvaluations:
+    """The body and the bytes of every file of written evaluations, for a test that holds them all."""
+
+    body: RuntimeCheckEvaluations
+    files: list[bytes]
+
+
+def write_all_evaluations(events: Iterable[AssuranceEvent], facts: RecordFacts) -> WrittenEvaluations:
+    """The body and the files for ``events``, given to the writer in the order of the files, as it asks for them."""
+    ordered = sorted(events, key=lambda event: short_evaluation_of(event).order_key)
+    writing = EvaluationFileWriter(lambda: ordered, facts)
+    files = list(writing.files())
+    return WrittenEvaluations(writing.body, files)
+
+
 def _of_the_record(event: AssuranceEvent, facts: RecordFacts) -> AssuranceEvent:
     """``event`` as an evaluation of the record ``facts`` describe: its run, executor, time, source commit and reading
     are the record's, which a case that takes an evaluation of another sample needs."""
@@ -135,7 +183,7 @@ def _keep_evaluations(document: dict[str, Any], files: dict[str, bytes], events:
         source_commit=document["subject"]["source"]["commit"]["sha"],
         identities_digests=sorted(entry["digest"] for entry in document["change"]["applied_identities"]),
     )
-    written = write_evaluations([_of_the_record(event, facts) for event in events], facts)
+    written = write_all_evaluations([_of_the_record(event, facts) for event in events], facts)
     body.update(written.body.model_dump(mode="json"))
     for number, data in enumerate(written.files, 1):
         path = evaluation_file_path(document["unit"], number)
@@ -169,7 +217,7 @@ def with_evaluations_of(car: CAR, files: KeptFiles, events: list[AssuranceEvent]
     change = car.change
     assert isinstance(change, IacRuntimeCheck)
     facts = record_facts(car)
-    written = write_evaluations(events, facts)
+    written = write_all_evaluations(events, facts)
     folder = evaluation_files_folder(car.unit)
     template = next(ref for ref in car.evidence_refs if ref.path.startswith(folder))
     refs = [ref for ref in car.evidence_refs if not ref.path.startswith(folder)] + [
@@ -187,6 +235,52 @@ def with_evaluations_of(car: CAR, files: KeptFiles, events: list[AssuranceEvent]
         update={"change": change.model_copy(update={"evaluations": written.body}), "evidence_refs": refs}
     )
     return changed, dataclasses.replace(files, evaluation_files={digest(data): data for data in written.files})
+
+
+LOCAL_RUNTIME_CHECK = "iac/local_run_runtime_check"
+
+
+def many_local_events(count: int) -> list[AssuranceEvent]:
+    """``count`` evaluations of the local sample's check, each about another resource and not evaluated for want of a
+    subject, in the order of the files: a record of them needs no resolution and counts no resource that reached a
+    result."""
+    first = events_of(LOCAL_RUNTIME_CHECK)[0]
+    events = []
+    for number in range(count):
+        identity = Identity(
+            scheme="aws_arn", value=arn("rds", REGION, ACCOUNT, f"db:resource-{number:07d}"), scope=None
+        )
+        subject = first.subject.model_copy(
+            update={"identities": [identity], "key": subject_key("resource", [identity])}
+        )
+        events.append(first.model_copy(update={"subject": subject}))
+    return sorted(events, key=lambda event: short_evaluation_of(event).order_key)
+
+
+def local_record_of(events: list[AssuranceEvent]) -> tuple[CAR, IacRuntimeCheck, KeptFiles]:
+    """The local runtime check sample with its evaluations replaced by ``events``, the record's body and register naming
+    the files that hold them."""
+    document = json.loads((VECTORS / "records" / f"{LOCAL_RUNTIME_CHECK}.json").read_bytes())
+    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    files = reader_kept_files(document, kept_files_of(LOCAL_RUNTIME_CHECK))
+    car, files = with_evaluations_of(car, files, events)
+    assert isinstance(car.change, IacRuntimeCheck)
+    return car, car.change, files
+
+
+def local_record_of_many_evaluations(count: int) -> tuple[CAR, IacRuntimeCheck, KeptFiles]:
+    """The local runtime check sample with ``count`` evaluations (``many_local_events``) in its files."""
+    return local_record_of(many_local_events(count))
+
+
+def local_record_whose_last_evaluation_is_about_a_resolved_resource() -> tuple[CAR, IacRuntimeCheck, KeptFiles]:
+    """A record of two files whose last evaluation, alone in the second file, is about a resource for want of an
+    evaluator: a run the tool opened resolves no resource, so each evaluation of it is not evaluated for want of a
+    subject."""
+    events = many_local_events(EVALUATIONS_PER_FILE + 1)
+    last = events[-1]
+    decided = last.evaluation.model_copy(update={"status_reason": "evaluator_unavailable"})
+    return local_record_of([*events[:-1], last.model_copy(update={"evaluation": decided})])
 
 
 def with_events(name: str) -> dict[str, Any]:

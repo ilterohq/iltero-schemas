@@ -54,11 +54,11 @@ from iltero_schemas.models.iac.runtime_evaluation_files import (
     input_digest_of,
     short_evaluation_of,
 )
-from iltero_schemas.models.iac.runtime_evaluation_reading import read_evaluations
 from iltero_schemas.models.iac.scanner_check_mapping import MAX_RULE_IDS, RULE_ID_MAX_LENGTH
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.conftest import VECTORS
+from tests.iac.runtime_records import read_evaluations
 
 CHECKS_DIGEST = "sha256:" + "c" * 64
 RECORDS = sorted((VECTORS / "records" / "iac").iterdir(), key=lambda path: path.name)

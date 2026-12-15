@@ -1000,5 +1000,45 @@
     },
     "remove": [],
     "message": "a closed run names a reason for closing and an abandoned run a reason for abandoning"
+  },
+  {
+    "name": "a_property_decided_beside_an_evaluation_file_that_is_not_given",
+    "vector": "iac/verification_report_local_run_runtime_check_without_its_evaluation_files.json",
+    "set": {
+      "/properties/source_identity": {
+        "state": "not_performed",
+        "reason": "local_assertions",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "when an evaluation file the record lists is not given, every property is could_not_decide with the reason evaluation_files_not_given"
+  },
+  {
+    "name": "evaluation_files_not_given_reason_beside_an_integrity_that_holds",
+    "vector": "iac/verification_report.json",
+    "set": {
+      "/trust_level/reason": "evaluation_files_not_given"
+    },
+    "remove": [],
+    "message": "a record whose trust level reason is evaluation_files_not_given has its integrity not decided for want of its files"
+  },
+  {
+    "name": "evaluation_files_not_given_beside_a_run_statement_listing_the_record_as_refused",
+    "vector": "iac/verification_report_tracked_run_runtime_check_without_its_evaluation_files_with_its_run_statement.json",
+    "set": {
+      "/run_statement/listed_as": "refused"
+    },
+    "remove": [],
+    "message": "a record whose trust level reason is evaluation_files_not_given was given no run statement, or one that verified, lists the record as accepted and has no problem"
+  },
+  {
+    "name": "evaluation_files_not_given_integrity_beside_a_trust_level_reason_of_a_local_run",
+    "vector": "iac/verification_report_local_run_runtime_check_without_its_evaluation_files.json",
+    "set": {
+      "/trust_level/reason": "run_opened_locally"
+    },
+    "remove": [],
+    "message": "a record's integrity could not be decided for want of its files only when"
   }
 ]

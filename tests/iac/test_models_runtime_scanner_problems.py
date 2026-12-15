@@ -23,12 +23,13 @@ from iltero_schemas.models.common.redaction import ExemptedPath
 from iltero_schemas.models.iac import runtime_scanner_problems as runtime_scanner_problems_module
 from iltero_schemas.models.iac.identity_resolution import read_identity_named
 from iltero_schemas.models.iac.runtime_evaluation_files import evaluation_file_path
-from iltero_schemas.models.iac.runtime_evaluation_reading import read_evaluations
 from iltero_schemas.models.iac.runtime_resolutions import kept_applied, reading_names_problems
 from iltero_schemas.models.iac.runtime_scanner_problems import (
-    _assertion_problems as _runtime_assertion_problems,
+    _check_decided,
+    _SharedFacts,
+    reading_resource_problems,
+    runtime_scanner_problems,
 )
-from iltero_schemas.models.iac.runtime_scanner_problems import reading_resource_problems, runtime_scanner_problems
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.models.iac.scanner_reports.common import ReportError
 from iltero_schemas.models.iac.scanner_reports.prowler import read_prowler
@@ -44,7 +45,7 @@ from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.prowler_report_cases import case_report, source_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.conftest import ACCOUNT, VECTORS
-from tests.iac.runtime_records import keep_events, with_events
+from tests.iac.runtime_records import keep_events, read_evaluations, with_events
 
 TRACKED = "iac/tracked_run_runtime_check"
 LOCAL = "iac/local_run_runtime_check"
@@ -517,9 +518,10 @@ def test_an_assertion_a_mapping_maps_at_runtime_that_is_not_evaluated_at_runtime
     mapped = ["rds_instance_storage_encrypted"]
     reading = prowler_reading(report, mapped)
     observed = read_prowler(report, mapped, source_of(report, mapped))
-    problems = _runtime_assertion_problems(
-        car, car.change, reading, entry, checks, [(0, event)], (files, {}, observed), set(), None, []
-    )
+    shared = _SharedFacts(car, car.change, reading, files, {}, observed, None, [])
+    check = _check_decided(shared, entry, checks, event)
+    check.see(0, event)
+    problems = check.problems(all_seen=True)
     assert problems == [("stages.runtime.scanners", "maps an assertion at a stage it is not evaluated at")]
 
 

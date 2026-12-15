@@ -12,7 +12,7 @@ cloud identifier and the addresses the server withheld, which the stage lists as
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal
@@ -137,11 +137,13 @@ def check_resolution_copies(
             )
 
 
-def check_resolved_subjects(
-    events: Sequence[AssuranceEvent], resolutions: Sequence[RuntimeResolution], *, resolves_nothing: bool
-) -> None:
-    """Raise ``ValueError`` unless each evaluation about a resource is about one a resolution names, as that resolution
-    gives it: its address in the unit, which its key is of, and its cloud identity, and no other identity.
+def resolved_subject_check(
+    resolutions: Sequence[RuntimeResolution], *, resolves_nothing: bool
+) -> Callable[[AssuranceEvent], None]:
+    """The function that raises ``ValueError`` unless one evaluation about a resource is about one a resolution names,
+    as that resolution gives it: its address in the unit, which its key is of, and its cloud identity, and no other
+    identity. The resolutions are indexed once, so a reader that meets the evaluations one at a time checks each in
+    constant time.
 
     A run that ``resolves_nothing`` (a run the tool opened, which is served no applied identities document) has no
     resolution, so an evaluation about a resource is about a resource only the cloud knows, by its cloud identity alone,
@@ -149,9 +151,10 @@ def check_resolved_subjects(
     by_identity: dict[tuple[str, str], MatchedByIdentifier] = {
         (each.identity.scheme, each.identity.value): each.resolution for each in resolutions
     }
-    for event in events:
+
+    def check(event: AssuranceEvent) -> None:
         if event.subject.key is None:
-            continue
+            return
         cloud = [identity for identity in event.subject.identities if identity.scheme in CLOUD_IDENTITY_SCHEMES]
         if resolves_nothing:
             if (
@@ -163,7 +166,7 @@ def check_resolved_subjects(
                     "an evaluation of a runtime stage of a run that resolves no resource is about a resource only "
                     "the cloud knows, by its cloud identity, and is not evaluated for want of a subject"
                 )
-            continue
+            return
         found = by_identity.get((cloud[0].scheme, cloud[0].value)) if len(cloud) == 1 else None
         expected = (
             None
@@ -175,6 +178,18 @@ def check_resolved_subjects(
                 "an evaluation of a runtime stage is about a resource a resolution of the record names, with the "
                 "address that resolution gives and its cloud identity"
             )
+
+    return check
+
+
+def check_resolved_subjects(
+    events: Sequence[AssuranceEvent], resolutions: Sequence[RuntimeResolution], *, resolves_nothing: bool
+) -> None:
+    """Raise ``ValueError`` unless each evaluation of ``events`` about a resource is about one a resolution names
+    (``resolved_subject_check``)."""
+    check = resolved_subject_check(resolutions, resolves_nothing=resolves_nothing)
+    for event in events:
+        check(event)
 
 
 def named_of_a_selected_type(target: Target, reading: ProwlerReading) -> list[str]:

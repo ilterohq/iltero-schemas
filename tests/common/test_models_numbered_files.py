@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import copy
+import pickle
 from collections.abc import Iterator, Mapping
 from dataclasses import replace
 from typing import Any
@@ -17,6 +19,7 @@ from iltero_schemas.models.common.numbered_files import (
     OF_ANOTHER_LIST,
     TOO_LARGE,
     FileLimits,
+    FileNotGiven,
     FileProblem,
     FileProblemType,
     ListedFile,
@@ -451,3 +454,9 @@ def test_a_refusal_for_the_writer_s_own_fault_is_a_writer_error_and_not_a_limit_
         list(split_into_files(KIND, IDENTITY, [{"k": "b"}, {"k": "a"}]))
     assert isinstance(raised.value, NumberedFilesError)
     assert not isinstance(raised.value, NumberedFilesLimitError)
+
+
+def test_the_message_of_a_file_not_given_keeps_its_digest_when_copied_or_pickled() -> None:
+    message = FileNotGiven(ABSENT, "sha256:abc")
+    for again in (copy.copy(message), copy.deepcopy(message), pickle.loads(pickle.dumps(message))):  # noqa: S301
+        assert isinstance(again, FileNotGiven) and again.digest == "sha256:abc" and again == ABSENT

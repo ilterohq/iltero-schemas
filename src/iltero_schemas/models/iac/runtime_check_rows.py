@@ -15,7 +15,7 @@ module it was compiled into is what the record can say of it.
 from __future__ import annotations
 
 from collections import Counter
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Annotated, Literal
 
@@ -204,9 +204,8 @@ def row_counts(rows: Sequence[RuntimeCheckRow]) -> RowCounts:
     )
 
 
-def outcomes_of(evaluations: Iterable[tuple[Status, str | None, bool]]) -> list[RuntimeOutcome]:
-    """The outcomes that count ``evaluations``, each (status, reason, about a resource), sorted."""
-    counted = Counter(evaluations)
+def outcomes_counted(counted: Mapping[tuple[Status, str | None, bool], int]) -> list[RuntimeOutcome]:
+    """The outcomes of ``counted``, the number of evaluations of each (status, reason, about a resource), sorted."""
     return [
         RuntimeOutcome(status=status, status_reason=reason, about_a_resource=about, count=number)
         for (status, reason, about), number in sorted(

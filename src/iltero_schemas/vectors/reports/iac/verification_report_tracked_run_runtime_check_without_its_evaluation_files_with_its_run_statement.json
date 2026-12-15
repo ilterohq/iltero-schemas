@@ -1,0 +1,156 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "61e2f4b0-bc46-5e0a-b042-f813fc932fde",
+    "digest": "sha256:d9960b31bb8b0505eb86148a625787db7c3f0ec5b722ce8d49f87083d5754859"
+  },
+  "trust_level": {
+    "level": "self_attested",
+    "reason": "evaluation_files_not_given"
+  },
+  "trust_root": {
+    "key_id": "dev-run-statements",
+    "listed_in": "iltero",
+    "operator": null,
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "run_statement": {
+    "digest": "sha256:315cd5d08de9588a9d45282b2759ce66de24539ef390f33c19467d7e1e58d1d1",
+    "listed_as": "subject",
+    "run": {
+      "ending": "closed",
+      "ending_reason": "completed",
+      "latest_attempt_as_read": null,
+      "ended_at": "2026-12-04T21:10:00.000Z",
+      "units": 2,
+      "unanswered_results": 0,
+      "stages_never_accepted": 1,
+      "documents_never_accepted": 0,
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": null
+    },
+    "replaces": null,
+    "settings": null,
+    "problems": [],
+    "notes": [],
+    "not_compared": []
+  },
+  "stage_trust_data_digests": {
+    "runtime": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "properties": {
+    "integrity": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": "The first file not given is the one at change.evaluations.files.0, which the record names by sha256:97de8af25695fffcaf178760f05a765ef924150017390866478d7bc9b169f33d."
+    },
+    "source_identity": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "approval_identity": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "bundle_used": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "exceptions": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "could_not_decide",
+      "reason": "evaluation_files_not_given",
+      "detail": null
+    }
+  }
+}

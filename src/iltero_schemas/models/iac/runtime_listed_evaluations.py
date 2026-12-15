@@ -50,11 +50,14 @@ def listed_evaluations(evaluations: Iterable[RuntimeEvaluation]) -> list[Runtime
     """The evaluations a record lists for ``evaluations``, all those of its files: the longest start of the order of
     ``listed_key`` that fits the count and the bytes a list may have. It keeps no more than the count the list may
     have at a time."""
-    candidates = heapq.nsmallest(
-        LISTED_EVALUATIONS_MAX_COUNT,
-        (evaluation for evaluation in evaluations if evaluation.status in LISTED_STATUS_ORDER),
-        key=listed_key,
-    )
+    so_far = ListedEvaluationsSoFar()
+    for evaluation in evaluations:
+        so_far.see(evaluation)
+    return so_far.evaluations()
+
+
+def _fitting(candidates: Iterable[RuntimeEvaluation]) -> list[RuntimeEvaluation]:
+    """The longest start of ``candidates``, in the order they are given, that fits the bytes a list may have."""
     listed: list[RuntimeEvaluation] = []
     size = 2
     for evaluation in candidates:
@@ -63,6 +66,35 @@ def listed_evaluations(evaluations: Iterable[RuntimeEvaluation]) -> list[Runtime
             break
         listed.append(evaluation)
     return listed
+
+
+class ListedEvaluationsSoFar:
+    """The evaluations a record lists, worked out from evaluations given one at a time, in any order: it holds at most
+    twice the count a list may have, whatever number it is given."""
+
+    def __init__(self) -> None:
+        self._candidates: list[RuntimeEvaluation] = []
+
+    def see(self, evaluation: RuntimeEvaluation) -> None:
+        """Take ``evaluation`` into account."""
+        if evaluation.status not in LISTED_STATUS_ORDER:
+            return
+        self._candidates.append(evaluation)
+        if len(self._candidates) >= 2 * LISTED_EVALUATIONS_MAX_COUNT:
+            self._candidates = heapq.nsmallest(LISTED_EVALUATIONS_MAX_COUNT, self._candidates, key=listed_key)
+
+    def left_out_before(self, listed: Sequence[RuntimeEvaluation]) -> bool:
+        """Whether an evaluation seen so far sorts before the last of ``listed`` and is not in it: more evaluations
+        can only add to what is seen, so ``listed`` is then not the start of the order, whatever is seen later."""
+        if not listed:
+            return False
+        bound = listed_key(listed[-1])
+        listed_keys = {listed_key(each) for each in listed}
+        return any(key < bound and key not in listed_keys for key in map(listed_key, self._candidates))
+
+    def evaluations(self) -> list[RuntimeEvaluation]:
+        """What ``listed_evaluations`` gives for every evaluation seen."""
+        return _fitting(heapq.nsmallest(LISTED_EVALUATIONS_MAX_COUNT, self._candidates, key=listed_key))
 
 
 def failed_or_undecided_count(rows: Sequence[RuntimeCheckRow], status: str) -> int:

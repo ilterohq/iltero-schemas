@@ -14,6 +14,7 @@ from iltero_schemas.models.iac.runtime_check_rows import RuntimeCheckRow
 from iltero_schemas.models.iac.runtime_evaluation_files import EVALUATION_FILES, RuntimeEvaluation
 from iltero_schemas.models.iac.runtime_listed_evaluations import (
     LISTED_STATUS_ORDER,
+    ListedEvaluationsSoFar,
     listed_evaluations,
     listed_key,
     listed_problems,
@@ -116,3 +117,19 @@ def test_a_list_that_skips_an_evaluation_of_an_earlier_status_beside_one_of_a_la
     counted = [rows[0].model_copy(update={"outcomes": outcomes})]
     problems = listed_problems([later], counted)
     assert "the record lists an evaluation only when it lists every one that comes before it" in problems
+
+
+def test_the_list_worked_out_one_evaluation_at_a_time_is_the_list_of_all_of_them(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(runtime_listed_evaluations, "LISTED_EVALUATIONS_MAX_COUNT", 3)
+    statuses = ["fail", "unknown", "error", "pass", "fail", "unknown", "fail", "error", "fail", "unknown", "fail"]
+    many = [_evaluation(index, status) for index, status in enumerate(statuses * 3)]
+    shuffled = [many[position * 7 % len(many)] for position in range(len(many))]
+    assert sorted(map(id, shuffled)) == sorted(map(id, many))
+    so_far = ListedEvaluationsSoFar()
+    for evaluation in shuffled:
+        so_far.see(evaluation)
+        # The most it holds is twice what a list may hold, whatever it has been given.
+        assert len(so_far._candidates) < 2 * 3  # noqa: SLF001
+    assert so_far.evaluations() == listed_evaluations(many)

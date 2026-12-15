@@ -32,7 +32,19 @@ class KeptFiles:
     ``served_bundles`` by the digest of the tarball of each served bundle a stage kept (``models.common.kept_bundles``),
     each the bytes of the stage's copy, unparsed, so the contract checks the digest and reads the file one way for
     every reader; ``evaluation_files`` by the digest the record's body lists each file of a runtime check's evaluations
-    by, each as its bytes, which a reader may give from a mapping that opens a file only when it is asked for.
+    by, each as its bytes.
+
+    ``evaluation_files`` may be a mapping that opens a file only when it is asked for, and the contract asks for each
+    file once, in the order the record lists them, and lets go of it before it asks for the next. What a reader gives
+    for a file:
+
+    * a file the record lists that is truly not there (a regular file that does not exist): leave it out, so the
+      mapping raises ``KeyError``; the report then says the file is not given, never that its digest differs;
+    * a file that cannot be opened (a permission or a read error): raise the error, so nothing is reported for a file
+      that may be there;
+    * a link, a folder, or a file of another size than the register gives: give the bytes that are there, at most the
+      size the register gives plus one byte, so the digest check refuses it;
+    * never more than the register's size plus one byte of any file.
     """
 
     scanner_check_mappings: Mapping[str, object]

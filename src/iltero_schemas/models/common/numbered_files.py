@@ -11,7 +11,8 @@ bytes, which include its number, so a number with one more digit makes the file 
 is. ``listing_problems`` checks what the record lists before any file is opened. ``check_sequence`` checks the files
 together, from what reading each one gave (``FileSummary``), so a reader never needs two files in memory at once.
 A problem is typed and names what is wrong, never a value. A file that is not given is ``absent``, never a changed
-file, and the checks that need it are skipped.
+file, and the checks that need it are skipped. What a reader gives for a file, and what it leaves out, is in
+``kept_files.KeptFiles``.
 """
 
 from __future__ import annotations
@@ -59,6 +60,23 @@ FileProblemType = Literal[
 ]
 
 ABSENT = "A file the record lists is not given."
+
+
+class FileNotGiven(str):
+    """The message of a file the record lists that is not given, with the digest the record names for it. A problem
+    whose message is a ``FileNotGiven`` is of that kind, whatever its wording; it compares equal to its text."""
+
+    digest: str
+
+    def __new__(cls, text: str, digest: str) -> FileNotGiven:
+        found = super().__new__(cls, text)
+        found.digest = digest
+        return found
+
+    def __getnewargs__(self) -> tuple[str, str]:  # type: ignore[override]
+        return (str(self), self.digest)
+
+
 TOO_LARGE = "A file of the list is larger than a file of its kind may be."
 NOT_THE_NAMED_FILE = "A file of the list is not the file its digest names."
 NOT_OF_THIS_FORM = (

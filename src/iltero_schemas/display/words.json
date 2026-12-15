@@ -911,6 +911,10 @@
         "integrity_failed": {
           "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says about itself is taken.",
           "placeholders": []
+        },
+        "evaluation_files_not_given": {
+          "text": "An evaluation file the record lists is not given, so the record is not verified, even when a run statement accepts it; a file not given may be one that would have shown a problem.",
+          "placeholders": []
         }
       }
     }
@@ -1158,6 +1162,14 @@
             "text": "The files the record cites hold the digests it names; only the record vouches for them, and anyone who can edit the files can recompute those digests.",
             "placeholders": []
           }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so the record could not be verified; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
         }
       ]
     },
@@ -1193,6 +1205,14 @@
           "reason": "integrity_failed",
           "sentence": {
             "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1246,6 +1266,14 @@
           "reason": "integrity_failed",
           "sentence": {
             "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1351,6 +1379,14 @@
           }
         },
         {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
           "state": "not_performed",
           "reason": "local_assertions",
           "sentence": {
@@ -1384,6 +1420,14 @@
           "reason": "integrity_failed",
           "sentence": {
             "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1498,6 +1542,14 @@
           }
         },
         {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
           "state": "not_assessed",
           "reason": "later_record_holds_the_later_stages",
           "sentence": {
@@ -1547,6 +1599,14 @@
           "reason": "integrity_failed",
           "sentence": {
             "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1624,6 +1684,14 @@
           "reason": "integrity_failed",
           "sentence": {
             "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1721,6 +1789,14 @@
           }
         },
         {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
           "state": "not_assessed",
           "reason": null,
           "sentence": {
@@ -1786,6 +1862,14 @@
           "reason": "integrity_failed",
           "sentence": {
             "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1940,6 +2024,14 @@
         },
         {
           "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
           "reason": "not_supplied_by_the_server",
           "sentence": {
             "text": "A check needed the commit review from the server, and the stage kept the marker that says the server did not give it.",
@@ -2048,6 +2140,14 @@
           }
         },
         {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
           "state": "not_performed",
           "reason": "runner_clock",
           "sentence": {
@@ -2081,6 +2181,14 @@
           "reason": "integrity_failed",
           "sentence": {
             "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2234,6 +2342,14 @@
           }
         },
         {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
           "state": "not_assessed",
           "reason": "no_scanner_report",
           "sentence": {
@@ -2375,6 +2491,14 @@
           }
         },
         {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
           "state": "not_assessed",
           "reason": "no_result_to_decide_again",
           "sentence": {
@@ -2448,6 +2572,14 @@
           "reason": "integrity_failed",
           "sentence": {
             "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2541,6 +2673,14 @@
           "reason": "integrity_failed",
           "sentence": {
             "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2647,6 +2787,14 @@
         },
         {
           "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
           "reason": "not_supplied_by_the_server",
           "sentence": {
             "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
@@ -2727,6 +2875,14 @@
           "reason": "integrity_failed",
           "sentence": {
             "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2833,6 +2989,14 @@
         },
         {
           "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
           "reason": "not_supplied_by_the_server",
           "sentence": {
             "text": "A check needed the details of the job that applies the change from the server, and the stage kept the marker that says the server did not give them.",
@@ -2913,6 +3077,14 @@
           "reason": "integrity_failed",
           "sentence": {
             "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says of this is taken.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "could_not_decide",
+          "reason": "evaluation_files_not_given",
+          "sentence": {
+            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },

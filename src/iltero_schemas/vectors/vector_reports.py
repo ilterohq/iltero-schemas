@@ -8,9 +8,10 @@ A source names its record as ``{"vector": "<change type>/<record>.json"}``, a re
 record is a vector may name its statement as ``"run_statement": {"vector": "<change type>/<record>.json"}``, the
 statement of ``vectors/run_statements`` of that record, or ``"operator_trust_file": true``, for a reader also given the
 sample operator's trust file ``signing_keys/operator.json``, whose trust set is then the keys of
-``signing_keys/development.json`` and that file. Every report is written at ``REPORT_VERIFIED_AT`` by version
-``REPORT_VERIFIER_VERSION`` of the verifier. The reader's trust set is the vectors' development keys
-(``run_statement_vector_keys``, or the trust set a case names), and the trust data it holds is that of
+``signing_keys/development.json`` and that file. A source that names ``"without_evaluation_files": true`` is read
+without the files of the evaluations of its runtime check, which were not given. Every report is written at
+``REPORT_VERIFIED_AT`` by version ``REPORT_VERIFIER_VERSION`` of the verifier. The reader's trust set is the vectors'
+development keys (``run_statement_vector_keys``, or the trust set a case names), and the trust data it holds is that of
 ``signing_keys/development.json`` alone, the trust data the vector records name: the run statement keys are kept in a
 file of their own so that signing the statements again never changes the records.
 """
@@ -19,7 +20,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from iltero_schemas.canonical.common.encoding import digest
@@ -172,6 +173,20 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
     "iac/verification_report_local_run_runtime_check_empty_reading.json": {
         "record": {"vector": "iac/local_run_runtime_check_empty_reading.json"}
     },
+    "iac/verification_report_local_run_runtime_check_without_its_evaluation_files.json": {
+        "record": {"vector": "iac/local_run_runtime_check.json"},
+        "without_evaluation_files": True,
+    },
+    "iac/verification_report_tracked_run_runtime_check_without_its_evaluation_files_with_its_run_statement.json": {
+        "record": {"vector": "iac/tracked_run_runtime_check.json"},
+        "run_statement": {"vector": "iac/tracked_run_runtime_check.json"},
+        "without_evaluation_files": True,
+    },
+    "iac/verification_report_runtime_check_without_its_evaluation_files_with_a_run_statement_that_does_not_hold.json": {
+        "record": {"vector": "iac/local_run_runtime_check.json"},
+        "run_statement": {"vector": "iac/tracked_run_runtime_check.json"},
+        "without_evaluation_files": True,
+    },
     "image/verification_report_build.json": {"record": {"vector": "image/local_run_build.json"}},
     "image/verification_report_build_with_vulnerability_scans.json": {
         "record": {"vector": "image/local_run_build_scanned.json"}
@@ -262,6 +277,8 @@ def report_source(change_type: str, source: Mapping[str, Any]) -> ReportSource:
     else:
         document = json.loads((VECTORS / "records" / named["vector"]).read_text(encoding="utf-8"))
         files = reader_kept_files(document, kept_files_of(named["vector"]))
+    if source.get("without_evaluation_files"):
+        files = replace(files, evaluation_files={})
     given = source.get("run_statement")
     statement = None if given is None else (VECTORS / "run_statements" / given["vector"]).read_bytes()
     record = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})

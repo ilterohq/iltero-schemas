@@ -39,6 +39,10 @@ REFUSED_BY_SERVER: tuple[VerificationState, str] = ("failed", "refused_by_server
 # decide any other property, since a record that does not hold together says nothing a verifier can take about itself.
 INTEGRITY_FAILED: tuple[VerificationState, str] = ("failed", "file_digests")
 COULD_NOT_DECIDE: tuple[VerificationState, str] = ("could_not_decide", "integrity_failed")
+# A record some of whose evaluation files are not given, whose given files and statement (if any) show no problem: the
+# verifier could not decide any property, since a file not given may be one that would have shown a problem. It is
+# the result of every property, the integrity property included.
+EVALUATION_FILES_NOT_GIVEN: tuple[VerificationState, str] = ("could_not_decide", "evaluation_files_not_given")
 
 
 def first_problem_detail(problems: list[tuple[str, str]]) -> str:

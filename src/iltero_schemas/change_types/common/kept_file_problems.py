@@ -19,12 +19,16 @@ and commit (``kept_build_metadata.kept_build_metadata_problems``), each assertio
 activity (``kept_assertion_applicability.kept_assertion_applicability_problems``), and each document a stage sends with
 its record against the record's redaction policy (``redaction.iac.sent_documents.kept_document_redaction_problems``).
 ``kept_file_problems`` makes them all, so no reader trusts a verdict the record states, such as one whose every
-failure is excepted, without working it out again.
+failure is excepted, without working it out again. A problem is a (where, what) pair; the one problem that has a type of
+its own is an evaluation file the record lists that is not given, whose ``what`` is a ``numbered_files.FileNotGiven``
+(``only_evaluation_files_not_given``), so a report says a file is not given, never that a digest does not match. A
+problem of another kind, however it is worded, is a failure.
 The reader supplies the function that verifies a signature; this package holds no cryptography.
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from iltero_schemas.change_types.common.kept_assertion_applicability import kept_assertion_applicability_problems
@@ -35,6 +39,7 @@ from iltero_schemas.change_types.image.build import ImageBuild
 from iltero_schemas.change_types.image.kept_build_metadata import kept_build_metadata_problems
 from iltero_schemas.models.common.kept_bundles import served_bundle_problems
 from iltero_schemas.models.common.kept_inputs import kept_input_problems
+from iltero_schemas.models.common.numbered_files import FileNotGiven
 from iltero_schemas.models.common.served_exception_problems import served_exception_problems
 from iltero_schemas.models.common.stages import integrity_problems
 from iltero_schemas.models.iac.exception_evidence import local_exception_problems
@@ -93,3 +98,15 @@ def kept_file_problems(
     ]
     # Several checks list an event whose assertion document is not given; each pair is listed once.
     return list(dict.fromkeys(found))
+
+
+def only_evaluation_files_not_given(problems: Sequence[tuple[str, str]]) -> bool:
+    """Whether ``problems``, as ``kept_file_problems`` gives them, are all about evaluation files the record lists that
+    are not given, and there is at least one: then nothing the files given are changed or wrong, and what could not be
+    checked is what the missing files hold."""
+    return bool(problems) and all(isinstance(what, FileNotGiven) for _, what in problems)
+
+
+def first_evaluation_file_not_given(problems: Sequence[tuple[str, str]]) -> tuple[str, FileNotGiven] | None:
+    """The place and the message, with the digest, of the first evaluation file not given among ``problems``."""
+    return next(((where, what) for where, what in problems if isinstance(what, FileNotGiven)), None)

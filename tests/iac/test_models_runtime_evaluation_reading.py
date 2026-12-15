@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import sys
+from collections.abc import Iterator, Mapping
 from dataclasses import replace
 from typing import Any
 
@@ -10,12 +12,17 @@ import pytest
 
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.change_types import IacRuntimeCheck
+from iltero_schemas.change_types.common.kept_file_problems import only_evaluation_files_not_given
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.coverage_gaps import CountGap, EvaluatorDidNotDecideGap
+from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.numbered_files import (
+    ABSENT,
     ENTRIES_OUT_OF_ORDER,
+    FileNotGiven,
+    FileProblem,
     NumberedFilesWriterFaultError,
     file_document,
     read_numbered_file,
@@ -24,15 +31,33 @@ from iltero_schemas.models.common.numbered_files import (
 from iltero_schemas.models.iac.runtime_check_rows import checks_digest_of
 from iltero_schemas.models.iac.runtime_evaluation_files import (
     EVALUATION_FILES,
+    EVALUATIONS_PER_FILE,
     evaluation_file_path,
     evaluation_files_identity,
 )
-from iltero_schemas.models.iac.runtime_evaluation_reading import read_evaluations
-from iltero_schemas.models.iac.runtime_evaluation_writing import record_facts, write_evaluations
+from iltero_schemas.models.iac.runtime_evaluation_reading import (
+    LISTED_NOT_THE_FIRST,
+    LISTED_WHERE,
+    ROW_NOT_COUNTED_BY_THE_FILES,
+    SUBJECTS_NOT_COUNTED,
+    IgnoreEvaluations,
+    _EvaluationTally,
+    _identity,
+    check_evaluations,
+    listed_files,
+)
+from iltero_schemas.models.iac.runtime_evaluation_writing import record_facts
 from iltero_schemas.models.iac.runtime_record_rows import row_count_problems
+from iltero_schemas.models.iac.runtime_scanner_problems import runtime_scanner_problems
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.conftest import VECTORS
+from tests.iac.runtime_records import (
+    local_record_of_many_evaluations,
+    local_record_whose_last_evaluation_is_about_a_resolved_resource,
+    read_evaluations,
+    write_all_evaluations,
+)
 
 RUNTIME_NAMES = sorted(
     f"iac/{path.stem}" for path in (VECTORS / "records" / "iac").iterdir() if "runtime_check" in path.name
@@ -65,7 +90,7 @@ def test_the_files_of_every_runtime_sample_give_the_evaluations_its_rows_count(n
 def test_the_writer_reproduces_the_files_and_the_body_of_every_runtime_sample(name: str) -> None:
     car, change, files = _read(name)
     events = read_evaluations(car, change, files).events
-    written = write_evaluations(events, record_facts(car))
+    written = write_all_evaluations(events, record_facts(car))
     assert written.body == change.evaluations
     assert [digest(each) for each in written.files] == [each.digest for each in change.evaluations.files]
 
@@ -255,3 +280,237 @@ def test_the_register_names_each_file_the_body_lists_at_its_path() -> None:
     listed = document["change"]["evaluations"]["files"][0]["digest"]
     entry = next(ref for ref in document["evidence_refs"] if ref["digest"] == listed)
     assert entry["path"] == evaluation_file_path(document["unit"], 1)
+
+
+class _OneAtATime(Mapping[str, bytes]):
+    """Evaluation files given by digest, each a new copy of its bytes, that remember what was asked for and, each time
+    one is asked for, how many holders the one asked for before it still has beyond this mapping."""
+
+    def __init__(self, files: Mapping[str, bytes]) -> None:
+        self._files = {key: bytearray(value) for key, value in files.items()}
+        self.asked: list[str] = []
+        self.still_held: list[int] = []
+        self._previous: bytes | None = None
+
+    def __getitem__(self, key: str) -> bytes:
+        if self._previous is not None:
+            # One for this mapping's own reference and one for the argument of the call that counts them. This sees only
+            # references the interpreter counts, which is what a reader holding a file in a list or a variable would
+            # add; it cannot see a copy the reader made of the bytes (a slice or a decoded text).
+            self.still_held.append(sys.getrefcount(self._previous) - 2)
+        self.asked.append(key)
+        self._previous = bytes(self._files[key])
+        return self._previous
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._files)
+
+    def __len__(self) -> int:
+        return len(self._files)
+
+
+class _EachEvaluation:
+    """The places of the evaluations an observer is given, in the order it is given them."""
+
+    def __init__(self) -> None:
+        self.places: list[int] = []
+
+    def see(self, index: int, event: AssuranceEvent) -> None:
+        self.places.append(index)
+
+
+def test_a_record_of_two_files_is_read_one_file_at_a_time_and_each_file_once() -> None:
+    car, change, files = local_record_of_many_evaluations(EVALUATIONS_PER_FILE + 1)
+    assert [each.count for each in change.evaluations.files] == [EVALUATIONS_PER_FILE, 1]
+    given = _OneAtATime(files.evaluation_files)
+    each = _EachEvaluation()
+    assert check_evaluations(car, change, replace(files, evaluation_files=given), each).problems == []
+    assert given.asked == [listed.digest for listed in change.evaluations.files]
+    assert given.still_held == [0]
+    assert each.places == list(range(EVALUATIONS_PER_FILE + 1))
+
+
+def test_nothing_is_taken_from_the_second_file_when_the_listing_is_refused() -> None:
+    car, change, files = local_record_of_many_evaluations(EVALUATIONS_PER_FILE + 1)
+    refused = change.model_copy(update={"evaluations": change.evaluations.model_copy(update={"count": 1})})
+    given = _OneAtATime(files.evaluation_files)
+    assert check_evaluations(car, refused, replace(files, evaluation_files=given), IgnoreEvaluations()).problems
+    assert given.asked == []
+
+
+def test_a_file_that_is_not_given_among_two_is_the_only_problem_and_the_files_given_are_still_read_once() -> None:
+    car, change, files = local_record_of_many_evaluations(EVALUATIONS_PER_FILE + 1)
+    second = change.evaluations.files[1].digest
+    given = _OneAtATime({key: value for key, value in files.evaluation_files.items() if key != second})
+    problems = check_evaluations(car, change, replace(files, evaluation_files=given), IgnoreEvaluations()).problems
+    assert problems == [("change.evaluations.files.1", ABSENT)]
+    assert isinstance(problems[0][1], FileNotGiven)
+    assert problems[0][1].digest == second
+    assert given.asked == [each.digest for each in change.evaluations.files]
+
+
+def test_nothing_of_the_first_file_is_reported_when_the_last_file_does_not_pass() -> None:
+    car, change, files = local_record_of_many_evaluations(EVALUATIONS_PER_FILE + 1)
+    second = change.evaluations.files[1].digest
+    changed = {key: value + b" " if key == second else value for key, value in files.evaluation_files.items()}
+    problems = check_evaluations(car, change, replace(files, evaluation_files=changed), IgnoreEvaluations()).problems
+    assert [where for where, _ in problems] == ["change.evaluations.files.1"]
+
+
+def test_an_evaluation_the_files_hold_and_no_row_counts_is_found_in_the_last_file() -> None:
+    car, change, files = local_record_of_many_evaluations(EVALUATIONS_PER_FILE + 1)
+    row = change.evaluations.checks[0]
+    counted = row.outcomes[0].model_copy(update={"count": row.outcomes[0].count - 1})
+    short = change.model_copy(
+        update={
+            "evaluations": change.evaluations.model_copy(
+                update={"checks": [row.model_copy(update={"outcomes": [counted]})]}
+            )
+        }
+    )
+    problems = check_evaluations(car, short, files, IgnoreEvaluations()).problems
+    assert [where for where, _ in problems] == ["change.evaluations.checks.0"]
+
+
+def _without_the_first_file(files: KeptFiles, change: IacRuntimeCheck) -> KeptFiles:
+    first = change.evaluations.files[0].digest
+    return replace(
+        files, evaluation_files={key: value for key, value in files.evaluation_files.items() if key != first}
+    )
+
+
+def test_a_file_not_given_does_not_hide_what_the_files_given_prove() -> None:
+    car, change, files = local_record_whose_last_evaluation_is_about_a_resolved_resource()
+    checked = check_evaluations(car, change, _without_the_first_file(files, change), IgnoreEvaluations())
+    assert checked.files_read == "some_not_given"
+    assert checked.problems[0] == ("change.evaluations.files.0", ABSENT)
+    assert [where for where, _ in checked.problems[1:]] == ["evaluations"]
+
+
+def test_a_file_not_given_leaves_out_what_only_every_file_can_show() -> None:
+    car, change, files = local_record_of_many_evaluations(EVALUATIONS_PER_FILE + 1)
+    checked = check_evaluations(car, change, _without_the_first_file(files, change), IgnoreEvaluations())
+    assert checked.files_read == "some_not_given"
+    assert checked.problems == [("change.evaluations.files.0", ABSENT)]
+
+
+def test_the_scanner_check_lists_what_the_files_given_prove_beside_a_file_not_given() -> None:
+    car, change, files = local_record_whose_last_evaluation_is_about_a_resolved_resource()
+    problems = runtime_scanner_problems(car, change, _without_the_first_file(files, change))
+    assert ("change.evaluations.files.0", ABSENT) in problems
+    assert any(where == "evaluations" for where, _ in problems)
+
+
+def test_a_file_changed_beside_a_file_not_given_is_a_refusal_of_the_files() -> None:
+    car, change, files = local_record_of_many_evaluations(EVALUATIONS_PER_FILE + 1)
+    first, second = (each.digest for each in change.evaluations.files)
+    changed = {key: value + b" " if key == second else value for key, value in files.evaluation_files.items()}
+    given = {key: value for key, value in changed.items() if key != first}
+    checked = check_evaluations(car, change, replace(files, evaluation_files=given), IgnoreEvaluations())
+    assert checked.files_read == "refused"
+    assert [where for where, _ in checked.problems] == ["change.evaluations.files.0", "change.evaluations.files.1"]
+
+
+def test_a_stage_with_no_report_and_a_reading_that_is_not_empty_is_listed_whatever_the_files_give() -> None:
+    car, change, files = local_record_of_many_evaluations(EVALUATIONS_PER_FILE + 1)
+    stage = car.stages[Stage.RUNTIME].model_copy(update={"scanners": None})
+    unscanned = car.model_copy(update={"stages": {**car.stages, Stage.RUNTIME: stage}})
+    missing = ("stages.runtime.scanners", "is missing although the reading is not empty")
+    for given in (files, replace(files, evaluation_files={})):
+        assert missing in runtime_scanner_problems(unscanned, change, given)
+
+
+def _tally_after(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> _EvaluationTally:
+    """The tally of the evaluations of every file the record lists, as if the record were the one given."""
+    tally = _EvaluationTally(car, change, IgnoreEvaluations())
+    identity = _identity(car, change)
+    for place, each in enumerate(listed_files(car, change), 1):
+        found = read_numbered_file(
+            EVALUATION_FILES, identity, files.evaluation_files.get(each.digest), each.digest, place
+        )
+        assert not isinstance(found, FileProblem)
+        for evaluation in found.entries:
+            tally.see(evaluation)
+    return tally
+
+
+def test_a_row_that_counts_fewer_evaluations_than_the_files_given_hold_is_proved_without_the_other_files() -> None:
+    car, change, files = _read(TRACKED)
+    row = change.evaluations.checks[0]
+    counted = [outcome.model_copy(update={"count": 0}) for outcome in row.outcomes]
+    short = change.model_copy(
+        update={
+            "evaluations": change.evaluations.model_copy(
+                update={"checks": [row.model_copy(update={"outcomes": counted})]}
+            )
+        }
+    )
+    problems = _tally_after(car, short, files).definite_problems()
+    assert ("change.evaluations.checks.0", ROW_NOT_COUNTED_BY_THE_FILES) in problems
+    assert _tally_after(car, change, files).definite_problems() == []
+
+
+def test_more_resources_that_reached_a_result_than_the_stage_counts_is_proved_without_the_other_files() -> None:
+    car, change, files = _read(TRACKED)
+    stage = car.stages[Stage.RUNTIME]
+    fewer = stage.model_copy(update={"coverage": stage.coverage.model_copy(update={"subjects_evaluated": 1})})
+    short = car.model_copy(update={"stages": {**car.stages, Stage.RUNTIME: fewer}})
+    problems = _tally_after(short, change, files).definite_problems()
+    assert ("stages.runtime.coverage", SUBJECTS_NOT_COUNTED) in problems
+
+
+def test_a_listed_evaluation_the_record_leaves_out_before_its_last_is_proved_without_the_other_files() -> None:
+    car, change, files = _read("iac/local_run_runtime_check")
+    assert len(change.evaluations.failed_or_undecided) == 3
+    skipping = change.model_copy(
+        update={
+            "evaluations": change.evaluations.model_copy(
+                update={"failed_or_undecided": change.evaluations.failed_or_undecided[1:]}
+            )
+        }
+    )
+    assert (LISTED_WHERE, LISTED_NOT_THE_FIRST) in _tally_after(car, skipping, files).definite_problems()
+    # A list that is the start of the order is no problem, whatever files are not given.
+    assert _tally_after(car, change, files).definite_problems() == []
+
+
+def test_a_row_that_counts_fewer_evaluations_than_a_file_given_holds_fails_the_integrity_beside_a_file_not_given() -> (
+    None
+):
+    car, change, files = local_record_of_many_evaluations(EVALUATIONS_PER_FILE + 3)
+    row = change.evaluations.checks[0]
+    counted = [outcome.model_copy(update={"count": 2}) for outcome in row.outcomes]
+    short = change.model_copy(
+        update={
+            "evaluations": change.evaluations.model_copy(
+                update={"checks": [row.model_copy(update={"outcomes": counted})]}
+            )
+        }
+    )
+    checked = check_evaluations(car, short, _without_the_first_file(files, change), IgnoreEvaluations())
+    assert checked.files_read == "some_not_given"
+    assert ("change.evaluations.checks.0", ROW_NOT_COUNTED_BY_THE_FILES) in checked.problems
+    assert not only_evaluation_files_not_given(checked.problems)
+
+
+def test_a_problem_after_a_file_not_given_names_its_place_in_the_order_of_all_the_files() -> None:
+    car, change, files = local_record_whose_last_evaluation_is_about_a_resolved_resource()
+    checked = check_evaluations(car, change, _without_the_first_file(files, change), IgnoreEvaluations())
+    # The unresolved evaluation is the last of EVALUATIONS_PER_FILE + 1, so its place counts the file left out.
+    assert [(where, what) for where, what in checked.problems if where == "evaluations"]
+    not_evaluations = _tally_after_without_first(car, change, files)
+    assert not_evaluations.index == EVALUATIONS_PER_FILE + 1
+
+
+def _tally_after_without_first(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> _EvaluationTally:
+    tally = _EvaluationTally(car, change, IgnoreEvaluations())
+    identity = _identity(car, change)
+    for place, each in enumerate(listed_files(car, change), 1):
+        data = None if place == 1 else files.evaluation_files.get(each.digest)
+        found = read_numbered_file(EVALUATION_FILES, identity, data, each.digest, place)
+        if isinstance(found, FileProblem):
+            tally.skip(each.count)
+        else:
+            for evaluation in found.entries:
+                tally.see(evaluation)
+    return tally

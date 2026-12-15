@@ -340,6 +340,10 @@ def test_a_report_vector_names_its_record_by_id_and_digest(report: str, source: 
 @pytest.mark.parametrize(("report", "source"), REPORT_VECTORS.items(), ids=list(REPORT_VECTORS))
 def test_a_report_vectors_evaluator_binary_is_the_one_its_record_gives(report: str, source: dict[str, Any]) -> None:
     result = json.loads((VECTORS / "reports" / report).read_text(encoding="utf-8"))["properties"]["evaluator_binary"]
+    if source.get("without_evaluation_files"):
+        # A record whose files are not given decides no property.
+        assert (result["state"], result["reason"]) == ("could_not_decide", "evaluation_files_not_given")
+        return
     events = report_source(report.split("/")[0], source).record.events_if_listed
     assert result == evaluator_binary_result(events).model_dump(mode="json")
 

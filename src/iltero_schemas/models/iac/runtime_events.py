@@ -4,12 +4,12 @@ The record keeps no event of a runtime check: each evaluation is a short evaluat
 many of them is said once, in the check's row or the record's body (``FIELD_PLACES`` of ``runtime_evaluation_files``
 places every field). ``event_of`` puts an evaluation back together with its row and the record's own facts, so the
 checks that compare evaluations with the reading read one form of an evaluation whether it came from a file or was
-just made. ``rows_of`` is the other way round, for a writer that has the events.
+just made. ``RowsOfEvaluations`` is the other way round, for a writer that has the events.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections import Counter
 from typing import TYPE_CHECKING
 
 from iltero_schemas.canonical import canonical_bytes
@@ -23,12 +23,12 @@ from iltero_schemas.models.common.event import (
     Provenance,
     Run,
 )
-from iltero_schemas.models.common.fields import AssertionRef
+from iltero_schemas.models.common.fields import AssertionRef, Status
 from iltero_schemas.models.iac.runtime_check_rows import (
     AssertionSource,
     RuntimeCheckRow,
     RuntimeScanner,
-    outcomes_of,
+    outcomes_counted,
 )
 from iltero_schemas.models.iac.runtime_evaluation_files import (
     RuntimeEvaluation,
@@ -103,19 +103,6 @@ def event_of(evaluation: RuntimeEvaluation, row: RuntimeCheckRow, car: CAR, chan
     )
 
 
-def rows_of(events: Iterable[AssuranceEvent]) -> list[RuntimeCheckRow]:
-    """The rows of the checks ``events`` evaluate, sorted by assertion id. ``ValueError`` when an event is no runtime
-    check's evaluation (``short_evaluation_of``) or two evaluations of one check say differently what its row says
-    once."""
-    grouped: dict[str, list[AssuranceEvent]] = {}
-    for event in events:
-        grouped.setdefault(event.assertion.id, []).append(event)
-    rows: list[RuntimeCheckRow] = []
-    for assertion_id, group in sorted(grouped.items()):
-        rows.append(_row_of(assertion_id, group))
-    return rows
-
-
 def _source_of(event: AssuranceEvent) -> AssertionSource:
     """Where the assertion of ``event`` came from: a runtime check evaluates no rule written by hand."""
     source = event.provenance.assertion_source
@@ -124,63 +111,98 @@ def _source_of(event: AssuranceEvent) -> AssertionSource:
     return source
 
 
-def _row_of(assertion_id: str, events: Sequence[AssuranceEvent]) -> RuntimeCheckRow:
-    for event in events:
+class _OneCheck:
+    """What the evaluations of one check say, kept as they are given: what the row says once (from the first, and every
+    other must say the same), the scanner and its checks entry, and the count of each outcome."""
+
+    def __init__(self, first: AssuranceEvent) -> None:
+        self.first = first
+        self.said_once: set[tuple[object, ...]] = set()
+        self.scanners: set[bytes] = set()
+        self.ran: AssuranceEvent | None = None
+        self.names_a_compiled_module = False
+        self.outcomes: Counter[tuple[Status, str | None, bool]] = Counter()
+
+    def see(self, event: AssuranceEvent) -> None:
+        """Take ``event``, an evaluation of the check, into account."""
         short_evaluation_of(event)
-    first = events[0]
-    ran = [event for event in events if isinstance(event.provenance.evaluator, ScannerEvaluator)]
-    scanner: RuntimeScanner | None = None
-    checks = None
-    if ran:
-        evaluator = ran[0].provenance.evaluator
-        if not isinstance(evaluator, ScannerEvaluator) or evaluator.version is None:
-            raise ValueError("the scanner that decided a check names its version")
-        scanner = RuntimeScanner(
-            engine=evaluator.engine,
-            version=evaluator.version,
-            rule_ids=evaluator.rule_ids,
-            subject_match=evaluator.subject_match,
+        self.said_once.add(
+            (
+                event.assertion.version,
+                event.assertion.digest,
+                event.provenance.assertion_source,
+                event.provenance.assertion_source_digest,
+                event.provenance.compiled_digest,
+                event.provenance.compiler,
+            )
         )
-        checks = ran[0].provenance.scanner_checks
-    said_once = {
-        (
-            event.assertion.version,
-            event.assertion.digest,
-            event.provenance.assertion_source,
-            event.provenance.assertion_source_digest,
-            event.provenance.compiled_digest,
-            event.provenance.compiler,
+        evaluator = event.provenance.evaluator
+        if isinstance(evaluator, ScannerEvaluator):
+            if self.ran is None:
+                self.ran = event
+            # Every evaluation a scanner decided names the scanner and its checks entry as the row does.
+            self.scanners.add(
+                canonical_bytes(
+                    {
+                        "scanner": evaluator.model_dump(mode="json", exclude=_PER_EVALUATION),
+                        "scanner_checks": event.provenance.scanner_checks.model_dump(mode="json")
+                        if event.provenance.scanner_checks is not None
+                        else None,
+                    }
+                )
+            )
+        if event.provenance.compiled_digest is not None or event.provenance.compiler is not None:
+            self.names_a_compiled_module = True
+        self.outcomes[(event.evaluation.status, event.evaluation.status_reason, event.subject.key is not None)] += 1
+
+    def row(self, assertion_id: str) -> RuntimeCheckRow:
+        """The row of the check, ``ValueError`` when its evaluations do not say the same of it."""
+        first = self.first
+        scanner: RuntimeScanner | None = None
+        checks = None
+        if self.ran is not None:
+            evaluator = self.ran.provenance.evaluator
+            if not isinstance(evaluator, ScannerEvaluator) or evaluator.version is None:
+                raise ValueError("the scanner that decided a check names its version")
+            scanner = RuntimeScanner(
+                engine=evaluator.engine,
+                version=evaluator.version,
+                rule_ids=evaluator.rule_ids,
+                subject_match=evaluator.subject_match,
+            )
+            checks = self.ran.provenance.scanner_checks
+        if self.ran is not None and self.names_a_compiled_module:
+            raise ValueError("an evaluation of a check a scanner decided names the module it was compiled into")
+        if len(self.said_once) != 1 or len(self.scanners) > 1:
+            raise ValueError("the evaluations of a check say differently what the check's row says once")
+        return RuntimeCheckRow(
+            assertion=AssertionRef(id=assertion_id, version=first.assertion.version, digest=first.assertion.digest),
+            assertion_source=_source_of(first),
+            assertion_source_digest=first.provenance.assertion_source_digest,
+            scanner=scanner,
+            scanner_checks=checks,
+            compiled_digest=first.provenance.compiled_digest,
+            compiler=first.provenance.compiler,
+            outcomes=outcomes_counted(self.outcomes),
         )
-        for event in events
-    }
-    # Every evaluation a scanner decided names the scanner and its checks entry as the row does.
-    scanners = {
-        canonical_bytes(
-            {
-                "scanner": event.provenance.evaluator.model_dump(mode="json", exclude=_PER_EVALUATION),
-                "scanner_checks": event.provenance.scanner_checks.model_dump(mode="json")
-                if event.provenance.scanner_checks is not None
-                else None,
-            }
-        )
-        for event in ran
-        if isinstance(event.provenance.evaluator, ScannerEvaluator)
-    }
-    if ran and any(
-        event.provenance.compiled_digest is not None or event.provenance.compiler is not None for event in events
-    ):
-        raise ValueError("an evaluation of a check a scanner decided names the module it was compiled into")
-    if len(said_once) != 1 or len(scanners) > 1:
-        raise ValueError("the evaluations of a check say differently what the check's row says once")
-    return RuntimeCheckRow(
-        assertion=AssertionRef(id=assertion_id, version=first.assertion.version, digest=first.assertion.digest),
-        assertion_source=_source_of(first),
-        assertion_source_digest=first.provenance.assertion_source_digest,
-        scanner=scanner,
-        scanner_checks=checks,
-        compiled_digest=first.provenance.compiled_digest,
-        compiler=first.provenance.compiler,
-        outcomes=outcomes_of(
-            (event.evaluation.status, event.evaluation.status_reason, event.subject.key is not None) for event in events
-        ),
-    )
+
+
+class RowsOfEvaluations:
+    """The rows of the checks evaluations evaluate, worked out from evaluations given one at a time: it keeps what each
+    check's row says and the count of each outcome, never an evaluation, so what it holds is the size of the checks."""
+
+    def __init__(self) -> None:
+        self._checks: dict[str, _OneCheck] = {}
+
+    def see(self, event: AssuranceEvent) -> None:
+        """Take ``event`` into account. ``ValueError`` when it is no runtime check's evaluation
+        (``short_evaluation_of``)."""
+        check = self._checks.get(event.assertion.id)
+        if check is None:
+            check = self._checks[event.assertion.id] = _OneCheck(event)
+        check.see(event)
+
+    def rows(self) -> list[RuntimeCheckRow]:
+        """The rows of the checks, sorted by assertion id. ``ValueError`` when two evaluations of one check say
+        differently what its row says once."""
+        return [check.row(assertion_id) for assertion_id, check in sorted(self._checks.items())]

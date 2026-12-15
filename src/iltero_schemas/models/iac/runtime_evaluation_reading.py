@@ -1,33 +1,39 @@
 """A runtime check's evaluations, read from the files its record lists, and what the files and the record say together.
 
-``read_evaluations`` opens each file the body lists (``IacRuntimeCheck.evaluations.files``) among the files a reader
-gives (``KeptFiles.evaluation_files``, by digest), one at a time, reads it as the one rule for a file of evaluations
-says (``numbered_files.read_numbered_file``), checks the files together (``numbered_files.check_sequence``), and then
-the files against the record:
+``check_evaluations`` takes each file the body lists (``IacRuntimeCheck.evaluations.files``) from the files a reader
+gives (``KeptFiles.evaluation_files``, by digest) when it reaches it and never before, reads it as the one rule for a
+file of evaluations says (``numbered_files.read_numbered_file``: the digest is checked before anything is parsed), and
+lets go of it before it takes the next, so no two files are held at once and each is read once. It checks the files
+together (``numbered_files.check_sequence``), and then the files against the record:
 
 * each evaluation is of a check the record has a row for, and the files give exactly the outcomes its row counts;
 * each evaluation is about a resource a resolution of the record names, as that resolution gives it
-  (``check_resolved_subjects``);
+  (``resolved_subject_check``);
 * the evaluations the record lists itself are the ones its files give first in the order of that list, and the number
   of resources that reached a result is the one the stage counts.
 
-The evaluations are put back together as events with what their row and the record say once (``runtime_events``), for
-the checks that compare them with the reading. A file that is not given gets a message that names it as not given, never
-one about a digest that does not match; the problem's type is not yet passed on to the report. The checks that need the
-file are skipped.
+Each evaluation is put back together as an event with what its row and the record say once (``runtime_events``) and
+given to an ``EvaluationObserver``, the check that compares evaluations with the reading, which keeps what it needs of
+it. What is kept besides is counts, the resources that reached a result and the evaluations the record lists, and what
+each check of the observer keeps, which is a few hundred bytes for each resource and never an evaluation. Nothing is
+reported as a result before the last file has been read. A file that is not given gets a message that names it as not
+given (``numbered_files.FileNotGiven``), never one about a digest that does not match; when it is the only kind of
+problem the files have, the problems the files given prove are still listed (``EvaluationsChecked``), and the checks
+that need every file are skipped. What a reader gives for each file is in ``kept_files.KeptFiles``.
 """
 
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Literal, Protocol
 
 from pydantic import ValidationError
 
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.numbered_files import (
+    FileNotGiven,
     FileProblem,
     FileSummary,
     ListedFile,
@@ -36,7 +42,7 @@ from iltero_schemas.models.common.numbered_files import (
     read_numbered_file,
 )
 from iltero_schemas.models.common.verdicts import NO_DECISION_STATUSES
-from iltero_schemas.models.iac.runtime_check_rows import checks_digest_of
+from iltero_schemas.models.iac.runtime_check_rows import RuntimeCheckRow, checks_digest_of
 from iltero_schemas.models.iac.runtime_evaluation_files import (
     EVALUATION_FILES,
     RuntimeEvaluation,
@@ -44,8 +50,8 @@ from iltero_schemas.models.iac.runtime_evaluation_files import (
     evaluation_files_identity,
 )
 from iltero_schemas.models.iac.runtime_events import event_of
-from iltero_schemas.models.iac.runtime_listed_evaluations import listed_evaluations
-from iltero_schemas.models.iac.runtime_resolutions import check_resolved_subjects
+from iltero_schemas.models.iac.runtime_listed_evaluations import ListedEvaluationsSoFar
+from iltero_schemas.models.iac.runtime_resolutions import resolved_subject_check
 
 if TYPE_CHECKING:
     from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
@@ -66,13 +72,33 @@ LISTED_NOT_THE_FIRST = "does not list the evaluations of the files that come fir
 SUBJECTS_NOT_COUNTED = "does not count the resources the files' evaluations reached a result for"
 
 
-@dataclass(frozen=True)
-class EvaluationsRead:
-    """What reading a runtime check's evaluation files gave: the evaluations as events, in the order of the files, and
-    the problems, as (where, what) pairs. A reading with problems gives no events."""
+class EvaluationObserver(Protocol):
+    """What compares the evaluations of the files with the reading: each evaluation, as an event and with its place in
+    the order of all the files, counted from 0, is given to it once, in that order."""
 
-    events: list[AssuranceEvent] = field(default_factory=list)
-    problems: list[tuple[str, str]] = field(default_factory=list)
+    def see(self, index: int, event: AssuranceEvent) -> None:
+        """Take the evaluation at place ``index`` into account."""
+        ...
+
+
+class IgnoreEvaluations:
+    """The observer of a reader that wants only the problems of the files and of what they say with the record."""
+
+    def see(self, index: int, event: AssuranceEvent) -> None:
+        """Take no notice of the evaluation."""
+
+
+@dataclass(frozen=True)
+class EvaluationsChecked:
+    """What checking a runtime check's evaluation files gave: the problems, as (where, what) pairs, and how far the
+    files could be read. ``files_read`` is ``complete`` when every file was read, so the problems are all there are;
+    ``some_not_given`` when the only problems of the files are files the record lists that are not given, so the
+    problems are only those the files that were given prove and the observer has not seen every evaluation; and
+    ``refused`` when a file or the listing is refused for another reason, so nothing the files say is taken. The
+    message of a file not given is a ``numbered_files.FileNotGiven``."""
+
+    problems: list[tuple[str, str]]
+    files_read: Literal["complete", "some_not_given", "refused"]
 
 
 def _identity(car: CAR, change: IacRuntimeCheck) -> dict[str, str]:
@@ -94,50 +120,54 @@ def listed_files(car: CAR, change: IacRuntimeCheck) -> list[ListedFile]:
     ]
 
 
-def _file_problems(problems: list[FileProblem]) -> list[tuple[str, str]]:
+def _file_problems(problems: list[FileProblem], listed: list[ListedFile]) -> list[tuple[str, str]]:
+    """The problems of the files as (where, what) pairs; a file not given is given as a ``FileNotGiven``, with the
+    digest the record names for it."""
     return [
-        (FILES_WHERE if each.place is None else f"{FILES_WHERE}.{each.place - 1}", each.message) for each in problems
+        (
+            FILES_WHERE if each.place is None else f"{FILES_WHERE}.{each.place - 1}",
+            FileNotGiven(each.message, listed[each.place - 1].digest)
+            if each.type == "absent" and each.place is not None
+            else each.message,
+        )
+        for each in problems
     ]
 
 
-def read_files(
-    car: CAR, change: IacRuntimeCheck, files: KeptFiles
-) -> tuple[list[RuntimeEvaluation], list[FileProblem]]:
-    """The evaluations of the record's files in order, and the problems of the files: each read on its own and then
-    together. No evaluation is given when a problem was found."""
-    identity = _identity(car, change)
-    listed = listed_files(car, change)
-    # What the record lists is checked first, so no file is opened when its listed size or count is over a limit; a
-    # consumer reads at most the size the register gives for a file, plus one byte to see that it is longer.
-    refused = listing_problems(EVALUATION_FILES, listed, change.evaluations.count)
-    if refused:
-        return [], refused
-    evaluations: list[RuntimeEvaluation] = []
-    read: list[FileSummary | FileProblem] = []
-    for place, each in enumerate(change.evaluations.files, 1):
-        found = read_numbered_file(
-            EVALUATION_FILES, identity, files.evaluation_files.get(each.digest), each.digest, place
-        )
-        if isinstance(found, FileProblem):
-            read.append(found)
-            continue
-        read.append(found.summary)
-        evaluations.extend(found.entries)
-    problems = check_sequence(EVALUATION_FILES, listed, change.evaluations.count, read)
-    return ([] if problems else evaluations), problems
+class _EvaluationTally:
+    """What reading the evaluations one at a time keeps: the count of each outcome of each check, the places of the
+    evaluations that are not their check's, the first resource no resolution names, the resources that reached a
+    result, and the evaluations the record lists. It never keeps an evaluation."""
 
+    def __init__(self, car: CAR, change: IacRuntimeCheck, observer: EvaluationObserver) -> None:
+        self._car = car
+        self._change = change
+        self._observer = observer
+        self._rows = {row.assertion.id: row for row in change.evaluations.checks}
+        self._resolved = resolved_subject_check(change.resolutions, resolves_nothing=car.run.opened_by == "local")
+        self.counted: Counter[tuple[str, str, str, bool]] = Counter()
+        self.no_row = False
+        self.not_an_evaluation: list[int] = []
+        self.unresolved: str | None = None
+        self.reached: set[str] = set()
+        self.listed = ListedEvaluationsSoFar()
+        self.index = 0
 
-def _counts_problems(change: IacRuntimeCheck, evaluations: list[RuntimeEvaluation]) -> list[tuple[str, str]]:
-    """The checks of the record the files do not agree with: an evaluation of a check without a row, or a row whose
-    outcomes are not what the files give."""
-    rows = {row.assertion.id: row for row in change.evaluations.checks}
-    found: Counter[tuple[str, str, str, bool]] = Counter()
-    problems: list[tuple[str, str]] = []
-    for evaluation in evaluations:
-        if evaluation.assertion_id not in rows:
-            problems.append((FILES_WHERE, NO_ROW_FOR_ITS_CHECK))
-            continue
-        found[
+    def skip(self, count: int) -> None:
+        """Let the next ``count`` places go by, for a file that could not be read, so the evaluations after it are named
+        by their place in the order of all the files."""
+        self.index += count
+
+    def see(self, evaluation: RuntimeEvaluation) -> None:
+        """Take the evaluation that comes next into account."""
+        index = self.index
+        self.index += 1
+        self.listed.see(evaluation)
+        row = self._rows.get(evaluation.assertion_id)
+        if row is None:
+            self.no_row = True
+            return
+        self.counted[
             (
                 evaluation.assertion_id,
                 evaluation.status,
@@ -145,47 +175,122 @@ def _counts_problems(change: IacRuntimeCheck, evaluations: list[RuntimeEvaluatio
                 evaluation.subject.key is not None,
             )
         ] += 1
-    for index, row in enumerate(change.evaluations.checks):
-        counted = {
+        try:
+            event = event_of(evaluation, row, self._car, self._change)
+        except ValidationError:
+            self.not_an_evaluation.append(index)
+            return
+        if self.unresolved is None:
+            try:
+                self._resolved(event)
+            except ValueError as refused:
+                self.unresolved = str(refused)
+        if event.subject.key is not None and event.evaluation.status not in NO_DECISION_STATUSES:
+            self.reached.add(event.subject.key)
+        self._observer.see(index, event)
+
+    def definite_problems(self) -> list[tuple[str, str]]:
+        """What the evaluations seen so far say that no evaluation not yet seen can change, because more evaluations
+        only add to the counts: an evaluation of a check without a row, a row that counts fewer evaluations of an
+        outcome than are seen or none, an evaluation that is not its check's, one about a resource no resolution names,
+        a listed evaluation that is not the start of the order, and more resources that reached a result than the stage
+        counts."""
+        no_row = [(FILES_WHERE, NO_ROW_FOR_ITS_CHECK)] if self.no_row else []
+        exceeded = [
+            (f"{CHECKS_WHERE}.{index}", ROW_NOT_COUNTED_BY_THE_FILES)
+            for index, row in enumerate(self._change.evaluations.checks)
+            if any(number > self._counted_by(row).get(key, 0) for key, number in self._given_for(row).items())
+        ]
+        stage = self._car.stages[Stage.RUNTIME]
+        listed = (
+            [(LISTED_WHERE, LISTED_NOT_THE_FIRST)]
+            if self.listed.left_out_before(self._change.evaluations.failed_or_undecided)
+            else []
+        )
+        subjects = (
+            [(f"stages.{stage.stage.value}.coverage", SUBJECTS_NOT_COUNTED)]
+            if len(self.reached) > stage.coverage.subjects_evaluated
+            else []
+        )
+        return [*no_row, *exceeded, *self._of_evaluations(), *listed, *subjects]
+
+    @staticmethod
+    def _counted_by(row: RuntimeCheckRow) -> dict[tuple[str, str, str, bool], int]:
+        return {
             (row.assertion.id, outcome.status, outcome.status_reason or "", outcome.about_a_resource): outcome.count
             for outcome in row.outcomes
         }
-        given = {key: number for key, number in found.items() if key[0] == row.assertion.id}
-        if not given:
-            problems.append((f"{CHECKS_WHERE}.{index}", ROW_HAS_NO_EVALUATION_IN_THE_FILES))
-        elif counted != given:
-            problems.append((f"{CHECKS_WHERE}.{index}", ROW_NOT_COUNTED_BY_THE_FILES))
-    return list(dict.fromkeys(problems))
+
+    def _given_for(self, row: RuntimeCheckRow) -> dict[tuple[str, str, str, bool], int]:
+        return {key: number for key, number in self.counted.items() if key[0] == row.assertion.id}
+
+    def _of_evaluations(self) -> list[tuple[str, str]]:
+        problems = [(f"{EVALUATION_PLACE}.{index}", NOT_AN_EVALUATION_OF_ITS_CHECK) for index in self.not_an_evaluation]
+        if self.unresolved is not None:
+            problems.append((EVALUATION_PLACE, self.unresolved))
+        return problems
+
+    def counts_problems(self) -> list[tuple[str, str]]:
+        """The checks of the record the files do not agree with: an evaluation of a check without a row, or a row whose
+        outcomes are not what the files give."""
+        problems: list[tuple[str, str]] = [(FILES_WHERE, NO_ROW_FOR_ITS_CHECK)] if self.no_row else []
+        for index, row in enumerate(self._change.evaluations.checks):
+            counted = self._counted_by(row)
+            given = self._given_for(row)
+            if not given:
+                problems.append((f"{CHECKS_WHERE}.{index}", ROW_HAS_NO_EVALUATION_IN_THE_FILES))
+            elif counted != given:
+                problems.append((f"{CHECKS_WHERE}.{index}", ROW_NOT_COUNTED_BY_THE_FILES))
+        return list(dict.fromkeys(problems))
+
+    def record_problems(self) -> list[tuple[str, str]]:
+        """What the evaluations say that the record does not: an evaluation that is not its check's, one about a
+        resource no resolution names, the evaluations the record lists, and the resources that reached a result."""
+        problems = self._of_evaluations()
+        stage = self._car.stages[Stage.RUNTIME]
+        if self.listed.evaluations() != self._change.evaluations.failed_or_undecided:
+            problems.append((LISTED_WHERE, LISTED_NOT_THE_FIRST))
+        if len(self.reached) != stage.coverage.subjects_evaluated:
+            problems.append((f"stages.{stage.stage.value}.coverage", SUBJECTS_NOT_COUNTED))
+        return problems
 
 
-def read_evaluations(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> EvaluationsRead:
-    """The evaluations of ``car``, a runtime check's record, as events, read from ``files``; or the problems that keep
-    them from being read (see the module docstring)."""
-    evaluations, file_problems = read_files(car, change, files)
-    if file_problems:
-        return EvaluationsRead(problems=_file_problems(file_problems))
-    problems = _counts_problems(change, evaluations)
+def _read_one(
+    files: KeptFiles, identity: dict[str, str], place: int, listed: ListedFile, reading: _EvaluationTally
+) -> FileSummary | FileProblem:
+    """Read the file at ``place``: take it from ``files``, check and parse it, give its evaluations to ``reading``, and
+    let go of it. Only its summary is kept."""
+    found = read_numbered_file(
+        EVALUATION_FILES, identity, files.evaluation_files.get(listed.digest), listed.digest, place
+    )
+    if isinstance(found, FileProblem):
+        reading.skip(listed.count)
+        return found
+    for evaluation in found.entries:
+        reading.see(evaluation)
+    return found.summary
+
+
+def check_evaluations(
+    car: CAR, change: IacRuntimeCheck, files: KeptFiles, observer: EvaluationObserver
+) -> EvaluationsChecked:
+    """The problems of a runtime check's evaluation files and of what they say with the record, as (where, what) pairs:
+    empty exactly when the files and the record agree and every file was given (see the module docstring). Each
+    evaluation is given to ``observer``, once, as the file that holds it is read; ``observer`` keeps what it needs, and
+    its own problems are complete only when the result's ``files_read`` is ``complete`` and it has no problem."""
+    identity = _identity(car, change)
+    listed = listed_files(car, change)
+    # What the record lists is checked first, so no file is opened when its listed size or count is over a limit; a
+    # consumer gives at most the size the register gives for a file, plus one byte to see that it is longer.
+    refused = listing_problems(EVALUATION_FILES, listed, change.evaluations.count)
+    if refused:
+        return EvaluationsChecked(_file_problems(refused, listed), "refused")
+    reading = _EvaluationTally(car, change, observer)
+    read = [_read_one(files, identity, place, each, reading) for place, each in enumerate(listed, 1)]
+    problems = check_sequence(EVALUATION_FILES, listed, change.evaluations.count, read)
     if problems:
-        return EvaluationsRead(problems=problems)
-    rows = {row.assertion.id: row for row in change.evaluations.checks}
-    events: list[AssuranceEvent] = []
-    for index, evaluation in enumerate(evaluations):
-        try:
-            events.append(event_of(evaluation, rows[evaluation.assertion_id], car, change))
-        except ValidationError:
-            problems.append((f"{EVALUATION_PLACE}.{index}", NOT_AN_EVALUATION_OF_ITS_CHECK))
-    try:
-        check_resolved_subjects(events, change.resolutions, resolves_nothing=car.run.opened_by == "local")
-    except ValueError as refused:
-        problems.append((EVALUATION_PLACE, str(refused)))
-    stage = car.stages[Stage.RUNTIME]
-    if listed_evaluations(evaluations) != change.evaluations.failed_or_undecided:
-        problems.append((LISTED_WHERE, LISTED_NOT_THE_FIRST))
-    reached = {
-        event.subject.key
-        for event in events
-        if event.subject.key is not None and event.evaluation.status not in NO_DECISION_STATUSES
-    }
-    if len(reached) != stage.coverage.subjects_evaluated:
-        problems.append((f"stages.{stage.stage.value}.coverage", SUBJECTS_NOT_COUNTED))
-    return EvaluationsRead(problems=problems) if problems else EvaluationsRead(events=events)
+        found = _file_problems(problems, listed)
+        if all(each.type == "absent" for each in problems):
+            return EvaluationsChecked([*found, *reading.definite_problems()], "some_not_given")
+        return EvaluationsChecked(found, "refused")
+    return EvaluationsChecked(reading.counts_problems() or reading.record_problems(), "complete")

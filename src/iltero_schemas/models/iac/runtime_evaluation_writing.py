@@ -1,16 +1,22 @@
 """A runtime check's evaluations written as the files and the body a record lists them in.
 
-``write_evaluations`` is the one way two writers cut the same evaluations into the same files: it works out the check
-rows, binds each file to them and to the reading, puts the evaluations in the order of the files, cuts them where the
-rule for numbered files cuts them (``numbered_files.split_into_files``), and lists the ones that did not pass first.
+``EvaluationFileWriter`` is the one way two writers cut the same evaluations into the same files. It takes the
+evaluations one at a time, already in the order of the files, and gives each file as it fills, so what it holds does not
+grow with the evaluations: only the check rows, the digests of the files written, a digest of the evaluations given and
+the evaluations the record lists. The files name the digest of the check rows, which are worked out from every
+evaluation, so the evaluations are given twice, and the second time must give exactly the evaluations of the first: a
+caller gives a function that gives them from the start each time it is called. The rule for numbered files cuts the
+files (``numbered_files.split_into_files``), and the evaluations that did not pass are listed first.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+import hashlib
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from iltero_schemas.canonical.common.encoding import canonical_bytes
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.change_type import IAC_RUNTIME_CHECK_ACTIVITY
 from iltero_schemas.models.common.checked_content import CheckedDeployedResources
@@ -24,23 +30,15 @@ from iltero_schemas.models.iac.runtime_check_rows import (
 )
 from iltero_schemas.models.iac.runtime_evaluation_files import (
     EVALUATION_FILES,
+    RuntimeEvaluation,
     evaluation_files_identity,
     short_evaluation_of,
 )
-from iltero_schemas.models.iac.runtime_events import rows_of
-from iltero_schemas.models.iac.runtime_listed_evaluations import listed_evaluations
+from iltero_schemas.models.iac.runtime_events import RowsOfEvaluations
+from iltero_schemas.models.iac.runtime_listed_evaluations import ListedEvaluationsSoFar
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
-
-
-@dataclass(frozen=True)
-class WrittenEvaluations:
-    """What ``write_evaluations`` gives: the body's part for the evaluations, and the bytes of each file in order (the
-    first is file 1)."""
-
-    body: RuntimeCheckEvaluations
-    files: list[bytes]
 
 
 @dataclass(frozen=True)
@@ -92,25 +90,82 @@ def _differs(event: AssuranceEvent, facts: RecordFacts) -> str | None:
     return next((name for name, same in found.items() if not same), None)
 
 
-def write_evaluations(events: Iterable[AssuranceEvent], facts: RecordFacts) -> WrittenEvaluations:
-    """The body's part and the files for the evaluations ``events`` of a unit's runtime check, which agree with
-    ``facts``. ``ValueError`` when an event is not a runtime check's (``rows_of``, ``short_evaluation_of``);
-    ``NumberedFilesWriterFaultError`` when one says something other than the record says once;
-    ``NumberedFilesLimitError`` when the evaluations pass a limit of the files."""
-    listed = list(events)
-    for event in listed:
-        differs = _differs(event, facts)
+class _Given:
+    """What the evaluations given in a pass amount to: how many, and a running digest of each one as it is written, so
+    two passes can be compared in constant memory."""
+
+    def __init__(self) -> None:
+        self.count = 0
+        self._digest = hashlib.sha256()
+
+    def see(self, short: RuntimeEvaluation) -> None:
+        self.count += 1
+        self._digest.update(canonical_bytes(EVALUATION_FILES.dump(short)) + b"\n")
+
+    def same_as(self, other: _Given) -> bool:
+        return self.count == other.count and self._digest.digest() == other._digest.digest()
+
+
+class EvaluationFileWriter:
+    """The writer of a unit's runtime check evaluations, which agree with ``facts``: ``evaluations`` gives them from
+    the start each time it is called, in strictly increasing order of the files. Its check rows are worked out when it
+    is made, each file is given by ``files`` as it fills, and the body is known once every file has been given.
+
+    ``ValueError`` when an event is not a runtime check's (``short_evaluation_of``, ``RowsOfEvaluations``);
+    ``NumberedFilesWriterFaultError`` when one says something other than the record says once, or the evaluations are
+    not in order or not the same each time they are given; ``NumberedFilesLimitError`` when they pass a limit of the
+    files (both while the files are given)."""
+
+    def __init__(self, evaluations: Callable[[], Iterable[AssuranceEvent]], facts: RecordFacts) -> None:
+        self._evaluations = evaluations
+        self._facts = facts
+        rows = RowsOfEvaluations()
+        self._first = _Given()
+        for event in evaluations():
+            self._check(event)
+            rows.see(event)
+            self._first.see(short_evaluation_of(event))
+        self._rows = rows.rows()
+        self._identity = evaluation_files_identity(
+            facts.run, facts.unit, facts.reading_digest, checks_digest_of(self._rows)
+        )
+        self._body: RuntimeCheckEvaluations | None = None
+
+    def _check(self, event: AssuranceEvent) -> None:
+        differs = _differs(event, self._facts)
         if differs is not None:
             raise NumberedFilesWriterFaultError(f"a runtime check's evaluation names {differs} other than the record's")
-    rows = rows_of(listed)
-    shorts = sorted((short_evaluation_of(event) for event in listed), key=lambda each: each.order_key)
-    identity = evaluation_files_identity(facts.run, facts.unit, facts.reading_digest, checks_digest_of(rows))
-    written = list(split_into_files(EVALUATION_FILES, identity, shorts))
-    body = RuntimeCheckEvaluations(
-        executor=facts.executor,
-        checks=rows,
-        count=len(shorts),
-        files=[ListedEvaluationFile(digest=each.summary.digest, count=each.summary.count) for each in written],
-        failed_or_undecided=listed_evaluations(shorts),
-    )
-    return WrittenEvaluations(body=body, files=[each.data for each in written])
+
+    def files(self) -> Iterator[bytes]:
+        """The bytes of each file, in order, as it fills. A second call writes them again."""
+        listed = ListedEvaluationsSoFar()
+        listed_files: list[ListedEvaluationFile] = []
+        given = _Given()
+
+        def shorts() -> Iterator[RuntimeEvaluation]:
+            for event in self._evaluations():
+                self._check(event)
+                short = short_evaluation_of(event)
+                given.see(short)
+                listed.see(short)
+                yield short
+
+        for each in split_into_files(EVALUATION_FILES, self._identity, shorts()):
+            listed_files.append(ListedEvaluationFile(digest=each.summary.digest, count=each.summary.count))
+            yield each.data
+        if not given.same_as(self._first):
+            raise NumberedFilesWriterFaultError("the evaluations are the same each time they are given")
+        self._body = RuntimeCheckEvaluations(
+            executor=self._facts.executor,
+            checks=self._rows,
+            count=given.count,
+            files=listed_files,
+            failed_or_undecided=listed.evaluations(),
+        )
+
+    @property
+    def body(self) -> RuntimeCheckEvaluations:
+        """The body's part for the evaluations. ``ValueError`` until ``files`` has given every file."""
+        if self._body is None:
+            raise ValueError("the body is known when every file has been given")
+        return self._body

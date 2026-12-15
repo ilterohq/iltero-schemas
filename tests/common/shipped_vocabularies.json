@@ -191,7 +191,7 @@
  "iltero_schemas.models.common.report_trust.ReportedRunEnd.exceptions_approved_by_the_run_starter": ["recorded", "refused"],
  "iltero_schemas.models.common.report_trust.RunStatementFindings.listed_as": ["conflicting_upload", "counting_record", "earlier_copy", "not_listed", "refused", "subject"],
  "iltero_schemas.models.common.report_trust.StatementTrustRoot.listed_in": ["iltero", "operator"],
- "iltero_schemas.models.common.report_trust.TRUST_LEVEL_RESULTS": ["policy_enforced:run_statement", "self_attested:integrity_failed", "self_attested:no_statement_given", "self_attested:refused_by_server", "self_attested:run_opened_locally", "self_attested:run_statement_does_not_hold"],
+ "iltero_schemas.models.common.report_trust.TRUST_LEVEL_RESULTS": ["policy_enforced:run_statement", "self_attested:evaluation_files_not_given", "self_attested:integrity_failed", "self_attested:no_statement_given", "self_attested:refused_by_server", "self_attested:run_opened_locally", "self_attested:run_statement_does_not_hold"],
  "iltero_schemas.models.common.report_trust.WITH_A_PROBLEM_REASONS": ["integrity_failed", "refused_by_server", "run_statement_does_not_hold"],
  "iltero_schemas.models.common.run_end.ENDING_OF_REASON": ["attempt_superseded", "bundle_key_revoked", "completed", "environment_became_production", "idle", "pipeline_succeeded", "too_old"],
  "iltero_schemas.models.common.run_end.LatestAttemptAsRead.not_read_because": ["ci_system_gave_no_usable_answer", "ci_system_not_asked", "repository_connection_ended", "token_issued_after_reading"],

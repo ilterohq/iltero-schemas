@@ -7,9 +7,14 @@ pure: it opens no file, reads no clock or environment, and holds no cryptography
 
 It works out, in this order:
 
-1. integrity: the reader's own checks (that every file the record cites is present with its digest and size, and the
-   record is its own canonical form, among them) and every check of ``change_types.common.kept_file_problems``. When
-   either finds a problem, the integrity failed and no other property is decided;
+1. integrity: the reader's own checks (that every file the record cites is present with its digest and size, except an
+   evaluation file the reader may leave out of ``KeptFiles.evaluation_files``, and that the record is its own
+   canonical form) and every check of ``change_types.common.kept_file_problems``. When either finds a problem, the
+   integrity failed and no other property is decided. When the reader's own checks hold and the only problems found
+   are evaluation files the record lists that are not given (``only_evaluation_files_not_given``), integrity is not
+   decided, for want of the files, and no other property is decided either; the detail of integrity names the first
+   file not given. The trust level reason is then the run statement's own when it refuses the record or does not
+   hold, and ``evaluation_files_not_given`` otherwise;
 2. the run statement: verified against the trust set (``statement.verify_run_statement``), then compared with the
    record (``statement.compare_record``). Bytes that are not a run statement are refused with ``RunStatementError``;
    a statement that does not verify, or does not hold for the record, is a problem the report lists;
@@ -28,7 +33,11 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
 from iltero_schemas.canonical.common.encoding import digest_of
-from iltero_schemas.change_types.common.kept_file_problems import kept_file_problems
+from iltero_schemas.change_types.common.kept_file_problems import (
+    first_evaluation_file_not_given,
+    kept_file_problems,
+    only_evaluation_files_not_given,
+)
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.fields import RUN_STAGES
 from iltero_schemas.models.common.kept_bundles import key_id_of
@@ -46,6 +55,7 @@ from iltero_schemas.models.common.verification import KIND, Properties, Property
 from iltero_schemas.models.common.verification_states import (
     BUNDLE_SIGNATURE_CHECKED,
     COULD_NOT_DECIDE,
+    EVALUATION_FILES_NOT_GIVEN,
     INTEGRITY_FAILED,
     REFUSED_BY_SERVER,
 )
@@ -144,16 +154,28 @@ def _findings(
     return findings, verified, comparison
 
 
-def _trust_level(car: CAR, integrity_holds: bool, findings: RunStatementFindings | None) -> AssignedTrustLevel:
-    """The trust level of the record, by the first reason that holds."""
-    if not integrity_holds:
+def _trust_level(
+    car: CAR, integrity_holds: bool, files_not_given: bool, findings: RunStatementFindings | None
+) -> AssignedTrustLevel:
+    """The trust level of the record, by the first reason that holds. A record whose only problem is evaluation files
+    not given is never verified: its reason is the run statement's when the statement does not accept the record, and
+    ``evaluation_files_not_given`` otherwise."""
+    if not integrity_holds and not files_not_given:
         reason = "integrity_failed"
     elif findings is None:
-        reason = "no_statement_given" if car.run.opened_by == "server" else "run_opened_locally"
+        reason = (
+            "evaluation_files_not_given"
+            if files_not_given
+            else "no_statement_given"
+            if car.run.opened_by == "server"
+            else "run_opened_locally"
+        )
     elif findings.listed_as == "refused":
         reason = "refused_by_server"
     elif findings.problems or findings.listed_as not in ACCEPTED_LISTINGS:
         reason = "run_statement_does_not_hold"
+    elif files_not_given:
+        reason = "evaluation_files_not_given"
     else:
         return AssignedTrustLevel(level="policy_enforced", reason="run_statement")
     return AssignedTrustLevel(level="self_attested", reason=reason)
@@ -273,13 +295,21 @@ def verification_report(
     """
     keys = trusted_keys(iltero.keys, operator)
     held_trust_data = trust_data_digest(iltero.file_digest, None if operator is None else operator.file_digest)
-    integrity_holds = reader_checks_hold and not kept_file_problems(car, files, keys, signature_check)
+    problems = kept_file_problems(car, files, keys, signature_check)
+    integrity_holds = reader_checks_hold and not problems
     findings, verified, comparison = (
         (None, None, None)
         if statement is None
         else _findings(car, statement, keys, signature_check, files, unpackaged_paths)
     )
-    level = _trust_level(car, integrity_holds, findings)
+    files_not_given = reader_checks_hold and only_evaluation_files_not_given(problems)
+    not_given = first_evaluation_file_not_given(problems)
+    not_given_detail = (
+        None
+        if not_given is None
+        else f"The first file not given is the one at {not_given[0]}, which the record names by {not_given[1].digest}."
+    )
+    level = _trust_level(car, integrity_holds, files_not_given, findings)
     if findings is not None and verified is not None and level.level == "policy_enforced":
         findings = findings.model_copy(update={"settings": verified.statement.predicate.settings})
     # A packaged record is finished, and so is the record a statement that holds names as its unit's subject: the run
@@ -298,6 +328,17 @@ def verification_report(
             operator=operator,
             verified=verified,
             comparison=comparison,
+        )
+    elif files_not_given:
+        # A refusal the statement lists is named first; the policy results stay not decided with the other properties.
+        if level.reason == "refused_by_server" and verified is not None and comparison is not None:
+            refusal = refusal_detail(verified.statement, comparison.record_digest)
+            not_given_detail = f"{refusal}. {not_given_detail}"
+        properties = Properties.model_validate(
+            {
+                name: result(*EVALUATION_FILES_NOT_GIVEN, not_given_detail if name == "integrity" else None)
+                for name in Properties.model_fields
+            }
         )
     else:
         undecided = {name: result(*COULD_NOT_DECIDE) for name in Properties.model_fields}

@@ -29,7 +29,8 @@ from iltero_schemas.canonical import (
     canonical_assertion_set_bytes,
     canonical_bytes,
     canonical_change_bytes,
-    canonical_plan_bytes,
+    canonical_keyed_plan_bytes,
+    canonical_redacted_plan_bytes,
     change_digest,
     digest,
     digest_of,
@@ -178,7 +179,8 @@ def test_canonical_vector_is_reproduced(case: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize("case", PLAN_DIGEST_DOCUMENT["cases"], ids=[c["name"] for c in PLAN_DIGEST_DOCUMENT["cases"]])
 def test_plan_digest_vector_is_reproduced(case: dict[str, Any]) -> None:
-    assert canonical_plan_bytes(case["tool"], case["plan"]).decode("utf-8") == case["canonical"]
+    assert canonical_keyed_plan_bytes(case["tool"], case["plan"]).decode("utf-8") == case["keyed_canonical"]
+    assert canonical_redacted_plan_bytes(case["tool"], case["plan"]).decode("utf-8") == case["redacted_canonical"]
     assert keyed_plan_digest(case["tool"], case["plan"], vector_run_digest_key()) == case["keyed_digest"]
     assert redacted_plan_digest_of_kept(case["tool"], case["plan"]) == case["redacted_digest"]
 

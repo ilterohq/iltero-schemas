@@ -15,7 +15,8 @@ from iltero_schemas.canonical import (
     canonical_assertion_set_bytes,
     canonical_bytes,
     canonical_change_bytes,
-    canonical_plan_bytes,
+    canonical_keyed_plan_bytes,
+    canonical_redacted_plan_bytes,
     change_digest,
     digest,
     keyed_addresses_named_in_plan,
@@ -49,7 +50,11 @@ def check_canonical() -> None:
         encoded = canonical_bytes(case["value"])
         require(encoded.decode("utf-8") == case["canonical"] and digest(encoded) == case["digest"], path)
     for path, case in cases("canonical", "plan_digest_cases.json", change_types=("iac",), key="cases"):
-        require(canonical_plan_bytes(case["tool"], case["plan"]).decode("utf-8") == case["canonical"], path)
+        require(canonical_keyed_plan_bytes(case["tool"], case["plan"]).decode("utf-8") == case["keyed_canonical"], path)
+        require(
+            canonical_redacted_plan_bytes(case["tool"], case["plan"]).decode("utf-8") == case["redacted_canonical"],
+            path,
+        )
         require(keyed_plan_digest(case["tool"], case["plan"], vector_run_digest_key()) == case["keyed_digest"], path)
         require(redacted_plan_digest_of_kept(case["tool"], case["plan"]) == case["redacted_digest"], path)
     for path, case in cases("canonical", "plan_address_cases.json", change_types=("iac",), key="cases"):

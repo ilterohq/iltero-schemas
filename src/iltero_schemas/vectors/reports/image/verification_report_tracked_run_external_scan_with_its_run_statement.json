@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "64f0c4c8-12e6-5c56-9f5b-52be9e850221",
-    "digest": "sha256:da1c190d9edb833ef814776e9e3ae5013e7d8a1f293ef2fb87ec09bcf0d6036f"
+    "digest": "sha256:0700fbdaa8010c382d0a0bb7031b74fa92f3952ed6025be68327b7eff5514370"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:971ce2a4be854d40beb54d553d5d0ea4259684f23ad61e47b9d543c795cf6dff",
+    "digest": "sha256:52f4f21c3799e818f5ff316df3447602e75a7f90cae84525ef59687cbe931b1c",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
@@ -324,7 +324,7 @@
     "source_identity": {
       "state": "verified",
       "reason": "run_statement",
-      "detail": "the record names no repository, so only its commit is verified; the pipeline definition the CI system's identity token named for each job: acme/app/.github/workflows/build.yml at refs/heads/main (commit 522bcd2faf422c60b9d20e64d7cd6d56600aec97)"
+      "detail": "the pipeline definition the CI system's identity token named for each job: acme/app/.github/workflows/build.yml at refs/heads/main (commit 522bcd2faf422c60b9d20e64d7cd6d56600aec97)"
     },
     "approval_identity": {
       "state": "not_assessed",

@@ -53,6 +53,7 @@ from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
 from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.change_types.image.scan import ExternalImageScan
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.common.change_type import CHANGE_TYPE_OF
 from iltero_schemas.models.common.evaluation_batches import is_decided_again, policy_results_when_decided_again
 from iltero_schemas.models.common.fields import RUN_STAGES, parse_timestamp
 from iltero_schemas.models.common.kept_files import KeptFiles
@@ -66,6 +67,7 @@ from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_sample_runs import (
     CI_JOB_IDS_BY_RUN,
+    CI_JOB_REPOSITORIES,
     RUN_ENDED_SECONDS_AFTER_LAST_OBSERVATION,
     RUN_OPENED_AT,
     RUNS_CLOSED_BEFORE_EVERY_EXPECTED_STAGE_REPORTED,
@@ -273,17 +275,21 @@ def _decided_again(car: CAR, name: str, *, latest: bool) -> str:
 
 def _stage(car: CAR, record_digest: str, name: str, kept: Mapping[str, bytes], *, latest: bool) -> dict[str, Any]:
     """What the server signs of the stage ``name`` of ``car``: the CI job and commit its served verified source names
-    (the record's commit where none was served), a server reply when it read the server's time or was served reply
-    (``server_reply``), and the record counting at its latest stage, a stand-in earlier record at every other."""
+    (the record's commit where none was served, and a sample repository of the record's change type, never the
+    record's own), a server reply when it read the server's time or was served reply (``server_reply``), and the record
+    counting at its latest stage, a stand-in earlier record at every other."""
     stage = next(record for key, record in car.stages.items() if key.value == name)
     from_server = stage.reference_time.source == "server"
     issued_at = stage.reference_time.value if from_server else stage.observed_at
     served = server_reply(car, name, kept)
     verified = served.get("verified_source") or {}
     commit = verified.get("commit", car.subject.source.commit.sha)
-    definition = {"repository": CI_JOB["repository"], **CI_JOB_DEFINITION, "commit": commit}
+    # A sample repository of the record's change type, unless a served verified source names the job's own.
+    sample = CI_JOB_REPOSITORIES[CHANGE_TYPE_OF[car.change.activity]]
+    definition = {"repository": sample["repository"], **CI_JOB_DEFINITION, "commit": commit}
     ci_job = {
         **CI_JOB,
+        **sample,
         **({"ci_job_id": job_id} if (job_id := CI_JOB_IDS_BY_RUN.get(car.run.id, {}).get(name)) else {}),
         "attempt_started_by": ATTEMPT_STARTER,
         "pipeline_definition": definition,

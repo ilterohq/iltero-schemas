@@ -120,7 +120,8 @@ class Source(StrictModel):
     """The code the change comes from.
 
     The commit is always known. ``repository`` is null for a checkout with no remote, ``ref`` for a detached head,
-    and ``pull_request`` for a run outside a pull request; a run on a developer's machine is never one.
+    and ``pull_request`` for a run outside a pull request; a run on a developer's machine is never one. A record of a
+    run the server opened always names its repository.
     """
 
     vcs: Literal["git"]

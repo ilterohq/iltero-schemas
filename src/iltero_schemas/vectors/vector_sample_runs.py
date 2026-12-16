@@ -27,6 +27,11 @@ RUNS_CLOSED_BEFORE_EVERY_EXPECTED_STAGE_REPORTED = frozenset({"7d2a64c1-3b9e-4f5
 # The CI job each stage of a sample run ran in, where a stage ran in another job than the stand-in ``CI_JOB``: the job
 # the deployment review approved, for the stages that apply or deploy the change.
 APPROVED_CI_JOB_ID = "51234567890"
+# The sample repository the stand-in CI job ran in, for each change type: the stand-in's own, never the record's.
+CI_JOB_REPOSITORIES: Mapping[str, Mapping[str, str]] = {
+    "iac_change": {"repository_id": "7001", "repository": "example/payments"},
+    "image_release": {"repository_id": "7003", "repository": "acme/app"},
+}
 CI_JOB_IDS_BY_RUN: Mapping[str, Mapping[str, str]] = {
     # The sample of a change planned in one job and applied, with its deployment approved, in a later one.
     "a3c8e5d2-1f47-4b09-9e6a-5d2b7c01f48e": {

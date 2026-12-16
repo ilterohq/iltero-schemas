@@ -319,6 +319,19 @@ def test_a_required_result_the_record_left_out_that_its_statement_does_not_list_
     )
 
 
+@pytest.mark.parametrize(
+    ("differences", "more"),
+    [(2, "(and 1 more difference)"), (3, "(and 2 more differences)")],
+    ids=["two differences", "three differences"],
+)
+def test_a_failure_counts_the_other_differences_that_fail_the_same_property(differences: int, more: str) -> None:
+    sentence = "the post_verify stage left out required assertions that the run statement does not list as unanswered"
+    listed = [StatementDifference(REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED, sentence)] * differences
+    comparison = RecordComparison("sha256:" + "0" * 64, "subject", None, listed, [], [])
+    detail = failed_by_differences(record_of()[0], comparison)["stage_completeness"].detail
+    assert detail == f"{sentence} {more}"
+
+
 def test_assertions_the_record_lists_as_outside_the_activity_that_its_statement_does_not_fail_stage_completeness() -> (
     None
 ):

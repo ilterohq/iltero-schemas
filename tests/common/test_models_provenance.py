@@ -19,7 +19,11 @@ from iltero_schemas.models.common.change_type import (
     IMAGE_BUILD_ACTIVITY,
     IMAGE_DEPLOY_ACTIVITY,
 )
-from iltero_schemas.models.common.provenance import SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE, recorded_requirement_places
+from iltero_schemas.models.common.provenance import (
+    SERVER_RUN_SOURCE_REPOSITORY,
+    SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE,
+    recorded_requirement_places,
+)
 from iltero_schemas.models.common.scanners import RecordedScannerRequirement
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.vectors.vector_signing_keys import vector_trust_data_digest
@@ -41,6 +45,7 @@ from tests.server_runs import (
     SERVED_ALLOWED_PIPELINE_DEFINITIONS,
     SERVED_MAPPING_USED,
     SERVED_PRODUCTION,
+    SERVED_REPOSITORY,
     expecting_the_stages_that_need_the_server,
     from_the_servers_bundle,
     keep_no_served_exceptions,
@@ -67,6 +72,7 @@ def _opened_by_the_server() -> dict[str, Any]:
     document = record(
         **{
             "run.opened_by": "server",
+            "subject.source.repository": SERVED_REPOSITORY,
             "stages.plan.coverage.assertions_required.origin": "server_pinned",
             "coverage.assertions_required.origin": "server_pinned",
         }
@@ -123,6 +129,20 @@ def test_a_stage_of_a_run_the_server_opened_that_names_a_bundle_names_the_server
     )
     with pytest.raises(ValidationError, match=SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE):
         CAR.model_validate(document, context=_READER)
+
+
+def test_a_record_of_a_run_the_server_opened_names_the_repository_its_source_comes_from() -> None:
+    document = _opened_by_the_server()
+    CAR.model_validate(document, context=_READER)
+    document["subject"]["source"]["repository"] = None
+    with pytest.raises(ValidationError, match=SERVER_RUN_SOURCE_REPOSITORY):
+        CAR.model_validate(document, context=_READER)
+
+
+def test_a_record_of_a_run_the_tool_opened_may_name_no_repository() -> None:
+    document = record()
+    assert document["subject"]["source"]["repository"] is None
+    CAR.model_validate(document, context=_READER)
 
 
 def test_a_record_of_a_run_the_tool_opened_has_no_evaluations_from_a_server_bundle() -> None:

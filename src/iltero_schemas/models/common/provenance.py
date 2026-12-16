@@ -44,6 +44,10 @@ if TYPE_CHECKING:
 SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE = "a stage of a run the server opened that names a bundle names the server's bundle"
 
 
+# Why a record of a run the server opened is refused when it names no source repository.
+SERVER_RUN_SOURCE_REPOSITORY = "a record of a run the server opened names the repository its source comes from"
+
+
 # Why a record of a run the server opened is refused when an evaluation names other limits than the contract's.
 SERVER_RUN_EVALUATION_LIMITS = "a record of a run the server opened evaluates under the contract's evaluation limits"
 
@@ -160,6 +164,8 @@ def check_provenance(car: CAR) -> None:
     if issued:
         if environment is None and ACTIVITIES[car.change.activity].run_type in RUN_TYPES_IN_AN_ENVIRONMENT:
             raise ValueError("a record of a run the server opened names the environment the run was opened for")
+        if car.subject.source.repository is None:
+            raise ValueError(SERVER_RUN_SOURCE_REPOSITORY)
         if any(
             event.assertion.id == COMMITS_REVIEWED_ID
             and event.evaluation.status in ("pass", "fail")

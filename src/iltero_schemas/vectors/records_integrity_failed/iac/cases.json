@@ -556,9 +556,9 @@
     "vector": "iac/tracked_run_deployed_without_server_reply.json",
     "set": {
       "/events/1/evaluation/status_reason": "state_not_read",
-      "/evidence_refs/56/digest": "sha256:d762b0202a67cd670d49561d940ec8a4ce2566e32cc585061ec4ea2362393def",
+      "/evidence_refs/56/digest": "sha256:a3b6888aae7d1e414e040655119f0071abd6ab2af7b830445cc634186843987e",
       "/evidence_refs/56/size_bytes": 24082,
-      "/stages/pre_deploy/events/digest": "sha256:d762b0202a67cd670d49561d940ec8a4ce2566e32cc585061ec4ea2362393def"
+      "/stages/pre_deploy/events/digest": "sha256:a3b6888aae7d1e414e040655119f0071abd6ab2af7b830445cc634186843987e"
     },
     "remove": [],
     "problems": [
@@ -749,25 +749,27 @@
       "/evidence_refs/25/size_bytes": 1852,
       "/stages/plan/coverage/failed_checks_excepted": 1,
       "/stages/plan/served_exceptions/digest": "sha256:c1686de80a243461eb9e97bca26d739a923856ecb71b32a9262c9bec056fa0b7",
-      "/stages/plan/served_exceptions/excepted_failures/-": {
-        "kind": "resources",
-        "assertion": {
-          "digest": "sha256:662db1ad89b2b03393462c174da22739ed5e8a0226f13e40cbc23282d0fd0c57",
-          "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
-          "version": "1.0.0"
-        },
-        "engine": "opa",
-        "exception_id": "exc_0002",
-        "resource": {
-          "scheme": "terraform_address",
-          "scope": {
-            "unit": "root"
-          },
-          "value": "aws_s3_bucket.logs"
-        }
-      },
       "/stages/plan/verdict/reason": "every_failure_excepted",
-      "/verdict/reason": "every_failure_excepted"
+      "/verdict/reason": "every_failure_excepted",
+      "/stages/plan/served_exceptions/excepted_failures": [
+        {
+          "kind": "resources",
+          "assertion": {
+            "digest": "sha256:662db1ad89b2b03393462c174da22739ed5e8a0226f13e40cbc23282d0fd0c57",
+            "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+            "version": "1.0.0"
+          },
+          "engine": "opa",
+          "exception_id": "exc_0002",
+          "resource": {
+            "scheme": "terraform_address",
+            "scope": {
+              "unit": "root"
+            },
+            "value": "aws_s3_bucket.logs"
+          }
+        }
+      ]
     },
     "remove": [],
     "problems": [
@@ -784,23 +786,25 @@
       "/evidence_refs/25/digest": "sha256:c1686de80a243461eb9e97bca26d739a923856ecb71b32a9262c9bec056fa0b7",
       "/evidence_refs/25/size_bytes": 1852,
       "/stages/plan/served_exceptions/digest": "sha256:c1686de80a243461eb9e97bca26d739a923856ecb71b32a9262c9bec056fa0b7",
-      "/stages/plan/served_exceptions/excepted_failures/-": {
-        "kind": "resources",
-        "assertion": {
-          "digest": "sha256:662db1ad89b2b03393462c174da22739ed5e8a0226f13e40cbc23282d0fd0c57",
-          "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
-          "version": "1.0.0"
-        },
-        "engine": "opa",
-        "exception_id": "exc_0002",
-        "resource": {
-          "scheme": "terraform_address",
-          "scope": {
-            "unit": "root"
+      "/stages/plan/served_exceptions/excepted_failures": [
+        {
+          "kind": "resources",
+          "assertion": {
+            "digest": "sha256:662db1ad89b2b03393462c174da22739ed5e8a0226f13e40cbc23282d0fd0c57",
+            "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
+            "version": "1.0.0"
           },
-          "value": "aws_s3_bucket.logs"
+          "engine": "opa",
+          "exception_id": "exc_0002",
+          "resource": {
+            "scheme": "terraform_address",
+            "scope": {
+              "unit": "root"
+            },
+            "value": "aws_s3_bucket.logs"
+          }
         }
-      }
+      ]
     },
     "remove": [],
     "problems": [
@@ -865,12 +869,12 @@
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 8,
       "/events/9/evaluation/status": "fail",
-      "/evidence_refs/56/digest": "sha256:b6a2bb552bd9832bffc883aa639e06f6fa1114f9571f1ed3571b798b1e11846b",
+      "/evidence_refs/56/digest": "sha256:2529d739bf95f7b1a210e731ca98f5437d9c85b2c7a60b80532977d5ce48428b",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
-      "/stages/pre_deploy/events/digest": "sha256:b6a2bb552bd9832bffc883aa639e06f6fa1114f9571f1ed3571b798b1e11846b",
+      "/stages/pre_deploy/events/digest": "sha256:2529d739bf95f7b1a210e731ca98f5437d9c85b2c7a60b80532977d5ce48428b",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "not_met"
@@ -892,12 +896,12 @@
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 8,
       "/events/3/evaluation/status": "fail",
-      "/evidence_refs/56/digest": "sha256:38a9f27415129cda192f590a4a640d891b1c9bd78cf0324b816479c7a1cd8641",
+      "/evidence_refs/56/digest": "sha256:c808aba2e764fc1622a7395d251a5ec4b7ddfbc8d6e3f79ebf25c50c20524243",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
-      "/stages/pre_deploy/events/digest": "sha256:38a9f27415129cda192f590a4a640d891b1c9bd78cf0324b816479c7a1cd8641",
+      "/stages/pre_deploy/events/digest": "sha256:c808aba2e764fc1622a7395d251a5ec4b7ddfbc8d6e3f79ebf25c50c20524243",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "not_met"
@@ -919,12 +923,12 @@
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 8,
       "/events/6/evaluation/status": "fail",
-      "/evidence_refs/56/digest": "sha256:8454841ac1df8aacf36eb5cb993e5ce9fbcaaebb72634343bff730f4dab80ba9",
+      "/evidence_refs/56/digest": "sha256:7e239b778bb14f369756837394cff722a97b7442535ef83aae292bdca636dd26",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
-      "/stages/pre_deploy/events/digest": "sha256:8454841ac1df8aacf36eb5cb993e5ce9fbcaaebb72634343bff730f4dab80ba9",
+      "/stages/pre_deploy/events/digest": "sha256:7e239b778bb14f369756837394cff722a97b7442535ef83aae292bdca636dd26",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "not_met"
@@ -946,12 +950,12 @@
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 8,
       "/events/5/evaluation/status": "fail",
-      "/evidence_refs/56/digest": "sha256:85ee10491791db3f700e4bc40bb3aa8be40610e7467e3088246770fbb9595eaf",
+      "/evidence_refs/56/digest": "sha256:a69d9256928a42d92503ff872821b51206a5e4be60a4da229372e1fae535889b",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
-      "/stages/pre_deploy/events/digest": "sha256:85ee10491791db3f700e4bc40bb3aa8be40610e7467e3088246770fbb9595eaf",
+      "/stages/pre_deploy/events/digest": "sha256:a69d9256928a42d92503ff872821b51206a5e4be60a4da229372e1fae535889b",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "not_met"
@@ -1106,13 +1110,13 @@
       "/coverage/status_counts/unknown": 7,
       "/events/9/evaluation/status": "pass",
       "/events/9/evaluation/status_reason": null,
-      "/evidence_refs/56/digest": "sha256:82a504b5ff0c812dab64bd5d05eb67df61f64a623f0ff0e725ad7743d2d9181f",
+      "/evidence_refs/56/digest": "sha256:5288af560a908510b4ec34ab7fd0ea07721a55a9b328bd7823b9c05ed718c533",
       "/evidence_refs/56/size_bytes": 24067,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 7,
       "/stages/pre_deploy/coverage/status_counts/pass": 1,
       "/stages/pre_deploy/coverage/status_counts/unknown": 7,
-      "/stages/pre_deploy/events/digest": "sha256:82a504b5ff0c812dab64bd5d05eb67df61f64a623f0ff0e725ad7743d2d9181f"
+      "/stages/pre_deploy/events/digest": "sha256:5288af560a908510b4ec34ab7fd0ea07721a55a9b328bd7823b9c05ed718c533"
     },
     "remove": [],
     "problems": [
@@ -1643,13 +1647,13 @@
       "/coverage/status_counts/unknown": 1,
       "/events/7/evaluation/status": "unknown",
       "/events/7/evaluation/status_reason": "rendered_plan_not_sent",
-      "/evidence_refs/56/digest": "sha256:d35dd4712bf24c83850a6d4259bf99c3d8b5a46cfb874ed88c6546884761f5aa",
+      "/evidence_refs/56/digest": "sha256:a59a5ef7935fa6dc678205f74c76f1dc0b2932e41be31d48ab91900f542ea8a8",
       "/evidence_refs/56/size_bytes": 23408,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/unknown": 1,
-      "/stages/pre_deploy/events/digest": "sha256:d35dd4712bf24c83850a6d4259bf99c3d8b5a46cfb874ed88c6546884761f5aa",
+      "/stages/pre_deploy/events/digest": "sha256:a59a5ef7935fa6dc678205f74c76f1dc0b2932e41be31d48ab91900f542ea8a8",
       "/stages/pre_deploy/verdict/value": "undecided",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "undecided"
@@ -1676,13 +1680,13 @@
       "/coverage/status_counts/unknown": 7,
       "/events/7/evaluation/status": "pass",
       "/events/7/evaluation/status_reason": null,
-      "/evidence_refs/56/digest": "sha256:4f37faa042e6bad274295c629180c0d6d5bbd2aca92a0f128fe032105a41df34",
+      "/evidence_refs/56/digest": "sha256:0c0180fc4db9765996c569b773478f5467d0539d665abacac7a07f233218dbb1",
       "/evidence_refs/56/size_bytes": 24067,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 7,
       "/stages/pre_deploy/coverage/status_counts/pass": 1,
       "/stages/pre_deploy/coverage/status_counts/unknown": 7,
-      "/stages/pre_deploy/events/digest": "sha256:4f37faa042e6bad274295c629180c0d6d5bbd2aca92a0f128fe032105a41df34"
+      "/stages/pre_deploy/events/digest": "sha256:0c0180fc4db9765996c569b773478f5467d0539d665abacac7a07f233218dbb1"
     },
     "remove": [],
     "problems": [
@@ -1701,12 +1705,12 @@
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 8,
       "/events/7/evaluation/status": "fail",
-      "/evidence_refs/56/digest": "sha256:a79a9b076e1ba70b624bc51f1f7c80fce954f1e30d07c4c26ab3f0ab5ed5d362",
+      "/evidence_refs/56/digest": "sha256:91883fb6418a5b6d91ea6281fcf9331d638ca00d954f6d8a3f53bcceff5b60c1",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
-      "/stages/pre_deploy/events/digest": "sha256:a79a9b076e1ba70b624bc51f1f7c80fce954f1e30d07c4c26ab3f0ab5ed5d362",
+      "/stages/pre_deploy/events/digest": "sha256:91883fb6418a5b6d91ea6281fcf9331d638ca00d954f6d8a3f53bcceff5b60c1",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "not_met"
@@ -1742,12 +1746,12 @@
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 8,
       "/events/8/evaluation/status": "fail",
-      "/evidence_refs/56/digest": "sha256:c0ecbb4e2fd2c4d293dc06ce2dc6dd967a3a5f7809217a36d9fdd3ea6d094c82",
+      "/evidence_refs/56/digest": "sha256:00473491af499ccb71d6d483369fe3001150938756be5751a14fde8db4a75ae1",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
-      "/stages/pre_deploy/events/digest": "sha256:c0ecbb4e2fd2c4d293dc06ce2dc6dd967a3a5f7809217a36d9fdd3ea6d094c82",
+      "/stages/pre_deploy/events/digest": "sha256:00473491af499ccb71d6d483369fe3001150938756be5751a14fde8db4a75ae1",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "not_met"
@@ -2013,13 +2017,13 @@
       "/coverage/status_counts/unknown": 1,
       "/events/8/evaluation/status": "unknown",
       "/events/8/evaluation/status_reason": "replan_not_compared",
-      "/evidence_refs/56/digest": "sha256:b2c94581d343ea2fffa5a93d2cc89d4a27eaaa6e5fd1c66cee5a66ad8d790af5",
+      "/evidence_refs/56/digest": "sha256:5dd1ebc4c96437f056e86a8a4e6c154248bf5cc9180388587782afcb641d5f90",
       "/evidence_refs/56/size_bytes": 23405,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/unknown": 1,
-      "/stages/pre_deploy/events/digest": "sha256:b2c94581d343ea2fffa5a93d2cc89d4a27eaaa6e5fd1c66cee5a66ad8d790af5",
+      "/stages/pre_deploy/events/digest": "sha256:5dd1ebc4c96437f056e86a8a4e6c154248bf5cc9180388587782afcb641d5f90",
       "/stages/pre_deploy/verdict/value": "undecided",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "undecided"
@@ -2046,13 +2050,13 @@
       "/coverage/status_counts/unknown": 7,
       "/events/8/evaluation/status": "pass",
       "/events/8/evaluation/status_reason": null,
-      "/evidence_refs/56/digest": "sha256:552cfce0c3d796cbd5c9903b666b574e2fe6f843e03cba6c10f2723774618eec",
+      "/evidence_refs/56/digest": "sha256:d0f5081b10280210b9e9630308f43c24369e87bda7ae15fcf1eafcc3da92e4c4",
       "/evidence_refs/56/size_bytes": 24067,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 7,
       "/stages/pre_deploy/coverage/status_counts/pass": 1,
       "/stages/pre_deploy/coverage/status_counts/unknown": 7,
-      "/stages/pre_deploy/events/digest": "sha256:552cfce0c3d796cbd5c9903b666b574e2fe6f843e03cba6c10f2723774618eec"
+      "/stages/pre_deploy/events/digest": "sha256:d0f5081b10280210b9e9630308f43c24369e87bda7ae15fcf1eafcc3da92e4c4"
     },
     "remove": [],
     "problems": [
@@ -2096,22 +2100,10 @@
     "name": "runtime_check_counting_other_statuses_than_its_rows",
     "vector": "iac/tracked_run_runtime_check.json",
     "set": {
-      "/coverage/status_counts": {
-        "error": 0,
-        "fail": 0,
-        "not_applicable": 0,
-        "not_evaluated": 0,
-        "pass": 2,
-        "unknown": 0
-      },
-      "/stages/runtime/coverage/status_counts": {
-        "error": 0,
-        "fail": 0,
-        "not_applicable": 0,
-        "not_evaluated": 0,
-        "pass": 2,
-        "unknown": 0
-      }
+      "/coverage/status_counts/fail": 0,
+      "/coverage/status_counts/pass": 2,
+      "/stages/runtime/coverage/status_counts/fail": 0,
+      "/stages/runtime/coverage/status_counts/pass": 2
     },
     "remove": [],
     "problems": [
@@ -2129,26 +2121,10 @@
     "name": "runtime_check_counting_other_statuses_per_evaluator_than_its_rows",
     "vector": "iac/tracked_run_runtime_check.json",
     "set": {
-      "/coverage/evaluator_status_counts": {
-        "prowler": {
-          "error": 0,
-          "fail": 0,
-          "not_applicable": 0,
-          "not_evaluated": 0,
-          "pass": 2,
-          "unknown": 0
-        }
-      },
-      "/stages/runtime/coverage/evaluator_status_counts": {
-        "prowler": {
-          "error": 0,
-          "fail": 0,
-          "not_applicable": 0,
-          "not_evaluated": 0,
-          "pass": 2,
-          "unknown": 0
-        }
-      }
+      "/coverage/evaluator_status_counts/prowler/fail": 0,
+      "/coverage/evaluator_status_counts/prowler/pass": 2,
+      "/stages/runtime/coverage/evaluator_status_counts/prowler/fail": 0,
+      "/stages/runtime/coverage/evaluator_status_counts/prowler/pass": 2
     },
     "remove": [],
     "problems": [
@@ -2168,16 +2144,11 @@
           "kind": "not_in_the_reading_of_a_selected_type",
           "stage": null
         }
-      ],
-      "/stages/runtime/coverage/gaps": [
-        {
-          "count": 1,
-          "kind": "not_in_the_reading_of_a_selected_type",
-          "stage": null
-        }
       ]
     },
-    "remove": [],
+    "remove": [
+      "/stages/runtime/coverage/gaps/1"
+    ],
     "problems": [
       [
         "stages.runtime.coverage",
@@ -2195,22 +2166,8 @@
     "set": {
       "/coverage/evaluations": 3,
       "/stages/runtime/coverage/evaluations": 3,
-      "/coverage/status_counts": {
-        "error": 0,
-        "fail": 1,
-        "not_applicable": 0,
-        "not_evaluated": 0,
-        "pass": 2,
-        "unknown": 0
-      },
-      "/stages/runtime/coverage/status_counts": {
-        "error": 0,
-        "fail": 1,
-        "not_applicable": 0,
-        "not_evaluated": 0,
-        "pass": 2,
-        "unknown": 0
-      }
+      "/coverage/status_counts/pass": 2,
+      "/stages/runtime/coverage/status_counts/pass": 2
     },
     "remove": [],
     "problems": [

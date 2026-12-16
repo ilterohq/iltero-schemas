@@ -47,6 +47,8 @@ from tests.register_order import list_register_in_order
 # The production value a test gives the environment of a run the server opened when the test is not about it: the
 # sample records' environment is called production, and a server's policy is the test's to choose.
 SERVED_PRODUCTION = True
+# The repository a stand-in record of a run the server opened names as the one its source comes from.
+SERVED_REPOSITORY = {"name": "example/payments"}
 
 
 # The pipeline definitions the conformance vectors' environment allows in a run the server opened.
@@ -280,6 +282,7 @@ def served(document: dict[str, Any]) -> dict[str, Any]:
     that read parts only the server holds naming the server in served_by."""
     served_document = with_keyed_digests(copy.deepcopy(document))
     served_document["run"]["opened_by"] = "server"
+    served_document["subject"]["source"]["repository"] = dict(SERVED_REPOSITORY)
     with_the_servers_production(served_document, production=SERVED_PRODUCTION)
     for coverage in [served_document["coverage"], *(s["coverage"] for s in served_document["stages"].values())]:
         coverage["assertions_required"]["origin"] = "server_pinned"

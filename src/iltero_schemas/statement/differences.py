@@ -14,31 +14,32 @@ that digest (``RecordListing``) and lists, in this order, every way the record s
 5. other expected stages than the run's settings, then, for a record of an environment, other allowed pipeline
    definitions than the settings (the unknown marker in their place is never the settings' list);
 6. for each stage of the record, in the order of the lifecycle: a stage the statement does not list; a served part the
-   record keeps a copy of whose digest is not the one signed; a commit, or a repository where the record names one,
-   other than those of the CI job the server verified held the stage's token; an evaluation input of the stage that
-   names another verified source than that CI job (``verified_sources``); other required assertions than the
-   settings; fewer unanswered results of the unit and stage, of assertions the stage holds no evaluation of, than the
-   required assertions the record's own coverage says it holds no evaluation of, at a stage where the statement does not
-   list the record as an earlier copy; a reference time the record took from the server other than the signed time its
-   activity binds the stage's server time to (``Activity.server_reference_times``): when the server issued the stage's
-   token, or the reply it served the stage, a stage it issued no reply differing; another served bundle than the
-   settings; for a stage that loaded it, other assertions listed as outside its activity than the settings exclude for
-   that reason; a served bundle signed by a key the reader's trust set does not hold, or holds for another server than
-   the statement's; another enforcement mode than the settings, at a stage before the deployment (every stage after it
-   enforces: the record model refuses an advisory one); other checks enforced in advisory mode than the settings list,
-   at a stage before the deployment; another served scanner check mapping than the settings; what the
-   stage says it was held to for its scanners (``Activity.stated_scan_settings``) other than the settings: other scanner
-   groups, then, at a stage that holds vulnerability scans, each database its scans matched against that is not the one
-   of its scanner and role the settings name, by its registry, digest, size, schema version or build time (the same
-   instant), another database age limit, and another scanner pin; for a unit that names the build the server accepted,
-   an image deploy's, its databases and scanner pin are compared with that build's, which the statement signs, not with
-   the settings; for the plan stage of an image build, a scanner report written before the stage's token was issued,
-   allowing ``RUNNER_CLOCK_ALLOWANCE_SECONDS`` for the runner's clock (there is no later bound: the statement does not
-   sign when the token expires, and the server checks that); an exception the settings refuse, which the stage's kept
-   copy of its served exceptions holds (``served_exception_differences``); an ``independent`` approval of a CI
-   deployment review whose approver is the account the statement names as the run's starter or as the starter of the
-   attempt the approval is for (``approval_differences``); a reply the statement says the server issued
-   the stage before it issued the stage's token, which the server never does: the CLI asks for the reply with the token;
+   record keeps a copy of whose digest is not the one signed; a commit, or a repository (only a record of a run the
+   tool opened can name none, and then only its commit is compared), other than those of the CI job the server
+   verified held the stage's token; an evaluation input of the stage that names another verified source than that CI
+   job (``verified_sources``); other required assertions than the settings; fewer unanswered results of the unit and
+   stage, of assertions the stage holds no evaluation of, than the required assertions the record's own coverage says
+   it holds no evaluation of, at a stage where the statement does not list the record as an earlier copy; a reference
+   time the record took from the server other than the signed time its activity binds the stage's server time to
+   (``Activity.server_reference_times``): when the server issued the stage's token, or the reply it served the stage,
+   a stage it issued no reply differing; another served bundle than the settings; for a stage that loaded it, other
+   assertions listed as outside its activity than the settings exclude for that reason; a served bundle signed by a
+   key the reader's trust set does not hold, or holds for another server than the statement's; another enforcement
+   mode than the settings, at a stage before the deployment (every stage after it enforces: the record model refuses
+   an advisory one); other checks enforced in advisory mode than the settings list, at a stage before the deployment;
+   another served scanner check mapping than the settings; what the stage says it was held to for its scanners
+   (``Activity.stated_scan_settings``) other than the settings: other scanner groups, then, at a stage that holds
+   vulnerability scans, each database its scans matched against that is not the one of its scanner and role the
+   settings name, by its registry, digest, size, schema version or build time (the same instant), another database age
+   limit, and another scanner pin; for a unit that names the build the server accepted, an image deploy's, its
+   databases and scanner pin are compared with that build's, which the statement signs, not with the settings; for the
+   plan stage of an image build, a scanner report written before the stage's token was issued, allowing
+   ``RUNNER_CLOCK_ALLOWANCE_SECONDS`` for the runner's clock (there is no later bound: the statement does not sign
+   when the token expires, and the server checks that); an exception the settings refuse, which the stage's kept copy
+   of its served exceptions holds (``served_exception_differences``); an ``independent`` approval of a CI deployment
+   review whose approver is the account the statement names as the run's starter or as the starter of the attempt the
+   approval is for (``approval_differences``); a reply the statement says the server issued the stage before it issued
+   the stage's token, which the server never does: the CLI asks for the reply with the token;
 7. for an image deploy, another build than the one the server accepted, then another external image than the one it
    accepted (``deploy_acceptance_differences``); for an external image scan, another image than the settings name;
 8. for a runtime check, other applied identities documents than the settings name, a cloud account the settings do not

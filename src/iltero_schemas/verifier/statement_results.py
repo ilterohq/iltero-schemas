@@ -284,13 +284,7 @@ def held_by_run_statement(
     held = {name: upgraded(name, kept) for name, kept in held.items()}
     held["policy_results"] = policy_results_held(car, statement, comparison.record_digest)
     if held["source_identity"].state == "verified":
-        ran_from = _job_definitions(car, statement)
-        detail = (
-            ran_from
-            if car.subject.source.repository is not None
-            else f"the record names no repository, so only its commit is verified; {ran_from}"
-        )
-        held["source_identity"] = result(*RUN_STATEMENT, detail)
+        held["source_identity"] = result(*RUN_STATEMENT, _job_definitions(car, statement))
     return held
 
 

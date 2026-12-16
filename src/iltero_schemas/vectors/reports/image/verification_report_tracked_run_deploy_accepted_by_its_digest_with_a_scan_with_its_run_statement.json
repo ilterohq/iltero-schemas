@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "3258219e-2754-5e92-bd11-01c5081d3fc5",
-    "digest": "sha256:b1941f2c8d277a50b4a4683badec718954735c8c97e5ab4f7c02dbf313f8f339"
+    "digest": "sha256:6f3b2b1e25e2f813da613091833f1404897d55eab80a7e5c20812fe701d3332d"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:1b057256f8a5690f78f0a9f026e64b40b18a7c275ec0c9b4e829167edd1da33d",
+    "digest": "sha256:79138ee394def23504ecea88f06b27248aa6f4f37549cd85121f784457c7b5aa",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
@@ -111,7 +111,7 @@
     "source_identity": {
       "state": "verified",
       "reason": "run_statement",
-      "detail": "the record names no repository, so only its commit is verified; the pipeline definitions the CI system's identity token named for each job: acme/app/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000); example/payments/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
+      "detail": "the pipeline definition the CI system's identity token named for each job: acme/app/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
     },
     "approval_identity": {
       "state": "verified",

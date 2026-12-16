@@ -323,10 +323,18 @@ def test_who_started_the_attempt_is_not_compared_with_an_evaluation_input() -> N
     assert found.not_compared == []
 
 
-def test_the_repository_is_compared_only_when_the_record_names_one() -> None:
+def test_the_repository_of_the_record_is_compared_with_the_one_each_ci_job_ran_in() -> None:
     car = _changed(DEPLOYED, ["subject", "source", "repository"], {"name": "example/another"})
-    assert record_of(DEPLOYED)[0].subject.source.repository is None
-    assert differences_of(lambda _s, _p: None, car=car)[-3:] == ["ci_job_differs"] * 3
+    assert "ci_job_differs" not in differences_of(lambda _s, _p: None)
+    assert differences_of(lambda _s, _p: None, car=car).count("ci_job_differs") == 3
+
+
+def test_a_record_that_names_no_repository_is_not_compared_with_the_one_the_ci_job_ran_in() -> None:
+    car, _ = record_of(DEPLOYED)
+    source = car.subject.source.model_copy(update={"repository": None})
+    nameless = car.model_copy(update={"subject": car.subject.model_copy(update={"source": source})})
+    assert "ci_job_differs" not in differences_of(lambda _s, _p: None, car=nameless)
+    assert "ci_job_differs" not in differences_of(lambda _s, _p: None, "iac/local_run.json")
 
 
 def test_required_assertions_and_expected_stages_are_compared_with_the_settings() -> None:

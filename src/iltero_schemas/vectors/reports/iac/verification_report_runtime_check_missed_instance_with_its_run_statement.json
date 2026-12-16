@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "6158ec7e-6b99-5ac6-81f3-14ab99409245",
-    "digest": "sha256:2e07c72da344464d36a56e1fc3cd29da6eed366114a7c423a8d6f768fd3dc703"
+    "digest": "sha256:7094f81306b23ea1640b9191c4edb43e97ae4b8281a6cd94c5463eaafb142381"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:3432a76e3ab031f584e09bcb2e731818ef2ff32cc759c0b1fde166ad9d7e14f8",
+    "digest": "sha256:8deb90a3546e1daf43144eedf4293c0da464d5beb9b556e5d4012925d8a9caaa",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
@@ -324,7 +324,7 @@
     "source_identity": {
       "state": "verified",
       "reason": "run_statement",
-      "detail": "the record names no repository, so only its commit is verified; the pipeline definition the CI system's identity token named for each job: example/payments/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
+      "detail": "the pipeline definition the CI system's identity token named for each job: example/payments/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
     },
     "approval_identity": {
       "state": "not_assessed",

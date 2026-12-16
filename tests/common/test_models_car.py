@@ -46,6 +46,7 @@ from tests.records import (
 from tests.records import record as _record
 from tests.register_order import list_register_in_order
 from tests.server_runs import (
+    SERVED_REPOSITORY,
     expecting_the_stages_that_need_the_server,
     keep_no_served_exceptions,
     with_keyed_digests,
@@ -614,7 +615,15 @@ def test_a_change_digest_is_the_digest_of_its_unit() -> None:
 
 def test_a_record_of_a_run_the_server_opened_names_its_environment() -> None:
     document = expecting_the_stages_that_need_the_server(
-        with_keyed_digests(_record(**{"run.opened_by": "server", "subject.environment": None}))
+        with_keyed_digests(
+            _record(
+                **{
+                    "run.opened_by": "server",
+                    "subject.environment": None,
+                    "subject.source.repository": SERVED_REPOSITORY,
+                }
+            )
+        )
     )
     for coverage in (document["coverage"], document["stages"]["plan"]["coverage"]):
         coverage["assertions_required"]["origin"] = "server_pinned"

@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:c18cd107414ef255a7874e0a80f144b9ff6cf4234b43a82b8bd38292eed255f2"
+    "digest": "sha256:c76d5451f947fca77a46ff3be82b68289f78d68746dbcf03d2fefc7f222d45fe"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:e9c89d8d227a6a55f546e155cfb88f7ee35f44d1c272cfe38bb1e7f80ecb1a47",
+    "digest": "sha256:09f09c21b6f89af955da81ecabe421ff7de0e5d735491854e2d4054b2c5a838c",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
@@ -44,7 +44,7 @@
       "exceptions_approved_by_the_run_starter": "recorded"
     },
     "replaces": {
-      "digest": "sha256:55f151f81f2687b1b2020f5b2e3d8a681e505329221f23e191be7e468b46b084",
+      "digest": "sha256:e5824720205fa2fe497a6a0a8bd71a106302176e718e80252766fd61929695e0",
       "key_id": "dev-run-statements",
       "reason": "signing_key_revoked",
       "reissued_at": "2026-11-27T12:00:00Z"
@@ -114,7 +114,7 @@
     "source_identity": {
       "state": "verified",
       "reason": "run_statement",
-      "detail": "the record names no repository, so only its commit is verified; the pipeline definition the CI system's identity token named for each job: example/payments/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
+      "detail": "the pipeline definition the CI system's identity token named for each job: example/payments/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
     },
     "approval_identity": {
       "state": "verified",

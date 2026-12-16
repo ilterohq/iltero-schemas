@@ -36,6 +36,7 @@ from iltero_schemas.vectors.vector_run_statements import (
     VECTOR_ORGANIZATION_ID,
     vector_run_statement_predicate,
 )
+from iltero_schemas.vectors.vector_sample_runs import CI_JOB_REPOSITORIES
 from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER
 
 BUILD = "image/tracked_run_build.json"
@@ -53,7 +54,7 @@ BASE_EXPECTATIONS: dict[str, Any] = {
         {
             "ci_provider": CI_JOB["ci_provider"],
             "ci_instance": CI_JOB["ci_instance"],
-            "repository_id": CI_JOB["repository_id"],
+            "repository_id": CI_JOB_REPOSITORIES["image_release"]["repository_id"],
         }
     ],
     "allowed_pipeline_definitions": None,

@@ -57,7 +57,7 @@ class RecordFacts:
 
 
 def record_facts(car: CAR) -> RecordFacts:
-    """What the runtime check record ``car`` says once, for ``write_evaluations``."""
+    """What the runtime check record ``car`` says once, for ``EvaluationFileWriter``."""
     change = car.change
     if change.activity != IAC_RUNTIME_CHECK_ACTIVITY:
         raise ValueError("only a runtime check's record says what its evaluations agree with")

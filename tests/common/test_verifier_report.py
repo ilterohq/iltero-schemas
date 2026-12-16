@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from iltero_schemas.canonical import digest
+from iltero_schemas.change_types.common.kept_file_problems import kept_file_problems
 from iltero_schemas.display.words import DISPLAY_WORDS, result_sentence
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.car import CAR
@@ -45,7 +46,7 @@ from iltero_schemas.vectors.vector_signing_keys import (
     VECTOR_SIGNING_KEYS_FILE,
     active_key_entry,
 )
-from iltero_schemas.verifier import verification_report
+from iltero_schemas.verifier import VerificationReportWithProblems, verification_report
 from iltero_schemas.verifier.record_results import SERVED_EXCEPTION_RELIED_ON
 from iltero_schemas.verifier.report import _bundle_signature, _clause, _trust_level
 from iltero_schemas.verifier.statement_results import failed_by_differences
@@ -60,7 +61,7 @@ OPERATOR_SERVER = "operator.test.example"
 OPERATOR_KEY_ID = "operator-run-statements"
 
 
-def _report(given: ReportSource, **changes: Any) -> VerificationReport:
+def _verified(given: ReportSource, **changes: Any) -> VerificationReportWithProblems:
     arguments: dict[str, Any] = {
         "reader_checks_hold": True,
         "unpackaged_paths": given.unpackaged_paths,
@@ -72,6 +73,10 @@ def _report(given: ReportSource, **changes: Any) -> VerificationReport:
         "verified_at": REPORT_VERIFIED_AT,
     }
     return verification_report(given.record, given.files, **{**arguments, **changes})
+
+
+def _report(given: ReportSource, **changes: Any) -> VerificationReport:
+    return _verified(given, **changes).report
 
 
 def test_a_record_its_run_statement_holds_for_is_policy_enforced_and_names_its_signer() -> None:
@@ -226,6 +231,30 @@ def test_a_record_whose_own_checks_failed_is_a_failure_even_when_its_files_are_o
     given = report_source("iac", {**LOCAL_RUNTIME_CHECK, "without_evaluation_files": True})
     report = _report(given, reader_checks_hold=False)
     assert report.trust_level.reason == "integrity_failed"
+
+
+def test_the_report_comes_with_the_kept_file_problems_it_found_and_none_for_a_record_that_holds() -> None:
+    given = report_source("iac", LOCAL_RUNTIME_CHECK)
+    assert _verified(given).kept_file_problems == ()
+    changed = {key: value + b" " for key, value in given.files.evaluation_files.items()}
+    files = replace(given.files, evaluation_files=changed)
+    verified = _verified(replace(given, files=files))
+    assert verified.report.trust_level.reason == "integrity_failed"
+    found = kept_file_problems(given.record, files, trusted_keys(given.iltero.keys, None), verify_es256)
+    assert found and verified.kept_file_problems == tuple(found)
+
+
+def test_a_failed_reader_check_is_never_listed_among_the_kept_file_problems() -> None:
+    verified = _verified(report_source("iac", LOCAL_RUNTIME_CHECK), reader_checks_hold=False)
+    assert verified.report.trust_level.reason == "integrity_failed"
+    assert verified.kept_file_problems == ()
+
+
+def test_the_kept_file_problems_name_each_evaluation_file_not_given() -> None:
+    verified = _verified(report_source("iac", {**LOCAL_RUNTIME_CHECK, "without_evaluation_files": True}))
+    assert verified.report.trust_level.reason == "evaluation_files_not_given"
+    assert verified.kept_file_problems
+    assert all(isinstance(what, FileNotGiven) for _, what in verified.kept_file_problems)
 
 
 def test_the_report_names_how_the_run_ended_from_its_statement() -> None:

@@ -319,4 +319,4 @@ def vector_report(change_type: str, source: Mapping[str, Any], signature_check: 
         signature_check=signature_check,
         verifier_version=REPORT_VERIFIER_VERSION,
         verified_at=REPORT_VERIFIED_AT,
-    )
+    ).report

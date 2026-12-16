@@ -61,7 +61,9 @@ Trimmed from `vectors/reports/iac/verification_report_tracked_run_with_its_run_s
 ## Model and checks
 
 - Model: `iltero_schemas.models.common.verification.VerificationReport`. Write one with
-  `iltero_schemas.verifier.verification_report`, which opens no file and reads no clock.
+  `iltero_schemas.verifier.verification_report`, which opens no file and reads no clock. It returns a
+  `VerificationReportWithProblems`: the report, and the problems found when the record was checked against its kept
+  files.
 - Vectors: `reports/`, `reports_expected/` (the result each property must have) and `reports_invalid/`.
 
 Details: [docs.iltero.com](https://docs.iltero.com).

@@ -2,8 +2,9 @@
 
 ``verification_report`` takes a record whose structure holds, the files its stages kept, whether the reader's own
 checks of it held, the run statement it was given (the envelope's bytes, or None), the trust set (Iltero's keys and,
-when the reader was given one, an operator's trust file) and the reader's signature check, and gives the report. It is
-pure: it opens no file, reads no clock or environment, and holds no cryptography.
+when the reader was given one, an operator's trust file) and the reader's signature check, and gives the report
+together with the problems ``kept_file_problems`` found, so a reader that shows those problems need not run the checks
+again. It is pure: it opens no file, reads no clock or environment, and holds no cryptography.
 
 It works out, in this order:
 
@@ -30,6 +31,7 @@ It works out, in this order:
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from iltero_schemas.canonical.common.encoding import digest_of
@@ -86,6 +88,16 @@ if TYPE_CHECKING:
 
 # The name a verification report gives its verifier.
 VERIFIER_NAME = "iltero"
+
+
+@dataclass(frozen=True)
+class VerificationReportWithProblems:
+    """The verification report of a record, and the problems ``kept_file_problems`` found in that record, as (where,
+    what) pairs in the order that function gives them. The tuple is empty when every check made from the kept files
+    holds."""
+
+    report: VerificationReport
+    kept_file_problems: tuple[tuple[str, str], ...]
 
 
 def _findings(
@@ -281,17 +293,17 @@ def verification_report(
     signature_check: SignatureCheck,
     verifier_version: str,
     verified_at: str,
-) -> VerificationReport:
+) -> VerificationReportWithProblems:
     """The verification report of ``car``, written by version ``verifier_version`` of the verifier at ``verified_at``,
-    by its own clock.
+    by its own clock. It comes with the problems ``kept_file_problems`` found in the record.
 
     ``files`` are the files its stages kept (``KeptFiles``). ``reader_checks_hold`` says the reader's own checks of the
-    record, which need the files it cites and this function cannot make, found nothing. ``unpackaged_paths`` is given
-    exactly when ``car`` is a packaged record (``statement.package_record``), and so also marks the record as finished:
-    a stage it lacks will never be reported. ``statement`` is the run statement's envelope, as read, or None when none
-    was given. ``iltero`` is Iltero's signing keys file, its keys and digest together (``trust.SHIPPED_TRUST_FILE``),
-    and ``operator`` the operator's trust file the reader was given, or None. ``signature_check`` verifies an ES256
-    signature.
+    record, which need the files it cites and this function cannot make, found nothing; it never covers the problems
+    ``kept_file_problems`` finds. ``unpackaged_paths`` is given exactly when ``car`` is a packaged record
+    (``statement.package_record``), and so also marks the record as finished: a stage it lacks will never be reported.
+    ``statement`` is the run statement's envelope, as read, or None when none was given. ``iltero`` is Iltero's signing
+    keys file, its keys and digest together (``trust.SHIPPED_TRUST_FILE``), and ``operator`` the operator's trust file
+    the reader was given, or None. ``signature_check`` verifies an ES256 signature.
 
     Raises ``RunStatementError`` when ``statement`` is not a run statement (a reason of
     ``statement.NOT_A_RUN_STATEMENT``), ``TrustFileError`` when the operator's file cannot be combined with Iltero's,
@@ -361,7 +373,7 @@ def verification_report(
             operator=operator.operator if key.listed_in == "operator" and operator is not None else None,
             trust_data_digest=held_trust_data,
         )
-    return VerificationReport.model_validate(
+    report = VerificationReport.model_validate(
         {
             "apiVersion": API_VERSION,
             "kind": KIND,
@@ -377,3 +389,4 @@ def verification_report(
             "properties": properties,
         }
     )
+    return VerificationReportWithProblems(report, tuple(problems))

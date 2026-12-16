@@ -96,7 +96,8 @@ class RefusedUpload(StrictModel):
 class RecordNotChecked(StrictModel):
     """A record the server received and could not check, so it neither accepted nor refused it: its unit, the stage
     whose token it came with, the digest of its canonical JSON and why it was not checked. A run statement never
-    counts a stage as accepted through such a record, and never lists it as refused.
+    counts a stage as accepted through such a record, and never lists it as refused at the same unit and stage. In a
+    run whose upload tokens name no unit, an entry that names no unit is at every unit of its stage.
 
     ``check_did_not_finish``: the server's check of the record failed after its retries, was stopped, or passed its time
     limit. ``run_ended_before_check``: the run was closed or abandoned while the record was still waiting to be
@@ -152,6 +153,12 @@ class UploadBudgetExceeded(StrictModel):
     received_digest: Digest
 
 
+# Why a statement is refused that lists the same bytes as not checked and as refused at one unit and stage.
+NOT_CHECKED_IS_NOT_REFUSED = (
+    "a record the server could not check is never also listed as refused at the same unit and stage"
+)
+
+
 def _stage_key(unit: str | None, stage: str) -> tuple[str, int]:
     """The sort key of an entry by unit, then stage in the order of the lifecycle; an entry with no unit sorts first."""
     return unit or "", RUN_STAGES.index(stage)
@@ -177,12 +184,14 @@ class Gaps(StrictModel):
     accepted as that record again, never as a refusal.
 
     ``records_not_checked`` lists the records the server received and could not check (``RecordNotChecked``). Such a
-    record is neither accepted nor refused: no entry names a digest in ``refused_records`` or ``refused_uploads``, or a
-    record a stage accepted or an upload that conflicted, and no stage counts as accepted through it, so a stage whose
-    only record was not checked is in ``stages_never_accepted`` and its documents are not in
-    ``documents_never_accepted``. A record later accepted, refused or found conflicting (the same digest) leaves
-    ``records_not_checked``; a different record accepted at the same stage leaves the entry listed, as it does for a
-    refused record.
+    record is neither accepted nor refused: no entry names the digest of a record a stage accepted or of an upload that
+    conflicted, nor a digest that ``refused_records`` or ``refused_uploads`` names at the same unit and stage, and no
+    stage counts as accepted through it, so a stage whose only record was not checked is in ``stages_never_accepted``
+    and its documents are not in ``documents_never_accepted``. A record later accepted or found conflicting (the same
+    digest) leaves ``records_not_checked``, and so does one later refused at the same unit and stage (in a run whose
+    upload tokens name no unit, an entry that names no unit is at every unit of its stage:
+    ``check_not_checked_is_not_refused_without_units``). A different record accepted at the same stage leaves the entry
+    listed, as it does for a refused record; so do the same bytes refused at another unit or stage.
 
     ``refused_records``, ``refused_uploads`` and ``records_not_checked`` together list at most
     ``MAX_UPLOADS_REFUSED_OR_NOT_CHECKED`` entries, since each is an upload the server took within its budget: a
@@ -239,9 +248,9 @@ class Gaps(StrictModel):
 
     @model_validator(mode="after")
     def _not_checked_is_not_refused(self) -> Gaps:
-        refused = {refusal.digest for refusal in self.refusals}
-        if refused & {not_checked.digest for not_checked in self.records_not_checked}:
-            raise ValueError("a record the server could not check is never also listed as refused")
+        refused = {(refusal.unit, refusal.stage, refusal.digest) for refusal in self.refusals}
+        if refused & {(entry.unit, entry.stage, entry.digest) for entry in self.records_not_checked}:
+            raise ValueError(NOT_CHECKED_IS_NOT_REFUSED)
         return self
 
     @property
@@ -310,3 +319,15 @@ def check_gaps(
         raise ValueError("an upload the server refused is never a record it accepted or one that conflicted")
     if set(accepted_or_conflicting) & {entry.digest for entry in gaps.records_not_checked}:
         raise ValueError("a record the server could not check is never a record it accepted or one that conflicted")
+
+
+def check_not_checked_is_not_refused_without_units(gaps: Gaps) -> None:
+    """Raise ``ValueError`` when ``gaps``, of a run whose upload tokens name no unit, list the same bytes as not checked
+    and as refused at one stage, where either entry names no unit: such an entry is at every unit of its stage."""
+    units_refused: dict[tuple[str, str], set[str | None]] = {}
+    for refusal in gaps.refusals:
+        units_refused.setdefault((refusal.digest, refusal.stage), set()).add(refusal.unit)
+    for entry in gaps.records_not_checked:
+        units = units_refused.get((entry.digest, entry.stage), set())
+        if (entry.unit is None and units) or None in units:
+            raise ValueError(NOT_CHECKED_IS_NOT_REFUSED)

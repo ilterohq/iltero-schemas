@@ -227,6 +227,9 @@ RECORD_NOT_THE_ONE_THAT_COUNTS: Final = "record_not_the_one_that_counts"
 # The run exceeded its upload budget and the server refused every later upload without listing it: a record the
 # statement does not list may have been one of them.
 RECORD_MAY_HAVE_BEEN_REFUSED_FOR_THE_UPLOAD_BUDGET: Final = "record_may_have_been_refused_for_the_upload_budget"
+# The statement lists the record's bytes as refused or not checked in another entry too, beside the entry that lists
+# the record.
+RECORD_ALSO_LISTED_ELSEWHERE: Final = "record_also_listed_elsewhere"
 # The record's upload is the one that exceeded the run's upload budget.
 RECORD_EXCEEDED_THE_UPLOAD_BUDGET: Final = "record_exceeded_the_upload_budget"
 # The record's image was accepted by its digest in place of an accepted build, and no scan of it can be read.
@@ -238,6 +241,7 @@ EXTERNAL_IMAGE_SCANNED: Final = "external_image_scanned"
 RECORD_NOTES: Final = frozenset(
     {
         RECORD_NOT_THE_ONE_THAT_COUNTS,
+        RECORD_ALSO_LISTED_ELSEWHERE,
         RECORD_MAY_HAVE_BEEN_REFUSED_FOR_THE_UPLOAD_BUDGET,
         RECORD_EXCEEDED_THE_UPLOAD_BUDGET,
         EXTERNAL_IMAGE_ACCEPTED_BY_ITS_DIGEST,

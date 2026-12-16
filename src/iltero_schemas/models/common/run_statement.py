@@ -70,6 +70,7 @@ from iltero_schemas.models.common.run_statement_gaps import (
     MAX_UPLOADS_PER_STAGE,
     Gaps,
     check_gaps,
+    check_not_checked_is_not_refused_without_units,
     in_lifecycle_order,
 )
 from iltero_schemas.models.common.runtime_settings import check_runtime_statement
@@ -423,6 +424,8 @@ class RunClosePredicate(StrictModel):
                         f"every upload token of an {self.run.activity} run names a unit, so every record the server "
                         f"{verb} names one"
                     )
+        else:
+            check_not_checked_is_not_refused_without_units(self.gaps)
         _check_gaps(self)
         stages = [stage for unit in self.units for stage in unit.stages]
         jobs = [stage.ci_job for stage in stages]

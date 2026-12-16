@@ -58,12 +58,15 @@ TrustLevel = Literal["policy_enforced", "self_attested"]
 # record differs from it in nothing. run_opened_locally: the tool opened the run, so no server signs for it.
 # no_statement_given: the record says the server opened the run, and no run statement was given. refused_by_server: the
 # run statement lists the record as one the server refused. not_checked_by_the_server: the run statement lists the
-# record as one the server received and could not check. run_statement_does_not_hold: the statement given does not
-# verify, or does not hold for this record; the report lists why. integrity_failed: the record and the files it cites
-# do not hold together, so whatever a statement says of it, nothing it says of itself is taken.
+# record as one the server received and could not check. When it lists the same bytes both ways, the entry at the
+# record's own unit and latest stage decides, and a refusal when neither is there (``record_listing.gap_listing``).
+# run_statement_does_not_hold: the statement given does not verify, or does not hold for this record; the report lists
+# why. integrity_failed: the record and the files it cites do not hold together, so whatever a statement says of it,
+# nothing it says of itself is taken.
 # evaluation_files_not_given: an evaluation file the record lists is not given and the run statement, if one is given,
 # accepts the record, so the record is not verified. When the files not given are the only problem and the statement
-# does not accept the record, the reason is the statement's own (refused_by_server or run_statement_does_not_hold).
+# does not accept the record, the reason is the statement's own (refused_by_server, not_checked_by_the_server or
+# run_statement_does_not_hold).
 TRUST_LEVEL_RESULTS: frozenset[tuple[TrustLevel, str]] = frozenset(
     {
         ("policy_enforced", "run_statement"),

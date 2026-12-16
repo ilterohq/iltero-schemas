@@ -175,6 +175,41 @@ def test_a_record_the_statement_lists_as_not_checked_says_the_statements_own_rea
     assert found.notes == []
 
 
+def _not_checked_and_refused(not_checked_stage: str, refused_stage: str) -> Edit:
+    """The record not checked at one stage of its unit and the same bytes refused at another."""
+
+    def edit(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        digest = "sha256:" + subjects.pop()["digest"]["sha256"]
+        for stage in predicate["units"][0]["stages"]:
+            stage["accepted_records"] = []
+        expected = predicate["settings"]["expected_stages"]
+        predicate["gaps"]["stages_never_accepted"] = [{"unit": "root", "stage": stage} for stage in expected]
+        not_checked = {"unit": "root", "stage": not_checked_stage, "digest": digest, "reason": "check_did_not_finish"}
+        predicate["gaps"]["records_not_checked"] = [not_checked]
+        refusal = {"unit": "root", "stage": refused_stage, "digest": digest, "reason": "record_not_accepted"}
+        predicate["gaps"]["refused_records"] = [{**refusal, "contract_version": CONTRACT_VERSION}]
+
+    return edit
+
+
+def test_a_record_not_checked_where_it_was_sent_is_listed_so_though_its_bytes_were_refused_elsewhere() -> None:
+    # The deployed record was sent for its latest stage, post_deploy.
+    found = compare_with_statement(_not_checked_and_refused("post_deploy", "plan"))
+    assert found.listed_as == "not_checked"
+    assert [d.reason for d in found.differences] == ["record_not_checked_by_the_server"]
+
+
+def test_a_record_refused_where_it_was_sent_is_listed_so_though_its_bytes_were_not_checked_elsewhere() -> None:
+    found = compare_with_statement(_not_checked_and_refused("plan", "post_deploy"))
+    assert found.listed_as == "refused"
+    assert [d.reason for d in found.differences] == ["record_refused_by_the_server"]
+
+
+def test_a_record_listed_at_neither_of_its_own_unit_and_stage_is_listed_as_refused_before_not_checked() -> None:
+    found = compare_with_statement(_not_checked_and_refused("plan", "pre_deploy"))
+    assert found.listed_as == "refused"
+
+
 def test_a_record_the_statement_lists_as_a_conflicting_upload_is_not_listed_as_accepted() -> None:
     def conflicting(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         digest = "sha256:" + subjects[0]["digest"]["sha256"]

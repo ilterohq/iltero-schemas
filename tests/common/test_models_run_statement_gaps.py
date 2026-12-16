@@ -319,21 +319,58 @@ def test_a_record_not_checked_is_read_with_its_unit_stage_digest_and_one_of_two_
     _refused(_not_checked({**NOT_CHECKED, "record_digest": OTHER}), "Extra inputs are not permitted")
 
 
-def test_a_record_not_checked_is_never_also_listed_as_refused() -> None:
-    rule = "a record the server could not check is never also listed as refused"
+def test_a_record_not_checked_is_never_also_listed_as_refused_at_the_same_unit_and_stage() -> None:
+    rule = "a record the server could not check is never also listed as refused at the same unit and stage"
     _refused(
         lambda _s, p: p["gaps"].update(
             records_not_checked=[NOT_CHECKED],
-            refused_records=[{**RECORD_REFUSED_WITH_NO_UNIT, "unit": "root", "stage": "plan"}],
+            refused_records=[{**RECORD_REFUSED_WITH_NO_UNIT, "unit": "root", "stage": "post_deploy"}],
         ),
         rule,
     )
     _refused(
         lambda _s, p: p["gaps"].update(
             records_not_checked=[NOT_CHECKED],
-            refused_uploads=[{**REFUSED_WITH_NO_UNIT, "unit": "root", "stage": "plan"}],
+            refused_uploads=[{**REFUSED_WITH_NO_UNIT, "unit": "root", "stage": "post_deploy"}],
         ),
         rule,
+    )
+
+
+def test_the_same_bytes_refused_at_another_stage_leave_a_record_not_checked_listed() -> None:
+    gaps = _read(
+        lambda _s, p: p["gaps"].update(
+            records_not_checked=[NOT_CHECKED],
+            refused_records=[{**RECORD_REFUSED_WITH_NO_UNIT, "unit": "root", "stage": "plan"}],
+            refused_uploads=[{**REFUSED_WITH_NO_UNIT, "unit": "root", "stage": "plan"}],
+        )
+    ).predicate.gaps
+    assert [(gap.unit, gap.stage) for gap in gaps.records_not_checked] == [("root", "post_deploy")]
+    assert {(gap.unit, gap.stage) for gap in gaps.refusals} == {("root", "plan")}
+
+
+def test_a_refusal_that_names_no_unit_leaves_a_named_record_not_checked_listed_when_the_tokens_name_units() -> None:
+    gaps = _read(
+        lambda _s, p: p["gaps"].update(
+            records_not_checked=[NOT_CHECKED],
+            refused_uploads=[{**REFUSED_WITH_NO_UNIT, "stage": "post_deploy"}],
+        )
+    ).predicate.gaps
+    assert len(gaps.records_not_checked) == len(gaps.refused_uploads) == 1
+
+
+@pytest.mark.parametrize(("not_checked_unit", "refused_unit"), [("root", None), (None, "root"), (None, None)])
+def test_an_entry_that_names_no_unit_is_at_every_unit_of_its_stage_when_the_tokens_name_none(
+    not_checked_unit: str | None, refused_unit: str | None
+) -> None:
+    refusal = {**RECORD_REFUSED_WITH_NO_UNIT, "unit": refused_unit, "stage": "pre_deploy"}
+    _refused(
+        lambda _s, p: p["gaps"].update(
+            records_not_checked=[{**NOT_CHECKED, "unit": not_checked_unit, "stage": "pre_deploy"}],
+            refused_records=[refusal],
+        ),
+        "a record the server could not check is never also listed as refused at the same unit and stage",
+        IMAGE_DEPLOY,
     )
 
 

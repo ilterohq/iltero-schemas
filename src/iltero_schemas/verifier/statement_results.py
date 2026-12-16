@@ -30,7 +30,7 @@ statement's problems.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
@@ -249,13 +249,12 @@ def policy_results_held(car: CAR, statement: RunStatement, record_digest: str) -
     return result("claimed_by_record", "entry_does_not_match_the_record", detail)
 
 
-def policy_results_refusal(statement: RunStatement, record_digest: str) -> PropertyResult | None:
-    """``policy_results`` of a record the statement lists among the records the server refused, when it was refused for
-    a reason of ``POLICY_RESULTS_REFUSALS``; None otherwise."""
-    refusal = next((each for each in statement.predicate.gaps.refused_records if each.digest == record_digest), None)
-    if refusal is None or refusal.reason not in POLICY_RESULTS_REFUSALS:
+def policy_results_refusal(refusal: RefusedRecord | RefusedUpload) -> PropertyResult | None:
+    """``policy_results`` of a record ``refusal`` lists as refused, when the server read it and refused it for a reason
+    of ``POLICY_RESULTS_REFUSALS``; None otherwise."""
+    if not isinstance(refusal, RefusedRecord) or refusal.reason not in POLICY_RESULTS_REFUSALS:
         return None
-    return result("failed", refusal.reason, refusal_detail(statement, record_digest))
+    return result("failed", refusal.reason, refusal_detail(refusal))
 
 
 def held_by_run_statement(
@@ -320,18 +319,15 @@ def _job_definitions(car: CAR, statement: RunStatement) -> str:
     return f"{one} the CI system's identity token named for each job: {'; '.join(named)}"
 
 
-def refusal_detail(statement: RunStatement, record_digest: str) -> str:
-    """Where the run statement lists the record ``record_digest`` as refused: the list, the stage and the reason the
-    server signed."""
-    gaps = statement.predicate.gaps
-    listed: list[tuple[str, Sequence[RefusedRecord | RefusedUpload]]] = [
-        ("records the server read and refused", gaps.refused_records),
-        ("uploads refused before reading", gaps.refused_uploads),
-    ]
-    where, refused = next(
-        (name, entry) for name, entries in listed for entry in entries if entry.digest == record_digest
+def refusal_detail(refusal: RefusedRecord | RefusedUpload) -> str:
+    """Where the run statement lists a record as refused, from the entry ``refusal`` that lists it so: the list, the
+    stage and the reason the server signed."""
+    where = (
+        "records the server read and refused"
+        if isinstance(refusal, RefusedRecord)
+        else "uploads refused before reading"
     )
-    return f"the run statement lists this record among the {where}, at the {refused.stage} stage, for {refused.reason}"
+    return f"the run statement lists this record among the {where}, at the {refusal.stage} stage, for {refusal.reason}"
 
 
 def upgraded(name: str, found: PropertyResult) -> PropertyResult:

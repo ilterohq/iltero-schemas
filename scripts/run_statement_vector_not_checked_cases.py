@@ -53,6 +53,26 @@ def _the_record_not_checked(digest: str) -> Edit:
     return edit
 
 
+def _not_checked_and_refused(digest: str, not_checked_stage: str, refused_stage: str) -> Edit:
+    """No stage accepted a record, and the statement lists the record's bytes as not checked at one stage of its unit
+    and as refused at another."""
+
+    def edit(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
+        no_record_accepted(predicate, subjects)
+        refusal = {
+            "unit": "root",
+            "stage": refused_stage,
+            "digest": digest,
+            "reason": "record_not_accepted",
+            "contract_version": CONTRACT_VERSION,
+        }
+        predicate["gaps"].update(
+            refused_records=[refusal], records_not_checked=[_not_checked(not_checked_stage, digest)]
+        )
+
+    return edit
+
+
 def not_checked_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case], list[Case]]:
     """The invalid and the valid cases of the rules about records not checked; ``signed`` signs an edit of the
     statement of the deployed record."""
@@ -108,7 +128,7 @@ def not_checked_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case]
         not_a_statement(
             "statement_naming_a_record_not_checked_that_is_also_a_refused_upload",
             refused_upload_too,
-            "a record the server could not check is never also listed as refused",
+            "a record the server could not check is never also listed as refused at the same unit and stage",
         ),
         not_a_statement(
             "statement_naming_a_record_not_checked_that_is_also_a_conflicting_upload",
@@ -138,10 +158,33 @@ def not_checked_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case]
             "development",
             differs("record_not_checked_by_the_server", listed_as="not_checked"),
         ),
+        (
+            "statement_listing_the_record_as_not_checked_where_it_was_sent_and_refused_elsewhere",
+            deployed,
+            signed(_not_checked_and_refused(record_digest, "post_deploy", "plan")),
+            "development",
+            differs(
+                "record_not_checked_by_the_server", listed_as="not_checked", notes=("record_also_listed_elsewhere",)
+            ),
+        ),
+        (
+            "statement_listing_the_record_as_refused_where_it_was_sent_and_not_checked_elsewhere",
+            deployed,
+            signed(_not_checked_and_refused(record_digest, "plan", "post_deploy")),
+            "development",
+            differs("record_refused_by_the_server", listed_as="refused", notes=("record_also_listed_elsewhere",)),
+        ),
+        (
+            "statement_listing_the_record_neither_way_where_it_was_sent_lists_the_refusal",
+            deployed,
+            signed(_not_checked_and_refused(record_digest, "plan", "pre_deploy")),
+            "development",
+            differs("record_refused_by_the_server", listed_as="refused", notes=("record_also_listed_elsewhere",)),
+        ),
         not_a_statement(
             "statement_naming_a_record_not_checked_that_is_also_refused",
             refused_too,
-            "a record the server could not check is never also listed as refused",
+            "a record the server could not check is never also listed as refused at the same unit and stage",
         ),
         not_a_statement(
             "statement_naming_an_accepted_record_as_not_checked",

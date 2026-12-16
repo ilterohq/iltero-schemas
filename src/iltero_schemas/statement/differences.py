@@ -9,7 +9,8 @@ that digest (``RecordListing``) and lists, in this order, every way the record s
 3. another unit (left out for a record the statement lists as refused, whose unit need not be one of the run's),
    activity or environment;
 4. a record the statement refused (as a record or as an upload), lists as received but not checked, lists as a
-   conflicting upload, or does not list;
+   conflicting upload, or does not list; when it lists the same bytes as refused and as not checked, the entry at the
+   record's own unit and stage decides (``record_listing.gap_listing``), and the other entries are notes;
 5. other expected stages than the run's settings, then, for a record of an environment, other allowed pipeline
    definitions than the settings (the unknown marker in their place is never the settings' list);
 6. for each stage of the record, in the order of the lifecycle: a stage the statement does not list; a served part the
@@ -424,10 +425,10 @@ def compare_record(
     served = car.subject.environment.production if car.subject.environment is not None else None
     if isinstance(served, bool) and served != run.production:
         found.append(StatementDifference(ANOTHER_PRODUCTION_FLAG, "the record's production flag is not the run's"))
-    listing = listing_difference(listed_as, record_digest, predicate.gaps)
+    listing = listing_difference(car, listed_as, record_digest, statement)
     if listing is not None:
         found.append(StatementDifference(*listing))
-    notes = [StatementDifference(*each) for each in notes_of(car, unit, listed_as, record_digest, predicate.gaps)]
+    notes = [StatementDifference(*each) for each in notes_of(car, unit, listed_as, record_digest, statement)]
     settings = predicate.settings
     if [stage.value for stage in car.expected_stages] != settings.expected_stages:
         found.append(StatementDifference(EXPECTED_STAGES_DIFFER, "the record's expected stages are not the run's"))

@@ -1408,7 +1408,7 @@
     },
     "trust_set": "development",
     "refused": "payload_not_a_run_statement",
-    "payload_rule": "a record the server could not check is never also listed as refused"
+    "payload_rule": "a record the server could not check is never also listed as refused at the same unit and stage"
   },
   {
     "name": "statement_naming_a_record_not_checked_that_is_also_a_conflicting_upload",
@@ -1493,7 +1493,7 @@
     },
     "trust_set": "development",
     "refused": "payload_not_a_run_statement",
-    "payload_rule": "a record the server could not check is never also listed as refused"
+    "payload_rule": "a record the server could not check is never also listed as refused at the same unit and stage"
   },
   {
     "name": "statement_naming_an_accepted_record_as_not_checked",

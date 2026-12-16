@@ -66,6 +66,7 @@ from iltero_schemas.statement.reasons import (
     RECORD_REFUSED_BY_THE_SERVER,
     RunStatementError,
 )
+from iltero_schemas.statement.record_listing import refusal_listing
 from iltero_schemas.statement.verify import VerifiedRunStatement, verify_run_statement
 from iltero_schemas.trust.keys import KeyNotHeldError
 from iltero_schemas.trust.operator import OperatorSigningKeys, TrustedKey, trust_data_digest, trusted_keys
@@ -255,9 +256,10 @@ def _properties(
     }
     if verified is None or comparison is None:
         return Properties.model_validate(found)
-    if level.reason == "refused_by_server":
-        found["integrity"] = result(*REFUSED_BY_SERVER, refusal_detail(verified.statement, comparison.record_digest))
-        policy_refusal = policy_results_refusal(verified.statement, comparison.record_digest)
+    refusal = refusal_listing(car, comparison.record_digest, verified.statement)
+    if level.reason == "refused_by_server" and refusal is not None:
+        found["integrity"] = result(*REFUSED_BY_SERVER, refusal_detail(refusal))
+        policy_refusal = policy_results_refusal(refusal)
         if policy_refusal is not None:
             found["policy_results"] = policy_refusal
     if level.level == "policy_enforced":
@@ -334,9 +336,13 @@ def verification_report(
         )
     elif files_not_given:
         # A refusal the statement lists is named first; the policy results stay not decided with the other properties.
-        if level.reason == "refused_by_server" and verified is not None and comparison is not None:
-            refusal = refusal_detail(verified.statement, comparison.record_digest)
-            not_given_detail = f"{refusal}. {not_given_detail}"
+        refusal = (
+            None
+            if verified is None or comparison is None
+            else refusal_listing(car, comparison.record_digest, verified.statement)
+        )
+        if level.reason == "refused_by_server" and refusal is not None:
+            not_given_detail = f"{refusal_detail(refusal)}. {not_given_detail}"
         properties = Properties.model_validate(
             {
                 name: result(*EVALUATION_FILES_NOT_GIVEN, not_given_detail if name == "integrity" else None)

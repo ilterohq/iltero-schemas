@@ -31,7 +31,9 @@ Attached build record vectors: the manifests of ``attached_build_records`` and t
 ``attached_build_records_invalid``, with the message each gives (``attached_build_record_vectors.py``).
 Runtime evaluation file vectors: the sample file of each runtime check record, the files
 ``runtime_evaluation_files_invalid`` refuses and the cuts and sequences of ``numbered_files``, each with what reading,
-cutting or checking it gives (``runtime_evaluation_file_cases.py``).
+cutting or checking it gives (``runtime_evaluation_file_cases.py``). Runtime resolution file vectors: the sample file
+of each runtime check record that lists resolutions and the files ``runtime_resolution_files_invalid`` refuses, each
+with what reading it gives (``runtime_resolution_file_cases.py``).
 Report vectors: each verification report of ``vectors.vector_reports.REPORT_VECTORS``, as
 ``verifier.verification_report`` gives it for its source. Display words vectors: what ``display.render`` gives each
 case of ``display_words/inputs.json``, its text or the message it is refused with. Image scanner report vectors: each
@@ -105,6 +107,7 @@ from iltero_schemas.models.common.served_exceptions import ServedExceptions
 from iltero_schemas.models.common.verification import VerificationReport
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
 from iltero_schemas.models.iac.runtime_evaluation_files import RuntimeEvaluationFile
+from iltero_schemas.models.iac.runtime_resolution_files import RuntimeResolutionFile
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.models.iac.scanner_check_mapping_descriptor import ScannerCheckMappingDescriptor
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
@@ -131,6 +134,18 @@ from iltero_schemas.vectors.runtime_evaluation_file_cases import (
     numbered_file_cases,
     sample_files,
     written,
+)
+from iltero_schemas.vectors.runtime_resolution_file_cases import (
+    FILES as RUNTIME_RESOLUTION_FILES,
+)
+from iltero_schemas.vectors.runtime_resolution_file_cases import (
+    INVALID_FILES as RUNTIME_RESOLUTION_FILES_INVALID,
+)
+from iltero_schemas.vectors.runtime_resolution_file_cases import (
+    invalid_file_cases as invalid_resolution_file_cases,
+)
+from iltero_schemas.vectors.runtime_resolution_file_cases import (
+    sample_files as sample_resolution_files,
 )
 from iltero_schemas.vectors.vector_display_words import rendered_case
 from iltero_schemas.vectors.vector_reports import REPORT_VECTORS, vector_report
@@ -165,6 +180,7 @@ DOCUMENT_VECTORS: dict[Path, type[BaseModel]] = {
     VECTORS / "reports": VerificationReport,
     VECTORS / "scanner_observations": ScannerObservations,
     VECTORS / RUNTIME_EVALUATION_FILES: RuntimeEvaluationFile,
+    VECTORS / RUNTIME_RESOLUTION_FILES: RuntimeResolutionFile,
     VECTORS / "served_exceptions": ServedExceptions,
 }
 
@@ -387,6 +403,16 @@ def runtime_evaluation_file_vectors() -> dict[Path, bytes]:
     }
 
 
+def runtime_resolution_file_vectors() -> dict[Path, bytes]:
+    """The sample file of each runtime check record that lists resolutions, and what reading each file of
+    ``runtime_resolution_files_invalid`` gives."""
+    files = sample_resolution_files()
+    return {
+        **{VECTORS / RUNTIME_RESOLUTION_FILES / name: written(document) for name, document in files.items()},
+        VECTORS / RUNTIME_RESOLUTION_FILES_INVALID / "cases.json": written(invalid_resolution_file_cases(files)),
+    }
+
+
 def unwritten_digests(vectors: Path, written: Collection[Path]) -> list[Path]:
     """Every digests.json under ``vectors`` that is not in ``written``: nothing would check it."""
     return sorted(set(vectors.rglob("digests.json")) - set(written))
@@ -401,6 +427,7 @@ def main(argv: list[str]) -> int:
     expected.update({CANONICAL_VECTORS / name: data for name, data in canonical_vectors().items()})
     expected.update(report_vectors())
     expected.update(runtime_evaluation_file_vectors())
+    expected.update(runtime_resolution_file_vectors())
     expected.update(document_vectors(expected))
     expected.update(redaction_vectors())
     expected.update(run_statement_vectors())

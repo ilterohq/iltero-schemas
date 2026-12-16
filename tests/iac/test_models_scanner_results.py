@@ -107,6 +107,7 @@ def kept_files(record: dict[str, Any], folder: Path = KEPT) -> dict[str, Any]:
         "package_counts": {},
         "vulnerability_database_metadata": {},
         "evaluation_files": {},
+        "resolution_files": {},
         "image_indexes": {},
     }
 

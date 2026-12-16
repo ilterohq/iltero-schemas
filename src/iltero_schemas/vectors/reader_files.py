@@ -22,7 +22,7 @@ from iltero_schemas.change_types.image.kept_build_metadata import build_metadata
 from iltero_schemas.change_types.image.scan import ExternalImageScan
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.kept_files import NO_EVALUATION_FILES, KeptFiles
+from iltero_schemas.models.common.kept_files import NO_EVALUATION_FILES, NO_RESOLUTION_FILES, KeptFiles
 from iltero_schemas.models.iac.post_verify_identities import POST_VERIFY_IDENTITIES_REF_ID
 from iltero_schemas.models.iac.runtime_record_rows import row_events
 from iltero_schemas.models.image.cited_scans import cited_files
@@ -86,6 +86,7 @@ def _scanner_files(record: CAR, by_path: Mapping[str, bytes], kept: dict[str, by
             vulnerability_database_metadata={},
             image_indexes={},
             evaluation_files=NO_EVALUATION_FILES,
+            resolution_files=NO_RESOLUTION_FILES,
         )
     observations = {
         report.observations: json.loads(by_path[report.observations])
@@ -129,6 +130,7 @@ def _scanner_files(record: CAR, by_path: Mapping[str, bytes], kept: dict[str, by
         vulnerability_database_metadata={},
         image_indexes={},
         evaluation_files=NO_EVALUATION_FILES,
+        resolution_files=NO_RESOLUTION_FILES,
     )
 
 
@@ -188,6 +190,13 @@ def _evaluation_file_digests(record: CAR) -> list[str]:
     )
 
 
+def _resolution_file_digests(record: CAR) -> list[str]:
+    """The digests a runtime check's body lists its resolution files by."""
+    return (
+        [each.digest for each in record.change.resolutions.files] if isinstance(record.change, IacRuntimeCheck) else []
+    )
+
+
 def _served(record: CAR) -> set[str]:
     return {stage.served_exceptions.digest for stage in record.stages.values() if stage.served_exceptions is not None}
 
@@ -209,4 +218,5 @@ def reader_kept_files(document: Mapping[str, Any], by_path: Mapping[str, bytes])
         build_metadata=_build_metadata(record, kept),
         served_bundles=kept_served_bundles(document, by_path),
         evaluation_files={each: kept[each] for each in _evaluation_file_digests(record) if each in kept},
+        resolution_files={each: kept[each] for each in _resolution_file_digests(record) if each in kept},
     )

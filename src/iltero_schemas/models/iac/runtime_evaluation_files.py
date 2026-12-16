@@ -73,19 +73,20 @@ MAX_EVALUATIONS: Final = 1_000_000
 # most this many.
 MAX_CHECKS: Final = MAX_BUNDLE_ASSERTIONS
 # The most bytes of all of a unit's evaluation files. It is two thirds of ``MAX_CITED_FILES_BYTES``; the rest is for the
-# unit's resource files, so a record within every limit stays within ``MAX_CITED_FILES_BYTES``. Files of the largest
+# unit's resolution files, so a record within every limit stays within ``MAX_CITED_FILES_BYTES``. Files of the largest
 # evaluations reach it before the evaluations limit (400 files of 5 MiB would be 2000 MiB).
 MAX_EVALUATION_FILES_BYTES: Final = 1024 * 1024 * 1024
 # The most evaluations, and the most canonical bytes of the whole list, a record lists itself
 # (``runtime_listed_evaluations``).
 LISTED_EVALUATIONS_MAX_COUNT: Final = 2_000
 LISTED_EVALUATIONS_MAX_BYTES: Final = 1024 * 1024
-# The most files one unit's runtime stage may send, every upload counted: its evaluation files and its resource files,
-# with room for a record and one corrected record. The reports, and what the run holds once, are not the unit's and are
-# not counted here.
-MAX_FILES_PER_UNIT_AND_STAGE: Final = 1_000
+# The most numbered files (evaluation files and resolution files) one unit's runtime stage may send, every upload
+# counted, repeats included; the record, the reports and what the run holds once are not counted. One full attempt is at
+# most 400 evaluation files and 120 resolution files, so sending every file again after a refused attempt (1,040)
+# fits under the limit.
+MAX_FILES_PER_UNIT_AND_STAGE: Final = 1_100
 # The most bytes of all the files a runtime record cites, from the sizes its evidence register gives: the evaluation
-# files (``MAX_EVALUATION_FILES_BYTES``) and the unit's resource files together.
+# files (``MAX_EVALUATION_FILES_BYTES``) and the unit's resolution files together.
 MAX_CITED_FILES_BYTES: Final = 1536 * 1024 * 1024
 # The most bytes one unit's runtime stage may send, every upload counted, those refused and those sent again too. Two
 # records of the largest size (``MAX_CITED_FILES_BYTES``) fit, with room for the records themselves and refused

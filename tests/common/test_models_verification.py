@@ -164,10 +164,10 @@ def _without_the_files_a_record_cites(document: dict[str, Any]) -> None:
     for name in document["properties"]:
         document["properties"][name] = {
             "state": "could_not_decide",
-            "reason": "evaluation_files_not_given",
+            "reason": "runtime_files_not_given",
             "detail": None,
         }
-    document["trust_level"] = {"level": "self_attested", "reason": "evaluation_files_not_given"}
+    document["trust_level"] = {"level": "self_attested", "reason": "runtime_files_not_given"}
 
 
 def test_a_report_of_a_record_whose_files_are_not_given_decides_nothing_and_says_so() -> None:
@@ -185,7 +185,7 @@ def test_a_report_that_decides_a_property_beside_a_file_not_given_is_refused() -
         "detail": None,
     }
     with pytest.raises(
-        ValidationError, match="every property is could_not_decide with the reason evaluation_files_not_given"
+        ValidationError, match="every property is could_not_decide with the reason runtime_files_not_given"
     ):
         VerificationReport.model_validate(document)
 
@@ -194,7 +194,7 @@ def test_a_property_set_to_the_result_of_a_file_not_given_while_the_integrity_ho
     document = copy.deepcopy(REPORT)
     document["properties"]["exceptions"] = {
         "state": "could_not_decide",
-        "reason": "evaluation_files_not_given",
+        "reason": "runtime_files_not_given",
         "detail": None,
     }
     with pytest.raises(ValidationError, match="exceptions is one of the results a verifier gives that property"):
@@ -203,7 +203,7 @@ def test_a_property_set_to_the_result_of_a_file_not_given_while_the_integrity_ho
 
 def test_the_trust_level_reason_of_a_file_not_given_is_given_only_to_a_record_whose_files_are_not_given() -> None:
     document = copy.deepcopy(REPORT)
-    document["trust_level"] = {"level": "self_attested", "reason": "evaluation_files_not_given"}
+    document["trust_level"] = {"level": "self_attested", "reason": "runtime_files_not_given"}
     with pytest.raises(ValidationError, match="has its integrity not decided for want of its files"):
         VerificationReport.model_validate(document)
 
@@ -432,7 +432,7 @@ def test_a_report_of_a_record_the_server_did_not_check_without_its_evaluation_fi
     for name in document["properties"]:
         document["properties"][name] = {
             "state": "could_not_decide",
-            "reason": "evaluation_files_not_given",
+            "reason": "runtime_files_not_given",
             "detail": None,
         }
     assert document["trust_level"]["reason"] == "not_checked_by_the_server"
@@ -447,7 +447,7 @@ def test_a_report_of_a_refused_record_without_its_evaluation_files_is_accepted()
     for name in document["properties"]:
         document["properties"][name] = {
             "state": "could_not_decide",
-            "reason": "evaluation_files_not_given",
+            "reason": "runtime_files_not_given",
             "detail": None,
         }
     document["properties"]["integrity"]["detail"] = f"{refusal}. The first file not given is the one at a place."

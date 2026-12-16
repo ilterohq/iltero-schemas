@@ -310,6 +310,7 @@ def _served_copy_problem(change: dict[str, Any]) -> str | None:
         vulnerability_database_metadata={},
         image_indexes={},
         evaluation_files={},
+        resolution_files={},
     )
     return scanner_evidence_reading.mapping_copy(used, files)[1]
 

@@ -192,11 +192,6 @@ class AssertionsRequired(StrictModel):
     required_assertion_digest: Digest
 
 
-# Why a runtime stage names its list of resolved resources cut short. Its evaluations are never cut short: they are in
-# the files its body lists.
-RESOLUTIONS_CUT_SHORT_REASON: Final = "resolutions_over_the_limit"
-
-
 class Truncated(StrictModel):
     value: bool
     limit: Count | None
@@ -362,8 +357,7 @@ def required_checks_missing(coverage: Coverage) -> str | None:
     elif counts["not_evaluated"]:
         detail = f"{counts['not_evaluated']} of {coverage.evaluations} required checks were not evaluated"
     elif coverage.truncated.value:
-        what = "resolved resources" if coverage.truncated.reason == RESOLUTIONS_CUT_SHORT_REASON else "evaluations"
-        detail = f"the list of {what} was cut short"
+        detail = "the list of evaluations was cut short"
     document_gaps = [gap.kind for gap in coverage.gaps if isinstance(gap, UnitDocumentGap)]
     clauses = [UNIT_DOCUMENT_CLAUSES[kind] for kind in UNIT_DOCUMENT_CLAUSES if kind in document_gaps]
     return "; ".join(part for part in (detail, _unseen_resources_detail(coverage), *clauses) if part) or None

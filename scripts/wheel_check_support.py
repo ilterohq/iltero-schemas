@@ -136,6 +136,7 @@ def kept_files_of_parts(**given: Any) -> KeptFiles:
         "vulnerability_database_metadata": {},
         "image_indexes": {},
         "evaluation_files": {},
+        "resolution_files": {},
     }
     return KeptFiles(**{**kinds, **given})
 

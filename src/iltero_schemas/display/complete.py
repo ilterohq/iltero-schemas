@@ -38,7 +38,7 @@ from iltero_schemas.models.common.run_list import NoStatementReason, RunListReis
 from iltero_schemas.models.common.run_statement import RunStatementReissueReason
 from iltero_schemas.models.common.served_exceptions import NoServedExceptionReason
 from iltero_schemas.models.common.setting_sources import SettingSource
-from iltero_schemas.models.common.verification import COULD_NOT_DECIDE, EVALUATION_FILES_NOT_GIVEN, INTEGRITY_FAILED
+from iltero_schemas.models.common.verification import COULD_NOT_DECIDE, INTEGRITY_FAILED, RUNTIME_FILES_NOT_GIVEN
 from iltero_schemas.models.common.verification_results import PROPERTY_RESULTS
 from iltero_schemas.models.common.verification_states import Result, VerificationState
 from iltero_schemas.models.iac.resource_exceptions import NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE
@@ -67,7 +67,7 @@ def reported_results(name: str) -> frozenset[Result]:
     record whose integrity failed gives it, and the result a record some of whose files are not given gives it."""
     return PROPERTY_RESULTS[name] | {
         INTEGRITY_FAILED if name == "integrity" else COULD_NOT_DECIDE,
-        EVALUATION_FILES_NOT_GIVEN,
+        RUNTIME_FILES_NOT_GIVEN,
     }
 
 

@@ -19,6 +19,7 @@ from iltero_schemas.models.common.coverage_gaps import NOT_IN_THE_READING, READ_
 from iltero_schemas.models.common.event import AssuranceEvent, Executor
 from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.numbered_files import NumberedFileKind, split_into_files
 from iltero_schemas.models.common.stages import record_outcome
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.models.iac.runtime_check_rows import RuntimeCheckEvaluations
@@ -29,8 +30,23 @@ from iltero_schemas.models.iac.runtime_evaluation_files import (
     evaluation_files_folder,
     short_evaluation_of,
 )
-from iltero_schemas.models.iac.runtime_evaluation_reading import check_evaluations
+from iltero_schemas.models.iac.runtime_evaluation_reading import (
+    EvaluationObserver,
+    EvaluationsChecked,
+    check_evaluations,
+)
 from iltero_schemas.models.iac.runtime_evaluation_writing import EvaluationFileWriter, RecordFacts, record_facts
+from iltero_schemas.models.iac.runtime_resolution_files import (
+    RESOLUTION_FILES,
+    ListedResolutionFile,
+    RuntimeCheckResolutions,
+    RuntimeResolutionEntry,
+    WrittenResolutions,
+    resolution_file_path,
+    resolution_file_ref_id,
+    resolution_files_identity,
+)
+from iltero_schemas.models.iac.runtime_resolution_reading import read_resolutions
 from iltero_schemas.models.providers.aws import account_and_region_of_arn
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.paths import VECTORS
@@ -43,6 +59,7 @@ RECORD = "iac/tracked_run_runtime_check"
 # The record whose one evaluation has no subject, which a case that evaluates an assertion takes it from.
 NO_SUBJECT_RECORD = "iac/tracked_run_runtime_check_empty_reading_no_selected_type"
 FOLDER = "units/root/runtime"
+RESOLUTIONS_FOLDER = f"{FOLDER}/resolutions/"
 
 
 def _keep(document: dict[str, Any], files: dict[str, bytes], name: str, data: bytes) -> str:
@@ -125,10 +142,18 @@ class _CollectedEvents:
         self.events.append(event)
 
 
+def checked_evaluations(
+    car: CAR, change: IacRuntimeCheck, files: KeptFiles, observer: EvaluationObserver
+) -> EvaluationsChecked:
+    """What ``check_evaluations`` gives for the evaluation files of ``files``, with the resolutions its resolution files
+    give."""
+    return check_evaluations(car, change, files, observer, read_resolutions(car, change, files))
+
+
 def read_evaluations(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> EvaluationsRead:
     """The evaluations of ``car`` as events, held all at once, or the problems that keep them from being read."""
     collected = _CollectedEvents()
-    problems = check_evaluations(car, change, files, collected).problems
+    problems = check_evaluations(car, change, files, collected, read_resolutions(car, change, files)).problems
     return EvaluationsRead(problems=problems) if problems else EvaluationsRead(events=collected.events)
 
 
@@ -201,6 +226,89 @@ def _keep_evaluations(document: dict[str, Any], files: dict[str, bytes], events:
         )
         list_register_in_order(document)
         files[path] = data
+
+
+def written_resolutions(
+    resolutions: list[RuntimeResolutionEntry],
+    identity: dict[str, str],
+    kind: NumberedFileKind[RuntimeResolutionEntry],
+) -> WrittenResolutions:
+    """What ``write_resolutions`` gives, with the limits of ``kind`` (a test lowers them to fill several files)."""
+    ordered = sorted(resolutions, key=kind.order_key)
+    written = list(split_into_files(kind, identity, ordered))
+    body = RuntimeCheckResolutions(
+        count=len(ordered),
+        files=[ListedResolutionFile(digest=each.summary.digest, count=each.summary.count) for each in written],
+    )
+    return WrittenResolutions(body, [each.data for each in written])
+
+
+def keep_resolutions(
+    document: dict[str, Any],
+    files: dict[str, bytes],
+    resolutions: list[RuntimeResolutionEntry],
+    kind: NumberedFileKind[RuntimeResolutionEntry] = RESOLUTION_FILES,
+) -> dict[str, Any]:
+    """Keep ``resolutions`` as the resolution files of the record, named in its register, and return the part of the
+    body that lists them. The record must name an applied identities entry for its unit, unless it has no resolution."""
+    stage = document["stages"]["runtime"]
+    entry = next((each for each in document["change"]["applied_identities"] if each["unit"] == document["unit"]), None)
+    if not resolutions:
+        return {"count": 0, "files": []}
+    assert entry is not None
+    identity = resolution_files_identity(
+        document["run"]["id"], document["unit"], stage["redaction"]["input"]["digest"], entry["digest"]
+    )
+    written = written_resolutions(resolutions, identity, kind)
+    template = copy.deepcopy(next(ref for ref in document["evidence_refs"] if ref["ref_id"] == "runtime/compiled.json"))
+    for number, data in enumerate(written.files, 1):
+        path = resolution_file_path(document["unit"], number)
+        document["evidence_refs"].append(
+            {
+                **template,
+                "canonicalization": CANONICALIZATION,
+                "digest": digest(data),
+                "path": path,
+                "ref_id": resolution_file_ref_id(number),
+                "size_bytes": len(data),
+            }
+        )
+        files[path] = data
+    list_register_in_order(document)
+    return written.body.model_dump(mode="json")
+
+
+def with_resolutions(
+    document: dict[str, Any],
+    files: dict[str, bytes],
+    resolutions: list[RuntimeResolutionEntry],
+    kind: NumberedFileKind[RuntimeResolutionEntry] = RESOLUTION_FILES,
+) -> tuple[dict[str, Any], dict[str, bytes]]:
+    """A copy of ``document`` and ``files`` whose resolutions are ``resolutions``, written as its resolution files and
+    listed in its body and register; the number of resources its stage counts in scope follows, and nothing else of the
+    record does."""
+    changed = copy.deepcopy(document)
+    kept = {
+        path: data
+        for path, data in files.items()
+        if not path.startswith(f"units/{changed['unit']}/runtime/resolutions/")
+    }
+    changed["evidence_refs"] = [
+        ref for ref in changed["evidence_refs"] if not ref["ref_id"].startswith("runtime/resolutions/")
+    ]
+    changed["change"]["resolutions"] = keep_resolutions(changed, kept, resolutions, kind)
+    for coverage in (changed["stages"]["runtime"]["coverage"], changed["coverage"]):
+        coverage["subjects_in_scope"]["value"] = len(resolutions)
+    return changed, kept
+
+
+def resolutions_of(document: dict[str, Any], files: dict[str, bytes]) -> list[RuntimeResolutionEntry]:
+    """The entries of the record's resolution files, in order."""
+    entries: list[RuntimeResolutionEntry] = []
+    for number in range(1, len(document["change"]["resolutions"]["files"]) + 1):
+        data = json.loads(files[resolution_file_path(document["unit"], number)])
+        entries += [RuntimeResolutionEntry.model_validate(each) for each in data["resolutions"]]
+    return entries
 
 
 def keep_events(document: dict[str, Any], files: dict[str, bytes]) -> tuple[dict[str, Any], dict[str, bytes]]:
@@ -345,7 +453,7 @@ def runtime_record(case: dict[str, Any]) -> tuple[dict[str, Any], dict[str, byte
     old = {
         ref["path"]
         for ref in document["evidence_refs"]
-        if ref["ref_id"].startswith(("runtime/applied", "runtime/unres"))
+        if ref["ref_id"].startswith(("runtime/applied", "runtime/unres", "runtime/resolutions/"))
     }
     document["evidence_refs"] = [ref for ref in document["evidence_refs"] if ref["path"] not in old]
     files = {path: data for path, data in files.items() if path not in old}
@@ -381,20 +489,22 @@ def runtime_record(case: dict[str, Any]) -> tuple[dict[str, Any], dict[str, byte
         unresolved = json.dumps(unresolved_document, indent=1).encode()
     unresolved_digest = _keep(document, files, "unresolved-resources.json", unresolved)
     resolutions = [
-        {"identity": identity_of(entry["identity_parts"]), "resolution": entry["resolution"]}
+        RuntimeResolutionEntry.model_validate(
+            {
+                "identity": identity_of(entry["identity_parts"]),
+                "tool": entry["resolution"]["tool"],
+                "address": entry["resolution"]["address"],
+            }
+        )
         for entry in case["resolutions"]
     ]
-    if not case.get("unsorted"):
-        resolutions.sort(key=lambda resolution: resolution["identity"]["value"])
     covers = case.get("reading_covers", _covers([*case["resolutions"], *case["unresolved"]]))
     if covers == "of_the_resolutions":
         covers = _covers(case["resolutions"])
     document["change"].update(
-        applied_identities=entries,
-        resolutions=resolutions,
-        unresolved_resources_digest=unresolved_digest,
-        reading_covers=covers,
+        applied_identities=entries, unresolved_resources_digest=unresolved_digest, reading_covers=covers
     )
+    document["change"]["resolutions"] = keep_resolutions(document, files, resolutions)
     if "read_at" in case:
         document["change"]["read_at"] = case["read_at"]
     stage = document["stages"]["runtime"]
@@ -412,7 +522,10 @@ def runtime_record(case: dict[str, Any]) -> tuple[dict[str, Any], dict[str, byte
     # The record's own coverage and verdict come from its stage, counted over no resolution so a refused one is still
     # written; only the number of resources in scope is then the case's.
     neutral = copy.deepcopy(document)
-    neutral["change"]["resolutions"] = []
+    neutral["change"]["resolutions"] = {"count": 0, "files": []}
+    neutral["evidence_refs"] = [
+        ref for ref in neutral["evidence_refs"] if not ref["path"].startswith(RESOLUTIONS_FOLDER)
+    ]
     neutral["change"]["read_at"] = document["stages"]["runtime"]["observed_at"]
     neutral["stages"]["runtime"]["coverage"]["subjects_in_scope"]["value"] = 0
     combined = record_outcome(CAR.model_validate(neutral, context={SKIP_INTEGRITY_CHECKS: True}))

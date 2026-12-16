@@ -33,7 +33,7 @@ from wheel_checks_kept import (  # noqa: E402
     check_scanner_evidence,
     check_served_exceptions_kept,
 )
-from wheel_checks_numbered_files import check_runtime_evaluation_files  # noqa: E402
+from wheel_checks_numbered_files import check_runtime_evaluation_files, check_runtime_resolution_files  # noqa: E402
 from wheel_checks_readers import (  # noqa: E402
     check_apply_job_timing,
     check_assertion_applicability,
@@ -139,6 +139,7 @@ CHECKS: tuple[tuple[tuple[str, ...], Callable[[], None]], ...] = (
         ("runtime_evaluation_files", "runtime_evaluation_files_invalid", "numbered_files"),
         check_runtime_evaluation_files,
     ),
+    (("runtime_resolution_files", "runtime_resolution_files_invalid"), check_runtime_resolution_files),
 )
 # Folders no case of its own reproduces, each with the checked folder whose cases read it.
 READ_THROUGH: dict[str, str] = {

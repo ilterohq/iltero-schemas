@@ -68,18 +68,15 @@ Trimmed from `vectors/records/iac/tracked_run_post_verify.json`. `…` marks a c
   "change": {
     "activity": "iac_runtime_check",
     "read_at": "2026-12-04T21:06:49Z",
-    "resolutions": [
-      {
-        "resolution": {
-          "address": "aws_db_instance.fails",
-          "outcome": "matched_by_identifier",
-          "unit": "database",
-          …
-        },
-        …
-      },
-      …
-    ],
+    "resolutions": {
+      "count": 2,
+      "files": [
+        {
+          "count": 2,
+          "digest": "sha256:0b12d60cc2ac7f998a40021c98e36539f7aa1ff8421f5aafc082d504319f47cc"
+        }
+      ]
+    },
     "unresolved_resources_digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9",
     "evaluations": {
       "checks": [
@@ -124,8 +121,14 @@ Trimmed from `vectors/records/iac/tracked_run_post_verify.json`. `…` marks a c
 ```
 
 Trimmed from `vectors/records/iac/tracked_run_runtime_check.json`. The reading covers a whole environment, so each
-record keeps only the resources that belong to its own unit. The resources that belong to no unit are listed once
+record keeps only the resources that belong to its own unit, by count, in numbered `RuntimeResolutions` files beside
+the record (`units/<unit>/runtime/resolutions/001.json`, `002.json`, …) that the register names and
+`resolutions.files` lists by digest. A file holds, for each resource in order of its cloud identity, the identity, the
+tool and the address in the unit's configuration. The resources that belong to no unit are listed once
 for the run, in an `UnresolvedResources` document.
+
+A runtime stage is never cut short: the files beside the record hold every resource of the reading that resolves to
+its unit.
 
 A runtime check's record lists no events, and `events` is `null` in the record and in its stage. Each evaluation is
 in a numbered `RuntimeEvaluations` file beside the record (`units/<unit>/runtime/evaluations/001.json`, `002.json`,

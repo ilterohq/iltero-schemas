@@ -6,8 +6,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
-# The files of evaluations a reader gives when the record is not a runtime check's, which keeps none.
+# The files of evaluations and of resolutions a reader gives when the record is not a runtime check's, which keeps none.
 NO_EVALUATION_FILES: Mapping[str, bytes] = MappingProxyType({})
+NO_RESOLUTION_FILES: Mapping[str, bytes] = MappingProxyType({})
 
 
 @dataclass(frozen=True)
@@ -31,12 +32,13 @@ class KeptFiles:
     file an image build kept (``ImageBuild.build_commit`` and the tag's ``read_from_evidence_ref``), and
     ``served_bundles`` by the digest of the tarball of each served bundle a stage kept (``models.common.kept_bundles``),
     each the bytes of the stage's copy, unparsed, so the contract checks the digest and reads the file one way for
-    every reader; ``evaluation_files`` by the digest the record's body lists each file of a runtime check's evaluations
-    by, each as its bytes.
+    every reader; ``evaluation_files`` and ``resolution_files`` by the digest the record's body lists each file of a
+    runtime check's evaluations and resolutions by, each as its bytes.
 
-    ``evaluation_files`` may be a mapping that opens a file only when it is asked for, and the contract asks for each
-    file once, in the order the record lists them, and lets go of it before it asks for the next. What a reader gives
-    for a file:
+    ``evaluation_files`` and ``resolution_files`` may be mappings that open a file only when it is asked for, and the
+    contract asks for each file at least once, in the order the record lists them, keeps none of the bytes it is given,
+    lets go of a file before it asks for the next, and lets every error other than ``KeyError`` pass through. What a
+    reader gives for a file:
 
     * a file the record lists that is truly not there (a regular file that does not exist): leave it out, so the
       mapping raises ``KeyError``; the report then says the file is not given, never that its digest differs;
@@ -63,3 +65,4 @@ class KeptFiles:
     vulnerability_database_metadata: Mapping[str, bytes]
     image_indexes: Mapping[str, bytes]
     evaluation_files: Mapping[str, bytes]
+    resolution_files: Mapping[str, bytes]

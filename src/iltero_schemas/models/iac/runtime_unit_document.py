@@ -6,7 +6,7 @@ against: every evaluation of the stage is not evaluated for want of a resolved s
 lists the gap ``no_applied_identities_for_the_unit``. A document older than the latest apply of the unit leaves out the
 resources that apply added: the stage lists the gap ``applied_identities_older_than_the_latest_apply``. An evaluation
 without a subject that could not be made for want of a resolved subject needs a reason in the record: a resource of a
-selected type its checks could not see, or a list cut short.
+selected type its checks could not see.
 """
 
 from __future__ import annotations
@@ -61,11 +61,11 @@ def unit_document_problem(car: CAR, body: IacRuntimeCheck) -> str | None:
                 "a runtime check whose unit was served no applied identities document evaluates no resource: each of "
                 "its evaluations is not evaluated for want of a resolved subject"
             )
-    elif not (count_of(gaps, *SELECTED_TYPE_GAP_KINDS) or stage.coverage.truncated.value) and any(
+    elif not count_of(gaps, *SELECTED_TYPE_GAP_KINDS) and any(
         not outcome.about_a_resource and outcome.status_reason == SUBJECT_UNRESOLVED[1] for outcome in outcomes
     ):
         return (
             "a runtime check lists an evaluation without a subject that was not evaluated for want of a resolved "
-            "subject only when its stage lists a resource of a selected type its checks could not see, or was cut short"
+            "subject only when its stage lists a resource of a selected type its checks could not see"
         )
     return None

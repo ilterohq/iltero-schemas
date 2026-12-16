@@ -15459,63 +15459,6 @@
     "message": "the runtime stage names the checks it enforces in advisory mode exactly when it comes before the deployment"
   },
   {
-    "name": "runtime_stage_cut_short_at_another_limit_than_the_most_it_may_list",
-    "vector": "iac/local_run_runtime_check.json",
-    "set": {
-      "/stages/runtime/coverage/truncated": {
-        "value": true,
-        "limit": 3,
-        "reason": "evaluations_over_the_limit"
-      }
-    },
-    "remove": [],
-    "message": "a runtime stage that was cut short names its limit, 50000"
-  },
-  {
-    "name": "runtime_stage_cut_short_for_another_reason",
-    "vector": "iac/local_run_runtime_check.json",
-    "set": {
-      "/stages/runtime/coverage/truncated": {
-        "value": true,
-        "limit": 50000,
-        "reason": "sampled"
-      },
-      "/coverage/truncated": {
-        "value": true,
-        "limit": 50000,
-        "reason": "sampled"
-      }
-    },
-    "remove": [],
-    "message": "a runtime stage that was cut short names the reason resolutions_over_the_limit"
-  },
-  {
-    "name": "runtime_stage_naming_a_limit_it_was_not_cut_at",
-    "vector": "iac/local_run_runtime_check.json",
-    "set": {
-      "/stages/runtime/coverage/truncated": {
-        "value": false,
-        "limit": 5,
-        "reason": null
-      }
-    },
-    "remove": [],
-    "message": "a runtime stage names the limit and the reason it was cut short exactly when it was"
-  },
-  {
-    "name": "runtime_stage_cut_short_below_its_limit",
-    "vector": "iac/local_run_runtime_check.json",
-    "set": {
-      "/stages/runtime/coverage/truncated": {
-        "value": true,
-        "limit": 0,
-        "reason": "evaluations_over_the_limit"
-      }
-    },
-    "remove": [],
-    "message": "a runtime stage that was cut short names its limit, 50000"
-  },
-  {
     "name": "runtime_stage_whose_redacted_reading_the_register_does_not_hold",
     "vector": "iac/local_run_runtime_check.json",
     "set": {
@@ -15534,6 +15477,1750 @@
       "/evidence_refs/9"
     ],
     "message": "the prowler report the runtime stage kept is an entry of the evidence register, redacted from the file the pipeline gave"
+  },
+  {
+    "name": "runtime_stage_cut_short",
+    "vector": "iac/local_run_runtime_check.json",
+    "set": {
+      "/stages/runtime/coverage/truncated": {
+        "value": true,
+        "limit": 50000,
+        "reason": "evaluations_over_the_limit"
+      },
+      "/coverage/truncated": {
+        "value": true,
+        "limit": 50000,
+        "reason": "evaluations_over_the_limit"
+      }
+    },
+    "remove": [],
+    "message": "a runtime stage is never cut short"
+  },
+  {
+    "name": "runtime_check_counting_a_resource_in_scope_other_than_the_resolutions_it_lists",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/resolutions/count": 3,
+      "/change/resolutions/files/0/count": 3
+    },
+    "remove": [],
+    "message": "a runtime stage counts the resources that resolve to its unit as its subjects in scope, and lists each"
+  },
+  {
+    "name": "runtime_check_whose_resolution_files_do_not_add_up_to_its_count",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/resolutions": {
+        "count": 3,
+        "files": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "count": 2
+          }
+        ]
+      }
+    },
+    "remove": [],
+    "message": "add up to the count the record gives"
+  },
+  {
+    "name": "runtime_check_listing_one_resolution_file_twice",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/resolutions": {
+        "count": 2,
+        "files": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "count": 1
+          },
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "remove": [],
+    "message": "lists each file of resolutions once"
+  },
+  {
+    "name": "runtime_check_counting_more_resolutions_than_a_unit_may_keep",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/resolutions": {
+        "count": 100001,
+        "files": []
+      }
+    },
+    "remove": [],
+    "message": "less than or equal to 100000"
+  },
+  {
+    "name": "runtime_check_listing_more_resolution_files_than_a_unit_may_keep",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/change/resolutions": {
+        "count": 121,
+        "files": [
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000001",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000002",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000003",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000004",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000005",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000006",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000007",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000008",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000009",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000000a",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000000b",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000000c",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000000d",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000000e",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000000f",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000010",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000011",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000012",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000013",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000014",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000015",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000016",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000017",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000018",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000019",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000001a",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000001b",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000001c",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000001d",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000001e",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000001f",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000020",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000021",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000022",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000023",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000024",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000025",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000026",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000027",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000028",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000029",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000002a",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000002b",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000002c",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000002d",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000002e",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000002f",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000030",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000031",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000032",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000033",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000034",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000035",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000036",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000037",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000038",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000039",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000003a",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000003b",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000003c",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000003d",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000003e",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000003f",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000040",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000041",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000042",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000043",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000044",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000045",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000046",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000047",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000048",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000049",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000004a",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000004b",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000004c",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000004d",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000004e",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000004f",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000050",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000051",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000052",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000053",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000054",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000055",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000056",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000057",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000058",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000059",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000005a",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000005b",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000005c",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000005d",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000005e",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000005f",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000060",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000061",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000062",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000063",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000064",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000065",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000066",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000067",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000068",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000069",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000006a",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000006b",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000006c",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000006d",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000006e",
+            "count": 1
+          },
+          {
+            "digest": "sha256:000000000000000000000000000000000000000000000000000000000000006f",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000070",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000071",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000072",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000073",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000074",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000075",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000076",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000077",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000078",
+            "count": 1
+          },
+          {
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000079",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "remove": [],
+    "message": "at most 120 items"
+  },
+  {
+    "name": "runtime_check_of_a_run_the_tool_opened_listing_a_resolution",
+    "vector": "iac/local_run_runtime_check.json",
+    "set": {
+      "/change/resolutions": {
+        "count": 1,
+        "files": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "count": 1
+          }
+        ]
+      },
+      "/evidence_refs": [
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f",
+          "media_type": "application/json",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "size_bytes": 462,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+          "media_type": "application/vnd.iltero.rego",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "size_bytes": 18409,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:3ccaff8daf4966f4f1e91aaa7c136e18b69fa35ede14cd2c969448ebdcb41d95",
+          "media_type": "application/yaml",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "size_bytes": 1295,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:119a1b17c5a3a5365f3048671707dfce857eaf77ca83215a73b969d664392006",
+          "media_type": "application/json",
+          "path": "units/database/runtime/assertions/compiled.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/compiled.json",
+          "size_bytes": 1174,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:6af3f32ba598afb86959a642908689482953892a2ba197fe401ba31101d83a58",
+          "media_type": "application/json",
+          "path": "units/database/runtime/evaluations/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/evaluations/001.json",
+          "size_bytes": 1555,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5",
+          "media_type": "application/json",
+          "path": "units/database/runtime/prowler-observations.json",
+          "redaction_policy": {
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "id": "iltero.redaction",
+            "version": "1"
+          },
+          "ref_id": "prowler-observations.json",
+          "size_bytes": 1658,
+          "source": {
+            "digest": null,
+            "name": "report.ocsf.json"
+          }
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+          "media_type": "application/json",
+          "path": "units/database/runtime/redaction-policy.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/redaction-policy.json",
+          "size_bytes": 2892,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json",
+          "path": "units/database/runtime/resolutions/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/resolutions/001.json",
+          "size_bytes": 693,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:b7af856db89320e284e88cc6e006658419797920b495c97798a32aa66e3b1f78",
+          "media_type": "application/json",
+          "path": "units/database/runtime/scanner-check-mapping.json",
+          "redaction_policy": null,
+          "ref_id": "scanner-check-mapping.json",
+          "size_bytes": 4783,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "prowler",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "media_type": "application/json",
+          "path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "redaction_policy": {
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "id": "iltero.redaction",
+            "version": "1"
+          },
+          "ref_id": "sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "size_bytes": 1095,
+          "source": {
+            "digest": null,
+            "name": "report.ocsf.json"
+          }
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:cb862c74fa97a532b7ab72ac5ffabb876d1a9c0faa82e0cd29bb20046ace6be1",
+          "media_type": "application/json",
+          "path": "units/database/runtime/unresolved-resources.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/unresolved-resources.json",
+          "size_bytes": 859,
+          "source": null
+        }
+      ],
+      "/stages/runtime/coverage/subjects_in_scope/value": 1,
+      "/coverage/subjects_in_scope/value": 1
+    },
+    "remove": [],
+    "message": "a run the tool opened was served no applied identities document, so its record lists no resolution"
+  },
+  {
+    "name": "runtime_check_listing_a_resolution_of_a_unit_served_no_applied_identities_document",
+    "vector": "iac/tracked_run_runtime_check_no_applied_identities.json",
+    "set": {
+      "/change/resolutions": {
+        "count": 1,
+        "files": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "count": 1
+          }
+        ]
+      },
+      "/evidence_refs": [
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f",
+          "media_type": "application/json",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "size_bytes": 462,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+          "media_type": "application/vnd.iltero.rego",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "size_bytes": 18409,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:3ccaff8daf4966f4f1e91aaa7c136e18b69fa35ede14cd2c969448ebdcb41d95",
+          "media_type": "application/yaml",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "size_bytes": 1295,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:10a964102b57d83384fea862c33524f3bee1f78eaf9c7f3bf21a782c2a3607a4",
+          "media_type": "application/json",
+          "path": "units/database/runtime/assertions/compiled.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/compiled.json",
+          "size_bytes": 1243,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:3b6f31b487a5c72508035c9566699c34c975fc77352011916e5e367c8f70d272",
+          "media_type": "application/vnd.openpolicyagent.bundle",
+          "path": "units/database/runtime/bundle.tar.gz",
+          "redaction_policy": null,
+          "ref_id": "runtime/bundle.tar.gz",
+          "size_bytes": 29133,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:e49115dd2cf4a557bd4a8049c50c8180016bed301d67863a49f101afd2fca356",
+          "media_type": "application/json",
+          "path": "units/database/runtime/evaluations/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/evaluations/001.json",
+          "size_bytes": 559,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5",
+          "media_type": "application/json",
+          "path": "units/database/runtime/prowler-observations.json",
+          "redaction_policy": {
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "id": "iltero.redaction",
+            "version": "1"
+          },
+          "ref_id": "prowler-observations.json",
+          "size_bytes": 1658,
+          "source": {
+            "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
+            "name": "report.ocsf.json"
+          }
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+          "media_type": "application/json",
+          "path": "units/database/runtime/redaction-policy.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/redaction-policy.json",
+          "size_bytes": 2892,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json",
+          "path": "units/database/runtime/resolutions/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/resolutions/001.json",
+          "size_bytes": 693,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:7e61d12e103c11ca260f944949eaefe16d2e3573eda60ad93e7605fbbf7dfb99",
+          "media_type": "application/json",
+          "path": "units/database/runtime/scanner-check-mapping.json",
+          "redaction_policy": null,
+          "ref_id": "scanner-check-mapping.json",
+          "size_bytes": 5154,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "prowler",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "media_type": "application/json",
+          "path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "redaction_policy": {
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "id": "iltero.redaction",
+            "version": "1"
+          },
+          "ref_id": "sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "size_bytes": 1095,
+          "source": {
+            "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
+            "name": "report.ocsf.json"
+          }
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:ea07efbad7a535300e3239b3a68f1d20d91d72ea559fd5f5ab6ff8afb088d854",
+          "media_type": "application/json",
+          "path": "units/database/runtime/unresolved-resources.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/unresolved-resources.json",
+          "size_bytes": 859,
+          "source": null
+        }
+      ],
+      "/stages/runtime/coverage/subjects_in_scope/value": 1,
+      "/coverage/subjects_in_scope/value": 1
+    },
+    "remove": [],
+    "message": "a runtime check lists resolutions only when its unit was served an applied identities document"
+  },
+  {
+    "name": "runtime_check_of_an_empty_reading_listing_a_resolution",
+    "vector": "iac/tracked_run_runtime_check_empty_reading.json",
+    "set": {
+      "/change/resolutions": {
+        "count": 1,
+        "files": [
+          {
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "count": 1
+          }
+        ]
+      },
+      "/evidence_refs": [
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7",
+          "media_type": "application/json",
+          "path": "units/database/runtime/applied-identities-database.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/applied-identities-database.json",
+          "size_bytes": 1714,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
+          "media_type": "application/json",
+          "path": "units/database/runtime/applied-identities-left-out.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/applied-identities-left-out.json",
+          "size_bytes": 923,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f",
+          "media_type": "application/json",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "size_bytes": 462,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+          "media_type": "application/vnd.iltero.rego",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "size_bytes": 18409,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:3ccaff8daf4966f4f1e91aaa7c136e18b69fa35ede14cd2c969448ebdcb41d95",
+          "media_type": "application/yaml",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "size_bytes": 1295,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:10a964102b57d83384fea862c33524f3bee1f78eaf9c7f3bf21a782c2a3607a4",
+          "media_type": "application/json",
+          "path": "units/database/runtime/assertions/compiled.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/compiled.json",
+          "size_bytes": 1243,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:3b6f31b487a5c72508035c9566699c34c975fc77352011916e5e367c8f70d272",
+          "media_type": "application/vnd.openpolicyagent.bundle",
+          "path": "units/database/runtime/bundle.tar.gz",
+          "redaction_policy": null,
+          "ref_id": "runtime/bundle.tar.gz",
+          "size_bytes": 29133,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:52d82b7060a7930b960f414fae0f8bb7f5c31866defa4a5a6b768bf50ba1d05d",
+          "media_type": "application/json",
+          "path": "units/database/runtime/evaluations/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/evaluations/001.json",
+          "size_bytes": 559,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+          "media_type": "application/json",
+          "path": "units/database/runtime/redaction-policy.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/redaction-policy.json",
+          "size_bytes": 2892,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "media_type": "application/json",
+          "path": "units/database/runtime/resolutions/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/resolutions/001.json",
+          "size_bytes": 693,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:7e61d12e103c11ca260f944949eaefe16d2e3573eda60ad93e7605fbbf7dfb99",
+          "media_type": "application/json",
+          "path": "units/database/runtime/scanner-check-mapping.json",
+          "redaction_policy": null,
+          "ref_id": "scanner-check-mapping.json",
+          "size_bytes": 5154,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "prowler",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "media_type": "application/json",
+          "path": "units/database/runtime/sha256-4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "redaction_policy": {
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "id": "iltero.redaction",
+            "version": "1"
+          },
+          "ref_id": "sha256-4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "size_bytes": 2,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:7efe29b6516d642f133273df6326ea706b0bfdc552a8225bdbbfbc61d2a0bc6f",
+          "media_type": "application/json",
+          "path": "units/database/runtime/unresolved-resources.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/unresolved-resources.json",
+          "size_bytes": 225,
+          "source": null
+        }
+      ],
+      "/stages/runtime/coverage/subjects_in_scope/value": 1,
+      "/coverage/subjects_in_scope/value": 1
+    },
+    "remove": [],
+    "message": "whose reading is empty lists no resolution, covers no account or region"
+  },
+  {
+    "name": "runtime_check_register_lacking_an_evaluation_file_the_body_lists",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {},
+    "remove": [
+      "/evidence_refs/7"
+    ],
+    "message": "the evaluation files a runtime check lists and the entries of the evidence register named as evaluation files are the same files, each by name and digest"
+  },
+  {
+    "name": "runtime_check_register_holding_an_evaluation_file_the_body_does_not_list",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/evidence_refs": [
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7",
+          "media_type": "application/json",
+          "path": "units/database/runtime/applied-identities-database.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/applied-identities-database.json",
+          "size_bytes": 1714,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
+          "media_type": "application/json",
+          "path": "units/database/runtime/applied-identities-left-out.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/applied-identities-left-out.json",
+          "size_bytes": 923,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f",
+          "media_type": "application/json",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "size_bytes": 462,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+          "media_type": "application/vnd.iltero.rego",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "size_bytes": 18409,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:3ccaff8daf4966f4f1e91aaa7c136e18b69fa35ede14cd2c969448ebdcb41d95",
+          "media_type": "application/yaml",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "size_bytes": 1295,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:10a964102b57d83384fea862c33524f3bee1f78eaf9c7f3bf21a782c2a3607a4",
+          "media_type": "application/json",
+          "path": "units/database/runtime/assertions/compiled.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/compiled.json",
+          "size_bytes": 1243,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:3b6f31b487a5c72508035c9566699c34c975fc77352011916e5e367c8f70d272",
+          "media_type": "application/vnd.openpolicyagent.bundle",
+          "path": "units/database/runtime/bundle.tar.gz",
+          "redaction_policy": null,
+          "ref_id": "runtime/bundle.tar.gz",
+          "size_bytes": 29133,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:97de8af25695fffcaf178760f05a765ef924150017390866478d7bc9b169f33d",
+          "media_type": "application/json",
+          "path": "units/database/runtime/evaluations/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/evaluations/001.json",
+          "size_bytes": 1442,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:97de8af25695fffcaf178760f05a765ef924150017390866478d7bc9b169f33d",
+          "media_type": "application/json",
+          "path": "units/database/runtime/evaluations/002.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/evaluations/002.json",
+          "size_bytes": 1442,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5",
+          "media_type": "application/json",
+          "path": "units/database/runtime/prowler-observations.json",
+          "redaction_policy": {
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "id": "iltero.redaction",
+            "version": "1"
+          },
+          "ref_id": "prowler-observations.json",
+          "size_bytes": 1658,
+          "source": {
+            "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
+            "name": "report.ocsf.json"
+          }
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+          "media_type": "application/json",
+          "path": "units/database/runtime/redaction-policy.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/redaction-policy.json",
+          "size_bytes": 2892,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:0b12d60cc2ac7f998a40021c98e36539f7aa1ff8421f5aafc082d504319f47cc",
+          "media_type": "application/json",
+          "path": "units/database/runtime/resolutions/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/resolutions/001.json",
+          "size_bytes": 693,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:7e61d12e103c11ca260f944949eaefe16d2e3573eda60ad93e7605fbbf7dfb99",
+          "media_type": "application/json",
+          "path": "units/database/runtime/scanner-check-mapping.json",
+          "redaction_policy": null,
+          "ref_id": "scanner-check-mapping.json",
+          "size_bytes": 5154,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "prowler",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "media_type": "application/json",
+          "path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "redaction_policy": {
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "id": "iltero.redaction",
+            "version": "1"
+          },
+          "ref_id": "sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "size_bytes": 1095,
+          "source": {
+            "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
+            "name": "report.ocsf.json"
+          }
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9",
+          "media_type": "application/json",
+          "path": "units/database/runtime/unresolved-resources.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/unresolved-resources.json",
+          "size_bytes": 455,
+          "source": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "the evaluation files a runtime check lists and the entries of the evidence register named as evaluation files are the same files, each by name and digest"
+  },
+  {
+    "name": "runtime_check_register_keeping_an_evaluation_file_not_as_canonical_json",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/evidence_refs/7/canonicalization": null
+    },
+    "remove": [],
+    "message": "the evaluation files of a runtime check are kept as canonical JSON (RFC8785)"
+  },
+  {
+    "name": "runtime_check_register_lacking_a_resolution_file_the_body_lists",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {},
+    "remove": [
+      "/evidence_refs/10"
+    ],
+    "message": "the resolution files a runtime check lists and the entries of the evidence register named as resolution files are the same files, each by name and digest"
+  },
+  {
+    "name": "runtime_check_register_holding_a_resolution_file_the_body_does_not_list",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/evidence_refs": [
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7",
+          "media_type": "application/json",
+          "path": "units/database/runtime/applied-identities-database.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/applied-identities-database.json",
+          "size_bytes": 1714,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
+          "media_type": "application/json",
+          "path": "units/database/runtime/applied-identities-left-out.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/applied-identities-left-out.json",
+          "size_bytes": 923,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f",
+          "media_type": "application/json",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "size_bytes": 462,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+          "media_type": "application/vnd.iltero.rego",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "size_bytes": 18409,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:3ccaff8daf4966f4f1e91aaa7c136e18b69fa35ede14cd2c969448ebdcb41d95",
+          "media_type": "application/yaml",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "size_bytes": 1295,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:10a964102b57d83384fea862c33524f3bee1f78eaf9c7f3bf21a782c2a3607a4",
+          "media_type": "application/json",
+          "path": "units/database/runtime/assertions/compiled.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/compiled.json",
+          "size_bytes": 1243,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:3b6f31b487a5c72508035c9566699c34c975fc77352011916e5e367c8f70d272",
+          "media_type": "application/vnd.openpolicyagent.bundle",
+          "path": "units/database/runtime/bundle.tar.gz",
+          "redaction_policy": null,
+          "ref_id": "runtime/bundle.tar.gz",
+          "size_bytes": 29133,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:97de8af25695fffcaf178760f05a765ef924150017390866478d7bc9b169f33d",
+          "media_type": "application/json",
+          "path": "units/database/runtime/evaluations/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/evaluations/001.json",
+          "size_bytes": 1442,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5",
+          "media_type": "application/json",
+          "path": "units/database/runtime/prowler-observations.json",
+          "redaction_policy": {
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "id": "iltero.redaction",
+            "version": "1"
+          },
+          "ref_id": "prowler-observations.json",
+          "size_bytes": 1658,
+          "source": {
+            "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
+            "name": "report.ocsf.json"
+          }
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+          "media_type": "application/json",
+          "path": "units/database/runtime/redaction-policy.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/redaction-policy.json",
+          "size_bytes": 2892,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:0b12d60cc2ac7f998a40021c98e36539f7aa1ff8421f5aafc082d504319f47cc",
+          "media_type": "application/json",
+          "path": "units/database/runtime/resolutions/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/resolutions/001.json",
+          "size_bytes": 693,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:0b12d60cc2ac7f998a40021c98e36539f7aa1ff8421f5aafc082d504319f47cc",
+          "media_type": "application/json",
+          "path": "units/database/runtime/resolutions/002.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/resolutions/002.json",
+          "size_bytes": 693,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:7e61d12e103c11ca260f944949eaefe16d2e3573eda60ad93e7605fbbf7dfb99",
+          "media_type": "application/json",
+          "path": "units/database/runtime/scanner-check-mapping.json",
+          "redaction_policy": null,
+          "ref_id": "scanner-check-mapping.json",
+          "size_bytes": 5154,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "prowler",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "media_type": "application/json",
+          "path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "redaction_policy": {
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "id": "iltero.redaction",
+            "version": "1"
+          },
+          "ref_id": "sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "size_bytes": 1095,
+          "source": {
+            "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
+            "name": "report.ocsf.json"
+          }
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9",
+          "media_type": "application/json",
+          "path": "units/database/runtime/unresolved-resources.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/unresolved-resources.json",
+          "size_bytes": 455,
+          "source": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "the resolution files a runtime check lists and the entries of the evidence register named as resolution files are the same files, each by name and digest"
+  },
+  {
+    "name": "runtime_check_register_keeping_a_resolution_file_not_as_canonical_json",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/evidence_refs/10/canonicalization": null
+    },
+    "remove": [],
+    "message": "the resolution files of a runtime check are kept as canonical JSON (RFC8785)"
   },
   {
     "name": "runtime_check_whose_unresolved_resources_document_the_register_does_not_hold",
@@ -15621,24 +17308,6 @@
     },
     "remove": [],
     "message": "a runtime stage counts the resources that resolve to its unit as its subjects in scope, and lists each"
-  },
-  {
-    "name": "runtime_check_cut_short_for_its_resolutions_with_none_listed",
-    "vector": "iac/tracked_run_runtime_check.json",
-    "set": {
-      "/stages/runtime/coverage/truncated": {
-        "value": true,
-        "limit": 50000,
-        "reason": "resolutions_over_the_limit"
-      },
-      "/coverage/truncated": {
-        "value": true,
-        "limit": 50000,
-        "reason": "resolutions_over_the_limit"
-      }
-    },
-    "remove": [],
-    "message": "a runtime stage whose resolutions were cut short lists exactly 50000 resolutions, its limit, and counts more resources in scope"
   },
   {
     "name": "runtime_stage_keeping_a_report_of_a_scanner_that_reads_the_plan",
@@ -16179,7 +17848,7 @@
       "/stages/runtime/coverage/gaps/0/kind": "not_in_the_reading"
     },
     "remove": [],
-    "message": "a runtime check lists an evaluation without a subject that was not evaluated for want of a resolved subject only when its stage lists a resource of a selected type its checks could not see, or was cut short"
+    "message": "a runtime check lists an evaluation without a subject that was not evaluated for want of a resolved subject only when its stage lists a resource of a selected type its checks could not see"
   },
   {
     "name": "runtime_check_with_a_drift_check_naming_no_reading_digests",
@@ -17162,152 +18831,6 @@
     "message": "a record lists its events and each of its stages names its events file"
   },
   {
-    "name": "runtime_check_register_lacking_a_file_the_body_lists",
-    "vector": "iac/tracked_run_runtime_check.json",
-    "set": {
-      "/evidence_refs/7/digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5",
-      "/evidence_refs/7/path": "units/database/runtime/prowler-observations.json",
-      "/evidence_refs/7/redaction_policy": {
-        "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
-        "id": "iltero.redaction",
-        "version": "1"
-      },
-      "/evidence_refs/7/ref_id": "prowler-observations.json",
-      "/evidence_refs/7/size_bytes": 1658,
-      "/evidence_refs/7/source": {
-        "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
-        "name": "report.ocsf.json"
-      },
-      "/evidence_refs/8/canonicalization": null,
-      "/evidence_refs/8/digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
-      "/evidence_refs/8/path": "units/database/runtime/redaction-policy.json",
-      "/evidence_refs/8/redaction_policy": null,
-      "/evidence_refs/8/ref_id": "runtime/redaction-policy.json",
-      "/evidence_refs/8/size_bytes": 2892,
-      "/evidence_refs/8/source": null,
-      "/evidence_refs/9/canonicalization": "RFC8785",
-      "/evidence_refs/9/digest": "sha256:7e61d12e103c11ca260f944949eaefe16d2e3573eda60ad93e7605fbbf7dfb99",
-      "/evidence_refs/9/path": "units/database/runtime/scanner-check-mapping.json",
-      "/evidence_refs/9/ref_id": "scanner-check-mapping.json",
-      "/evidence_refs/9/size_bytes": 5154,
-      "/evidence_refs/10/collector": {
-        "tool": "prowler",
-        "version": "0.1.0"
-      },
-      "/evidence_refs/10/digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-      "/evidence_refs/10/path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-      "/evidence_refs/10/redaction_policy": {
-        "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
-        "id": "iltero.redaction",
-        "version": "1"
-      },
-      "/evidence_refs/10/ref_id": "sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-      "/evidence_refs/10/size_bytes": 1095,
-      "/evidence_refs/10/source": {
-        "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
-        "name": "report.ocsf.json"
-      },
-      "/evidence_refs/11/collector": {
-        "tool": "iltero",
-        "version": "0.1.0"
-      },
-      "/evidence_refs/11/digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9",
-      "/evidence_refs/11/path": "units/database/runtime/unresolved-resources.json",
-      "/evidence_refs/11/redaction_policy": null,
-      "/evidence_refs/11/ref_id": "runtime/unresolved-resources.json",
-      "/evidence_refs/11/size_bytes": 455,
-      "/evidence_refs/11/source": null
-    },
-    "remove": [
-      "/evidence_refs/12"
-    ],
-    "message": "the evaluation files a runtime check lists and the entries of the evidence register named as evaluation files are the same files, each by name and digest"
-  },
-  {
-    "name": "runtime_check_register_holding_a_file_the_body_does_not_list",
-    "vector": "iac/tracked_run_runtime_check.json",
-    "set": {
-      "/evidence_refs/8/digest": "sha256:97de8af25695fffcaf178760f05a765ef924150017390866478d7bc9b169f33d",
-      "/evidence_refs/8/path": "units/database/runtime/evaluations/002.json",
-      "/evidence_refs/8/redaction_policy": null,
-      "/evidence_refs/8/ref_id": "runtime/evaluations/002.json",
-      "/evidence_refs/8/size_bytes": 1442,
-      "/evidence_refs/8/source": null,
-      "/evidence_refs/9/canonicalization": "RFC8785",
-      "/evidence_refs/9/digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5",
-      "/evidence_refs/9/path": "units/database/runtime/prowler-observations.json",
-      "/evidence_refs/9/redaction_policy": {
-        "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
-        "id": "iltero.redaction",
-        "version": "1"
-      },
-      "/evidence_refs/9/ref_id": "prowler-observations.json",
-      "/evidence_refs/9/size_bytes": 1658,
-      "/evidence_refs/9/source": {
-        "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
-        "name": "report.ocsf.json"
-      },
-      "/evidence_refs/10/canonicalization": null,
-      "/evidence_refs/10/digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
-      "/evidence_refs/10/path": "units/database/runtime/redaction-policy.json",
-      "/evidence_refs/10/ref_id": "runtime/redaction-policy.json",
-      "/evidence_refs/10/size_bytes": 2892,
-      "/evidence_refs/11/collector": {
-        "tool": "iltero",
-        "version": "0.1.0"
-      },
-      "/evidence_refs/11/digest": "sha256:7e61d12e103c11ca260f944949eaefe16d2e3573eda60ad93e7605fbbf7dfb99",
-      "/evidence_refs/11/path": "units/database/runtime/scanner-check-mapping.json",
-      "/evidence_refs/11/redaction_policy": null,
-      "/evidence_refs/11/ref_id": "scanner-check-mapping.json",
-      "/evidence_refs/11/size_bytes": 5154,
-      "/evidence_refs/11/source": null,
-      "/evidence_refs/12/collector": {
-        "tool": "prowler",
-        "version": "0.1.0"
-      },
-      "/evidence_refs/12/digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-      "/evidence_refs/12/path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-      "/evidence_refs/12/redaction_policy": {
-        "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
-        "id": "iltero.redaction",
-        "version": "1"
-      },
-      "/evidence_refs/12/ref_id": "sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
-      "/evidence_refs/12/size_bytes": 1095,
-      "/evidence_refs/12/source": {
-        "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
-        "name": "report.ocsf.json"
-      },
-      "/evidence_refs/-": {
-        "canonicalization": "RFC8785",
-        "collected_at": "2026-12-04T21:10:00.000Z",
-        "collector": {
-          "tool": "iltero",
-          "version": "0.1.0"
-        },
-        "digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9",
-        "media_type": "application/json",
-        "path": "units/database/runtime/unresolved-resources.json",
-        "redaction_policy": null,
-        "ref_id": "runtime/unresolved-resources.json",
-        "size_bytes": 455,
-        "source": null
-      }
-    },
-    "remove": [],
-    "message": "the evaluation files a runtime check lists and the entries of the evidence register named as evaluation files are the same files, each by name and digest"
-  },
-  {
-    "name": "runtime_check_register_keeping_an_evaluation_file_not_as_canonical_json",
-    "vector": "iac/tracked_run_runtime_check.json",
-    "set": {
-      "/evidence_refs/7/canonicalization": null
-    },
-    "remove": [],
-    "message": "the evaluation files of a runtime check are kept as canonical JSON (RFC8785)"
-  },
-  {
     "name": "record_that_is_not_a_runtime_checks_naming_an_evaluation_file_in_its_register",
     "vector": "iac/tracked_run.json",
     "set": {
@@ -17626,36 +19149,6 @@
     },
     "remove": [],
     "message": "a check a scanner decided has no evaluation that no evaluator ran for"
-  },
-  {
-    "name": "runtime_check_listing_an_evaluation_about_a_resource_the_record_does_not_resolve",
-    "vector": "iac/tracked_run_runtime_check_failed_and_missed_instance.json",
-    "set": {
-      "/change/evaluations/failed_or_undecided/0/subject/identities/0/value": "aws_db_instance.other",
-      "/change/evaluations/failed_or_undecided/0/subject/key": "sha256:a663397d6de70c04ec7a6bc45c87fb857f000d2371dbb5c7a1f549d568f1f7ae"
-    },
-    "remove": [],
-    "message": "an evaluation of a runtime stage is about a resource a resolution of the record names, with the address that resolution gives and its cloud identity"
-  },
-  {
-    "name": "runtime_check_of_a_run_the_tool_opened_listing_an_evaluation_about_a_resource_a_unit_resolves",
-    "vector": "iac/local_run_runtime_check.json",
-    "set": {
-      "/change/evaluations/failed_or_undecided/0/subject": {
-        "identities": [
-          {
-            "scheme": "terraform_address",
-            "value": "aws_db_instance.fails",
-            "scope": {
-              "unit": "database"
-            }
-          }
-        ],
-        "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
-      }
-    },
-    "remove": [],
-    "message": "an evaluation of a runtime stage of a run that resolves no resource is about a resource only the cloud knows, by its cloud identity, and is not evaluated for want of a subject"
   },
   {
     "name": "runtime_check_listing_the_same_evaluation_twice",

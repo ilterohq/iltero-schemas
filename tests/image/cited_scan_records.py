@@ -180,6 +180,7 @@ def deploy_files(*, inputs: dict[str, bytes] | None = None, **changed: dict[str,
         "vulnerability_database_metadata": {},
         "image_indexes": {},
         "evaluation_files": {},
+        "resolution_files": {},
     }
     return KeptFiles(**{**kept, **changed})
 

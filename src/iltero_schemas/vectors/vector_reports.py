@@ -9,9 +9,10 @@ record is a vector may name its statement as ``"run_statement": {"vector": "<cha
 statement of ``vectors/run_statements`` of that record, or ``"operator_trust_file": true``, for a reader also given the
 sample operator's trust file ``signing_keys/operator.json``, whose trust set is then the keys of
 ``signing_keys/development.json`` and that file. A source that names ``"without_evaluation_files": true`` is read
-without the files of the evaluations of its runtime check, which were not given. Every report is written at
-``REPORT_VERIFIED_AT`` by version ``REPORT_VERIFIER_VERSION`` of the verifier. The reader's trust set is the vectors'
-development keys (``run_statement_vector_keys``, or the trust set a case names), and the trust data it holds is that of
+without the files of the evaluations of its runtime check, which were not given; ``"without_resolution_files": true``
+does the same for the files of its resolutions. Every report is written at ``REPORT_VERIFIED_AT`` by version
+``REPORT_VERIFIER_VERSION`` of the verifier. The reader's trust set is the vectors' development keys
+(``run_statement_vector_keys``, or the trust set a case names), and the trust data it holds is that of
 ``signing_keys/development.json`` alone, the trust data the vector records name: the run statement keys are kept in a
 file of their own so that signing the statements again never changes the records.
 """
@@ -202,6 +203,11 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
         "run_statement": {"vector": "iac/tracked_run_runtime_check.json"},
         "without_evaluation_files": True,
     },
+    "iac/verification_report_tracked_run_runtime_check_without_its_resolution_files_with_its_run_statement.json": {
+        "record": {"vector": "iac/tracked_run_runtime_check.json"},
+        "run_statement": {"vector": "iac/tracked_run_runtime_check.json"},
+        "without_resolution_files": True,
+    },
     "image/verification_report_build.json": {"record": {"vector": "image/local_run_build.json"}},
     "image/verification_report_build_with_vulnerability_scans.json": {
         "record": {"vector": "image/local_run_build_scanned.json"}
@@ -294,6 +300,8 @@ def report_source(change_type: str, source: Mapping[str, Any]) -> ReportSource:
         files = reader_kept_files(document, kept_files_of(named["vector"]))
     if source.get("without_evaluation_files"):
         files = replace(files, evaluation_files={})
+    if source.get("without_resolution_files"):
+        files = replace(files, resolution_files={})
     given = source.get("run_statement")
     statement = None if given is None else (VECTORS / "run_statements" / given["vector"]).read_bytes()
     record = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})

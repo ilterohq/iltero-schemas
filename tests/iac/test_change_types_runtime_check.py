@@ -11,17 +11,18 @@ from pydantic import ValidationError
 
 from iltero_schemas.change_types import ACTIVITIES, CHANGE_TYPES, IAC_RUNTIME_CHECK, IacRuntimeCheck
 from iltero_schemas.change_types.iac.runtime_check import (
-    MAX_RUNTIME_RESOLUTIONS,
+    resolutions_of_the_unit_problem,
     runtime_cut_short_problem,
     runtime_resolutions_problem,
 )
 from iltero_schemas.models.common.assertion import Stage, TargetKind
-from iltero_schemas.models.common.car import CAR
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_OF, CHECKED_CONTENT_KIND_OF
 from iltero_schemas.models.common.checked_content import CheckedDeployedResources, checked_deployed_resources
-from iltero_schemas.models.common.coverage import RESOLUTIONS_CUT_SHORT_REASON, SubjectsInScope, Truncated
+from iltero_schemas.models.common.coverage import SubjectsInScope, Truncated
 from iltero_schemas.models.common.fields import MOST_STAGES_OF_AN_ACTIVITY
 from iltero_schemas.models.common.stages import scope_counted_from
+from iltero_schemas.models.iac.runtime_resolution_files import ListedResolutionFile, RuntimeCheckResolutions
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_reports import vector_report
@@ -113,26 +114,25 @@ def test_a_run_the_server_opened_names_the_environment_it_read_and_a_run_the_too
 NOT_CUT_SHORT = Truncated(value=False, limit=None, reason=None)
 
 
-def _cut_short(limit: int = MAX_RUNTIME_RESOLUTIONS, reason: str = RESOLUTIONS_CUT_SHORT_REASON) -> Truncated:
-    return Truncated(value=True, limit=limit, reason=reason)
-
-
-def test_a_runtime_stage_is_cut_short_only_for_its_resolutions_and_at_the_limit() -> None:
+@pytest.mark.parametrize(
+    "cut_short",
+    [
+        Truncated(value=True, limit=None, reason=None),
+        Truncated(value=True, limit=5, reason="evaluations_over_the_limit"),
+        Truncated(value=False, limit=5, reason=None),
+        Truncated(value=False, limit=None, reason="sampled"),
+    ],
+)
+def test_a_runtime_stage_is_never_cut_short(cut_short: Truncated) -> None:
     assert runtime_cut_short_problem(NOT_CUT_SHORT) is None
-    assert runtime_cut_short_problem(_cut_short()) is None
-    assert "names its limit" in str(runtime_cut_short_problem(_cut_short(limit=MAX_RUNTIME_RESOLUTIONS - 1)))
-    assert "names the reason resolutions_over_the_limit" in str(runtime_cut_short_problem(_cut_short(reason="sampled")))
-    assert "exactly when it was" in str(runtime_cut_short_problem(Truncated(value=False, limit=5, reason=None)))
+    assert runtime_cut_short_problem(cut_short) == "a runtime stage is never cut short"
 
 
-def test_a_runtime_stage_is_never_cut_short_for_its_evaluations() -> None:
-    """The evaluations are in the files the body lists, so no reason names them as cut short."""
-    for reason in ("evaluations_over_the_limit", "evaluations_and_resolutions_over_the_limit"):
-        assert runtime_cut_short_problem(_cut_short(reason=reason)) is not None
-
-
-def test_the_limit_of_a_runtime_stage_is_below_the_most_resolutions_a_record_holds() -> None:
-    assert MAX_RUNTIME_RESOLUTIONS < IacRuntimeCheck.model_fields["resolutions"].metadata[0].max_length + 1
+def test_a_record_of_a_runtime_stage_that_says_it_was_cut_short_is_refused() -> None:
+    document = _document(TRACKED)
+    document["stages"]["runtime"]["coverage"]["truncated"] = {"value": True, "limit": 2, "reason": "sampled"}
+    with pytest.raises(ValidationError, match="a runtime stage is never cut short"):
+        CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
 
 def test_a_runtime_stage_claims_its_report_of_deployed_resources_with_zero_or_many_evaluations() -> None:
@@ -219,21 +219,43 @@ def test_a_runtime_stage_in_a_record_of_a_change_that_applies_a_plan_is_refused(
         CAR.model_validate(document)
 
 
-def test_a_runtime_stage_counts_the_resources_that_resolve_to_its_unit_and_lists_each() -> None:
-    assert runtime_resolutions_problem(0, NOT_CUT_SHORT, 0) is None
-    assert "counts the resources that resolve to its unit" in str(runtime_resolutions_problem(0, NOT_CUT_SHORT, 1))
+def test_the_resolutions_counted_are_the_subjects_in_scope() -> None:
+    assert runtime_resolutions_problem(0, 0) is None
+    assert runtime_resolutions_problem(7, 7) is None
+    assert "counts the resources that resolve to its unit" in str(runtime_resolutions_problem(0, 1))
+    assert "counts the resources that resolve to its unit" in str(runtime_resolutions_problem(2, 1))
+    document = _document(TRACKED)
+    document["change"]["resolutions"]["count"] = 3
+    document["change"]["resolutions"]["files"][0]["count"] = 3
+    with pytest.raises(ValidationError, match="counts the resources that resolve to its unit"):
+        CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
 
-def test_a_runtime_stage_whose_resolutions_were_cut_short_lists_the_limit_and_counts_more() -> None:
-    cut = _cut_short()
-    assert runtime_resolutions_problem(MAX_RUNTIME_RESOLUTIONS, cut, MAX_RUNTIME_RESOLUTIONS + 1) is None
-    for listed, limit, counted in (
-        (MAX_RUNTIME_RESOLUTIONS - 1, MAX_RUNTIME_RESOLUTIONS, MAX_RUNTIME_RESOLUTIONS + 1),
-        (MAX_RUNTIME_RESOLUTIONS, MAX_RUNTIME_RESOLUTIONS - 1, MAX_RUNTIME_RESOLUTIONS + 1),
-        (MAX_RUNTIME_RESOLUTIONS, MAX_RUNTIME_RESOLUTIONS, MAX_RUNTIME_RESOLUTIONS),
-    ):
-        problem = runtime_resolutions_problem(listed, _cut_short(limit), counted)
-        assert "cut short lists exactly" in str(problem)
+def _with_listed_resolutions(name: str, **changes: Any) -> tuple[CAR, IacRuntimeCheck]:
+    """The record ``name`` with its body changed as ``changes`` say, for a rule that reads the body alone."""
+    car = CAR.model_validate(_document(name))
+    assert isinstance(car.change, IacRuntimeCheck)
+    listed = RuntimeCheckResolutions(count=1, files=[ListedResolutionFile(digest="sha256:" + "a" * 64, count=1)])
+    change = car.change.model_copy(update={"resolutions": listed, **changes})
+    return car.model_copy(update={"change": change}), change
+
+
+def test_a_run_the_tool_opened_lists_no_resolution() -> None:
+    car, body = _with_listed_resolutions(LOCAL)
+    assert "lists no resolution" in str(resolutions_of_the_unit_problem(car, body))
+    own = CAR.model_validate(_document(LOCAL))
+    assert isinstance(own.change, IacRuntimeCheck)
+    assert resolutions_of_the_unit_problem(own, own.change) is None
+
+
+def test_a_unit_without_an_applied_identities_entry_lists_no_resolution() -> None:
+    car, body = _with_listed_resolutions(TRACKED, applied_identities=[])
+    assert "only when its unit was served an applied identities document" in str(
+        resolutions_of_the_unit_problem(car, body)
+    )
+    own = CAR.model_validate(_document(TRACKED))
+    assert isinstance(own.change, IacRuntimeCheck)
+    assert resolutions_of_the_unit_problem(own, own.change) is None
 
 
 def _read(read_at: str) -> dict[str, Any]:

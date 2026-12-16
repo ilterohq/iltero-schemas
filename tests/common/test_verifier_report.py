@@ -192,22 +192,32 @@ TRACKED_RUNTIME_CHECK = {
 
 def test_a_record_whose_evaluation_files_are_not_given_is_not_decided_and_says_files_are_not_given() -> None:
     report = vector_report("iac", {**LOCAL_RUNTIME_CHECK, "without_evaluation_files": True}, verify_es256)
-    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "evaluation_files_not_given")
+    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "runtime_files_not_given")
     assert {(result.state, result.reason) for _, result in report.properties} == {
-        ("could_not_decide", "evaluation_files_not_given")
+        ("could_not_decide", "runtime_files_not_given")
     }
     for name, result in report.properties:
         sentence = result_sentence(DISPLAY_WORDS, name, result.state, result.reason).text
         assert "digest" not in sentence and "not given" in sentence
 
 
+def test_a_runtime_record_without_its_resolution_files_is_not_verified_and_says_files_are_not_given() -> None:
+    report = vector_report("iac", {**TRACKED_RUNTIME_CHECK, "without_resolution_files": True}, verify_es256)
+    assert report.run_statement is not None and report.run_statement.problems == []
+    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "runtime_files_not_given")
+    assert (report.properties.integrity.state, report.properties.integrity.reason) == (
+        "could_not_decide",
+        "runtime_files_not_given",
+    )
+
+
 def test_a_run_statement_never_lifts_a_record_whose_evaluation_files_are_not_given() -> None:
     report = vector_report("iac", {**TRACKED_RUNTIME_CHECK, "without_evaluation_files": True}, verify_es256)
     assert report.run_statement is not None and report.run_statement.problems == []
-    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "evaluation_files_not_given")
+    assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "runtime_files_not_given")
     assert (report.properties.integrity.state, report.properties.integrity.reason) == (
         "could_not_decide",
-        "evaluation_files_not_given",
+        "runtime_files_not_given",
     )
 
 
@@ -252,7 +262,7 @@ def test_a_failed_reader_check_is_never_listed_among_the_kept_file_problems() ->
 
 def test_the_kept_file_problems_name_each_evaluation_file_not_given() -> None:
     verified = _verified(report_source("iac", {**LOCAL_RUNTIME_CHECK, "without_evaluation_files": True}))
-    assert verified.report.trust_level.reason == "evaluation_files_not_given"
+    assert verified.report.trust_level.reason == "runtime_files_not_given"
     assert verified.kept_file_problems
     assert all(isinstance(what, FileNotGiven) for _, what in verified.kept_file_problems)
 
@@ -655,7 +665,7 @@ def test_a_record_without_its_evaluation_files_whose_run_statement_does_not_hold
     assert report.run_statement is not None and report.run_statement.problems
     assert report.trust_level.reason == "run_statement_does_not_hold"
     assert {(result.state, result.reason) for _, result in report.properties} == {
-        ("could_not_decide", "evaluation_files_not_given")
+        ("could_not_decide", "runtime_files_not_given")
     }
     assert report.properties.integrity.detail is not None and "not given" in report.properties.integrity.detail
 
@@ -670,19 +680,21 @@ def test_a_refused_record_without_its_evaluation_files_takes_the_refusal_as_its_
     accepting = vector_report("iac", {**TRACKED_RUNTIME_CHECK, "without_evaluation_files": True}, verify_es256)
     assert accepting.run_statement is not None
     level = _trust_level(report_source("iac", LOCAL_RUNTIME_CHECK).record, False, True, accepting.run_statement)
-    assert (level.level, level.reason) == ("self_attested", "evaluation_files_not_given")
+    assert (level.level, level.reason) == ("self_attested", "runtime_files_not_given")
 
 
 def test_a_refused_record_without_its_evaluation_files_names_the_refusal_and_the_file_in_the_integrity_detail(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    missing = [("change.evaluations.files.0", FileNotGiven(ABSENT, "sha256:" + "a" * 64))]
+    missing = [
+        ("change.evaluations.files.0", FileNotGiven(ABSENT, "sha256:" + "a" * 64, "runtime/evaluations/001.json"))
+    ]
     monkeypatch.setattr("iltero_schemas.verifier.report.kept_file_problems", lambda *arguments: missing)
     case = {"record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"}}
     report = vector_report("iac", case, verify_es256)
     assert report.trust_level.reason == "refused_by_server"
     assert {(result.state, result.reason) for _, result in report.properties} == {
-        ("could_not_decide", "evaluation_files_not_given")
+        ("could_not_decide", "runtime_files_not_given")
     }
     detail = report.properties.integrity.detail
     assert detail is not None and "refused" in detail and "change.evaluations.files.0" in detail

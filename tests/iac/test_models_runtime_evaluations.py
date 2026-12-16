@@ -16,16 +16,16 @@ from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.coverage import stage_outcome
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.numbered_files import NumberedFilesWriterFaultError
-from iltero_schemas.models.iac.runtime_evaluation_reading import check_evaluations
 from iltero_schemas.models.iac.runtime_evaluations import (
     EmptyReadingEvaluationsCheck,
     ListedEvaluationsCheck,
     cloud_value,
 )
+from iltero_schemas.models.iac.runtime_resolution_reading import read_resolutions
 from iltero_schemas.models.iac.runtime_scanner_problems import runtime_scanner_problems
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
-from tests.iac.runtime_records import events_of, keep_events, with_evaluations_of, with_events
+from tests.iac.runtime_records import checked_evaluations, events_of, keep_events, with_evaluations_of, with_events
 from tests.iac.test_models_runtime_scanner_problems import (
     LOCAL,
     TRACKED,
@@ -37,7 +37,8 @@ from tests.iac.test_models_runtime_scanner_problems import (
 
 def test_a_local_runtime_check_decides_no_assertion_about_a_resource() -> None:
     document = with_events(LOCAL)
-    assert document["change"]["resolutions"] == [] and document["change"]["applied_identities"] == []
+    assert document["change"]["resolutions"] == {"count": 0, "files": []}
+    assert document["change"]["applied_identities"] == []
     statuses = {(e["evaluation"]["status"], e["evaluation"]["status_reason"]) for e in document["events"]}
     assert statuses == {("not_evaluated", "subject_unresolved")}
     assert all(len(e["subject"]["identities"]) == 1 for e in document["events"])
@@ -243,7 +244,7 @@ def test_the_check_of_an_empty_reading_lists_nothing_for_an_evaluation_file_not_
     car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     assert isinstance(car.change, IacRuntimeCheck)
     files = dataclasses.replace(reader_kept_files(document, dict(kept_files_of(TRACKED))), evaluation_files={})
-    check = EmptyReadingEvaluationsCheck(car, car.change, files)
-    checked = check_evaluations(car, car.change, files, check)
+    check = EmptyReadingEvaluationsCheck(car, car.change, files, read_resolutions(car, car.change, files).resolutions)
+    checked = checked_evaluations(car, car.change, files, check)
     assert checked.files_read == "some_not_given"
     assert check.problems(all_seen=False) == []

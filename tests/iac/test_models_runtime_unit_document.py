@@ -19,7 +19,7 @@ from iltero_schemas.models.common.coverage_gaps import (
     WITHHELD_BY_THE_SERVER_OF_A_SELECTED_TYPE,
 )
 from iltero_schemas.models.common.evidence_status import REQUIRED_CHECKS_REASON
-from iltero_schemas.models.iac.runtime_resolutions import runtime_resolution_problems
+from iltero_schemas.models.iac.runtime_resolution_reading import runtime_resolution_problems
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.conftest import VECTORS

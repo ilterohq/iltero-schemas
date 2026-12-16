@@ -101,16 +101,11 @@ def test_a_stage_verdict_is_the_one_its_counts_give(coverage: Coverage, value: s
         ),
         (_coverage({"pass": 3, "fail": 1, "not_evaluated": 1}), "1 of 5 required checks were not evaluated"),
         (_coverage({"pass": 4, "fail": 1}, truncated=True), "the list of evaluations was cut short"),
-        (
-            _coverage({"pass": 4, "fail": 1}, truncated=True, truncated_reason="resolutions_over_the_limit"),
-            "the list of resolved resources was cut short",
-        ),
     ],
     ids=[
         "an assertion with no evaluation beside a failure",
         "a check not evaluated beside a failure",
         "a truncated list beside a failure",
-        "a runtime stage's truncated list of resolved resources beside a failure",
     ],
 )
 def test_a_required_check_not_made_gives_the_evidence_gaps_whatever_the_verdict(

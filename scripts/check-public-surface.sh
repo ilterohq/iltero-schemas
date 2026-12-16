@@ -194,7 +194,7 @@ cloud_id_patterns=(
 # identifiers. Only the prefix is removed: the ARN's resource part is still scanned. Every other account id and ARN in
 # those paths, and that account anywhere else, still fails.
 placeholder_account='111122223333'
-placeholder_paths='^src/iltero_schemas/vectors/((records|kept_files|run_statements|reports)/iac/[^/]*runtime_check[^/]*|scanner_reports/iac/prowler/.+|scanner_evidence/iac/[^/]*runtime_check/cases\.json|scanner_verdicts/iac/runtime_cases\.json|(runtime_evaluation_files|runtime_evaluation_files_invalid|numbered_files)/.+)$'
+placeholder_paths='^src/iltero_schemas/vectors/((records|kept_files|run_statements|reports)/iac/[^/]*runtime_check[^/]*|scanner_reports/iac/prowler/.+|scanner_evidence/iac/[^/]*runtime_check/cases\.json|scanner_verdicts/iac/runtime_cases\.json|(runtime_evaluation_files|runtime_evaluation_files_invalid|runtime_resolution_files|runtime_resolution_files_invalid|numbered_files)/.+)$'
 without_placeholder() {  # $1 = path; prints the file with the placeholder account and its ARNs' prefixes removed
   perl -pe "s/arn:aws[a-z-]*:[a-z0-9-]+:(?:[a-z]{2}(?:-[a-z]+)+-[0-9]{1,2})?:(?:${placeholder_account})?://g; s/(?<![0-9])${placeholder_account}(?![0-9])//g" "$1"
 }

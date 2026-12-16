@@ -93,6 +93,7 @@ KEPT = {
     "Provenance.assertion_source_digest",
     "Provenance.compiled_digest",
     "ListedEvaluationFile.digest",
+    "ListedResolutionFile.digest",
     "RuntimeCheckRow.assertion_source_digest",
     "RuntimeCheckRow.compiled_digest",
     "RuntimeSubject.key",

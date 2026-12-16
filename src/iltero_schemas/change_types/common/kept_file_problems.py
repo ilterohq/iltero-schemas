@@ -11,7 +11,7 @@ made with an IaC tool, the vulnerability scans of an image build), the project's
 keeps (``plan_digests.kept_plan_digest_problems``), the resource identities document the post-verify stage kept
 against the run and its drift check (``post_verify_identities.post_verify_identities_problems``), the cloud resources a
 runtime check read against the applied identities documents it was resolved against
-(``runtime_resolutions.runtime_resolution_problems``), the evaluated side
+(``runtime_resolution_reading.runtime_resolution_problems``), the evaluated side
 of the re-plan check against the redacted plan the plan stage kept (``replan_recount.replan_recount_problems``), the
 served bundle each stage kept against the trust set, its signature, the stage and its events
 (``kept_bundles.served_bundle_problems``), the build tool's metadata file an image build kept against its image, tag
@@ -20,9 +20,9 @@ activity (``kept_assertion_applicability.kept_assertion_applicability_problems``
 its record against the record's redaction policy (``redaction.iac.sent_documents.kept_document_redaction_problems``).
 ``kept_file_problems`` makes them all, so no reader trusts a verdict the record states, such as one whose every
 failure is excepted, without working it out again. A problem is a (where, what) pair; the one problem that has a type of
-its own is an evaluation file the record lists that is not given, whose ``what`` is a ``numbered_files.FileNotGiven``
-(``only_evaluation_files_not_given``), so a report says a file is not given, never that a digest does not match. A
-problem of another kind, however it is worded, is a failure.
+its own is a file of a runtime check (an evaluation or a resolution file) the record lists that is not given, whose
+``what`` is a ``numbered_files.FileNotGiven`` (``only_runtime_files_not_given``), so a report says a file is not given,
+never that a digest does not match. A problem of another kind, however it is worded, is a failure.
 The reader supplies the function that verifies a signature; this package holds no cryptography.
 """
 
@@ -47,7 +47,7 @@ from iltero_schemas.models.iac.plan_digests import kept_plan_digest_problems
 from iltero_schemas.models.iac.post_verify_identities import post_verify_identities_problems
 from iltero_schemas.models.iac.postponed_checks import postponed_check_problems
 from iltero_schemas.models.iac.replan_recount import replan_recount_problems
-from iltero_schemas.models.iac.runtime_resolutions import runtime_resolution_problems
+from iltero_schemas.models.iac.runtime_resolution_reading import runtime_resolution_problems
 from iltero_schemas.redaction.iac.sent_documents import kept_document_redaction_problems
 
 if TYPE_CHECKING:
@@ -100,13 +100,14 @@ def kept_file_problems(
     return list(dict.fromkeys(found))
 
 
-def only_evaluation_files_not_given(problems: Sequence[tuple[str, str]]) -> bool:
-    """Whether ``problems``, as ``kept_file_problems`` gives them, are all about evaluation files the record lists that
-    are not given, and there is at least one: then nothing the files given are changed or wrong, and what could not be
-    checked is what the missing files hold."""
+def only_runtime_files_not_given(problems: Sequence[tuple[str, str]]) -> bool:
+    """Whether ``problems``, as ``kept_file_problems`` gives them, are all about files of a runtime check (evaluation or
+    resolution files) the record lists that are not given, and there is at least one: then nothing the files given are
+    changed or wrong, and what could not be checked is what the missing files hold."""
     return bool(problems) and all(isinstance(what, FileNotGiven) for _, what in problems)
 
 
-def first_evaluation_file_not_given(problems: Sequence[tuple[str, str]]) -> tuple[str, FileNotGiven] | None:
-    """The place and the message, with the digest, of the first evaluation file not given among ``problems``."""
+def first_runtime_file_not_given(problems: Sequence[tuple[str, str]]) -> tuple[str, FileNotGiven] | None:
+    """The place and the message, with the digest and the register name, of the first runtime file not given among
+    ``problems``."""
     return next(((where, what) for where, what in problems if isinstance(what, FileNotGiven)), None)

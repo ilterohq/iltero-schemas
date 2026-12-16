@@ -63,18 +63,21 @@ ABSENT = "A file the record lists is not given."
 
 
 class FileNotGiven(str):
-    """The message of a file the record lists that is not given, with the digest the record names for it. A problem
-    whose message is a ``FileNotGiven`` is of that kind, whatever its wording; it compares equal to its text."""
+    """The message of a file the record lists that is not given, with the digest the record names for it and the name
+    the record's register gives it (``ref_id``). A problem whose message is a ``FileNotGiven`` is of that kind, whatever
+    its wording; it compares equal to its text."""
 
     digest: str
+    ref_id: str
 
-    def __new__(cls, text: str, digest: str) -> FileNotGiven:
+    def __new__(cls, text: str, digest: str, ref_id: str) -> FileNotGiven:
         found = super().__new__(cls, text)
         found.digest = digest
+        found.ref_id = ref_id
         return found
 
-    def __getnewargs__(self) -> tuple[str, str]:  # type: ignore[override]
-        return (str(self), self.digest)
+    def __getnewargs__(self) -> tuple[str, str, str]:  # type: ignore[override]
+        return (str(self), self.digest, self.ref_id)
 
 
 TOO_LARGE = "A file of the list is larger than a file of its kind may be."
@@ -411,3 +414,21 @@ def check_sequence(
         if not (full or no_room):
             problems.append(FileProblem("cut_not_by_rule", CUT_NOT_BY_RULE, place))
     return problems
+
+
+def problem_pairs(
+    problems: Sequence[FileProblem], listed: Sequence[ListedFile], where: str, ref_id_of: Callable[[int], str]
+) -> list[tuple[str, str]]:
+    """``problems`` of the files ``listed`` as (where, what) pairs: ``where`` for a problem of the list as a whole, and
+    ``where`` and the file's place counted from 0 for a problem of one file. A file not given is given as a
+    ``FileNotGiven``, with the digest the record names for it and its name in the register (``ref_id_of`` its place,
+    counted from 1)."""
+    return [
+        (
+            where if each.place is None else f"{where}.{each.place - 1}",
+            FileNotGiven(each.message, listed[each.place - 1].digest, ref_id_of(each.place))
+            if each.type == "absent" and each.place is not None
+            else each.message,
+        )
+        for each in problems
+    ]

@@ -379,6 +379,7 @@ def _scanner_evidence_files(record: dict[str, Any], folder: str) -> dict[str, An
         "vulnerability_database_metadata": {},
         "image_indexes": {},
         "evaluation_files": {},
+        "resolution_files": {},
     }
 
 

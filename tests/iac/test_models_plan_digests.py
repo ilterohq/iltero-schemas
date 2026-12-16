@@ -57,6 +57,7 @@ def _plans(name: str) -> KeptFiles:
         vulnerability_database_metadata={},
         image_indexes={},
         evaluation_files={},
+        resolution_files={},
     )
 
 

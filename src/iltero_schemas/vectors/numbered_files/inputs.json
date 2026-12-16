@@ -317,6 +317,1025 @@
       "files": null,
       "entries_in_all": null,
       "bytes_in_all": 100
+    },
+    {
+      "name": "more_files_than_a_unit_may_keep_of_resolutions_are_refused",
+      "kind": "listing",
+      "files_of": "resolutions",
+      "listed": [
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        },
+        {
+          "count": 1,
+          "size_bytes": 100
+        }
+      ],
+      "count": 121,
+      "entries_per_file": null,
+      "bytes_per_file": null,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null
+    },
+    {
+      "name": "resolution_files_larger_together_than_a_unit_may_keep_are_refused",
+      "kind": "listing",
+      "files_of": "resolutions",
+      "listed": [
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        },
+        {
+          "count": 1,
+          "size_bytes": 5242880
+        }
+      ],
+      "count": 104,
+      "entries_per_file": null,
+      "bytes_per_file": null,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null
+    },
+    {
+      "name": "resolution_files_within_the_limits_are_accepted",
+      "kind": "listing",
+      "files_of": "resolutions",
+      "listed": [
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        },
+        {
+          "count": 5000,
+          "size_bytes": 1000000
+        }
+      ],
+      "count": 100000,
+      "entries_per_file": null,
+      "bytes_per_file": null,
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null
     }
   ]
 }

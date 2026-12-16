@@ -10,9 +10,9 @@ from typing import Any
 from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
 from iltero_schemas.change_types.common.kept_assertion_applicability import kept_assertion_applicability_problems
 from iltero_schemas.change_types.common.kept_file_problems import (
-    first_evaluation_file_not_given,
+    first_runtime_file_not_given,
     kept_file_problems,
-    only_evaluation_files_not_given,
+    only_runtime_files_not_given,
 )
 from iltero_schemas.change_types.image.build import ImageBuild
 from iltero_schemas.change_types.image.kept_build_metadata import METADATA_NOT_GIVEN, kept_build_metadata_problems
@@ -77,6 +77,7 @@ def _files(case: str | None = None) -> KeptFiles:
         vulnerability_database_metadata={},
         image_indexes={},
         evaluation_files={},
+        resolution_files={},
     )
 
 
@@ -167,14 +168,14 @@ def _local_runtime_check_problems(**changes: Any) -> list[tuple[str, str]]:
 
 def test_a_record_whose_files_are_all_given_lists_no_problem_and_no_file_not_given() -> None:
     problems = _local_runtime_check_problems()
-    assert problems == [] and not only_evaluation_files_not_given(problems)
+    assert problems == [] and not only_runtime_files_not_given(problems)
 
 
 def test_an_evaluation_file_that_is_not_given_is_a_problem_of_its_own_type() -> None:
     problems = _local_runtime_check_problems(evaluation_files={})
     assert [where for where, _ in problems] == ["change.evaluations.files.0"]
     assert isinstance(problems[0][1], FileNotGiven) and problems[0][1].digest
-    assert only_evaluation_files_not_given(problems)
+    assert only_runtime_files_not_given(problems)
 
 
 def test_an_evaluation_file_that_differs_from_the_one_the_record_names_is_not_a_file_not_given() -> None:
@@ -185,19 +186,29 @@ def test_an_evaluation_file_that_differs_from_the_one_the_record_names_is_not_a_
     changed = {key: value + b" " for key, value in files.evaluation_files.items()}
     problems = _local_runtime_check_problems(evaluation_files=changed)
     assert [where for where, _ in problems] == ["change.evaluations.files.0"]
-    assert not only_evaluation_files_not_given(problems)
+    assert not only_runtime_files_not_given(problems)
 
 
 def test_a_file_not_given_beside_a_problem_of_another_kind_is_not_only_a_file_not_given() -> None:
-    assert only_evaluation_files_not_given([("a", FileNotGiven(ABSENT, "d")), ("b", FileNotGiven(ABSENT, "e"))])
-    # The type is the problem's own, not its wording.
-    assert not only_evaluation_files_not_given([("a", ABSENT)])
-    assert first_evaluation_file_not_given([("a", ABSENT), ("b", FileNotGiven(ABSENT, "e"))]) == ("b", ABSENT)
-    assert not only_evaluation_files_not_given(
-        [("a", FileNotGiven(ABSENT, "d")), ("b", "names an assertion document that is not given")]
+    assert only_runtime_files_not_given(
+        [
+            ("a", FileNotGiven(ABSENT, "d", "runtime/evaluations/001.json")),
+            ("b", FileNotGiven(ABSENT, "e", "runtime/evaluations/002.json")),
+        ]
     )
-    assert not only_evaluation_files_not_given([("a", "names an assertion document that is not given")])
-    assert not only_evaluation_files_not_given([])
+    # The type is the problem's own, not its wording.
+    assert not only_runtime_files_not_given([("a", ABSENT)])
+    assert first_runtime_file_not_given(
+        [("a", ABSENT), ("b", FileNotGiven(ABSENT, "e", "runtime/evaluations/002.json"))]
+    ) == ("b", ABSENT)
+    assert not only_runtime_files_not_given(
+        [
+            ("a", FileNotGiven(ABSENT, "d", "runtime/evaluations/001.json")),
+            ("b", "names an assertion document that is not given"),
+        ]
+    )
+    assert not only_runtime_files_not_given([("a", "names an assertion document that is not given")])
+    assert not only_runtime_files_not_given([])
 
 
 def test_a_file_not_given_beside_a_file_that_changed_is_not_only_a_file_not_given() -> None:
@@ -209,5 +220,5 @@ def test_a_file_not_given_beside_a_file_that_changed_is_not_only_a_file_not_give
     problems = kept_file_problems(car, dataclasses.replace(files, evaluation_files=given), KEYS, verify_es256)
     assert ("change.evaluations.files.0", ABSENT) in problems
     assert ("change.evaluations.files.1", NOT_THE_NAMED_FILE) in problems
-    assert not only_evaluation_files_not_given(problems)
-    assert first_evaluation_file_not_given(problems) == ("change.evaluations.files.0", ABSENT)
+    assert not only_runtime_files_not_given(problems)
+    assert first_runtime_file_not_given(problems) == ("change.evaluations.files.0", ABSENT)

@@ -210,6 +210,8 @@ def _arn(account: str) -> str:
         "src/iltero_schemas/vectors/scanner_evidence/iac/local_run_runtime_check/cases.json",
         "src/iltero_schemas/vectors/runtime_evaluation_files/tracked_run_runtime_check.json",
         "src/iltero_schemas/vectors/runtime_evaluation_files_invalid/cases.json",
+        "src/iltero_schemas/vectors/runtime_resolution_files/tracked_run_runtime_check.json",
+        "src/iltero_schemas/vectors/runtime_resolution_files_invalid/cases.json",
         "src/iltero_schemas/vectors/numbered_files/cases.json",
     ],
 )

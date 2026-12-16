@@ -17,7 +17,7 @@ case its ``inputs.json`` writes, and the sample files made from the runtime chec
   its files, and ``problems`` is what ``check_sequence`` gives, each with its ``type``, ``message`` and ``place`` (the
   place in the list, or null). A ``listing`` case gives the ``count`` of entries and ``size_bytes`` ``listed`` for each
   file and the ``count`` the record gives, with the limits it names, and ``problems`` is what ``listing_problems``
-  gives.
+  gives; a case whose ``files_of`` is ``resolutions`` lists resolution files, under their limits.
 
 The generated evaluation ``n`` is about the resource ``aws_db_instance.r<n, seven digits>`` of the unit ``app``, whose
 cloud identifier is the ARN of the database ``r<n>`` (seven digits) in ``us-east-1``, in the account AWS uses in its
@@ -57,6 +57,7 @@ from iltero_schemas.models.iac.runtime_evaluation_files import (
     evaluation_file_path,
     evaluation_files_identity,
 )
+from iltero_schemas.models.iac.runtime_resolution_files import RESOLUTION_FILES
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import remove_pointer, set_pointer
 
@@ -122,9 +123,11 @@ def sample_identity() -> dict[str, str]:
     return evaluation_files_identity(SAMPLE_RUN, SAMPLE_UNIT, SAMPLE_READING_DIGEST, SAMPLE_CHECKS_DIGEST)
 
 
-def kind_under(case: Mapping[str, Any]) -> NumberedFileKind[RuntimeEvaluation]:
-    """The kind of the evaluation files, with the limits ``case`` names (the contract's own where it names none)."""
-    limits = EVALUATION_FILES.limits
+def kind_under(case: Mapping[str, Any]) -> NumberedFileKind[Any]:
+    """The kind of the files of ``case`` (evaluation files, or resolution files when it says ``files_of`` is
+    ``resolutions``), with the limits it names (the contract's own where it names none)."""
+    base = RESOLUTION_FILES if case.get("files_of") == "resolutions" else EVALUATION_FILES
+    limits = base.limits
     changed = replace(
         limits,
         **{
@@ -139,7 +142,7 @@ def kind_under(case: Mapping[str, Any]) -> NumberedFileKind[RuntimeEvaluation]:
             if case.get(named) is not None
         },
     )
-    return replace(EVALUATION_FILES, limits=changed)
+    return replace(base, limits=changed)
 
 
 def problems_of(problems: Sequence[FileProblem]) -> list[dict[str, Any]]:

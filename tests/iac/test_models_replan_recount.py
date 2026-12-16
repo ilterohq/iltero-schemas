@@ -48,6 +48,7 @@ def _files(record: dict[str, Any], left_out: str | None = None) -> KeptFiles:
         vulnerability_database_metadata={},
         image_indexes={},
         evaluation_files={},
+        resolution_files={},
     )
 
 

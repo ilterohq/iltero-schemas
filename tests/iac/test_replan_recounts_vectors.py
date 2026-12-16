@@ -77,6 +77,7 @@ def problems_of(case: dict[str, Any]) -> list[list[str]]:
         vulnerability_database_metadata={},
         image_indexes={},
         evaluation_files={},
+        resolution_files={},
     )
     return [list(problem) for problem in replan_recount_problems(car, car.change, files)]
 

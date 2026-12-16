@@ -916,8 +916,8 @@
           "text": "A file the record cites does not match the digest the record names, or the record breaks one of its own rules, so nothing the record says about itself is taken.",
           "placeholders": []
         },
-        "evaluation_files_not_given": {
-          "text": "An evaluation file the record lists is not given, so the record is not verified, even when a run statement accepts it; a file not given may be one that would have shown a problem.",
+        "runtime_files_not_given": {
+          "text": "A runtime check's file the record lists is not given, so the record is not verified, even when a run statement accepts it; a file not given may be one that would have shown a problem.",
           "placeholders": []
         }
       }
@@ -1169,9 +1169,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so the record could not be verified; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so the record could not be verified; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         }
@@ -1214,9 +1214,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1275,9 +1275,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1384,9 +1384,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1429,9 +1429,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1547,9 +1547,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1608,9 +1608,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1693,9 +1693,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1794,9 +1794,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -1871,9 +1871,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2028,9 +2028,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2145,9 +2145,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2190,9 +2190,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2347,9 +2347,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2496,9 +2496,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2581,9 +2581,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2682,9 +2682,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2791,9 +2791,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2884,9 +2884,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -2993,9 +2993,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },
@@ -3086,9 +3086,9 @@
         },
         {
           "state": "could_not_decide",
-          "reason": "evaluation_files_not_given",
+          "reason": "runtime_files_not_given",
           "sentence": {
-            "text": "An evaluation file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
+            "text": "A runtime check's file the record lists is not given, so nothing the record says of this is taken; a file not given may be one that would have shown a problem.",
             "placeholders": []
           }
         },

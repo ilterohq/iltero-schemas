@@ -36,13 +36,13 @@ from iltero_schemas.models.common.report_trust import (
 from iltero_schemas.models.common.verification_results import PROPERTY_RESULTS
 from iltero_schemas.models.common.verification_states import BUNDLE_SIGNATURE_CHECKED as BUNDLE_SIGNATURE_CHECKED
 from iltero_schemas.models.common.verification_states import COULD_NOT_DECIDE as COULD_NOT_DECIDE
-from iltero_schemas.models.common.verification_states import EVALUATION_FILES_NOT_GIVEN as EVALUATION_FILES_NOT_GIVEN
 from iltero_schemas.models.common.verification_states import INTEGRITY_FAILED as INTEGRITY_FAILED
 from iltero_schemas.models.common.verification_states import (
     LATER_RECORD_HOLDS_THE_LATER_STAGES as LATER_RECORD_HOLDS_THE_LATER_STAGES,
 )
 from iltero_schemas.models.common.verification_states import REFUSED_BY_SERVER as REFUSED_BY_SERVER
 from iltero_schemas.models.common.verification_states import RUN_STATEMENT as RUN_STATEMENT
+from iltero_schemas.models.common.verification_states import RUNTIME_FILES_NOT_GIVEN as RUNTIME_FILES_NOT_GIVEN
 from iltero_schemas.models.common.verification_states import SERVED_PART_DIFFERS as SERVED_PART_DIFFERS
 from iltero_schemas.models.common.verification_states import VerificationState as VerificationState
 
@@ -166,11 +166,11 @@ class VerificationReport(StrictModel):
                     "when a record's integrity is not established, every other property is could_not_decide with the "
                     "reason integrity_failed"
                 )
-        elif results["integrity"] == EVALUATION_FILES_NOT_GIVEN:
-            if any(result != EVALUATION_FILES_NOT_GIVEN for result in results.values()):
+        elif results["integrity"] == RUNTIME_FILES_NOT_GIVEN:
+            if any(result != RUNTIME_FILES_NOT_GIVEN for result in results.values()):
                 raise ValueError(
-                    "when an evaluation file the record lists is not given, every property is could_not_decide with "
-                    "the reason evaluation_files_not_given"
+                    "when a file the record lists is not given, every property is could_not_decide with "
+                    "the reason runtime_files_not_given"
                 )
         else:
             for name, result in results.items():

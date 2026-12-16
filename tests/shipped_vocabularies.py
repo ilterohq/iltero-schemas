@@ -45,6 +45,7 @@ ROOTS: Final = (
     ("iltero_schemas.models.common.context", "AssuranceContext"),
     ("iltero_schemas.models.common.served_exceptions", "ServedExceptions"),
     ("iltero_schemas.models.iac.local_exceptions", "LocalExceptions"),
+    ("iltero_schemas.models.iac.runtime_resolution_files", "RuntimeResolutionFile"),
     ("iltero_schemas.models.common.run_statement", "RunStatement"),
     ("iltero_schemas.models.common.verification", "VerificationReport"),
     ("iltero_schemas.models.common.run_list", "RunListPredicate"),

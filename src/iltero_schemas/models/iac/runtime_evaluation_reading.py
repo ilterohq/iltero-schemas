@@ -8,7 +8,8 @@ together (``numbered_files.check_sequence``), and then the files against the rec
 
 * each evaluation is of a check the record has a row for, and the files give exactly the outcomes its row counts;
 * each evaluation is about a resource a resolution of the record names, as that resolution gives it
-  (``resolved_subject_check``);
+  (``resolved_subject_check``), the resolutions being those its resolution files give (``ResolutionsRead``, given to
+  ``check_evaluations``); when they are not all given, this is not checked;
 * the evaluations the record lists itself are the ones its files give first in the order of that list, and the number
   of resources that reached a result is the one the stage counts.
 
@@ -33,12 +34,12 @@ from pydantic import ValidationError
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.numbered_files import (
-    FileNotGiven,
     FileProblem,
     FileSummary,
     ListedFile,
     check_sequence,
     listing_problems,
+    problem_pairs,
     read_numbered_file,
 )
 from iltero_schemas.models.common.verdicts import NO_DECISION_STATUSES
@@ -51,6 +52,7 @@ from iltero_schemas.models.iac.runtime_evaluation_files import (
 )
 from iltero_schemas.models.iac.runtime_events import event_of
 from iltero_schemas.models.iac.runtime_listed_evaluations import ListedEvaluationsSoFar
+from iltero_schemas.models.iac.runtime_resolution_reading import ResolutionsRead
 from iltero_schemas.models.iac.runtime_resolutions import resolved_subject_check
 
 if TYPE_CHECKING:
@@ -121,17 +123,8 @@ def listed_files(car: CAR, change: IacRuntimeCheck) -> list[ListedFile]:
 
 
 def _file_problems(problems: list[FileProblem], listed: list[ListedFile]) -> list[tuple[str, str]]:
-    """The problems of the files as (where, what) pairs; a file not given is given as a ``FileNotGiven``, with the
-    digest the record names for it."""
-    return [
-        (
-            FILES_WHERE if each.place is None else f"{FILES_WHERE}.{each.place - 1}",
-            FileNotGiven(each.message, listed[each.place - 1].digest)
-            if each.type == "absent" and each.place is not None
-            else each.message,
-        )
-        for each in problems
-    ]
+    """The problems of the files as (where, what) pairs; a file not given is given as a ``FileNotGiven``."""
+    return problem_pairs(problems, listed, FILES_WHERE, evaluation_file_ref_id)
 
 
 class _EvaluationTally:
@@ -139,12 +132,19 @@ class _EvaluationTally:
     evaluations that are not their check's, the first resource no resolution names, the resources that reached a
     result, and the evaluations the record lists. It never keeps an evaluation."""
 
-    def __init__(self, car: CAR, change: IacRuntimeCheck, observer: EvaluationObserver) -> None:
+    def __init__(
+        self, car: CAR, change: IacRuntimeCheck, observer: EvaluationObserver, resolutions: ResolutionsRead
+    ) -> None:
         self._car = car
         self._change = change
         self._observer = observer
         self._rows = {row.assertion.id: row for row in change.evaluations.checks}
-        self._resolved = resolved_subject_check(change.resolutions, resolves_nothing=car.run.opened_by == "local")
+        # The resolutions are known only when every resolution file was given and holds.
+        self._resolved = (
+            resolved_subject_check(resolutions.resolutions, resolves_nothing=car.run.opened_by == "local")
+            if resolutions.files_read == "complete"
+            else None
+        )
         self.counted: Counter[tuple[str, str, str, bool]] = Counter()
         self.no_row = False
         self.not_an_evaluation: list[int] = []
@@ -180,7 +180,7 @@ class _EvaluationTally:
         except ValidationError:
             self.not_an_evaluation.append(index)
             return
-        if self.unresolved is None:
+        if self.unresolved is None and self._resolved is not None:
             try:
                 self._resolved(event)
             except ValueError as refused:
@@ -272,12 +272,14 @@ def _read_one(
 
 
 def check_evaluations(
-    car: CAR, change: IacRuntimeCheck, files: KeptFiles, observer: EvaluationObserver
+    car: CAR, change: IacRuntimeCheck, files: KeptFiles, observer: EvaluationObserver, resolutions: ResolutionsRead
 ) -> EvaluationsChecked:
     """The problems of a runtime check's evaluation files and of what they say with the record, as (where, what) pairs:
     empty exactly when the files and the record agree and every file was given (see the module docstring). Each
     evaluation is given to ``observer``, once, as the file that holds it is read; ``observer`` keeps what it needs, and
-    its own problems are complete only when the result's ``files_read`` is ``complete`` and it has no problem."""
+    its own problems are complete only when the result's ``files_read`` is ``complete`` and it has no problem.
+    ``resolutions`` is what reading the record's resolution files gave; the resources the evaluations are about are
+    checked against it only when it is ``complete``, and its own problems are not part of the result."""
     identity = _identity(car, change)
     listed = listed_files(car, change)
     # What the record lists is checked first, so no file is opened when its listed size or count is over a limit; a
@@ -285,7 +287,7 @@ def check_evaluations(
     refused = listing_problems(EVALUATION_FILES, listed, change.evaluations.count)
     if refused:
         return EvaluationsChecked(_file_problems(refused, listed), "refused")
-    reading = _EvaluationTally(car, change, observer)
+    reading = _EvaluationTally(car, change, observer, resolutions)
     read = [_read_one(files, identity, place, each, reading) for place, each in enumerate(listed, 1)]
     problems = check_sequence(EVALUATION_FILES, listed, change.evaluations.count, read)
     if problems:

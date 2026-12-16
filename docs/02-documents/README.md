@@ -42,6 +42,7 @@ with an infrastructure-as-code (IaC) tool, and `image/` for container image buil
 | `ResourceIdentities` | Each resource of a unit tied to its identifier in the cloud | iac | `models.iac.resource_identities.ResourceIdentities` |
 | `UnresolvedResources` | Resources a runtime reading could not place in a unit | iac | `models.iac.unresolved_resources.UnresolvedResources` |
 | `RuntimeEvaluations` | A numbered file of a runtime check's evaluations, kept beside its record | iac | `models.iac.runtime_evaluation_files.EVALUATION_FILES` |
+| `RuntimeResolutions` | A numbered file of the resources a runtime check's reading resolves to its unit, kept beside its record | iac | `models.iac.runtime_resolution_files.RESOLUTION_FILES` |
 | `ScannerCheckMapping` | Which scanner checks decide which assertion | iac | `models.iac.scanner_check_mapping.ScannerCheckMapping` |
 | `ScannerCheckMappingDescriptor` | How Iltero Platform serves a signed scanner check mapping | iac | `models.iac.scanner_check_mapping_descriptor.ScannerCheckMappingDescriptor` |
 | `ScannerObservations` | What a stage read from a scanner's report | iac | `models.iac.scanner_observations.ScannerObservations` |

@@ -40,6 +40,7 @@ def _problems(record: dict[str, Any], exceptions: dict[str, bytes]) -> list[tupl
         vulnerability_database_metadata={},
         image_indexes={},
         evaluation_files={},
+        resolution_files={},
     )
     return local_exception_problems(car, files)
 
@@ -163,5 +164,6 @@ def test_a_result_whose_subject_has_no_address_is_given_no_exception() -> None:
         vulnerability_database_metadata={},
         image_indexes={},
         evaluation_files={},
+        resolution_files={},
     )
     assert local_exception_problems(car.model_copy(update={"events": events}), files) == [(_at(record), NOT_GIVEN)]

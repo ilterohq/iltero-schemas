@@ -49,12 +49,16 @@ from iltero_schemas.models.iac.runtime_evaluations import (
     reading_names,
     unit_unread,
 )
+from iltero_schemas.models.iac.runtime_resolution_reading import (
+    ResolutionsRead,
+    read_resolutions,
+    reading_names_problems,
+)
 from iltero_schemas.models.iac.runtime_resolutions import (
     KeptApplied,
     RuntimeResolution,
     TypedResolution,
     kept_applied,
-    reading_names_problems,
     selected_resolutions,
     typed_resolutions,
 )
@@ -295,22 +299,32 @@ class ScannerEvaluationsCheck:
 
 
 def reading_resource_problems(
-    car: CAR, change: IacRuntimeCheck, files: KeptFiles, applied: KeptApplied | None, reading: ProwlerReading
+    car: CAR,
+    change: IacRuntimeCheck,
+    files: KeptFiles,
+    applied: KeptApplied | None,
+    reading: ProwlerReading,
+    resolutions: Sequence[RuntimeResolution],
 ) -> Problems:
     """What the record lists that is not what the reading names, and each name that is no identifier of its provider."""
     try:
         named = [read_identity_named(reading.covers.provider, arn) for arn in reading.resource_arns]
     except ValidationError:
         return [("the reading", "names a resource that is no identifier of its cloud provider")]
-    return reading_names_problems(car, change, files, applied, named)
+    return reading_names_problems(car, change, files, applied, named, resolutions)
 
 
 def _scanner_check(
-    car: CAR, change: IacRuntimeCheck, files: KeptFiles, scanners: Scanners, problems: Problems
+    car: CAR,
+    change: IacRuntimeCheck,
+    files: KeptFiles,
+    scanners: Scanners,
+    resolved: ResolutionsRead,
+    problems: Problems,
 ) -> ScannerEvaluationsCheck | None:
     """The check of the stage's evaluations against the report it kept, or None when the kept files do not give what it
     needs; ``problems`` gets what is wrong with them, and the problems of the reading that do not depend on the
-    evaluations."""
+    evaluations. What needs every resolution is checked only when the resolution files were all given and hold."""
     mappings = kept_mappings(scanners, files, WHERE, problems)
     if len(mappings) != len(scanners.scanner_check_mappings):
         return None
@@ -336,10 +350,9 @@ def _scanner_check(
     # The applied identities documents are read again by ``runtime_resolution_problems``: the record's kept-file checks
     # run it apart from this one, each from the files alone, so neither is handed the other's read.
     applied = kept_applied(change, files)
-    problems += [
-        *reading_problems(change, reading),
-        *reading_resource_problems(car, change, files, applied, reading),
-    ]
+    problems += reading_problems(change, reading)
+    if resolved.files_read == "complete":
+        problems += reading_resource_problems(car, change, files, applied, reading, resolved.resolutions)
     shared = _SharedFacts(
         car,
         change,
@@ -348,31 +361,43 @@ def _scanner_check(
         by_digest,
         observed,
         unit_unread(car, change, applied, reading_names(reading)),
-        typed_resolutions(change.resolutions),
+        typed_resolutions(resolved.resolutions),
     )
     return ScannerEvaluationsCheck(shared, mappings, report)
 
 
 def runtime_scanner_problems(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> Problems:
     """Every way a runtime check's record does not follow from the report it kept, as (where, what) pairs (see the
-    module docstring). Call only on a record whose structure holds (``check_structure``). The evaluation files are read
-    once, one at a time (``check_evaluations``), and each evaluation is compared as it is read."""
+    module docstring). Call only on a record whose structure holds (``check_structure``). The resolution files are read
+    first and the evaluation files after them, each once, one file at a time (``read_resolutions``,
+    ``check_evaluations``), and each evaluation is compared as it is read. What needs every resolution is checked only
+    when they are all given and hold."""
     stage = car.stages[Stage.RUNTIME]
     scanners = stage.scanners
+    resolved = read_resolutions(car, change, files)
+    complete = resolved.files_read == "complete"
     if scanners is None:
         # Only an empty reading keeps no scanner report: it has no observation to follow from, and no mapping.
         if stage.redaction.input.digest != EMPTY_READING_DIGEST:
-            checked = check_evaluations(car, change, files, IgnoreEvaluations())
-            return [*checked.problems, (WHERE, "is missing although the reading is not empty")]
-        empty_check = EmptyReadingEvaluationsCheck(car, change, files)
-        checked = check_evaluations(car, change, files, empty_check)
+            checked = check_evaluations(car, change, files, IgnoreEvaluations(), resolved)
+            missing = (WHERE, "is missing although the reading is not empty")
+            return list(dict.fromkeys([*resolved.problems, *checked.problems, missing]))
+        if not complete:
+            checked = check_evaluations(car, change, files, IgnoreEvaluations(), resolved)
+            return list(dict.fromkeys([*resolved.problems, *checked.problems]))
+        empty_check = EmptyReadingEvaluationsCheck(car, change, files, resolved.resolutions)
+        checked = check_evaluations(car, change, files, empty_check, resolved)
         if checked.files_read == "refused" or (checked.files_read == "complete" and checked.problems):
             return checked.problems
         return [*checked.problems, *empty_check.problems(all_seen=checked.files_read == "complete")]
     # The problems of the evaluation files come first; what does not need the evaluations is checked all the same.
     others: Problems = []
-    check = _scanner_check(car, change, files, scanners, others)
-    checked = check_evaluations(car, change, files, check or IgnoreEvaluations())
+    check = _scanner_check(car, change, files, scanners, resolved, others)
+    if not complete:
+        # What needs every resolution cannot be compared: the evaluations are only counted.
+        checked = check_evaluations(car, change, files, IgnoreEvaluations(), resolved)
+        return list(dict.fromkeys([*resolved.problems, *checked.problems, *others]))
+    checked = check_evaluations(car, change, files, check or IgnoreEvaluations(), resolved)
     if check is None or checked.files_read == "refused" or (checked.files_read == "complete" and checked.problems):
         return [*checked.problems, *others]
     return [*checked.problems, *others, *check.problems(all_seen=checked.files_read == "complete")]

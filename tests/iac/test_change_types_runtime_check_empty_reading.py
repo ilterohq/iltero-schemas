@@ -25,6 +25,7 @@ from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.conftest import VECTORS
 from tests.iac.runtime_records import keep_events, with_events
+from tests.register_order import list_register_in_order
 
 TRACKED = "iac/tracked_run_runtime_check"
 LOCAL = "iac/local_run_runtime_check"
@@ -101,15 +102,24 @@ def test_the_time_rule_is_checked_after_the_empty_reading_rule() -> None:
 def test_an_empty_reading_lists_no_resolution_and_covers_nothing() -> None:
     covered = _changed(TRACKED_EMPTY, **{"change.reading_covers": _document(TRACKED)["change"]["reading_covers"]})
     _refused(covered, EMPTY_RULE)
-    resolution = _document(TRACKED)["change"]["resolutions"][0]
     listed = _changed(
         TRACKED_EMPTY,
         **{
-            "change.resolutions": [resolution],
+            "change.resolutions": {"count": 1, "files": [{"digest": "sha256:" + "a" * 64, "count": 1}]},
             "stages.runtime.coverage.subjects_in_scope.value": 1,
             "coverage.subjects_in_scope.value": 1,
         },
     )
+    template = next(ref for ref in listed["evidence_refs"] if ref["ref_id"].startswith("runtime/evaluations/"))
+    listed["evidence_refs"].append(
+        {
+            **template,
+            "digest": "sha256:" + "a" * 64,
+            "path": f"units/{listed['unit']}/runtime/resolutions/001.json",
+            "ref_id": "runtime/resolutions/001.json",
+        }
+    )
+    list_register_in_order(listed)
     _refused(listed, EMPTY_RULE)
 
 

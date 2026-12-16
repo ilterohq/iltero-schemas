@@ -36,6 +36,7 @@ DOCUMENT_KINDS = frozenset(
         "PolicySource",
         "ResourceIdentities",
         "RuntimeEvaluations",
+        "RuntimeResolutions",
         "ScannerObservations",
         "ServedExceptions",
         "TechnicalAssertion",

@@ -34,7 +34,6 @@ from typing import TYPE_CHECKING, Protocol
 from pydantic import ValidationError
 
 from iltero_schemas.models.common.assertion import Stage, Target
-from iltero_schemas.models.common.coverage import RESOLUTIONS_CUT_SHORT_REASON
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.kept_assertions import ASSERTION_NOT_GIVEN, kept_target
 from iltero_schemas.models.common.subjects import CLOUD_IDENTITY_SCHEMES
@@ -47,6 +46,7 @@ from iltero_schemas.models.iac.runtime_resolutions import (
     NOTHING_SELECTED,
     SUBJECT_UNRESOLVED,
     KeptApplied,
+    RuntimeResolution,
     TypedResolution,
     kept_applied,
     named_of_a_selected_type,
@@ -164,20 +164,13 @@ def unit_unread(
     """What the unit's applied identities document leaves unseen by the stage's checks (``unread_entries``), given the
     identities ``named`` the reading names, one entry for each tool, provider and resource type, since an assertion
     selects by type alone; None when the files do not say: a run the tool opened has none, a document
-    is not given (``applied`` is None), or the stage lists only some of its resolutions, so what the reading did not
-    name is unknown."""
-    cut_short = car.stages[Stage.RUNTIME].coverage.truncated
+    is not given (``applied`` is None)."""
     unit_document = (
         None
         if applied is None or named is None
         else next((d for d in applied.documents if d.entry.unit == car.unit), None)
     )
-    if (
-        applied is None
-        or named is None
-        or unit_document is None
-        or (cut_short.value and cut_short.reason == RESOLUTIONS_CUT_SHORT_REASON)
-    ):
+    if applied is None or named is None or unit_document is None:
         return None
     kinds = {
         (entry.tool, entry.provider, entry.resource_type): entry
@@ -269,12 +262,14 @@ class EmptyReadingEvaluationsCheck:
     keeps no report and no mapping, so every assertion is one no mapping decides, and none selects a resource the
     reading names. Evaluations are given to ``see`` one at a time."""
 
-    def __init__(self, car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> None:
+    def __init__(
+        self, car: CAR, change: IacRuntimeCheck, files: KeptFiles, resolutions: Sequence[RuntimeResolution]
+    ) -> None:
         self._car = car
         self._change = change
         self._files = files
         self._unread = unit_unread(car, change, kept_applied(change, files), set())
-        self._typed = typed_resolutions(change.resolutions)
+        self._typed = typed_resolutions(resolutions)
         self._by_assertion: dict[tuple[str, str, str], AssertionCheck] = {}
 
     def see(self, index: int, event: AssuranceEvent) -> None:

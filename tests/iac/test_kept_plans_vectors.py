@@ -62,6 +62,7 @@ def test_the_kept_plan_check_lists_the_problems_each_case_names(case: dict[str, 
         vulnerability_database_metadata={},
         image_indexes={},
         evaluation_files={},
+        resolution_files={},
     )
     assert [list(problem) for problem in kept_plan_digest_problems(car, car.change, files)] == case["problems"]
 

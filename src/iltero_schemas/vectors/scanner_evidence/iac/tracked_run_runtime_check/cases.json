@@ -108,7 +108,10 @@
             ]
           }
         ],
-        "resolutions": [],
+        "resolutions": {
+          "count": 0,
+          "files": []
+        },
         "unresolved_resources_digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9",
         "evaluations": {
           "checks": [],
@@ -799,23 +802,15 @@
             ]
           }
         ],
-        "resolutions": [
-          {
-            "identity": {
-              "provider": "aws",
-              "scheme": "aws_arn",
-              "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
-            },
-            "resolution": {
-              "address": "aws_db_instance.passes",
-              "bound_at": "2026-12-03T10:00:00.000Z",
-              "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
-              "outcome": "matched_by_identifier",
-              "tool": "terraform",
-              "unit": "database"
+        "resolutions": {
+          "count": 1,
+          "files": [
+            {
+              "digest": "sha256:e0e06ff70822fc216528c26ed308decfa478224e14dec45107a75db1419788ae",
+              "count": 1
             }
-          }
-        ],
+          ]
+        },
         "unresolved_resources_digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9",
         "evaluations": {
           "checks": [
@@ -1414,6 +1409,21 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
+          "digest": "sha256:0b12d60cc2ac7f998a40021c98e36539f7aa1ff8421f5aafc082d504319f47cc",
+          "media_type": "application/json",
+          "path": "units/database/runtime/resolutions/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/resolutions/001.json",
+          "size_bytes": 693,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
           "digest": "sha256:7e61d12e103c11ca260f944949eaefe16d2e3573eda60ad93e7605fbbf7dfb99",
           "media_type": "application/json",
           "path": "units/database/runtime/scanner-check-mapping.json",
@@ -1499,6 +1509,21 @@
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
         "sha256:a63e0ec74f4fc50eb3af408fc906e9c5a9efef3ce23479bedc8cb33012285bf6"
+      ],
+      [
+        "units/database/runtime/resolutions/001.json",
+        "/resolutions",
+        [
+          {
+            "address": "aws_db_instance.passes",
+            "identity": {
+              "provider": "aws",
+              "scheme": "aws_arn",
+              "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+            },
+            "tool": "terraform"
+          }
+        ]
       ]
     ]
   },
@@ -1597,53 +1622,15 @@
             ]
           }
         ],
-        "resolutions": [
-          {
-            "identity": {
-              "provider": "aws",
-              "scheme": "aws_arn",
-              "value": "arn:aws:ec2:us-east-1:111122223333:security-group/sg-00d257e460e4990ea"
-            },
-            "resolution": {
-              "address": "aws_security_group.database",
-              "bound_at": "2026-12-03T10:00:00.000Z",
-              "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
-              "outcome": "matched_by_identifier",
-              "tool": "terraform",
-              "unit": "database"
+        "resolutions": {
+          "count": 3,
+          "files": [
+            {
+              "digest": "sha256:45ee5ddb46169228f804ee3a70125baebdc8a8953935184faeaab85d62cc3b07",
+              "count": 3
             }
-          },
-          {
-            "identity": {
-              "provider": "aws",
-              "scheme": "aws_arn",
-              "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
-            },
-            "resolution": {
-              "address": "aws_db_instance.fails",
-              "bound_at": "2026-12-03T10:00:00.000Z",
-              "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
-              "outcome": "matched_by_identifier",
-              "tool": "terraform",
-              "unit": "database"
-            }
-          },
-          {
-            "identity": {
-              "provider": "aws",
-              "scheme": "aws_arn",
-              "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
-            },
-            "resolution": {
-              "address": "aws_db_instance.passes",
-              "bound_at": "2026-12-03T10:00:00.000Z",
-              "bound_by_run": "4f19aa6d-83c3-59e0-917f-d41441a8c3d8",
-              "outcome": "matched_by_identifier",
-              "tool": "terraform",
-              "unit": "database"
-            }
-          }
-        ],
+          ]
+        },
         "unresolved_resources_digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9",
         "evaluations": {
           "checks": [
@@ -2112,7 +2099,233 @@
             "stage": null
           }
         }
-      }
+      },
+      "/evidence_refs": [
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:cf1bd38caab7bd0d6e53bbd5b7901cfc9b80b6e7c95d024f6dff8c2991c306e7",
+          "media_type": "application/json",
+          "path": "units/database/runtime/applied-identities-database.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/applied-identities-database.json",
+          "size_bytes": 1714,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:64ffa8c24b1ec6a4a778cb1498f9f28894cb1a8dc5f427a6ce7015fefa2a61b3",
+          "media_type": "application/json",
+          "path": "units/database/runtime/applied-identities-left-out.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/applied-identities-left-out.json",
+          "size_bytes": 923,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f",
+          "media_type": "application/json",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.ast.json",
+          "size_bytes": 462,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8",
+          "media_type": "application/vnd.iltero.rego",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.rego",
+          "size_bytes": 18409,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:3ccaff8daf4966f4f1e91aaa7c136e18b69fa35ede14cd2c969448ebdcb41d95",
+          "media_type": "application/yaml",
+          "path": "units/database/runtime/assertions/ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0.yaml",
+          "size_bytes": 1295,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:10a964102b57d83384fea862c33524f3bee1f78eaf9c7f3bf21a782c2a3607a4",
+          "media_type": "application/json",
+          "path": "units/database/runtime/assertions/compiled.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/compiled.json",
+          "size_bytes": 1243,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:3b6f31b487a5c72508035c9566699c34c975fc77352011916e5e367c8f70d272",
+          "media_type": "application/vnd.openpolicyagent.bundle",
+          "path": "units/database/runtime/bundle.tar.gz",
+          "redaction_policy": null,
+          "ref_id": "runtime/bundle.tar.gz",
+          "size_bytes": 29133,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:97de8af25695fffcaf178760f05a765ef924150017390866478d7bc9b169f33d",
+          "media_type": "application/json",
+          "path": "units/database/runtime/evaluations/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/evaluations/001.json",
+          "size_bytes": 1442,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:5ff8f65beccfc9f85ca5fe7763c72523b794e9fbd900bf1fc770866df87554c5",
+          "media_type": "application/json",
+          "path": "units/database/runtime/prowler-observations.json",
+          "redaction_policy": {
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "id": "iltero.redaction",
+            "version": "1"
+          },
+          "ref_id": "prowler-observations.json",
+          "size_bytes": 1658,
+          "source": {
+            "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
+            "name": "report.ocsf.json"
+          }
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+          "media_type": "application/json",
+          "path": "units/database/runtime/redaction-policy.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/redaction-policy.json",
+          "size_bytes": 2892,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:0b12d60cc2ac7f998a40021c98e36539f7aa1ff8421f5aafc082d504319f47cc",
+          "media_type": "application/json",
+          "path": "units/database/runtime/resolutions/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/resolutions/001.json",
+          "size_bytes": 693,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:7e61d12e103c11ca260f944949eaefe16d2e3573eda60ad93e7605fbbf7dfb99",
+          "media_type": "application/json",
+          "path": "units/database/runtime/scanner-check-mapping.json",
+          "redaction_policy": null,
+          "ref_id": "scanner-check-mapping.json",
+          "size_bytes": 5154,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "prowler",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "media_type": "application/json",
+          "path": "units/database/runtime/sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "redaction_policy": {
+            "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
+            "id": "iltero.redaction",
+            "version": "1"
+          },
+          "ref_id": "sha256-9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+          "size_bytes": 1095,
+          "source": {
+            "digest": "hmac-sha256:ca20c4bf65a8b37adca521b66cf80a6ff2836df21cbff83d9e0e308309512f12",
+            "name": "report.ocsf.json"
+          }
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:7402d26d0db2f82518f0798d6558bc970c406131eea88ccb8a52e2752651e8a9",
+          "media_type": "application/json",
+          "path": "units/database/runtime/unresolved-resources.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/unresolved-resources.json",
+          "size_bytes": 455,
+          "source": null
+        }
+      ]
     },
     "edit_file": [
       [
@@ -2181,6 +2394,39 @@
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
         "sha256:a63e0ec74f4fc50eb3af408fc906e9c5a9efef3ce23479bedc8cb33012285bf6"
+      ],
+      [
+        "units/database/runtime/resolutions/001.json",
+        "/resolutions",
+        [
+          {
+            "address": "aws_security_group.database",
+            "identity": {
+              "provider": "aws",
+              "scheme": "aws_arn",
+              "value": "arn:aws:ec2:us-east-1:111122223333:security-group/sg-00d257e460e4990ea"
+            },
+            "tool": "terraform"
+          },
+          {
+            "address": "aws_db_instance.fails",
+            "identity": {
+              "provider": "aws",
+              "scheme": "aws_arn",
+              "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+            },
+            "tool": "terraform"
+          },
+          {
+            "address": "aws_db_instance.passes",
+            "identity": {
+              "provider": "aws",
+              "scheme": "aws_arn",
+              "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+            },
+            "tool": "terraform"
+          }
+        ]
       ]
     ]
   },
@@ -2885,6 +3131,21 @@
           "redaction_policy": null,
           "ref_id": "runtime/redaction-policy.json",
           "size_bytes": 2892,
+          "source": null
+        },
+        {
+          "canonicalization": "RFC8785",
+          "collected_at": "2026-12-04T21:10:00.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:0b12d60cc2ac7f998a40021c98e36539f7aa1ff8421f5aafc082d504319f47cc",
+          "media_type": "application/json",
+          "path": "units/database/runtime/resolutions/001.json",
+          "redaction_policy": null,
+          "ref_id": "runtime/resolutions/001.json",
+          "size_bytes": 693,
           "source": null
         },
         {
@@ -4443,6 +4704,156 @@
       [
         "evaluations.1.provenance.evaluator",
         "names an evaluator, although no scanner check mapping decides the assertion"
+      ]
+    ]
+  },
+  {
+    "name": "a_resource_resolved_twice_in_the_resolution_files",
+    "set_record": {
+      "/change/resolutions/files/0/digest": "sha256:5be25fd7d8ac425e6d85e0c736b3f6cda024641fd44f0a3a052544dba2680478"
+    },
+    "edit_file": [
+      [
+        "units/database/runtime/resolutions/001.json",
+        "/resolutions/1/address",
+        "aws_db_instance.fails"
+      ]
+    ],
+    "problems": [
+      [
+        "resolutions.1",
+        "is of a resource of the unit's configuration that an earlier resolution is of too"
+      ],
+      [
+        "resolutions.1",
+        "is not what resolving its identity against the applied identities documents gives"
+      ]
+    ]
+  },
+  {
+    "name": "a_resolution_of_a_resource_the_applied_identities_do_not_bind_to_the_unit",
+    "set_record": {
+      "/change/resolutions/files/0/digest": "sha256:0fb491491c4cf363b6de6e5a707e1a9d43ca3597ed1f8e7cb9a60222cdb0f982"
+    },
+    "edit_file": [
+      [
+        "units/database/runtime/resolutions/001.json",
+        "/resolutions/0/address",
+        "aws_db_instance.other"
+      ]
+    ],
+    "problems": [
+      [
+        "resolutions.0",
+        "is not what resolving its identity against the applied identities documents gives"
+      ]
+    ]
+  },
+  {
+    "name": "runtime_check_listing_an_evaluation_about_a_resource_the_record_does_not_resolve",
+    "set_record": {
+      "/change/evaluations/files/0/digest": "sha256:26ff1a3b6fcdbe33ae86f3d6d8592e82cc8fc288ef55e555bfd1edd0805b05cd",
+      "/change/evaluations/failed_or_undecided": [
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "failed_rule_ids": [
+            "rds_instance_storage_encrypted"
+          ],
+          "result_addresses": [
+            "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+          ],
+          "status": "fail",
+          "status_reason": null,
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "database"
+                },
+                "value": "aws_db_instance.other"
+              },
+              {
+                "scheme": "aws_arn",
+                "scope": null,
+                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+              }
+            ],
+            "key": "sha256:a663397d6de70c04ec7a6bc45c87fb857f000d2371dbb5c7a1f549d568f1f7ae"
+          },
+          "undecided_rule_ids": []
+        }
+      ]
+    },
+    "edit_file": [
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+            ],
+            "status": "pass",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.passes"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+                }
+              ],
+              "key": "sha256:892a310328982baa375ee6fcf9fe21d681c6fb65130cdba68fbff4dd5e9b13fb"
+            },
+            "undecided_rule_ids": []
+          },
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [
+              "rds_instance_storage_encrypted"
+            ],
+            "result_addresses": [
+              "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+            ],
+            "status": "fail",
+            "status_reason": null,
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.other"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+                }
+              ],
+              "key": "sha256:a663397d6de70c04ec7a6bc45c87fb857f000d2371dbb5c7a1f549d568f1f7ae"
+            },
+            "undecided_rule_ids": []
+          }
+        ]
+      ]
+    ],
+    "vector": "tracked_run_runtime_check_failed_and_missed_instance",
+    "problems": [
+      [
+        "evaluations",
+        "an evaluation of a runtime stage is about a resource a resolution of the record names, with the address that resolution gives and its cloud identity"
       ]
     ]
   }

@@ -51,6 +51,7 @@ from iltero_schemas.models.common.served_exceptions import ServedExceptions
 from iltero_schemas.models.common.verification import VerificationReport
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
 from iltero_schemas.models.iac.runtime_evaluation_files import RuntimeEvaluationFile
+from iltero_schemas.models.iac.runtime_resolution_files import RuntimeResolutionFile
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.models.iac.scanner_check_mapping_descriptor import ScannerCheckMappingDescriptor
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
@@ -106,6 +107,7 @@ DOCUMENT_MODELS: dict[str, type[BaseModel]] = {
     "scanner_observations": ScannerObservations,
     "served_exceptions": ServedExceptions,
     "runtime_evaluation_files": RuntimeEvaluationFile,
+    "runtime_resolution_files": RuntimeResolutionFile,
 }
 # Every document folder but scanner check mappings and identities, and every folder of their cases, holds one subfolder
 # per change type it has documents of; events are of IaC changes only. A document folder also holds its one
@@ -342,9 +344,9 @@ def test_a_report_vector_names_its_record_by_id_and_digest(report: str, source: 
 @pytest.mark.parametrize(("report", "source"), REPORT_VECTORS.items(), ids=list(REPORT_VECTORS))
 def test_a_report_vectors_evaluator_binary_is_the_one_its_record_gives(report: str, source: dict[str, Any]) -> None:
     result = json.loads((VECTORS / "reports" / report).read_text(encoding="utf-8"))["properties"]["evaluator_binary"]
-    if source.get("without_evaluation_files"):
+    if source.get("without_evaluation_files") or source.get("without_resolution_files"):
         # A record whose files are not given decides no property.
-        assert (result["state"], result["reason"]) == ("could_not_decide", "evaluation_files_not_given")
+        assert (result["state"], result["reason"]) == ("could_not_decide", "runtime_files_not_given")
         return
     events = report_source(report.split("/")[0], source).record.events_if_listed
     assert result == evaluator_binary_result(events).model_dump(mode="json")
@@ -455,6 +457,7 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "input_event_ties",
         "served_input_parts",
         "runtime_evaluation_files_invalid",
+        "runtime_resolution_files_invalid",
         "numbered_files",
     }
     assert folders == known | set(DOCUMENT_MODELS)

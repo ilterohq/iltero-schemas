@@ -19,6 +19,7 @@ from iltero_schemas.models.common.coverage_gaps import (
 from iltero_schemas.models.common.event import AssuranceEvent, Evaluation, Provenance
 from iltero_schemas.models.common.verdicts import NO_DECISION_STATUSES
 from iltero_schemas.models.iac.runtime_check_rows import RuntimeCheckEvaluations, RuntimeCheckRow, row_counts
+from iltero_schemas.models.iac.runtime_resolution_files import RuntimeCheckResolutions
 from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 
 if TYPE_CHECKING:
@@ -33,6 +34,13 @@ def runtime_evaluations(car: CAR) -> RuntimeCheckEvaluations | None:
     if car.change.activity != IAC_RUNTIME_CHECK_ACTIVITY:
         return None
     return car.change.evaluations
+
+
+def runtime_resolutions(car: CAR) -> RuntimeCheckResolutions | None:
+    """What ``car`` says of the resolutions kept in files beside it, or None for a record of another activity."""
+    if car.change.activity != IAC_RUNTIME_CHECK_ACTIVITY:
+        return None
+    return car.change.resolutions
 
 
 def record_rows(car: CAR) -> list[RuntimeCheckRow] | None:

@@ -33,6 +33,7 @@ from iltero_schemas.models.common.numbered_files import (
     file_document,
     file_size,
     listing_problems,
+    problem_pairs,
     read_numbered_file,
     split_into_files,
 )
@@ -456,7 +457,16 @@ def test_a_refusal_for_the_writer_s_own_fault_is_a_writer_error_and_not_a_limit_
     assert not isinstance(raised.value, NumberedFilesLimitError)
 
 
-def test_the_message_of_a_file_not_given_keeps_its_digest_when_copied_or_pickled() -> None:
-    message = FileNotGiven(ABSENT, "sha256:abc")
+def test_the_message_of_a_file_not_given_keeps_its_digest_and_name_when_copied_or_pickled() -> None:
+    message = FileNotGiven(ABSENT, "sha256:abc", "runtime/resolutions/001.json")
     for again in (copy.copy(message), copy.deepcopy(message), pickle.loads(pickle.dumps(message))):  # noqa: S301
         assert isinstance(again, FileNotGiven) and again.digest == "sha256:abc" and again == ABSENT
+        assert again.ref_id == "runtime/resolutions/001.json"
+
+
+def test_a_file_not_given_carries_the_name_the_register_gives_its_file() -> None:
+    listed = [ListedFile("sha256:aaa", 1, 10), ListedFile("sha256:bbb", 1, 10)]
+    pairs = problem_pairs([FileProblem("absent", ABSENT, 2)], listed, "files", lambda place: f"part/{place:03d}.json")
+    assert [(where, what) for where, what in pairs] == [("files.1", ABSENT)]
+    given = pairs[0][1]
+    assert isinstance(given, FileNotGiven) and given.digest == "sha256:bbb" and given.ref_id == "part/002.json"

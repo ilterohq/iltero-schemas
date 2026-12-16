@@ -36,10 +36,10 @@ from iltero_schemas.models.common.run_statement import (
 from iltero_schemas.models.common.run_statement_gaps import UploadBudgetExceeded
 from iltero_schemas.models.common.verification_states import (
     BUNDLE_SIGNATURE_CHECKED,
-    EVALUATION_FILES_NOT_GIVEN,
     INTEGRITY_FAILED,
     REFUSED_BY_SERVER,
     RUN_STATEMENT,
+    RUNTIME_FILES_NOT_GIVEN,
     Result,
 )
 from iltero_schemas.statement.reasons import (
@@ -63,10 +63,10 @@ TrustLevel = Literal["policy_enforced", "self_attested"]
 # run_statement_does_not_hold: the statement given does not verify, or does not hold for this record; the report lists
 # why. integrity_failed: the record and the files it cites do not hold together, so whatever a statement says of it,
 # nothing it says of itself is taken.
-# evaluation_files_not_given: an evaluation file the record lists is not given and the run statement, if one is given,
-# accepts the record, so the record is not verified. When the files not given are the only problem and the statement
-# does not accept the record, the reason is the statement's own (refused_by_server, not_checked_by_the_server or
-# run_statement_does_not_hold).
+# runtime_files_not_given: a file of a runtime check the record lists is not given and the run statement, if one is
+# given, accepts the record, so the record is not verified. When the files not given are the only problem and the
+# statement does not accept the record, the reason is the statement's own (refused_by_server,
+# not_checked_by_the_server or run_statement_does_not_hold).
 TRUST_LEVEL_RESULTS: frozenset[tuple[TrustLevel, str]] = frozenset(
     {
         ("policy_enforced", "run_statement"),
@@ -76,7 +76,7 @@ TRUST_LEVEL_RESULTS: frozenset[tuple[TrustLevel, str]] = frozenset(
         ("self_attested", "not_checked_by_the_server"),
         ("self_attested", "run_statement_does_not_hold"),
         ("self_attested", "integrity_failed"),
-        ("self_attested", "evaluation_files_not_given"),
+        ("self_attested", "runtime_files_not_given"),
     }
 )
 # Long enough for a sentence about what a comparison found.
@@ -285,8 +285,7 @@ def trust_level_problem(
             "checked",
         ),
         (
-            integrity == EVALUATION_FILES_NOT_GIVEN
-            or (reason == "refused_by_server") == (integrity == REFUSED_BY_SERVER),
+            integrity == RUNTIME_FILES_NOT_GIVEN or (reason == "refused_by_server") == (integrity == REFUSED_BY_SERVER),
             "a record's integrity failed as refused_by_server exactly when its trust level reason is refused_by_server",
         ),
         (
@@ -294,23 +293,23 @@ def trust_level_problem(
             "a record's integrity failed on its files exactly when its trust level reason is integrity_failed",
         ),
         (
-            reason != "evaluation_files_not_given"
+            reason != "runtime_files_not_given"
             or found is None
             or (verified and found.listed_as in ACCEPTED_LISTINGS and not problems),
-            "a record whose trust level reason is evaluation_files_not_given was given no run statement, or one that "
+            "a record whose trust level reason is runtime_files_not_given was given no run statement, or one that "
             "verified, lists the record as accepted and has no problem",
         ),
         (
-            (reason == "evaluation_files_not_given")
-            or integrity != EVALUATION_FILES_NOT_GIVEN
+            (reason == "runtime_files_not_given")
+            or integrity != RUNTIME_FILES_NOT_GIVEN
             or reason in ("refused_by_server", "not_checked_by_the_server", "run_statement_does_not_hold"),
             "a record's integrity could not be decided for want of its files only when its trust level reason is "
-            "evaluation_files_not_given, or the run statement's own: refused_by_server, not_checked_by_the_server or "
+            "runtime_files_not_given, or the run statement's own: refused_by_server, not_checked_by_the_server or "
             "run_statement_does_not_hold",
         ),
         (
-            reason != "evaluation_files_not_given" or integrity == EVALUATION_FILES_NOT_GIVEN,
-            "a record whose trust level reason is evaluation_files_not_given has its integrity not decided for want of "
+            reason != "runtime_files_not_given" or integrity == RUNTIME_FILES_NOT_GIVEN,
+            "a record whose trust level reason is runtime_files_not_given has its integrity not decided for want of "
             "its files",
         ),
         (

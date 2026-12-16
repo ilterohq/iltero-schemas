@@ -266,5 +266,149 @@
         "sha256:1e9e178f1139c83ffac84795bcfd1defd830f736c0756132f4d97eee86eb4d0a"
       ]
     ]
+  },
+  {
+    "name": "runtime_check_of_a_run_the_tool_opened_listing_an_evaluation_about_a_resource_a_unit_resolves",
+    "set_record": {
+      "/change/evaluations/files/0/digest": "sha256:2d446579093781e65558cb2b73f03dee08af69a93d2b0e8bbb751d9235cb6807",
+      "/change/evaluations/failed_or_undecided": [
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "failed_rule_ids": [],
+          "result_addresses": [],
+          "status": "not_evaluated",
+          "status_reason": "subject_unresolved",
+          "subject": {
+            "identities": [
+              {
+                "scheme": "terraform_address",
+                "scope": {
+                  "unit": "database"
+                },
+                "value": "aws_db_instance.fails"
+              },
+              {
+                "scheme": "aws_arn",
+                "scope": null,
+                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+              }
+            ],
+            "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+          },
+          "undecided_rule_ids": []
+        },
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "failed_rule_ids": [],
+          "result_addresses": [],
+          "status": "not_evaluated",
+          "status_reason": "subject_unresolved",
+          "subject": {
+            "identities": [
+              {
+                "scheme": "aws_arn",
+                "scope": null,
+                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+              }
+            ],
+            "key": "sha256:7dc159151f8f40481e3411b031cd60d977669494c8c07638b146f59b6c732f2f"
+          },
+          "undecided_rule_ids": []
+        },
+        {
+          "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+          "failed_rule_ids": [],
+          "result_addresses": [],
+          "status": "not_evaluated",
+          "status_reason": "subject_unresolved",
+          "subject": {
+            "identities": [
+              {
+                "scheme": "aws_arn",
+                "scope": null,
+                "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+              }
+            ],
+            "key": "sha256:8d12480ffda18a08afb63cae2017042f4d92fdc380d98e324e3f70246972aa2e"
+          },
+          "undecided_rule_ids": []
+        }
+      ]
+    },
+    "edit_file": [
+      [
+        "units/database/runtime/evaluations/001.json",
+        "/evaluations",
+        [
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [],
+            "status": "not_evaluated",
+            "status_reason": "subject_unresolved",
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "terraform_address",
+                  "scope": {
+                    "unit": "database"
+                  },
+                  "value": "aws_db_instance.fails"
+                },
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+                }
+              ],
+              "key": "sha256:71e1c215b3f2028d6370a99e388b471a9a52c61f161b8d3dfcd72d2e39b197b6"
+            },
+            "undecided_rule_ids": []
+          },
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [],
+            "status": "not_evaluated",
+            "status_reason": "subject_unresolved",
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-unmanaged"
+                }
+              ],
+              "key": "sha256:7dc159151f8f40481e3411b031cd60d977669494c8c07638b146f59b6c732f2f"
+            },
+            "undecided_rule_ids": []
+          },
+          {
+            "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+            "failed_rule_ids": [],
+            "result_addresses": [],
+            "status": "not_evaluated",
+            "status_reason": "subject_unresolved",
+            "subject": {
+              "identities": [
+                {
+                  "scheme": "aws_arn",
+                  "scope": null,
+                  "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+                }
+              ],
+              "key": "sha256:8d12480ffda18a08afb63cae2017042f4d92fdc380d98e324e3f70246972aa2e"
+            },
+            "undecided_rule_ids": []
+          }
+        ]
+      ]
+    ],
+    "problems": [
+      [
+        "evaluations",
+        "an evaluation of a runtime stage of a run that resolves no resource is about a resource only the cloud knows, by its cloud identity, and is not evaluated for want of a subject"
+      ]
+    ]
   }
 ]

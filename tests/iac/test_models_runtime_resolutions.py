@@ -4,7 +4,6 @@ evaluations about a resource that a resolution names."""
 
 from __future__ import annotations
 
-import copy
 import json
 from typing import Any
 
@@ -14,7 +13,6 @@ from pydantic import ValidationError
 from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.canonical import canonical_bytes, digest
-from iltero_schemas.change_types.iac import runtime_check
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
 from iltero_schemas.models.common.assertion import Stage, TechnicalAssertion
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
@@ -25,14 +23,14 @@ from iltero_schemas.models.common.sent_documents import SentDocumentError, SentD
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.models.iac import runtime_resolutions
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
+from iltero_schemas.models.iac.runtime_resolution_reading import runtime_resolution_problems
 from iltero_schemas.models.iac.runtime_resolutions import (
     READ_DOCUMENT_LIMITS,
     ReadDocument,
     RuntimeResolution,
-    check_resolved_subjects,
     named_of_a_selected_type,
     read_kept_document,
-    runtime_resolution_problems,
+    resolved_subject_check,
 )
 from iltero_schemas.models.iac.scanner_reports.prowler_reading import ProwlerReading
 from iltero_schemas.models.iac.unresolved_resources import UnresolvedResources
@@ -63,7 +61,7 @@ def test_a_tampering_case_is_refused_or_reported_as_the_vector_says(case: dict[s
 def test_every_way_the_vectors_tamper_with_a_resolution_is_of_a_kind_the_check_names() -> None:
     wheres = [where for case in TAMPERING for where, _ in case.get("problems", [])]
     for named in (
-        "change.resolutions.",
+        "resolutions.",
         "the unresolved resources document, resources.",
         "stages.runtime.coverage.gaps",
         "change.applied_identities.",
@@ -88,6 +86,13 @@ RESOLUTION = RuntimeResolution.model_validate(
         },
     }
 )
+
+
+def check_resolved_subjects(events: list[Any], resolutions: list[Any], *, resolves_nothing: bool) -> None:
+    """Raise ``ValueError`` unless each of ``events`` is about a resource a resolution names."""
+    check = resolved_subject_check(resolutions, resolves_nothing=resolves_nothing)
+    for event in events:
+        check(event)
 
 
 def _event(identities: list[Identity]) -> AssuranceEvent:
@@ -287,21 +292,6 @@ def test_counts_are_not_compared_when_an_assertion_document_is_not_given() -> No
     assert problems == [
         (GAPS, "cannot be recomputed: the assertion document of an evaluation of the stage is not given")
     ]
-
-
-def test_a_stage_cut_short_for_its_resolutions_lists_none_of_the_counts(monkeypatch: pytest.MonkeyPatch) -> None:
-    # The record the vectors keep is far under the limit, so the limit is lowered to the base's own two resolutions.
-    monkeypatch.setattr(runtime_check, "MAX_RUNTIME_RESOLUTIONS", 2)
-    document = copy.deepcopy(_document(TRACKED))
-    coverage = document["stages"]["runtime"]["coverage"]
-    coverage["truncated"] = {"value": True, "limit": 2, "reason": "resolutions_over_the_limit"}
-    coverage["subjects_in_scope"]["value"] = 3
-    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
-    problems = runtime_resolution_problems(car, car.change, _files(TRACKED, document))  # type: ignore[arg-type]
-    assert [where for where, _ in problems] == [GAPS]
-    coverage["gaps"] = []
-    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
-    assert runtime_resolution_problems(car, car.change, _files(TRACKED, document)) == []  # type: ignore[arg-type]
 
 
 def _kept(path: str) -> bytes:

@@ -33,7 +33,7 @@ A record holds what was checked and how it came out. It never establishes compli
       "enforcement_mode": "enforcing",
       "events": {
         "count": 5,
-        "digest": "sha256:2839a55bf8ae9fd968059363a14cc21b770f421bbc9d5563ba40c34e609fd08c",
+        "digest": "sha256:abd263fb629c0f4ed872d544cc9094613dc46d1c6a49ffe5a5fe467e67d7a080",
         "path": "units/root/plan/events.json"
       },
       "observed_at": "2026-09-22T00:00:00.000Z",
@@ -54,7 +54,7 @@ A record holds what was checked and how it came out. It never establishes compli
 }
 ```
 
-Trimmed from `vectors/records/iac/tracked_run.json`. `…` marks a cut.
+Trimmed from `src/iltero_schemas/vectors/records/iac/tracked_run.json`. `…` marks a cut.
 
 ## Fields
 

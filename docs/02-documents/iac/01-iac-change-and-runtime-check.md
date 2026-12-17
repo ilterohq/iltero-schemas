@@ -51,7 +51,7 @@ such as Terraform, it takes one of two shapes:
 }
 ```
 
-Trimmed from `vectors/records/iac/tracked_run_post_verify.json`. `…` marks a cut.
+Trimmed from `src/iltero_schemas/vectors/records/iac/tracked_run_post_verify.json`. `…` marks a cut.
 
 | Field | Meaning |
 | --- | --- |
@@ -82,9 +82,9 @@ Trimmed from `vectors/records/iac/tracked_run_post_verify.json`. `…` marks a c
       "checks": [
         {
           "assertion": {
+            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
             "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
-            "version": "1.0.0",
-            …
+            "version": "1.0.0"
           },
           "outcomes": [
             {
@@ -120,12 +120,12 @@ Trimmed from `vectors/records/iac/tracked_run_post_verify.json`. `…` marks a c
 }
 ```
 
-Trimmed from `vectors/records/iac/tracked_run_runtime_check.json`. The reading covers a whole environment, so each
-record keeps only the resources that belong to its own unit, by count, in numbered `RuntimeResolutions` files beside
-the record (`units/<unit>/runtime/resolutions/001.json`, `002.json`, …) that the register names and
-`resolutions.files` lists by digest. A file holds, for each resource in order of its cloud identity, the identity, the
-tool and the address in the unit's configuration. The resources that belong to no unit are listed once
-for the run, in an `UnresolvedResources` document.
+Trimmed from `src/iltero_schemas/vectors/records/iac/tracked_run_runtime_check.json`. The reading covers a whole
+environment, so each record keeps only the resources that belong to its own unit, by count, in numbered
+`RuntimeResolutions` files beside the record (`units/<unit>/runtime/resolutions/001.json`, `002.json`, …) that the
+register names and `resolutions.files` lists by digest. A file holds, for each resource in order of its cloud
+identity, the identity, the tool and the address in the unit's configuration. The resources that belong to no unit are
+listed once for the run, in an `UnresolvedResources` document.
 
 A runtime stage is never cut short: the files beside the record hold every resource of the reading that resolves to
 its unit.

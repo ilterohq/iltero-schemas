@@ -7,7 +7,7 @@ a policy for Open Policy Agent (OPA), and the Iltero CLI and Iltero Platform run
 ## Example
 
 ```yaml
-# vectors/assertions/ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE.yaml
+# src/iltero_schemas/vectors/assertions/ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE.yaml
 apiVersion: iltero.com/v1
 kind: TechnicalAssertion
 metadata:

@@ -21,7 +21,7 @@ An assertion is a rule about infrastructure or a built image, written in YAML. I
 stage it is checked, and what it is about. This one says a production database is encrypted and private:
 
 ```yaml
-# vectors/assertions/ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE.yaml
+# src/iltero_schemas/vectors/assertions/ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE.yaml
 apiVersion: iltero.com/v1
 kind: TechnicalAssertion
 metadata:
@@ -59,7 +59,7 @@ The package compiles each assertion into a policy for Open Policy Agent (OPA), a
 assertion always gives the same bytes, so anyone can compile it again and compare:
 
 ```text
-# vectors/compiler/ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE.rego
+# src/iltero_schemas/vectors/compiler/ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE.rego
 package iltero.assertions["ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE"]
 
 assertion_id := "ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE"
@@ -80,8 +80,9 @@ A stage is a point in a change's life where assertions are checked:
 | `post_verify` | What runs after the deployment, read back. |
 | `runtime` | The resources deployed in one environment, read outside any change. |
 
-An IaC change uses the first four stages. An image build is checked at `plan`, and an image deploy at `pre_deploy`,
-`post_deploy` and `post_verify`. A runtime check uses `runtime` only.
+An IaC change uses the first four stages. An image build, and an external image scan of an image you did not
+build, are checked at `plan`. An image deploy is checked at `pre_deploy`, `post_deploy` and `post_verify`. A runtime
+check uses `runtime` only.
 
 At a stage, the policy reads an evaluation input: one JSON document about one subject, such as one database.
 
@@ -116,7 +117,7 @@ At a stage, the policy reads an evaluation input: one JSON document about one su
 }
 ```
 
-Trimmed from `vectors/contexts/iac/plan_resource.json`.
+Trimmed from `src/iltero_schemas/vectors/contexts/iac/plan_resource.json`.
 
 ## Get an event
 
@@ -149,8 +150,8 @@ Each evaluation gives an event: the result of one assertion about one subject, a
 }
 ```
 
-Trimmed from `vectors/events/iac/plan_pass.json`. A status is `pass`, `fail`, `unknown`, `not_applicable`,
-`not_evaluated` or `error`.
+Trimmed from `src/iltero_schemas/vectors/events/iac/plan_pass.json`. A status is `pass`, `fail`, `unknown`,
+`not_applicable`, `not_evaluated` or `error`.
 
 ## Collect the events in a record
 
@@ -178,7 +179,7 @@ the required checks came to. Its evidence status says whether the evidence behin
 }
 ```
 
-Trimmed from `vectors/records/iac/tracked_run.json`.
+Trimmed from `src/iltero_schemas/vectors/records/iac/tracked_run.json`.
 
 ## Sign the run
 

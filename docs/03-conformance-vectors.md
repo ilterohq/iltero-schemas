@@ -39,9 +39,10 @@ must happen:
 }
 ```
 
-Trimmed from `vectors/records_invalid/iac/cases.json`. `set` and `remove` use JSON Pointers (RFC 6901). Apply them
-to the base document, read it with its model, and check that the refusal's text contains `message`. A case of
-`records_integrity_failed/` gives `problems`, a list of `[where, what]` pairs, in place of `message`.
+Trimmed from `src/iltero_schemas/vectors/records_invalid/iac/cases.json`. `set` and `remove` use JSON Pointers
+(RFC 6901). Apply them to the base document, read it with its model, and check that the refusal's text contains
+`message`. A case of `records_integrity_failed/` gives `problems`, a list of `[where, what]` pairs, in place of
+`message`.
 
 ## Reproduce them
 

@@ -37,7 +37,7 @@ vendor's. It names no test reports, no attestation and no build commit.
 }
 ```
 
-Trimmed from `vectors/records/image/tracked_run_build.json`. `…` marks a cut.
+Trimmed from `src/iltero_schemas/vectors/records/image/tracked_run_build.json`. `…` marks a cut.
 
 ## Fields
 

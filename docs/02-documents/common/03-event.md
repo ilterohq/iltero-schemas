@@ -39,7 +39,7 @@ travel inside a [record](04-record.md) and in the events file each stage keeps.
 }
 ```
 
-Trimmed from `vectors/events/iac/plan_pass.json`. `…` marks a cut.
+Trimmed from `src/iltero_schemas/vectors/events/iac/plan_pass.json`. `…` marks a cut.
 
 ## Fields
 
@@ -53,7 +53,9 @@ Trimmed from `vectors/events/iac/plan_pass.json`. `…` marks a cut.
 
 A status is `pass`, `fail`, `unknown`, `not_applicable`, `not_evaluated` or `error`. A policy gives the first four;
 only the program that ran it gives `not_evaluated` and `error`. When OPA and a scanner both decide one assertion
-about one subject, their results combine, and a failure always wins.
+about one subject, their results combine into one. A result that decided something beats one that did not: `fail`
+beats `unknown`, `unknown` beats `pass`, and `pass` beats `not_applicable`. `error` and `not_evaluated` decided nothing,
+so they stand only when no evaluator decided, and `error` beats `not_evaluated`.
 
 ## Model and checks
 

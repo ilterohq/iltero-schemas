@@ -15,7 +15,7 @@ A report has no overall verdict, and never establishes compliance with a framewo
   "kind": "VerificationReport",
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:c18cd107414ef255a7874e0a80f144b9ff6cf4234b43a82b8bd38292eed255f2"
+    "digest": "sha256:c76d5451f947fca77a46ff3be82b68289f78d68746dbcf03d2fefc7f222d45fe"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -43,8 +43,9 @@ A report has no overall verdict, and never establishes compliance with a framewo
 }
 ```
 
-Trimmed from `vectors/reports/iac/verification_report_tracked_run_with_its_run_statement.json`, the report of
-`vectors/records/iac/tracked_run_deployed.json`. `…` marks a cut.
+Trimmed from
+`src/iltero_schemas/vectors/reports/iac/verification_report_tracked_run_with_its_run_statement.json`, the report of
+`src/iltero_schemas/vectors/records/iac/tracked_run_deployed.json`. `…` marks a cut.
 
 ## Fields
 

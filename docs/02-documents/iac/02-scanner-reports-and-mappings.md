@@ -45,7 +45,7 @@ documents tie each of its results to an assertion. A scanner's verdict stays the
 }
 ```
 
-Trimmed from `vectors/scanner_check_mappings/iac/payments.json`. `…` marks a cut.
+Trimmed from `src/iltero_schemas/vectors/scanner_check_mappings/iac/payments.json`. `…` marks a cut.
 
 ## Example: scanner observations
 
@@ -70,12 +70,15 @@ Trimmed from `vectors/scanner_check_mappings/iac/payments.json`. `…` marks a c
 }
 ```
 
-Trimmed from `vectors/scanner_observations/iac/rds_checkov.json`. Checkov 3.3.8 falls in the mapping's range
-`>=3,<4`, so a stage that applies the mapping above reads this failure for `ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED`.
+Trimmed from `src/iltero_schemas/vectors/scanner_observations/iac/rds_checkov.json`. Checkov 3.3.8 falls in the
+mapping's range `>=3,<4`, so a stage that applies the mapping above reads this failure for
+`ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED`.
 
 An assertion with `assert: null` has no rule of its own: only the scanner checks mapped to it decide it. A run can
-also require a scanner. When a required scanner gave no result for a check, no other evaluator's pass fills that
-gap.
+also require a scanner, or any one of a group of scanners. When at least one scanner of such a group evaluated an
+assertion about a subject, and each one that did gave no usable result (it did not run, its version is not allowed,
+or its report holds no result of the mapped checks or none at all), another evaluator's `pass` or `not_applicable`
+for that assertion and subject is dropped. A `fail` or an `unknown` still stands.
 
 ## Models and checks
 

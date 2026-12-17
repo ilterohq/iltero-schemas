@@ -1,13 +1,14 @@
 # Audit package and run list
 
 Iltero Platform signs two documents that cover many runs at once. Both are in-toto statements in a signed envelope,
-like a [run statement](05-run-statement.md).
+like a [run statement](05-run-statement.md). `iltero_schemas` reads and verifies them; it never signs them.
 
 - An **audit package** is an archive of the files gathered for an audit of one period. It holds the run statements of
-  the runs that ended in it, the records they list, and any other file Iltero Platform adds. Its signed statement
-  lists every file with its digest and size.
-- A **run list** is a signed list of the runs Iltero Platform opened for one organization that were open at some time
-  in one calendar month. Each list names the previous month's list by its digest, so a later change to a list you
+  the runs that ended in it, the records they list, the run list of each month of its period that has one, and any
+  other file Iltero Platform adds. Its signed statement lists every file with its digest and size, except the statement
+  itself, which is the archive's first file.
+- A **run list** is a signed list of the runs Iltero Platform opened for one organization that were open at some
+  time in one calendar month. Each list names the previous month's list by its digest, so a later change to a list you
   hold shows.
 
 An audit package does not show every run of its period. Compare its runs with the run lists of the period, and the run
@@ -15,7 +16,17 @@ lists with your cloud provider's audit log, to find changes made outside a track
 
 ## Example
 
-An audit package statement's payload, decoded and trimmed from `vectors/audit_packages/statements/valid.json`:
+An audit package archive lays out its files like this:
+
+```text
+audit-package-statement.json
+runs/<run id>/run-statement.json
+runs/<run id>/units/<unit>/car.json
+run-lists/<YYYY-MM>.json
+```
+
+An audit package statement's payload, decoded and trimmed from
+`src/iltero_schemas/vectors/audit_packages/statements/valid.json`:
 
 ```json
 {
@@ -32,7 +43,7 @@ An audit package statement's payload, decoded and trimmed from `vectors/audit_pa
         "size": 10954
       },
       "digest": {
-        "sha256": "2ab53ef8f76e8edf0bca6dc6a1e86b346ba474bc4425b278c7e6d0b335607ef6"
+        "sha256": "ed62fb99f72e107de7523619fc05de8699b5dae908b53c15607c92b052346bcc"
       },
       "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json"
     },
@@ -41,7 +52,8 @@ An audit package statement's payload, decoded and trimmed from `vectors/audit_pa
 }
 ```
 
-A run list's payload, decoded and trimmed from `vectors/run_lists/2026-09.json`:
+A run list's payload, decoded and trimmed from
+`src/iltero_schemas/vectors/run_lists/2026-09.json`:
 
 ```json
 {

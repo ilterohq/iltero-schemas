@@ -9,7 +9,8 @@ a signed wrapper.
 
 ## Example
 
-The envelope, from `vectors/run_statements/iac/tracked_run.json`, with its base64 `payload` and its signature cut:
+The envelope, from `src/iltero_schemas/vectors/run_statements/iac/tracked_run.json`, with its base64 `payload` and
+its signature cut:
 
 ```json
 {
@@ -43,7 +44,7 @@ Its payload, decoded and trimmed:
             "accepted_records": [
               {
                 "counts": true,
-                "digest": "sha256:61a3ba72cc588ca810d21afb67925e34f4e2fd3b49e069740c974ebd8504bbe8",
+                "digest": "sha256:95481f91bf314401e362f37714fd9b1a5ceb6c92ff570325ae0d7aed89974dba",
                 …
               }
             ],
@@ -60,7 +61,7 @@ Its payload, decoded and trimmed:
   "subject": [
     {
       "digest": {
-        "sha256": "61a3ba72cc588ca810d21afb67925e34f4e2fd3b49e069740c974ebd8504bbe8"
+        "sha256": "95481f91bf314401e362f37714fd9b1a5ceb6c92ff570325ae0d7aed89974dba"
       },
       "name": "root"
     }

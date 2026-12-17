@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import copy
 import json
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from typing import Any
 
 import pytest
@@ -12,14 +13,20 @@ from pydantic import ValidationError
 from iltero_schemas.change_types import IacRuntimeCheck
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.event import AssuranceEvent
+from iltero_schemas.models.common.fields import IDENTIFIER_MAX_LENGTH, MAX_SCOPE_KEYS
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.models.iac.runtime_evaluation_files import RuntimeEvaluation, short_evaluation_of
+from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH
+from iltero_schemas.models.iac.runtime_evaluation_files import (
+    RuntimeEvaluation,
+    check_evaluation_subject,
+    short_evaluation_of,
+)
 from iltero_schemas.models.iac.runtime_evaluation_reading import IgnoreEvaluations, check_evaluations
 from iltero_schemas.models.iac.runtime_events import EventsOfEvaluations, RowsOfEvaluations, event_of
 from iltero_schemas.models.iac.runtime_resolution_reading import read_resolutions
 from iltero_schemas.vectors.kept_files import kept_files_of, kept_files_of_case
 from iltero_schemas.vectors.reader_files import reader_kept_files
-from tests.conftest import VECTORS
+from tests.conftest import ACCOUNT, VECTORS, arn
 from tests.iac.runtime_records import events_of, local_record_of_many_evaluations
 from tests.records import case_record
 
@@ -186,3 +193,114 @@ def test_every_runtime_record_of_the_vectors_gives_the_same_answers_cached_and_i
                 _answers(events, car, car.change, short)
                 seen += 1
     assert records > 20 and seen > 20
+
+
+# What the short form of an evaluation leaves out of the shape that decides whether it makes an event (the key, the
+# identities and the result addresses themselves) must be refused when the evaluation is read, because an event put
+# together without checking never looks at it again. Each case breaks one rule of a value the shape leaves out in the
+# evaluation of a passing resource, and keeps the key, the number of identities and of result addresses that evaluation
+# has, so it shares the shape of the valid one.
+UNIT = "database"
+OTHER_ARN = arn("rds", "us-east-1", ACCOUNT, "db:another")
+
+
+def _passing_evaluation() -> dict[str, Any]:
+    for event in events_of(TRACKED):
+        short = short_evaluation_of(event)
+        if short.status == "pass":
+            return short.model_dump(mode="json")
+    raise AssertionError("the sample record holds no passing evaluation")
+
+
+def _fails_key() -> str:
+    for event in events_of(TRACKED):
+        short = short_evaluation_of(event)
+        if short.status == "fail" and short.subject.key is not None:
+            return short.subject.key
+    raise AssertionError("the sample record holds no failing evaluation")
+
+
+def _set(path: tuple[Any, ...], value: Any) -> Callable[[dict[str, Any]], None]:
+    def change(document: dict[str, Any]) -> None:
+        target: Any = document
+        for step in path[:-1]:
+            target = target[step]
+        target[path[-1]] = value
+
+    return change
+
+
+def _reverse_identities(document: dict[str, Any]) -> None:
+    document["subject"]["identities"].reverse()
+
+
+def _two_local_identities(document: dict[str, Any]) -> None:
+    identities = document["subject"]["identities"]
+    identities[1] = copy.deepcopy(identities[0])
+
+
+def _unit_scope_of_cloud_identity(document: dict[str, Any]) -> None:
+    document["subject"]["identities"][1]["scope"] = {"unit": UNIT}
+
+
+LOCAL = ("subject", "identities", 0)
+CLOUD = ("subject", "identities", 1)
+SCOPE_TOO_LONG = {f"key{number}": "value" for number in range(MAX_SCOPE_KEYS + 1)}
+RULES_OF_VALUES_THE_SHAPE_LEAVES_OUT: list[Any] = [
+    pytest.param(_set(("subject", "key"), _fails_key()), id="key_is_the_digest_of_the_local_identity"),
+    pytest.param(_set(("subject", "key"), "not-a-digest"), id="key_is_a_digest"),
+    pytest.param(_set((*LOCAL, "value"), "aws_db_instance.other"), id="key_follows_the_address"),
+    pytest.param(_set((*LOCAL, "scope"), {"unit": "other"}), id="address_is_scoped_by_the_unit_of_the_file"),
+    pytest.param(_set((*LOCAL, "scope"), {"unit": UNIT, "stack": "x"}), id="address_scope_is_the_unit_alone"),
+    pytest.param(_set((*LOCAL, "scope"), None), id="address_has_a_scope"),
+    pytest.param(_unit_scope_of_cloud_identity, id="cloud_identity_has_no_scope"),
+    pytest.param(_reverse_identities, id="local_identity_comes_before_cloud_identity"),
+    pytest.param(_two_local_identities, id="one_local_identity_and_one_cloud_identity"),
+    pytest.param(_set((*LOCAL, "scheme"), "unknown_scheme"), id="local_identity_scheme_is_an_address_scheme"),
+    pytest.param(_set((*LOCAL, "scheme"), ""), id="identity_scheme_is_not_empty"),
+    pytest.param(_set((*LOCAL, "scheme"), "a" * (IDENTIFIER_MAX_LENGTH + 1)), id="identity_scheme_is_bounded"),
+    pytest.param(_set((*LOCAL, "scheme"), "terraform_address\n"), id="identity_scheme_has_no_control_character"),
+    pytest.param(_set((*LOCAL, "value"), ""), id="identity_value_is_not_empty"),
+    pytest.param(_set((*LOCAL, "value"), "a" * (ADDRESS_MAX_LENGTH + 1)), id="identity_value_is_bounded"),
+    pytest.param(_set((*LOCAL, "value"), "aws_db_instance.\x00passes"), id="identity_value_has_no_control_character"),
+    pytest.param(_set((*LOCAL, "scope"), {"": UNIT}), id="identity_scope_name_is_not_empty"),
+    pytest.param(_set((*LOCAL, "scope"), {"unit": ""}), id="identity_scope_value_is_not_empty"),
+    pytest.param(_set((*LOCAL, "scope"), {"unit": "a" * (IDENTIFIER_MAX_LENGTH + 1)}), id="identity_scope_is_bounded"),
+    pytest.param(_set((*LOCAL, "scope"), SCOPE_TOO_LONG), id="identity_scope_has_at_most_the_most_names"),
+    pytest.param(_set((*LOCAL, "extra"), "x"), id="identity_has_no_other_field"),
+    pytest.param(_set(("subject", "extra"), "x"), id="subject_has_no_other_field"),
+    pytest.param(_set(("result_addresses",), [OTHER_ARN]), id="result_address_is_the_cloud_identity_of_the_resource"),
+    pytest.param(_set(("result_addresses",), [""]), id="result_address_is_not_empty"),
+    pytest.param(_set(("result_addresses",), ["a" * (ADDRESS_MAX_LENGTH + 1)]), id="result_address_is_bounded"),
+    pytest.param(_set(("result_addresses",), ["arn:\x00"]), id="result_address_has_no_control_character"),
+]
+
+
+def _is_refused_when_read(document: dict[str, Any]) -> bool:
+    try:
+        check_evaluation_subject(RuntimeEvaluation.model_validate(document), UNIT)
+    except ValueError:
+        return True
+    return False
+
+
+@pytest.mark.parametrize("break_the_rule", RULES_OF_VALUES_THE_SHAPE_LEAVES_OUT)
+def test_a_value_the_shape_leaves_out_is_refused_when_read_so_one_answer_serves_every_evaluation_of_a_shape(
+    break_the_rule: Callable[[dict[str, Any]], None],
+) -> None:
+    valid = _passing_evaluation()
+    assert not _is_refused_when_read(valid)
+    crafted = copy.deepcopy(valid)
+    break_the_rule(crafted)
+    assert crafted != valid
+    # The same key presence, number of identities and number of result addresses as the valid evaluation.
+    assert (crafted["subject"].get("key") is not None, len(crafted["subject"]["identities"])) == (True, 2)
+    assert len(crafted["result_addresses"]) == len(valid["result_addresses"])
+    assert _is_refused_when_read(crafted)
+
+
+def test_a_resource_of_another_unit_is_refused_when_read() -> None:
+    valid = RuntimeEvaluation.model_validate(_passing_evaluation())
+    check_evaluation_subject(valid, UNIT)
+    with pytest.raises(ValueError, match="unit"):
+        check_evaluation_subject(valid, "other")

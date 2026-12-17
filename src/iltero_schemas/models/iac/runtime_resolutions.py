@@ -29,10 +29,7 @@ from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.sent_documents import SentDocumentError, SentDocumentLimits, read_sent_document
 from iltero_schemas.models.common.size_limits import MEBIBYTE
 from iltero_schemas.models.common.subjects import CLOUD_IDENTITY_SCHEMES
-from iltero_schemas.models.iac.applied_identities import (
-    applied_identities_character_count_problem,
-    applied_identities_resource_count_problem,
-)
+from iltero_schemas.models.iac.applied_identities_count import AppliedIdentitiesTally, applied_identities_count
 from iltero_schemas.models.iac.identity_resolution import (
     ACCOUNT_AND_REGION_OF_IDENTITY,
     KIND_OF_IDENTITY,
@@ -44,7 +41,7 @@ from iltero_schemas.models.iac.identity_resolution import (
     kind_an_identifier_tells,
 )
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
-from iltero_schemas.models.iac.tool_names import ADDRESS_SCHEMES, IacTool
+from iltero_schemas.models.iac.tool_names import ADDRESS_SCHEMES
 from iltero_schemas.models.iac.unread_resources import selects_type
 from iltero_schemas.models.iac.unresolved_resources import UnresolvedResources
 
@@ -265,18 +262,6 @@ def length_refusal(data: bytes | None, size: int) -> str | None:
     return f"is not as long as the evidence register says: it holds {len(data)} bytes, the register gives {size}"
 
 
-def characters_named_by(identities: ResourceIdentities, new_types: set[tuple[IacTool, str | None]]) -> int:
-    """The characters of the strings an index over ``identities`` keeps: for each resolved resource its address and its
-    cloud identifier, for each resource removed as deleted its cloud identifier, and for each of ``new_types`` the
-    type (the resource types of the unresolved entries no document read before has, which an index keeps once however
-    many documents name them: ``AppliedIndexBuilder.new_unresolved_types``). Characters are counted, not bytes, as an
-    index holds a string of one-byte characters in one byte each, and any other in more, and addresses and identifiers
-    are ASCII in practice."""
-    resolved = sum(len(each.iac.address) + len(each.cloud.identifier.value) for each in identities.resolved)
-    deleted = sum(len(each.cloud.identifier.value) for each in identities.removed or [] if each.removal == "deleted")
-    return resolved + deleted + sum(len(kind) for _, kind in new_types if kind is not None)
-
-
 def _read_applied(
     car: CAR, change: IacRuntimeCheck, files: KeptFiles
 ) -> tuple[list[tuple[str, str]], KeptApplied | None]:
@@ -289,7 +274,7 @@ def _read_applied(
     builder = AppliedIndexBuilder()
     unit_document: AppliedDocument | None = None
     given = True
-    resources = characters = 0
+    tally = AppliedIdentitiesTally()
     for number, entry in enumerate(change.applied_identities):
         where = f"change.applied_identities.{number}"
         data = files.identities.get(entry.digest)
@@ -314,18 +299,14 @@ def _read_applied(
             continue
         if not set(entry.withheld_addresses) <= {resolved.iac.address for resolved in found.resolved}:
             problems.append((where, "withholds an address its document does not list as resolved"))
-        named = len(found.resolved) + len(found.removed or []) + len(found.unresolved)
-        long = characters_named_by(found, builder.new_unresolved_types(found))
-        too_many = applied_identities_resource_count_problem(
-            resources, named
-        ) or applied_identities_character_count_problem(characters, long)
+        count = applied_identities_count(found)
+        too_many = tally.add(count)
         if too_many is not None:
             problems.append((where, too_many))
             given = False
             break
-        resources, characters = resources + named, characters + long
         document = AppliedDocument(entry, found)
-        builder.add(document)
+        builder.add(document, unresolved_types=count.unresolved_types)
         if entry.unit == car.unit:
             unit_document = document
     return problems, KeptApplied(unit_document, builder.index()) if given else None

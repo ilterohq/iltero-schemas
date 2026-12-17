@@ -5,7 +5,6 @@ from __future__ import annotations
 import dataclasses
 import json
 from collections.abc import Iterator, Mapping
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -20,14 +19,12 @@ from iltero_schemas.models.iac.applied_identities import (
     applied_identities_resource_count_problem,
     check_applied_identities,
 )
-from iltero_schemas.models.iac.identity_resolution import AppliedDocument, AppliedIndexBuilder
+from iltero_schemas.models.iac.applied_identities_count import (
+    AppliedIdentitiesTally,
+    applied_identities_count,
+)
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
-from iltero_schemas.models.iac.runtime_resolutions import characters_named_by, kept_applied, read_kept_documents
-from tests.common.script_loader import load_script
-
-documents = load_script("large_runtime_documents.py")
-records = load_script("large_runtime_records.py")
-reading = load_script("large_runtime_reading.py")
+from iltero_schemas.models.iac.runtime_resolutions import kept_applied, read_kept_documents
 
 RUN = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 
@@ -78,25 +75,6 @@ class CountingFiles(Mapping[str, bytes]):
         return len(self.held)
 
 
-RESOURCES_IN_AN_OTHER_DOCUMENT = 50
-
-
-@pytest.fixture
-def four_documents(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Any, list[int]]:
-    """A runtime check record served four applied identities documents, and how many resources each names: its own
-    unit's and three of other units, of 50 resources each."""
-    monkeypatch.setattr(records, "MAX_RESOURCES", RESOURCES_IN_AN_OTHER_DOCUMENT)
-    shape = documents.Shape(evaluations=1000, checks=2, resources=500, applied_documents=4, dense_documents=True)
-    records.generate(shape, tmp_path)
-    read = reading.read_generated(tmp_path, applied_documents_held=True)
-    counts = []
-    for entry in read.change.applied_identities:
-        body = json.loads(read.files.identities[entry.digest])
-        counts.append(len(body["resolved"]) + len(body.get("removed") or []) + len(body["unresolved"]))
-    assert len(counts) == 4
-    return read, counts
-
-
 def test_documents_naming_exactly_the_most_resources_together_are_not_refused() -> None:
     assert applied_identities_resource_count_problem(0, 0) is None
     assert applied_identities_resource_count_problem(MAX_APPLIED_IDENTITIES_RESOURCES - 3, 3) is None
@@ -145,12 +123,13 @@ def test_indexing_stops_at_the_document_that_passes_the_limit_and_reads_no_later
 
 
 def _characters_of(read: Any) -> list[int]:
-    builder = AppliedIndexBuilder()
+    tally = AppliedIdentitiesTally()
     counted = []
     for entry in read.change.applied_identities:
         identities = ResourceIdentities.model_validate(json.loads(read.files.identities[entry.digest]))
-        counted.append(characters_named_by(identities, builder.new_unresolved_types(identities)))
-        builder.add(AppliedDocument(entry, identities))
+        before = tally.characters
+        assert tally.add(applied_identities_count(identities)) is None
+        counted.append(tally.characters - before)
     return counted
 
 
@@ -187,13 +166,11 @@ def test_a_resource_type_of_an_unresolved_entry_is_counted_once_however_many_ent
         {"address": f"{kind_b}.one", "reason": "no_resolver"},
     ]
     identities = ResourceIdentities.model_validate(body)
-    builder = AppliedIndexBuilder()
-    first = characters_named_by(identities, builder.new_unresolved_types(identities))
-    assert builder.new_unresolved_types(identities) == builder.new_unresolved_types(identities)
-    builder.add(AppliedDocument(read.change.applied_identities[0], identities))
-    assert builder.new_unresolved_types(identities) == set()
-    again = characters_named_by(identities, builder.new_unresolved_types(identities))
-    assert first - again == len(kind_a) + len(kind_b)
+    tally = AppliedIdentitiesTally()
+    assert tally.add(applied_identities_count(identities)) is None
+    first = tally.characters
+    assert tally.add(applied_identities_count(identities)) is None
+    assert tally.characters - first == first - len(kind_a) - len(kind_b)
 
 
 def test_documents_naming_exactly_the_most_characters_together_are_not_refused() -> None:

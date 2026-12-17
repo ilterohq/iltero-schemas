@@ -17,6 +17,7 @@ created again under the same name outside a tracked change.
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from datetime import datetime
 from types import MappingProxyType
@@ -173,8 +174,10 @@ class AppliedIndexBuilder:
         self._deleted: set[tuple[str, str, str]] = set()
         self._unresolved: set[tuple[IacTool, str | None]] = set()
 
-    def add(self, document: AppliedDocument) -> None:
-        """Take ``document`` into the index."""
+    def add(self, document: AppliedDocument, *, unresolved_types: AbstractSet[tuple[IacTool, str | None]]) -> None:
+        """Take ``document`` into the index. ``unresolved_types`` are the types of its unresolved entries
+        (``unresolved_types_of``); a caller that counts them too passes the same set, so that it and the index keep the
+        same strings."""
         entry = document.entry
         withheld = frozenset(entry.withheld_addresses)
         self._entries.append(entry)
@@ -191,12 +194,7 @@ class AppliedIndexBuilder:
         self._deleted |= {
             cloud_key(removal) for removal in document.identities.removed or [] if removal.removal == "deleted"
         }
-        self._unresolved |= unresolved_types_of(document.identities)
-
-    def new_unresolved_types(self, identities: ResourceIdentities) -> set[tuple[IacTool, str | None]]:
-        """The (tool, resource type) pairs of the unresolved entries of ``identities`` that no document taken so far
-        has, which ``add`` then keeps. It takes nothing into the index."""
-        return unresolved_types_of(identities) - self._unresolved
+        self._unresolved |= unresolved_types
 
     def index(self) -> AppliedIndex:
         """The index of the documents taken so far."""
@@ -217,7 +215,7 @@ def index_applied_documents(applied: Iterable[AppliedDocument]) -> AppliedIndex:
     addresses of each unit. It assumes ``applied`` holds one document for each unit, as a run is served."""
     builder = AppliedIndexBuilder()
     for document in applied:
-        builder.add(document)
+        builder.add(document, unresolved_types=unresolved_types_of(document.identities))
     return builder.index()
 
 

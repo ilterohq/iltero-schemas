@@ -45,11 +45,11 @@ MAX_APPLIED_IDENTITIES_RESOURCES: Final = 300_000
 
 # The most characters the documents may name together in the strings the index keeps: for each resolved resource its
 # address and its cloud identifier, for each resource removed as deleted its cloud identifier, and for each resource
-# type of an unresolved entry the type, once (``characters_named_by``). A string of ASCII characters is held in one byte
-# each, which is what addresses and identifiers are in practice, so characters stand for memory. It bounds documents of
-# few resources with long strings. With the longest addresses the contract allows (documents of about 40 MiB, every
-# identifier its own), 117 million characters took 937 MiB, 271 million took 1,264 MiB and 457 million took 1,659 MiB:
-# 687 MiB plus 2.13 MiB for each million characters (fitted).
+# type of an unresolved entry the type, once (``AppliedIdentitiesTally``). A string of ASCII characters is held in
+# one byte each, which is what addresses and identifiers are in practice, so characters stand for memory. It bounds
+# documents of few resources with long strings. With the longest addresses the contract allows (documents of about 40
+# MiB, every identifier its own), 117 million characters took 937 MiB, 271 million took 1,264 MiB and 457 million took
+# 1,659 MiB: 687 MiB plus 2.13 MiB for each million characters (fitted).
 #
 # The three limits together, with the record's own document of 125,000 resources beside documents of the other units
 # that fill the most the limits leave, took:
@@ -80,8 +80,9 @@ def applied_identities_resource_count_problem(total: int, count: int) -> str | N
 def applied_identities_character_count_problem(total: int, count: int) -> str | None:
     """Why a reader refuses a document whose addresses, identifiers and resource types have ``count`` characters after
     documents that had ``total`` together, or None when together they have no more than
-    ``MAX_APPLIED_IDENTITIES_CHARACTERS``. The count is only known by reading a document (``characters_named_by``), so
-    a reader adds each document's to the total and stops at the first that passes the limit."""
+    ``MAX_APPLIED_IDENTITIES_CHARACTERS``. The count is only known by reading a document, or from the count
+    stored when the document was applied (``applied_identities_count``), so each document's is added to the total, and
+    the first document that passes the limit is the one refused."""
     if total + count > MAX_APPLIED_IDENTITIES_CHARACTERS:
         return (
             f"brings the characters of the addresses, identifiers and resource types the applied identities documents "

@@ -6673,6 +6673,7 @@
                 "written_configuration_results": 0
               }
             ],
+            "scanner_pin_digest": null,
             "scanner_check_mappings": [
               {
                 "assertions_mapped": 9,

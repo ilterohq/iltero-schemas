@@ -20,7 +20,7 @@ from iltero_schemas.canonical.iac.plan_addresses import (
     keyed_addresses_named_in_plan,
     keyed_plan_address_digest,
 )
-from iltero_schemas.models.common.fields import ADDRESS_MAX_LENGTH, MAX_RESOURCES
+from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH, MAX_RESOURCES
 from iltero_schemas.models.iac.tool_names import IAC_TOOLS
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.run_digest_key import vector_run_digest_key

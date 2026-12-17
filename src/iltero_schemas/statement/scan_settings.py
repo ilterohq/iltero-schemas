@@ -76,6 +76,10 @@ def scan_settings_differences(
         found.append(
             (SCANNER_REQUIREMENTS_DIFFER, f"the {name} stage names other scanner groups than the run's settings")
         )
+    if stated.scanner_pin_digest is not None and stated.scanner_pin_digest != settings.scanner_pin_digest:
+        found.append(
+            (SCANNER_PIN_DIFFERS, f"the {name} stage's scanners ran under another scanner pin than the run's settings")
+        )
     scans = stated.vulnerability_scans
     if scans is None:
         return found

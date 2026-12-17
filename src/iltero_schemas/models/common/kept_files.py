@@ -35,10 +35,12 @@ class KeptFiles:
     every reader; ``evaluation_files`` and ``resolution_files`` by the digest the record's body lists each file of a
     runtime check's evaluations and resolutions by, each as its bytes.
 
-    ``evaluation_files`` and ``resolution_files`` may be mappings that open a file only when it is asked for, and the
-    contract asks for each file at least once, in the order the record lists them, keeps none of the bytes it is given,
-    lets go of a file before it asks for the next, and lets every error other than ``KeyError`` pass through. What a
-    reader gives for a file:
+    ``evaluation_files`` and ``resolution_files`` may be mappings that open a file only when it is asked for. The
+    contract asks for each of them once in each call of ``kept_file_problems``, ``kept_file_findings`` or
+    ``verification_report`` (``runtime_file_checks.runtime_file_problems``), never twice, and not at all when what the
+    record lists is refused first. It asks in the order the record lists them, keeps none of the bytes it is given, lets
+    go of a file before it asks for the next, and lets every error other than ``KeyError`` pass through. What a reader
+    gives for a file:
 
     * a file the record lists that is truly not there (a regular file that does not exist): leave it out, so the
       mapping raises ``KeyError``; the report then says the file is not given, never that its digest differs;

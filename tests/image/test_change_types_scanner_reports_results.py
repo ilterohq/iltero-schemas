@@ -9,16 +9,18 @@ from typing import Any
 import pytest
 
 from iltero_schemas.change_types import IMAGE_BUILD, IMAGE_DEPLOY, ImageBuild, ImageDeploy
+from iltero_schemas.change_types.image.cited_scan_problems import cited_scan_problems
 from iltero_schemas.change_types.image.scanner_reports_results import (
     build_scanner_reports_results,
     deploy_scanner_reports_results,
 )
+from iltero_schemas.change_types.image.vulnerability_scan_problems import image_scan_problems
 from iltero_schemas.models.common.car import CAR
-from iltero_schemas.models.common.report_results import scanner_reports_result
 from iltero_schemas.models.common.verification_states import VerificationState
 from iltero_schemas.models.image.deploy import VulnerabilityScanSettings
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
+from tests.common.scanner_reports import scanner_reports_result_of
 from tests.conftest import VECTORS
 from tests.image.cited_scan_records import deploy_files, scanned_deploy, scans_of, settings
 from tests.image.vulnerability_scan_records import PLATFORM, files, run_details, scanned_build, scans_document
@@ -46,12 +48,12 @@ def _read(tracked: bool, *, groups: list[list[str]] | None = None) -> dict[str, 
 
 def _build(car: CAR) -> dict[tuple[VerificationState, str], str | None]:
     assert isinstance(car.change, ImageBuild)
-    return dict(build_scanner_reports_results(car, car.change, files()))
+    return dict(build_scanner_reports_results(car, car.change, image_scan_problems(car, car.change, files())))
 
 
 def _deploy(car: CAR) -> dict[tuple[VerificationState, str], str | None]:
     assert isinstance(car.change, ImageDeploy)
-    return dict(deploy_scanner_reports_results(car, car.change, deploy_files()))
+    return dict(deploy_scanner_reports_results(car, car.change, cited_scan_problems(car, car.change, deploy_files())))
 
 
 def _vector(name: str) -> tuple[CAR, Any]:
@@ -117,14 +119,14 @@ def test_a_build_whose_findings_do_not_follow_from_its_kept_files_names_the_find
 def test_a_build_that_names_no_scan_has_no_scanner_report_and_never_not_in_activity() -> None:
     car, kept = _vector("local_run_build.json")
     assert IMAGE_BUILD.stages_that_keep_scanner_reports
-    found = scanner_reports_result(car, kept)
+    found = scanner_reports_result_of(car, kept)
     assert (found.state, found.reason) == NO_REPORT
 
 
 def test_a_local_build_scanned_by_the_pipeline_gives_the_scanner_filters_the_record_states() -> None:
     block = scans_document(False)
     block["scanner_requirements"] = []
-    found = scanner_reports_result(scanned_build(scans=block), files())
+    found = scanner_reports_result_of(scanned_build(scans=block), files())
     assert (found.state, found.reason) == FILTERS
 
 
@@ -153,7 +155,7 @@ def test_a_deploy_of_a_local_run_or_of_a_build_that_names_no_scan_gives_its_resu
 ) -> None:
     car, kept = _vector(name)
     assert IMAGE_DEPLOY.name == car.change.activity
-    found = scanner_reports_result(car, kept)
+    found = scanner_reports_result_of(car, kept)
     assert (found.state, found.reason) == result
 
 

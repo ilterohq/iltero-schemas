@@ -30,7 +30,6 @@ from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.fields import (
-    MAX_RESOURCES,
     NANOSECONDS_PER_SECOND,
     Address,
     Count,
@@ -42,6 +41,7 @@ from iltero_schemas.models.common.fields import (
     nanoseconds_between,
     parse_timestamp,
 )
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.iac.deployment import Deployment
 from iltero_schemas.models.iac.tool_names import IacTool
 

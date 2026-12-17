@@ -16,7 +16,7 @@ created again under the same name outside a tracked change.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from types import MappingProxyType
@@ -24,7 +24,7 @@ from typing import Annotated, Final, Literal, TypeAlias
 
 from pydantic import Field
 
-from iltero_schemas.kinds.iac.addresses import could_be_of_kind
+from iltero_schemas.kinds.iac.addresses import RESOURCE_TYPE_OF_ADDRESS, type_could_be_of_kind
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Address, Timestamp, UnitName, Uuid, nanoseconds_between, parse_timestamp
 from iltero_schemas.models.iac.applied_identities import AppliedIdentities
@@ -123,58 +123,102 @@ def read_identity_named(provider: str, value: str) -> ReadIdentity:
     )
 
 
-def _bound_at(document: AppliedDocument) -> tuple[tuple[datetime, int], str]:
-    """Where a document comes in time, then by unit, so that the latest one is found the same way by every reader."""
-    return parse_timestamp(document.entry.bound_at), document.entry.unit
+@dataclass(frozen=True, slots=True)
+class Binding:
+    """What the index keeps of the latest binding of an identifier: the unit and address it binds, the run that bound
+    it, when the server recorded the document, and where that comes in time (``order``), so the latest is found the
+    same way by every reader."""
+
+    tool: IacTool
+    unit: str
+    address: str
+    bound_by_run: str
+    bound_at: str
+    order: tuple[tuple[datetime, int], str]
 
 
 @dataclass
 class AppliedIndex:
-    """The applied identities documents of a run, indexed once for many resolutions: for each identifier, the document
-    and entry of the latest binding the server did not withhold, the identifiers every binding of which was withheld,
-    and the identifiers a document lists as deleted; each document's withheld addresses as a set; and the unresolved
-    resources of every unit, which a kind is looked up in once."""
+    """The applied identities documents of a run, indexed once for many resolutions: for each identifier, the latest
+    binding the server did not withhold, the identifiers every binding of which was withheld, and the identifiers a
+    document lists as deleted; each document's withheld addresses as a set; and the tool and resource type of every
+    unresolved resource of every unit, which a kind is looked up in once. It holds no document, so what a run is served
+    can be read one document at a time."""
 
-    documents: Sequence[AppliedDocument]
-    bound: Mapping[tuple[str, str, str], tuple[AppliedDocument, ResolvedIdentity]]
+    entries: Sequence[AppliedIdentities]
+    bound: Mapping[tuple[str, str, str], Binding]
     only_withheld: frozenset[tuple[str, str, str]]
     deleted: frozenset[tuple[str, str, str]]
     withheld: Mapping[str, frozenset[str]]
-    unresolved: Sequence[tuple[IacTool, str]]
+    unresolved_types: frozenset[tuple[IacTool, str | None]]
     possible: dict[tuple[str, str | None], bool]
 
 
-def index_applied_documents(applied: Sequence[AppliedDocument]) -> AppliedIndex:
+def unresolved_types_of(identities: ResourceIdentities) -> set[tuple[IacTool, str | None]]:
+    """The distinct (tool, resource type) pairs of the entries ``identities`` lists without a cloud identifier, which
+    an index keeps (a type is None for an address that names none)."""
+    tool = identities.sources.state.tool
+    return {(tool, RESOURCE_TYPE_OF_ADDRESS[tool](unresolved.address)) for unresolved in identities.unresolved}
+
+
+class AppliedIndexBuilder:
+    """Builds an ``AppliedIndex`` from the applied identities documents of a run, given one at a time, so that no more
+    than one is held."""
+
+    def __init__(self) -> None:
+        self._entries: list[AppliedIdentities] = []
+        self._withheld: dict[str, frozenset[str]] = {}
+        self._bound: dict[tuple[str, str, str], Binding] = {}
+        self._bound_at_all: set[tuple[str, str, str]] = set()
+        self._deleted: set[tuple[str, str, str]] = set()
+        self._unresolved: set[tuple[IacTool, str | None]] = set()
+
+    def add(self, document: AppliedDocument) -> None:
+        """Take ``document`` into the index."""
+        entry = document.entry
+        withheld = frozenset(entry.withheld_addresses)
+        self._entries.append(entry)
+        self._withheld[entry.unit] = withheld
+        order = (parse_timestamp(entry.bound_at), entry.unit)
+        for resolved in document.identities.resolved:
+            key = cloud_key(resolved)
+            self._bound_at_all.add(key)
+            held = self._bound.get(key)
+            if resolved.iac.address not in withheld and (held is None or order > held.order):
+                self._bound[key] = Binding(
+                    resolved.iac.tool, entry.unit, resolved.iac.address, entry.bound_by_run, entry.bound_at, order
+                )
+        self._deleted |= {
+            cloud_key(removal) for removal in document.identities.removed or [] if removal.removal == "deleted"
+        }
+        self._unresolved |= unresolved_types_of(document.identities)
+
+    def new_unresolved_types(self, identities: ResourceIdentities) -> set[tuple[IacTool, str | None]]:
+        """The (tool, resource type) pairs of the unresolved entries of ``identities`` that no document taken so far
+        has, which ``add`` then keeps. It takes nothing into the index."""
+        return unresolved_types_of(identities) - self._unresolved
+
+    def index(self) -> AppliedIndex:
+        """The index of the documents taken so far."""
+        return AppliedIndex(
+            entries=self._entries,
+            bound=self._bound,
+            only_withheld=frozenset(self._bound_at_all.difference(self._bound)),
+            deleted=frozenset(self._deleted),
+            withheld=self._withheld,
+            unresolved_types=frozenset(self._unresolved),
+            possible={},
+        )
+
+
+def index_applied_documents(applied: Iterable[AppliedDocument]) -> AppliedIndex:
     """The index of ``applied``: the latest binding of each identifier that was not withheld (by ``bound_at``, then
     unit), the identifiers only withheld bindings name, the identifiers a document lists as deleted, and the withheld
-    addresses of each unit."""
-    withheld = {document.entry.unit: frozenset(document.entry.withheld_addresses) for document in applied}
-    bound: dict[tuple[str, str, str], tuple[AppliedDocument, ResolvedIdentity]] = {}
-    bound_at_all: set[tuple[str, str, str]] = set()
-    deleted: set[tuple[str, str, str]] = set()
+    addresses of each unit. It assumes ``applied`` holds one document for each unit, as a run is served."""
+    builder = AppliedIndexBuilder()
     for document in applied:
-        for entry in document.identities.resolved:
-            key = cloud_key(entry)
-            bound_at_all.add(key)
-            held = bound.get(key)
-            if entry.iac.address not in withheld[document.entry.unit] and (
-                held is None or _bound_at(document) > _bound_at(held[0])
-            ):
-                bound[key] = (document, entry)
-        deleted |= {cloud_key(removal) for removal in document.identities.removed or [] if removal.removal == "deleted"}
-    return AppliedIndex(
-        documents=applied,
-        bound=bound,
-        only_withheld=frozenset(bound_at_all.difference(bound)),
-        deleted=frozenset(deleted),
-        withheld=withheld,
-        unresolved=[
-            (document.identities.sources.state.tool, entry.address)
-            for document in applied
-            for entry in document.identities.unresolved
-        ],
-        possible={},
-    )
+        builder.add(document)
+    return builder.index()
 
 
 def _could_be_managed(identity: ReadIdentity, index: AppliedIndex) -> bool:
@@ -183,28 +227,28 @@ def _could_be_managed(identity: ReadIdentity, index: AppliedIndex) -> bool:
     asked = (identity.provider, kind)
     if asked not in index.possible:
         index.possible[asked] = any(
-            could_be_of_kind(tool, identity.provider, address, kind) for tool, address in index.unresolved
+            type_could_be_of_kind(tool, identity.provider, resource_type, kind)
+            for tool, resource_type in index.unresolved_types
         )
     return index.possible[asked]
 
 
 def resolve_in_index(identity: ReadIdentity, index: AppliedIndex, read_at: str) -> MatchedByIdentifier | NotResolved:
     """``resolve_cloud_identity`` over an index built once."""
-    if not index.documents:
+    if not index.entries:
         return NotResolved(outcome=UNRESOLVED, reason="no_applied_identities_served")
     key = identity_key(identity)
     latest = index.bound.get(key)
     if latest is not None:
-        document, entry = latest
-        if nanoseconds_between(read_at, document.entry.bound_at) > 0:
+        if nanoseconds_between(read_at, latest.bound_at) > 0:
             return NotResolved(outcome=UNRESOLVED, reason="read_before_the_binding_was_recorded")
         return MatchedByIdentifier(
             outcome=MATCHED,
-            tool=entry.iac.tool,
-            unit=document.entry.unit,
-            address=entry.iac.address,
-            bound_by_run=document.entry.bound_by_run,
-            bound_at=document.entry.bound_at,
+            tool=latest.tool,
+            unit=latest.unit,
+            address=latest.address,
+            bound_by_run=latest.bound_by_run,
+            bound_at=latest.bound_at,
         )
     if key in index.only_withheld:
         return NotResolved(outcome=UNRESOLVED, reason="withheld_by_the_server")
@@ -218,7 +262,8 @@ def resolve_in_index(identity: ReadIdentity, index: AppliedIndex, read_at: str) 
 def resolve_cloud_identity(
     identity: ReadIdentity, applied: Sequence[AppliedDocument], read_at: str
 ) -> MatchedByIdentifier | NotResolved:
-    """The resource of a tracked change ``identity`` is the identifier of, or why it is of none.
+    """The resource of a tracked change ``identity`` is the identifier of, or why it is of none. It assumes ``applied``
+    holds one document for each unit, as a run is served.
 
     ``applied`` is every applied identities document the run was served, ``read_at`` when the cloud was read. The
     identifier is looked up by exact value in the resolved resources of every document; of the bindings the server did

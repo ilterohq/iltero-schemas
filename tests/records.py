@@ -29,6 +29,7 @@ from iltero_schemas.models.common.stages import REDACTED_INPUT_KIND, STAGES_THAT
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.profiles import reads_part
 from iltero_schemas.scanner_check_mappings.iac.shipped import SHIPPED_MAPPING, SHIPPED_MAPPING_DIGEST
+from iltero_schemas.scanners import SCANNER_PIN_DIGEST
 from iltero_schemas.scanners.iac.runs import iac_scanner_configuration_digest
 from iltero_schemas.vectors.kept_files import case_files_of, kept_files_of
 from iltero_schemas.vectors.record_cases import case_document, valid_case
@@ -267,7 +268,7 @@ CLI_RAN_DIGEST = "sha256:" + "c" * 64
 def ran_by_the_cli(document: dict[str, Any]) -> None:
     """Make every scanner report of ``document`` one the Iltero CLI ran, as a run the server opened requires: each
     report names it, the scanner's digest, the platform its stage's policy evaluator ran on, for Checkov the Python
-    version, and that the network was not blocked."""
+    version, and that the network was not blocked; and each stage's scanners name the scanner pin they ran under."""
     # The platform each stage's policy evaluator ran on, which the scanners of the stage ran on too.
     platforms = {
         event["evaluation"]["stage"]: event["provenance"]["evaluator"]["limits"]["platform"]
@@ -275,7 +276,10 @@ def ran_by_the_cli(document: dict[str, Any]) -> None:
         if (event["provenance"].get("evaluator") or {}).get("engine") == "opa"
     }
     for name, stage in document["stages"].items():
-        for report in (stage.get("scanners") or {}).get("reports", []):
+        scanners = stage.get("scanners") or {}
+        if scanners.get("reports"):
+            scanners["scanner_pin_digest"] = SCANNER_PIN_DIGEST
+        for report in scanners.get("reports", []):
             report.update(
                 ran_by=ILTERO_CLI,
                 scanner_digest=CLI_RAN_DIGEST,
@@ -353,6 +357,7 @@ SCANNERS: dict[str, Any] = {
     ],
     "scanner_requirements": [],
     "scanner_requirements_declared_in": None,
+    "scanner_pin_digest": None,
     "reports": [
         {
             "tool": "checkov",

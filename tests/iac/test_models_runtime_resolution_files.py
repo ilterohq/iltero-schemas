@@ -11,7 +11,6 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.canonical import canonical_bytes
-from iltero_schemas.models.common.fields import ADDRESS_MAX_LENGTH
 from iltero_schemas.models.common.numbered_files import (
     OF_ANOTHER_LIST,
     FileProblem,
@@ -22,6 +21,7 @@ from iltero_schemas.models.common.numbered_files import (
     split_into_files,
 )
 from iltero_schemas.models.common.sent_documents import within_json_shape
+from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH
 from iltero_schemas.models.iac import runtime_resolution_files as files_module
 from iltero_schemas.models.iac.identity_resolution import read_identity_named
 from iltero_schemas.models.iac.runtime_evaluation_files import (

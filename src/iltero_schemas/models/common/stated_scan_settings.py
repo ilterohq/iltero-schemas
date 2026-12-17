@@ -3,7 +3,8 @@ compares with the settings a run statement signs (``statement.differences``).
 
 A stage states the groups of scanners it requires. A stage that holds vulnerability scans also states the age limit
 its databases are measured against, the databases its scans matched against, each with the scanner that matched
-against it, and the scanner pin the scans ran under.
+against it, and the scanner pin the scans ran under. A stage of a change made with an IaC tool states the scanner pin
+its scanners ran under when the Iltero CLI ran one of them.
 """
 
 from __future__ import annotations
@@ -35,11 +36,14 @@ class StatedVulnerabilityScanSettings:
 
 @dataclass(frozen=True)
 class StatedScanSettings:
-    """What a stage says it was held to for its scanners: the groups it requires, and, for a stage that holds
-    vulnerability scans, what they were measured against (None for any other stage)."""
+    """What a stage says it was held to for its scanners: the groups it requires, for a stage that holds vulnerability
+    scans what they were measured against (None for any other stage), and, for a stage whose scanners the Iltero CLI
+    ran, the scanner pin they ran under (None for any other stage, and for a stage that holds vulnerability scans,
+    which state it with them)."""
 
     scanner_requirements: tuple[ScannerRequirement, ...]
     vulnerability_scans: StatedVulnerabilityScanSettings | None
+    scanner_pin_digest: str | None
 
 
 def stated_databases(named: list[StatedDatabase]) -> tuple[StatedDatabase, ...]:

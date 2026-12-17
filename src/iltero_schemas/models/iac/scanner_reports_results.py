@@ -13,11 +13,9 @@ from typing import TYPE_CHECKING
 from iltero_schemas.models.common.scanners import PIPELINE
 from iltero_schemas.models.common.verdicts import stage_scanner_requirements, unmet_scanner_requirement
 from iltero_schemas.models.common.verification_states import first_problem_detail
-from iltero_schemas.models.iac.scanner_result_problems import scanner_evidence_problems
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
-    from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.common.verification_states import VerificationState
 
 
@@ -32,11 +30,13 @@ def _unmet_requirement(car: CAR) -> str | None:
     return None
 
 
-def iac_scanner_reports_results(car: CAR, files: KeptFiles) -> dict[tuple[VerificationState, str], str | None]:
-    """Every ``scanner_reports`` result that holds for ``car``, a record of a change made with an IaC tool, and the
-    ``files`` its stages kept, with its detail (see the module docstring)."""
+def iac_scanner_reports_results(
+    car: CAR, problems: list[tuple[str, str]]
+) -> dict[tuple[VerificationState, str], str | None]:
+    """Every ``scanner_reports`` result that holds for ``car``, a record of a change made with an IaC tool, given the
+    ``problems`` its kept files show (``scanner_result_problems.scanner_evidence_problems``), with its detail (see the
+    module docstring)."""
     holding: dict[tuple[VerificationState, str], str | None] = {}
-    problems = scanner_evidence_problems(car, files)
     if problems:
         holding[("failed", "kept_files_do_not_give_the_verdicts")] = first_problem_detail(problems)
     unmet = _unmet_requirement(car)

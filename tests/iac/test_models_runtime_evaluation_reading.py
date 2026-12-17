@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import json
-import sys
-from collections.abc import Iterator, Mapping
 from dataclasses import replace
 from typing import Any, Literal
 
@@ -28,6 +26,7 @@ from iltero_schemas.models.common.numbered_files import (
     read_numbered_file,
     split_into_files,
 )
+from iltero_schemas.models.iac.resolved_resources import ResolvedResources
 from iltero_schemas.models.iac.runtime_check_rows import checks_digest_of
 from iltero_schemas.models.iac.runtime_evaluation_files import (
     EVALUATION_FILES,
@@ -53,6 +52,7 @@ from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.conftest import VECTORS
 from tests.iac.runtime_records import (
+    FilesAskedFor,
     checked_evaluations,
     local_record_of_many_evaluations,
     local_record_whose_last_evaluation_is_about_a_resolved_resource,
@@ -283,33 +283,6 @@ def test_the_register_names_each_file_the_body_lists_at_its_path() -> None:
     assert entry["path"] == evaluation_file_path(document["unit"], 1)
 
 
-class _OneAtATime(Mapping[str, bytes]):
-    """Evaluation files given by digest, each a new copy of its bytes, that remember what was asked for and, each time
-    one is asked for, how many holders the one asked for before it still has beyond this mapping."""
-
-    def __init__(self, files: Mapping[str, bytes]) -> None:
-        self._files = {key: bytearray(value) for key, value in files.items()}
-        self.asked: list[str] = []
-        self.still_held: list[int] = []
-        self._previous: bytes | None = None
-
-    def __getitem__(self, key: str) -> bytes:
-        if self._previous is not None:
-            # One for this mapping's own reference and one for the argument of the call that counts them. This sees only
-            # references the interpreter counts, which is what a reader holding a file in a list or a variable would
-            # add; it cannot see a copy the reader made of the bytes (a slice or a decoded text).
-            self.still_held.append(sys.getrefcount(self._previous) - 2)
-        self.asked.append(key)
-        self._previous = bytes(self._files[key])
-        return self._previous
-
-    def __iter__(self) -> Iterator[str]:
-        return iter(self._files)
-
-    def __len__(self) -> int:
-        return len(self._files)
-
-
 class _EachEvaluation:
     """The places of the evaluations an observer is given, in the order it is given them."""
 
@@ -323,7 +296,7 @@ class _EachEvaluation:
 def test_a_record_of_two_files_is_read_one_file_at_a_time_and_each_file_once() -> None:
     car, change, files = local_record_of_many_evaluations(EVALUATIONS_PER_FILE + 1)
     assert [each.count for each in change.evaluations.files] == [EVALUATIONS_PER_FILE, 1]
-    given = _OneAtATime(files.evaluation_files)
+    given = FilesAskedFor(files.evaluation_files)
     each = _EachEvaluation()
     assert checked_evaluations(car, change, replace(files, evaluation_files=given), each).problems == []
     assert given.asked == [listed.digest for listed in change.evaluations.files]
@@ -334,7 +307,7 @@ def test_a_record_of_two_files_is_read_one_file_at_a_time_and_each_file_once() -
 def test_nothing_is_taken_from_the_second_file_when_the_listing_is_refused() -> None:
     car, change, files = local_record_of_many_evaluations(EVALUATIONS_PER_FILE + 1)
     refused = change.model_copy(update={"evaluations": change.evaluations.model_copy(update={"count": 1})})
-    given = _OneAtATime(files.evaluation_files)
+    given = FilesAskedFor(files.evaluation_files)
     assert checked_evaluations(car, refused, replace(files, evaluation_files=given), IgnoreEvaluations()).problems
     assert given.asked == []
 
@@ -342,7 +315,7 @@ def test_nothing_is_taken_from_the_second_file_when_the_listing_is_refused() -> 
 def test_a_file_that_is_not_given_among_two_is_the_only_problem_and_the_files_given_are_still_read_once() -> None:
     car, change, files = local_record_of_many_evaluations(EVALUATIONS_PER_FILE + 1)
     second = change.evaluations.files[1].digest
-    given = _OneAtATime({key: value for key, value in files.evaluation_files.items() if key != second})
+    given = FilesAskedFor({key: value for key, value in files.evaluation_files.items() if key != second})
     problems = checked_evaluations(car, change, replace(files, evaluation_files=given), IgnoreEvaluations()).problems
     assert problems == [("change.evaluations.files.1", ABSENT)]
     assert isinstance(problems[0][1], FileNotGiven)
@@ -522,7 +495,19 @@ def test_the_subject_check_is_skipped_when_the_resolutions_are_not_complete(
     files_read: Literal["some_not_given", "refused"],
 ) -> None:
     car, change, files = local_record_of_many_evaluations(1)
-    incomplete = ResolutionsRead([], files_read, [])
+    incomplete = ResolutionsRead([], files_read, [], ResolvedResources(()))
     assert _EvaluationTally(car, change, IgnoreEvaluations(), incomplete)._resolved is None
     complete = _EvaluationTally(car, change, IgnoreEvaluations(), read_resolutions(car, change, files))
     assert complete._resolved is not None
+
+
+def test_the_resources_that_reached_a_result_stop_growing_past_the_count_the_stage_gives() -> None:
+    car, change, files = _read(TRACKED)
+    stage = car.stages[Stage.RUNTIME]
+    none = stage.model_copy(update={"coverage": stage.coverage.model_copy(update={"subjects_evaluated": 0})})
+    short = car.model_copy(update={"stages": {**car.stages, Stage.RUNTIME: none}})
+    unbounded = _tally_after(car, change, files)
+    assert len(unbounded.reached) == 2
+    tally = _tally_after(short, change, files)
+    assert len(tally.reached) == 1
+    assert ("stages.runtime.coverage", SUBJECTS_NOT_COUNTED) in tally.definite_problems()

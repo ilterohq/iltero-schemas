@@ -37,7 +37,7 @@ from typing import TYPE_CHECKING
 from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.change_types.common.kept_file_problems import (
     first_runtime_file_not_given,
-    kept_file_problems,
+    kept_file_findings,
     only_runtime_files_not_given,
 )
 from iltero_schemas.models.common.base import API_VERSION
@@ -83,6 +83,7 @@ from iltero_schemas.verifier.statement_results import (
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.iac.runtime_resolution_reading import ResolutionsRead
     from iltero_schemas.trust.keys import TrustFile
     from iltero_schemas.trust.signature_check import SignatureCheck
 
@@ -98,6 +99,9 @@ class VerificationReportWithProblems:
 
     report: VerificationReport
     kept_file_problems: tuple[tuple[str, str], ...]
+    # What reading a runtime check's resolution files gave, in the same pass as the problems; None for a record of
+    # another kind and for a record whose integrity does not hold.
+    resolutions_read: ResolutionsRead | None
 
 
 def _findings(
@@ -253,6 +257,7 @@ def _properties(
     files: KeptFiles,
     *,
     finished: bool,
+    scanner_report_problems: list[tuple[str, str]],
     level: AssignedTrustLevel,
     held_trust_data: str,
     keys: Mapping[str, TrustedKey],
@@ -264,7 +269,7 @@ def _properties(
     found: dict[str, PropertyResult] = {
         "integrity": result("claimed_by_record", "file_digests"),
         "bundle_signature": _bundle_signature(car, held_trust_data, keys, operator),
-        **record_results(car, files, finished=finished),
+        **record_results(car, files, finished=finished, scanner_report_problems=scanner_report_problems),
     }
     if verified is None or comparison is None:
         return Properties.model_validate(found)
@@ -312,7 +317,8 @@ def verification_report(
     """
     keys = trusted_keys(iltero.keys, operator)
     held_trust_data = trust_data_digest(iltero.file_digest, None if operator is None else operator.file_digest)
-    problems = kept_file_problems(car, files, keys, signature_check)
+    kept = kept_file_findings(car, files, keys, signature_check)
+    problems = kept.problems
     integrity_holds = reader_checks_hold and not problems
     findings, verified, comparison = (
         (None, None, None)
@@ -339,6 +345,7 @@ def verification_report(
             car,
             files,
             finished=finished,
+            scanner_report_problems=kept.scanner_report_problems,
             level=level,
             held_trust_data=held_trust_data,
             keys=keys,
@@ -383,10 +390,11 @@ def verification_report(
             "trust_root": root,
             "run_statement": findings,
             "stage_trust_data_digests": {
-                stage: None if kept.execution.bundle is None else kept.execution.bundle.trust_data_digest
-                for stage, kept in car.stages.items()
+                stage: None if each.execution.bundle is None else each.execution.bundle.trust_data_digest
+                for stage, each in car.stages.items()
             },
             "properties": properties,
         }
     )
-    return VerificationReportWithProblems(report, tuple(problems))
+    resolutions_read = kept.runtime.resolutions_read if integrity_holds and kept.runtime is not None else None
+    return VerificationReportWithProblems(report, tuple(problems), resolutions_read)

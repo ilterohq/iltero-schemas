@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from iltero_schemas.canonical import canonical_bytes, digest
+from iltero_schemas.models.common import numbered_files
 from iltero_schemas.models.common.numbered_files import (
     ABSENT,
     NOT_CANONICAL,
@@ -168,6 +169,21 @@ def test_a_file_that_was_cut_is_read_back_with_the_summary_it_was_cut_with() -> 
         assert not isinstance(read, FileProblem)
         assert read.summary == each.summary
         assert len(read.entries) == each.summary.count
+
+
+def test_a_file_is_hashed_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    each = _split(3)[0]
+    hashed: list[bytes] = []
+
+    def counting(data: bytes) -> str:
+        hashed.append(data)
+        return digest(data)
+
+    monkeypatch.setattr(numbered_files, "digest", counting)
+    read = _read(each.data, each.summary.digest, each.summary.number)
+    assert not isinstance(read, FileProblem)
+    assert read.summary == each.summary
+    assert hashed == [each.data]
 
 
 def test_a_file_that_is_not_given_is_absent_and_the_message_says_so() -> None:
@@ -370,6 +386,23 @@ def test_an_entry_in_two_files_is_found_because_the_order_does_not_go_on() -> No
     listed = [ListedFile(each.summary.digest, each.summary.count, each.summary.size_bytes) for each in (first, second)]
     problems = check_sequence(KIND, listed, 6, [first.summary, second.summary])
     assert _types(problems) == [("order_across_files", 2)]
+
+
+def test_an_entry_sent_again_after_a_file_not_given_is_found_because_the_order_goes_on_across_it() -> None:
+    first = _read(canonical_bytes(file_document(KIND, IDENTITY, 1, _entries(2))), number=1)
+    third = _read(canonical_bytes(file_document(KIND, IDENTITY, 3, _entries(1))), number=3)
+    listed = [
+        ListedFile(first.summary.digest, 2, first.summary.size_bytes),
+        ListedFile(digest(b"a file not given"), 2, 0),
+        ListedFile(third.summary.digest, 1, third.summary.size_bytes),
+    ]
+    absent = FileProblem("absent", ABSENT, 2)
+    problems = check_sequence(KIND, listed, 5, [first.summary, absent, third.summary])
+    assert _types(problems) == [("absent", 2), ("order_across_files", 3)]
+    # The same files in order, with the third after the first's last entry, are only missing the file not given.
+    after = _read(canonical_bytes(file_document(KIND, IDENTITY, 3, _entries(4)[2:])), number=3)
+    listed[2] = ListedFile(after.summary.digest, 2, after.summary.size_bytes)
+    assert _types(check_sequence(KIND, listed, 6, [first.summary, absent, after.summary])) == [("absent", 2)]
 
 
 def test_a_cut_where_the_rule_does_not_cut_is_found() -> None:

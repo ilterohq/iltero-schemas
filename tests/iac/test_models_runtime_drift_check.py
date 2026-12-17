@@ -25,7 +25,7 @@ from iltero_schemas.models.iac.runtime_drift_check import (
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_reports import vector_report
-from iltero_schemas.verifier.record_results import record_results
+from tests.common.scanner_reports import record_results_of
 from tests.conftest import VECTORS
 from tests.server_runs import verify_es256
 
@@ -182,7 +182,7 @@ def test_no_drift_check_is_not_assessed_no_drift_check_supplied() -> None:
 
 def _record_results(document: dict[str, Any], name: str) -> dict[str, PropertyResult]:
     files = reader_kept_files(document, kept_files_of(name))
-    return record_results(CAR.model_validate(document), files, finished=False)
+    return record_results_of(CAR.model_validate(document), files, finished=False)
 
 
 def test_a_drift_problem_fails_check_after_deployment_and_leaves_scanner_reports() -> None:
@@ -238,6 +238,20 @@ def test_a_drift_check_whose_applied_identities_document_the_files_do_not_give_d
     assert dict(runtime_drift_check_results(car, body, unread)) == {
         DRIFT_CHECK_DOES_NOT_MATCH: f"change.drift_check {unreadable}"
     }
+
+
+def test_a_drift_check_whose_unit_document_is_not_as_long_as_the_register_says_is_refused_for_its_length() -> None:
+    car, body, files = _car(DRIFT)
+    entry = next(each for each in body.applied_identities if each.unit == car.unit)
+    held = files.identities[entry.digest]
+    longer = dataclasses.replace(files, identities={**files.identities, entry.digest: held + b" "})
+    assert runtime_drift_check_problems(car, body, longer) == [
+        (
+            "change.drift_check",
+            "the unit's applied identities document is not as long as the evidence register says: "
+            f"it holds {len(held) + 1} bytes, the register gives {len(held)}",
+        )
+    ]
 
 
 def test_a_drift_check_of_a_record_resolved_against_other_documents_than_the_statement_fails_the_check_after() -> None:

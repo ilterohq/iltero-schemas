@@ -138,10 +138,13 @@ def policy_results_of_the_record(car: CAR) -> PropertyResult:
     return result("claimed_by_record", "decided_by_the_pipeline")
 
 
-def record_results(car: CAR, files: KeptFiles, *, finished: bool) -> dict[str, PropertyResult]:
+def record_results(
+    car: CAR, files: KeptFiles, *, finished: bool, scanner_report_problems: list[tuple[str, str]]
+) -> dict[str, PropertyResult]:
     """The result of every property but ``integrity`` and ``bundle_signature`` of ``car``, whose integrity holds, read
     with no run statement. ``finished`` says the record was built into a package, so a stage it still lacks will never
-    be reported."""
+    be reported. ``scanner_report_problems`` are the problems its activity's ``kept_scanner_report_problems`` found
+    (``kept_file_findings``), which the ``scanner_reports`` result rests on, so no scanner report is read again."""
     local: Result = ("not_performed", "local_assertions")
     return {
         "source_identity": result("not_assessed", "ci_job_held_by_server")
@@ -160,7 +163,7 @@ def record_results(car: CAR, files: KeptFiles, *, finished: bool) -> dict[str, P
         "commit_review": _commit_review(car),
         "reference_time": _reference_time(car),
         "evaluator_binary": evaluator_binary_result(car.events_if_listed),
-        "scanner_reports": scanner_reports_result(car, files),
+        "scanner_reports": scanner_reports_result(car, scanner_report_problems),
         "policy_results": policy_results_of_the_record(car),
         **apply_job_results(car),
     }

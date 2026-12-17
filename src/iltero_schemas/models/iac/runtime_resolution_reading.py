@@ -1,7 +1,8 @@
 """A runtime check's resolved resources, read from the files its record lists, and what the files and the record say
 together.
 
-``read_resolutions`` takes each file the body lists (``IacRuntimeCheck.resolutions.files``) from the files a reader
+``read_resolution_files`` (``read_resolutions`` reads the applied identities documents first) takes each file the body
+lists (``IacRuntimeCheck.resolutions.files``) from the files a reader
 gives (``KeptFiles.resolution_files``, by digest) when it reaches it and never before, reads it as the one rule for a
 file of resolutions says (``numbered_files.read_numbered_file``: the digest is checked before anything is parsed), and
 lets go of it before it takes the next, so no two files are held at once and each is read once. It checks the files
@@ -14,8 +15,8 @@ A file that is not given gets a message that names it as not given (``numbered_f
 digest that does not match; when it is the only kind of problem the files have, the result is ``some_not_given``, and
 the checks that need every resolution are skipped. What a reader gives for each file is in ``kept_files.KeptFiles``.
 
-``runtime_resolution_problems`` and ``reading_names_problems`` check the resolutions against the documents and the
-reading the record kept.
+``resolution_problems_of`` and ``reading_names_problems`` check the resolutions against the documents, which they are
+given already read, and the reading the record kept; ``runtime_resolution_problems`` reads what they need first.
 """
 
 from __future__ import annotations
@@ -38,25 +39,25 @@ from iltero_schemas.models.common.numbered_files import (
 from iltero_schemas.models.iac.applied_identities import AppliedIdentities
 from iltero_schemas.models.iac.identity_resolution import (
     MATCHED,
-    AppliedDocument,
     MatchedByIdentifier,
     NotResolved,
     ReadIdentity,
     identity_key,
-    index_applied_documents,
     resolve_in_index,
 )
-from iltero_schemas.models.iac.resource_identities import ResourceIdentities
+from iltero_schemas.models.iac.resolved_resources import ResolvedResources
 from iltero_schemas.models.iac.runtime_resolution_files import (
     RESOLUTION_FILES,
     resolution_file_ref_id,
     resolution_files_identity,
 )
 from iltero_schemas.models.iac.runtime_resolutions import (
+    UNRESOLVED_RESOURCES_WHERE,
     KeptApplied,
+    KeptDocuments,
     RuntimeResolution,
     kept_applied,
-    read_kept_document,
+    read_kept_documents,
     reading_covers_problems,
 )
 from iltero_schemas.models.iac.stage_assertions import stage_targets
@@ -88,12 +89,14 @@ class ResolutionsRead:
     could be read. ``files_read`` is ``complete`` when every file was read and agrees with the record, so the problems
     are none and ``resolutions`` is every resolution, in order; ``some_not_given`` when the only problems are files the
     record lists that are not given, and ``refused`` when a file, the listing or an entry is refused for another reason.
-    ``resolutions`` is empty unless ``files_read`` is ``complete``. The message of a file not given is a
+    ``resolutions`` is empty unless ``files_read`` is ``complete``. ``resources`` is the same resolutions, indexed once
+    for the checks that follow (``ResolvedResources``). The message of a file not given is a
     ``numbered_files.FileNotGiven``."""
 
     resolutions: list[RuntimeResolution]
     files_read: Literal["complete", "some_not_given", "refused"]
     problems: list[tuple[str, str]]
+    resources: ResolvedResources
 
 
 def listed_resolution_files(car: CAR, change: IacRuntimeCheck) -> list[ListedFile]:
@@ -111,12 +114,21 @@ def _unit_entry(car: CAR, change: IacRuntimeCheck) -> AppliedIdentities | None:
 
 
 def _refused(problems: list[tuple[str, str]]) -> ResolutionsRead:
-    return ResolutionsRead([], "refused", problems)
+    return ResolutionsRead([], "refused", problems, ResolvedResources(()))
 
 
 def read_resolutions(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> ResolutionsRead:
     """The resolutions of a runtime check's resolution files, or the problems that keep them from being read (see the
-    module docstring). Call only on a record whose structure holds."""
+    module docstring); the applied identities documents are read first. Call only on a record whose structure holds."""
+    return read_resolution_files(car, change, files, kept_applied(car, change, files))
+
+
+def read_resolution_files(
+    car: CAR, change: IacRuntimeCheck, files: KeptFiles, applied: KeptApplied | None
+) -> ResolutionsRead:
+    """``read_resolutions`` given the applied identities documents the record names, already read (None when one is not
+    given as the document of its unit, or when the documents together pass the resources or the characters limit,
+    ``MAX_APPLIED_IDENTITIES_RESOURCES`` and ``MAX_APPLIED_IDENTITIES_CHARACTERS``)."""
     listed = listed_resolution_files(car, change)
     count = change.resolutions.count
     # What the record lists is checked first, so no file is opened when its listed size or count is over a limit.
@@ -124,13 +136,12 @@ def read_resolutions(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> Res
     if refused:
         return _refused(problem_pairs(refused, listed, FILES_WHERE, resolution_file_ref_id))
     if not listed:
-        return ResolutionsRead([], "complete", [])
+        return ResolutionsRead([], "complete", [], ResolvedResources(()))
     entry = _unit_entry(car, change)
     if entry is None:
         return _refused([(FILES_WHERE, NO_APPLIED_IDENTITIES_ENTRY)])
     if change.read_at is None:
         return _refused([(FILES_WHERE, EMPTY_READING)])
-    applied = kept_applied(change, files)
     if applied is None:
         return _refused([(FILES_WHERE, APPLIED_IDENTITIES_NOT_GIVEN)])
     identity = resolution_files_identity(
@@ -175,12 +186,14 @@ def read_resolutions(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> Res
     if problems:
         pairs = problem_pairs(problems, listed, FILES_WHERE, resolution_file_ref_id)
         only_absent = all(each.type == "absent" for each in problems) and not entry_problems
-        return ResolutionsRead([], "some_not_given" if only_absent else "refused", [*pairs, *entry_problems])
+        return ResolutionsRead(
+            [], "some_not_given" if only_absent else "refused", [*pairs, *entry_problems], ResolvedResources(())
+        )
     covers = reading_covers_problems(change, [each.identity for each in found])
     entry_problems += [] if covers is None else [(COVERS_WHERE, covers)]
     if entry_problems:
         return _refused(entry_problems)
-    return ResolutionsRead(found, "complete", [])
+    return ResolutionsRead(found, "complete", [], ResolvedResources(found))
 
 
 def runtime_resolution_problems(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> list[tuple[str, str]]:
@@ -197,26 +210,25 @@ def runtime_resolution_problems(car: CAR, change: IacRuntimeCheck, files: KeptFi
     listed without a cloud identifier or withheld by the server) exactly as many times as there are. When a resolution
     file is not given, what needs every resolution is not checked. When an assertion document of an evaluation is not
     given, the selected types are unknown, so none of the counts is compared and one problem says so. Call only on a
-    record whose structure holds."""
-    problems: list[tuple[str, str]] = []
-    documents: list[AppliedDocument] = []
-    for number, entry in enumerate(change.applied_identities):
-        where = f"change.applied_identities.{number}"
-        found = read_kept_document(files.identities, entry.digest, ResourceIdentities, "resource_identities")
-        if not isinstance(found, ResourceIdentities):
-            problems.append((where, "is not a resource identities document the files hold with the digest it names"))
-        elif found.unit != entry.unit:
-            problems.append((where, "is the document of another unit than the one it names"))
-        else:
-            documents.append(AppliedDocument(entry, found))
-            if not set(entry.withheld_addresses) <= {resolved.iac.address for resolved in found.resolved}:
-                problems.append((where, "withholds an address its document does not list as resolved"))
-    unresolved = read_kept_document(
-        files.identities, change.unresolved_resources_digest, UnresolvedResources, "unresolved_resources"
-    )
-    where = "change.unresolved_resources_digest"
-    if not isinstance(unresolved, UnresolvedResources):
-        problems.append((where, "is not an unresolved resources document the files hold with the digest it names"))
+    record whose structure holds. Each file is read once; ``runtime_file_checks.runtime_file_problems`` reads them once
+    for this check and the scanner check together."""
+    documents = read_kept_documents(car, change, files)
+    read = read_resolution_files(car, change, files, documents.applied)
+    return resolution_problems_of(car, change, files, documents, read)
+
+
+def resolution_problems_of(
+    car: CAR, change: IacRuntimeCheck, files: KeptFiles, kept: KeptDocuments, read: ResolutionsRead
+) -> list[tuple[str, str]]:
+    """What ``runtime_resolution_problems`` lists, from the documents ``kept`` and the resolutions ``read`` already
+    read. It reads no applied identities document, unresolved resources document or resolution file."""
+    problems: list[tuple[str, str]] = list(kept.document_problems)
+    unresolved = kept.unresolved
+    where = UNRESOLVED_RESOURCES_WHERE
+    if unresolved is None:
+        # A document refused for its length is already listed, with that reason.
+        if all(problem_where != where for problem_where, _ in problems):
+            problems.append((where, "is not an unresolved resources document the files hold with the digest it names"))
     elif unresolved.run != car.run.id:
         problems.append((where, "is the unresolved resources of another run"))
     elif (unresolved.read_at, unresolved.reading_digest) != (
@@ -224,11 +236,10 @@ def runtime_resolution_problems(car: CAR, change: IacRuntimeCheck, files: KeptFi
         car.stages[Stage.RUNTIME].redaction.input.digest,
     ):
         problems.append((where, "is the unresolved resources of another reading than the record's"))
-    if problems or not isinstance(unresolved, UnresolvedResources):
+    if problems or kept.applied is None or unresolved is None:
         return problems
-    read = read_resolutions(car, change, files)
     problems += read.problems
-    index = index_applied_documents(documents)
+    index = kept.applied.index
     unresolved_name = "the unresolved resources document, resources"
     against = "is not what resolving its identity against the applied identities documents gives"
     # An empty reading (no time) names no resource, so it lists no resolution and no unresolved resource.
@@ -246,7 +257,7 @@ def runtime_resolution_problems(car: CAR, change: IacRuntimeCheck, files: KeptFi
     named_identities = [*(each.identity for each in read.resolutions), *(r.identity for r in unresolved.resources)]
     if (uncovered := reading_covers_problems(change, named_identities)) is not None:
         problems.append((COVERS_WHERE, uncovered))
-    unit_document = next((document for document in documents if document.entry.unit == car.unit), None)
+    unit_document = kept.applied.unit_document
     targets, not_given = stage_targets(car, Stage.RUNTIME, files)
     if not_given:
         problems.append(
@@ -275,25 +286,23 @@ def runtime_resolution_problems(car: CAR, change: IacRuntimeCheck, files: KeptFi
 def reading_names_problems(
     car: CAR,
     change: IacRuntimeCheck,
-    files: KeptFiles,
+    unresolved: UnresolvedResources | None,
     applied: KeptApplied | None,
     named: Sequence[ReadIdentity],
     resolutions: Sequence[RuntimeResolution],
 ) -> list[tuple[str, str]]:
     """Where the resources of a record are not the ones the reading names, as (where, what) pairs: ``named`` are the
     cloud identities the kept reading names. Each is recomputed against the applied identities documents the record
-    keeps (``applied``, read from ``files``): one that resolves to the record's unit is one of its ``resolutions``, one
+    keeps (``applied``, already read): one that resolves to the record's unit is one of its ``resolutions``, one
     that resolves to no unit is in the unresolved resources document, and one that resolves to another unit is in
-    neither; and every resource either lists is named by the reading. Documents that are not given are reported by
-    ``runtime_resolution_problems``, and resolutions that are not all given are reported by ``read_resolutions``."""
+    neither; and every resource either lists is named by the reading. ``unresolved`` is what the files hold as the
+    unresolved resources document. Documents that are not given are reported by ``runtime_resolution_problems``, and
+    resolutions that are not all given are reported by ``read_resolutions``."""
     if change.read_at is None:
         return []
     if applied is None:
         return []
-    unresolved = read_kept_document(
-        files.identities, change.unresolved_resources_digest, UnresolvedResources, "unresolved_resources"
-    )
-    if not isinstance(unresolved, UnresolvedResources):
+    if unresolved is None:
         return []
     index = applied.index
     here = {identity_key(each.identity) for each in resolutions}

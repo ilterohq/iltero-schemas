@@ -30,7 +30,7 @@ from iltero_schemas.models.common.verification import PropertyResult
 from iltero_schemas.profiles import PROFILES, profile_for, reads_server_held_parts, roots_for
 from iltero_schemas.vectors import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
-from iltero_schemas.verifier.record_results import record_results
+from tests.common.scanner_reports import record_results_of
 from tests.conftest import VECTORS
 
 LOCAL = "local_run_external_scan"
@@ -161,7 +161,7 @@ def test_an_input_of_a_scan_carries_what_a_builds_does_but_the_parts_only_a_buil
 def test_a_verifier_shows_the_binding_check_of_a_scan_as_not_applicable_and_never_as_passed(name: str) -> None:
     car = CAR.model_validate(_record(name))
     files = reader_kept_files(_record(name), dict(kept_files_of(f"image/{name}")))
-    results = record_results(car, files, finished=True)
+    results = record_results_of(car, files, finished=True)
     assert results["plan_apply_match"] == PropertyResult(state="not_assessed", reason="not_in_activity", detail=None)
     assert [key for key, result in results.items() if result.state == "verified"] == []
 

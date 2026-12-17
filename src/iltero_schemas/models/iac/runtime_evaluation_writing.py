@@ -7,6 +7,11 @@ the evaluations the record lists. The files name the digest of the check rows, w
 evaluation, so the evaluations are given twice, and the second time must give exactly the evaluations of the first: a
 caller gives a function that gives them from the start each time it is called. The rule for numbered files cuts the
 files (``numbered_files.split_into_files``), and the evaluations that did not pass are listed first.
+
+Measured with scripts/measure_runtime_check.py in a Linux container on arm64, for the evaluations of a run the server
+opened, written one at a time (times vary with the hardware): on Python 3.13, 100,000 evaluations are written in 13 s
+and 1,000,000 in 137 s (on 3.11, 12 s and 107 s), both at a peak of about 195 MiB, which is the memory of the process
+before it writes.
 """
 
 from __future__ import annotations
@@ -90,17 +95,33 @@ def _differs(event: AssuranceEvent, facts: RecordFacts) -> str | None:
     return next((name for name, same in found.items() if not same), None)
 
 
+class _Encoder:
+    """Writes a short evaluation as canonical bytes once, for each caller that asks for it in turn: the bytes of the
+    last evaluation are kept until the next is asked for."""
+
+    def __init__(self) -> None:
+        self._last: tuple[RuntimeEvaluation, bytes] | None = None
+
+    def __call__(self, short: RuntimeEvaluation) -> bytes:
+        if self._last is not None and self._last[0] is short:
+            return self._last[1]
+        data = canonical_bytes(EVALUATION_FILES.dump(short))
+        self._last = (short, data)
+        return data
+
+
 class _Given:
     """What the evaluations given in a pass amount to: how many, and a running digest of each one as it is written, so
     two passes can be compared in constant memory."""
 
-    def __init__(self) -> None:
+    def __init__(self, encode: _Encoder) -> None:
         self.count = 0
         self._digest = hashlib.sha256()
+        self._encode = encode
 
     def see(self, short: RuntimeEvaluation) -> None:
         self.count += 1
-        self._digest.update(canonical_bytes(EVALUATION_FILES.dump(short)) + b"\n")
+        self._digest.update(self._encode(short) + b"\n")
 
     def same_as(self, other: _Given) -> bool:
         return self.count == other.count and self._digest.digest() == other._digest.digest()
@@ -120,11 +141,13 @@ class EvaluationFileWriter:
         self._evaluations = evaluations
         self._facts = facts
         rows = RowsOfEvaluations()
-        self._first = _Given()
+        self._encode = _Encoder()
+        self._first = _Given(self._encode)
         for event in evaluations():
             self._check(event)
-            rows.see(event)
-            self._first.see(short_evaluation_of(event))
+            short = short_evaluation_of(event)
+            rows.see(event, short)
+            self._first.see(short)
         self._rows = rows.rows()
         self._identity = evaluation_files_identity(
             facts.run, facts.unit, facts.reading_digest, checks_digest_of(self._rows)
@@ -140,7 +163,7 @@ class EvaluationFileWriter:
         """The bytes of each file, in order, as it fills. A second call writes them again."""
         listed = ListedEvaluationsSoFar()
         listed_files: list[ListedEvaluationFile] = []
-        given = _Given()
+        given = _Given(self._encode)
 
         def shorts() -> Iterator[RuntimeEvaluation]:
             for event in self._evaluations():
@@ -150,7 +173,7 @@ class EvaluationFileWriter:
                 listed.see(short)
                 yield short
 
-        for each in split_into_files(EVALUATION_FILES, self._identity, shorts()):
+        for each in split_into_files(EVALUATION_FILES, self._identity, shorts(), self._encode):
             listed_files.append(ListedEvaluationFile(digest=each.summary.digest, count=each.summary.count))
             yield each.data
         if not given.same_as(self._first):

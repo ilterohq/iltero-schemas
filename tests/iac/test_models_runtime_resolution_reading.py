@@ -7,7 +7,6 @@ two resolutions of the sample record fill two files."""
 from __future__ import annotations
 
 import json
-import sys
 from collections.abc import Iterator, Mapping
 from dataclasses import replace
 from typing import Any
@@ -36,7 +35,7 @@ from iltero_schemas.models.iac.runtime_resolution_reading import (
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from tests.conftest import VECTORS
-from tests.iac.runtime_records import checked_evaluations, resolutions_of, with_resolutions
+from tests.iac.runtime_records import FilesAskedFor, checked_evaluations, resolutions_of, with_resolutions
 
 TRACKED = "iac/tracked_run_runtime_check"
 ONE_PER_FILE = replace(RESOLUTION_FILES, limits=replace(RESOLUTION_FILES.limits, entries_per_file=1))
@@ -45,30 +44,6 @@ ONE_PER_FILE = replace(RESOLUTION_FILES, limits=replace(RESOLUTION_FILES.limits,
 @pytest.fixture
 def one_per_file(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(reading_module, "RESOLUTION_FILES", ONE_PER_FILE)
-
-
-class _OneAtATime(Mapping[str, bytes]):
-    """Files given by digest, each a new copy of its bytes, that remember what was asked for and, each time one is
-    asked for, how many holders the one asked for before it still has beyond this mapping."""
-
-    def __init__(self, files: Mapping[str, bytes]) -> None:
-        self._files = {key: bytearray(value) for key, value in files.items()}
-        self.asked: list[str] = []
-        self.still_held: list[int] = []
-        self._previous: bytes | None = None
-
-    def __getitem__(self, key: str) -> bytes:
-        if self._previous is not None:
-            self.still_held.append(sys.getrefcount(self._previous) - 2)
-        self.asked.append(key)
-        self._previous = bytes(self._files[key])
-        return self._previous
-
-    def __iter__(self) -> Iterator[str]:
-        return iter(self._files)
-
-    def __len__(self) -> int:
-        return len(self._files)
 
 
 class _Failing(Mapping[str, bytes]):
@@ -178,7 +153,7 @@ def test_the_order_goes_on_across_files_so_files_listed_the_other_way_round_are_
 @pytest.mark.usefixtures("one_per_file")
 def test_files_are_read_one_at_a_time_and_each_file_once() -> None:
     _, _, car, change, kept = _two_files()
-    given = _OneAtATime(kept.resolution_files)
+    given = FilesAskedFor(kept.resolution_files)
     assert read_resolutions(car, change, replace(kept, resolution_files=given)).files_read == "complete"
     assert given.asked == [each.digest for each in change.resolutions.files]
     assert given.still_held == [0]

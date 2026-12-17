@@ -173,6 +173,7 @@ PUBLISHED = {
     "ScannerRunDetails[Literal['grype', 'trivy']].scanner_digest",
     "VulnerabilityDatabase.digest",
     "VulnerabilityScans.scanner_pin_digest",
+    "Scanners.scanner_pin_digest",
     # The scanner pin an accepted build's vulnerability scans ran under.
     "AcceptedBuild.scanner_pin_digest",
     "ExternalImageScanRun.scanner_pin_digest",

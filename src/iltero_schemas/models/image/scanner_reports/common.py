@@ -18,8 +18,9 @@ from pydantic import AfterValidator, Field, ValidationError, model_validator
 
 from iltero_schemas.canonical.common.encoding import CanonicalizationError, canonical_bytes
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
-from iltero_schemas.models.common.fields import ADDRESS_MAX_LENGTH, IDENTIFIER_MAX_LENGTH, Identifier, plain_text
+from iltero_schemas.models.common.fields import IDENTIFIER_MAX_LENGTH, Identifier, plain_text
 from iltero_schemas.models.common.sent_documents import SentDocumentError, read_json_within
+from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH
 
 KIND = "ImageScannerReport"
 # More findings than any image holds: four times the 3,035 Trivy listed for a 2.5 GB data science image with about

@@ -19,6 +19,7 @@ from wheel_check_support import (
 )
 
 from iltero_schemas.canonical import canonical_bytes, digest_of
+from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.served_exceptions import ServedExceptions
@@ -48,7 +49,12 @@ def check_reports_expected() -> None:
             }
             if "case" in case["record"]:
                 given = report_source(change_type, source)
-                found = record_results(given.record, given.files, finished=False)[case["property"]]
+                problems = ACTIVITIES[given.record.change.activity].kept_scanner_report_problems(
+                    given.record, given.files
+                )
+                found = record_results(given.record, given.files, finished=False, scanner_report_problems=problems)[
+                    case["property"]
+                ]
             elif case["record"].get("vector") in HAND_MADE_RECORDS:
                 NOTES.append(f"not reproduced, the record keeps no file a reader could check: {path}")
                 continue

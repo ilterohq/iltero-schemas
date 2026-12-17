@@ -12,8 +12,7 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY, IAC_RUNTIME_CHECK_ACTIVITY, ActivityName
 from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.sent_documents import SentDocumentLimits
-
-_MEBIBYTE = 1024 * 1024
+from iltero_schemas.models.common.size_limits import MEBIBYTE
 
 
 @dataclass(frozen=True)
@@ -33,12 +32,12 @@ class StageSentLimits:
 _PLAN_STAGE = StageSentLimits(
     documents=MappingProxyType(
         {
-            "redacted_plan": SentDocumentLimits(max_bytes=6 * _MEBIBYTE, max_values=400_000),
-            "scanner_report": SentDocumentLimits(max_bytes=2 * _MEBIBYTE, max_values=120_000),
-            "scanner_observations": SentDocumentLimits(max_bytes=2 * _MEBIBYTE, max_values=120_000),
+            "redacted_plan": SentDocumentLimits(max_bytes=6 * MEBIBYTE, max_values=400_000),
+            "scanner_report": SentDocumentLimits(max_bytes=2 * MEBIBYTE, max_values=120_000),
+            "scanner_observations": SentDocumentLimits(max_bytes=2 * MEBIBYTE, max_values=120_000),
         }
     ),
-    max_stage_bytes=12 * _MEBIBYTE,
+    max_stage_bytes=12 * MEBIBYTE,
 )
 # The runtime stage of a runtime check, which sends the one report it read, as it kept it, and the observations read
 # from it, and no plan. Measured on a derived report of the most findings a report may list (25,000, each of a mapped
@@ -50,11 +49,11 @@ _PLAN_STAGE = StageSentLimits(
 _RUNTIME_STAGE = StageSentLimits(
     documents=MappingProxyType(
         {
-            "scanner_report": SentDocumentLimits(max_bytes=12 * _MEBIBYTE, max_values=600_000),
-            "scanner_observations": SentDocumentLimits(max_bytes=12 * _MEBIBYTE, max_values=400_000),
+            "scanner_report": SentDocumentLimits(max_bytes=12 * MEBIBYTE, max_values=600_000),
+            "scanner_observations": SentDocumentLimits(max_bytes=12 * MEBIBYTE, max_values=400_000),
         }
     ),
-    max_stage_bytes=24 * _MEBIBYTE,
+    max_stage_bytes=24 * MEBIBYTE,
 )
 _LIMITS: Mapping[tuple[ActivityName, Stage], StageSentLimits] = MappingProxyType(
     {

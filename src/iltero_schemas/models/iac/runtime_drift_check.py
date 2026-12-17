@@ -26,7 +26,7 @@ from iltero_schemas.models.common.given_file_digests import form_problem
 from iltero_schemas.models.common.verification_states import VerificationState, first_problem_detail
 from iltero_schemas.models.iac.given_file_digests import drift_check_given_file_digests
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
-from iltero_schemas.models.iac.runtime_resolutions import read_kept_document
+from iltero_schemas.models.iac.runtime_resolutions import length_refusal, read_kept_document, register_size_of
 from iltero_schemas.models.iac.scanner_evidence_reading import Problems
 
 if TYPE_CHECKING:
@@ -91,7 +91,9 @@ def _listed_addresses(car: CAR, body: IacRuntimeCheck, files: KeptFiles) -> set[
     entry = _unit_entry(car, body)
     if entry is None:
         return None
-    document = read_kept_document(files.identities, entry.digest, ResourceIdentities, "resource_identities")
+    document = read_kept_document(
+        files.identities, entry.digest, ResourceIdentities, "resource_identities", register_size_of(car, entry.digest)
+    )
     if not isinstance(document, ResourceIdentities) or document.unit != entry.unit:
         return None
     return {each.iac.address for each in document.resolved} | {each.address for each in document.unresolved}
@@ -128,6 +130,10 @@ def runtime_drift_check_problems(car: CAR, body: IacRuntimeCheck, files: KeptFil
     check = body.drift_check
     if check is None:
         return []
+    entry = _unit_entry(car, body)
+    refusal = length_refusal(files.identities.get(entry.digest), register_size_of(car, entry.digest)) if entry else None
+    if refusal is not None:
+        return [(DRIFT_CHECK_WHERE, f"the unit's applied identities document {refusal}")]
     listed = _listed_addresses(car, body, files)
     if listed is None:
         return [(DRIFT_CHECK_WHERE, "the unit's applied identities document is not one the files give")]

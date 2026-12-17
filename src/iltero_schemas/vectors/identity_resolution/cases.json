@@ -1957,6 +1957,178 @@
       ]
     },
     {
+      "name": "an_applied_identities_document_one_byte_longer_than_the_register_says",
+      "applied": [
+        {
+          "unit": "root",
+          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "bound_at": "2026-11-25T10:00:00.000Z",
+          "withheld_addresses": [],
+          "resolved": [
+            {
+              "address": "aws_db_instance.payments",
+              "resource_type": "rds_instance",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "rds",
+                "eu-west-1",
+                "$account",
+                "db:payments"
+              ]
+            },
+            {
+              "address": "aws_s3_bucket.logs",
+              "resource_type": "s3_bucket",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "s3",
+                "",
+                "",
+                "logs-bucket"
+              ]
+            }
+          ],
+          "unresolved": [],
+          "removed": []
+        }
+      ],
+      "resolutions": [
+        {
+          "identity_parts": [
+            "arn",
+            "aws",
+            "rds",
+            "eu-west-1",
+            "$account",
+            "db:payments"
+          ],
+          "resolution": {
+            "outcome": "matched_by_identifier",
+            "tool": "terraform",
+            "unit": "root",
+            "address": "aws_db_instance.payments",
+            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "bound_at": "2026-11-25T10:00:00.000Z"
+          }
+        },
+        {
+          "identity_parts": [
+            "arn",
+            "aws",
+            "s3",
+            "",
+            "",
+            "logs-bucket"
+          ],
+          "resolution": {
+            "outcome": "matched_by_identifier",
+            "tool": "terraform",
+            "unit": "root",
+            "address": "aws_s3_bucket.logs",
+            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "bound_at": "2026-11-25T10:00:00.000Z"
+          }
+        }
+      ],
+      "unresolved": [],
+      "listed_gap_count": 0,
+      "problems": [
+        [
+          "change.applied_identities.0",
+          "is not as long as the evidence register says: it holds 1219 bytes, the register gives 1218"
+        ]
+      ],
+      "register_size_off_by_for_applied": -1
+    },
+    {
+      "name": "an_unresolved_resources_document_one_byte_longer_than_the_register_says",
+      "applied": [
+        {
+          "unit": "root",
+          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "bound_at": "2026-11-25T10:00:00.000Z",
+          "withheld_addresses": [],
+          "resolved": [
+            {
+              "address": "aws_db_instance.payments",
+              "resource_type": "rds_instance",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "rds",
+                "eu-west-1",
+                "$account",
+                "db:payments"
+              ]
+            },
+            {
+              "address": "aws_s3_bucket.logs",
+              "resource_type": "s3_bucket",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "s3",
+                "",
+                "",
+                "logs-bucket"
+              ]
+            }
+          ],
+          "unresolved": [],
+          "removed": []
+        }
+      ],
+      "resolutions": [
+        {
+          "identity_parts": [
+            "arn",
+            "aws",
+            "rds",
+            "eu-west-1",
+            "$account",
+            "db:payments"
+          ],
+          "resolution": {
+            "outcome": "matched_by_identifier",
+            "tool": "terraform",
+            "unit": "root",
+            "address": "aws_db_instance.payments",
+            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "bound_at": "2026-11-25T10:00:00.000Z"
+          }
+        },
+        {
+          "identity_parts": [
+            "arn",
+            "aws",
+            "s3",
+            "",
+            "",
+            "logs-bucket"
+          ],
+          "resolution": {
+            "outcome": "matched_by_identifier",
+            "tool": "terraform",
+            "unit": "root",
+            "address": "aws_s3_bucket.logs",
+            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "bound_at": "2026-11-25T10:00:00.000Z"
+          }
+        }
+      ],
+      "unresolved": [],
+      "listed_gap_count": 0,
+      "problems": [
+        [
+          "change.unresolved_resources_digest",
+          "is not as long as the evidence register says: it holds 247 bytes, the register gives 246"
+        ]
+      ],
+      "register_size_off_by_for_unresolved": -1
+    },
+    {
       "name": "an_applied_identities_document_of_another_unit_than_its_entry_names",
       "applied": [
         {

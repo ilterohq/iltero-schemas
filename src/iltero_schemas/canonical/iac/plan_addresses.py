@@ -34,7 +34,7 @@ from types import MappingProxyType
 from typing import Any, Final
 
 from iltero_schemas.canonical.common.run_digest_key import PLAN_ADDRESS_DIGEST_RULE, RunDigestKey, keyed_digest
-from iltero_schemas.models.common.fields import ADDRESS_MAX_LENGTH, MAX_RESOURCES
+from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH, MAX_RESOURCES
 from iltero_schemas.models.iac.tool_names import IacTool
 
 # The plan sections of Terraform that name the resources the plan changes or found changed outside the tool.

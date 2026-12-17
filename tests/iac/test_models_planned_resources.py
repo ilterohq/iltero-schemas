@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from iltero_schemas.models.common.fields import MAX_RESOURCES
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.iac.planned_resources import DUPLICATE_KEY, TOO_MANY, PlannedResource, check_resources_listed
 
 

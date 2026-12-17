@@ -22,13 +22,16 @@ A runtime stage whose reading is empty keeps no report, so there is nothing for 
 evaluations are checked against the unit's applied identities document alone
 (``runtime_evaluations.EmptyReadingEvaluationsCheck``), and a stage with no report and a reading that is not empty is
 listed, whatever the evaluation files give.
+
+The check is given the documents and the resolutions already read (``scanner_problems_of``), so a reader that also
+checks the resolutions reads each file once (``runtime_file_checks``); ``runtime_scanner_problems`` reads them itself.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import ValidationError
 
@@ -37,13 +40,21 @@ from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.kept_assertions import kept_assertion
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.subjects import CLOUD_IDENTITY_SCHEMES
-from iltero_schemas.models.iac.identity_resolution import ReadIdentity, read_identity_named
-from iltero_schemas.models.iac.runtime_evaluation_reading import EVALUATION_PLACE, IgnoreEvaluations, check_evaluations
+from iltero_schemas.models.iac.identity_resolution import read_identity_named
+from iltero_schemas.models.iac.runtime_evaluation_reading import (
+    EVALUATION_PLACE,
+    BothObservers,
+    EvaluationObserver,
+    IgnoreEvaluations,
+    check_evaluations,
+)
 from iltero_schemas.models.iac.runtime_evaluations import (
     WHERE,
     AssertionCheck,
     AssertionDocumentNotGiven,
     EmptyReadingEvaluationsCheck,
+    OneAssertionAtATime,
+    assertion_reference_of,
     check_undecided,
     check_without_a_subject,
     reading_names,
@@ -51,16 +62,14 @@ from iltero_schemas.models.iac.runtime_evaluations import (
 )
 from iltero_schemas.models.iac.runtime_resolution_reading import (
     ResolutionsRead,
-    read_resolutions,
+    read_resolution_files,
     reading_names_problems,
 )
 from iltero_schemas.models.iac.runtime_resolutions import (
     KeptApplied,
+    KeptDocuments,
     RuntimeResolution,
-    TypedResolution,
-    kept_applied,
-    selected_resolutions,
-    typed_resolutions,
+    read_kept_documents,
 )
 from iltero_schemas.models.iac.scanner_check_mapping import (
     AssertionMapping,
@@ -81,11 +90,12 @@ from iltero_schemas.models.iac.scanner_reports.prowler_reading import ProwlerRea
 from iltero_schemas.models.iac.scanner_reports.readers import TOOL_READINGS
 from iltero_schemas.models.iac.scanner_verdicts import deployed_resource_verdict_of
 from iltero_schemas.models.iac.unread_resources import UnreadEntry
-from iltero_schemas.models.iac.unresolved_resources import EMPTY_READING_DIGEST
+from iltero_schemas.models.iac.unresolved_resources import EMPTY_READING_DIGEST, UnresolvedResources
 
 if TYPE_CHECKING:
     from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
     from iltero_schemas.models.common.car import CAR
+    from iltero_schemas.models.iac.resolved_resources import ResolvedResources
     from iltero_schemas.models.iac.stage_scanners import ScannerReport, Scanners
 
 
@@ -115,7 +125,7 @@ class _SharedFacts:
     by_digest: Mapping[str, tuple[AssertionMapping, ScannerChecks]]
     observed: ScannerObservations
     unread: Sequence[UnreadEntry] | None
-    typed: Sequence[TypedResolution]
+    resources: ResolvedResources
 
 
 class _MapsAnAssertionAtAnotherStage:
@@ -129,27 +139,22 @@ class _MapsAnAssertionAtAnotherStage:
 
 
 class _ResourceVerdictsCheck:
-    """The check of the evaluations of an assertion a runtime entry decides, whose target selects ``subjects``: one for
-    each resource, the one the observations give it. It keeps, for each resource, whether its evaluation was met and
-    how it differs from its verdict, never the evaluation."""
+    """The check of the evaluations of an assertion a runtime entry decides, whose target selects the resources of
+    ``groups`` (``ResolvedResources``): one for each resource, the one the observations give it. It keeps the places of
+    the resources whose evaluation was met and how each differs from its verdict, never the evaluation, and never a copy
+    of the selected resources."""
 
     def __init__(
-        self,
-        shared: _SharedFacts,
-        entry: AssertionMapping,
-        checks: ScannerChecks,
-        subjects: Sequence[RuntimeResolution],
+        self, shared: _SharedFacts, entry: AssertionMapping, checks: ScannerChecks, groups: Sequence[int]
     ) -> None:
         self._shared = shared
         self._entry = entry
         self._checks = checks
+        self._groups = groups
+        self._selected = frozenset(groups)
         self._verdict_of = deployed_resource_verdict_of(checks, shared.observed)
-        self._by_cloud: dict[tuple[str, str], ReadIdentity] = {
-            (each.identity.scheme, each.identity.value): each.identity for each in subjects
-        }
-        self._order = [(each.identity.scheme, each.identity.value) for each in subjects]
-        self._met: set[tuple[str, str]] = set()
-        self._issues: dict[tuple[str, str], tuple[str, str]] = {}
+        self._met: set[int] = set()
+        self._issues: dict[int, tuple[str, str]] = {}
         self._first_without_a_subject: int | None = None
 
     def see(self, index: int, event: AssuranceEvent) -> bool:
@@ -161,24 +166,23 @@ class _ResourceVerdictsCheck:
         cloud = [identity for identity in event.subject.identities if identity.scheme in CLOUD_IDENTITY_SCHEMES]
         if not isinstance(scanner, ScannerEvaluator) or len(cloud) != 1:
             return False
-        key = (cloud[0].scheme, cloud[0].value)
-        identity = self._by_cloud.get(key)
-        if identity is None:
+        resources = self._shared.resources
+        place = resources.place_of(cloud[0].scheme, cloud[0].value)
+        if place is None or resources.group_at(place) not in self._selected:
             return False
-        shared = self._shared
         issue = subject_problem(
-            shared.by_digest,
+            self._shared.by_digest,
             self._entry,
             self._checks,
             (index, event, scanner),
-            self._verdict_of(identity),
+            self._verdict_of(resources.resolution_at(place).identity),
             EVALUATION_PLACE,
         )
-        self._met.add(key)
+        self._met.add(place)
         if issue is None:
-            self._issues.pop(key, None)
+            self._issues.pop(place, None)
         else:
-            self._issues[key] = issue
+            self._issues[place] = issue
         return True
 
     def problems(self, *, all_seen: bool) -> Problems:
@@ -190,15 +194,23 @@ class _ResourceVerdictsCheck:
                     "names no resource although the target selects some",
                 )
             )
-        for key in self._order:
-            if key not in self._met:
-                # An evaluation not given may be the one this resource's is.
-                if all_seen:
-                    problems.append(
-                        (WHERE, f"keeps a {self._checks.tool} report that gives an evaluation the record lacks")
-                    )
-            elif key in self._issues:
-                problems.append(self._issues[key])
+        # An evaluation not given may be the one a resource's is. The one problem of the evaluations the record lacks
+        # goes where the first resource without its evaluation is; finding it walks the resources in the order of the
+        # files no further than the ones met and one more.
+        first_missing = (
+            next((place for place in self._shared.resources.in_order(self._groups) if place not in self._met), None)
+            if all_seen
+            else None
+        )
+        for place in sorted(self._issues):
+            if first_missing is not None and place > first_missing:
+                problems.append(
+                    (WHERE, f"keeps a {self._checks.tool} report that gives an evaluation the record lacks")
+                )
+                first_missing = None
+            problems.append(self._issues[place])
+        if first_missing is not None:
+            problems.append((WHERE, f"keeps a {self._checks.tool} report that gives an evaluation the record lacks"))
         return problems
 
 
@@ -213,77 +225,66 @@ def _check_decided(
         return AssertionDocumentNotGiven(examines=False)
     if checks.stage not in assertion.spec.stages:
         return _MapsAnAssertionAtAnotherStage()
-    subjects = selected_resolutions(assertion.spec.target, shared.typed)
-    if not subjects:
+    groups = shared.resources.selected_groups(assertion.spec.target)
+    if not shared.resources.count_selected(groups):
         return check_without_a_subject(
             shared.car, shared.change, assertion.spec.target, shared.reading, first.assertion.id, shared.unread
         )
-    return _ResourceVerdictsCheck(shared, entry, checks, subjects)
-
-
-class _OneAssertion:
-    """The checks of one assertion's evaluations: one for each entry of a kept mapping that decides it at the runtime
-    stage, or the one check of an assertion no mapping decides."""
-
-    def __init__(self, decided: list[AssertionCheck], undecided: AssertionCheck | None) -> None:
-        self.decided = decided
-        self.undecided = undecided
-
-    def see(self, index: int, event: AssuranceEvent) -> bool:
-        # Every check sees the evaluation, so none is left out by another's answer.
-        answers = [check.see(index, event) for check in [*self.decided, *([self.undecided] if self.undecided else [])]]
-        return any(answers)
+    return _ResourceVerdictsCheck(shared, entry, checks, groups)
 
 
 class ScannerEvaluationsCheck:
     """Every way the stage's evaluations are not what the kept files give, found as they are given one at a time, in
-    the order of the files (see the module docstring)."""
+    the order of the files (see the module docstring). The checks of one assertion's evaluations are held at a time:
+    one for each entry of a kept mapping that decides it at the runtime stage, or the one check of an assertion no
+    mapping decides."""
 
     def __init__(self, shared: _SharedFacts, mappings: Sequence[ScannerCheckMapping], report: ScannerReport) -> None:
         self._shared = shared
-        # The entries that decide an assertion at the runtime stage from this report's tool, by the assertion they cite,
+        # The entries that decide an assertion at the runtime stage from this report's tool, by the assertion they name,
         # and the order a stage's mappings give them in.
         self._entries: dict[tuple[str, str, str], list[tuple[AssertionMapping, ScannerChecks]]] = {}
         self._order: list[tuple[tuple[str, str, str], int]] = []
         for mapping in mappings:
             for entry in mapping.spec.assertion_mappings:
-                cite = (entry.assertion.id, entry.assertion.version, entry.assertion.digest)
+                reference = (entry.assertion.id, entry.assertion.version, entry.assertion.digest)
                 for checks in entry.scanner_checks:
                     if checks.stage is Stage.RUNTIME and checks.tool == report.tool:
-                        found = self._entries.setdefault(cite, [])
-                        self._order.append((cite, len(found)))
+                        found = self._entries.setdefault(reference, [])
+                        self._order.append((reference, len(found)))
                         found.append((entry, checks))
-        self._assertions: dict[tuple[str, str, str], _OneAssertion] = {}
+        self._by_assertion = OneAssertionAtATime(self._checks_of)
         self._not_examined: list[tuple[int, bool]] = []
+
+    def _checks_of(self, event: AssuranceEvent) -> list[AssertionCheck]:
+        shared = self._shared
+        decided = [
+            _check_decided(shared, entry, checks, event)
+            for entry, checks in self._entries.get(assertion_reference_of(event), [])
+        ]
+        if decided:
+            return decided
+        return [
+            check_undecided(
+                shared.car, shared.change, shared.reading, event, shared.files, shared.unread, shared.resources
+            )
+        ]
 
     def see(self, index: int, event: AssuranceEvent) -> None:
         """Take the evaluation at place ``index`` into account."""
-        cite = (event.assertion.id, event.assertion.version, event.assertion.digest)
-        one = self._assertions.get(cite)
-        if one is None:
-            shared = self._shared
-            decided = [_check_decided(shared, entry, checks, event) for entry, checks in self._entries.get(cite, [])]
-            undecided = (
-                None
-                if decided
-                else check_undecided(
-                    shared.car, shared.change, shared.reading, event, shared.files, shared.unread, shared.typed
-                )
-            )
-            one = self._assertions[cite] = _OneAssertion(decided, undecided)
-        if not one.see(index, event):
+        if not self._by_assertion.see(index, event):
             self._not_examined.append((index, isinstance(event.provenance.evaluator, ScannerEvaluator)))
 
     def problems(self, *, all_seen: bool) -> Problems:
         """What differs, once the evaluations have been seen (see ``AssertionCheck.problems``)."""
+        finished = self._by_assertion.finished()
         problems: Problems = []
-        for cite, position in self._order:
-            one = self._assertions.get(cite)
-            if one is not None:
-                problems += one.decided[position].problems(all_seen=all_seen)
-        for one in self._assertions.values():
-            if one.undecided is not None:
-                problems += one.undecided.problems(all_seen=all_seen)
+        for reference, position in self._order:
+            if reference in finished:
+                problems += finished[reference][position].problems_if(all_seen=all_seen)
+        for reference, checks in finished.items():
+            if reference not in self._entries:
+                problems += checks[0].problems_if(all_seen=all_seen)
         for index, by_a_scanner in self._not_examined:
             if by_a_scanner:
                 problems.append(
@@ -301,17 +302,18 @@ class ScannerEvaluationsCheck:
 def reading_resource_problems(
     car: CAR,
     change: IacRuntimeCheck,
-    files: KeptFiles,
+    unresolved: UnresolvedResources | None,
     applied: KeptApplied | None,
     reading: ProwlerReading,
     resolutions: Sequence[RuntimeResolution],
 ) -> Problems:
-    """What the record lists that is not what the reading names, and each name that is no identifier of its provider."""
+    """What the record lists that is not what the reading names, and each name that is no identifier of its provider;
+    ``unresolved`` is what the files hold as the unresolved resources document."""
     try:
         named = [read_identity_named(reading.covers.provider, arn) for arn in reading.resource_arns]
     except ValidationError:
         return [("the reading", "names a resource that is no identifier of its cloud provider")]
-    return reading_names_problems(car, change, files, applied, named, resolutions)
+    return reading_names_problems(car, change, unresolved, applied, named, resolutions)
 
 
 def _scanner_check(
@@ -319,6 +321,7 @@ def _scanner_check(
     change: IacRuntimeCheck,
     files: KeptFiles,
     scanners: Scanners,
+    kept: KeptDocuments,
     resolved: ResolutionsRead,
     problems: Problems,
 ) -> ScannerEvaluationsCheck | None:
@@ -347,12 +350,10 @@ def _scanner_check(
         return None
     # The reading refuses exactly the reports the observations' reader refuses, which it has just read.
     reading = TOOL_READINGS[report.tool](document, mapped)
-    # The applied identities documents are read again by ``runtime_resolution_problems``: the record's kept-file checks
-    # run it apart from this one, each from the files alone, so neither is handed the other's read.
-    applied = kept_applied(change, files)
+    applied = kept.applied
     problems += reading_problems(change, reading)
     if resolved.files_read == "complete":
-        problems += reading_resource_problems(car, change, files, applied, reading, resolved.resolutions)
+        problems += reading_resource_problems(car, change, kept.unresolved, applied, reading, resolved.resolutions)
     shared = _SharedFacts(
         car,
         change,
@@ -361,43 +362,81 @@ def _scanner_check(
         by_digest,
         observed,
         unit_unread(car, change, applied, reading_names(reading)),
-        typed_resolutions(resolved.resolutions),
+        resolved.resources,
     )
     return ScannerEvaluationsCheck(shared, mappings, report)
 
 
 def runtime_scanner_problems(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> Problems:
     """Every way a runtime check's record does not follow from the report it kept, as (where, what) pairs (see the
-    module docstring). Call only on a record whose structure holds (``check_structure``). The resolution files are read
-    first and the evaluation files after them, each once, one file at a time (``read_resolutions``,
-    ``check_evaluations``), and each evaluation is compared as it is read. What needs every resolution is checked only
-    when they are all given and hold."""
+    module docstring). Call only on a record whose structure holds (``check_structure``). The documents are read first,
+    then the resolution files and the evaluation files after them, each once, one file at a time. What needs every
+    resolution is checked only when they are all given and hold."""
+    kept = read_kept_documents(car, change, files)
+    resolved = read_resolution_files(car, change, files, kept.applied)
+    return scanner_problems_of(car, change, files, kept, resolved, None).problems
+
+
+@dataclass(frozen=True)
+class ScannerProblems:
+    """What ``scanner_problems_of`` found: the problems, as (where, what) pairs, and how far the evaluation files could
+    be read (``EvaluationsChecked.files_read``)."""
+
+    problems: Problems
+    files_read: Literal["complete", "some_not_given", "refused"]
+
+
+def scanner_problems_of(
+    car: CAR,
+    change: IacRuntimeCheck,
+    files: KeptFiles,
+    kept: KeptDocuments,
+    resolved: ResolutionsRead,
+    observer: EvaluationObserver | None,
+) -> ScannerProblems:
+    """What ``runtime_scanner_problems`` lists, from the documents ``kept`` and the resolutions ``resolved`` already
+    read, with how far the evaluation files could be read. The evaluation files are read here, once each, one file at a
+    time. Each evaluation of each file that is read is also given to ``observer`` when there is one, whatever the
+    record and the other files say; what the observer keeps holds for the record only when the files read are
+    ``complete`` and there is no problem. A problem is listed once, however many resources it is about, such as the
+    one that a kept report gives an evaluation the record lacks."""
     stage = car.stages[Stage.RUNTIME]
     scanners = stage.scanners
-    resolved = read_resolutions(car, change, files)
     complete = resolved.files_read == "complete"
+
+    def observed(check: EvaluationObserver | None) -> EvaluationObserver:
+        if check is None:
+            return IgnoreEvaluations() if observer is None else observer
+        return check if observer is None else BothObservers(check, observer)
+
     if scanners is None:
         # Only an empty reading keeps no scanner report: it has no observation to follow from, and no mapping.
         if stage.redaction.input.digest != EMPTY_READING_DIGEST:
-            checked = check_evaluations(car, change, files, IgnoreEvaluations(), resolved)
+            checked = check_evaluations(car, change, files, observed(None), resolved)
             missing = (WHERE, "is missing although the reading is not empty")
-            return list(dict.fromkeys([*resolved.problems, *checked.problems, missing]))
+            found = list(dict.fromkeys([*resolved.problems, *checked.problems, missing]))
+            return ScannerProblems(found, checked.files_read)
         if not complete:
-            checked = check_evaluations(car, change, files, IgnoreEvaluations(), resolved)
-            return list(dict.fromkeys([*resolved.problems, *checked.problems]))
-        empty_check = EmptyReadingEvaluationsCheck(car, change, files, resolved.resolutions)
-        checked = check_evaluations(car, change, files, empty_check, resolved)
+            checked = check_evaluations(car, change, files, observed(None), resolved)
+            return ScannerProblems(list(dict.fromkeys([*resolved.problems, *checked.problems])), checked.files_read)
+        empty_check = EmptyReadingEvaluationsCheck(car, change, files, kept.applied, resolved.resources)
+        checked = check_evaluations(car, change, files, observed(empty_check), resolved)
         if checked.files_read == "refused" or (checked.files_read == "complete" and checked.problems):
-            return checked.problems
-        return [*checked.problems, *empty_check.problems(all_seen=checked.files_read == "complete")]
+            return ScannerProblems(checked.problems, checked.files_read)
+        return ScannerProblems(
+            [*checked.problems, *empty_check.problems(all_seen=checked.files_read == "complete")], checked.files_read
+        )
     # The problems of the evaluation files come first; what does not need the evaluations is checked all the same.
     others: Problems = []
-    check = _scanner_check(car, change, files, scanners, resolved, others)
+    check = _scanner_check(car, change, files, scanners, kept, resolved, others)
     if not complete:
         # What needs every resolution cannot be compared: the evaluations are only counted.
-        checked = check_evaluations(car, change, files, IgnoreEvaluations(), resolved)
-        return list(dict.fromkeys([*resolved.problems, *checked.problems, *others]))
-    checked = check_evaluations(car, change, files, check or IgnoreEvaluations(), resolved)
+        checked = check_evaluations(car, change, files, observed(None), resolved)
+        found = list(dict.fromkeys([*resolved.problems, *checked.problems, *others]))
+        return ScannerProblems(found, checked.files_read)
+    checked = check_evaluations(car, change, files, observed(check), resolved)
     if check is None or checked.files_read == "refused" or (checked.files_read == "complete" and checked.problems):
-        return [*checked.problems, *others]
-    return [*checked.problems, *others, *check.problems(all_seen=checked.files_read == "complete")]
+        return ScannerProblems([*checked.problems, *others], checked.files_read)
+    return ScannerProblems(
+        [*checked.problems, *others, *check.problems(all_seen=checked.files_read == "complete")], checked.files_read
+    )

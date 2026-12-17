@@ -21,16 +21,9 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel
-from iltero_schemas.models.common.fields import (
-    MAX_RESOURCES,
-    Count,
-    Digest,
-    Identifier,
-    Timestamp,
-    Uuid,
-    parse_timestamp,
-)
+from iltero_schemas.models.common.fields import Count, Digest, Identifier, Timestamp, Uuid, parse_timestamp
 from iltero_schemas.models.common.redaction import MaybeRedactedAddress
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.iac.apply_job_details import ONE_JOB_FLOW, ApplyJobDetails
 from iltero_schemas.models.iac.tool_names import IacTool

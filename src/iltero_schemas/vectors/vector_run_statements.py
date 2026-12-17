@@ -59,6 +59,7 @@ from iltero_schemas.models.common.fields import RUN_STAGES, parse_timestamp
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.profiles.stage import SERVER_HELD_PARTS
+from iltero_schemas.scanners.common.pin_digest import SCANNER_PIN_DIGEST
 from iltero_schemas.statement.differences import kept_served_parts
 from iltero_schemas.trust import SigningKey, parse_signing_keys
 from iltero_schemas.vectors.kept_files import kept_files_of
@@ -384,8 +385,7 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
         "bundle_content_digest": content or digest_of("a bundle the server served"),
         "bundle_tarball_digest": tarball or digest_of("its tarball"),
         "scanner_check_mapping_descriptor_digest": next((d for d in descriptors if d is not None), None),
-        "scanner_pin_digest": pin
-        or (digest_of("the scanner pin of the conformance vectors' run") if scanners else None),
+        "scanner_pin_digest": pin or (SCANNER_PIN_DIGEST if scanners else None),
         "required_assertion_digests": {
             stage: next(
                 (

@@ -11,7 +11,8 @@ made with an IaC tool, the vulnerability scans of an image build), the project's
 keeps (``plan_digests.kept_plan_digest_problems``), the resource identities document the post-verify stage kept
 against the run and its drift check (``post_verify_identities.post_verify_identities_problems``), the cloud resources a
 runtime check read against the applied identities documents it was resolved against
-(``runtime_resolution_reading.runtime_resolution_problems``), the evaluated side
+(``runtime_file_checks.runtime_file_problems``, which also checks the runtime check's evaluations, each file read once),
+the evaluated side
 of the re-plan check against the redacted plan the plan stage kept (``replan_recount.replan_recount_problems``), the
 served bundle each stage kept against the trust set, its signature, the stage and its events
 (``kept_bundles.served_bundle_problems``), the build tool's metadata file an image build kept against its image, tag
@@ -29,6 +30,7 @@ The reader supplies the function that verifies a signature; this package holds n
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from iltero_schemas.change_types.common.kept_assertion_applicability import kept_assertion_applicability_problems
@@ -47,7 +49,7 @@ from iltero_schemas.models.iac.plan_digests import kept_plan_digest_problems
 from iltero_schemas.models.iac.post_verify_identities import post_verify_identities_problems
 from iltero_schemas.models.iac.postponed_checks import postponed_check_problems
 from iltero_schemas.models.iac.replan_recount import replan_recount_problems
-from iltero_schemas.models.iac.runtime_resolution_reading import runtime_resolution_problems
+from iltero_schemas.models.iac.runtime_file_checks import RuntimeFileProblems, runtime_file_problems
 from iltero_schemas.redaction.iac.sent_documents import kept_document_redaction_problems
 
 if TYPE_CHECKING:
@@ -55,7 +57,19 @@ if TYPE_CHECKING:
 
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.iac.runtime_evaluation_reading import EvaluationObserver
     from iltero_schemas.trust import SignatureCheck, SigningKey
+
+
+@dataclass(frozen=True)
+class KeptFileFindings:
+    """What the checks of ``kept_file_problems`` found: all of them (``problems``), the part the record's activity found
+    in the scanner reports its stages kept (``scanner_report_problems``, which its ``scanner_reports`` result rests on),
+    and for a runtime check what reading its files gave (``runtime``; None for any other record)."""
+
+    problems: list[tuple[str, str]]
+    scanner_report_problems: list[tuple[str, str]]
+    runtime: RuntimeFileProblems | None
 
 
 def kept_file_problems(
@@ -71,6 +85,21 @@ def kept_file_problems(
 
     Call on a record whose structure holds (``check_structure``), read with or without ``SKIP_INTEGRITY_CHECKS``.
     """
+    return kept_file_findings(car, files, keys, verify).problems
+
+
+def kept_file_findings(
+    car: CAR,
+    files: KeptFiles,
+    keys: Mapping[str, SigningKey],
+    verify: SignatureCheck,
+    observer: EvaluationObserver | None = None,
+) -> KeptFileFindings:
+    """What ``kept_file_problems`` lists, with the parts a caller that goes on to use them needs, so no file is read
+    again. Each file a runtime check lists is asked for once, and each evaluation of each evaluation file that is read
+    is given to ``observer`` once when there is one; what the observer keeps holds for the record only when
+    ``runtime.evaluations_read`` is ``complete`` and there is no problem
+    (``runtime_file_checks.runtime_file_problems``)."""
     # Only a change made with an IaC tool names a plan digest or keeps resource identities.
     change = car.change if isinstance(car.change, IacChange) else None
     plan_digests = [] if change is None else kept_plan_digest_problems(car, change, files)
@@ -78,12 +107,20 @@ def kept_file_problems(
     recount = [] if change is None else replan_recount_problems(car, change, files)
     # Only an image build keeps the build tool's metadata file.
     metadata = kept_build_metadata_problems(car, car.change, files) if isinstance(car.change, ImageBuild) else []
-    # Only a runtime check resolves what it read against applied identities documents.
-    resolutions = runtime_resolution_problems(car, car.change, files) if isinstance(car.change, IacRuntimeCheck) else []
+    # Only a runtime check resolves what it read against applied identities documents, and its report and evaluations.
+    runtime = (
+        runtime_file_problems(car, car.change, files, observer) if isinstance(car.change, IacRuntimeCheck) else None
+    )
+    resolutions = [] if runtime is None else runtime.resolution_problems
+    scanner_reports = (
+        ACTIVITIES[car.change.activity].kept_scanner_report_problems(car, files)
+        if runtime is None
+        else runtime.scanner_problems
+    )
     found = [
         *integrity_problems(car),
         *kept_assertion_applicability_problems(car, files),
-        *ACTIVITIES[car.change.activity].kept_scanner_report_problems(car, files),
+        *scanner_reports,
         *local_exception_problems(car, files),
         *served_exception_problems(car, files),
         *postponed_check_problems(car, files),
@@ -97,7 +134,7 @@ def kept_file_problems(
         *kept_document_redaction_problems(car, files),
     ]
     # Several checks list an event whose assertion document is not given; each pair is listed once.
-    return list(dict.fromkeys(found))
+    return KeptFileFindings(list(dict.fromkeys(found)), scanner_reports, runtime)
 
 
 def only_runtime_files_not_given(problems: Sequence[tuple[str, str]]) -> bool:

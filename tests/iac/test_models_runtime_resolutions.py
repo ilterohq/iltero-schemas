@@ -22,7 +22,9 @@ from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.sent_documents import SentDocumentError, SentDocumentLimits, read_sent_document
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.models.iac import runtime_resolutions
+from iltero_schemas.models.iac.resolved_resources import ResolvedResources
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
+from iltero_schemas.models.iac.runtime_evaluation_files import RuntimeEvaluation, RuntimeSubject
 from iltero_schemas.models.iac.runtime_resolution_reading import runtime_resolution_problems
 from iltero_schemas.models.iac.runtime_resolutions import (
     READ_DOCUMENT_LIMITS,
@@ -30,7 +32,7 @@ from iltero_schemas.models.iac.runtime_resolutions import (
     RuntimeResolution,
     named_of_a_selected_type,
     read_kept_document,
-    resolved_subject_check,
+    resolved_evaluation_check,
 )
 from iltero_schemas.models.iac.scanner_reports.prowler_reading import ProwlerReading
 from iltero_schemas.models.iac.unresolved_resources import UnresolvedResources
@@ -88,11 +90,25 @@ RESOLUTION = RuntimeResolution.model_validate(
 )
 
 
+def _short_of(event: AssuranceEvent) -> RuntimeEvaluation:
+    """The short evaluation of ``event``, put together without the checks of a file of evaluations: the event is
+    changed after it is read, so its identities are not what those checks accept."""
+    return RuntimeEvaluation.model_construct(
+        assertion_id=event.assertion.id,
+        subject=RuntimeSubject.model_construct(key=event.subject.key, identities=event.subject.identities),
+        status=event.evaluation.status,
+        status_reason=event.evaluation.status_reason,
+        result_addresses=[],
+        failed_rule_ids=[],
+        undecided_rule_ids=[],
+    )
+
+
 def check_resolved_subjects(events: list[Any], resolutions: list[Any], *, resolves_nothing: bool) -> None:
     """Raise ``ValueError`` unless each of ``events`` is about a resource a resolution names."""
-    check = resolved_subject_check(resolutions, resolves_nothing=resolves_nothing)
+    check = resolved_evaluation_check(ResolvedResources(resolutions), resolves_nothing=resolves_nothing)
     for event in events:
-        check(event)
+        check(_short_of(event))
 
 
 def _event(identities: list[Identity]) -> AssuranceEvent:
@@ -308,7 +324,16 @@ READ = [
 @pytest.mark.parametrize(("model", "name", "path"), READ)
 def test_a_document_within_its_limits_is_read(model: type[Any], name: ReadDocument, path: str) -> None:
     data = _kept(path)
-    assert isinstance(read_kept_document({digest(data): data}, digest(data), model, name), model)
+    assert isinstance(read_kept_document({digest(data): data}, digest(data), model, name, len(data)), model)
+
+
+@pytest.mark.parametrize(("model", "name", "path"), READ)
+def test_a_document_longer_than_the_size_the_register_gives_it_is_not_read(
+    model: type[Any], name: ReadDocument, path: str
+) -> None:
+    data = _kept(path)
+    for stated in (len(data) - 1, len(data) + 1, -1):
+        assert read_kept_document({digest(data): data}, digest(data), model, name, stated) is None
 
 
 @pytest.mark.parametrize(("model", "name", "path"), READ)
@@ -318,7 +343,7 @@ def test_the_same_document_over_a_lowered_byte_limit_is_not_read(
     data = _kept(path)
     lowered = {**READ_DOCUMENT_LIMITS, name: SentDocumentLimits(max_bytes=len(data) - 1, max_values=1_000_000)}
     monkeypatch.setattr(runtime_resolutions, "READ_DOCUMENT_LIMITS", lowered)
-    assert read_kept_document({digest(data): data}, digest(data), model, name) is None
+    assert read_kept_document({digest(data): data}, digest(data), model, name, len(data)) is None
 
 
 @pytest.mark.parametrize(("model", "name", "path"), READ)
@@ -328,7 +353,7 @@ def test_the_same_document_over_a_lowered_value_limit_is_not_read(
     data = _kept(path)
     lowered = {**READ_DOCUMENT_LIMITS, name: SentDocumentLimits(max_bytes=len(data), max_values=10)}
     monkeypatch.setattr(runtime_resolutions, "READ_DOCUMENT_LIMITS", lowered)
-    assert read_kept_document({digest(data): data}, digest(data), model, name) is None
+    assert read_kept_document({digest(data): data}, digest(data), model, name, len(data)) is None
 
 
 MODEL_OF: dict[ReadDocument, type[ResourceIdentities | UnresolvedResources]] = {
@@ -353,7 +378,7 @@ def test_canonical_json_just_over_the_byte_limit_is_not_read(
     assert len(data) > limit.max_bytes
     with pytest.raises(SentDocumentError, match="larger than documents of its kind may be"):
         read_sent_document(data, size_bytes=len(data), named_digest=digest(data), limits=limit)
-    assert read_kept_document({digest(data): data}, digest(data), MODEL_OF[name], name) is None
+    assert read_kept_document({digest(data): data}, digest(data), MODEL_OF[name], name, len(data)) is None
 
 
 @pytest.mark.parametrize("name", ["resource_identities", "unresolved_resources"])
@@ -365,7 +390,7 @@ def test_canonical_json_just_over_the_value_limit_and_under_the_byte_limit_is_no
     assert len(data) < limit.max_bytes
     with pytest.raises(SentDocumentError, match="holds more values than documents of its kind may"):
         read_sent_document(data, size_bytes=len(data), named_digest=digest(data), limits=limit)
-    assert read_kept_document({digest(data): data}, digest(data), MODEL_OF[name], name) is None
+    assert read_kept_document({digest(data): data}, digest(data), MODEL_OF[name], name, len(data)) is None
 
 
 def test_an_empty_reading_with_its_count_lowered_is_listed() -> None:

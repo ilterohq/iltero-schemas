@@ -21,7 +21,8 @@ from pydantic import Field, model_validator
 from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StrictModel
-from iltero_schemas.models.common.fields import MAX_RESOURCES, Digest, Timestamp, Uuid
+from iltero_schemas.models.common.fields import Digest, Timestamp, Uuid
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.iac.identity_resolution import NotResolved, ReadIdentity, identity_key
 
 KIND = "UnresolvedResources"

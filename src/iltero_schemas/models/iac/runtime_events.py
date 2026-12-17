@@ -10,7 +10,9 @@ just made. ``RowsOfEvaluations`` is the other way round, for a writer that has t
 from __future__ import annotations
 
 from collections import Counter
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final, NamedTuple
+
+from pydantic import ValidationError
 
 from iltero_schemas.canonical import canonical_bytes
 from iltero_schemas.models.common.assertion import Stage, TargetKind
@@ -33,7 +35,6 @@ from iltero_schemas.models.iac.runtime_check_rows import (
 from iltero_schemas.models.iac.runtime_evaluation_files import (
     RuntimeEvaluation,
     input_digest_of,
-    short_evaluation_of,
 )
 from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 
@@ -103,6 +104,132 @@ def event_of(evaluation: RuntimeEvaluation, row: RuntimeCheckRow, car: CAR, chan
     )
 
 
+# How many different shapes of evaluation ``EventsOfEvaluations`` remembers the answer for. A record's evaluations take
+# a handful of shapes (a check's outcomes and the checks of its scanner that failed); a record built to have more is
+# checked a shape at a time all the same.
+MOST_SHAPES_REMEMBERED: Final = 4096
+
+
+class _Shape(NamedTuple):
+    """Everything about a short evaluation that decides whether it and its row make an event: the key and identities
+    themselves were checked when the evaluation was read, so only their presence and number matter.
+
+    This holds only while every content rule of the event model already runs when a file of evaluations is read
+    (``RuntimeEvaluation``'s own consistency check and ``check_evaluation_subject``): a rule that looked at a value
+    this shape leaves out would have to be added to the shape. The row given is the record's row for the evaluation's
+    assertion, and the record is the unit's own; both are the caller's to give right, so the answer of one shape is
+    the answer of every evaluation of it."""
+
+    assertion_id: str
+    status: str
+    status_reason: str | None
+    has_a_key: bool
+    identity_count: int
+    result_address_count: int
+    failed_rule_ids: tuple[str, ...]
+    undecided_rule_ids: tuple[str, ...]
+
+
+class EventsOfEvaluations:
+    """Puts the short evaluations of one record back together as events, as ``event_of`` does, without checking every
+    one of them again.
+
+    Whether a row and a short evaluation make an event depends only on the evaluation's shape (``_Shape``): the rest was
+    checked when the evaluation was read. The first evaluation of each shape is put together by ``event_of`` and so
+    checked in full; every other evaluation of that shape is given the answer, and its event is put together without
+    checking (``AssuranceEvent.model_construct``), on request. An event given is an ``AssuranceEvent`` equal to the one
+    ``event_of`` gives."""
+
+    def __init__(self, car: CAR, change: IacRuntimeCheck, most_shapes_remembered: int = MOST_SHAPES_REMEMBERED) -> None:
+        self._car = car
+        self._change = change
+        self._most_shapes_remembered = most_shapes_remembered
+        self._shapes: dict[_Shape, bool] = {}
+        stage = car.stages[Stage.RUNTIME]
+        self._observed_at = stage.observed_at
+        self._reading_digest = stage.redaction.input.digest
+        self._run = Run(id=car.run.id, unit=car.unit)
+        self._source_commit = car.subject.source.commit.sha
+        self._checked = CheckedDeployedResources(
+            kind="deployed_resources",
+            reading_digest=self._reading_digest,
+            identities_digests=sorted(entry.digest for entry in change.applied_identities),
+        )
+
+    def is_an_event(self, evaluation: RuntimeEvaluation, row: RuntimeCheckRow) -> bool:
+        """Whether ``evaluation`` and its check's ``row`` make an event: what ``event_of`` refuses, this refuses."""
+        shape = _Shape(
+            evaluation.assertion_id,
+            evaluation.status,
+            evaluation.status_reason,
+            evaluation.subject.key is not None,
+            len(evaluation.subject.identities),
+            len(evaluation.result_addresses),
+            tuple(evaluation.failed_rule_ids),
+            tuple(evaluation.undecided_rule_ids),
+        )
+        known = self._shapes.get(shape)
+        if known is not None:
+            return known
+        try:
+            event_of(evaluation, row, self._car, self._change)
+            answer = True
+        except ValidationError:
+            answer = False
+        if len(self._shapes) < self._most_shapes_remembered:
+            self._shapes[shape] = answer
+        return answer
+
+    def event_of(self, evaluation: RuntimeEvaluation, row: RuntimeCheckRow) -> AssuranceEvent:
+        """The event of ``evaluation``, which ``is_an_event`` says it makes with ``row``."""
+        ran = evaluation.status_reason not in NO_EVALUATOR_REASONS
+        scanner = row.scanner
+        evaluator = None
+        if ran and scanner is not None:
+            evaluator = ScannerEvaluator.model_construct(
+                engine=scanner.engine,
+                version=scanner.version,
+                rule_ids=scanner.rule_ids,
+                subject_match=scanner.subject_match,
+                result_addresses=evaluation.result_addresses,
+                unknown_paths=[],
+                failed_rule_ids=evaluation.failed_rule_ids,
+                undecided_rule_ids=evaluation.undecided_rule_ids,
+                local_exception=None,
+            )
+        return AssuranceEvent.model_construct(
+            assertion=row.assertion,
+            subject=EventSubject.model_construct(
+                kind=TargetKind.RESOURCE, key=evaluation.subject.key, identities=evaluation.subject.identities
+            ),
+            evaluation=Evaluation.model_construct(
+                activity="iac_runtime_check",
+                stage=Stage.RUNTIME,
+                status=evaluation.status,
+                status_reason=evaluation.status_reason,
+                status_detail=None,
+                policy_reason=None,
+                observations=None,
+            ),
+            provenance=Provenance.model_construct(
+                run=self._run,
+                source_commit=self._source_commit,
+                checked_content=self._checked,
+                input_digest=input_digest_of(evaluation, self._reading_digest),
+                evaluator=evaluator,
+                bundle=None,
+                scanner_checks=row.scanner_checks if ran else None,
+                assertion_source=row.assertion_source,
+                assertion_source_digest=row.assertion_source_digest,
+                compiled_digest=row.compiled_digest,
+                compiler=row.compiler,
+                executor=self._change.evaluations.executor,
+                served_by=None,
+            ),
+            observed_at=self._observed_at,
+        )
+
+
 def _source_of(event: AssuranceEvent) -> AssertionSource:
     """Where the assertion of ``event`` came from: a runtime check evaluates no rule written by hand."""
     source = event.provenance.assertion_source
@@ -124,8 +251,8 @@ class _OneCheck:
         self.outcomes: Counter[tuple[Status, str | None, bool]] = Counter()
 
     def see(self, event: AssuranceEvent) -> None:
-        """Take ``event``, an evaluation of the check, into account."""
-        short_evaluation_of(event)
+        """Take ``event``, an evaluation of the check, into account. The caller has checked that it is a runtime check's
+        (``short_evaluation_of``)."""
         self.said_once.add(
             (
                 event.assertion.version,
@@ -194,9 +321,12 @@ class RowsOfEvaluations:
     def __init__(self) -> None:
         self._checks: dict[str, _OneCheck] = {}
 
-    def see(self, event: AssuranceEvent) -> None:
-        """Take ``event`` into account. ``ValueError`` when it is no runtime check's evaluation
-        (``short_evaluation_of``)."""
+    def see(self, event: AssuranceEvent, short: RuntimeEvaluation) -> None:
+        """Take ``event`` into account, given ``short``, the short form the caller made of it (``short_evaluation_of``),
+        which refuses an event that is no runtime check's evaluation. ``ValueError`` when ``short`` names another
+        assertion or another status than ``event``; the rest of the short form is the caller's to make right."""
+        if (short.assertion_id, short.status) != (event.assertion.id, event.evaluation.status):
+            raise ValueError("the short evaluation given is not that of the event")
         check = self._checks.get(event.assertion.id)
         if check is None:
             check = self._checks[event.assertion.id] = _OneCheck(event)

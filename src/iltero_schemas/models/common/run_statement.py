@@ -176,7 +176,7 @@ class RunSettings(StrictModel):
     the server's default or the environment's policy, which its pre-deploy stage measures the accepted build's databases
     against, and its scanner groups are the environment's; the databases and the scanner pin are those of the accepted
     build's scans, which the statement signs in ``UnitStatement.accepted_build``. A change made with an IaC tool names
-    neither.
+    no database, and names the scanner pin whenever the Iltero CLI ran one of its scanners.
     """
 
     bundle_content_digest: Digest

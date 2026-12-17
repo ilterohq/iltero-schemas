@@ -24,10 +24,11 @@ from iltero_schemas.models.common.numbered_files import FileNotGiven
 from iltero_schemas.models.common.redaction import ExemptedPath
 from iltero_schemas.models.iac import runtime_scanner_problems as runtime_scanner_problems_module
 from iltero_schemas.models.iac.identity_resolution import read_identity_named
+from iltero_schemas.models.iac.resolved_resources import ResolvedResources
 from iltero_schemas.models.iac.runtime_evaluation_files import evaluation_file_path
 from iltero_schemas.models.iac.runtime_resolution_files import resolution_file_path
 from iltero_schemas.models.iac.runtime_resolution_reading import read_resolutions, reading_names_problems
-from iltero_schemas.models.iac.runtime_resolutions import kept_applied
+from iltero_schemas.models.iac.runtime_resolutions import read_kept_documents
 from iltero_schemas.models.iac.runtime_scanner_problems import (
     _check_decided,
     _SharedFacts,
@@ -44,10 +45,12 @@ from iltero_schemas.models.iac.scanner_scope import PlanScope
 from iltero_schemas.models.iac.stage_files import check_stage_files
 from iltero_schemas.redaction.iac.sent_documents import kept_document_redaction_problems
 from iltero_schemas.scanner_check_mappings.iac.shipped import SHIPPED_MAPPING
+from iltero_schemas.scanners import SCANNER_PIN_DIGEST
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.prowler_report_cases import case_report, source_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
+from tests.common.scanner_reports import scanner_report_problems_of
 from tests.conftest import ACCOUNT, VECTORS
 from tests.iac.runtime_records import keep_events, read_evaluations, resolutions_of, with_events, with_resolutions
 
@@ -84,7 +87,7 @@ def test_a_record_the_kept_report_gives_has_the_report_of_deployed_resources_res
     document = _record(name)
     car = CAR.model_validate(document)
     files = reader_kept_files(document, dict(kept_files_of(name)))
-    assert dict(IAC_RUNTIME_CHECK.scanner_reports_results(car, files)) == {
+    assert dict(IAC_RUNTIME_CHECK.scanner_reports_results(car, scanner_report_problems_of(car, files))) == {
         ("claimed_by_record", "report_of_deployed_resources"): None
     }
 
@@ -278,6 +281,7 @@ def test_a_runtime_report_the_cli_ran_is_refused() -> None:
         outbound_network="blocked",
         configuration_digest="sha256:" + "f" * 64,
     )
+    document["stages"]["runtime"]["scanners"]["scanner_pin_digest"] = SCANNER_PIN_DIGEST
     with pytest.raises(ValidationError, match="keeps only a scanner report the pipeline ran"):
         CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
@@ -377,6 +381,9 @@ def test_a_tracked_change_still_keeps_only_reports_the_cli_ran() -> None:
         configuration_digest=None,
         python_version=None,
     )
+    reports = document["stages"]["plan"]["scanners"]["reports"]
+    if not any(report["scanner_digest"] for report in reports):
+        document["stages"]["plan"]["scanners"]["scanner_pin_digest"] = None
     with pytest.raises(ValidationError, match="keeps only scanner reports the Iltero CLI ran"):
         CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
@@ -431,8 +438,10 @@ def test_a_resolution_also_listed_as_resolving_to_no_unit_is_never_accepted() ->
     )
     values = [r.identity.value for r in resolved.resolutions] + [r["identity"]["value"] for r in reading["resources"]]
     named = [read_identity_named("aws", value) for value in values]
+    documents = read_kept_documents(car, car.change, kept)
     assert (
-        reading_names_problems(car, car.change, kept, kept_applied(car.change, kept), named, resolved.resolutions) == []
+        reading_names_problems(car, car.change, documents.unresolved, documents.applied, named, resolved.resolutions)
+        == []
     )
     unresolved_ref = next(r for r in document["evidence_refs"] if r["ref_id"] == "runtime/unresolved-resources.json")
     unresolved = json.loads(files[unresolved_ref["path"]])
@@ -447,7 +456,15 @@ def test_a_resolution_also_listed_as_resolving_to_no_unit_is_never_accepted() ->
     identities = {**kept.identities, digest(data): data}
     change = car.change.model_copy(update={"unresolved_resources_digest": digest(data)})
     changed = dataclasses.replace(kept, identities=identities)
-    problems = reading_names_problems(car, change, changed, kept_applied(change, changed), named, resolved.resolutions)
+    refs = [
+        ref.model_copy(update={"digest": digest(data), "size_bytes": len(data)})
+        if ref.ref_id == "runtime/unresolved-resources.json"
+        else ref
+        for ref in car.evidence_refs
+    ]
+    car = car.model_copy(update={"evidence_refs": refs})
+    documents = read_kept_documents(car, change, changed)
+    problems = reading_names_problems(car, change, documents.unresolved, documents.applied, named, resolved.resolutions)
     assert ("change.resolutions", "is not where resolving a resource the reading names puts it") in problems
 
 
@@ -504,11 +521,12 @@ def test_a_name_in_the_reading_that_is_no_identifier_of_its_provider_is_listed()
         }
     )
     kept = reader_kept_files(document, dict(kept_files_of(TRACKED)))
+    documents = read_kept_documents(car, car.change, kept)
     assert reading_resource_problems(
         car,
         car.change,
-        kept,
-        kept_applied(car.change, kept),
+        documents.unresolved,
+        documents.applied,
         reading,
         read_resolutions(car, car.change, kept).resolutions,
     ) == [("the reading", "names a resource that is no identifier of its cloud provider")]
@@ -560,7 +578,7 @@ def test_an_assertion_a_mapping_maps_at_runtime_that_is_not_evaluated_at_runtime
     mapped = ["rds_instance_storage_encrypted"]
     reading = prowler_reading(report, mapped)
     observed = read_prowler(report, mapped, source_of(report, mapped))
-    shared = _SharedFacts(car, car.change, reading, files, {}, observed, None, [])
+    shared = _SharedFacts(car, car.change, reading, files, {}, observed, None, ResolvedResources(()))
     check = _check_decided(shared, entry, checks, event)
     check.see(0, event)
     problems = check.problems(all_seen=True)

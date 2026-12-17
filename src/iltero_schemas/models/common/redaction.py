@@ -15,15 +15,9 @@ from pydantic import AfterValidator, BeforeValidator, Field, ValidationError, mo
 
 from iltero_schemas.canonical.common.encoding import INT_MAX
 from iltero_schemas.models.common.base import StrictModel
-from iltero_schemas.models.common.fields import (
-    MAX_RESOURCES,
-    Address,
-    Digest,
-    Identifier,
-    RawKey,
-    plain_text,
-)
+from iltero_schemas.models.common.fields import Address, Digest, Identifier, RawKey, plain_text
 from iltero_schemas.models.common.sent_documents import MAX_JSON_DEPTH
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.redaction.common.paths import REDACTION_PATH_PATTERN
 from iltero_schemas.redaction.common.value_change import (
     OBSERVATION_SUBJECT,

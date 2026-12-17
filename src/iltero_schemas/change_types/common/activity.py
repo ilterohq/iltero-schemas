@@ -17,12 +17,13 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Final, Literal, NamedTuple
+from typing import TYPE_CHECKING, Final, Literal
 
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.change_type import ActivityName, ChangeTypeName
 from iltero_schemas.models.common.checked_content import CheckedContent
 from iltero_schemas.models.common.document_names import DocumentName
+from iltero_schemas.models.common.project_exception_results import ProjectExceptionResults
 from iltero_schemas.models.common.scanners import ScannerTool
 
 if TYPE_CHECKING:
@@ -53,15 +54,6 @@ ServerReferenceTime = Literal["token_issued_at", "reply_issued_at"]
 # pin, for a run that downloads them; the age limit alone, for a run that reads scans whose databases another run's
 # record names; neither, for a run that reads no vulnerability scan.
 VulnerabilityDatabaseSettings = Literal["databases_and_age_limit", "age_limit_only", "reads_no_scan"]
-
-
-class ProjectExceptionResults(NamedTuple):
-    """What the project's own exceptions files a record names give of its ``exceptions`` property
-    (``Activity.project_exception_results``): every way the files do not give what the record names, as (where, what)
-    pairs, and the results that hold."""
-
-    problems: list[tuple[str, str]]
-    holding: Mapping[tuple[VerificationState, str], None]
 
 
 def no_project_exception_results(_car: CAR, _files: KeptFiles) -> ProjectExceptionResults:
@@ -159,13 +151,14 @@ class Activity:
     # (``change_types.image.vulnerability_scan_problems``); for an image deploy, the scans its accepted build cites
     # (``change_types.image.cited_scan_problems``).
     kept_scanner_report_problems: Callable[[CAR, KeptFiles], list[tuple[str, str]]]
-    # The results of the ``scanner_reports`` property that hold for a record and its kept files, each with its detail
-    # (None when it has none); ``models.common.report_results.scanner_reports_result`` gives the first of them in
+    # The results of the ``scanner_reports`` property that hold for a record, given the problems its
+    # ``kept_scanner_report_problems`` found (so no file is read again), each with its detail (None when it has none);
+    # ``models.common.report_results.scanner_reports_result`` gives the first of them in
     # ``scanner_reports_order.SCANNER_REPORTS_RESULT_ORDER``. For a change made with an IaC tool, from its scanner
     # evaluations
     # (``models.iac.scanner_reports_results``); for an image build and deploy, from their vulnerability scans
     # (``change_types.image.scanner_reports_results``).
-    scanner_reports_results: Callable[[CAR, KeptFiles], Mapping[tuple[VerificationState, str], str | None]]
+    scanner_reports_results: Callable[[CAR, list[tuple[str, str]]], Mapping[tuple[VerificationState, str], str | None]]
     # The results of the ``check_after_deployment`` property that hold for a record and its kept files, each with its
     # detail (None when it has none), for an activity with no stage after the deployment whose record may still say what
     # the deployed resources were read to be: a runtime check's drift check (``models.iac.runtime_drift_check``); None

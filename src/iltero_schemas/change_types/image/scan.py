@@ -152,8 +152,10 @@ def _kept_scanner_report_problems(car: CAR, files: KeptFiles) -> list[tuple[str,
     return image_scan_problems(car, _body(car), files)
 
 
-def _scanner_reports_results(car: CAR, files: KeptFiles) -> Mapping[tuple[VerificationState, str], str | None]:
-    return build_scanner_reports_results(car, _body(car), files)
+def _scanner_reports_results(
+    car: CAR, problems: list[tuple[str, str]]
+) -> Mapping[tuple[VerificationState, str], str | None]:
+    return build_scanner_reports_results(car, _body(car), problems)
 
 
 def _requirement_places(car: CAR) -> list[RequirementPlace]:

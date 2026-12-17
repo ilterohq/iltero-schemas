@@ -182,10 +182,14 @@ def test_the_runs_of_a_cited_scan_are_compared_with_the_scanner_pin_under_the_pa
 
 def test_a_deploy_of_an_accepted_external_image_is_held_to_the_environments_scanner_groups() -> None:
     car = case_record({"record": SCANNED})
-    holding = deploy_scanner_reports_results(car, _deploy(car), case_kept_files({"record": SCANNED}))
+    kept = case_kept_files({"record": SCANNED})
+    holding = deploy_scanner_reports_results(car, _deploy(car), cited_scan_problems(car, _deploy(car), kept))
     assert ("claimed_by_record", "ran_by_iltero_cli") in holding
     unscanned = case_record({"record": UNSCANNED})
-    holding = deploy_scanner_reports_results(unscanned, _deploy(unscanned), case_kept_files({"record": UNSCANNED}))
+    kept = case_kept_files({"record": UNSCANNED})
+    holding = deploy_scanner_reports_results(
+        unscanned, _deploy(unscanned), cited_scan_problems(unscanned, _deploy(unscanned), kept)
+    )
     assert ("claimed_by_record", "ran_by_iltero_cli") not in holding
 
 

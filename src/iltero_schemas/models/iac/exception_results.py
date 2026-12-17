@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from iltero_schemas.change_types.common.activity import ProjectExceptionResults
+from iltero_schemas.models.common.project_exception_results import ProjectExceptionResults
 from iltero_schemas.models.iac.exception_evidence import local_exception_problems
 from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 

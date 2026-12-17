@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from iltero_schemas.models.common.fields import MAX_RESOURCES
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 
 DUPLICATE_KEY = "a plan names each resource object once"
 TOO_MANY = f"a plan lists at most {MAX_RESOURCES} resources it acts on"

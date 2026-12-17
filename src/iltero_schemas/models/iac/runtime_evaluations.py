@@ -22,13 +22,16 @@ and has no record.
 
 The evaluations are those of the record's files (``runtime_evaluation_reading``), put back together with what their
 check's row and the record say once (``runtime_events``) and given one at a time; a check of one assertion's evaluations
-(``AssertionCheck``) keeps what it needs of each, never the evaluation. A problem names an evaluation by its place in
-the order of all the files, counted from 0.
+(``AssertionCheck``) keeps what it needs of each, never the evaluation. The files give an assertion's evaluations
+together, so one assertion's checks are held at a time (``OneAssertionAtATime``) and only the problems they find are
+kept when the next assertion begins. A problem names an evaluation by its place in the order of all the files,
+counted from 0.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
 from pydantic import ValidationError
@@ -46,12 +49,7 @@ from iltero_schemas.models.iac.runtime_resolutions import (
     NOTHING_SELECTED,
     SUBJECT_UNRESOLVED,
     KeptApplied,
-    RuntimeResolution,
-    TypedResolution,
-    kept_applied,
     named_of_a_selected_type,
-    selected_resolutions,
-    typed_resolutions,
 )
 from iltero_schemas.models.iac.scanner_evidence_reading import Problems
 from iltero_schemas.models.iac.unread_resources import (
@@ -64,6 +62,7 @@ if TYPE_CHECKING:
     from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.iac.resolved_resources import ResolvedResources
     from iltero_schemas.models.iac.scanner_reports.prowler_reading import ProwlerReading
 
 WHERE = "stages.runtime.scanners"
@@ -89,6 +88,77 @@ class AssertionCheck(Protocol):
         """What differs, once the evaluations have been seen. ``all_seen`` is False when some evaluations were not
         given, so only what the ones seen prove is listed, not what the lack of an evaluation would."""
         ...
+
+
+AssertionReference = tuple[str, str, str]
+
+
+def assertion_reference_of(event: AssuranceEvent) -> AssertionReference:
+    """What names the assertion an evaluation is of: its id, version and digest."""
+    return (event.assertion.id, event.assertion.version, event.assertion.digest)
+
+
+@dataclass(frozen=True)
+class FinishedProblems:
+    """What one check lists once its assertion's evaluations have all been seen: ``if_all_seen`` when every evaluation
+    of the files was given, ``if_some_not_seen`` when some were not."""
+
+    if_all_seen: Problems
+    if_some_not_seen: Problems
+
+    def problems_if(self, *, all_seen: bool) -> Problems:
+        """What the check lists, as ``AssertionCheck.problems`` gives it for ``all_seen``."""
+        return self.if_all_seen if all_seen else self.if_some_not_seen
+
+
+class OneAssertionAtATime:
+    """Holds the checks of the assertion whose evaluations are being given, one assertion at a time, because the files
+    put an assertion's evaluations together. When the evaluations of another assertion begin, and at the end, the
+    checks of the one before are asked what they list and let go of: only their problems are kept. ``checks_of`` gives
+    the checks of the assertion an evaluation is of. The files' own check (``numbered_files.check_sequence``) refuses
+    files whose evaluations are not in order, a file not given between two files read included, and a refused reading
+    uses none of these problems; an assertion that nevertheless comes again after another was finished has what it
+    lists added to what it listed before."""
+
+    def __init__(self, checks_of: Callable[[AssuranceEvent], list[AssertionCheck]]) -> None:
+        self._checks_of = checks_of
+        self._current: AssertionReference | None = None
+        self._checks: list[AssertionCheck] = []
+        self._finished: dict[AssertionReference, list[FinishedProblems]] = {}
+
+    def see(self, index: int, event: AssuranceEvent) -> bool:
+        """Give the evaluation at place ``index`` to the checks of its assertion; True when one examined it. Every check
+        sees the evaluation, so none is left out by another's answer."""
+        reference = assertion_reference_of(event)
+        if reference != self._current:
+            self._let_go()
+            self._current = reference
+            self._checks = self._checks_of(event)
+        return any([check.see(index, event) for check in self._checks])
+
+    def finished(self) -> Mapping[AssertionReference, list[FinishedProblems]]:
+        """The problems of the checks of each assertion seen, by assertion in the order they were first seen, and for
+        each in the order of its checks. Call once the last evaluation has been given."""
+        self._let_go()
+        return self._finished
+
+    def _let_go(self) -> None:
+        if self._current is None:
+            return
+        done = [
+            FinishedProblems(check.problems(all_seen=True), check.problems(all_seen=False)) for check in self._checks
+        ]
+        before = self._finished.get(self._current)
+        if before is not None:
+            done = [
+                FinishedProblems(
+                    first.if_all_seen + second.if_all_seen, first.if_some_not_seen + second.if_some_not_seen
+                )
+                for first, second in zip(before, done, strict=True)
+            ]
+        self._finished[self._current] = done
+        self._current = None
+        self._checks = []
 
 
 def cloud_value(event: AssuranceEvent) -> str | None:
@@ -165,11 +235,7 @@ def unit_unread(
     identities ``named`` the reading names, one entry for each tool, provider and resource type, since an assertion
     selects by type alone; None when the files do not say: a run the tool opened has none, a document
     is not given (``applied`` is None)."""
-    unit_document = (
-        None
-        if applied is None or named is None
-        else next((d for d in applied.documents if d.entry.unit == car.unit), None)
-    )
+    unit_document = None if applied is None or named is None else applied.unit_document
     if applied is None or named is None or unit_document is None:
         return None
     kinds = {
@@ -232,6 +298,40 @@ class UndecidedAssertionCheck:
         ]
 
 
+class _EvaluatorUnavailableForSelected(Mapping[str | None, Statuses]):
+    """What ``ListedEvaluationsCheck`` expects of the evaluations of an assertion whose target selects some of the
+    resolved resources: each is ``not_evaluated`` with ``evaluator_unavailable``, listed by cloud identity in the order
+    of the files. It holds the groups the target selects (``ResolvedResources``), never a copy of the resources."""
+
+    def __init__(self, resources: ResolvedResources, groups: Sequence[int]) -> None:
+        self._resources = resources
+        self._groups = groups
+        self._selected = frozenset(groups)
+
+    def _place_of(self, about: str | None) -> int | None:
+        places = [
+            place
+            for scheme in CLOUD_IDENTITY_SCHEMES
+            if about is not None and (place := self._resources.place_of(scheme, about)) is not None
+        ]
+        selected = [place for place in places if self._resources.group_at(place) in self._selected]
+        return min(selected, default=None)
+
+    def __contains__(self, about: object) -> bool:
+        return isinstance(about, str) and self._place_of(about) is not None
+
+    def __getitem__(self, about: str | None) -> Statuses:
+        if self._place_of(about) is None:
+            raise KeyError(about)
+        return (EVALUATOR_UNAVAILABLE,)
+
+    def __iter__(self) -> Iterator[str | None]:
+        return (self._resources.resolution_at(place).identity.value for place in self._resources.in_order(self._groups))
+
+    def __len__(self) -> int:
+        return self._resources.count_selected(self._groups)
+
+
 def check_undecided(
     car: CAR,
     change: IacRuntimeCheck,
@@ -239,7 +339,7 @@ def check_undecided(
     first: AssuranceEvent,
     files: KeptFiles,
     unread: Sequence[UnreadEntry] | None,
-    typed: Sequence[TypedResolution],
+    resources: ResolvedResources,
 ) -> AssertionCheck:
     """The check of the evaluations of the assertion ``first`` is an evaluation of, when no kept scanner check mapping
     decides it at the runtime stage, whatever evaluator they name: about each resource of the unit its target selects,
@@ -247,12 +347,14 @@ def check_undecided(
     target = kept_target(first, files)
     if target is None:
         return AssertionDocumentNotGiven(examines=True)
-    subjects = selected_resolutions(target, typed)
-    if not subjects:
+    groups = resources.selected_groups(target)
+    if not resources.count_selected(groups):
         return check_without_a_subject(car, change, target, reading, first.assertion.id, unread)
-    expected: dict[str | None, Statuses] = {each.identity.value: (EVALUATOR_UNAVAILABLE,) for each in subjects}
     listed = ListedEvaluationsCheck(
-        first.assertion.id, expected, where_of(car), " for each resource of the unit its target selects"
+        first.assertion.id,
+        _EvaluatorUnavailableForSelected(resources, groups),
+        where_of(car),
+        " for each resource of the unit its target selects",
     )
     return UndecidedAssertionCheck(listed)
 
@@ -260,27 +362,30 @@ def check_undecided(
 class EmptyReadingEvaluationsCheck:
     """The check of the evaluations of a stage whose reading is empty, against the unit's document alone: the stage
     keeps no report and no mapping, so every assertion is one no mapping decides, and none selects a resource the
-    reading names. Evaluations are given to ``see`` one at a time."""
+    reading names. ``applied`` is the unit's applied identities documents, already read, and ``resources`` the
+    record's resolutions. Evaluations are given to ``see`` one at a time."""
 
     def __init__(
-        self, car: CAR, change: IacRuntimeCheck, files: KeptFiles, resolutions: Sequence[RuntimeResolution]
+        self,
+        car: CAR,
+        change: IacRuntimeCheck,
+        files: KeptFiles,
+        applied: KeptApplied | None,
+        resources: ResolvedResources,
     ) -> None:
-        self._car = car
-        self._change = change
-        self._files = files
-        self._unread = unit_unread(car, change, kept_applied(change, files), set())
-        self._typed = typed_resolutions(resolutions)
-        self._by_assertion: dict[tuple[str, str, str], AssertionCheck] = {}
+        unread = unit_unread(car, change, applied, set())
+        self._by_assertion = OneAssertionAtATime(
+            lambda event: [check_undecided(car, change, None, event, files, unread, resources)]
+        )
 
     def see(self, index: int, event: AssuranceEvent) -> None:
         """Take the evaluation at place ``index`` into account."""
-        cite = (event.assertion.id, event.assertion.version, event.assertion.digest)
-        check = self._by_assertion.get(cite)
-        if check is None:
-            check = check_undecided(self._car, self._change, None, event, self._files, self._unread, self._typed)
-            self._by_assertion[cite] = check
-        check.see(index, event)
+        self._by_assertion.see(index, event)
 
     def problems(self, *, all_seen: bool) -> Problems:
         """What differs, once the evaluations have been seen (see ``AssertionCheck.problems``)."""
-        return [problem for check in self._by_assertion.values() for problem in check.problems(all_seen=all_seen)]
+        return [
+            problem
+            for checks in self._by_assertion.finished().values()
+            for problem in checks[0].problems_if(all_seen=all_seen)
+        ]

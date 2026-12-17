@@ -2395,6 +2395,14 @@
         },
         {
           "state": "claimed_by_record",
+          "reason": "ran_under_another_scanner_pin",
+          "sentence": {
+            "text": "A stage's scanners ran under another scanner pin than the one this contract ships; its runs were not compared with the shipped pin, so only the record, or a run statement that holds the pin, says which release ran.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
           "reason": "ran_by_iltero_cli",
           "sentence": {
             "text": "Every kept report came from a scanner the CLI ran, each naming the pinned release; only the record says so.",

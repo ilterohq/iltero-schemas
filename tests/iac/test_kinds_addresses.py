@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from iltero_schemas.kinds.iac.addresses import RESOURCE_TYPE_OF_ADDRESS, could_be_of_kind
+from iltero_schemas.kinds.iac.addresses import RESOURCE_TYPE_OF_ADDRESS, type_could_be_of_kind
 
 TYPE_OF = RESOURCE_TYPE_OF_ADDRESS["terraform"]
 
@@ -50,4 +50,4 @@ def test_the_resource_type_of_a_terraform_address(address: str, resource_type: s
 def test_an_address_could_be_of_a_kind_unless_its_own_kind_or_provider_says_otherwise(
     address: str, kind: str | None, could_be: bool
 ) -> None:
-    assert could_be_of_kind("terraform", "aws", address, kind) is could_be
+    assert type_could_be_of_kind("terraform", "aws", TYPE_OF(address), kind) is could_be

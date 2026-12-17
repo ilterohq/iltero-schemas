@@ -23,6 +23,7 @@ from iltero_schemas.models.iac.unresolved_resources import EMPTY_READING_DIGEST
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.reader_files import reader_kept_files
+from tests.common.scanner_reports import scanner_report_problems_of
 from tests.conftest import VECTORS
 from tests.iac.runtime_records import keep_events, with_events
 from tests.register_order import list_register_in_order
@@ -44,6 +45,7 @@ NO_REPORT = {
     "local_exceptions": None,
     "redacted_plan": None,
     "reports": [],
+    "scanner_pin_digest": None,
     "scanner_requirements": [{"any_of": ["prowler"], "source": "command_line"}],
     "scanner_requirements_declared_in": None,
 }
@@ -224,7 +226,9 @@ def test_an_empty_reading_says_so_in_the_scanner_reports_result() -> None:
         document = _document(name)
         car = CAR.model_validate(document)
         files = reader_kept_files(document, dict(kept_files_of(f"{name}")))
-        assert dict(IAC_RUNTIME_CHECK.scanner_reports_results(car, files)) == {EMPTY_READING_RESULT: None}
+        assert dict(IAC_RUNTIME_CHECK.scanner_reports_results(car, scanner_report_problems_of(car, files))) == {
+            EMPTY_READING_RESULT: None
+        }
 
 
 def test_an_empty_reading_sends_no_scanner_document() -> None:

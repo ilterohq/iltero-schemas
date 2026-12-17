@@ -153,6 +153,10 @@ class Scanners(StrictModel):
     # a reader can compare them with the file at the record's commit.
     scanner_requirements_declared_in: DeclaredIn | None
     reports: Annotated[list[ScannerReport], Field(max_length=MAX_SCANNER_REPORTS)]
+    # The digest of the scanner pin the Iltero CLI ran the scanners under (``scanners.scanner_pin_digest``): set exactly
+    # when a report names a scanner the Iltero CLI ran, null when the pipeline ran every scanner whose report is kept. A
+    # reader compares it with the pin it ships (``pinned_scanner_problems``).
+    scanner_pin_digest: Digest | None
     # Where the stage kept the redacted plan its reports were read against, in the record's directory: the path of an
     # entry of the evidence register. A later stage may keep another plan, such as the one it applied, beside it. Null
     # exactly at a stage whose scanners read the resources as deployed, which have no plan.
@@ -181,6 +185,11 @@ class Scanners(StrictModel):
         members = [tool for group in groups for tool in group]
         if len(set(members)) != len(members):
             raise ValueError("a scanner is a member of one scanner requirement at most")
+        if (self.scanner_pin_digest is None) == any(report.scanner_digest is not None for report in self.reports):
+            raise ValueError(
+                "a stage's scanners name the scanner pin they ran under exactly when the Iltero CLI ran one of the "
+                "scanners whose report they keep"
+            )
         if not self.reports and not self.scanner_requirements:
             raise ValueError("a stage's scanners keep a report or name a scanner requirement")
         return self

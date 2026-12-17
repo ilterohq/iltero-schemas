@@ -167,6 +167,20 @@ def stage_difference_cases(signed: Callable[..., dict[str, Any]], operator: Sign
             differs("scanner_check_mapping_differs"),
         ),
         (
+            "statement_naming_another_scanner_pin_than_the_scanners_the_cli_ran",
+            scanned,
+            signed(sets({"/settings/scanner_pin_digest": OTHER_DIGEST}), scanned),
+            "development",
+            differs("scanner_pin_differs"),
+        ),
+        (
+            "statement_naming_no_scanner_pin_for_scanners_the_cli_ran",
+            scanned,
+            signed(sets({"/settings/scanner_pin_digest": None}), scanned),
+            "development",
+            differs("scanner_pin_differs"),
+        ),
+        (
             "statement_naming_other_scanner_groups",
             scanned,
             signed(sets({"/settings/scanner_requirements": [{"any_of": ["checkov", "trivy"]}]}), scanned),

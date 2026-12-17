@@ -42,9 +42,10 @@ from iltero_schemas.models.common.change_type import ActivityName
 from iltero_schemas.models.common.checked_content import content_digest
 from iltero_schemas.models.common.coverage_gaps import CHECKED_AFTER_DEPLOYMENT, postponed_count
 from iltero_schemas.models.common.event import AssuranceEvent, OpaEvaluator
-from iltero_schemas.models.common.fields import MAX_RESOURCES, AssertionRef, Digest, PlanDigest
+from iltero_schemas.models.common.fields import AssertionRef, Digest, PlanDigest
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.redaction import check_value_changes
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.common.subjects import local_identity
 from iltero_schemas.models.iac.scanner_evaluator import POSTPONED_REASON
 from iltero_schemas.models.iac.scanner_verdicts import plan_unknown_paths

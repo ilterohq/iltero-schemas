@@ -23,13 +23,14 @@ from typing import Annotated, Any, Final, Literal
 from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel
-from iltero_schemas.models.common.fields import MAX_RESOURCES, Address, Digest, Identifier, UnitName
+from iltero_schemas.models.common.fields import Address, Digest, Identifier, UnitName
 from iltero_schemas.models.common.numbered_files import (
     FileLimits,
     NumberedFileKind,
     NumberedFilesWriterFaultError,
     split_into_files,
 )
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.iac.identity_resolution import ReadIdentity, identity_key
 from iltero_schemas.models.iac.runtime_evaluation_files import (
     BYTES_PER_FILE,

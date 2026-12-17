@@ -22,6 +22,7 @@ from iltero_schemas.models.common.pinned_scanner import (
 )
 from iltero_schemas.models.image.cited_scans import cited_scans
 from iltero_schemas.models.image.deploy import accepted_image_scans
+from iltero_schemas.scanners import SCANNER_PIN_DIGEST
 from iltero_schemas.scanners.common.pin import SCANNER_PIN
 from tests.conftest import VECTORS
 from tests.records import ran_by_the_cli
@@ -76,6 +77,41 @@ def _record(
 
 def test_a_report_naming_what_the_pin_gives_has_no_problem() -> None:
     assert pinned_scanner_problems(_record()) == []
+
+
+def test_a_stage_naming_another_scanner_pin_than_the_shipped_one_is_not_compared_with_the_shipped_release() -> None:
+    document = copy.deepcopy(SCANNED)
+    ran_by_the_cli(document)
+    document["stages"]["plan"]["scanners"]["reports"][0]["scanner_digest"] = "sha256:" + "e" * 64
+    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    assert ("stages.plan.scanners.reports.0.scanner_digest", "is not a digest the pinned") in [
+        (where, what[:26]) for where, what in pinned_scanner_problems(car)
+    ]
+    document["stages"]["plan"]["scanners"]["scanner_pin_digest"] = "sha256:" + "d" * 64
+    other = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    assert pinned_scanner_problems(other) == []
+
+
+def test_a_stage_whose_scanners_name_the_shipped_scanner_pin_is_still_compared_with_it() -> None:
+    document = copy.deepcopy(SCANNED)
+    ran_by_the_cli(document)
+    assert document["stages"]["plan"]["scanners"]["scanner_pin_digest"] == SCANNER_PIN_DIGEST
+    document["stages"]["plan"]["scanners"]["reports"][0]["scanner_digest"] = "sha256:" + "e" * 64
+    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    assert pinned_scanner_problems(car) != []
+
+
+@pytest.mark.parametrize("cli_ran", [True, False])
+def test_a_stage_names_a_scanner_pin_exactly_when_the_iltero_cli_ran_a_scanner(cli_ran: bool) -> None:
+    document = copy.deepcopy(SCANNED)
+    if cli_ran:
+        ran_by_the_cli(document)
+    scanners = document["stages"]["plan"]["scanners"]
+    assert scanners["scanner_pin_digest"] == (SCANNER_PIN_DIGEST if cli_ran else None)
+    CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    scanners["scanner_pin_digest"] = None if cli_ran else SCANNER_PIN_DIGEST
+    with pytest.raises(ValueError, match="name the scanner pin they ran under exactly when the Iltero CLI ran"):
+        CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
 
 def test_glibc_and_musl_locks_of_one_platform_and_python_version_are_both_pinned() -> None:

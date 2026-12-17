@@ -137,6 +137,17 @@
       "bytes_in_all": null
     },
     {
+      "name": "an_entry_sent_again_after_a_file_not_given_is_found",
+      "kind": "sequence",
+      "entries_per_file": 3,
+      "bytes_per_file": null,
+      "evaluations": 7,
+      "change": "an_entry_sent_again_after_a_file_not_given",
+      "files": null,
+      "entries_in_all": null,
+      "bytes_in_all": null
+    },
+    {
       "name": "a_file_that_ends_before_it_is_full_is_found",
       "kind": "sequence",
       "entries_per_file": 3,

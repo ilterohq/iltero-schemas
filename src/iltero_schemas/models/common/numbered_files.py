@@ -234,7 +234,10 @@ def file_size(empty_size: int, entry_sizes: Iterable[int]) -> int:
 
 
 def split_into_files(
-    kind: NumberedFileKind[Entry], identity: Mapping[str, str], entries: Iterable[Entry]
+    kind: NumberedFileKind[Entry],
+    identity: Mapping[str, str],
+    entries: Iterable[Entry],
+    encode: Callable[[Entry], bytes] | None = None,
 ) -> Iterator[SplitFile]:
     """The files that hold ``entries``, each given as soon as it is full.
 
@@ -242,6 +245,8 @@ def split_into_files(
     next would pass the entries or the bytes a file may hold. No entries give no file. Raises
     ``NumberedFilesWriterFaultError`` when the entries are not in order, and ``NumberedFilesLimitError`` when one is
     larger than the file it would go into, or the list would pass the files, the entries or the bytes a list may have.
+    ``encode`` gives an entry's canonical bytes, for a caller that has them already; it is the canonical form of the
+    entry as ``kind.dump`` writes it unless given.
     """
     limits = kind.limits
     number = FIRST_FILE_NUMBER
@@ -265,7 +270,7 @@ def split_into_files(
         if previous is not None and key <= previous:
             raise NumberedFilesWriterFaultError("entries are given in strictly increasing order")
         previous = key
-        piece = canonical_bytes(kind.dump(entry))
+        piece = canonical_bytes(kind.dump(entry)) if encode is None else encode(entry)
         in_all += 1
         if in_all > limits.entries_in_all:
             raise NumberedFilesLimitError("the list has more entries than a list may have")
@@ -302,7 +307,7 @@ def read_numbered_file(
 
     A file holds at least one entry, and its number is at most the files a list may have. A reader gives at most
     ``bytes_per_file`` plus one byte of a file, which is then too large, and no more. The problem is about the file at
-    place ``number``."""
+    place ``number``. The digest of ``data`` is worked out once; it is ``named_digest`` once it matches."""
     limits = kind.limits
 
     def refused(type_: FileProblemType, message: str) -> FileProblem:
@@ -323,6 +328,8 @@ def read_numbered_file(
         return refused("not_of_this_form", NOT_OF_THIS_FORM)
     if canonical != data:
         return refused("not_canonical", NOT_CANONICAL)
+    # The canonical copy is the same bytes as ``data``; it is let go of before the entries are parsed.
+    del canonical
     shared = {"apiVersion": API_VERSION, "kind": kind.kind, **identity}
     if not isinstance(document, dict) or set(document) != {*shared, "number", kind.entries_key}:
         return refused("not_of_this_form", NOT_OF_THIS_FORM)
@@ -346,7 +353,7 @@ def read_numbered_file(
     if any(earlier >= later for earlier, later in zip(keys, keys[1:], strict=False)):
         return refused("entries_out_of_order", ENTRIES_OUT_OF_ORDER)
     first_size = len(canonical_bytes(entries_written[0]))
-    summary = FileSummary(number, digest(data), len(entries), len(data), first_size, keys[0], keys[-1])
+    summary = FileSummary(number, named_digest, len(entries), len(data), first_size, keys[0], keys[-1])
     return ReadFile(entries, summary)
 
 
@@ -387,8 +394,9 @@ def check_sequence(
     First what the record lists (``listing_problems``). A file that could not be read is reported once, at its place,
     as the problem its reading gave; an absent file stays ``absent``, and only the checks that need that file are
     skipped. Each file read is the digest and the entries the record lists for it, and is at its place. The order of
-    entries goes on from each file to the next, so none repeats. Each cut is where the rule puts it: a file is
-    followed by another only when it holds as many entries as a file may, or the next file's first entry would not
+    entries goes on from each file read to the next one read, even when a file is not given between them, so none
+    repeats; this holds for evaluation files and resolution files alike. Each cut is where the rule puts it: a file
+    is followed by another only when it holds as many entries as a file may, or the next file's first entry would not
     have fitted."""
     limits = kind.limits
     problems = listing_problems(kind, listed, count)
@@ -404,15 +412,22 @@ def check_sequence(
             problems.append(FileProblem("count_not_as_listed", COUNT_NOT_AS_LISTED, place))
         if found.number != place:
             problems.append(FileProblem("numbering", NUMBERING, place))
-    for place, (earlier, later) in enumerate(zip(read, read[1:], strict=False), FIRST_FILE_NUMBER):
-        if isinstance(earlier, FileProblem) or isinstance(later, FileProblem):
+    # Each file read follows the nearest file before it that was read: a file not given, or refused, is stepped over, so
+    # an entry sent again after a file not given is found too. Only two files side by side have their cut checked.
+    earlier: FileSummary | None = None
+    earlier_place = 0
+    for place, later in enumerate(read, FIRST_FILE_NUMBER):
+        if isinstance(later, FileProblem):
             continue
-        if earlier.last_key >= later.first_key:
-            problems.append(FileProblem("order_across_files", ORDER_ACROSS_FILES, place + 1))
-        full = earlier.count >= limits.entries_per_file
-        no_room = earlier.size_bytes + 1 + later.first_entry_size_bytes > limits.bytes_per_file
-        if not (full or no_room):
-            problems.append(FileProblem("cut_not_by_rule", CUT_NOT_BY_RULE, place))
+        if earlier is not None:
+            if earlier.last_key >= later.first_key:
+                problems.append(FileProblem("order_across_files", ORDER_ACROSS_FILES, place))
+            if earlier_place == place - 1:
+                full = earlier.count >= limits.entries_per_file
+                no_room = earlier.size_bytes + 1 + later.first_entry_size_bytes > limits.bytes_per_file
+                if not (full or no_room):
+                    problems.append(FileProblem("cut_not_by_rule", CUT_NOT_BY_RULE, place - 1))
+        earlier, earlier_place = later, place
     return problems
 
 

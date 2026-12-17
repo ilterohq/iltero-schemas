@@ -26,13 +26,9 @@ from iltero_schemas.models.common.evidence_status import (
     UNREVIEWED_SOURCE_REASON,
     GapReasonValue,
 )
-from iltero_schemas.models.common.fields import (
-    MAX_RESOURCES,
-    MOST_STAGES_OF_AN_ACTIVITY,
-    Count,
-    Identifier,
-)
+from iltero_schemas.models.common.fields import MOST_STAGES_OF_AN_ACTIVITY, Count, Identifier
 from iltero_schemas.models.common.server_held_parts import ENGINES, Engine
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.common.unknown_markers import NotReported
 
 # The reasons that are also gaps: a resource left out for its identity is a gap in what the stage could check.

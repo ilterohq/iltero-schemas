@@ -102,8 +102,8 @@ from iltero_schemas.compiler import COMPILER_VERSION, RUNTIME_REGO, compile
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.event import AssuranceEvent
-from iltero_schemas.models.common.fields import ADDRESS_MAX_LENGTH, MAX_RESOURCES
 from iltero_schemas.models.common.served_exceptions import ServedExceptions
+from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH, MAX_RESOURCES
 from iltero_schemas.models.common.verification import VerificationReport
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
 from iltero_schemas.models.iac.runtime_evaluation_files import RuntimeEvaluationFile

@@ -12,15 +12,16 @@ import pytest
 from iltero_schemas.assertions import APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.models.common import pinned_scanner
+from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.pinned_scanner import stages_under_another_scanner_pin
 from iltero_schemas.models.common.pre_deploy_results import pre_deploy_holding
 from iltero_schemas.models.common.report_results import (
     APPROVED_BY_RUN_STARTER,
     APPROVER_NOT_LINKED_TO_RUN_STARTER,
     SERVED_EXCEPTION_RELIED_ON,
     exception_results,
-    scanner_reports_result,
 )
 from iltero_schemas.models.common.run_statement import ExceptionsApprovedByTheRunStarter
 from iltero_schemas.models.common.verification import PropertyResult
@@ -30,6 +31,8 @@ from iltero_schemas.scanners.common.pin import SCANNER_PIN
 from iltero_schemas.vectors.kept_files import kept_files_by_digest, kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_run_statements import case_kept_files, case_record
+from iltero_schemas.verifier.statement_results import scanner_pin_held
+from tests.common.scanner_reports import scanner_reports_result_of
 from tests.conftest import VECTORS, documents
 from tests.iac.test_models_scanner_results import EVIDENCE, KEPT, SCANNED, _record, _tracked_scanned, kept_files
 from tests.records import every_kept_copy, valid_case_record
@@ -76,7 +79,7 @@ def _result(state: str, reason: str) -> PropertyResult:
 
 def test_a_record_whose_stages_read_no_scanner_report_has_none() -> None:
     record = json.loads((VECTORS / "records" / "iac" / "local_run.json").read_text(encoding="utf-8"))
-    assert scanner_reports_result(_car(record), _served_files()) == _result("not_assessed", "no_scanner_report")
+    assert scanner_reports_result_of(_car(record), _served_files()) == _result("not_assessed", "no_scanner_report")
 
 
 def test_a_build_that_names_no_scan_has_no_scanner_report() -> None:
@@ -84,17 +87,17 @@ def test_a_build_that_names_no_scan_has_no_scanner_report() -> None:
         (VECTORS / "records" / "image" / "local_run_build_with_a_build_commit.json").read_text(encoding="utf-8")
     )
     files = reader_kept_files(record, kept_files_of("image/local_run_build_with_a_build_commit"))
-    assert scanner_reports_result(_car(record), files) == _result("not_assessed", "no_scanner_report")
+    assert scanner_reports_result_of(_car(record), files) == _result("not_assessed", "no_scanner_report")
 
 
 def test_reports_the_pipeline_ran_are_the_pipelines_word() -> None:
     files = KeptFiles(**kept_files(SCANNED, KEPT))
-    assert scanner_reports_result(_car(SCANNED), files) == _result("claimed_by_record", "ran_by_pipeline")
+    assert scanner_reports_result_of(_car(SCANNED), files) == _result("claimed_by_record", "ran_by_pipeline")
 
 
 def test_reports_the_iltero_cli_ran_of_a_scanner_the_pin_does_not_give_fail() -> None:
     record, files = _tracked_scanned()
-    result = scanner_reports_result(_car(record), KeptFiles(**files))
+    result = scanner_reports_result_of(_car(record), KeptFiles(**files))
     assert (result.state, result.reason) == ("failed", "other_scanner_named")
     assert result.detail is not None and "is not the pinned" in result.detail
 
@@ -132,13 +135,56 @@ def test_reports_the_iltero_cli_ran_of_the_pinned_scanners_are_its_word(
         },
     )
     monkeypatch.setattr(pinned_scanner, "SCANNER_PIN", matching)
-    assert scanner_reports_result(_car(record), KeptFiles(**files)) == _result("claimed_by_record", "ran_by_iltero_cli")
+    assert scanner_reports_result_of(_car(record), KeptFiles(**files)) == _result(
+        "claimed_by_record", "ran_by_iltero_cli"
+    )
+
+
+OTHER_PIN = "sha256:" + "d" * 64
+
+
+def _under_another_scanner_pin() -> tuple[dict[str, Any], dict[str, Any]]:
+    """The tracked record whose reports the Iltero CLI ran, with every stage that names a scanner pin naming another."""
+    record, files = _tracked_scanned()
+    for stage in record["stages"].values():
+        if (stage.get("scanners") or {}).get("scanner_pin_digest") is not None:
+            stage["scanners"]["scanner_pin_digest"] = OTHER_PIN
+    return record, files
+
+
+def test_a_record_whose_scanners_ran_under_another_scanner_pin_says_so_and_names_the_stage_and_the_pin() -> None:
+    record, files = _under_another_scanner_pin()
+    result = scanner_reports_result_of(_car(record), KeptFiles(**files))
+    assert (result.state, result.reason) == ("claimed_by_record", "ran_under_another_scanner_pin")
+    assert result.detail is not None and OTHER_PIN in result.detail and "plan stage" in result.detail
+
+
+def test_a_run_statement_holding_the_pin_a_stage_ran_under_gives_the_result_of_a_run_under_the_shipped_pin() -> None:
+    record, files = _under_another_scanner_pin()
+    car = _car(record)
+    found = scanner_reports_result_of(car, KeptFiles(**files))
+    held = scanner_pin_held(found, car)
+    assert (held.state, held.reason) == ("claimed_by_record", "ran_by_iltero_cli")
+    assert held.detail is not None and OTHER_PIN in held.detail
+    other = _result("claimed_by_record", "ran_by_pipeline")
+    assert scanner_pin_held(other, car) == other
+
+
+def test_a_stage_that_states_no_scan_settings_under_another_pin_keeps_the_result_under_a_holding_statement() -> None:
+    record, _ = _under_another_scanner_pin()
+    car = _car(record)
+    plan = car.stages[Stage.PLAN]
+    other = plan.model_copy(update={"stage": Stage.PRE_DEPLOY, "scanners": plan.scanners})
+    car = car.model_copy(update={"stages": {**car.stages, Stage.PRE_DEPLOY: other}})
+    found = _result("claimed_by_record", "ran_under_another_scanner_pin")
+    assert [stage for stage, _ in stages_under_another_scanner_pin(car)] == ["plan", "pre_deploy"]
+    assert scanner_pin_held(found, car) == found
 
 
 def test_a_required_group_of_scanners_that_gave_only_gaps_is_not_performed() -> None:
     name = "local_run_scanned_project_required"
     record = _record(name)
-    result = scanner_reports_result(_car(record), KeptFiles(**kept_files(record, EVIDENCE / name)))
+    result = scanner_reports_result_of(_car(record), KeptFiles(**kept_files(record, EVIDENCE / name)))
     assert (result.state, result.reason) == ("not_performed", "scanner_requirement_not_met")
     groups = record["stages"]["plan"]["scanners"]["scanner_requirements"]
     named = next(", ".join(sorted(group["any_of"])) for group in groups)
@@ -148,7 +194,7 @@ def test_a_required_group_of_scanners_that_gave_only_gaps_is_not_performed() -> 
 def test_a_scanner_verdict_its_kept_files_do_not_give_fails_and_names_the_first_problem() -> None:
     files = kept_files(SCANNED, KEPT)
     files["scanner_check_mappings"] = {}
-    result = scanner_reports_result(_car(SCANNED), KeptFiles(**files))
+    result = scanner_reports_result_of(_car(SCANNED), KeptFiles(**files))
     assert (result.state, result.reason) == ("failed", "kept_files_do_not_give_the_verdicts")
     assert result.detail is not None and "more problem" in result.detail
 
@@ -255,7 +301,7 @@ def test_each_expected_exception_and_scanner_reports_result_is_the_one_its_recor
     record, files = _expected_record(case)
     car = _car(record)
     if case["property"] == "scanner_reports":
-        result = scanner_reports_result(car, files)
+        result = scanner_reports_result_of(car, files)
         assert (result.state, result.reason) == (case["state"], case["reason"])
         return
     # The verifier reads the exception results in order with the pre-deploy results, which say a run the tool opened.

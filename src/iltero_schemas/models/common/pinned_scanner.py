@@ -8,11 +8,13 @@ ran it with. The pin (``scanners.SCANNER_PIN``) gives one release of each scanne
 version, the digests it allows; the runs of the record's activity (``Activity.scanner_runs``) give the reviewed runs of
 each of its scanners. A verifier compares every run the record names, as its activity finds them
 (``Activity.recorded_scanner_runs``), with both through ``pinned_scanner_problems``, the network a run reached included
-where its reviewed run names one. Run details of a scanner the pipeline ran name neither, so they are not compared. The
-check compares what the record states with the pin: it cannot show which program ran or how, and neither digest covers
-the Python interpreter, the operating system or the Iltero CLI. At best the result is the record's own claim
-(``claimed_by_record``), and in a run the tool opened a report the Iltero CLI ran claims no more than one the pipeline
-ran.
+where its reviewed run names one. Run details of a scanner the pipeline ran name neither, so they are not compared, and
+neither are those of a stage whose scanners ran under another scanner pin than the shipped one, since the shipped pin is
+not the one they ran under: the result says so (``stages_under_another_scanner_pin``). A tracked run's pin is held by
+its run statement; a local run's pin is the record's own claim. The check compares what the record states with the pin:
+it cannot show which program ran or how, and neither digest covers the Python interpreter, the operating system or the
+Iltero CLI. At best the result is the record's own claim (``claimed_by_record``), and in a run the tool opened a report
+the Iltero CLI ran claims no more than one the pipeline ran.
 
 The pin's coverage: the pin holds a release of every scanner an activity whose stages keep scanner reports names a
 reviewed run of, which the Iltero CLI runs (``Activity.scanner_runs``). A scanner only the pipeline runs, such as the
@@ -33,6 +35,7 @@ from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.models.common.change_type import ActivityName
 from iltero_schemas.models.common.scanners import INSTALLED_AS_PYTHON_PACKAGES
 from iltero_schemas.scanners.common.pin import SCANNER_PIN, ScannerPin
+from iltero_schemas.scanners.common.pin_digest import SCANNER_PIN_DIGEST
 
 if TYPE_CHECKING:
     from iltero_schemas.change_types.common.activity import Activity
@@ -115,9 +118,24 @@ def recorded_scanner_run_problems(car: CAR, activity: Activity, pin: ScannerPin)
     return problems
 
 
+def stages_under_another_scanner_pin(car: CAR) -> list[tuple[str, str]]:
+    """Each stage of ``car`` whose scanners name another scanner pin than the one this package ships
+    (``SCANNER_PIN_DIGEST``), as (stage name, the pin it names) pairs. Their runs are not compared with the shipped
+    pin (``Activity.recorded_scanner_runs``)."""
+    return [
+        (stage.value, record.scanners.scanner_pin_digest)
+        for stage, record in car.stages.items()
+        if record.scanners is not None
+        and record.scanners.scanner_pin_digest is not None
+        and record.scanners.scanner_pin_digest != SCANNER_PIN_DIGEST
+    ]
+
+
 def pinned_scanner_problems(car: CAR) -> list[tuple[str, str]]:
     """Each scanner run of ``car`` the Iltero CLI ran that does not name the pinned release, what the pin gives for its
-    platform and Python version, or the pinned run of its activity over what it read, as (where, what) pairs."""
+    platform and Python version, or the pinned run of its activity over what it read, as (where, what) pairs. A run
+    of a stage whose scanners ran under another scanner pin than the shipped one is not among them, since the shipped
+    pin is not the one it ran under (``stages_under_another_scanner_pin``, ``Activity.recorded_scanner_runs``)."""
     return recorded_scanner_run_problems(car, ACTIVITIES[car.change.activity], SCANNER_PIN)
 
 

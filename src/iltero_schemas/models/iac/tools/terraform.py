@@ -17,8 +17,9 @@ from typing import TYPE_CHECKING, Annotated, Any, Literal, NamedTuple
 from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
-from iltero_schemas.models.common.fields import MAX_RESOURCES, Address, Count, Identifier
+from iltero_schemas.models.common.fields import Address, Count, Identifier
 from iltero_schemas.models.common.redaction import MaybeRedacted, MaybeRedactedAddress
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.iac.markers import ApplyLogIncomplete, OutcomeUnknown, StateNotRead
 
 if TYPE_CHECKING:

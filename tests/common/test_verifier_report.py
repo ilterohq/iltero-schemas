@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from iltero_schemas.canonical import digest
-from iltero_schemas.change_types.common.kept_file_problems import kept_file_problems
+from iltero_schemas.change_types.common.kept_file_problems import KeptFileFindings, kept_file_problems
 from iltero_schemas.display.words import DISPLAY_WORDS, result_sentence
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.car import CAR
@@ -699,10 +699,12 @@ def test_a_refused_record_without_its_evaluation_files_takes_the_refusal_as_its_
 def test_a_refused_record_without_its_evaluation_files_names_the_refusal_and_the_file_in_the_integrity_detail(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    missing = [
+    missing: list[tuple[str, str]] = [
         ("change.evaluations.files.0", FileNotGiven(ABSENT, "sha256:" + "a" * 64, "runtime/evaluations/001.json"))
     ]
-    monkeypatch.setattr("iltero_schemas.verifier.report.kept_file_problems", lambda *arguments: missing)
+    monkeypatch.setattr(
+        "iltero_schemas.verifier.report.kept_file_findings", lambda *arguments: KeptFileFindings(missing, [], None)
+    )
     case = {"record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"}}
     report = vector_report("iac", case, verify_es256)
     assert report.trust_level.reason == "refused_by_server"

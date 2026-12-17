@@ -22,6 +22,7 @@ from iltero_schemas.models.iac.runtime_evaluations import (
     cloud_value,
 )
 from iltero_schemas.models.iac.runtime_resolution_reading import read_resolutions
+from iltero_schemas.models.iac.runtime_resolutions import kept_applied
 from iltero_schemas.models.iac.runtime_scanner_problems import runtime_scanner_problems
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
@@ -244,7 +245,10 @@ def test_the_check_of_an_empty_reading_lists_nothing_for_an_evaluation_file_not_
     car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     assert isinstance(car.change, IacRuntimeCheck)
     files = dataclasses.replace(reader_kept_files(document, dict(kept_files_of(TRACKED))), evaluation_files={})
-    check = EmptyReadingEvaluationsCheck(car, car.change, files, read_resolutions(car, car.change, files).resolutions)
+    resolved = read_resolutions(car, car.change, files)
+    check = EmptyReadingEvaluationsCheck(
+        car, car.change, files, kept_applied(car, car.change, files), resolved.resources
+    )
     checked = checked_evaluations(car, car.change, files, check)
     assert checked.files_read == "some_not_given"
     assert check.problems(all_seen=False) == []

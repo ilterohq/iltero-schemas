@@ -70,6 +70,7 @@ from iltero_schemas.models.iac.stage_files import SCANNER_STAGE_DOCUMENTS, check
 from iltero_schemas.models.iac.state_digests import check_change_state_digest_form
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import check_identity_against_apply
+from iltero_schemas.scanners import SCANNER_PIN_DIGEST
 from iltero_schemas.scanners.iac.runs import IAC_SCANNER_RUNS
 
 if TYPE_CHECKING:
@@ -205,7 +206,10 @@ def _check_plan(car: CAR) -> None:
 
 def _recorded_scanner_runs(car: CAR) -> tuple[RecordedScannerRun, ...]:
     """Each scanner report a stage of ``car`` keeps, with the input kind it read (none for a report of the pipeline's
-    that names several or none)."""
+    that names several or none), unless the stage's scanners ran under another scanner pin than the one this package
+    ships (``SCANNER_PIN_DIGEST``): the shipped pin is not the one those ran under, so their reports are not compared
+    with it, and the ``scanner_reports`` result says so. A tracked run's pin is held by its run statement; a local run's
+    pin is the record's own claim."""
     return tuple(
         RecordedScannerRun(
             details=report,
@@ -214,7 +218,7 @@ def _recorded_scanner_runs(car: CAR) -> tuple[RecordedScannerRun, ...]:
             run_field="input_kinds",
         )
         for stage, record in car.stages.items()
-        if record.scanners is not None
+        if record.scanners is not None and record.scanners.scanner_pin_digest in (None, SCANNER_PIN_DIGEST)
         for index, report in enumerate(record.scanners.reports)
     )
 
@@ -334,11 +338,17 @@ def _stage_decided_at(event: AssuranceEvent) -> Stage:
 
 def _stated_scan_settings(car: CAR, stage: Stage) -> StatedScanSettings | None:
     """The groups of scanners the plan stage requires, which keeps the scanner reports; none for a plan stage that names
-    no scanners. No other stage says what it was held to for its scanners."""
+    no scanners, and the scanner pin the record names its scanners ran under (null when the Iltero CLI ran none of
+    them). A reader says when it is not the one it ships (the ``scanner_reports`` result) and compares the run statement
+    with the pin the server held the run to. No other stage says what it was held to for its scanners."""
     if stage is not Stage.PLAN:
         return None
     scanners = car.stages[stage].scanners
-    return StatedScanSettings(tuple(scanners.scanner_requirements) if scanners is not None else (), None)
+    return StatedScanSettings(
+        tuple(scanners.scanner_requirements) if scanners is not None else (),
+        None,
+        scanners.scanner_pin_digest if scanners is not None else None,
+    )
 
 
 IAC_CHANGE = Activity(

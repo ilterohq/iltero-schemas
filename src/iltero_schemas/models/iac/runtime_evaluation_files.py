@@ -66,7 +66,13 @@ EVALUATIONS_PER_FILE: Final = 5_000
 BYTES_PER_FILE: Final = 5 * 1024 * 1024
 VALUES_PER_FILE: Final = 200_000
 # The most files, and the most evaluations, a unit's runtime check keeps: at the limit of evaluations of 1,000,000 a
-# file of 5,000 gives 200 files, and the byte limit may cut some sooner.
+# file of 5,000 gives 200 files, and the byte limit may cut some sooner. Measured with scripts/measure_runtime_check.py
+# in a Linux container on arm64 (times vary with the hardware and from run to run), for a record of a run the server
+# opened with 1,000,000 evaluations of 40 checks about 25,000 resources each: on Python 3.13 writing the evaluations
+# takes 137 s at a peak of 195 MiB, and checking the record 224 s at 378 MiB, or 196 s at 516 MiB when each evaluation
+# is also given to a reader that keeps what it reads of it (the run with the reader was the faster though it does more,
+# which is the variation between runs); on Python 3.11 writing takes 107 s, and checking 139 s without that reader and
+# 146 s with it (386 MiB and 540 MiB).
 MAX_EVALUATION_FILES: Final = 400
 MAX_EVALUATIONS: Final = 1_000_000
 # The most checks a unit's runtime check has a row for: a check is one assertion of the served bundle, which holds at

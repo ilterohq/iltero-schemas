@@ -42,7 +42,7 @@ from iltero_schemas.vectors.paths import HAND_MADE_RECORDS
 from iltero_schemas.vectors.vector_reports import report_source, run_statement_case, vector_report
 from iltero_schemas.vectors.vector_run_statements import case_record
 from iltero_schemas.verifier import FAILED_BY_DIFFERENCE, UPGRADED_BY_RUN_STATEMENT
-from iltero_schemas.verifier.record_results import record_results
+from tests.common.scanner_reports import record_results_of
 from tests.conftest import VECTORS
 from tests.records import (
     valid_case_record,
@@ -280,7 +280,7 @@ def test_the_record_alone_gives_each_expected_result_of_a_records_valid_case(cas
     """A ``records_valid`` case keeps only the files the checks of its rule read, so its result is the one the record
     and those files give, read with no run statement."""
     given = report_source(case["change_type"], _source(case))
-    found = record_results(given.record, given.files, finished=False)[case["property"]]
+    found = record_results_of(given.record, given.files, finished=False)[case["property"]]
     assert (found.state, found.reason) == (case["state"], case["reason"])
 
 

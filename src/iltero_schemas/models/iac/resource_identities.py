@@ -31,7 +31,8 @@ from iltero_schemas.kinds.iac.addresses import RESOURCE_TYPE_OF_ADDRESS
 from iltero_schemas.kinds.iac.tables import kind_of
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
-from iltero_schemas.models.common.fields import MAX_RESOURCES, Address, Identifier, PlanDigest, UnitName
+from iltero_schemas.models.common.fields import Address, Identifier, PlanDigest, UnitName
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.iac.deployment import Removal, StateSource
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import IdentityToolData, check_tool_data

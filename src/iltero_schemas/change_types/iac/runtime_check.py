@@ -52,7 +52,11 @@ from iltero_schemas.models.common.fields import (
 )
 from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
 from iltero_schemas.models.common.verification_states import first_problem_detail
-from iltero_schemas.models.iac.applied_identities import AppliedIdentitiesList, check_applied_identities
+from iltero_schemas.models.iac.applied_identities import (
+    AppliedIdentitiesList,
+    applied_identities_size_problem,
+    check_applied_identities,
+)
 from iltero_schemas.models.iac.drift_check import RuntimeDriftCheck
 from iltero_schemas.models.iac.runtime_check_rows import RuntimeCheckEvaluations
 from iltero_schemas.models.iac.runtime_drift_check import check_runtime_drift_check, runtime_drift_check_results
@@ -195,7 +199,9 @@ def _check_empty_reading(car: CAR, body: IacRuntimeCheck) -> None:
 
 
 def _check_kept_documents(car: CAR, body: IacRuntimeCheck) -> None:
-    """The applied identities documents and the unresolved resources document are entries of the evidence register."""
+    """The applied identities documents and the unresolved resources document are entries of the evidence register, and
+    the sizes the register gives the applied identities documents are no more than ``MAX_APPLIED_IDENTITIES_BYTES``
+    together. A reader refuses a document whose length is not the size its entry gives, so the sizes are the lengths."""
     kept = {ref.digest for ref in car.evidence_refs}
     named = [entry.digest for entry in body.applied_identities] + [body.unresolved_resources_digest]
     if not set(named) <= kept:
@@ -203,6 +209,10 @@ def _check_kept_documents(car: CAR, body: IacRuntimeCheck) -> None:
             "the applied identities documents a runtime check was resolved against and its unresolved resources "
             "document are entries of the evidence register"
         )
+    applied = {entry.digest for entry in body.applied_identities}
+    problem = applied_identities_size_problem([ref.size_bytes for ref in car.evidence_refs if ref.digest in applied])
+    if problem is not None:
+        raise ValueError(problem)
 
 
 def _check_record(car: CAR) -> None:
@@ -272,11 +282,12 @@ def _kept_report_problems(car: CAR, files: KeptFiles) -> list[tuple[str, str]]:
     return runtime_scanner_problems(car, _body(car), files)
 
 
-def _scanner_reports_results(car: CAR, files: KeptFiles) -> Mapping[tuple[VerificationState, str], str | None]:
+def _scanner_reports_results(
+    car: CAR, problems: list[tuple[str, str]]
+) -> Mapping[tuple[VerificationState, str], str | None]:
     """The results of the ``scanner_reports`` property: the record's word that it kept the report of the deployed
-    resources the pipeline supplied and decided every check it evaluated from it, when the files give what it says,
-    and the first way they do not otherwise."""
-    problems = _kept_report_problems(car, files)
+    resources the pipeline supplied and decided every check it evaluated from it, when the files give what it says
+    (``problems`` is none), and the first way they do not otherwise."""
     if problems:
         return MappingProxyType({("failed", "kept_files_do_not_give_the_verdicts"): first_problem_detail(problems)})
     empty = car.stages[Stage.RUNTIME].redaction.input.digest == EMPTY_READING_DIGEST

@@ -21,11 +21,17 @@ from iltero_schemas.models.common.change_type import CHANGE_TYPE_OF, CHECKED_CON
 from iltero_schemas.models.common.checked_content import CheckedDeployedResources, checked_deployed_resources
 from iltero_schemas.models.common.coverage import SubjectsInScope, Truncated
 from iltero_schemas.models.common.fields import MOST_STAGES_OF_AN_ACTIVITY
+from iltero_schemas.models.common.size_limits import MEBIBYTE
 from iltero_schemas.models.common.stages import scope_counted_from
+from iltero_schemas.models.iac.applied_identities import (
+    MAX_APPLIED_IDENTITIES_BYTES,
+    applied_identities_size_problem,
+)
 from iltero_schemas.models.iac.runtime_resolution_files import ListedResolutionFile, RuntimeCheckResolutions
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_reports import vector_report
+from tests.common.scanner_reports import scanner_report_problems_of
 from tests.conftest import VECTORS
 from tests.server_runs import verify_es256
 
@@ -139,11 +145,14 @@ def test_a_runtime_stage_claims_its_report_of_deployed_resources_with_zero_or_ma
     car = CAR.model_validate(_document(LOCAL))
     files = reader_kept_files(_document(LOCAL), kept_files_of(LOCAL))
     claimed = {("claimed_by_record", "report_of_deployed_resources"): None}
-    assert dict(IAC_RUNTIME_CHECK.scanner_reports_results(car, files)) == claimed
+    assert dict(IAC_RUNTIME_CHECK.scanner_reports_results(car, scanner_report_problems_of(car, files))) == claimed
     tracked = CAR.model_validate(_document(TRACKED))
     tracked_files = reader_kept_files(_document(TRACKED), kept_files_of(TRACKED))
     assert isinstance(tracked.change, IacRuntimeCheck) and tracked.change.evaluations.count == 2
-    assert dict(IAC_RUNTIME_CHECK.scanner_reports_results(tracked, tracked_files)) == claimed
+    assert (
+        dict(IAC_RUNTIME_CHECK.scanner_reports_results(tracked, scanner_report_problems_of(tracked, tracked_files)))
+        == claimed
+    )
 
 
 def test_the_most_stages_that_bound_a_record_are_the_most_any_activity_has() -> None:
@@ -277,3 +286,26 @@ def test_a_reading_301_seconds_after_the_stage_observed_is_refused() -> None:
 
 def test_a_reading_300_seconds_after_the_stage_observed_is_accepted() -> None:
     assert CAR.model_validate(_read("2026-12-04T21:15:00.000Z"))
+
+
+def test_applied_identities_documents_over_their_common_limit_are_refused_before_one_is_opened() -> None:
+    document = _document(TRACKED)
+    document["evidence_refs"][0]["size_bytes"] = MAX_APPLIED_IDENTITIES_BYTES
+    document["evidence_refs"][1]["size_bytes"] = 1
+    with pytest.raises(
+        ValidationError,
+        match=f"hold {MAX_APPLIED_IDENTITIES_BYTES + 1} bytes together, more than the {MAX_APPLIED_IDENTITIES_BYTES}",
+    ):
+        CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    document["evidence_refs"][1]["size_bytes"] = 0
+    assert isinstance(CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True}).change, IacRuntimeCheck)
+
+
+def test_the_applied_identities_limit_is_told_from_the_sizes_alone() -> None:
+    assert applied_identities_size_problem([]) is None
+    assert applied_identities_size_problem([MAX_APPLIED_IDENTITIES_BYTES]) is None
+    assert applied_identities_size_problem([MAX_APPLIED_IDENTITIES_BYTES - 1, 2]) == (
+        "the applied identities documents a runtime check was resolved against hold "
+        f"{MAX_APPLIED_IDENTITIES_BYTES + 1} bytes together, more than the {MAX_APPLIED_IDENTITIES_BYTES} bytes "
+        f"({MAX_APPLIED_IDENTITIES_BYTES // MEBIBYTE} MiB), the most it is resolved against"
+    )

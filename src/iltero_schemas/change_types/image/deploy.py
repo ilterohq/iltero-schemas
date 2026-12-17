@@ -309,8 +309,10 @@ def _served_exception_coverage(
     return findings_failures_covered(car, _body(car), stage, exceptions, files)
 
 
-def _scanner_reports_results(car: CAR, files: KeptFiles) -> Mapping[tuple[VerificationState, str], str | None]:
-    return deploy_scanner_reports_results(car, _body(car), files)
+def _scanner_reports_results(
+    car: CAR, problems: list[tuple[str, str]]
+) -> Mapping[tuple[VerificationState, str], str | None]:
+    return deploy_scanner_reports_results(car, _body(car), problems)
 
 
 def _stated_scan_settings(car: CAR, stage: Stage) -> StatedScanSettings | None:

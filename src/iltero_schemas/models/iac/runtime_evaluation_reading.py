@@ -8,14 +8,15 @@ together (``numbered_files.check_sequence``), and then the files against the rec
 
 * each evaluation is of a check the record has a row for, and the files give exactly the outcomes its row counts;
 * each evaluation is about a resource a resolution of the record names, as that resolution gives it
-  (``resolved_subject_check``), the resolutions being those its resolution files give (``ResolutionsRead``, given to
+  (``resolved_evaluation_check``), the resolutions being those its resolution files give (``ResolutionsRead``, given to
   ``check_evaluations``); when they are not all given, this is not checked;
 * the evaluations the record lists itself are the ones its files give first in the order of that list, and the number
   of resources that reached a result is the one the stage counts.
 
 Each evaluation is put back together as an event with what its row and the record say once (``runtime_events``) and
 given to an ``EvaluationObserver``, the check that compares evaluations with the reading, which keeps what it needs of
-it. What is kept besides is counts, the resources that reached a result and the evaluations the record lists, and what
+it. What is kept besides is counts, the resources that reached a result (no more than one beyond the count the stage
+gives) and the evaluations the record lists, and what
 each check of the observer keeps, which is a few hundred bytes for each resource and never an evaluation. Nothing is
 reported as a result before the last file has been read. A file that is not given gets a message that names it as not
 given (``numbered_files.FileNotGiven``), never one about a digest that does not match; when it is the only kind of
@@ -28,8 +29,6 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, Protocol
-
-from pydantic import ValidationError
 
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.event import AssuranceEvent
@@ -50,10 +49,10 @@ from iltero_schemas.models.iac.runtime_evaluation_files import (
     evaluation_file_ref_id,
     evaluation_files_identity,
 )
-from iltero_schemas.models.iac.runtime_events import event_of
+from iltero_schemas.models.iac.runtime_events import EventsOfEvaluations
 from iltero_schemas.models.iac.runtime_listed_evaluations import ListedEvaluationsSoFar
 from iltero_schemas.models.iac.runtime_resolution_reading import ResolutionsRead
-from iltero_schemas.models.iac.runtime_resolutions import resolved_subject_check
+from iltero_schemas.models.iac.runtime_resolutions import resolved_evaluation_check
 
 if TYPE_CHECKING:
     from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
@@ -88,6 +87,19 @@ class IgnoreEvaluations:
 
     def see(self, index: int, event: AssuranceEvent) -> None:
         """Take no notice of the evaluation."""
+
+
+class BothObservers:
+    """The observer that gives each evaluation to ``first`` and then to ``second``."""
+
+    def __init__(self, first: EvaluationObserver, second: EvaluationObserver) -> None:
+        self._first = first
+        self._second = second
+
+    def see(self, index: int, event: AssuranceEvent) -> None:
+        """Give the evaluation at place ``index`` to both."""
+        self._first.see(index, event)
+        self._second.see(index, event)
 
 
 @dataclass(frozen=True)
@@ -138,10 +150,13 @@ class _EvaluationTally:
         self._car = car
         self._change = change
         self._observer = observer
+        # An event is put together only for an observer that looks at it.
+        self._wants_events = not isinstance(observer, IgnoreEvaluations)
+        self._events = EventsOfEvaluations(car, change)
         self._rows = {row.assertion.id: row for row in change.evaluations.checks}
         # The resolutions are known only when every resolution file was given and holds.
         self._resolved = (
-            resolved_subject_check(resolutions.resolutions, resolves_nothing=car.run.opened_by == "local")
+            resolved_evaluation_check(resolutions.resources, resolves_nothing=car.run.opened_by == "local")
             if resolutions.files_read == "complete"
             else None
         )
@@ -149,6 +164,9 @@ class _EvaluationTally:
         self.no_row = False
         self.not_an_evaluation: list[int] = []
         self.unresolved: str | None = None
+        # The resources that reached a result are kept only up to one more than the stage counts: a larger set could
+        # only say the same, that there are more than it counts.
+        self._reached_limit = car.stages[Stage.RUNTIME].coverage.subjects_evaluated
         self.reached: set[str] = set()
         self.listed = ListedEvaluationsSoFar()
         self.index = 0
@@ -175,19 +193,22 @@ class _EvaluationTally:
                 evaluation.subject.key is not None,
             )
         ] += 1
-        try:
-            event = event_of(evaluation, row, self._car, self._change)
-        except ValidationError:
+        if not self._events.is_an_event(evaluation, row):
             self.not_an_evaluation.append(index)
             return
         if self.unresolved is None and self._resolved is not None:
             try:
-                self._resolved(event)
+                self._resolved(evaluation)
             except ValueError as refused:
                 self.unresolved = str(refused)
-        if event.subject.key is not None and event.evaluation.status not in NO_DECISION_STATUSES:
-            self.reached.add(event.subject.key)
-        self._observer.see(index, event)
+        if (
+            evaluation.subject.key is not None
+            and evaluation.status not in NO_DECISION_STATUSES
+            and len(self.reached) <= self._reached_limit
+        ):
+            self.reached.add(evaluation.subject.key)
+        if self._wants_events:
+            self._observer.see(index, self._events.event_of(evaluation, row))
 
     def definite_problems(self) -> list[tuple[str, str]]:
         """What the evaluations seen so far say that no evaluation not yet seen can change, because more evaluations

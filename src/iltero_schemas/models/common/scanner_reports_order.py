@@ -16,10 +16,12 @@ from iltero_schemas.models.common.verification_states import VerificationState
 # Trivy report of an image the pipeline ran, which does not show the settings it ran with.
 # vulnerability_database_stated_by_record: a kept report of an image in a run the tool opened, whose databases no server
 # served. Both come before ran_by_pipeline, so a report of a local image shows them. ran_by_pipeline: a kept report the
-# pipeline ran, the pipeline's word. ran_by_iltero_cli: every kept report the Iltero CLI ran, the record's word, each
-# naming the pinned release. report_of_deployed_resources: a runtime check's evaluations are decided from a report of
-# the deployed resources that the pipeline's job produced, which only the record says. empty_reading: the pipeline said
-# the scanner wrote no report, so the record keeps the empty list in its place. not_in_activity: the record's
+# pipeline ran, the pipeline's word. ran_under_another_scanner_pin: a stage's scanners ran under another scanner pin
+# than the one this package ships, so their runs were not compared with it; only the record, or a run statement that
+# holds the pin, says which release ran. ran_by_iltero_cli: every kept report the Iltero CLI ran, the record's word,
+# each naming the pinned release. report_of_deployed_resources: a runtime check's evaluations are decided from a report
+# of the deployed resources that the pipeline's job produced, which only the record says. empty_reading: the pipeline
+# said the scanner wrote no report, so the record keeps the empty list in its place. not_in_activity: the record's
 # activity reads no scanner report. no_scanner_report: no stage read a scanner report and none requires one; in a run
 # the server opened, only that server confirms its stages required none.
 SCANNER_REPORTS_RESULT_ORDER: tuple[tuple[VerificationState, str], ...] = (
@@ -31,6 +33,7 @@ SCANNER_REPORTS_RESULT_ORDER: tuple[tuple[VerificationState, str], ...] = (
     ("claimed_by_record", "scanner_filters_stated_by_record"),
     ("claimed_by_record", "vulnerability_database_stated_by_record"),
     ("claimed_by_record", "ran_by_pipeline"),
+    ("claimed_by_record", "ran_under_another_scanner_pin"),
     ("claimed_by_record", "ran_by_iltero_cli"),
     ("claimed_by_record", "report_of_deployed_resources"),
     ("claimed_by_record", "empty_reading"),

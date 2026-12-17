@@ -72,12 +72,11 @@ TYPE_BELONGS_TO_PROVIDER: Mapping[IacTool, Callable[[str, str], bool]] = Mapping
 )
 
 
-def could_be_of_kind(tool: IacTool, provider: str, address: str, kind: str | None) -> bool:
-    """Whether the resource at ``address``, written by ``tool``, could be of ``kind`` of ``provider``; ``kind`` None
-    means the resource's kind is not one the contract knows. It is false only when the address is of a kind the tool's
-    table holds, and another kind, or of another provider's type no table holds. An address that names no readable type
-    could be anything."""
-    resource_type = RESOURCE_TYPE_OF_ADDRESS[tool](address)
+def type_could_be_of_kind(tool: IacTool, provider: str, resource_type: str | None, kind: str | None) -> bool:
+    """Whether a resource of ``resource_type`` (read from its address by ``tool``; None when the address names none)
+    could be of ``kind`` of ``provider``; ``kind`` None means the resource's kind is not one the contract knows. It is
+    false only when the type is of a kind the tool's table holds, and another kind, or of another provider's type no
+    table holds. An address that names no readable type could be anything."""
     if resource_type is None:
         return True
     own = kind_of(tool, provider, resource_type)

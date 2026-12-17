@@ -5,8 +5,10 @@ differs from it in nothing) covers the values it signs, so each result that rest
 that basis (``UPGRADED_BY_RUN_STATEMENT``): the record's integrity, the CI jobs of its stages (whose detail names the
 pipeline definition the CI system's identity token named for each job), the approvals, commit review and exceptions the
 server served, the reference times, the bundle the run was held to, and the apply job's details (only the server's own
-times, limit and pinned plan). What the statement does not sign stays the record's claim: the received plan file and
-rendered plan the apply job reported, the re-plan, the evaluator, the scanners and the check after deployment.
+times, limit and pinned plan). A stage that ran its scanners under another scanner pin than the shipped one is held to
+it by a statement that holds (a statement of another pin differs from the record), so its ``scanner_reports`` result is
+the one a run under the shipped pin gets. What the statement does not sign stays the record's claim: the received plan
+file and rendered plan the apply job reported, the re-plan, the evaluator, the scanners and the check after deployment.
 
 ``stage_completeness`` is decided only for the stages the record holds: for the unit's subject that reports every stage
 it expects, by the gaps the statement names of the unit, its unanswered results first, then the documents its stages
@@ -34,9 +36,12 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
+from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.evaluation_batches import evaluation_counts
 from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.pinned_scanner import stages_under_another_scanner_pin
 from iltero_schemas.models.common.pipeline_definitions import PipelineDefinition
 from iltero_schemas.models.common.run_statement import RunStatement
 from iltero_schemas.models.common.run_statement_gaps import RefusedRecord, RefusedUpload
@@ -282,6 +287,7 @@ def held_by_run_statement(
         if (held["check_after_deployment"].state, held["check_after_deployment"].reason) == STAGE_PENDING:
             held["check_after_deployment"] = result(*LATER_RECORD_HOLDS_THE_LATER_STAGES, detail)
     held = {name: upgraded(name, kept) for name, kept in held.items()}
+    held["scanner_reports"] = scanner_pin_held(held["scanner_reports"], car)
     held["policy_results"] = policy_results_held(car, statement, comparison.record_digest)
     if held["source_identity"].state == "verified":
         held["source_identity"] = result(*RUN_STATEMENT, _job_definitions(car, statement))
@@ -322,6 +328,23 @@ def refusal_detail(refusal: RefusedRecord | RefusedUpload) -> str:
         else "uploads refused before reading"
     )
     return f"the run statement lists this record among the {where}, at the {refusal.stage} stage, for {refusal.reason}"
+
+
+def scanner_pin_held(found: PropertyResult, car: CAR) -> PropertyResult:
+    """``found``, the ``scanner_reports`` result, as a run statement that holds for the record leaves it. A stage under
+    another scanner pin than the shipped one is held to that pin by the statement only when the statement was compared
+    with the pin the stage states (``Activity.stated_scan_settings``; a statement that held another would differ from
+    the record). When every such stage is one, the result is the one a run under the shipped pin gets; otherwise it is
+    left as it is. Today only the IaC plan stage states its pin and a runtime stage cannot name one, so the guard makes
+    the claim true by construction."""
+    if (found.state, found.reason) != ("claimed_by_record", "ran_under_another_scanner_pin"):
+        return found
+    under = stages_under_another_scanner_pin(car)
+    activity = ACTIVITIES[car.change.activity]
+    if any(activity.stated_scan_settings(car, Stage(stage)) is None for stage, _ in under):
+        return found
+    pins = ", ".join(sorted({pin for _, pin in under}))
+    return result("claimed_by_record", "ran_by_iltero_cli", f"the run statement holds the scanner pin {pins}")
 
 
 def upgraded(name: str, found: PropertyResult) -> PropertyResult:

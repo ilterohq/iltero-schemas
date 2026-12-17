@@ -133,9 +133,7 @@ def unread_entries(
         if entry.address not in withheld
     ]
     resolved_at = (
-        read_at
-        if read_at is not None
-        else max((document.entry.bound_at for document in index.documents), key=parse_timestamp)
+        read_at if read_at is not None else max((entry.bound_at for entry in index.entries), key=parse_timestamp)
     )
     before = read_at is not None and nanoseconds_between(read_at, unit_document.entry.bound_at) > 0
     for entry in unit_document.identities.resolved:

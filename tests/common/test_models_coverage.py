@@ -25,8 +25,9 @@ from iltero_schemas.models.common.evidence_status import (
     STATE_REASON,
     SUBSTITUTED_REASON,
 )
-from iltero_schemas.models.common.fields import MAX_RESOURCES, RAW_TEXT_MAX_BYTES
+from iltero_schemas.models.common.fields import RAW_TEXT_MAX_BYTES
 from iltero_schemas.models.common.record_coverage import combine
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from tests.conftest import VECTORS
 
 RECORD: dict[str, Any] = json.loads((VECTORS / "records" / "iac" / "local_run.json").read_text(encoding="utf-8"))

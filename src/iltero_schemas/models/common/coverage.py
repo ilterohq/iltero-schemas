@@ -59,16 +59,9 @@ from iltero_schemas.models.common.evidence_status import (
     GapReasonValue,
     evidence_status,
 )
-from iltero_schemas.models.common.fields import (
-    MAX_RESOURCES,
-    Address,
-    Count,
-    Digest,
-    Identifier,
-    RawText,
-    Status,
-)
+from iltero_schemas.models.common.fields import Address, Count, Digest, Identifier, RawText, Status
 from iltero_schemas.models.common.server_held_parts import Engine
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 
 STATUSES: tuple[Status, ...] = ("pass", "fail", "unknown", "not_applicable", "not_evaluated", "error")
 # A verdict: every required check passed or did not apply (``met``); a required check failed (``not_met``); a

@@ -23,7 +23,6 @@ from iltero_schemas.canonical.iac.plan import check_plan_digest_version
 from iltero_schemas.canonical.iac.state import check_state_digest_version
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.fields import (
-    MAX_RESOURCES,
     Action,
     Address,
     ArtifactDigestSource,
@@ -36,6 +35,7 @@ from iltero_schemas.models.common.fields import (
     check_artifact_digest,
     parse_timestamp,
 )
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.iac.markers import ApplyLogIncomplete, OutcomeUnknown, StateNotRead
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import ApplyToolData, check_tool_data

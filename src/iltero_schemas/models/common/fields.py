@@ -32,6 +32,7 @@ from iltero_schemas.models.common.assertion import (
 )
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.device_names import is_windows_device_name
+from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH
 
 # Every digest: ``sha256:`` and 64 lowercase hex digits.
 DIGEST_PATTERN = r"^sha256:[0-9a-f]{64}$"
@@ -52,10 +53,6 @@ RUN_ID_LENGTH = 36
 # An environment's key: short, lowercase, the same in every place it is named.
 ENVIRONMENT_KEY_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,49}$"
 IDENTIFIER_MAX_LENGTH = 256
-# A resource address, such as Terraform's, carries module and instance keys and can be much longer than an id.
-ADDRESS_MAX_LENGTH = 2048
-# The most resources one list of a deployment or its identities may name.
-MAX_RESOURCES = 100_000
 # A number of things counted: never negative, and no larger than the evaluator reads exactly.
 Count = Annotated[int, Field(ge=0, le=INT_MAX)]
 # Ways a managed resource is planned to change; a data source's ``read`` never reaches a record.

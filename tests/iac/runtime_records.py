@@ -7,7 +7,8 @@ from __future__ import annotations
 import copy
 import dataclasses
 import json
-from collections.abc import Iterable
+import sys
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -22,7 +23,7 @@ from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.numbered_files import NumberedFileKind, split_into_files
 from iltero_schemas.models.common.stages import record_outcome
 from iltero_schemas.models.common.subjects import subject_key
-from iltero_schemas.models.iac.runtime_check_rows import RuntimeCheckEvaluations
+from iltero_schemas.models.iac.runtime_check_rows import ListedEvaluationFile, RuntimeCheckEvaluations
 from iltero_schemas.models.iac.runtime_evaluation_files import (
     EVALUATIONS_PER_FILE,
     evaluation_file_path,
@@ -123,6 +124,34 @@ def _without_evaluations(document: dict[str, Any], files: dict[str, bytes]) -> N
         subjects_evaluated=0,
         subjects_per_assertion={},
     )
+
+
+class FilesAskedFor(Mapping[str, bytes]):
+    """Files given by key, each a new copy of its bytes, that remember what was asked for and, each time one is asked
+    for, how many holders the one asked for before it still has beyond this mapping. ``asked`` counts every ask, so a
+    file read twice is listed twice."""
+
+    def __init__(self, files: Mapping[str, bytes]) -> None:
+        self._files = {key: bytearray(value) for key, value in files.items()}
+        self.asked: list[str] = []
+        self.still_held: list[int] = []
+        self._previous: bytes | None = None
+
+    def __getitem__(self, key: str) -> bytes:
+        if self._previous is not None:
+            # One for this mapping's own reference and one for the argument of the call that counts them. This sees only
+            # references the interpreter counts, which is what a reader holding a file in a list or a variable would
+            # add; it cannot see a copy the reader made of the bytes (a slice or a decoded text).
+            self.still_held.append(sys.getrefcount(self._previous) - 2)
+        self.asked.append(key)
+        self._previous = bytes(self._files[key])
+        return self._previous
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._files)
+
+    def __len__(self) -> int:
+        return len(self._files)
 
 
 @dataclass(frozen=True)
@@ -384,6 +413,26 @@ def local_record_of_many_evaluations(count: int) -> tuple[CAR, IacRuntimeCheck, 
     return local_record_of(many_local_events(count))
 
 
+def local_record_repeating_an_evaluation_beyond_a_file_not_given() -> tuple[CAR, IacRuntimeCheck, KeptFiles]:
+    """A record of three evaluation files whose second is not given, and whose third holds the evaluation the first
+    begins with, so the same assertion and subject are in files 1 and 3."""
+    car, change, files = local_record_of_many_evaluations(2 * EVALUATIONS_PER_FILE + 1)
+    first = change.evaluations.files[0].digest
+    document = json.loads(files.evaluation_files[first])
+    third = canonical_bytes({**document, "number": 3, "evaluations": [document["evaluations"][0]]})
+    listed = [*change.evaluations.files[:2], ListedEvaluationFile(digest=digest(third), count=1)]
+    changed = change.model_copy(update={"evaluations": change.evaluations.model_copy(update={"files": listed})})
+    given = {first: files.evaluation_files[first], digest(third): third}
+    refs = [
+        ref.model_copy(update={"digest": digest(third), "size_bytes": len(third)})
+        if ref.ref_id == evaluation_file_ref_id(3)
+        else ref
+        for ref in car.evidence_refs
+    ]
+    changed_car = car.model_copy(update={"change": changed, "evidence_refs": refs})
+    return changed_car, changed, dataclasses.replace(files, evaluation_files=given)
+
+
 def local_record_whose_last_evaluation_is_about_a_resolved_resource() -> tuple[CAR, IacRuntimeCheck, KeptFiles]:
     """A record of two files whose last evaluation, alone in the second file, is about a resource for want of an
     evaluator: a run the tool opened resolves no resource, so each evaluation of it is not evaluated for want of a
@@ -537,6 +586,11 @@ def runtime_record(case: dict[str, Any]) -> tuple[dict[str, Any], dict[str, byte
     if dropped is not None:
         name = "unresolved-resources.json" if dropped == "unresolved" else "applied-root.json"
         document["evidence_refs"] = [ref for ref in document["evidence_refs"] if not ref["ref_id"].endswith(name)]
+    for ref in document["evidence_refs"]:
+        if ref["ref_id"].endswith("applied-root.json"):
+            ref["size_bytes"] += case.get("register_size_off_by_for_applied", 0)
+        if ref["ref_id"].endswith("unresolved-resources.json"):
+            ref["size_bytes"] += case.get("register_size_off_by_for_unresolved", 0)
     dropped = case.get("drop_from_files")
     if dropped is not None:
         files = {

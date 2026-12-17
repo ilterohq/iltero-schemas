@@ -3925,6 +3925,7 @@
         "scanner_requirements": [],
         "scanner_requirements_declared_in": null,
         "reports": [],
+        "scanner_pin_digest": null,
         "redacted_plan": "units/root/artifacts/sha256-0f756834d21a064f64165934e89161791cbce80053c277ae26c065caac424ff2",
         "local_exceptions": null
       }
@@ -7329,6 +7330,7 @@
             "redacted_values": {}
           }
         ],
+        "scanner_pin_digest": null,
         "redacted_plan": "units/root/artifacts/sha256-0f756834d21a064f64165934e89161791cbce80053c277ae26c065caac424ff2",
         "local_exceptions": null
       },
@@ -7861,6 +7863,7 @@
             "redacted_values": {}
           }
         ],
+        "scanner_pin_digest": null,
         "redacted_plan": "units/root/artifacts/sha256-0f756834d21a064f64165934e89161791cbce80053c277ae26c065caac424ff2",
         "local_exceptions": null
       },
@@ -8389,6 +8392,7 @@
             "redacted_values": {}
           }
         ],
+        "scanner_pin_digest": null,
         "redacted_plan": "units/root/artifacts/sha256-0f756834d21a064f64165934e89161791cbce80053c277ae26c065caac424ff2",
         "local_exceptions": null
       },
@@ -9158,6 +9162,7 @@
             "redacted_values": {}
           }
         ],
+        "scanner_pin_digest": null,
         "redacted_plan": "units/root/artifacts/sha256-0f756834d21a064f64165934e89161791cbce80053c277ae26c065caac424ff2",
         "local_exceptions": null
       },
@@ -9702,6 +9707,7 @@
             "redacted_values": {}
           }
         ],
+        "scanner_pin_digest": null,
         "redacted_plan": "units/root/artifacts/sha256-0f756834d21a064f64165934e89161791cbce80053c277ae26c065caac424ff2",
         "local_exceptions": null
       },
@@ -10248,6 +10254,7 @@
             "redacted_values": {}
           }
         ],
+        "scanner_pin_digest": null,
         "redacted_plan": "units/root/artifacts/sha256-0f756834d21a064f64165934e89161791cbce80053c277ae26c065caac424ff2",
         "local_exceptions": null
       },
@@ -11910,7 +11917,8 @@
       },
       "/subject/source/repository": {
         "name": "example/payments"
-      }
+      },
+      "/stages/plan/scanners/scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860"
     },
     "remove": [],
     "message": "a record of a run the server opened evaluates only assertions from the server's bundle"
@@ -12089,6 +12097,7 @@
             "redacted_values": {}
           }
         ],
+        "scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860",
         "redacted_plan": "units/root/artifacts/sha256-0f756834d21a064f64165934e89161791cbce80053c277ae26c065caac424ff2",
         "local_exceptions": null
       },
@@ -12664,6 +12673,7 @@
             "redacted_values": {}
           }
         ],
+        "scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860",
         "redacted_plan": "units/root/artifacts/sha256-0f756834d21a064f64165934e89161791cbce80053c277ae26c065caac424ff2",
         "local_exceptions": null
       },
@@ -13232,6 +13242,7 @@
             "redacted_values": {}
           }
         ],
+        "scanner_pin_digest": null,
         "redacted_plan": "units/root/artifacts/sha256-0f756834d21a064f64165934e89161791cbce80053c277ae26c065caac424ff2",
         "local_exceptions": null
       },
@@ -13912,7 +13923,8 @@
       },
       "/subject/source/repository": {
         "name": "example/payments"
-      }
+      },
+      "/stages/plan/scanners/scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860"
     },
     "remove": [],
     "message": "a record of a run the server opened evaluates only assertions from the server's bundle"
@@ -14123,7 +14135,8 @@
       },
       "/subject/source/repository": {
         "name": "example/payments"
-      }
+      },
+      "/stages/plan/scanners/scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860"
     },
     "remove": [],
     "message": "a record of a run the server opened evaluates only assertions from the server's bundle"
@@ -14176,7 +14189,8 @@
       "/stages/plan/scanners/reports/1/python_version": null,
       "/stages/plan/scanners/reports/1/outbound_network": "not_blocked",
       "/stages/plan/scanners/reports/0/configuration_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-      "/stages/plan/scanners/reports/1/configuration_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      "/stages/plan/scanners/reports/1/configuration_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "/stages/plan/scanners/scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860"
     },
     "remove": [],
     "message": "every scanner report and evaluation of the plan stage that names the platform it ran on names the same one"
@@ -14217,6 +14231,24 @@
     },
     "remove": [],
     "message": "a report of a scanner the Iltero CLI ran names the one input it gave the scanner"
+  },
+  {
+    "name": "iac_record_naming_a_scanner_pin_though_the_pipeline_ran_every_scanner",
+    "vector": "iac/local_run_scanned.json",
+    "set": {
+      "/stages/plan/scanners/scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860"
+    },
+    "remove": [],
+    "message": "a stage's scanners name the scanner pin they ran under exactly when the Iltero CLI ran one of the scanners whose report they keep"
+  },
+  {
+    "name": "iac_record_naming_no_scanner_pin_though_the_iltero_cli_ran_a_scanner",
+    "vector": "iac/tracked_run_scanned_with_the_served_mapping.json",
+    "set": {
+      "/stages/plan/scanners/scanner_pin_digest": null
+    },
+    "remove": [],
+    "message": "a stage's scanners name the scanner pin they ran under exactly when the Iltero CLI ran one of the scanners whose report they keep"
   },
   {
     "name": "iac_record_whose_redacted_plan_names_no_redaction_policy",
@@ -19369,7 +19401,8 @@
         "tool_parsing_errors": null,
         "tool_version": "5.53.0",
         "written_configuration_results": 0
-      }
+      },
+      "/stages/runtime/scanners/scanner_pin_digest": "sha256:78d3e53aff2c5f08fb98d693946057edb92cb77dc7482e5fb7dd8303cddc6860"
     },
     "remove": [],
     "message": "keeps only a scanner report the pipeline ran"
@@ -19411,6 +19444,7 @@
         "local_exceptions": null,
         "redacted_plan": null,
         "reports": [],
+        "scanner_pin_digest": null,
         "scanner_check_mappings": [
           {
             "assertions_mapped": 10,
@@ -21606,5 +21640,19 @@
     },
     "remove": [],
     "message": "the evidence register lists its entries in order of their paths, each path once"
+  },
+  {
+    "name": "runtime_check_applied_identities_documents_over_their_common_limit",
+    "vector": "iac/tracked_run_runtime_check.json",
+    "set": {
+      "/evidence_refs/0/size_bytes": 314572800,
+      "/evidence_refs/0/digest": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "/evidence_refs/1/size_bytes": 314572800,
+      "/evidence_refs/1/digest": "sha256:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "/change/applied_identities/0/digest": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "/change/applied_identities/1/digest": "sha256:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+    },
+    "remove": [],
+    "message": "the applied identities documents a runtime check was resolved against hold 629145600 bytes together, more than the 402653184 bytes (384 MiB), the most it is resolved against"
   }
 ]

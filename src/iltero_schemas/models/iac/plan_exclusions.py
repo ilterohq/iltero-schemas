@@ -26,8 +26,9 @@ from iltero_schemas.models.common.assertion import (
     ToolSelector,
 )
 from iltero_schemas.models.common.coverage import ExclusionReason
-from iltero_schemas.models.common.fields import ADDRESS_MAX_LENGTH, IDENTIFIER_MAX_LENGTH
+from iltero_schemas.models.common.fields import IDENTIFIER_MAX_LENGTH
 from iltero_schemas.models.common.redaction import is_redaction_marker
+from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import PLAN_NAMING, PlanNaming
 

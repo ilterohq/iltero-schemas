@@ -185,12 +185,15 @@ def sequence_case(case: Mapping[str, Any]) -> dict[str, Any]:
         "the_next_file_repeats_entries": [[0, 1, 2], [0, 1, 2]],
         "a_file_ends_before_it_is_full": [[0, 1], [2, 3, 4]],
         "a_file_holds_no_entry": [[0, 1, 2], [], [3]],
+        "an_entry_sent_again_after_a_file_not_given": [[0, 1], [2, 3], [0]],
     }
     read: list[FileSummary | FileProblem]
     if change in manual:
         parts = manual[change]
         count = sum(len(part) for part in parts)
         read = _manual_files(kind, parts)
+        if change == "an_entry_sent_again_after_a_file_not_given":
+            read[1] = FileProblem("absent", ABSENT, 2)
         listed = [
             ListedFile(
                 each.digest if isinstance(each, FileSummary) else digest(b"a file with no entry"),

@@ -43,6 +43,7 @@ from iltero_schemas.models.common.evaluation_batches import evaluation_counts
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.pinned_scanner import stages_under_another_scanner_pin
 from iltero_schemas.models.common.pipeline_definitions import PipelineDefinition
+from iltero_schemas.models.common.report_results import scanner_reports_result
 from iltero_schemas.models.common.run_statement import RunStatement
 from iltero_schemas.models.common.run_statement_gaps import RefusedRecord, RefusedUpload
 from iltero_schemas.models.common.verification import PropertyResult
@@ -268,10 +269,16 @@ def held_by_run_statement(
     found: Mapping[str, PropertyResult],
     statement: RunStatement,
     comparison: RecordComparison,
+    scanner_report_problems: list[tuple[str, str]],
 ) -> dict[str, PropertyResult]:
     """The results ``found`` of ``car``, which ``comparison`` shows its run statement holds for, as that statement
-    leaves them."""
+    leaves them. ``scanner_report_problems`` are those ``record_results`` read its ``scanner_reports`` result from."""
     held = dict(found)
+    if (found["scanner_reports"].state, found["scanner_reports"].reason) == ("failed", "unknown_scanner_pin"):
+        # Read again, so a scanner pin the statement holds is no longer unknown.
+        held["scanner_reports"] = scanner_reports_result(
+            car, scanner_report_problems, held_pins=pins_held_by_statement(car, statement)
+        )
     held["exceptions"] = exceptions_result(
         car,
         files,
@@ -330,13 +337,26 @@ def refusal_detail(refusal: RefusedRecord | RefusedUpload) -> str:
     return f"the run statement lists this record among the {where}, at the {refusal.stage} stage, for {refusal.reason}"
 
 
+def pins_held_by_statement(car: CAR, statement: RunStatement) -> frozenset[str]:
+    """The scanner pins ``statement``, a run statement that holds for ``car``, holds: the one pin its signed settings
+    name, when a stage of ``car`` that names a scanner pin other than the shipped one states that same pin in its scan
+    settings, which the statement was compared with (``Activity.stated_scan_settings``). Otherwise none."""
+    signed = statement.predicate.settings.scanner_pin_digest
+    activity = ACTIVITIES[car.change.activity]
+    for stage, _ in stages_under_another_scanner_pin(car):
+        stated = activity.stated_scan_settings(car, Stage(stage))
+        if signed is not None and stated is not None and stated.scanner_pin_digest == signed:
+            return frozenset({signed})
+    return frozenset()
+
+
 def scanner_pin_held(found: PropertyResult, car: CAR) -> PropertyResult:
     """``found``, the ``scanner_reports`` result, as a run statement that holds for the record leaves it. A stage under
     another scanner pin than the shipped one is held to that pin by the statement only when the statement was compared
     with the pin the stage states (``Activity.stated_scan_settings``; a statement that held another would differ from
     the record). When every such stage is one, the result is the one a run under the shipped pin gets; otherwise it is
     left as it is. Today only the IaC plan stage states its pin and a runtime stage cannot name one, so the guard makes
-    the claim true by construction."""
+    the claim true by construction. A stage naming a held pin that states no scan settings keeps its result."""
     if (found.state, found.reason) != ("claimed_by_record", "ran_under_another_scanner_pin"):
         return found
     under = stages_under_another_scanner_pin(car)

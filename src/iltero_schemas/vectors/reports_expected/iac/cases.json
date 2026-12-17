@@ -1731,5 +1731,15 @@
     "state": "failed",
     "reason": "another_applied_identities",
     "why": "The record carries a drift check but was resolved against other applied identities documents than the run statement signs."
+  },
+  {
+    "name": "scanner_reports_of_a_record_naming_an_unknown_scanner_pin",
+    "record": {
+      "case": "iac_record_whose_plan_stage_names_an_unknown_scanner_pin"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "unknown_scanner_pin",
+    "why": "The plan stage names a scanner pin that neither this release of the contract nor an earlier one shipped, and no run statement holds it, so its scanner runs are not compared with any pin."
   }
 ]

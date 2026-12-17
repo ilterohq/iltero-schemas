@@ -10,7 +10,9 @@ results the record's activity gives (``Activity.scanner_reports_results``), ``ot
 the Iltero CLI ran names a release, platform or digest the scanner pin does not give
 (``pinned_scanner.pinned_scanner_problems``), and ``ran_under_another_scanner_pin``, when a stage's scanners ran under
 another scanner pin than the one this package ships and so were not compared with it
-(``pinned_scanner.stages_under_another_scanner_pin``), which comes before ``ran_by_iltero_cli``.
+(``pinned_scanner.stages_under_another_scanner_pin``), which comes before ``ran_by_iltero_cli``. A stage that
+names a pin neither this release of the contract nor an earlier one shipped gives ``unknown_scanner_pin`` instead,
+unless a verified run statement holds that pin.
 A detail names the first problem a check lists and how many more there are, never a value from a kept file. Call each
 on a record whose integrity holds.
 """
@@ -21,7 +23,11 @@ from typing import TYPE_CHECKING
 
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.image.deploy import ImageDeploy
-from iltero_schemas.models.common.pinned_scanner import pinned_scanner_problems, stages_under_another_scanner_pin
+from iltero_schemas.models.common.pinned_scanner import (
+    pinned_scanner_problems,
+    stages_under_another_scanner_pin,
+    stages_under_unknown_scanner_pin,
+)
 from iltero_schemas.models.common.scanner_reports_order import SCANNER_REPORTS_RESULT_ORDER
 from iltero_schemas.models.common.served_exception_problems import kept_served_exceptions, served_exception_problems
 from iltero_schemas.models.common.verification import PropertyResult
@@ -159,17 +165,32 @@ def exception_results(
     return holding
 
 
-def scanner_reports_result(car: CAR, scanner_report_problems: list[tuple[str, str]]) -> PropertyResult:
+# The scanner pins a reader holds when no run statement holds for the record.
+NO_PINS_HELD: frozenset[str] = frozenset()
+
+
+def scanner_reports_result(
+    car: CAR, scanner_report_problems: list[tuple[str, str]], *, held_pins: frozenset[str]
+) -> PropertyResult:
     """The ``scanner_reports`` property's result for ``car``: the first that holds (see the module docstring); for an
     activity that gives none, ``not_in_activity`` when its stages keep no scanner report, and ``no_scanner_report``
     otherwise. ``scanner_report_problems`` are the record's activity's ``kept_scanner_report_problems``, which
-    ``kept_file_findings`` has found already, so no kept file is read here."""
+    ``kept_file_findings`` has found already, so no kept file is read here. ``held_pins`` are the scanner pins a run
+    statement that holds for the record holds."""
     activity = ACTIVITIES[car.change.activity]
     holding = dict(activity.scanner_reports_results(car, scanner_report_problems))
     named = pinned_scanner_problems(car)
     if named:
         holding[("failed", "other_scanner_named")] = first_problem_detail(named)
     other_pins = stages_under_another_scanner_pin(car)
+    unknown = stages_under_unknown_scanner_pin(car, held_pins)
+    if unknown:
+        stage, pin = unknown[0]
+        more = f" (and {len(unknown) - 1} more stages name one)" if len(unknown) > 1 else ""
+        holding[("failed", "unknown_scanner_pin")] = (
+            f"the {stage} stage names the scanner pin {pin}, which neither this release of the contract nor an "
+            f"earlier one shipped, and no verified run statement holds{more}"
+        )
     if other_pins:
         stage, pin = other_pins[0]
         more = f" (and {len(other_pins) - 1} more stages under one)" if len(other_pins) > 1 else ""

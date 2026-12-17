@@ -15,27 +15,36 @@ from iltero_schemas.models.common import pinned_scanner
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.models.common.pinned_scanner import stages_under_another_scanner_pin
+from iltero_schemas.models.common.pinned_scanner import (
+    stages_under_another_scanner_pin,
+    stages_under_unknown_scanner_pin,
+    unknown_scanner_pins,
+)
 from iltero_schemas.models.common.pre_deploy_results import pre_deploy_holding
 from iltero_schemas.models.common.report_results import (
     APPROVED_BY_RUN_STARTER,
     APPROVER_NOT_LINKED_TO_RUN_STARTER,
+    NO_PINS_HELD,
     SERVED_EXCEPTION_RELIED_ON,
     exception_results,
+    scanner_reports_result,
 )
-from iltero_schemas.models.common.run_statement import ExceptionsApprovedByTheRunStarter
+from iltero_schemas.models.common.run_statement import ExceptionsApprovedByTheRunStarter, RunStatement
 from iltero_schemas.models.common.verification import PropertyResult
 from iltero_schemas.models.common.verification_results import PRE_DEPLOY_RESULT_ORDER
 from iltero_schemas.models.iac.report_results import plan_apply_match_result
 from iltero_schemas.scanners.common.pin import SCANNER_PIN
+from iltero_schemas.scanners.common.pin_digest import SCANNER_PIN_DIGEST
+from iltero_schemas.statement.differences import RecordComparison
 from iltero_schemas.vectors.kept_files import kept_files_by_digest, kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_run_statements import case_kept_files, case_record
-from iltero_schemas.verifier.statement_results import scanner_pin_held
-from tests.common.scanner_reports import scanner_reports_result_of
+from iltero_schemas.verifier.statement_results import held_by_run_statement, pins_held_by_statement, scanner_pin_held
+from tests.common.scanner_reports import record_results_of, scanner_report_problems_of, scanner_reports_result_of
 from tests.conftest import VECTORS, documents
 from tests.iac.test_models_scanner_results import EVIDENCE, KEPT, SCANNED, _record, _tracked_scanned, kept_files
 from tests.records import every_kept_copy, valid_case_record
+from tests.statements import record_of, statement_of
 
 # A run the server opened whose plan stage relies on the exceptions the server served, and one that applies them and
 # relies on none.
@@ -152,17 +161,127 @@ def _under_another_scanner_pin() -> tuple[dict[str, Any], dict[str, Any]]:
     return record, files
 
 
-def test_a_record_whose_scanners_ran_under_another_scanner_pin_says_so_and_names_the_stage_and_the_pin() -> None:
+def test_a_record_naming_an_unknown_scanner_pin_fails_with_unknown_scanner_pin() -> None:
     record, files = _under_another_scanner_pin()
     result = scanner_reports_result_of(_car(record), KeptFiles(**files))
+    assert (result.state, result.reason) == ("failed", "unknown_scanner_pin")
+    assert result.detail is not None and OTHER_PIN in result.detail and "plan stage" in result.detail
+
+
+def test_a_scanner_pin_a_run_statement_holds_is_not_unknown_and_the_stage_is_said_to_name_another_pin() -> None:
+    record, files = _under_another_scanner_pin()
+    car = _car(record)
+    result = scanner_reports_result(
+        car, scanner_report_problems_of(car, KeptFiles(**files)), held_pins=frozenset({OTHER_PIN})
+    )
     assert (result.state, result.reason) == ("claimed_by_record", "ran_under_another_scanner_pin")
     assert result.detail is not None and OTHER_PIN in result.detail and "plan stage" in result.detail
 
 
-def test_a_run_statement_holding_the_pin_a_stage_ran_under_gives_the_result_of_a_run_under_the_shipped_pin() -> None:
+def test_a_scanner_pin_an_earlier_release_shipped_gives_ran_under_another_scanner_pin(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     record, files = _under_another_scanner_pin()
     car = _car(record)
-    found = scanner_reports_result_of(car, KeptFiles(**files))
+    problems = scanner_report_problems_of(car, KeptFiles(**files))
+    monkeypatch.setattr(pinned_scanner, "EARLIER_SCANNER_PIN_DIGESTS", frozenset({OTHER_PIN}))
+    assert stages_under_unknown_scanner_pin(car, frozenset()) == []
+    result = scanner_reports_result(car, problems, held_pins=NO_PINS_HELD)
+    assert (result.state, result.reason) == ("claimed_by_record", "ran_under_another_scanner_pin")
+
+
+def test_a_scanner_pin_an_earlier_release_shipped_is_not_unknown() -> None:
+    under = [("plan", OTHER_PIN), ("pre_deploy", "sha256:" + "e" * 64)]
+    assert unknown_scanner_pins(under, frozenset({OTHER_PIN}), frozenset()) == [("pre_deploy", "sha256:" + "e" * 64)]
+    assert unknown_scanner_pins(under, frozenset(), frozenset({OTHER_PIN})) == [("pre_deploy", "sha256:" + "e" * 64)]
+    assert unknown_scanner_pins(under, frozenset(), frozenset()) == under
+
+
+def test_the_detail_of_an_unknown_scanner_pin_names_the_first_stage_and_how_many_more() -> None:
+    record, files = _under_another_scanner_pin()
+    car = _car(record)
+    plan = car.stages[Stage.PLAN]
+    other = plan.model_copy(update={"stage": Stage.PRE_DEPLOY, "scanners": plan.scanners})
+    car = car.model_copy(update={"stages": {**car.stages, Stage.PRE_DEPLOY: other}})
+    result = scanner_reports_result(car, [], held_pins=NO_PINS_HELD)
+    assert (result.state, result.reason) == ("failed", "unknown_scanner_pin")
+    assert (
+        result.detail is not None and "plan stage" in result.detail and "(and 1 more stages name one)" in result.detail
+    )
+
+
+TRACKED_SCANNED = "iac/tracked_run_scanned_with_the_served_mapping.json"
+
+
+def _naming(signed: str | None, named: str | None = OTHER_PIN) -> tuple[CAR, RunStatement]:
+    """The tracked scanned record whose plan stage names ``named``, and its statement signing ``signed``."""
+    car, _ = record_of(TRACKED_SCANNED)
+    plan = car.stages[Stage.PLAN]
+    assert plan.scanners is not None
+    stage = plan.model_copy(update={"scanners": plan.scanners.model_copy(update={"scanner_pin_digest": named})})
+    car = car.model_copy(update={"stages": {**car.stages, Stage.PLAN: stage}})
+    statement = statement_of(TRACKED_SCANNED)
+    settings = statement.predicate.settings.model_copy(update={"scanner_pin_digest": signed})
+    predicate = statement.predicate.model_copy(update={"settings": settings})
+    return car, statement.model_copy(update={"predicate": predicate})
+
+
+def _held_by(signed: str | None, named: str | None = OTHER_PIN) -> frozenset[str]:
+    """The pins a statement signing ``signed`` holds for the tracked scanned record whose plan stage names ``named``."""
+    return pins_held_by_statement(*_naming(signed, named))
+
+
+def _scanner_reports_held_by(signed: str | None) -> PropertyResult:
+    """The ``scanner_reports`` result ``held_by_run_statement`` gives the record whose plan stage names ``OTHER_PIN``,
+    read with a statement signing ``signed``, from the result a reader gives it with no statement."""
+    car, statement = _naming(signed)
+    document = json.loads((VECTORS / "records" / TRACKED_SCANNED).read_text(encoding="utf-8"))
+    files = reader_kept_files(document, kept_files_of(TRACKED_SCANNED.removesuffix(".json")))
+    found = record_results_of(car, files, finished=False)
+    assert (found["scanner_reports"].state, found["scanner_reports"].reason) == ("failed", "unknown_scanner_pin")
+    comparison = RecordComparison(
+        record_digest=record_of(TRACKED_SCANNED)[1],
+        listed_as="subject",
+        replaced_by=None,
+        differences=[],
+        notes=[],
+        not_compared=[],
+    )
+    problems = scanner_report_problems_of(car, files)
+    return held_by_run_statement(car, files, found, statement, comparison, problems)["scanner_reports"]
+
+
+def test_a_statement_holding_the_pin_a_stage_names_reads_the_scanner_reports_again_as_a_run_under_that_pin() -> None:
+    held = _scanner_reports_held_by(OTHER_PIN)
+    assert (held.state, held.reason) == ("claimed_by_record", "ran_by_iltero_cli")
+    assert held.detail is not None and OTHER_PIN in held.detail
+
+
+def test_a_statement_signing_another_pin_leaves_the_scanner_reports_result_unknown_scanner_pin() -> None:
+    held = _scanner_reports_held_by("sha256:" + "e" * 64)
+    assert (held.state, held.reason) == ("failed", "unknown_scanner_pin")
+
+
+def test_a_statement_signing_the_pin_a_stage_names_and_states_holds_that_pin() -> None:
+    assert _held_by(OTHER_PIN) == frozenset({OTHER_PIN})
+
+
+def test_a_statement_signing_another_pin_than_the_stage_names_holds_none() -> None:
+    assert _held_by("sha256:" + "e" * 64) == frozenset()
+
+
+def test_a_statement_signing_no_pin_holds_none() -> None:
+    assert _held_by(None) == frozenset()
+
+
+def test_a_stage_naming_the_shipped_pin_leaves_a_statement_holding_none() -> None:
+    assert _held_by(OTHER_PIN, SCANNER_PIN_DIGEST) == frozenset()
+
+
+def test_a_run_statement_holding_the_pin_a_stage_names_gives_the_result_of_a_run_under_the_shipped_pin() -> None:
+    record, files = _under_another_scanner_pin()
+    car = _car(record)
+    found = _result("claimed_by_record", "ran_under_another_scanner_pin")
     held = scanner_pin_held(found, car)
     assert (held.state, held.reason) == ("claimed_by_record", "ran_by_iltero_cli")
     assert held.detail is not None and OTHER_PIN in held.detail
@@ -280,7 +399,8 @@ def _expected_record(case: dict[str, Any]) -> tuple[dict[str, Any], KeptFiles]:
     name = vector.removeprefix(f"{change_type}/").removesuffix(".json")
     if change_type == "image":
         return record, reader_kept_files(record, kept_files_of(vector))
-    if "runtime" in record["stages"]:
+    scanners = record["stages"].get("plan", {}).get("scanners")
+    if "runtime" in record["stages"] or (scanners is not None and record["run"]["opened_by"] == "server"):
         return record, reader_kept_files(record, kept_files_of(vector.removesuffix(".json")))
     scanners = record["stages"].get("plan", {}).get("scanners")
     if scanners is None:

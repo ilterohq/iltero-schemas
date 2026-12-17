@@ -9,7 +9,9 @@ from iltero_schemas.models.common.verification_states import VerificationState
 # (``models.common.report_results.scanner_reports_result``), the first that holds in this order.
 # kept_files_do_not_give_the_verdicts: a scanner evaluation, or the vulnerability findings of an image, does not follow
 # from the files its stage kept. other_scanner_named: a report of a scanner the Iltero CLI ran names a release, platform
-# or digest the scanner pin does not give (``models.common.pinned_scanner``). scanner_requirement_not_met: a group of
+# or digest the scanner pin does not give (``models.common.pinned_scanner``). unknown_scanner_pin: a stage names a
+# scanner pin that neither this release of the contract nor an earlier one shipped, and no verified run statement holds
+# it. scanner_requirement_not_met: a group of
 # scanners the stage requires gave only gaps for a check and subject. scanner_requirement_not_met_for_a_platform_image:
 # no scanner of a group the stage requires read a platform image of the image. run_opened_locally: an image deploy of a
 # run the tool opened, so no server accepted a build whose scans it reads. scanner_filters_stated_by_record: a kept
@@ -27,6 +29,7 @@ from iltero_schemas.models.common.verification_states import VerificationState
 SCANNER_REPORTS_RESULT_ORDER: tuple[tuple[VerificationState, str], ...] = (
     ("failed", "kept_files_do_not_give_the_verdicts"),
     ("failed", "other_scanner_named"),
+    ("failed", "unknown_scanner_pin"),
     ("not_performed", "scanner_requirement_not_met"),
     ("not_performed", "scanner_requirement_not_met_for_a_platform_image"),
     ("not_performed", "run_opened_locally"),

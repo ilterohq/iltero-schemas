@@ -14,7 +14,7 @@ from iltero_schemas.models.common import report_results
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.models.common.report_results import exception_results, scanner_reports_result
+from iltero_schemas.models.common.report_results import NO_PINS_HELD, exception_results, scanner_reports_result
 from iltero_schemas.models.common.verification_states import VerificationState
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
@@ -70,7 +70,7 @@ def test_an_image_build_applies_no_exception_and_an_image_deploy_only_those_the_
 def test_the_scanner_reports_result_rests_on_the_problems_given_and_opens_no_file() -> None:
     car, _ = _vector(BUILD)
     problems = [("events.0.provenance.input_digest", "is not the digest of the part the kept scan gives")]
-    found = scanner_reports_result(car, problems)
+    found = scanner_reports_result(car, problems, held_pins=NO_PINS_HELD)
     assert (found.state, found.reason) == ("failed", "kept_files_do_not_give_the_verdicts")
     assert found.detail is not None and "events.0.provenance.input_digest" in found.detail
-    assert scanner_reports_result(car, []).state != "failed"
+    assert scanner_reports_result(car, [], held_pins=NO_PINS_HELD).state != "failed"

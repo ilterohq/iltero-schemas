@@ -8442,5 +8442,13 @@
       }
     },
     "remove": []
+  },
+  {
+    "name": "iac_record_whose_plan_stage_names_an_unknown_scanner_pin",
+    "vector": "iac/tracked_run_scanned_with_the_served_mapping.json",
+    "set": {
+      "/stages/plan/scanners/scanner_pin_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    },
+    "remove": []
   }
 ]

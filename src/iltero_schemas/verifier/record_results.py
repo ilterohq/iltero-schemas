@@ -14,7 +14,7 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.evaluation_batches import evaluation_counts
 from iltero_schemas.models.common.pinned_evaluator import evaluator_binary_result
 from iltero_schemas.models.common.pre_deploy_results import pre_deploy_holding
-from iltero_schemas.models.common.report_results import exception_results, scanner_reports_result
+from iltero_schemas.models.common.report_results import NO_PINS_HELD, exception_results, scanner_reports_result
 from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
 from iltero_schemas.models.common.verification import PropertyResult
 from iltero_schemas.models.common.verification_results import COMMIT_REVIEW_RESULTS, first_that_holds
@@ -163,7 +163,7 @@ def record_results(
         "commit_review": _commit_review(car),
         "reference_time": _reference_time(car),
         "evaluator_binary": evaluator_binary_result(car.events_if_listed),
-        "scanner_reports": scanner_reports_result(car, scanner_report_problems),
+        "scanner_reports": scanner_reports_result(car, scanner_report_problems, held_pins=NO_PINS_HELD),
         "policy_results": policy_results_of_the_record(car),
         **apply_job_results(car),
     }

@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from iltero_schemas.change_types.common.registry import ACTIVITIES
-from iltero_schemas.models.common.report_results import scanner_reports_result
+from iltero_schemas.models.common.report_results import NO_PINS_HELD, scanner_reports_result
 from iltero_schemas.verifier.record_results import record_results
 
 if TYPE_CHECKING:
@@ -22,7 +22,7 @@ def scanner_report_problems_of(car: CAR, files: KeptFiles) -> list[tuple[str, st
 
 def scanner_reports_result_of(car: CAR, files: KeptFiles) -> PropertyResult:
     """The ``scanner_reports`` result of ``car``, from the problems found in its kept files."""
-    return scanner_reports_result(car, scanner_report_problems_of(car, files))
+    return scanner_reports_result(car, scanner_report_problems_of(car, files), held_pins=NO_PINS_HELD)
 
 
 def record_results_of(car: CAR, files: KeptFiles, *, finished: bool) -> dict[str, PropertyResult]:

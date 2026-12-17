@@ -280,7 +280,7 @@ def _properties(
         if policy_refusal is not None:
             found["policy_results"] = policy_refusal
     if level.level == "policy_enforced":
-        found = held_by_run_statement(car, files, found, verified.statement, comparison)
+        found = held_by_run_statement(car, files, found, verified.statement, comparison, scanner_report_problems)
     else:
         found.update(failed_by_differences(car, comparison))
     return Properties.model_validate(found)

@@ -2235,6 +2235,14 @@
         },
         {
           "state": "failed",
+          "reason": "unknown_scanner_pin",
+          "sentence": {
+            "text": "A stage names a scanner pin that neither this release of the contract nor an earlier one shipped, and that no verified run statement holds.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
           "reason": "scanner_check_mapping_differs",
           "sentence": {
             "text": "A stage applied another scanner check mapping, the document that says which scanner checks decide which assertion, than the one the run statement names.",

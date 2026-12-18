@@ -272,8 +272,12 @@ def check_attestations_and_build_metadata() -> None:
             require(list(statement.subject_digests) == case["subject_digests"], path)
             require(statement.predicate_type == case["predicate_type"], path)
     for path, case in cases("buildx", key="cases"):
-        metadata = build_metadata_of((VECTORS / "buildx" / case["file"]).read_bytes())
-        require((metadata.image_digest, metadata.commit) == (case["image_digest"], case["commit"]), path)
+        data = (VECTORS / "buildx" / case["file"]).read_bytes()
+        if "message" in case:
+            refused_with(path, case["message"], build_metadata_of, data)
+        else:
+            metadata = build_metadata_of(data)
+            require((metadata.image_digest, metadata.commit) == (case["image_digest"], case["commit"]), path)
 
 
 def _read_sent(case: dict[str, Any]) -> Any:

@@ -29,6 +29,16 @@
       "file": "local-context-min.json",
       "image_digest": "sha256:7c12a3af76a11eb982375fe406c252946d20277e5f75e89e8124bcf91b3a72b0",
       "commit": null
+    },
+    {
+      "name": "secret-with-a-value",
+      "file": "secret-with-a-value.json",
+      "message": "each entry of a Buildx metadata file's list of the build's secrets holds only a secret's id, 1 to 128 letters, digits, '_', '.' or '-' starting with a letter or digit, and an optional boolean 'optional'"
+    },
+    {
+      "name": "secrets-not-a-list",
+      "file": "secrets-not-a-list.json",
+      "message": "a Buildx metadata file's list of the build's secrets is a list of at most 64 secret ids"
     }
   ]
 }

@@ -15,6 +15,7 @@ from iltero_schemas.change_types.common.kept_file_problems import (
     only_runtime_files_not_given,
 )
 from iltero_schemas.change_types.image.build import ImageBuild
+from iltero_schemas.change_types.image.kept_attestation import ATTESTATION_NOT_GIVEN, kept_attestation_problems
 from iltero_schemas.change_types.image.kept_build_metadata import METADATA_NOT_GIVEN, kept_build_metadata_problems
 from iltero_schemas.change_types.image.vulnerability_scan_problems import INDEX_NOT_GIVEN
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
@@ -71,6 +72,7 @@ def _files(case: str | None = None) -> KeptFiles:
         inputs=inputs,
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles=bundles,
         platform_manifests={},
         package_counts={},
@@ -114,22 +116,24 @@ def test_a_cases_kept_inputs_are_exactly_the_inputs_its_evaluations_name() -> No
     assert set(_files(NOTHING_ELSE_OPEN).inputs) == named - {None}
 
 
-def test_an_image_build_gets_every_common_check_and_its_build_metadata_check_but_not_the_plan_digest_check() -> None:
+def test_an_image_build_gets_every_common_check_and_its_file_checks_but_not_the_plan_digest_check() -> None:
     record = json.loads((VECTORS / "records" / "image" / "local_run_build.json").read_text(encoding="utf-8"))
     car, files = CAR.model_validate(record), _files()
     # The files given keep none of the record's evaluation inputs, not its raw index and not its build tool's metadata
-    # file, so the vulnerability scan check lists the index it reads each input's findings against, the common checks
-    # list each input, and the build metadata check lists the file.
+    # file or its attestation, so the vulnerability scan check lists the index it reads each input's findings against,
+    # the common checks list each input, and the build metadata and attestation checks list their files.
     problems = kept_input_problems(car, files.inputs)
     assert problems
     assert isinstance(car.change, ImageBuild)
     metadata = kept_build_metadata_problems(car, car.change, files)
     assert metadata == [("change.image.tag_resolution.read_from_evidence_ref", METADATA_NOT_GIVEN)]
+    attestation = kept_attestation_problems(car, car.change, files)
+    assert attestation == [("change.attestation.evidence_ref", ATTESTATION_NOT_GIVEN)]
     index = [("change.index_evidence_ref", INDEX_NOT_GIVEN)]
     # It keeps no assertion documents either, so each non-built-in event lists its missing document first.
     assertions = kept_assertion_applicability_problems(car, files)
     assert assertions
-    assert kept_file_problems(car, files, KEYS, verify_es256) == assertions + index + problems + metadata
+    assert kept_file_problems(car, files, KEYS, verify_es256) == assertions + index + problems + metadata + attestation
 
 
 def test_a_problem_the_assertion_check_lists_is_among_the_problems_a_reader_lists() -> None:

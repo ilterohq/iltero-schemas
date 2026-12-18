@@ -19,6 +19,14 @@
       "predicate_type": "https://slsa.dev/provenance/v0.2"
     },
     {
+      "name": "buildkit_secret_ids",
+      "file": "buildkit_secret_ids.sigstore.json",
+      "subject_digests": [
+        "sha256:9555f244c96cff1d2aaeec43cc6bb226d166a5642c92c485570cd0c73a3487fb"
+      ],
+      "predicate_type": "https://slsa.dev/provenance/v0.2"
+    },
+    {
       "name": "sbom",
       "file": "sbom.sigstore.json",
       "message": "an attestation of a build is its SLSA provenance"
@@ -112,6 +120,16 @@
       "name": "sha256_null",
       "file": "sha256_null.sigstore.json",
       "message": "a subject's sha256 digest is 64 lower-case hexadecimal characters"
+    },
+    {
+      "name": "buildkit_secret_with_a_value",
+      "file": "buildkit_secret_with_a_value.sigstore.json",
+      "message": "each entry of an attestation statement's list of the build's secrets holds only a secret's id, 1 to 128 letters, digits, '_', '.' or '-' starting with a letter or digit, and an optional boolean 'optional'"
+    },
+    {
+      "name": "buildkit_secrets_over_the_limit",
+      "file": "buildkit_secrets_over_the_limit.sigstore.json",
+      "message": "an attestation statement's list of the build's secrets is a list of at most 64 secret ids"
     }
   ]
 }

@@ -53,6 +53,21 @@ def test_an_attestation_over_its_size_limit_is_refused_before_it_is_read() -> No
         attestation_statement_of_payload(oversized)
 
 
+def test_the_secrets_list_is_checked_only_in_buildkits_provenance_0_2() -> None:
+    payload = json.loads(base64.b64decode(PROVENANCE["dsseEnvelope"]["payload"]))
+    payload["predicate"]["invocation"] = {"parameters": {"secrets": "not a list"}}
+    statement = attestation_statement_of_payload(json.dumps(payload).encode())
+    assert statement.predicate_type == PROVENANCE_V1
+
+
+def test_the_secrets_list_is_checked_only_in_provenance_0_2_written_by_buildkit() -> None:
+    bundle = json.loads((ATTESTATIONS / "buildkit_secret_with_a_value.sigstore.json").read_text(encoding="utf-8"))
+    payload = json.loads(base64.b64decode(bundle["dsseEnvelope"]["payload"]))
+    payload["predicate"]["buildType"] = "https://example.com/another-builder@v1"
+    statement = attestation_statement_of_payload(json.dumps(payload).encode())
+    assert statement.predicate_type == "https://slsa.dev/provenance/v0.2"
+
+
 def test_an_attestation_is_read_strictly() -> None:
     with pytest.raises(ValueError):
         attestation_statement_of(b'{"mediaType": 1, "mediaType": 2}')

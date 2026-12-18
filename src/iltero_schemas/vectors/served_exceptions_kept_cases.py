@@ -81,6 +81,7 @@ def iac_case_problems(case: Mapping[str, Any]) -> list[list[str]]:
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},

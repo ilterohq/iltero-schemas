@@ -31,6 +31,7 @@ from iltero_schemas.change_types.common.kept_file_problems import kept_file_prob
 from iltero_schemas.change_types.iac.change import IacChange
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
 from iltero_schemas.change_types.image.build import ImageBuild
+from iltero_schemas.change_types.image.kept_attestation import kept_attestation_problems
 from iltero_schemas.change_types.image.kept_build_metadata import kept_build_metadata_problems
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
@@ -280,6 +281,41 @@ def check_kept_build_metadata() -> None:
         require(problem_lists(kept_build_metadata_problems(car, change, files)) == case["problems"], path)
 
 
+def _given_attestation(case: dict[str, Any], kept: bytes) -> bytes | None:
+    given = case["attestation"]
+    if given == "kept":
+        return kept
+    if given == "none":
+        return None
+    bundle = json.loads(kept)
+    statement = json.loads(base64.b64decode(bundle["dsseEnvelope"]["payload"]))
+    for pointer, value in given["set_statement"].items():
+        set_pointer(statement, pointer, copy.deepcopy(value))
+    bundle["dsseEnvelope"]["payload"] = base64.b64encode(json.dumps(statement).encode("utf-8")).decode("ascii")
+    for pointer, value in given["set_bundle"].items():
+        set_pointer(bundle, pointer, copy.deepcopy(value))
+    return json.dumps(bundle, indent=2).encode("utf-8")
+
+
+def check_kept_attestations() -> None:
+    for path, case in cases("kept_attestations", change_types=("image",)):
+        document = json.loads((VECTORS / "records" / case["vector"]).read_text(encoding="utf-8"))
+        files = reader_kept_files(document, kept_files_of(case["vector"]))
+        ((named, kept),) = files.attestations.items()
+        for pointer, value in case["set"].items():
+            set_pointer(document, pointer, copy.deepcopy(value))
+        data = _given_attestation(case, kept)
+        if data is not None and isinstance(case["attestation"], dict) and case["attestation"]["register_follows"]:
+            entry = next(ref for ref in document["evidence_refs"] if ref["digest"] == named)
+            entry.update(digest=digest(data), size_bytes=len(data))
+            entry["source"] = {**entry["source"], "digest": digest(data)}
+            named = digest(data)
+        files = dataclasses.replace(files, attestations={} if data is None else {named: data})
+        car = CAR.model_validate(document, context=PACKAGED)
+        change = change_of(car, ImageBuild, path)
+        require(problem_lists(kept_attestation_problems(car, change, files)) == case["problems"], path)
+
+
 def _record_and_files(document: dict[str, Any], by_path: Mapping[str, bytes]) -> tuple[CAR, KeptFiles]:
     return CAR.model_validate(document, context=PACKAGED), reader_kept_files(document, by_path)
 
@@ -373,6 +409,7 @@ def _scanner_evidence_files(record: dict[str, Any], folder: str) -> dict[str, An
         "inputs": {},
         "identities": {},
         "build_metadata": {},
+        "attestations": {},
         "served_bundles": {},
         "platform_manifests": {},
         "package_counts": {},

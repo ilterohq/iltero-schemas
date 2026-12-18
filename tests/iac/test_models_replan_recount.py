@@ -42,6 +42,7 @@ def _files(record: dict[str, Any], left_out: str | None = None) -> KeptFiles:
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},

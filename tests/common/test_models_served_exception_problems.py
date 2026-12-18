@@ -52,6 +52,7 @@ def _served_problems(record: dict[str, Any], kept: dict[str, bytes]) -> list[tup
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},

@@ -16,9 +16,11 @@ the evaluated side
 of the re-plan check against the redacted plan the plan stage kept (``replan_recount.replan_recount_problems``), the
 served bundle each stage kept against the trust set, its signature, the stage and its events
 (``kept_bundles.served_bundle_problems``), the build tool's metadata file an image build kept against its image, tag
-and commit (``kept_build_metadata.kept_build_metadata_problems``), each assertion a stage evaluated against its
-activity (``kept_assertion_applicability.kept_assertion_applicability_problems``), and each document a stage sends with
-its record against the record's redaction policy (``redaction.iac.sent_documents.kept_document_redaction_problems``).
+and commit (``kept_build_metadata.kept_build_metadata_problems``), the attestation an image build kept against its
+image and its list of secrets (``kept_attestation.kept_attestation_problems``), each assertion a stage evaluated
+against its activity (``kept_assertion_applicability.kept_assertion_applicability_problems``), and each document a
+stage sends with its record against the record's redaction policy
+(``redaction.iac.sent_documents.kept_document_redaction_problems``).
 ``kept_file_problems`` makes them all, so no reader trusts a verdict the record states, such as one whose every
 failure is excepted, without working it out again. A problem is a (where, what) pair; the one problem that has a type of
 its own is a file of a runtime check (an evaluation or a resolution file) the record lists that is not given, whose
@@ -38,6 +40,7 @@ from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.iac.change import IacChange
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
 from iltero_schemas.change_types.image.build import ImageBuild
+from iltero_schemas.change_types.image.kept_attestation import kept_attestation_problems
 from iltero_schemas.change_types.image.kept_build_metadata import kept_build_metadata_problems
 from iltero_schemas.models.common.kept_bundles import served_bundle_problems
 from iltero_schemas.models.common.kept_inputs import kept_input_problems
@@ -113,8 +116,10 @@ def kept_file_findings(
     plan_digests = [] if change is None else kept_plan_digest_problems(car, change, files)
     identities = [] if change is None else post_verify_identities_problems(car, change, files)
     recount = [] if change is None else replan_recount_problems(car, change, files)
-    # Only an image build keeps the build tool's metadata file.
-    metadata = kept_build_metadata_problems(car, car.change, files) if isinstance(car.change, ImageBuild) else []
+    # Only an image build keeps the build tool's metadata file and an attestation.
+    build = car.change if isinstance(car.change, ImageBuild) else None
+    metadata = [] if build is None else kept_build_metadata_problems(car, build, files)
+    attestation = [] if build is None else kept_attestation_problems(car, build, files)
     # Only a runtime check resolves what it read against applied identities documents, and its report and evaluations.
     runtime = (
         runtime_file_problems(car, car.change, files, observer) if isinstance(car.change, IacRuntimeCheck) else None
@@ -139,6 +144,7 @@ def kept_file_findings(
         *recount,
         *served_bundle_problems(car, files.served_bundles, keys, verify),
         *metadata,
+        *attestation,
         *kept_document_redaction_problems(car, files),
     ]
     # Several checks list an event whose assertion document is not given; each pair is listed once.

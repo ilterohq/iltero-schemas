@@ -51,6 +51,7 @@ def _plans(name: str) -> KeptFiles:
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},

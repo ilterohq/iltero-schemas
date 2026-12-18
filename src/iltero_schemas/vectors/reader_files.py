@@ -82,6 +82,7 @@ def _scanner_files(record: CAR, by_path: Mapping[str, bytes], kept: dict[str, by
             inputs={},
             identities=_identities(record, by_path),
             build_metadata={},
+            attestations={},
             served_bundles={},
             platform_manifests={},
             package_counts={},
@@ -126,6 +127,7 @@ def _scanner_files(record: CAR, by_path: Mapping[str, bytes], kept: dict[str, by
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},
@@ -143,6 +145,16 @@ def _build_metadata(record: CAR, kept: Mapping[str, bytes]) -> dict[str, bytes]:
     if named is None:
         return {}
     ref = next(ref for ref in record.evidence_refs if ref.ref_id == named[1])
+    return {ref.digest: kept[ref.digest]} if ref.digest in kept else {}
+
+
+def _attestations(record: CAR, kept: Mapping[str, bytes]) -> dict[str, bytes]:
+    """The attestation an image build kept, among the kept files ``kept`` (by register digest), by its digest; empty
+    for any other record, or one that kept no such file."""
+    if not isinstance(record.change, ImageBuild) or record.change.attestation is None:
+        return {}
+    named = record.change.attestation.evidence_ref
+    ref = next(ref for ref in record.evidence_refs if ref.ref_id == named)
     return {ref.digest: kept[ref.digest]} if ref.digest in kept else {}
 
 
@@ -218,6 +230,7 @@ def reader_kept_files(document: Mapping[str, Any], by_path: Mapping[str, bytes])
         inputs={named: kept[named] for named in _evaluation_inputs(record) if named in kept},
         identities=_identities(record, by_path),
         build_metadata=_build_metadata(record, kept),
+        attestations=_attestations(record, kept),
         served_bundles=kept_served_bundles(document, by_path),
         evaluation_files={each: kept[each] for each in _evaluation_file_digests(record) if each in kept},
         resolution_files={each: kept[each] for each in _resolution_file_digests(record) if each in kept},

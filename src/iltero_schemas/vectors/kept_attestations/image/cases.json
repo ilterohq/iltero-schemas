@@ -1,0 +1,109 @@
+[
+  {
+    "name": "tracked_build_given_its_kept_attestation",
+    "vector": "image/tracked_run_build.json",
+    "set": {},
+    "attestation": "kept",
+    "problems": []
+  },
+  {
+    "name": "local_build_given_its_kept_attestation",
+    "vector": "image/local_run_build.json",
+    "set": {},
+    "attestation": "kept",
+    "problems": []
+  },
+  {
+    "name": "tracked_build_given_no_attestation",
+    "vector": "image/tracked_run_build.json",
+    "set": {},
+    "attestation": "none",
+    "problems": [
+      [
+        "change.attestation.evidence_ref",
+        "names an attestation that is not given, or one whose bytes have another digest"
+      ]
+    ]
+  },
+  {
+    "name": "other_bytes_under_the_register_digest",
+    "vector": "image/tracked_run_build.json",
+    "set": {},
+    "attestation": {
+      "set_bundle": {
+        "/verificationMaterial/publicKey/hint": "another"
+      },
+      "set_statement": {},
+      "register_follows": false
+    },
+    "problems": [
+      [
+        "change.attestation.evidence_ref",
+        "names an attestation that is not given, or one whose bytes have another digest"
+      ]
+    ]
+  },
+  {
+    "name": "statement_listing_a_secret_with_a_value",
+    "vector": "image/tracked_run_build.json",
+    "set": {},
+    "attestation": {
+      "set_bundle": {},
+      "set_statement": {
+        "/predicate/invocation/parameters/secrets": [
+          {
+            "id": "GIT_AUTH_TOKEN",
+            "optional": true,
+            "value": "not a real token"
+          }
+        ]
+      },
+      "register_follows": true
+    },
+    "problems": [
+      [
+        "change.attestation.evidence_ref",
+        "each entry of an attestation statement's list of the build's secrets holds only a secret's id, 1 to 128 letters, digits, '_', '.' or '-' starting with a letter or digit, and an optional boolean 'optional'"
+      ]
+    ]
+  },
+  {
+    "name": "statement_not_naming_the_image_digest",
+    "vector": "image/tracked_run_build.json",
+    "set": {},
+    "attestation": {
+      "set_bundle": {},
+      "set_statement": {
+        "/subject/0/digest/sha256": "8888888888888888888888888888888888888888888888888888888888888888"
+      },
+      "register_follows": true
+    },
+    "problems": [
+      [
+        "change.attestation.evidence_ref",
+        "the attestation names the image's own digest"
+      ]
+    ]
+  },
+  {
+    "name": "bundle_the_reader_refuses_for_two_signatures",
+    "vector": "image/tracked_run_build.json",
+    "set": {},
+    "attestation": {
+      "set_bundle": {
+        "/dsseEnvelope/signatures/-": {
+          "sig": "bm90IGEgcmVhbCBzaWduYXR1cmU6IHRoZSByZWFkZXIgbmV2ZXIgY2hlY2tzIGl0",
+          "keyid": ""
+        }
+      },
+      "set_statement": {},
+      "register_follows": true
+    },
+    "problems": [
+      [
+        "change.attestation.evidence_ref",
+        "an attestation's envelope carries exactly one signature"
+      ]
+    ]
+  }
+]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 import pytest
@@ -12,23 +13,31 @@ from tests.conftest import VECTORS
 
 BUILDX = VECTORS / "buildx"
 CASES: list[dict[str, Any]] = json.loads((BUILDX / "cases.json").read_text(encoding="utf-8"))["cases"]
+READ = [case for case in CASES if "message" not in case]
+REFUSED = [case for case in CASES if "message" in case]
 GIT = json.loads((BUILDX / "git-context-min.json").read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("case", CASES, ids=[case["name"] for case in CASES])
+@pytest.mark.parametrize("case", READ, ids=[case["name"] for case in READ])
 def test_a_captured_metadata_file_names_its_image_and_the_commit_of_a_git_context(case: dict[str, Any]) -> None:
     metadata = build_metadata_of((BUILDX / case["file"]).read_bytes())
     assert (metadata.image_digest, metadata.commit) == (case["image_digest"], case["commit"])
 
 
 def test_only_a_git_context_names_the_commit_it_was_built_from() -> None:
-    assert {case["name"]: case["commit"] is not None for case in CASES} == {
+    assert {case["name"]: case["commit"] is not None for case in READ} == {
         "git-context-max": True,
         "git-context-min": True,
         "local-context-dirty": False,
         "local-context-max": False,
         "local-context-min": False,
     }
+
+
+@pytest.mark.parametrize("case", REFUSED, ids=[case["name"] for case in REFUSED])
+def test_a_metadata_file_whose_secrets_list_holds_more_than_ids_is_refused(case: dict[str, Any]) -> None:
+    with pytest.raises(ValueError, match=f"^{re.escape(case['message'])}$"):
+        build_metadata_of((BUILDX / case["file"]).read_bytes())
 
 
 def test_an_image_label_is_never_read_as_the_builds_commit() -> None:

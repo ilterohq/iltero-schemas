@@ -304,6 +304,7 @@ def _served_copy_problem(change: dict[str, Any]) -> str | None:
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},

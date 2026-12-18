@@ -152,5 +152,22 @@
         "a Buildx metadata file names each key once"
       ]
     ]
+  },
+  {
+    "name": "file_listing_a_secret_with_a_value",
+    "vector": "image/tracked_run_build.json",
+    "set": {},
+    "metadata": {
+      "set": {
+        "/buildx.build.provenance/invocation/parameters/secrets/0/value": "not a real token"
+      },
+      "register_follows": true
+    },
+    "problems": [
+      [
+        "change.build_commit.evidence_ref",
+        "each entry of a Buildx metadata file's list of the build's secrets holds only a secret's id, 1 to 128 letters, digits, '_', '.' or '-' starting with a letter or digit, and an optional boolean 'optional'"
+      ]
+    ]
   }
 ]

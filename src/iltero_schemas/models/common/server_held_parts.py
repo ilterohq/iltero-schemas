@@ -273,10 +273,15 @@ class VerifiedSource(CiRunSource):
 
 
 # Why the server refused a build's attestation: it is no attestation of one signed statement, its signature does not
-# hold, its certificate names another CI identity than the run's, it names another image, or it is not the build's
-# provenance.
+# hold, its certificate names another CI identity than the run's, it names another image, it is not the build's
+# provenance, or it is BuildKit's provenance with a list of the build's secrets that holds anything but secret ids.
 AttestationRefusal = Literal[
-    "not_an_attestation", "signature_invalid", "identity_mismatch", "subject_mismatch", "predicate_not_provenance"
+    "not_an_attestation",
+    "signature_invalid",
+    "identity_mismatch",
+    "subject_mismatch",
+    "predicate_not_provenance",
+    "secrets_list_not_only_ids",
 ]
 # Where the job that signed ran: on the CI system's own runners, or on runners the CI system's user runs.
 RunnerEnvironment = Literal["ci_hosted", "self_hosted"]

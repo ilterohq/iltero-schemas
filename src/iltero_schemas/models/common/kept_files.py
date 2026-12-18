@@ -31,7 +31,8 @@ class KeptFiles:
     (``ServedExceptionsUsed.digest``), ``inputs`` by the digest each evaluation names its evaluation input by
     (``Provenance.input_digest``), ``identities`` by the digest of the resource identities document the post-verify
     stage kept (``models.iac.post_verify_identities``), ``build_metadata`` by the digest of the build tool's metadata
-    file an image build kept (``ImageBuild.build_commit`` and the tag's ``read_from_evidence_ref``), and
+    file an image build kept (``ImageBuild.build_commit`` and the tag's ``read_from_evidence_ref``),
+    ``attestations`` by the digest of the attestation an image build kept (``ImageBuild.attestation``), and
     ``served_bundles`` by the digest of the tarball of each served bundle a stage kept (``models.common.kept_bundles``),
     each the bytes of the stage's copy, unparsed, so the contract checks the digest and reads the file one way for
     every reader; ``evaluation_files`` and ``resolution_files`` by the digest the record's body lists each file of a
@@ -63,6 +64,7 @@ class KeptFiles:
     inputs: Mapping[str, bytes]
     identities: Mapping[str, bytes]
     build_metadata: Mapping[str, bytes]
+    attestations: Mapping[str, bytes]
     served_bundles: Mapping[str, bytes]
     platform_manifests: Mapping[str, bytes]
     package_counts: Mapping[str, bytes]

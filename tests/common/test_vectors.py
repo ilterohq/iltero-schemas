@@ -425,6 +425,7 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "served_exceptions_invalid",
         "served_exceptions_kept",
         "kept_assertion_applicability",
+        "kept_attestations",
         "kept_build_metadata",
         "kept_bundles",
         "kept_identities",

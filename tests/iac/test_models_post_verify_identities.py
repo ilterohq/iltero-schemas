@@ -77,6 +77,7 @@ def _files(identities: dict[str, bytes]) -> KeptFiles:
         inputs={},
         identities=identities,
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},

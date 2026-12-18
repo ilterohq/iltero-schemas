@@ -46,6 +46,16 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
     from iltero_schemas.scanners.common.runs import ScannerRun
 
+__all__ = [
+    "pinned_scanner_problems",
+    "recorded_scanner_run_problems",
+    "scanner_pin_coverage_problems",
+    "stages_under_another_scanner_pin",
+    "stages_under_unknown_scanner_pin",
+    "unknown_scanner_pins",
+    "unpinned_scanners",
+]
+
 
 def unpinned_scanners(
     pin: ScannerPin, activities: Mapping[ActivityName, Activity]
@@ -71,7 +81,7 @@ def scanner_pin_coverage_problems(pin: ScannerPin, activities: Mapping[ActivityN
     ]
 
 
-def scanner_run_problems(
+def _scanner_run_problems(
     recorded: RecordedScannerRun, runs: Mapping[str, ScannerRun], pin: ScannerPin
 ) -> list[tuple[str, str]]:
     """How a recorded run of a scanner the Iltero CLI ran differs from the release ``pin`` holds and from the reviewed
@@ -117,7 +127,7 @@ def recorded_scanner_run_problems(car: CAR, activity: Activity, pin: ScannerPin)
     problems: list[tuple[str, str]] = []
     for recorded in activity.recorded_scanner_runs(car):
         if recorded.details.scanner_digest is not None:
-            problems += scanner_run_problems(recorded, activity.scanner_runs[recorded.details.tool], pin)
+            problems += _scanner_run_problems(recorded, activity.scanner_runs[recorded.details.tool], pin)
     return problems
 
 

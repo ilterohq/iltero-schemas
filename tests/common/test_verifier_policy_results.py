@@ -15,7 +15,7 @@ from iltero_schemas.models.common.verification import PropertyResult, Verificati
 from iltero_schemas.statement import read_envelope, read_run_statement
 from iltero_schemas.statement.reasons import POLICY_RESULTS_REFUSALS
 from iltero_schemas.vectors.vector_reports import run_statement_case, vector_report
-from iltero_schemas.vectors.vector_run_statements import case_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.verifier.statement_results import policy_results_held
 from tests.server_runs import verify_es256
 

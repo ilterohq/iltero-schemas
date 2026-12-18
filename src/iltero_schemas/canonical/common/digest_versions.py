@@ -11,6 +11,8 @@ from typing import TypeVar
 
 from iltero_schemas.canonical.common.run_digest_key import KEYED_DIGEST_PREFIX
 
+__all__ = ["Tool", "check_digest_version"]
+
 # A tool's name, the key of each version table.
 Tool = TypeVar("Tool", bound=str)
 

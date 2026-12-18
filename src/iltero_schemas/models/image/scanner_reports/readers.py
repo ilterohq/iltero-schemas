@@ -34,6 +34,8 @@ from iltero_schemas.models.image.sent_document_limits import KEPT_SCANNER_REPORT
 from iltero_schemas.redaction.common.policy import RedactionPolicy
 from iltero_schemas.redaction.common.problems import redaction_problems
 
+__all__ = ["IMAGE_SCANNER_REPORT_READERS", "ImageScannerReportReader", "kept_image_report", "read_kept_image_report"]
+
 
 @dataclass(frozen=True)
 class ImageScannerReportReader:

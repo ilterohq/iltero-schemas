@@ -38,6 +38,28 @@ from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import IdentityToolData, check_tool_data
 from iltero_schemas.models.providers.aws import AwsCloudSide, AwsResolver
 
+__all__ = [
+    "CloudSide",
+    "Generator",
+    "IacSide",
+    "IdentitiesMetadata",
+    "IdentityRecord",
+    "IdentitySources",
+    "KIND",
+    "MAX_RESOLVERS",
+    "PlanSource",
+    "RemovedIdentity",
+    "RemovedUnresolved",
+    "ResolvedIdentities",
+    "ResolvedIdentity",
+    "Resolver",
+    "ResourceIdentities",
+    "StateReadFrom",
+    "Unresolved",
+    "UnresolvedList",
+    "UnresolvedReason",
+]
+
 KIND = "ResourceIdentities"
 # More cloud providers than one unit's configuration ever uses.
 MAX_RESOLVERS = 16

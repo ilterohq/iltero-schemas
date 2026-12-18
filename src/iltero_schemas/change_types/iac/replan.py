@@ -14,7 +14,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.event import REPLAN_NOT_COMPARED
+from iltero_schemas.models.common.event_reasons import REPLAN_NOT_COMPARED
 from iltero_schemas.models.common.one_check_reasons import one_check_reason_problems
 from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails, rendered_plan_matches
 from iltero_schemas.models.iac.replan_check import (
@@ -27,6 +27,17 @@ from iltero_schemas.models.iac.replan_check import (
 if TYPE_CHECKING:
     from iltero_schemas.change_types.iac.change import IacChange
     from iltero_schemas.models.common.car import CAR
+
+__all__ = [
+    "AFTER_THE_APPLY",
+    "AFTER_THE_PRE_DEPLOY_STAGE",
+    "ANOTHER_RUN_OR_TOOL",
+    "NOT_AGAINST_THE_RENDERED_PLAN",
+    "NO_REPLAN_BEFORE_THE_PRE_DEPLOY_STAGE",
+    "check_replan",
+    "replan_change_digest_problems",
+    "replan_reason_problems",
+]
 
 NO_REPLAN_BEFORE_THE_PRE_DEPLOY_STAGE = "a record names no re-plan check before its pre-deploy stage has reported"
 ANOTHER_RUN_OR_TOOL = "the re-plan check is for the record's run and its plan's IaC tool"

@@ -15,6 +15,8 @@ from collections.abc import Iterable
 
 from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
 
+__all__ = ["canonical_assertion_set_bytes", "required_assertion_digest"]
+
 
 def canonical_assertion_set_bytes(assertions: Iterable[tuple[str, str, str]]) -> bytes:
     """The sorted ``[id, version, digest]`` triples of ``assertions``, as RFC 8785 bytes."""

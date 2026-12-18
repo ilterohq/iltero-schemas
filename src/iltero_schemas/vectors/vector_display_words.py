@@ -17,6 +17,8 @@ from iltero_schemas.display.render import render, render_with_code_values
 from iltero_schemas.display.words import DISPLAY_WORDS, DISPLAY_WORDS_BYTES, result_sentence
 from iltero_schemas.models.common.display_words import Text
 
+__all__ = ["rendered_case"]
+
 
 def _at_pointer(document: Any, pointer: str) -> Any:
     for token in pointer.split("/")[1:]:
@@ -25,7 +27,7 @@ def _at_pointer(document: Any, pointer: str) -> Any:
     return document
 
 
-def case_entry(case: dict[str, Any]) -> Text:
+def _case_entry(case: dict[str, Any]) -> Text:
     """The sentence a case names."""
     if "entry" in case:
         return Text.model_validate(_at_pointer(json.loads(DISPLAY_WORDS_BYTES), case["entry"]))
@@ -36,7 +38,7 @@ def case_entry(case: dict[str, Any]) -> Text:
 def rendered_case(case: dict[str, Any]) -> dict[str, Any]:
     """``case`` with the text ``render`` gives it, or the message ``render`` refuses it with."""
     try:
-        entry, values = case_entry(case), case["values"]
+        entry, values = _case_entry(case), case["values"]
         text = (
             render(entry, values)
             if "code_markup" not in case

@@ -19,6 +19,8 @@ from iltero_schemas.audit_package.verify import VerifiedAuditPackageStatement
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.statement.verify import Key
 
+__all__ = ["CitedFileProblem", "CitedFiles", "NotPackagedFile", "cited_files"]
+
 
 @dataclass(frozen=True)
 class CitedFileProblem:

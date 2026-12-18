@@ -54,6 +54,8 @@ from iltero_schemas.trust import (
     key_valid_at,
 )
 
+__all__ = ["Key", "VerifiedRunStatement", "read_run_statement", "verify_run_statement"]
+
 Key = TypeVar("Key", bound=SigningKey)
 
 

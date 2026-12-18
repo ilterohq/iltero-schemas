@@ -14,11 +14,15 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from iltero_schemas.models.common.assertion import Stage, TargetKind
 
+__all__ = ["API_VERSION", "StageValue", "StrictModel", "TargetKindValue", "sorted_unique"]
+
 # The apiVersion of every document of the contract; its top-level ``kind`` names which document it is.
 API_VERSION = "iltero.com/v1"
 
 
 class StrictModel(BaseModel):
+    """The base of every document model: unknown fields are refused, values are immutable and read without coercion."""
+
     # A refusal names the field and the rule, never the value it refused.
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True, hide_input_in_errors=True)
 

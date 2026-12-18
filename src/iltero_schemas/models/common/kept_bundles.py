@@ -49,6 +49,37 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.event import AssuranceEvent
     from iltero_schemas.models.common.excluded_from_stage import ExcludedFromStage
 
+__all__ = [
+    "ANOTHER_BUNDLE",
+    "ANOTHER_CAPABILITIES_DIGEST",
+    "ANOTHER_CONTENT_DIGEST",
+    "ANOTHER_MANIFEST_ENTRY",
+    "ANOTHER_MANIFEST_ENTRY_OF_AN_EXCLUDED_ASSERTION",
+    "ANOTHER_MODULE",
+    "ANOTHER_TARBALL",
+    "ASSERTION_NOT_IN_THE_MANIFEST",
+    "BUNDLE_NOT_IN_THE_REGISTER",
+    "EXCLUDED_NOT_IN_THE_MANIFEST",
+    "KEY_NOT_IN_THE_TRUST_SET",
+    "KEY_OF_ANOTHER_PURPOSE",
+    "KEY_REVOKED",
+    "MANIFEST_ASSERTIONS_NOT_READABLE",
+    "MANIFEST_NOT_ITS_MODULES",
+    "MODULE_NOT_IN_THE_BUNDLE",
+    "ManifestEntry",
+    "REVISION_NOT_THE_METADATA",
+    "SERVED_BUNDLE_REF_ID",
+    "SIGNATURE_NOT_COVERING_THE_FILES",
+    "SIGNATURE_NOT_VALID",
+    "ServedBundleResults",
+    "TARBALL_NOT_GIVEN",
+    "TARBALL_NOT_READABLE",
+    "key_id_of",
+    "served_bundle_problems",
+    "served_bundle_results",
+    "stages_with_bundles_signed_by_iltero",
+]
+
 # The name (``ref_id``) of the register entry a stage keeps the tarball of its served bundle as. Readers find the entry
 # by its digest, and take the stage's own entry first when stages share a tarball.
 SERVED_BUNDLE_REF_ID = "{stage}/bundle.tar.gz"

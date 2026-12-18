@@ -40,6 +40,14 @@ from iltero_schemas.models.image.naming import (
     check_platforms,
 )
 
+__all__ = [
+    "AcceptedExternalImage",
+    "ExternalImageScanRun",
+    "ScanRunsOfTheImage",
+    "check_external_image_of",
+    "scan_run_ids_digest",
+]
+
 
 def scan_run_ids_digest(run_ids: Sequence[str]) -> str:
     """The digest of the canonical JSON list of ``run_ids``, sorted: what ``ScanRunsOfTheImage.run_ids_digest`` is of

@@ -11,7 +11,7 @@ from run_statement_vector_builders import Case, differs, refused, sets
 
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.vectors.vector_run_statements import case_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
 
 # An external image scan, whose record lists three starters its activity does not evaluate.
 EXTERNAL_IMAGE_SCAN = "image/tracked_run_external_scan.json"

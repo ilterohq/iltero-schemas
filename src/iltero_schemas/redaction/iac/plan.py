@@ -21,6 +21,8 @@ from iltero_schemas.redaction.common.planted_markers import refuse_planted_marke
 from iltero_schemas.redaction.common.policy import RedactionPolicy
 from iltero_schemas.redaction.iac.terraform import plan_reading
 
+__all__ = ["ARTIFACT_SUBJECT", "PLAN_MARK_READERS", "redact_plan", "redacted_plan_digest"]
+
 # The reader that gives the marks and anchors of each IaC tool's plan.
 PLAN_MARK_READERS: Mapping[IacTool, Callable[[Any], Reading]] = MappingProxyType({"terraform": plan_reading})
 # What a kept copy of a file the pipeline gave is, in its redaction report.

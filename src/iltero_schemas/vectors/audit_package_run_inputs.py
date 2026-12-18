@@ -40,6 +40,21 @@ from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
 from iltero_schemas.vectors.vector_trust_sets import AUDIT_PACKAGE_TRUST_SETS, vector_trust_sets
 
+__all__ = [
+    "RUN_FOLDER",
+    "RUN_ID",
+    "SAMPLE",
+    "cited_files_of",
+    "package_listing",
+    "package_statement_with_cited_files",
+    "packaged_runs_of",
+    "run_problems_of",
+    "sample_package_statement",
+    "sample_record",
+    "sample_record_digest",
+    "sample_run_statement",
+]
+
 SAMPLE = VECTORS / "audit_packages"
 RUN_ID = "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
 RUN_FOLDER = f"runs/{RUN_ID}"

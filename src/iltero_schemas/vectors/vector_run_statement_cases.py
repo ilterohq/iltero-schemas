@@ -1,0 +1,74 @@
+"""The record a run statement vector case names, as the case changes it: its document, the files it kept and the files
+a reader gives the checks."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Mapping
+from typing import Any
+
+from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.vectors.kept_files import kept_files_of
+from iltero_schemas.vectors.plans import set_pointer
+from iltero_schemas.vectors.reader_files import reader_kept_files
+from iltero_schemas.vectors.vector_run_statements import PACKAGED_RECORD, RECORDS
+
+__all__ = ["case_kept_files", "case_record"]
+
+
+def _case_record_and_files(case: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, bytes]]:
+    """The document of the record ``case["record"]`` names, with each JSON Pointer of ``case["record_set"]`` and, in the
+    copy of the exceptions the server served that the record kept, of ``case["served_exceptions_set"]`` (when given)
+    set, and the files the changed record kept, by path. Only the first stage that names served exceptions changes its
+    copy; ``ValueError`` when no stage names any."""
+    document = json.loads((RECORDS / case["record"]).read_bytes())
+    for pointer, value in case.get("record_set", {}).items():
+        set_pointer(document, pointer, value)
+    files = dict(kept_files_of(case["record"]))
+    changes = case.get("served_exceptions_set", {})
+    if changes:
+        used = next(
+            (stage["served_exceptions"] for stage in document["stages"].values() if stage.get("served_exceptions")),
+            None,
+        )
+        if used is None:
+            raise ValueError(f"{case['record']} names no served exceptions for the case to change")
+        copy = json.loads(files[used["copy_path"]])
+        for pointer, value in changes.items():
+            set_pointer(copy, pointer, value)
+        data = canonical_bytes(copy)
+        for ref in document["evidence_refs"]:
+            if ref["digest"] == used["digest"]:
+                ref.update(digest=digest(data), size_bytes=len(data))
+        used["digest"] = digest(data)
+        files[used["copy_path"]] = data
+    return document, files
+
+
+def case_record(case: Mapping[str, Any]) -> CAR:
+    """The record ``case["record"]`` names, with each JSON Pointer of ``case["record_set"]`` (when given) set first, and
+    its served exceptions changed by ``case["served_exceptions_set"]`` (which the record's own checks accept); a record
+    changed by ``record_set`` is read without its integrity checks, which compare values the change does not touch, and
+    so is the packaged record, which cites the package's
+    paths."""
+    document, _files = _case_record_and_files(case)
+    changed = "record_set" in case
+    return CAR.model_validate(
+        document, context={SKIP_INTEGRITY_CHECKS: True} if changed or case["record"] == PACKAGED_RECORD else None
+    )
+
+
+def _case_inputs(case: Mapping[str, Any]) -> dict[str, bytes]:
+    """The files the record ``case["record"]`` names kept, as the case changes them, by the digest its register names
+    each by: what a statement is made from."""
+    document, files = _case_record_and_files(case)
+    return {ref["digest"]: files[ref["path"]] for ref in document["evidence_refs"] if ref["path"] in files}
+
+
+def case_kept_files(case: Mapping[str, Any]) -> KeptFiles:
+    """The files a reader gives the checks of the record ``case["record"]`` names, as the case changes them: what
+    ``compare_record`` reads the stages' inputs and served exceptions from."""
+    document, files = _case_record_and_files(case)
+    return reader_kept_files(document, files)

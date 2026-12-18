@@ -11,6 +11,8 @@ from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.policy_source import PolicyEntry
 from iltero_schemas.models.iac.scanner_report_evidence import digest_or_none
 
+__all__ = ["ASSERTION_NOT_GIVEN", "kept_assertion", "kept_policy_entry", "kept_target"]
+
 # What a reader lists for an event whose assertion document the stage's kept files do not give.
 ASSERTION_NOT_GIVEN = "names an assertion document that is not given"
 

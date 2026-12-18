@@ -17,6 +17,8 @@ from typing import Any
 from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.strict_json import strict_json
 
+__all__ = ["SCANNER_PIN_DIGEST", "scanner_pin_digest"]
+
 
 def scanner_pin_digest(pin: Any, runs: Mapping[str, Any], database_publishers: Any) -> str:
     """The digest of the pin document ``pin``, of each change type's runs document in ``runs``, keyed by the change

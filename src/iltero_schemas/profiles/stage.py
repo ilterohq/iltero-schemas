@@ -33,6 +33,34 @@ from iltero_schemas.models.common.change_type import (
     ChangeTypeName,
 )
 
+__all__ = [
+    "ALWAYS_REQUIRED_PARTS",
+    "CHECKED_CONTENT_PARTS",
+    "IMAGE_POST_DEPLOY",
+    "IMAGE_POST_VERIFY",
+    "IMAGE_PRE_DEPLOY",
+    "NO_PARTS",
+    "PARTS_A_STAGE_IS_GIVEN",
+    "PLAN_ARTIFACT",
+    "PLAN_RESOURCE",
+    "PLAN_SCANNED_IMAGE",
+    "POST_DEPLOY",
+    "POST_VERIFY",
+    "POST_VERIFY_RESOURCE",
+    "PRE_DEPLOY_CHANGE",
+    "PROFILES",
+    "Profile",
+    "RUNTIME",
+    "SERVER_HELD_PARTS",
+    "evaluated_profile",
+    "pre_deploy_given_parts",
+    "profile_for",
+    "reads_checked_content",
+    "reads_part",
+    "reads_server_held_parts",
+    "roots_for",
+]
+
 # Present at every stage: what is being evaluated, for which organization,
 # workspace and environment, and the trusted time.
 ALWAYS_REQUIRED_PARTS = frozenset({"evaluation", "organization_scope", "reference_time"})

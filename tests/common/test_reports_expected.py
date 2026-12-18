@@ -40,7 +40,7 @@ from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 from iltero_schemas.statement.reasons import RECORD_DIFFERENCES
 from iltero_schemas.vectors.paths import HAND_MADE_RECORDS
 from iltero_schemas.vectors.vector_reports import report_source, run_statement_case, vector_report
-from iltero_schemas.vectors.vector_run_statements import case_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.verifier import FAILED_BY_DIFFERENCE, UPGRADED_BY_RUN_STATEMENT
 from tests.common.scanner_reports import record_results_of
 from tests.conftest import VECTORS

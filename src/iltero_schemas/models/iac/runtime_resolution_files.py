@@ -41,6 +41,27 @@ from iltero_schemas.models.iac.runtime_evaluation_files import (
 )
 from iltero_schemas.models.iac.tool_names import IacTool
 
+__all__ = [
+    "ListedResolutionFile",
+    "MAX_RESOLUTIONS",
+    "MAX_RESOLUTION_FILES",
+    "MAX_RESOLUTION_FILES_BYTES",
+    "RESOLUTIONS_FILE_KIND",
+    "RESOLUTIONS_PER_FILE",
+    "RESOLUTION_FILES",
+    "RESOLUTION_FILE_LIMITS",
+    "RESOLUTION_FILE_REF_ID_FOLDER",
+    "RUNTIME_FILE_REF_ID_FOLDERS",
+    "RuntimeCheckResolutions",
+    "RuntimeResolutionEntry",
+    "RuntimeResolutionFile",
+    "WrittenResolutions",
+    "resolution_file_path",
+    "resolution_file_ref_id",
+    "resolution_files_identity",
+    "write_resolutions",
+]
+
 # The kind of a file of a unit's resolved resources.
 RESOLUTIONS_FILE_KIND: Final = "RuntimeResolutions"
 # The most resolutions one file holds, and, as for an evaluation file, the most bytes and JSON values: an entry holds
@@ -150,7 +171,7 @@ def resolution_files_identity(run: str, unit: str, reading_digest: str, identiti
     return {"identities_digest": identities_digest, "reading_digest": reading_digest, "run": run, "unit": unit}
 
 
-def resolution_files_folder(unit: str) -> str:
+def _resolution_files_folder(unit: str) -> str:
     """The folder of a unit's resolution files in a record as uploaded; the register names each file in it."""
     return f"units/{unit}/runtime/resolutions/"
 
@@ -163,7 +184,7 @@ def resolution_file_ref_id(number: int) -> str:
 def resolution_file_path(unit: str, number: int) -> str:
     """The path the register of the record of ``unit`` names the resolution file ``number`` at. Three digits keep the
     paths of up to ``MAX_RESOLUTION_FILES`` files in the order of their numbers."""
-    return f"{resolution_files_folder(unit)}{number:03d}.json"
+    return f"{_resolution_files_folder(unit)}{number:03d}.json"
 
 
 # The folders of the names the register gives the numbered files of a runtime check: its evaluation files, then its

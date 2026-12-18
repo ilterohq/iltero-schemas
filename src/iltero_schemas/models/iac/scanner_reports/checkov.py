@@ -43,16 +43,18 @@ from iltero_schemas.models.iac.scanner_reports.common import (
     ReportError,
     Source,
     is_hidden_null,
+    kept_as_true_or_false,
     kept_fields,
     kept_list,
     kept_names,
     kept_number,
     kept_object,
-    kept_truth,
     kept_value,
     observations,
-    opened,
+    unhidden_value,
 )
+
+__all__ = ["TOOL", "kept_checkov", "read_checkov"]
 
 TOOL = "checkov"
 # The counts of a framework's summary, and of the summary Checkov writes when no framework has a result (each 0,
@@ -82,13 +84,13 @@ def _resource_address(entry: dict[str, object]) -> object:
 
 
 def _read(entry: object, input_word: object, list_outcome: str) -> Read | None:
-    entry = opened(entry, "a check result", "an object")
+    entry = unhidden_value(entry, "a check result", "an object")
     if not isinstance(entry, dict):
         return None
-    outcome = opened(entry.get("check_result"), "the outcome of a check result", "an object")
+    outcome = unhidden_value(entry.get("check_result"), "the outcome of a check result", "an object")
     if not isinstance(outcome, dict):
         return None
-    connected = opened(entry.get("connected_node"), "the other resource of a check result", "an object")
+    connected = unhidden_value(entry.get("connected_node"), "the other resource of a check result", "an object")
     # The other resource of a check about two is an object, or absent; anything else cannot be read.
     if connected is not None and not isinstance(connected, dict):
         return None
@@ -98,20 +100,21 @@ def _read(entry: object, input_word: object, list_outcome: str) -> Read | None:
         input_word=input_word,
         scanner_address=_resource_address(entry),
         connected_scanner_address=connected.get("resource_address") if isinstance(connected, dict) else None,
-        evaluated_keys=opened(outcome.get("evaluated_keys"), "the keys a check read", "a list"),
+        evaluated_keys=unhidden_value(outcome.get("evaluated_keys"), "the keys a check read", "a list"),
         suppressed=outcome.get("result") == "SKIPPED",
         list_outcome=list_outcome,
     )
 
 
 def _frameworks(report: object) -> list[dict[str, Any]]:
-    report = opened(report, "the whole report", "an object or a list")
+    report = unhidden_value(report, "the whole report", "an object or a list")
     candidates: list[object] = report if isinstance(report, list) else [report]
-    candidates = [opened(f, "a framework", "an object") for f in candidates]
+    candidates = [unhidden_value(f, "a framework", "an object") for f in candidates]
     frameworks = [
         f
         for f in candidates
-        if isinstance(f, dict) and isinstance(opened(f.get("results"), "a framework's results", "an object"), dict)
+        if isinstance(f, dict)
+        and isinstance(unhidden_value(f.get("results"), "a framework's results", "an object"), dict)
     ]
     if not frameworks or len(frameworks) != len(candidates):
         raise ReportError("the checkov report is not one or more framework objects with results")
@@ -119,7 +122,7 @@ def _frameworks(report: object) -> list[dict[str, Any]]:
 
 
 def _summary(framework: dict[str, Any]) -> dict[str, Any]:
-    summary = opened(framework.get("summary"), "a framework's summary", "an object")
+    summary = unhidden_value(framework.get("summary"), "a framework's summary", "an object")
     if not isinstance(summary, dict):
         raise ReportError("the checkov report gives a framework no summary, or one that is not an object")
     return summary
@@ -132,7 +135,7 @@ def _is_count(value: object) -> TypeGuard[int]:
 
 def _count(summary: dict[str, Any], name: str) -> int:
     """The summary's count ``name``; ``ReportError`` when it gives none, or a value that is not a count."""
-    count = opened(summary.get(name), f"the summary's {_SUMMARY_COUNTS[name]}", "a count")
+    count = unhidden_value(summary.get(name), f"the summary's {_SUMMARY_COUNTS[name]}", "a count")
     if not _is_count(count):
         raise ReportError(f"the checkov report's summary gives no {_SUMMARY_COUNTS[name]}, or one that is not a count")
     return count
@@ -140,7 +143,7 @@ def _count(summary: dict[str, Any], name: str) -> int:
 
 def _results(framework: dict[str, Any], name: str) -> list[object]:
     """A framework's list of results ``name``: as written, or empty when the framework writes none."""
-    entries = opened(framework["results"].get(name), f"the list of {name.replace('_', ' ')}", "a list")
+    entries = unhidden_value(framework["results"].get(name), f"the list of {name.replace('_', ' ')}", "a list")
     entries = [] if entries is None else entries
     if not isinstance(entries, list):
         raise ReportError(f"the checkov report's {name} is not a list")
@@ -190,7 +193,7 @@ def _is_summary_only(report: object) -> TypeGuard[dict[str, Any]]:
 def _summary_only_version(report: dict[str, Any]) -> object:
     """The version a summary-only report names, once every count it gives is 0."""
     for name in _SUMMARY_COUNTS:
-        count = opened(report[name], f"the summary's {_SUMMARY_COUNTS[name]}", "a count")
+        count = unhidden_value(report[name], f"the summary's {_SUMMARY_COUNTS[name]}", "a count")
         if not _is_count(count) or count != 0:
             raise ReportError(
                 "the checkov report is a summary with no framework, whose counts are not all the number 0"
@@ -268,7 +271,7 @@ def _counted_entry(entry: dict[str, object]) -> object:
     kept: dict[str, object] = {}
     if "check_result" in entry:
         kept["check_result"] = kept_object(
-            entry["check_result"], lambda outcome: kept_fields(outcome, {"evaluated_keys": kept_truth})
+            entry["check_result"], lambda outcome: kept_fields(outcome, {"evaluated_keys": kept_as_true_or_false})
         )
     if "connected_node" in entry:
         kept["connected_node"] = kept_object(entry["connected_node"], lambda node: {})

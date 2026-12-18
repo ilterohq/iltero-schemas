@@ -26,6 +26,19 @@ from iltero_schemas.models.common.subjects import ADDRESS_IDENTITY_SCHEMES
 if TYPE_CHECKING:
     from iltero_schemas.models.common.event import AssuranceEvent
 
+__all__ = [
+    "ExceptedResourceFailure",
+    "MAX_EXCEPTION_RESOURCES",
+    "NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE",
+    "NoResourceExceptionReason",
+    "RESOURCES_KIND",
+    "ResourcesScope",
+    "check_an_iac_assertion",
+    "check_named_by_their_addresses",
+    "named_by_its_address",
+    "resource_scope_key",
+]
+
 # The kind of scope, and of excepted failure, about resources.
 RESOURCES_KIND: Final = "resources"
 # The most resources one exception covers.
@@ -63,7 +76,7 @@ def check_an_iac_assertion(assertion_id: str) -> None:
         )
 
 
-def resource_key(identity: Identity) -> tuple[str, str, tuple[tuple[str, str], ...] | None]:
+def _resource_key(identity: Identity) -> tuple[str, str, tuple[tuple[str, str], ...] | None]:
     """What tells one resource from another: the scheme, value and scope of the identity naming it."""
     scope = None if identity.scope is None else tuple(sorted(identity.scope.items()))
     return (identity.scheme, identity.value, scope)
@@ -72,7 +85,7 @@ def resource_key(identity: Identity) -> tuple[str, str, tuple[tuple[str, str], .
 def resource_scope_key(identity: Identity) -> ScopeKey:
     """What an exception about resources covers of the resource ``identity`` names, told apart from what an exception of
     another kind covers."""
-    return (RESOURCES_KIND, resource_key(identity))
+    return (RESOURCES_KIND, _resource_key(identity))
 
 
 class ResourcesScope(StrictModel):
@@ -118,7 +131,7 @@ class ExceptedResourceFailure(StrictModel):
     @property
     def order(self) -> FailureOrder:
         """Where the failure stands among those a stage names: by assertion id, kind, resource, then engine."""
-        scheme, value, scope = resource_key(self.resource)
+        scheme, value, scope = _resource_key(self.resource)
         return (self.assertion.id, self.kind, (scheme, value, scope or ()), self.engine)
 
     @property
@@ -132,5 +145,5 @@ class ExceptedResourceFailure(StrictModel):
         return (
             event.assertion == self.assertion
             and event.engine == self.engine
-            and any(resource_key(identity) == resource_key(self.resource) for identity in event.subject.identities)
+            and any(_resource_key(identity) == _resource_key(self.resource) for identity in event.subject.identities)
         )

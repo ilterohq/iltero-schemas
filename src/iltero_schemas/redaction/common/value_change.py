@@ -23,6 +23,15 @@ from typing import Any, Final, Literal
 from iltero_schemas.canonical.common.encoding import CanonicalizationError, canonical_bytes
 from iltero_schemas.redaction.common.paths import TreePath
 
+__all__ = [
+    "OBSERVATION_SUBJECT",
+    "ValueChange",
+    "is_hidden_at_or_above",
+    "paired_before",
+    "present_at",
+    "with_value_changes",
+]
+
 # What redaction says of a hidden value under a change's after.
 ValueChange = Literal["changed", "unchanged", "unknown"]
 # What a redaction report names when it is the report of what the plan stage observed.
@@ -75,7 +84,7 @@ def present_at(tree: Any, path: TreePath) -> tuple[bool, Any]:
     return True, node
 
 
-def value_change_of(tree: Any, path: TreePath, hidden: set[TreePath], unknown: set[TreePath]) -> ValueChange | None:
+def _value_change_of(tree: Any, path: TreePath, hidden: set[TreePath], unknown: set[TreePath]) -> ValueChange | None:
     """What redaction says of the value at ``path`` of what the plan stage observed, ``tree`` as it was before
     redaction: None off a change's ``after``; ``unknown`` when the paired side was not hidden (``hidden`` holds the
     paths the report lists), either side is absent, the value is known only after the deployment (``unknown``), or the
@@ -100,4 +109,4 @@ def with_value_changes(tree: Any, entries: list[dict[str, Any]], unknown: set[Tr
     says of its value's change; every entry of one path names the same."""
     hidden = {tuple(entry["path"]) for entry in entries}
     for entry in entries:
-        entry["value_change"] = value_change_of(tree, tuple(entry["path"]), hidden, unknown)
+        entry["value_change"] = _value_change_of(tree, tuple(entry["path"]), hidden, unknown)

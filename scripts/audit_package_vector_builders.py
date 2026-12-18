@@ -33,12 +33,12 @@ from iltero_schemas.audit_package import (
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.models.common.audit_package import AuditPackagePredicate, PackageFile
 from iltero_schemas.vectors.kept_files import kept_files_of
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.vectors.vector_run_statements import (
     ANOTHER_ORGANIZATION_ID,
     AUDIT_PACKAGE_KEY_ID,
     SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
     VECTOR_ORGANIZATION_ID,
-    case_record,
 )
 
 # The record of the one run, and the dummy files of the server's own.

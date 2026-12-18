@@ -25,6 +25,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.served_exceptions import ExceptedFailure
     from iltero_schemas.models.common.server_held_parts import Engine
 
+__all__ = ["count_problems", "evaluated_counts", "evaluator_status_counts"]
+
 
 def evaluator_status_counts(events: Iterable[AssuranceEvent]) -> dict[Engine, dict[Status, int]]:
     """Each evaluator's own statuses in a stage's ``events``, by engine (``none`` for evaluations no evaluator ran),

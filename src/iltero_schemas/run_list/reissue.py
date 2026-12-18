@@ -23,6 +23,8 @@ from iltero_schemas.run_list.reasons import (
     REPLACED_KEY_DIFFERS,
 )
 
+__all__ = ["RunListReissueDifference", "reissue_differences_between", "run_list_reissue_differences"]
+
 
 @dataclass(frozen=True)
 class RunListReissueDifference:

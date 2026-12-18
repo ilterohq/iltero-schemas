@@ -13,17 +13,13 @@ it and are refused if present.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from types import MappingProxyType
-from typing import Annotated, Final, Literal
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, Field, model_validator
 
 from iltero_schemas.assertions.built_in import BUILT_INS, SHIPPED_ASSERTIONS
 from iltero_schemas.assertions.paths import (
     NOT_DECIDED_BY_SCANNERS,
-    RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-    REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID,
 )
 from iltero_schemas.compiler.limits import REASON_MAX_BYTES
 from iltero_schemas.models.common.assertion import Stage, TargetKind
@@ -32,6 +28,16 @@ from iltero_schemas.models.common.base import StageValue, StrictModel, TargetKin
 from iltero_schemas.models.common.change_type import CHECKED_CONTENT_KIND_OF, IAC_RUNTIME_CHECK_ACTIVITY, ActivityName
 from iltero_schemas.models.common.checked_content import CheckedContent
 from iltero_schemas.models.common.ci import CiSystem
+from iltero_schemas.models.common.event_reasons import (
+    DETAIL_MAX_LENGTH,
+    MAX_TIMEOUT_SECONDS,
+    NO_ENGINE,
+    NO_EVALUATOR_REASONS,
+    NO_SUBJECT_RULE,
+    POLICY_STATUSES,
+    REASONS_OF_ONE_CHECK,
+    STATUS_REASONS,
+)
 from iltero_schemas.models.common.fields import (
     MAX_SUBJECT_IDENTITIES,
     AssertionRef,
@@ -50,132 +56,38 @@ from iltero_schemas.models.common.subjects import check_identities_order, check_
 from iltero_schemas.models.iac.scanner_evaluator import (
     NO_RESULT_IN_THE_REPORT,
     NO_RESULT_OF_THE_MAPPED_CHECKS,
-    NO_SCANNER_REPORT,
     SCANNER_NOT_RUN,
     SCANNER_ONLY_REASONS,
     SCANNER_OUTCOMES,
-    SCANNER_REPORT_INCOMPLETE,
-    SCANNER_RESULT_UNRESOLVED,
-    SCANNER_VERSION_NOT_ALLOWED,
     SUPPRESSED_IN_SOURCE,
-    TOOL_REPORTS_ONLY_FAILURES,
     ScannerChecksRef,
     ScannerEvaluator,
 )
-from iltero_schemas.models.image.vulnerability_markers import NO_BUILD_ACCEPTED, VULNERABILITY_SCAN_REASONS
 from iltero_schemas.profiles import profile_for, reads_server_held_parts
 
-# Why the rendered-plan check is unknown when the apply job reported no plan rendered from its saved plan file: the
-# runner sets it from the apply job's details.
-RENDERED_PLAN_NOT_SENT: Final = "rendered_plan_not_sent"
-# Why the re-plan check is unknown when the apply job compared no re-plan: the runner sets it from the record.
-REPLAN_NOT_COMPARED: Final = "replan_not_compared"
-# The reasons only one check gives, by reason: the runner sets each from what the check reads.
-REASONS_OF_ONE_CHECK: Mapping[str, str] = MappingProxyType(
-    {
-        RENDERED_PLAN_NOT_SENT: RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-        REPLAN_NOT_COMPARED: REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID,
-    }
-)
-# Why a status is what it is; the runner sets it, a policy never does.
-STATUS_REASONS: dict[str, frozenset[str]] = {
-    "pass": frozenset(),
-    # A failure's reason is the policy's own ``reason``; the runner adds none.
-    "fail": frozenset(),
-    "unknown": frozenset(
-        {
-            "known_after_deploy",
-            "redacted",
-            "path_missing",
-            "not_a_list",
-            "not_an_address_range",
-            "unspecified",
-            "not_supplied_by_the_server",
-            "not_reported_by_tool",
-            "deployment_log_incomplete",
-            "state_not_read",
-            "kind_unmapped",
-            RENDERED_PLAN_NOT_SENT,
-            REPLAN_NOT_COMPARED,
-            SCANNER_RESULT_UNRESOLVED,
-            SCANNER_REPORT_INCOMPLETE,
-        }
-        # Why a vulnerability scan of a platform image, or one of its findings, cannot decide, and why a deploy has no
-        # scan to read.
-        | VULNERABILITY_SCAN_REASONS
-        | {NO_BUILD_ACCEPTED}
-    ),
-    "not_applicable": frozenset({"when_guard_excluded", "no_subject_in_scope"}),
-    "not_evaluated": frozenset(
-        {
-            SCANNER_NOT_RUN,
-            "credential_denied",
-            "resource_type_unsupported",
-            SCANNER_VERSION_NOT_ALLOWED,
-            "timeout",
-            "subject_unresolved",
-            "evaluator_unavailable",
-            "identity_unverified",
-            "stage_not_run",
-            SUPPRESSED_IN_SOURCE,
-            TOOL_REPORTS_ONLY_FAILURES,
-            NO_RESULT_OF_THE_MAPPED_CHECKS,
-            NO_RESULT_IN_THE_REPORT,
-            NO_SCANNER_REPORT,
-        }
-    ),
-    "error": frozenset(
-        {
-            "evaluator_crash",
-            "evaluator_timeout",
-            "evaluator_memory_limit",
-            "output_overflow",
-            "output_contract_violation",
-            "adapter_parse_failure",
-            "bundle_verification_failed",
-            "compile_failure",
-        }
-    ),
-}
-# The reasons an evaluation did not run, or ended in an error, that blame the evaluator, never the subject or the
-# server's reply.
-EVALUATOR_FAULT_REASONS: dict[str, frozenset[str]] = {
-    "not_evaluated": frozenset({"timeout", "evaluator_unavailable"}),
-    "error": frozenset(
-        {
-            "evaluator_crash",
-            "evaluator_timeout",
-            "evaluator_memory_limit",
-            "output_overflow",
-            "output_contract_violation",
-            "bundle_verification_failed",
-            "compile_failure",
-        }
-    ),
-}
-# Every status, worst first: an evaluation that did not run is worse than an error, an error worse than an
-# unknown result, and an unknown result worse than a failure.
-# ``not_applicable`` claims less than ``pass``, so it ranks as worse.
-STATUS_SEVERITY: tuple[Status, ...] = ("not_evaluated", "error", "unknown", "fail", "not_applicable", "pass")
-# Statuses a policy answer may carry; the others come only from the runner's own observation.
-POLICY_STATUSES = frozenset({"pass", "fail", "unknown", "not_applicable"})
-# The evaluations for which no evaluator ran, so none can be named: there was none to run, or nothing to run it on.
-EVALUATOR_UNAVAILABLE_REASON = "evaluator_unavailable"
-NO_SUBJECT_IN_SCOPE_REASON = "no_subject_in_scope"
-SUBJECT_UNRESOLVED_REASON = "subject_unresolved"
-NO_EVALUATOR_REASONS = frozenset(
-    {EVALUATOR_UNAVAILABLE_REASON, NO_SUBJECT_IN_SCOPE_REASON, SUBJECT_UNRESOLVED_REASON, NO_SCANNER_REPORT}
-)
-# The runner's own words about a status (what went wrong, in one sentence): the same cap as a policy's reason.
-DETAIL_MAX_LENGTH = REASON_MAX_BYTES
-# An hour is already far longer than any evaluation this CLI starts; a record may not ask for more.
-MAX_TIMEOUT_SECONDS = 3600.0
-NO_SUBJECT_RULE: Final = (
-    "a subject has no key and no identity exactly when no subject was in scope, or, at a runtime check's runtime "
-    "stage, when the subject could not be resolved"
-)
-# The engine an event names when no evaluator ran.
-NO_ENGINE = "none"
+__all__ = [
+    "AssuranceEvent",
+    "BUILT_IN_SOURCES",
+    "Bundle",
+    "Compiler",
+    "Detail",
+    "Evaluation",
+    "EvaluationLimits",
+    "Evaluator",
+    "EventSubject",
+    "Executor",
+    "ExecutorProvider",
+    "MemoryLimit",
+    "OpaEvaluator",
+    "PROJECT_ASSERTION_SOURCES",
+    "Provenance",
+    "Reason",
+    "Run",
+    "STARTER_SOURCE",
+    "ServedBy",
+]
+
+
 Detail = Annotated[str, Field(max_length=DETAIL_MAX_LENGTH), AfterValidator(plain_text)]
 
 

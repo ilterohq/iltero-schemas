@@ -21,6 +21,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.common.run_statement import RunSettings
 
+__all__ = ["APPROVERS_THE_SETTINGS_REFUSE", "served_exception_differences"]
+
 # The approvers the server serves no exception of when the settings refuse an exception approved by the run's starter.
 APPROVERS_THE_SETTINGS_REFUSE: Final[frozenset[SameAsRunStarter]] = frozenset({"same_user", "could_not_tell"})
 

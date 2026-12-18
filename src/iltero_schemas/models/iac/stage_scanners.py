@@ -36,6 +36,8 @@ from iltero_schemas.models.iac.scanner_check_mapping_descriptor import Signature
 from iltero_schemas.models.iac.scanner_tools import IacScannerTool
 from iltero_schemas.scanner_check_mappings.iac.paths import STARTER_MAPPING_ID
 
+__all__ = ["MAX_INPUT_KINDS", "MAX_SCANNER_REPORTS", "ScannerCheckMappingUsed", "ScannerReport", "Scanners"]
+
 # More reports than a stage is ever given; one per tool is the rule the model enforces.
 MAX_SCANNER_REPORTS = 16
 # More kinds of input than one scanner report reads; the bound keeps the list a reader compares small.

@@ -60,6 +60,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.stated_scan_settings import StatedScanSettings
     from iltero_schemas.models.common.verification_states import VerificationState
 
+__all__ = ["EXTERNAL_IMAGE_SCAN", "ExternalImageScan"]
+
 
 class ExternalImageScan(StrictModel):
     """The image one scan run scanned, and the vulnerability scans of each of its platform images.

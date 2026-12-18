@@ -36,10 +36,24 @@ from iltero_schemas.vectors.kept_files import kept_files_of, kept_files_of_case
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.record_cases import case_document, valid_case
-from iltero_schemas.vectors.vector_run_statements import case_kept_files, case_record, run_statement_vector_keys
+from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
+from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
 from iltero_schemas.vectors.vector_signing_keys import VECTOR_SIGNING_KEYS_FILE
 from iltero_schemas.vectors.vector_trust_sets import RUN_STATEMENT_TRUST_SETS, vector_trust_sets
 from iltero_schemas.verifier.report import verification_report
+
+__all__ = [
+    "NOT_REVIEWED_CASE",
+    "REPORT_VECTORS",
+    "REPORT_VERIFIED_AT",
+    "REPORT_VERIFIER_VERSION",
+    "RUN_STATEMENT_CASE_FILES",
+    "ReportSource",
+    "report_source",
+    "run_statement_case",
+    "vector_reader_trust_file",
+    "vector_report",
+]
 
 # When every report of the vectors was written, by the verifier's clock, and by which version of it.
 REPORT_VERIFIED_AT = "2026-09-22T13:10:00.000Z"

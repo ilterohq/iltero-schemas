@@ -14,6 +14,8 @@ from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.sent_documents import SentDocumentLimits
 from iltero_schemas.models.common.size_limits import MEBIBYTE
 
+__all__ = ["StageSentLimits", "sent_document_limits"]
+
 
 @dataclass(frozen=True)
 class StageSentLimits:

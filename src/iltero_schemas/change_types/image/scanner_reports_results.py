@@ -38,6 +38,15 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.scanners import ScannerRequirement
     from iltero_schemas.models.common.verification_states import VerificationState
 
+__all__ = [
+    "DATABASES_STATED_TOO",
+    "KEPT_FILES_DO_NOT_GIVE_THE_FINDINGS",
+    "NO_SCANNER_REPORT",
+    "REQUIREMENT_NOT_MET",
+    "build_scanner_reports_results",
+    "deploy_scanner_reports_results",
+]
+
 KEPT_FILES_DO_NOT_GIVE_THE_FINDINGS: tuple[VerificationState, str] = ("failed", "kept_files_do_not_give_the_verdicts")
 REQUIREMENT_NOT_MET: tuple[VerificationState, str] = (
     "not_performed",

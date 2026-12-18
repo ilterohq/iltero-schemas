@@ -38,6 +38,18 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.verification_states import VerificationState
     from iltero_schemas.scanners.common.runs import ScannerRun
 
+__all__ = [
+    "Activity",
+    "ChangeType",
+    "RUN_TYPES_IN_AN_ENVIRONMENT",
+    "RunType",
+    "ServerReferenceTime",
+    "VulnerabilityDatabaseSettings",
+    "event_decided_at_its_own_stage",
+    "no_project_exception_results",
+    "no_requirement_places",
+]
+
 # The type of the run that records an activity: ``change``, a run that changes a project's unit in an environment;
 # ``build``, a run that builds an artifact, in no environment; ``scan``, a run that scans an artifact another party
 # built, in no environment; ``runtime_check``, a run that reads what is deployed in one environment and changes

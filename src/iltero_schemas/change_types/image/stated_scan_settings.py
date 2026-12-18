@@ -28,6 +28,8 @@ if TYPE_CHECKING:
     from iltero_schemas.change_types.image.deploy import ImageDeploy
     from iltero_schemas.change_types.image.scan_body import ScannedImage
 
+__all__ = ["build_stated_scan_settings", "deploy_stated_scan_settings", "scanned_requirement_places"]
+
 
 def build_stated_scan_settings(scanned: ScannedImage, stage: Stage) -> StatedScanSettings | None:
     """What the plan stage of the image build or external image scan ``scanned`` says it was held to for its scanners;

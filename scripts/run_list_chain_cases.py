@@ -27,11 +27,11 @@ from iltero_schemas.run_list import (
 )
 from iltero_schemas.statement import verify_run_statement
 from iltero_schemas.vectors.vector_run_lists import OPERATOR_RUN_LIST_KEY_ID
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.vectors.vector_run_statements import (
     ANOTHER_ORGANIZATION_ID,
     RETENTION_DAYS,
     VECTOR_ORGANIZATION_ID,
-    case_record,
     days_after,
 )
 from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER

@@ -9,6 +9,8 @@ from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.scanners import ScannerRequirement
 from iltero_schemas.scanners.image.database_publishers import DATABASE_PUBLISHERS, from_the_publisher
 
+__all__ = ["served_scan_settings"]
+
 
 def served_scan_settings(car: CAR) -> dict[str, Any]:
     """What the server that opened the run of ``car`` held its scanners to, as a run statement's settings name it: what

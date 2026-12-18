@@ -10,6 +10,8 @@ from iltero_schemas.models.common.assertion import Stage
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
 
+__all__ = ["bound_to_change_digest_problems"]
+
 
 def bound_to_change_digest_problems(car: CAR, digest: str) -> list[tuple[str, str]]:
     """The pre-deploy stage counts the change by ``digest``, and every approval of a change names it."""

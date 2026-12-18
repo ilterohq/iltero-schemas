@@ -15,5 +15,7 @@ from importlib import resources
 
 from iltero_schemas.canonical import digest
 
+__all__ = ["CAPABILITIES", "CAPABILITIES_DIGEST"]
+
 CAPABILITIES: bytes = resources.files("iltero_schemas.opa").joinpath("capabilities.json").read_bytes()
 CAPABILITIES_DIGEST: str = digest(CAPABILITIES)

@@ -18,7 +18,7 @@ from typing import Annotated, Literal, get_args
 from pydantic import AfterValidator, Field
 
 from iltero_schemas.models.common.base import StageValue, StrictModel
-from iltero_schemas.models.common.event import STATUS_REASONS
+from iltero_schemas.models.common.event_reasons import STATUS_REASONS
 from iltero_schemas.models.common.evidence_status import (
     NO_RESOURCE_KINDS_DETAIL,
     NO_RESOURCE_KINDS_REASON,
@@ -30,6 +30,41 @@ from iltero_schemas.models.common.fields import MOST_STAGES_OF_AN_ACTIVITY, Coun
 from iltero_schemas.models.common.server_held_parts import ENGINES, Engine
 from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.common.unknown_markers import NotReported
+
+__all__ = [
+    "APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY",
+    "CHECKED_AFTER_DEPLOYMENT",
+    "COUNT_GAP_KINDS",
+    "COVERAGE_GAP_KIND_GROUPS",
+    "CountGap",
+    "EvaluatorDidNotDecideGap",
+    "Gap",
+    "IDENTITY_REASONS",
+    "IdentityReason",
+    "MAX_GAPS",
+    "NOT_IN_THE_READING",
+    "NOT_IN_THE_READING_OF_A_SELECTED_TYPE",
+    "NO_APPLIED_IDENTITIES_FOR_THE_UNIT",
+    "NO_DECISION_REASON_GAP_KINDS",
+    "PROVIDER_SOURCE_GAP_KINDS",
+    "PROVIDER_SOURCE_GAP_REASONS",
+    "PlanFlagGap",
+    "PlanIndexGap",
+    "ProviderSourceGap",
+    "ProviderSourceGapKind",
+    "READ_BEFORE_THE_APPLIED_IDENTITIES",
+    "READ_BEFORE_THE_APPLIED_IDENTITIES_OF_A_SELECTED_TYPE",
+    "SELECTED_TYPE_GAP_KINDS",
+    "StateNotReadGap",
+    "UNIT_DOCUMENT_GAP_KINDS",
+    "UnitDocumentGap",
+    "WITHHELD_BY_THE_SERVER_OF_A_SELECTED_TYPE",
+    "WITHOUT_A_CLOUD_IDENTIFIER_OF_A_SELECTED_TYPE",
+    "count_of",
+    "coverage_gap_order",
+    "postponed_count",
+    "sorted_coverage_gaps",
+]
 
 # The reasons that are also gaps: a resource left out for its identity is a gap in what the stage could check.
 IdentityReason = Literal["identity_redacted", "identity_unnameable"]

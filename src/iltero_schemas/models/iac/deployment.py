@@ -40,6 +40,28 @@ from iltero_schemas.models.iac.markers import ApplyLogIncomplete, OutcomeUnknown
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import ApplyToolData, check_tool_data
 
+__all__ = [
+    "ALLOWED_OPERATIONS",
+    "AppliedChange",
+    "AppliedPlan",
+    "Apply",
+    "ApplySource",
+    "ApplyTiming",
+    "ChangeOutcome",
+    "Deployment",
+    "FROM_THE_LOG",
+    "Operation",
+    "OutcomeSource",
+    "Removal",
+    "STATE_SETTLES",
+    "StateAfterApply",
+    "StateSource",
+    "Superseded",
+    "check_one_tool",
+    "check_superseded",
+    "check_tool",
+]
+
 # What the IaC tool runs on a resource. A replacement needs a create, and a delete unless it only forgets its old
 # object.
 Operation = Literal["create", "update", "delete"]

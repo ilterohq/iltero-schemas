@@ -33,6 +33,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.run_statement import UnitStatement
 
+__all__ = ["Finding", "NOT_SCANNED_NOTE", "SCANNED_NOTE", "deploy_acceptance_differences", "external_image_notes"]
+
 # A difference or a note: its code and its sentence.
 Finding = tuple[str, str]
 NOT_SCANNED_NOTE = (

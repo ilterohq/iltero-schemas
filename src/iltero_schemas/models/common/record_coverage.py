@@ -25,6 +25,8 @@ from iltero_schemas.models.common.evidence_status import (
 from iltero_schemas.models.common.fields import Status
 from iltero_schemas.models.common.server_held_parts import Engine
 
+__all__ = ["combine", "combine_in_order", "record_evidence_status"]
+
 
 def _evaluator_status_counts(coverages: Sequence[Coverage]) -> dict[Engine, dict[Status, int]]:
     """Each evaluator's statuses summed over the stages that name it."""

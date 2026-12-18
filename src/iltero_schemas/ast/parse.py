@@ -47,6 +47,20 @@ from iltero_schemas.models.common.assertion import (
     ToolSelector,
 )
 
+__all__ = [
+    "AssertionSyntaxError",
+    "Issue",
+    "MAX_ARGS",
+    "MAX_DEPTH",
+    "MAX_LIST_LITERAL",
+    "MAX_NODES",
+    "MAX_PATH_SEGMENTS",
+    "MAX_SEGMENT_LENGTH",
+    "MAX_STRING_LITERAL",
+    "parse",
+    "parse_document",
+]
+
 # Bounds on one assertion's check, so evaluation cost stays proportional to
 # what an author can read.
 MAX_DEPTH = 8

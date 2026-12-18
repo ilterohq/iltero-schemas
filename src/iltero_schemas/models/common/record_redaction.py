@@ -15,6 +15,8 @@ from iltero_schemas.redaction.common.policy import policy_from_document
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
 
+__all__ = ["check_one_redaction_policy"]
+
 
 def check_one_redaction_policy(car: CAR) -> None:
     """A record redacts under one policy, the one it writes out: every stage's report and every redacted file name it

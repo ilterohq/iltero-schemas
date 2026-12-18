@@ -47,11 +47,11 @@ from iltero_schemas.canonical import digest_of
 from iltero_schemas.signing.signature import P256_ORDER
 from iltero_schemas.statement import der_signature
 from iltero_schemas.vectors.vector_accepted_records import CONTRACT_VERSION, stand_in_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.vectors.vector_run_statements import (
     AUDIT_PACKAGE_KEY_ID,
     RETENTION_DAYS,
     RUN_STATEMENT_KEY_ID,
-    case_record,
     days_after,
 )
 

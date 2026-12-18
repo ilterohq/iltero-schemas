@@ -44,6 +44,24 @@ from iltero_schemas.models.common.fields import (
 from iltero_schemas.models.common.in_toto import StatementType, SubjectDigest
 from iltero_schemas.models.common.replacement import Replacement, ServerName
 
+__all__ = [
+    "AUDIT_PACKAGE_PREDICATE_TYPE",
+    "AuditPackagePredicate",
+    "AuditPackagePredicateType",
+    "AuditPackageReissueReason",
+    "AuditPackageReplacement",
+    "AuditPackageStatement",
+    "FileSize",
+    "ListedPath",
+    "MAX_AUDIT_PACKAGE_FILES",
+    "MAX_AUDIT_PACKAGE_PATH_BYTES",
+    "MAX_AUDIT_PACKAGE_UNPACKED_BYTES",
+    "MIN_RUN_PATH_PARTS",
+    "PackageFile",
+    "RUN_LIST_PATH_PARTS",
+    "STATEMENT_FILE_NAME",
+]
+
 AuditPackagePredicateType = Literal["https://iltero.com/statements/audit-package/v1"]
 AUDIT_PACKAGE_PREDICATE_TYPE: Final[AuditPackagePredicateType] = "https://iltero.com/statements/audit-package/v1"
 # Why a server re-issued an audit package: the key that signed the statement it replaces was revoked, or the server

@@ -31,9 +31,9 @@ from iltero_schemas.models.common.run_statement import (
     RecordListing,
     RunSettings,
     RunStatementReissueReason,
-    ServedPartDigests,
 )
 from iltero_schemas.models.common.run_statement_gaps import UploadBudgetExceeded
+from iltero_schemas.models.common.run_statement_server_parts import ServedPartDigests
 from iltero_schemas.models.common.verification_states import (
     BUNDLE_SIGNATURE_CHECKED,
     INTEGRITY_FAILED,
@@ -51,6 +51,27 @@ from iltero_schemas.statement.reasons import (
     RUN_STATEMENT_DOES_NOT_HOLD,
 )
 from iltero_schemas.trust.operator import MAX_OPERATOR_NAME_LENGTH, ListedIn
+
+__all__ = [
+    "AssignedTrustLevel",
+    "COMPARED_PART_NAMES",
+    "ComparedPartName",
+    "NO_STATEMENT_REASONS",
+    "OperatorName",
+    "PartNotCompared",
+    "ReportedReplacement",
+    "ReportedRunEnd",
+    "RunStatementFindings",
+    "STATEMENT_PROBLEMS",
+    "STATEMENT_PROBLEM_MAX_LENGTH",
+    "Sentence",
+    "StatementFinding",
+    "StatementTrustRoot",
+    "TRUST_LEVEL_RESULTS",
+    "TrustLevel",
+    "WITH_A_PROBLEM_REASONS",
+    "trust_level_problem",
+]
 
 TrustLevel = Literal["policy_enforced", "self_attested"]
 # The trust level a verifier assigns a record, each with its reason. run_statement: a run statement that verified lists

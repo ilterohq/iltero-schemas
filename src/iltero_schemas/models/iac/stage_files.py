@@ -23,6 +23,16 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.assertion import Stage
     from iltero_schemas.models.common.car import CAR, EvidenceRef
 
+__all__ = [
+    "SCANNER_STAGE_DOCUMENTS",
+    "check_stage_files",
+    "named_scanner_documents",
+    "redacted_plan_entry",
+    "sent_documents",
+    "sent_documents_within_limits",
+    "stage_file_entries",
+]
+
 # The documents a stage that reads scanner reports sends with its record in a run the server opened, in the order it
 # sends them: the redacted plan, each report it kept, and the observations it read from each.
 SCANNER_STAGE_DOCUMENTS: tuple[DocumentName, DocumentName, DocumentName] = (

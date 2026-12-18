@@ -11,6 +11,8 @@ from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.context_parts import Environment, Source
 from iltero_schemas.models.common.fields import DirectoryPath, GitObjectId, UnitName
 
+__all__ = ["ProjectTree", "RecordSubject"]
+
 
 class ProjectTree(StrictModel):
     """The project directory's git tree at the record's commit: git's id of the names, modes and contents of every

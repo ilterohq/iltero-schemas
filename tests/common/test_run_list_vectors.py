@@ -40,7 +40,8 @@ from iltero_schemas.vectors.vector_run_lists import (
     SUCCESSOR_RUN_LIST_KEY_ID,
     TOO_MANY_RUNS_MONTH,
 )
-from iltero_schemas.vectors.vector_run_statements import case_record, run_statement_vector_keys
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
+from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
 from iltero_schemas.vectors.vector_trust_sets import RUN_LIST_TRUST_SETS, RUN_STATEMENT_TRUST_SETS, vector_trust_sets
 from tests.conftest import VECTORS
 from tests.server_runs import verify_es256

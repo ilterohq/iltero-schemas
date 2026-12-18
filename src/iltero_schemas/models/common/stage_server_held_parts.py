@@ -20,6 +20,8 @@ if TYPE_CHECKING:
     from iltero_schemas.change_types.common.activity import Activity
     from iltero_schemas.models.common.car import CAR, StageRecord
 
+__all__ = ["check_approvals", "check_commit_review"]
+
 
 def _results_read_server_held_parts(car: CAR, stage: Stage) -> bool:
     """Whether any of a stage's results read values from the server."""

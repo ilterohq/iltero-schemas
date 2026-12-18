@@ -11,6 +11,8 @@ from typing import TYPE_CHECKING, NamedTuple
 if TYPE_CHECKING:
     from iltero_schemas.models.common.verification_states import VerificationState
 
+__all__ = ["ProjectExceptionResults"]
+
 
 class ProjectExceptionResults(NamedTuple):
     """What the project's own exceptions files a record names give of its ``exceptions`` property

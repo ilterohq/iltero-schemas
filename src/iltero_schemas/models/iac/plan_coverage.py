@@ -29,6 +29,15 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.assertion import Stage
     from iltero_schemas.models.common.car import CAR
 
+__all__ = [
+    "GAP_WORDS",
+    "check_provider_source_gaps",
+    "plan_coverage_problems",
+    "plan_exclusions",
+    "provider_source_gap_kind",
+    "provider_source_gaps",
+]
+
 
 def _changes(plan: Any) -> list[Any]:
     changes = plan.get("resource_changes") if isinstance(plan, dict) else None

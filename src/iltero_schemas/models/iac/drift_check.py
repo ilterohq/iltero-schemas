@@ -45,6 +45,19 @@ from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.iac.deployment import Deployment
 from iltero_schemas.models.iac.tool_names import IacTool
 
+__all__ = [
+    "Difference",
+    "DriftCheck",
+    "DriftReadings",
+    "DriftedResource",
+    "MAX_MINIMUM_INTERVAL_SECONDS",
+    "NO_DRIFT_CHECK_WITHOUT_THE_STATE",
+    "RuntimeDriftCheck",
+    "TOOLS_WITH_DRIFT_READER",
+    "check_against_deployment",
+    "read_no_earlier_than",
+]
+
 # The longest a reader accepts as the least time between the readings: a day, far longer than a settle time needs.
 MAX_MINIMUM_INTERVAL_SECONDS = 86_400
 # The IaC tools whose drift a pipeline can read back, so whose post-verify stage a record cannot call unsupported.

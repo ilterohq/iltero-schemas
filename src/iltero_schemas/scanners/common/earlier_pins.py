@@ -16,6 +16,8 @@ from iltero_schemas.models.common.fields import DIGEST_PATTERN
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.scanners.common.pin_digest import SCANNER_PIN_DIGEST
 
+__all__ = ["EARLIER_SCANNER_PIN_DIGESTS", "parse_earlier_scanner_pin_digests"]
+
 _FILE = "EARLIER_PINS.json"
 
 

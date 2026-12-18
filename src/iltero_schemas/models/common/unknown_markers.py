@@ -22,6 +22,8 @@ from pydantic import ConfigDict, Field
 
 from iltero_schemas.models.common.base import StrictModel
 
+__all__ = ["NotReadByTheStage", "NotReported", "NotSuppliedByTheServer", "UnknownReason"]
+
 # Why a value is missing; the evaluator's runtime copies it into the result.
 UnknownReason = Literal["not_supplied_by_the_server"]
 

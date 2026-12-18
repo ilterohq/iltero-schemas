@@ -43,6 +43,19 @@ from iltero_schemas.models.image.vulnerability_scans import (
     named_as_served,
 )
 
+__all__ = [
+    "CitedField",
+    "CitedFile",
+    "CitedScan",
+    "CitedScanFile",
+    "PlatformImageScans",
+    "SCANNED_PLATFORM_IMAGES",
+    "WhereCited",
+    "check_scanned_platform_images",
+    "cited_files",
+    "cited_scans",
+]
+
 
 class CitedFile(StrictModel):
     """A file another record keeps, cited by its digest, media type and size."""

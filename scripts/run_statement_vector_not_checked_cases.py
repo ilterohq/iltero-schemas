@@ -10,7 +10,7 @@ from run_statement_vector_builders import DEPLOYED, OTHER_DIGEST, Case, Edit, di
 
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.vectors.vector_accepted_records import CONTRACT_VERSION
-from iltero_schemas.vectors.vector_run_statements import case_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
 
 
 def _not_checked(stage: str, digest: str = OTHER_DIGEST, unit: str | None = "root") -> dict[str, Any]:

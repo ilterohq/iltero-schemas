@@ -23,6 +23,14 @@ from pydantic import AfterValidator, Field, model_validator
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Commit, Identifier, ProjectPath
 
+__all__ = [
+    "AllowedPipelineDefinition",
+    "AllowedPipelineDefinitions",
+    "MAX_ALLOWED_PIPELINE_DEFINITIONS",
+    "PipelineDefinition",
+    "definition_allowed",
+]
+
 # More definitions than an environment's jobs come from.
 MAX_ALLOWED_PIPELINE_DEFINITIONS = 256
 

@@ -60,6 +60,14 @@ if TYPE_CHECKING:
     from iltero_schemas.models.iac.runtime_evaluation_reading import EvaluationObserver
     from iltero_schemas.trust import SignatureCheck, SigningKey
 
+__all__ = [
+    "KeptFileFindings",
+    "first_runtime_file_not_given",
+    "kept_file_findings",
+    "kept_file_problems",
+    "only_runtime_files_not_given",
+]
+
 
 @dataclass(frozen=True)
 class KeptFileFindings:

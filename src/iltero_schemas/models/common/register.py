@@ -28,6 +28,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR, EvidenceRef
     from iltero_schemas.models.iac.local_exceptions import LocalExceptionsUsed
 
+__all__ = ["check_register"]
+
 
 def check_register(car: CAR) -> None:
     """These files that a record's stages and events name are entries of its evidence register: each stage's events file

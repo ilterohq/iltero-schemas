@@ -17,6 +17,8 @@ from iltero_schemas.models.common.base import StageValue, StrictModel
 from iltero_schemas.models.common.fields import AssertionKey, Digest, Status, Timestamp, Uuid, parse_timestamp
 from iltero_schemas.models.common.server_held_parts import MAX_SERVED_ITEMS, EvaluatedSubject
 
+__all__ = ["Assurance", "AssuranceResult", "RecordedDeployment", "SincePrevious"]
+
 
 class AssuranceResult(StrictModel):
     """One result of the assertion about the subject: its status, the stage that reached it, and when."""

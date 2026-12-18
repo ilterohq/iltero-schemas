@@ -18,6 +18,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.verification_states import VerificationState
 
+__all__ = ["iac_scanner_reports_results"]
+
 
 def _unmet_requirement(car: CAR) -> str | None:
     """The detail of the first stage whose required group of scanners gave only gaps for a check, or None."""

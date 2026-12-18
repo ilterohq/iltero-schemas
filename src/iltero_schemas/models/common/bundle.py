@@ -34,6 +34,18 @@ from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import AssertionRef, Digest, Identifier, Version
 
+__all__ = [
+    "BUNDLE_KIND",
+    "BundleAssertion",
+    "BundleDescriptor",
+    "KIND",
+    "MAX_BUNDLE_ASSERTIONS",
+    "MAX_DESCRIPTOR_BYTES",
+    "MAX_TARBALL_BYTES",
+    "Source",
+    "Tarball",
+]
+
 # The descriptor a server serves beside the tarball, and the bundle's own description inside it (the manifest's
 # ``metadata.iltero``, whose digest is the content digest).
 KIND = "AssertionBundleDescriptor"

@@ -10,6 +10,8 @@ from __future__ import annotations
 from importlib import resources
 from importlib.resources.abc import Traversable
 
+__all__ = ["SCANNER_CHECK_MAPPINGS", "STARTER_MAPPING", "STARTER_MAPPING_ID"]
+
 SCANNER_CHECK_MAPPINGS: Traversable = resources.files("iltero_schemas.scanner_check_mappings.iac")
 # The public starter mapping: the scanner checks that decide exactly what a
 # starter assertion says.

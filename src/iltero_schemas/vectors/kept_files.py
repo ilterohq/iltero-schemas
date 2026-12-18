@@ -20,6 +20,17 @@ from typing import Any
 
 from iltero_schemas.vectors.paths import VECTORS
 
+__all__ = [
+    "CASE_FOLDER",
+    "KEPT_FILES",
+    "case_files_of",
+    "is_inside_its_folder",
+    "kept_files_by_digest",
+    "kept_files_of",
+    "kept_files_of_case",
+    "kept_served_bundles",
+]
+
 KEPT_FILES = "kept_files"
 # The folder of a change type's kept files that holds those of its cases.
 CASE_FOLDER = "cases"

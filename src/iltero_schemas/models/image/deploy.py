@@ -47,6 +47,39 @@ from iltero_schemas.models.image.vulnerability_scans import (
     check_requirement_groups,
 )
 
+__all__ = [
+    "Accepted",
+    "AcceptedBuild",
+    "AcceptedImageScans",
+    "CITED_BY_THE_BUILD",
+    "CITED_BY_THE_SCAN_RUN",
+    "ChangeOfAnImage",
+    "ContainerRead",
+    "ContainerRole",
+    "DeployedImageRef",
+    "FileRead",
+    "ImageChange",
+    "ImageDeployment",
+    "ImageDriftCheck",
+    "MAX_CONTAINERS",
+    "MAX_CONTAINERS_READ",
+    "MAX_PODS",
+    "MAX_POD_CONTAINERS",
+    "PodState",
+    "Rollout",
+    "THE_ACCEPTED_BUILD",
+    "THE_SCAN_RUN_OF_THE_ACCEPTED_EXTERNAL_IMAGE",
+    "TemplateContainer",
+    "TemplateRole",
+    "VulnerabilityScanSettings",
+    "Workload",
+    "accepted_image_scans",
+    "accepted_of",
+    "accepted_scans",
+    "check_accepted_build",
+    "check_compared",
+]
+
 # More containers than one pod template lists.
 MAX_CONTAINERS = 256
 # More pods than one workload runs: a daemon set on the largest cluster Kubernetes supports, with room for a rollout.

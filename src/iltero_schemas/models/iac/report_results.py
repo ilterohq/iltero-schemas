@@ -18,6 +18,8 @@ from iltero_schemas.models.common.verification import PropertyResult
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
 
+__all__ = ["plan_apply_match_result"]
+
 
 def plan_apply_match_result(car: CAR) -> PropertyResult:
     """The ``plan_apply_match`` property's result for ``car``: whether its post-deploy stage's binding check found the

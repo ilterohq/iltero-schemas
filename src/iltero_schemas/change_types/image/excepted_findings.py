@@ -33,6 +33,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.fields import Status
     from iltero_schemas.models.common.kept_files import KeptFiles
 
+__all__ = ["FAILED", "findings_failures_covered"]
+
 # The status of a failed result: the only one an exception covers.
 FAILED: Final[Status] = "fail"
 

@@ -54,6 +54,37 @@ from iltero_schemas.models.common.base import StageValue, StrictModel, sorted_un
 from iltero_schemas.models.common.fields import Digest
 from iltero_schemas.models.iac.scanner_tools import IacScannerTool
 
+__all__ = [
+    "ATTRIBUTE_PATH_PATTERN",
+    "AcceptedStatus",
+    "AssertionCite",
+    "AssertionMapping",
+    "AttributePath",
+    "InputKind",
+    "KIND",
+    "MAX_ASSERTION_MAPPINGS",
+    "MAX_PATHS_READ",
+    "MAX_RULE_IDS",
+    "MAX_SCANNER_CHECKS",
+    "MappingMetadata",
+    "MappingOrigin",
+    "RULE_ID_MAX_LENGTH",
+    "RULE_ID_PATTERN",
+    "RuleId",
+    "STAGE_INPUT_KINDS",
+    "SUBJECT_MATCHES",
+    "ScannerCheckMapping",
+    "ScannerCheckMappingSpec",
+    "ScannerChecks",
+    "SubjectMatch",
+    "TOOL_DECISIONS",
+    "TOOL_READS",
+    "VersionConstraint",
+    "check_project_mapping",
+    "checks_to_run",
+    "constraint_met",
+]
+
 KIND = "ScannerCheckMapping"
 # A tool names its checks in its own way: Checkov's ``CKV_AWS_16``, Trivy's ``AWS-0080``.
 RULE_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]*$"

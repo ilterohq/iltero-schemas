@@ -21,6 +21,8 @@ from iltero_schemas.audit_package.reasons import (
 )
 from iltero_schemas.audit_package.ustar import RECORD_BYTES
 
+__all__ = ["GZIP_ONLY", "INPUT_CHUNK_BYTES", "OUTPUT_CHUNK_BYTES", "UnpackedStream"]
+
 # The most compressed bytes read at a time, and the most decompressed bytes one step gives.
 INPUT_CHUNK_BYTES: Final = 64 * 1024
 OUTPUT_CHUNK_BYTES: Final = 64 * 1024

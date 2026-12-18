@@ -28,6 +28,8 @@ if TYPE_CHECKING:
     from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
     from iltero_schemas.models.common.car import CAR
 
+__all__ = ["unit_document_problem"]
+
 
 def unit_document_problem(car: CAR, body: IacRuntimeCheck) -> str | None:
     """Why the record's gaps and evaluations do not agree with whether its unit was served an applied identities

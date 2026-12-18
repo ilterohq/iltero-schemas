@@ -20,6 +20,8 @@ from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Digest, Identifier
 from iltero_schemas.signing.signature import SIGNATURE_BYTES
 
+__all__ = ["DESCRIPTOR_KIND", "MAX_SERVED_SCANNER_CHECK_MAPPING_BYTES", "ScannerCheckMappingDescriptor", "Signature"]
+
 DESCRIPTOR_KIND: Final = "ScannerCheckMappingDescriptor"
 # A catalog mapping holds an entry for each assertion the server serves: far more than a project's file, whose YAML
 # is capped at the size of one document.

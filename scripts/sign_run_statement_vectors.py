@@ -76,6 +76,7 @@ from iltero_schemas.vectors.vector_run_lists import (
     SUCCESSOR_RUN_LIST_KEY_ID,
 )
 from iltero_schemas.vectors.vector_run_lists import SUCCESSOR_VALID_FROM as RUN_LIST_SUCCESSOR_VALID_FROM
+from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
 from iltero_schemas.vectors.vector_run_statements import (
     AUDIT_PACKAGE_KEY_ID,
     OPERATOR_RUN_STATEMENT_KEY_ID,
@@ -84,8 +85,6 @@ from iltero_schemas.vectors.vector_run_statements import (
     SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID,
     SUCCESSOR_AUDIT_PACKAGE_KEY_ID,
     SUCCESSOR_RUN_STATEMENT_KEY_ID,
-    case_kept_files,
-    case_record,
     tracked_records,
 )
 from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, active_key_entry

@@ -46,14 +46,39 @@ from iltero_schemas.models.common.unknown_markers import NotReported, NotSupplie
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import RelatedToolData, ResourceToolData, check_tool_data
 
+__all__ = [
+    "CommitRef",
+    "Environment",
+    "EvaluationRun",
+    "GitRef",
+    "Identified",
+    "KindNotMapped",
+    "Named",
+    "OrganizationScope",
+    "Plan",
+    "PlanResource",
+    "ProposedChange",
+    "RelatedResource",
+    "Relation",
+    "ResourceIndexEntry",
+    "RunRef",
+    "Source",
+    "Subject",
+    "check_kinds",
+]
+
 Relation = Literal["attached_to", "member_of", "targets", "configures"]
 
 
 class Named(StrictModel):
+    """Something known by its name."""
+
     name: Identifier
 
 
 class Identified(StrictModel):
+    """Something known by its id."""
+
     id: Identifier
 
 
@@ -108,10 +133,14 @@ class OrganizationScope(StrictModel):
 
 
 class CommitRef(StrictModel):
+    """A reference to one commit by its hash."""
+
     sha: Commit
 
 
 class GitRef(StrictModel):
+    """A branch or a tag, by type and name."""
+
     type: Literal["branch", "tag"]
     name: Identifier
 

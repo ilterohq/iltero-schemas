@@ -27,6 +27,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.common.run_statement import ExceptionsApprovedByTheRunStarter
 
+__all__ = ["SERVED_EXCEPTION_RELIED_ON", "exceptions_result", "record_results", "result"]
+
 # The exception result a run statement upgrades: the stage's copy of the exceptions the server served is the one the
 # statement signs.
 SERVED_EXCEPTION_RELIED_ON: tuple[VerificationState, str] = ("claimed_by_record", "served_exception_relied_on")
@@ -98,7 +100,7 @@ def _reference_time(car: CAR) -> PropertyResult:
     return result("claimed_by_record", "server")
 
 
-def stage_completeness_result(car: CAR, *, finished: bool) -> PropertyResult:
+def _stage_completeness_result(car: CAR, *, finished: bool) -> PropertyResult:
     """Every stage the record expects reported, the run is still in progress, or a finished record lacks one."""
     if car.all_expected_stages_reported:
         return result("claimed_by_record", "expected_stages")
@@ -121,14 +123,14 @@ def _check_after_deployment(car: CAR, files: KeptFiles, *, finished: bool) -> Pr
     return result("not_performed", "stage_not_reported") if finished else result("not_assessed", "stage_pending")
 
 
-def names_the_servers_bundle(car: CAR) -> bool:
+def _names_the_servers_bundle(car: CAR) -> bool:
     """Whether a stage of the record ran over the bundle the server served."""
     return any(
         stage.execution.bundle is not None and stage.execution.bundle.kind == "server" for stage in car.stages.values()
     )
 
 
-def policy_results_of_the_record(car: CAR) -> PropertyResult:
+def _policy_results_of_the_record(car: CAR) -> PropertyResult:
     """``policy_results`` with no run statement that holds: the tool opened the run, the record holds no evaluation a
     server decides again, or it holds some, which only the pipeline says were decided as stated."""
     if car.run.opened_by != "server":
@@ -152,9 +154,9 @@ def record_results(
         else result("not_performed", "run_opened_locally"),
         "approval_identity": _approvals(car),
         "bundle_used": result("claimed_by_record", "server_bundle_named")
-        if names_the_servers_bundle(car)
+        if _names_the_servers_bundle(car)
         else result(*local),
-        "stage_completeness": stage_completeness_result(car, finished=finished),
+        "stage_completeness": _stage_completeness_result(car, finished=finished),
         "plan_apply_match": plan_apply_match_result(car),
         "check_after_deployment": _check_after_deployment(car, files, finished=finished),
         # No reader of one record can know of a deployment that left no record.
@@ -164,6 +166,6 @@ def record_results(
         "reference_time": _reference_time(car),
         "evaluator_binary": evaluator_binary_result(car.events_if_listed),
         "scanner_reports": scanner_reports_result(car, scanner_report_problems, held_pins=NO_PINS_HELD),
-        "policy_results": policy_results_of_the_record(car),
+        "policy_results": _policy_results_of_the_record(car),
         **apply_job_results(car),
     }

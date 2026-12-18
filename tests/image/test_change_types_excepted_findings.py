@@ -38,7 +38,7 @@ from iltero_schemas.models.image.vulnerability_exceptions import (
     NO_CRITICAL_OR_HIGH_AT_DEPLOY_ID,
     ExceptedFindingsFailure,
 )
-from iltero_schemas.vectors.vector_run_statements import case_kept_files, case_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
 from tests.conftest import VECTORS
 from tests.image.cited_scan_records import GRYPE, PLATFORM, TRIVY, cited, deploy_files, scanned_deploy, scans_of
 from tests.image.vulnerability_scan_records import entry

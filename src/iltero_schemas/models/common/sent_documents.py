@@ -17,6 +17,17 @@ from typing import Any
 from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
 from iltero_schemas.models.common.strict_json import strict_json
 
+__all__ = [
+    "MAX_JSON_DEPTH",
+    "RECORD_LIMITS",
+    "SentDocumentError",
+    "SentDocumentLimits",
+    "read_given_sent_document",
+    "read_json_within",
+    "read_sent_document",
+    "within_json_shape",
+]
+
 # How deeply a document may nest its arrays and objects: far deeper than any document the contract defines, and far
 # shallower than the depth at which a reader's recursion could fail.
 MAX_JSON_DEPTH = 64

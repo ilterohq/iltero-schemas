@@ -28,6 +28,33 @@ from iltero_schemas.models.common.fields import DIGEST_PATTERN, Commit, Digest, 
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.models.common.unknown_markers import NotReported
 
+__all__ = [
+    "ATTESTATION_MEDIA_TYPES",
+    "DEFAULT_PORT",
+    "DOCKER_HUB",
+    "IMAGE_INDEX",
+    "INDEX_MEDIA_TYPES",
+    "ImageArtifact",
+    "ImageReference",
+    "ImageRepository",
+    "ImageTag",
+    "MAX_INDEX_BYTES",
+    "MAX_PLATFORM_DIGESTS",
+    "MAX_PLATFORM_LENGTH",
+    "MAX_PORT",
+    "OCI_INDEX_MEDIA_TYPE",
+    "PlatformOfImage",
+    "REFERENCE_MAX_LENGTH",
+    "REPOSITORY_MAX_LENGTH",
+    "TAG_MAX_LENGTH",
+    "check_platform_digests",
+    "check_platform_name",
+    "check_platforms",
+    "in_one_spelling",
+    "platform_digests_of",
+    "repository_of",
+]
+
 # The name of the document that lists the images of an image index.
 IMAGE_INDEX: DocumentName = "image_index"
 

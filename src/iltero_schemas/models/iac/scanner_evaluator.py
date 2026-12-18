@@ -18,6 +18,27 @@ from iltero_schemas.models.iac.local_exceptions import LocalExceptionRef
 from iltero_schemas.models.iac.scanner_check_mapping import MAX_RULE_IDS, RuleId, SubjectMatch
 from iltero_schemas.models.iac.scanner_tools import IacScannerTool
 
+__all__ = [
+    "MAX_RESULT_ADDRESSES",
+    "MAX_UNKNOWN_PATHS",
+    "NOT_REPORTED_BY_TOOL",
+    "NO_RESULT_IN_THE_REPORT",
+    "NO_RESULT_OF_THE_MAPPED_CHECKS",
+    "NO_SCANNER_REPORT",
+    "POSTPONED_REASON",
+    "SCANNER_NOT_RUN",
+    "SCANNER_ONLY_REASONS",
+    "SCANNER_OUTCOMES",
+    "SCANNER_REPORT_INCOMPLETE",
+    "SCANNER_RESULT_UNRESOLVED",
+    "SCANNER_VERSION_NOT_ALLOWED",
+    "SUPPRESSED_IN_SOURCE",
+    "ScannerChecksRef",
+    "ScannerEvaluator",
+    "TOOL_REPORTS_ONLY_FAILURES",
+]
+
+
 # Why a scanner's result was read and not accepted: the scanner's version is outside its entry's range.
 SCANNER_VERSION_NOT_ALLOWED = "scanner_version_not_allowed"
 # Why a scanner decided nothing about a subject: the scanned source asked the tool to skip a mapped check

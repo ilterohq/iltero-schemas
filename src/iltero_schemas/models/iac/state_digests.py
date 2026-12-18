@@ -21,6 +21,15 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.context import AssuranceContext
     from iltero_schemas.models.common.fields import RunOpenedBy
 
+__all__ = [
+    "SERVER_RUN_STATE_FORM",
+    "TOOL_RUN_STATE_FORM",
+    "check_change_state_digest_form",
+    "context_states",
+    "state_digest_follows_the_run",
+    "state_form_problem",
+]
+
 SERVER_RUN_STATE_FORM = "a record of a run the server opened names every state by its keyed digest"
 TOOL_RUN_STATE_FORM = (
     "a record of a run the tool opened names every state by the digest of the state as its redaction policy leaves it"
@@ -41,7 +50,7 @@ def state_form_problem(states: Iterable[StateSource], run_opened_by: RunOpenedBy
     return SERVER_RUN_STATE_FORM if run_opened_by == "server" else TOOL_RUN_STATE_FORM
 
 
-def deployment_states(deployment: Deployment) -> list[StateSource]:
+def _deployment_states(deployment: Deployment) -> list[StateSource]:
     """The state a deployment was held to, when it was read."""
     return [deployment.apply.state] if isinstance(deployment.apply.state, StateSource) else []
 
@@ -49,13 +58,13 @@ def deployment_states(deployment: Deployment) -> list[StateSource]:
 def context_states(context: AssuranceContext) -> list[StateSource]:
     """The state an evaluation input's deployment of a change made with an IaC tool names; none for an input of another
     change type, or one whose state was not read."""
-    return deployment_states(context.deployment) if isinstance(context.deployment, Deployment) else []
+    return _deployment_states(context.deployment) if isinstance(context.deployment, Deployment) else []
 
 
 def check_change_state_digest_form(car: CAR, change: IacChange) -> None:
     """Raise ``ValueError`` unless the states ``change`` names, the deployment's and the identities', name their digests
     in the form of who opened the run."""
-    states = deployment_states(change.deployment) if change.deployment is not None else []
+    states = _deployment_states(change.deployment) if change.deployment is not None else []
     if change.identity is not None:
         states.append(change.identity.sources.state)
     problem = state_form_problem(states, car.run.opened_by)

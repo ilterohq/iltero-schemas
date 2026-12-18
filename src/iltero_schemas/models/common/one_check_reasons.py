@@ -8,7 +8,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from iltero_schemas.models.common.event import REASONS_OF_ONE_CHECK, AssuranceEvent
+from iltero_schemas.models.common.event import AssuranceEvent
+from iltero_schemas.models.common.event_reasons import REASONS_OF_ONE_CHECK
+
+__all__ = ["one_check_reason_problems"]
 
 
 def one_check_reason_problems(

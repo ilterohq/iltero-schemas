@@ -23,11 +23,10 @@ from iltero_schemas.statement import (
     verify_run_statement,
 )
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
+from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
 from iltero_schemas.vectors.vector_run_statements import (
     PACKAGED_RECORD,
     VERIFIED_CI_FIELDS,
-    case_kept_files,
-    case_record,
     server_reply,
     tracked_records,
 )

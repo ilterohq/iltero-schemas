@@ -21,6 +21,8 @@ if TYPE_CHECKING:
     # Only for the type: the record's model imports the module that imports this one.
     from iltero_schemas.models.iac.stage_scanners import ScannerReport
 
+__all__ = ["UNREADABLE", "digest_or_none", "observations_problem", "runtime_observations_problem"]
+
 # What reading a kept file the writer controls may raise; each is reported as a problem, never raised.
 UNREADABLE = (ValueError, TypeError, AttributeError, KeyError, RecursionError, CanonicalizationError)
 

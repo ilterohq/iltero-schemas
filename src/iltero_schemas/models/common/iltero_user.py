@@ -7,6 +7,8 @@ from typing import Literal
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Uuid
 
+__all__ = ["IlteroUser", "IlteroUserIdProvider"]
+
 # The namespace of Iltero user ids: a random UUID, one per organization and user, not derived from their Iltero account
 # or any other id of theirs. An approval made in Iltero names its approver's account in it too
 # (``accounts.AccountProvider``).

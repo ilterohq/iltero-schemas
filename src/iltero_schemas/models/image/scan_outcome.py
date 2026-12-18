@@ -113,6 +113,19 @@ from iltero_schemas.models.image.vulnerability_markers import (
 )
 from iltero_schemas.scanners.image.grype_settings import holds_an_ignore_rule_of_its_own, runs_with_the_cli_settings
 
+__all__ = [
+    "END_OF_LIFE_ALERTS_SECTION",
+    "END_OF_LIFE_ALERTS_SETTING",
+    "END_OF_LIFE_PROVIDER",
+    "JAVA_PACKAGE_URL_TYPE",
+    "ScanOutcome",
+    "TRIVY_JAVA_RESULT_TYPES",
+    "TRIVY_NO_FAMILY",
+    "ToolScan",
+    "found_java_packages",
+    "scan_outcome",
+]
+
 # The types of Trivy's results of Java packages, and the package URL type a package list gives Java packages.
 TRIVY_JAVA_RESULT_TYPES = frozenset({"gradle", "jar", "pom", "sbt"})
 JAVA_PACKAGE_URL_TYPE = "maven"

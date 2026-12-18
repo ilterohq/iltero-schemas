@@ -13,6 +13,8 @@ from types import MappingProxyType
 from iltero_schemas.kinds.iac.tables import kind_of
 from iltero_schemas.models.iac.tool_names import IacTool
 
+__all__ = ["RESOURCE_TYPE_OF_ADDRESS", "TYPE_BELONGS_TO_PROVIDER", "type_could_be_of_kind"]
+
 
 def _terraform_segments(address: str) -> list[str] | None:
     """The dot-separated names of a Terraform address with its instance keys removed (``["a.b"]``, ``[0]``), or None for

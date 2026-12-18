@@ -24,6 +24,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.assertion import Target
     from iltero_schemas.models.iac.runtime_resolutions import RuntimeResolution
 
+__all__ = ["ResolvedResources", "ResourceGroupKey"]
+
 ResourceGroupKey = tuple[IacTool, str, str | None]
 
 

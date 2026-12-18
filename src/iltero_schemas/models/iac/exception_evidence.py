@@ -40,6 +40,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.common.server_held_parts import Engine
 
+__all__ = ["LEFT_OUT", "NOT_GIVEN", "NOT_KEPT", "NOT_READABLE", "local_exception_problems", "resource_failures_covered"]
+
 NOT_KEPT = "the record does not keep an exceptions file with the digest the stage names"
 NOT_READABLE = "is not a project's exceptions file the contract can read"
 NOT_GIVEN = "names an exception the kept exceptions file does not give this result"

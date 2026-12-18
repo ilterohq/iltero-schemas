@@ -53,8 +53,17 @@ from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import set_pointer
 
+__all__ = [
+    "difference_cases",
+    "evaluation_field_cases",
+    "output_cases",
+    "repeat_event",
+    "served_part_cases",
+    "tie_cases",
+]
 
-def inputs_of(folder: str) -> list[dict[str, Any]]:
+
+def _inputs_of(folder: str) -> list[dict[str, Any]]:
     """The cases ``inputs.json`` of ``folder`` writes."""
     cases: list[dict[str, Any]] = json.loads((VECTORS / folder / "inputs.json").read_text(encoding="utf-8"))["cases"]
     return cases
@@ -82,7 +91,7 @@ def _read(written: Mapping[str, Any]) -> PolicyAnswer | EvaluatorFailure:
 def output_cases() -> list[dict[str, Any]]:
     """The cases of ``opa_output``, each with the answer or failure it gives for every position."""
     cases = []
-    for case in inputs_of("opa_output"):
+    for case in _inputs_of("opa_output"):
         printed = json.dumps(case["printed"]).encode("utf-8")
         answers = answers_from_output(printed, case["input_count"])
         cases.append({**case, "answers": [_written(answer) for answer in answers]})
@@ -92,7 +101,7 @@ def output_cases() -> list[dict[str, Any]]:
 def evaluation_field_cases() -> list[dict[str, Any]]:
     """The cases of ``evaluation_fields``, each with the four values it gives."""
     cases = []
-    for case in inputs_of("evaluation_fields"):
+    for case in _inputs_of("evaluation_fields"):
         found = evaluation_fields(_read(case["outcome"]), case["subject"]["kind"], case["subject"]["key"])
         fields = {
             "status": found.status,
@@ -158,7 +167,7 @@ def difference_cases() -> list[dict[str, Any]]:
     """The cases of ``policy_result_differences``, each with the evaluations decided again, the server's outcomes and
     the differences, or the refusal."""
     cases = []
-    for case in inputs_of("policy_result_differences"):
+    for case in _inputs_of("policy_result_differences"):
         car = _record_of(case)
         groups = all_evaluation_batches(car)
         order = [index for group in groups for index in group]
@@ -199,14 +208,14 @@ def tie_cases() -> list[dict[str, Any]]:
     """The cases of ``input_event_ties``, each with the problem ``input_event_problem`` gives, or null."""
     return [
         {**case, "problem": input_event_problem(_input_of(case["input_of"]), _event(case["evaluation"]))}
-        for case in inputs_of("input_event_ties")
+        for case in _inputs_of("input_event_ties")
     ]
 
 
 def served_part_cases() -> list[dict[str, Any]]:
     """The cases of ``served_input_parts``, each with the problems ``served_input_part_problems`` gives."""
     cases = []
-    for case in inputs_of("served_input_parts"):
+    for case in _inputs_of("served_input_parts"):
         context = _input_of(case)
         served: dict[str, Any] | None = None
         if case["served"] == "carried":

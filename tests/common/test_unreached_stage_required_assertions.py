@@ -11,7 +11,8 @@ from iltero_schemas.canonical.common.assertion_set import required_assertion_dig
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.statement import verify_run_statement
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
-from iltero_schemas.vectors.vector_run_statements import case_record, tracked_records
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
+from iltero_schemas.vectors.vector_run_statements import tracked_records
 from iltero_schemas.vectors.vector_sample_runs import unreached_stage_required_assertions
 from iltero_schemas.vectors.vector_trust_sets import RUN_STATEMENT_TRUST_SETS, vector_trust_sets
 from tests.conftest import VECTORS

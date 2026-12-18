@@ -87,6 +87,8 @@ if TYPE_CHECKING:
     from iltero_schemas.trust.keys import TrustFile
     from iltero_schemas.trust.signature_check import SignatureCheck
 
+__all__ = ["VERIFIER_NAME", "VerificationReportWithProblems", "verification_report"]
+
 # The name a verification report gives its verifier.
 VERIFIER_NAME = "iltero"
 

@@ -9,6 +9,19 @@ from __future__ import annotations
 
 import re
 
+__all__ = [
+    "ASSIGNMENT",
+    "AWS_ACCESS_KEY_PREFIXES",
+    "CREDENTIAL_WORDS",
+    "IDENTIFIER_WORDS",
+    "ILTERO_TOKEN_PREFIXES",
+    "KEY_FORMAT_WORDS",
+    "KEY_QUALIFIERS",
+    "KEY_WORD",
+    "NAMED_VALUE_PAIRS",
+    "VALUE_SHAPES",
+]
+
 # A key holding one of these words (as a word: ``db_password``, ``apiToken``, ``db_creds``)
 # holds a credential. Words are compared in singular form: ``creds`` is ``cred``.
 CREDENTIAL_WORDS = frozenset(

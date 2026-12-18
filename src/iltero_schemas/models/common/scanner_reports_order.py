@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from iltero_schemas.models.common.verification_states import VerificationState
 
+__all__ = ["SCANNER_REPORTS_RESULT_ORDER"]
+
 # The results a verifier gives the ``scanner_reports`` property
 # (``models.common.report_results.scanner_reports_result``), the first that holds in this order.
 # kept_files_do_not_give_the_verdicts: a scanner evaluation, or the vulnerability findings of an image, does not follow

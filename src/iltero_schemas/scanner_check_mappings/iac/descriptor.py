@@ -25,6 +25,21 @@ from iltero_schemas.scanner_check_mappings.iac.paths import STARTER_MAPPING_ID
 from iltero_schemas.signing import signature as signature_form
 from iltero_schemas.trust import KeyNotHeldError, KeyOfAnotherPurposeError, SigningKey, key_of_purpose
 
+__all__ = [
+    "KEY_NOT_HELD",
+    "KEY_NOT_TRUSTED",
+    "KEY_OF_ANOTHER_PURPOSE",
+    "SERVED_MAPPING_ID_PREFIX",
+    "ScannerCheckMappingDescriptorError",
+    "UnverifiedScannerCheckMapping",
+    "check_scanner_check_mapping_descriptor",
+    "descriptor",
+    "descriptor_digest",
+    "kept_descriptor",
+    "read_scanner_check_mapping_descriptor",
+    "signing_input",
+]
+
 # A served mapping is one of Iltero's: its id is in Iltero's namespace, under this name.
 SERVED_MAPPING_ID_PREFIX = f"{ILTERO_ID_PREFIX}SCANNER_CHECKS."
 KEY_NOT_HELD = "the descriptor's key_id is not the pinned one, or names a key the trust set never held"

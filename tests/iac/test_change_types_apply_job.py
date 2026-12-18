@@ -32,7 +32,7 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.checked_content import CheckedPlan, checked_plan
 from iltero_schemas.models.common.context import AssuranceContext
-from iltero_schemas.models.common.event import RENDERED_PLAN_NOT_SENT
+from iltero_schemas.models.common.event_reasons import RENDERED_PLAN_NOT_SENT
 from iltero_schemas.models.common.setting_sources import ENVIRONMENT_POLICY_SOURCE
 from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
 from iltero_schemas.models.iac.apply_job_details import (

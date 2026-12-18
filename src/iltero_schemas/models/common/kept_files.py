@@ -6,6 +6,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 
+__all__ = ["KeptFiles", "NO_EVALUATION_FILES", "NO_RESOLUTION_FILES"]
+
 # The files of evaluations and of resolutions a reader gives when the record is not a runtime check's, which keeps none.
 NO_EVALUATION_FILES: Mapping[str, bytes] = MappingProxyType({})
 NO_RESOLUTION_FILES: Mapping[str, bytes] = MappingProxyType({})

@@ -387,6 +387,7 @@ STAGE_SCOPE_TESTS = "tests/common/test_models_stage_scope.py"
 # The tests of the approvals a stage keeps moved to the module of the parts only the server holds.
 SERVER_HELD_PARTS_TESTS = "tests/common/test_models_stage_server_held_parts.py"
 MOVED_TESTS = {
+    "test_the_status_order_ranks_every_status_once": "tests/common/test_models_event_reasons.py",
     "test_a_stage_lists_no_approval_of_another_run_and_each_once": SERVER_HELD_PARTS_TESTS,
     "test_a_stage_lists_the_approvals_its_checks_read_of_its_change_or_run": SERVER_HELD_PARTS_TESTS,
     "test_an_approval_of_another_change_is_an_integrity_problem": SERVER_HELD_PARTS_TESTS,

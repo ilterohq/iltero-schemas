@@ -24,6 +24,17 @@ from iltero_schemas.models.common.units_file import MAX_UNITS
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.image.naming import ImageRepository
 
+__all__ = [
+    "CheckedContent",
+    "CheckedDeployedResources",
+    "CheckedImage",
+    "CheckedPlan",
+    "checked_deployed_resources",
+    "checked_image",
+    "checked_plan",
+    "content_digest",
+]
+
 
 class CheckedPlan(StrictModel):
     """A plan, by its digest and the IaC tool and version of the rule that computed it."""

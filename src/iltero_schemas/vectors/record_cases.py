@@ -11,6 +11,8 @@ from typing import Any
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import remove_pointer, set_pointer
 
+__all__ = ["case_document", "valid_case"]
+
 
 def case_document(case: Mapping[str, Any]) -> dict[str, Any]:
     """The record ``case`` names: its vector, its values set, then removed."""

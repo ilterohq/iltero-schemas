@@ -25,6 +25,19 @@ from iltero_schemas.models.image.sent_document_limits import PLATFORM_MANIFEST_L
 from iltero_schemas.redaction.common.policy import RedactionPolicy
 from iltero_schemas.redaction.common.problems import redaction_problems
 
+__all__ = [
+    "MANIFEST_MEDIA_TYPES",
+    "MAX_ANNOTATIONS",
+    "MAX_LAYERS",
+    "OCI_MANIFEST_MEDIA_TYPE",
+    "PlatformManifest",
+    "PlatformManifestError",
+    "SCHEMA_VERSION",
+    "platform_manifest_of",
+    "read_platform_manifest",
+    "staged_manifest_digest",
+]
+
 # The file types of one image's manifest: the Open Container Initiative's, and Docker's version 2.
 OCI_MANIFEST_MEDIA_TYPE = "application/vnd.oci.image.manifest.v1+json"
 MANIFEST_MEDIA_TYPES = frozenset({OCI_MANIFEST_MEDIA_TYPE, "application/vnd.docker.distribution.manifest.v2+json"})

@@ -14,6 +14,8 @@ from iltero_schemas.canonical.common.encoding import INT_MAX
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Identifier
 
+__all__ = ["CI_SYSTEMS", "CiJob", "CiSystem"]
+
 # The CI systems a document may name; a new CI system adds its name here.
 CiSystem = Literal["github_actions"]
 CI_SYSTEMS: tuple[str, ...] = get_args(CiSystem)

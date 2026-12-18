@@ -13,6 +13,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from types import MappingProxyType
 
+__all__ = ["RESOURCE_KINDS"]
+
 RESOURCE_KINDS: Mapping[str, frozenset[str]] = MappingProxyType(
     {
         "aws": frozenset(

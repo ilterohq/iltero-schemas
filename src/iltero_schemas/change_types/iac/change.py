@@ -77,6 +77,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.event import AssuranceEvent
 
+__all__ = ["IAC_CHANGE", "IacChange", "PlanRecord", "not_supported_by"]
+
 
 class PlanRecord(StrictModel):
     """The plan the stage evaluated, by its fingerprints and by what the IaC tool said about it."""

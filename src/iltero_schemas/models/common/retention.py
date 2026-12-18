@@ -11,6 +11,8 @@ from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Timestamp
 from iltero_schemas.models.common.server_held_parts import Text
 
+__all__ = ["Retention"]
+
 
 class Retention(StrictModel):
     """How long the run's records are kept: the shortest time in days, fixed when the run opened, and the rule that

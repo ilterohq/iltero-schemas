@@ -16,6 +16,28 @@ from iltero_schemas.models.common.assertion import AssertionType, Stage, TargetK
 from iltero_schemas.models.common.change_type import ChangeTypeName
 from iltero_schemas.models.iac.tool_names import IacTool
 
+__all__ = [
+    "ADDRESS_RANGE_OPERATOR",
+    "AST_VERSION",
+    "All",
+    "AnyOf",
+    "Assertion",
+    "Exists",
+    "Expr",
+    "LIST_OPERATORS",
+    "Literal",
+    "NULL_OPERATORS",
+    "Not",
+    "ORDERING_OPERATORS",
+    "Operator",
+    "Path",
+    "Predicate",
+    "Scalar",
+    "Selector",
+    "Target",
+    "to_json",
+]
+
 # Bumped when the JSON form below changes shape; part of every digest.
 AST_VERSION = 1
 
@@ -71,6 +93,8 @@ class Literal:
 
 @dataclass(frozen=True)
 class Predicate:
+    """A comparison: the value at ``path`` against ``operand`` with ``op``."""
+
     path: Path
     op: Operator
     operand: Path | Literal
@@ -78,16 +102,22 @@ class Predicate:
 
 @dataclass(frozen=True)
 class All:
+    """Holds when every expression in ``args`` holds."""
+
     args: tuple[Expr, ...]
 
 
 @dataclass(frozen=True)
 class AnyOf:
+    """Holds when at least one expression in ``args`` holds."""
+
     args: tuple[Expr, ...]
 
 
 @dataclass(frozen=True)
 class Not:
+    """Holds when the expression ``arg`` does not hold."""
+
     arg: Expr
 
 
@@ -114,6 +144,8 @@ class Selector:
 
 @dataclass(frozen=True)
 class Target:
+    """What an assertion is about: its kind and the selectors that pick the subjects."""
+
     kind: TargetKind
     selectors: tuple[Selector, ...]
 

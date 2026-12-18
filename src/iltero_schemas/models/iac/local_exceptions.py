@@ -45,6 +45,20 @@ from iltero_schemas.models.iac.resource_exceptions import (
     resource_scope_key,
 )
 
+__all__ = [
+    "AssertionName",
+    "JSON_SUFFIXES",
+    "KIND",
+    "LocalException",
+    "LocalExceptionRef",
+    "LocalExceptionScope",
+    "LocalExceptions",
+    "LocalExceptionsSpec",
+    "LocalExceptionsUsed",
+    "YAML_SUFFIXES",
+    "read_local_exceptions",
+]
+
 KIND = "LocalExceptions"
 # The suffixes of an exceptions file read as JSON, and of one read as YAML.
 JSON_SUFFIXES = frozenset({".json"})

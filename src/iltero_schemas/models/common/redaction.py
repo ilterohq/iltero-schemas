@@ -27,6 +27,44 @@ from iltero_schemas.redaction.common.value_change import (
 )
 from iltero_schemas.redaction.common.words import key_is_shaped_like_a_credential
 
+__all__ = [
+    "CONFIGURED_PATH_PATTERN",
+    "ConfiguredPath",
+    "EXEMPT_REASON_MAX_LENGTH",
+    "ExemptPathRule",
+    "ExemptReason",
+    "ExemptedPath",
+    "JsonTypeName",
+    "KNOWN_AFTER_DEPLOY",
+    "MAX_POLICY_PATHS",
+    "MAX_POLICY_PATH_LENGTH",
+    "MAX_REDACTION_REASONS",
+    "MAX_REPORTED_PATHS",
+    "MAX_REPORTED_PATH_DEPTH",
+    "MaybeRedacted",
+    "MaybeRedactedAddress",
+    "PathSegment",
+    "PolicyRuleReason",
+    "RedactedInput",
+    "RedactedKind",
+    "RedactedMarker",
+    "RedactedPath",
+    "RedactedValueCount",
+    "RedactedValueCounts",
+    "RedactionPolicyDocument",
+    "RedactionPolicyRef",
+    "RedactionReason",
+    "RedactionReport",
+    "ReportedPath",
+    "SensitiveMarkReason",
+    "UnknownMarker",
+    "check_value_changes",
+    "is_redaction_marker",
+    "is_unknown_marker",
+    "path_order",
+    "redacted_value_counts",
+]
+
 # What a tool says about a value it hides whatever the policy says: the tool declared it sensitive; it sits in a
 # provider's or a provisioner's configuration, or is a fixed value in an unplanned resource's arguments; it is a fixed
 # value a plan repeats from how it was written (``configuration_value``: a constant, a variable's default or value,

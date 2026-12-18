@@ -20,6 +20,28 @@ from typing import Literal, Protocol, TypeVar
 from iltero_schemas.assertions.paths import BUILT_IN_IDS
 from iltero_schemas.models.common.fields import parse_timestamp
 
+__all__ = [
+    "AnyException",
+    "AssertionTerms",
+    "ExceptionTerms",
+    "FailureOrder",
+    "MAX_EXCEPTION_DAYS",
+    "MAX_EXCEPTION_DURATION",
+    "NotInForceReason",
+    "ScopeKey",
+    "ScopeKind",
+    "ScopeTerms",
+    "check_exception",
+    "check_exception_list",
+    "covers",
+    "duration_problem",
+    "exception_in_force",
+    "exceptions_about",
+    "in_force",
+    "near_miss_exception",
+    "why_not_in_force",
+]
+
 # The longest an exception may hold, from when it starts, so each is reviewed at least once a year.
 MAX_EXCEPTION_DAYS = 365
 MAX_EXCEPTION_DURATION = timedelta(days=MAX_EXCEPTION_DAYS)

@@ -16,6 +16,15 @@ import uuid
 from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.change_type import IAC_RUNTIME_CHECK_ACTIVITY
 
+__all__ = [
+    "LOCAL_RUN_UUID_NAMESPACE",
+    "RECORD_UUID_NAMESPACE",
+    "local_iac_change_run_id",
+    "local_run_id",
+    "local_runtime_check_run_id",
+    "record_uuid",
+]
+
 # The namespace every record id is derived in.
 RECORD_UUID_NAMESPACE = uuid.UUID("2c9a7e41-8d3b-4f6e-b1c5-0e4a9d7f3b28")
 

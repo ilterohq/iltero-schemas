@@ -18,6 +18,15 @@ from iltero_schemas.models.common.context import MAX_INPUT_BYTES, AssuranceConte
 from iltero_schemas.models.common.sent_documents import within_json_shape
 from iltero_schemas.models.common.strict_json import strict_json
 
+__all__ = [
+    "INPUT_NOT_CANONICAL",
+    "INPUT_NOT_GIVEN",
+    "INPUT_TOO_LARGE",
+    "NOT_AN_INPUT",
+    "read_kept_input",
+    "read_kept_input_document",
+]
+
 INPUT_NOT_GIVEN = "names an evaluation input the stage did not keep, or one whose bytes have another digest"
 INPUT_TOO_LARGE = f"names an evaluation input larger than an input may be ({MAX_INPUT_BYTES} bytes)"
 INPUT_NOT_CANONICAL = "names an evaluation input not kept as canonical JSON"

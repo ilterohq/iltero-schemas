@@ -7,6 +7,8 @@ from typing import Literal
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Digest, Identifier
 
+__all__ = ["AcceptedRecord", "PolicyResultsDecidedAgain"]
+
 # What the server says of the policy results of a record it accepted. ``same_results``: it decided again every
 # evaluation of every stage the record holds that ``evaluation_batches.is_decided_again`` selects, over the inputs the
 # record keeps after it checked each part it served against the one the input carries, and got the same results.

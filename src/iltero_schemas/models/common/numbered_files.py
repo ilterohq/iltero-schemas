@@ -26,6 +26,53 @@ from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.sent_documents import within_json_shape
 from iltero_schemas.models.common.strict_json import strict_json
 
+__all__ = [
+    "ABSENT",
+    "COUNT_NOT_AS_LISTED",
+    "CUT_NOT_BY_RULE",
+    "ENTRIES_OUT_OF_ORDER",
+    "ENTRY_NOT_WELL_FORMED",
+    "Entry",
+    "FILES_NOT_AS_LISTED",
+    "FIRST_FILE_NUMBER",
+    "FileLimits",
+    "FileNotGiven",
+    "FileProblem",
+    "FileProblemType",
+    "FileSummary",
+    "LISTED_COUNT_OVER_LIMIT",
+    "LISTED_FILE_HOLDS_NO_ENTRY",
+    "LISTED_SIZE_OVER_LIMIT",
+    "ListedFile",
+    "NOT_CANONICAL",
+    "NOT_OF_THIS_FORM",
+    "NOT_THE_NAMED_FILE",
+    "NUMBERING",
+    "NumberedFileKind",
+    "NumberedFilesError",
+    "NumberedFilesLimitError",
+    "NumberedFilesWriterFaultError",
+    "OF_ANOTHER_LIST",
+    "OF_ANOTHER_PLACE",
+    "ORDER_ACROSS_FILES",
+    "OrderKey",
+    "ReadFile",
+    "SplitFile",
+    "TOO_LARGE",
+    "TOO_MANY_BYTES_IN_ALL",
+    "TOO_MANY_ENTRIES",
+    "TOO_MANY_ENTRIES_IN_ALL",
+    "TOO_MANY_FILES",
+    "check_sequence",
+    "empty_file_size",
+    "file_document",
+    "file_size",
+    "listing_problems",
+    "problem_pairs",
+    "read_numbered_file",
+    "split_into_files",
+]
+
 Entry = TypeVar("Entry")
 # What entries are put in order by: compared as text, one part after the other.
 OrderKey = tuple[str, ...]

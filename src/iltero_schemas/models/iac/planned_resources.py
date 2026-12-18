@@ -13,6 +13,15 @@ from dataclasses import dataclass
 
 from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 
+__all__ = [
+    "DUPLICATE_KEY",
+    "KeptPlannedResources",
+    "PlannedResource",
+    "PlannedResources",
+    "TOO_MANY",
+    "check_resources_listed",
+]
+
 DUPLICATE_KEY = "a plan names each resource object once"
 TOO_MANY = f"a plan lists at most {MAX_RESOURCES} resources it acts on"
 

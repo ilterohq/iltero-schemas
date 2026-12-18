@@ -22,6 +22,15 @@ from iltero_schemas.redaction.common.marks import Mark
 from iltero_schemas.redaction.common.paths import PathKey, TreePath, listed_path
 from iltero_schemas.redaction.common.policy import RedactionPolicy
 
+__all__ = [
+    "MAX_LISTED_PROBLEMS",
+    "NOT_RECHECKED_REASONS",
+    "RECHECKED_RULES",
+    "RedactionProblem",
+    "RedactionProblems",
+    "redaction_problems",
+]
+
 # The rules a check applies again to a redacted document: every rule of the policy that reads the document alone, and
 # the tool's marks a reader of the document's kind gives. The reuse of a marked value is applied again only between
 # the attributes that hold it twice (``paths.COPIED_ATTRIBUTES``). The marks of a field a reading leaves out are never

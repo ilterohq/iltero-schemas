@@ -23,6 +23,8 @@ from iltero_schemas.models.image.platform_manifest import PlatformManifest
 from iltero_schemas.models.image.scanner_reports.grype import GrypeReport
 from iltero_schemas.models.image.scanner_reports.trivy import TrivyReport
 
+__all__ = ["PlatformImage", "ReportMatch", "platform_images_of", "report_matches_platform_image"]
+
 # The report matches; the report or the manifest names another image; or no manifest was kept to check a Trivy report.
 ReportMatch = Literal["matches", "names_another_image", "not_confirmed"]
 # The parts of an index entry's platform, in the order they are written: ``linux/arm64/v8``.

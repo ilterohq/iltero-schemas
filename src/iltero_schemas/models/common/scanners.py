@@ -20,6 +20,26 @@ from iltero_schemas.models.common.declared_in import DeclaredIn
 from iltero_schemas.models.iac.scanner_tools import IacScannerTool
 from iltero_schemas.models.image.scanner_tools import ImageScannerTool
 
+__all__ = [
+    "ILTERO_CLI",
+    "INSTALLED_AS_PYTHON_PACKAGES",
+    "INTERPRETER_TAG_PATTERN",
+    "InterpreterTag",
+    "MAX_SCANNER_REQUIREMENTS",
+    "OutboundNetwork",
+    "PIPELINE",
+    "RanBy",
+    "RecordedScannerRequirement",
+    "RequirementPlace",
+    "SCANNER_TOOLS",
+    "ScannerRequirement",
+    "ScannerRequirementSource",
+    "ScannerRequirements",
+    "ScannerTool",
+    "check_requirement_declared_in",
+    "check_requirement_sources",
+]
+
 # Every scanner some change type may name, each once: a scanner such as Trivy that serves two change types is one name.
 ScannerTool = Literal[IacScannerTool, ImageScannerTool]
 # The same names as a tuple, sorted.

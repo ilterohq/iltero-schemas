@@ -22,6 +22,42 @@ from iltero_schemas.models.common.fields import IDENTIFIER_MAX_LENGTH, Identifie
 from iltero_schemas.models.common.sent_documents import SentDocumentError, read_json_within
 from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH
 
+__all__ = [
+    "ImagePlatform",
+    "KIND",
+    "KeptFinding",
+    "LONG_TEXT_MAX_LENGTH",
+    "LongText",
+    "LongTextOrEmpty",
+    "MAX_FINDINGS",
+    "MAX_FIXED_VERSIONS",
+    "MAX_LOCATIONS",
+    "MAX_RELATED_IDS",
+    "PACKAGE_URL_SCHEME",
+    "QUALIFIERS_MARK",
+    "ReportError",
+    "SUBPATH_MARK",
+    "Text",
+    "TextOrEmpty",
+    "VERSION_MARK",
+    "check_findings_count",
+    "closed_keys",
+    "in_order",
+    "kept_form",
+    "optional_field",
+    "ordered",
+    "platform_of",
+    "read_given",
+    "refusal",
+    "require_field",
+    "require_list_or_empty",
+    "require_object",
+    "require_string",
+    "sorted_unique_strings",
+    "utc_time",
+    "without_qualifiers",
+]
+
 KIND = "ImageScannerReport"
 # More findings than any image holds: four times the 3,035 Trivy listed for a 2.5 GB data science image with about
 # 3,100 packages, the largest captured. A report listing more, found and suppressed together, is refused whole.
@@ -123,7 +159,7 @@ def read_given(data: bytes, what: str, *, max_bytes: int, max_values: int) -> An
         raise ReportError(f"{what} cannot be read: {error}") from None
 
 
-def field(document: object, key: str, what: str) -> object:
+def require_field(document: object, key: str, what: str) -> object:
     """The value at ``key`` of ``document``, which must be an object that holds it."""
     if not isinstance(document, dict):
         raise ReportError(f"{what} is not an object")
@@ -132,21 +168,21 @@ def field(document: object, key: str, what: str) -> object:
     return document[key]
 
 
-def optional(document: object, key: str, what: str) -> object:
+def optional_field(document: object, key: str, what: str) -> object:
     """The value at ``key`` of the object ``document``, or None when it holds none."""
     if not isinstance(document, dict):
         raise ReportError(f"{what} is not an object")
     return document.get(key)
 
 
-def obj(value: object, what: str) -> dict[str, Any]:
+def require_object(value: object, what: str) -> dict[str, Any]:
     """``value``, which must be an object."""
     if not isinstance(value, dict):
         raise ReportError(f"{what} is not an object")
     return value
 
 
-def items(value: object, what: str) -> list[Any]:
+def require_list_or_empty(value: object, what: str) -> list[Any]:
     """``value``, which must be a list; null reads as an empty list, as both scanners write one."""
     if value is None:
         return []
@@ -155,7 +191,7 @@ def items(value: object, what: str) -> list[Any]:
     return value
 
 
-def string(value: object, what: str) -> str:
+def require_string(value: object, what: str) -> str:
     """``value``, which must be a string."""
     if not isinstance(value, str):
         raise ReportError(f"{what} is not a string")
@@ -172,7 +208,7 @@ def closed_keys(document: Mapping[str, object], known: frozenset[str], what: str
 def utc_time(value: object, what: str) -> str:
     """``value``, a time a scanner wrote with ``Z`` or an offset from UTC, written in UTC with ``Z``, its fraction of a
     second kept as written."""
-    written = string(value, what)
+    written = require_string(value, what)
     match = _TIME.fullmatch(written)
     if match is None:
         raise ReportError(f"{what} is not a time with its offset from UTC")
@@ -188,16 +224,16 @@ def without_qualifiers(value: object, what: str) -> str | None:
     """A package URL without its qualifiers (``?arch=x86_64&distro=…``), its subpath kept; None for no package URL."""
     if value is None or value == "":
         return None
-    purl = string(value, what)
+    purl = require_string(value, what)
     if not purl.startswith(PACKAGE_URL_SCHEME):
         raise ReportError(f"{what} is not a package URL")
     head, subpath_mark, subpath = purl.partition(SUBPATH_MARK)
     return head.partition(QUALIFIERS_MARK)[0] + subpath_mark + subpath
 
 
-def words(values: object, what: str) -> list[str]:
+def sorted_unique_strings(values: object, what: str) -> list[str]:
     """A list of strings, sorted, each once."""
-    return sorted({string(value, what) for value in items(values, what)})
+    return sorted({require_string(value, what) for value in require_list_or_empty(values, what)})
 
 
 def check_findings_count(count: int, tool: str) -> None:
@@ -225,9 +261,9 @@ _PROBLEMS = {
 def platform_of(configuration: Mapping[str, Any], what: str) -> dict[str, Any]:
     """The platform an image's configuration names, for a kept report."""
     return {
-        "os": field(configuration, "os", what),
-        "architecture": field(configuration, "architecture", what),
-        "variant": optional(configuration, "variant", what),
+        "os": require_field(configuration, "os", what),
+        "architecture": require_field(configuration, "architecture", what),
+        "variant": optional_field(configuration, "variant", what),
     }
 
 

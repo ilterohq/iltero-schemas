@@ -79,6 +79,27 @@ from iltero_schemas.models.common.server_held_parts import Text
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.image.deploy import AcceptedBuild
 
+__all__ = [
+    "BuildCommitNotVerifiedCommit",
+    "CommitNotReviewed",
+    "CommitReview",
+    "CommitReviewOutcome",
+    "CommitsNotReviewed",
+    "CommitsReviewed",
+    "CountedSince",
+    "EarlierReading",
+    "HeadCommitBeforeReviewStartingPoint",
+    "MAX_COMMITS_CHECKED",
+    "MAX_COMMITS_NOT_REVIEWED",
+    "NoReviewStartingPoint",
+    "NotReviewedReason",
+    "ReviewStartingPoint",
+    "ReviewStartingPointNotInHistory",
+    "SourceCommitNotVerifiedCommit",
+    "TooManyCommits",
+    "check_commit_review",
+]
+
 # The most commits not reviewed one commit review lists; the server stops listing after this many.
 MAX_COMMITS_NOT_REVIEWED = 50
 # The most commits the server checks for one change; more is too many. This is contract data, so raising it is a
@@ -150,7 +171,7 @@ class CountedSince(StrictModel):
     earlier_reading: EarlierReading | None
 
 
-def check_counted_since(counted_since: CountedSince, start: ReviewStartingPoint, host_reading_id: str) -> None:
+def _check_counted_since(counted_since: CountedSince, start: ReviewStartingPoint, host_reading_id: str) -> None:
     """Raise ``ValueError`` unless a count starts after the review starting point, or after another, earlier reading
     of a commit that is not the starting point, decided after the starting point was set."""
     earlier = counted_since.earlier_reading
@@ -168,7 +189,7 @@ def check_counted_since(counted_since: CountedSince, start: ReviewStartingPoint,
         raise ValueError("commit_review counts since a reading decided after its review starting point was set")
 
 
-def check_commits_counted(outcome: str, commits_counted: int) -> None:
+def _check_commits_counted(outcome: str, commits_counted: int) -> None:
     """Raise ``ValueError`` unless an outcome that checked every commit counted at most ``MAX_COMMITS_CHECKED``, and
     ``too_many_commits`` more."""
     if outcome == "too_many_commits":
@@ -220,7 +241,7 @@ class _Counted(_FromStartingPoint):
 
     @model_validator(mode="after")
     def _counted_since_its_start(self) -> _Counted:
-        check_counted_since(self.counted_since, self.review_starting_point, self.host_reading_id)
+        _check_counted_since(self.counted_since, self.review_starting_point, self.host_reading_id)
         earlier = self.counted_since.earlier_reading
         if earlier is not None and parse_timestamp(earlier.decided_at) >= parse_timestamp(self.decided_at):
             raise ValueError("commit_review counts since a reading decided before its own outcome")
@@ -237,7 +258,7 @@ class _Checked(_Counted):
 
     @model_validator(mode="after")
     def _within_the_limit(self) -> _Checked:
-        check_commits_counted("reviewed", self.commits_counted)
+        _check_commits_counted("reviewed", self.commits_counted)
         return self
 
     @model_validator(mode="after")
@@ -302,7 +323,7 @@ class TooManyCommits(_Counted):
 
     @model_validator(mode="after")
     def _over_the_limit(self) -> TooManyCommits:
-        check_commits_counted(self.outcome, self.commits_counted)
+        _check_commits_counted(self.outcome, self.commits_counted)
         return self
 
 

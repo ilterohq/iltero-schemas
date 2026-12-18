@@ -46,6 +46,17 @@ from iltero_schemas.models.common.verification_states import RUNTIME_FILES_NOT_G
 from iltero_schemas.models.common.verification_states import SERVED_PART_DIFFERS as SERVED_PART_DIFFERS
 from iltero_schemas.models.common.verification_states import VerificationState as VerificationState
 
+__all__ = [
+    "KIND",
+    "Properties",
+    "PropertyResult",
+    "RESULT_DETAIL_MAX_LENGTH",
+    "ReportMetadata",
+    "ReportedRecord",
+    "VerificationReport",
+    "Verifier",
+]
+
 KIND = "VerificationReport"
 # Long enough for a sentence about what the verifier found, and for the longest ``bundle_signature`` detail: four
 # operator-listed keys, one stage each, a key id of 128 characters, a server name and an operator name of 253

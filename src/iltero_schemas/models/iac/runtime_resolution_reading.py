@@ -69,6 +69,24 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
 
+__all__ = [
+    "APPLIED_IDENTITIES_NOT_GIVEN",
+    "COVERS_WHERE",
+    "EMPTY_READING",
+    "FILES_WHERE",
+    "NOT_WHAT_RESOLVING_GIVES",
+    "NO_APPLIED_IDENTITIES_ENTRY",
+    "OF_A_RESOURCE_TWICE",
+    "RESOLUTION_PLACE",
+    "ResolutionsRead",
+    "listed_resolution_files",
+    "read_resolution_files",
+    "read_resolutions",
+    "reading_names_problems",
+    "resolution_problems_of",
+    "runtime_resolution_problems",
+]
+
 # Where the problems of the files are, and of a resolution by its place in the order of all the files.
 FILES_WHERE: Final = "change.resolutions.files"
 RESOLUTION_PLACE: Final = "resolutions"

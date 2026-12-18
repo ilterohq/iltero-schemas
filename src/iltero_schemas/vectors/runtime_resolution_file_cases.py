@@ -36,6 +36,8 @@ from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import remove_pointer, set_pointer
 from iltero_schemas.vectors.runtime_evaluation_file_cases import inputs_of
 
+__all__ = ["FILES", "INVALID_FILES", "invalid_file_case", "invalid_file_cases", "sample_files"]
+
 FILES = "runtime_resolution_files"
 INVALID_FILES = "runtime_resolution_files_invalid"
 
@@ -55,7 +57,7 @@ def sample_files() -> dict[str, dict[str, Any]]:
     return files
 
 
-def kind_under(case: Mapping[str, Any]) -> NumberedFileKind[RuntimeResolutionEntry]:
+def _kind_under(case: Mapping[str, Any]) -> NumberedFileKind[RuntimeResolutionEntry]:
     """The kind of the resolution files, with the limits ``case`` names (the contract's own where it names none)."""
     limits = RESOLUTION_FILES.limits
     changed = replace(
@@ -84,7 +86,7 @@ def invalid_file_case(case: Mapping[str, Any], files: Mapping[str, dict[str, Any
     sample = files[case["vector"]]
     unit = case["reader_unit"] or sample["unit"]
     identity = resolution_files_identity(sample["run"], unit, sample["reading_digest"], sample["identities_digest"])
-    read = read_numbered_file(kind_under(case), identity, data, named, case["number"])
+    read = read_numbered_file(_kind_under(case), identity, data, named, case["number"])
     problem = {"type": read.type, "message": read.message} if isinstance(read, FileProblem) else None
     return {**case, "problem": problem}
 

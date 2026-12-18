@@ -53,6 +53,20 @@ if TYPE_CHECKING:
     from iltero_schemas.change_types.common.activity import Activity
     from iltero_schemas.models.common.car import CAR, StageRecord
 
+__all__ = [
+    "RECORD_LISTS_NO_EVENTS",
+    "REDACTED_INPUT_KIND",
+    "RUNTIME_READING",
+    "RUNTIME_RECORD_LISTS_EVENTS",
+    "SCOPE_COUNTED_FROM",
+    "STAGES_THAT_REDACT_NOTHING",
+    "change_digest_problems",
+    "check_structure",
+    "integrity_problems",
+    "record_outcome",
+    "scope_counted_from",
+]
+
 # How a stage counts its subjects, by their kind: resources by enumerating the plan, a change, a deployment or a
 # built artifact as its one unit. Only the plan stage enumerates the plan's resources.
 SCOPE_COUNTED_FROM: dict[TargetKind, str] = {

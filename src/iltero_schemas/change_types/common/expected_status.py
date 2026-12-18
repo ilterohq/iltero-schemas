@@ -5,10 +5,12 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from iltero_schemas.models.common.event import POLICY_STATUSES
+from iltero_schemas.models.common.event_reasons import POLICY_STATUSES
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
+
+__all__ = ["expected_status_problems"]
 
 
 def expected_status_problems(car: CAR, expected_statuses: Mapping[str, str]) -> list[tuple[str, str]]:

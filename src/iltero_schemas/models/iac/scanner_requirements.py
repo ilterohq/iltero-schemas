@@ -22,6 +22,8 @@ from iltero_schemas.models.common.scanners import ScannerRequirement
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.models.iac.scanner_verdicts import REPORTS_ONLY_FAILURES
 
+__all__ = ["MAPS_NOTHING", "scanner_requirement_problems"]
+
 MAPS_NOTHING = "names no scanner whose checks are mapped to any assertion of the run, so it requires nothing"
 
 

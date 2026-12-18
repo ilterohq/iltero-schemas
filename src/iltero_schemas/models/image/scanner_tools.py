@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import Final, Literal, get_args
 
+__all__ = ["GRYPE", "IMAGE_SCANNER_TOOLS", "ImageScannerTool", "TRIVY"]
+
 ImageScannerTool = Literal["grype", "trivy"]
 # The same names as a tuple, in the order the type lists them.
 IMAGE_SCANNER_TOOLS: tuple[ImageScannerTool, ...] = get_args(ImageScannerTool)

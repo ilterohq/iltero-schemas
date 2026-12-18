@@ -41,6 +41,18 @@ from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StageValue, StrictModel
 from iltero_schemas.models.common.fields import ProjectDocumentMetadata
 
+__all__ = [
+    "FILE_MAX_LENGTH",
+    "FILE_PATTERN",
+    "KIND",
+    "MAX_POLICIES",
+    "PolicyAssertion",
+    "PolicyEntry",
+    "PolicyFile",
+    "PolicySource",
+    "PolicySourceSpec",
+]
+
 KIND = "PolicySource"
 # A file name inside the source directory: a plain name, no directory part, no escape.
 FILE_PATTERN = r"^[A-Za-z0-9._-]+\.rego$"

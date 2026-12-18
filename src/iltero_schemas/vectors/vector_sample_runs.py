@@ -20,6 +20,17 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.fields import parse_timestamp
 
+__all__ = [
+    "APPROVED_CI_JOB_ID",
+    "CI_JOB_IDS_BY_RUN",
+    "CI_JOB_REPOSITORIES",
+    "RUNS_CLOSED_BEFORE_EVERY_EXPECTED_STAGE_REPORTED",
+    "RUN_ENDED_SECONDS_AFTER_LAST_OBSERVATION",
+    "RUN_OPENED_AT",
+    "seconds_after",
+    "unreached_stage_required_assertions",
+]
+
 # The run of a sample whose pipeline plans a change and closes the run without deploying it: its stages after the plan
 # never reported, and its statement says the run ended closed and lists each of them as never accepted. Every other run
 # is closed exactly when every stage it expects reported.

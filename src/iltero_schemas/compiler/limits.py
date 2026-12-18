@@ -13,6 +13,16 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Any, Final
 
+__all__ = [
+    "LITERAL_LIST_MAX_ITEMS",
+    "LITERAL_STRING_MAX_CHARS",
+    "OBSERVATIONS_MAX_BYTES",
+    "OBSERVATIONS_MAX_DEPTH",
+    "REASON_MAX_BYTES",
+    "SUBJECT_FIELD_MAX_CHARS",
+    "nesting_depth",
+]
+
 # Strings longer than this, and lists longer than LITERAL_LIST_MAX_ITEMS, are recorded
 # by shape (`{"type": "string", "length": n}`); mirrors `_short` in runtime.rego.
 LITERAL_STRING_MAX_CHARS = 128

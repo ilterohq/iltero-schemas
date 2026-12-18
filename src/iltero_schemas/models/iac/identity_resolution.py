@@ -39,6 +39,34 @@ from iltero_schemas.models.providers.aws import (
     resource_type_of_arn,
 )
 
+__all__ = [
+    "ACCOUNT_AND_REGION_OF_IDENTITY",
+    "AppliedDocument",
+    "AppliedIndex",
+    "AppliedIndexBuilder",
+    "Binding",
+    "IDENTIFIED_KINDS",
+    "KIND_OF_IDENTITY",
+    "MATCHED",
+    "MatchedByIdentifier",
+    "NotResolved",
+    "READ_IDENTITY_OF_PROVIDER",
+    "READ_IDENTITY_SCHEME_OF_PROVIDER",
+    "ReadIdentity",
+    "Resolution",
+    "UNRESOLVED",
+    "UnresolvedReasonAtRuntime",
+    "cloud_key",
+    "identity_key",
+    "index_applied_documents",
+    "kind_an_identifier_tells",
+    "read_identity_named",
+    "read_identity_of",
+    "resolve_cloud_identity",
+    "resolve_in_index",
+    "unresolved_types_of",
+]
+
 # The identity of a resource a reading names, whatever its kind. One variant per provider.
 ReadIdentity: TypeAlias = Annotated[AwsReadIdentity, Field(discriminator="provider")]
 # The read identity of each provider. One entry per provider.

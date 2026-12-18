@@ -38,7 +38,7 @@ from iltero_schemas.scanners.common.pin_digest import SCANNER_PIN_DIGEST
 from iltero_schemas.statement.differences import RecordComparison
 from iltero_schemas.vectors.kept_files import kept_files_by_digest, kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
-from iltero_schemas.vectors.vector_run_statements import case_kept_files, case_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
 from iltero_schemas.verifier.statement_results import held_by_run_statement, pins_held_by_statement, scanner_pin_held
 from tests.common.scanner_reports import record_results_of, scanner_report_problems_of, scanner_reports_result_of
 from tests.conftest import VECTORS, documents

@@ -70,6 +70,23 @@ from iltero_schemas.models.common.audit_package import (
 )
 from iltero_schemas.trust import SignatureCheck
 
+__all__ = [
+    "ArchiveChunks",
+    "ArchiveFile",
+    "ArchiveFiles",
+    "ArchiveIncompleteError",
+    "AuditPackageArchive",
+    "GZIP_HEADER_BYTES",
+    "GZIP_TRAILER_BYTES",
+    "MAX_AUDIT_PACKAGE_ARCHIVE_BYTES",
+    "MAX_AUDIT_PACKAGE_COMPRESSED_BYTES",
+    "MISSING_FILE_SENTENCE",
+    "MissingFile",
+    "STORED_BLOCK_BYTES",
+    "STORED_BLOCK_OVERHEAD_BYTES",
+    "read_audit_package",
+]
+
 
 def _blocks(size: int) -> int:
     """``size`` bytes rounded up to a whole number of blocks."""

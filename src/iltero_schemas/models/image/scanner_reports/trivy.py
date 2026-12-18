@@ -35,21 +35,39 @@ from iltero_schemas.models.image.scanner_reports.common import (
     TextOrEmpty,
     check_findings_count,
     closed_keys,
-    field,
     in_order,
-    items,
     kept_form,
-    obj,
-    optional,
+    optional_field,
     ordered,
     platform_of,
     read_given,
     refusal,
-    string,
+    require_field,
+    require_list_or_empty,
+    require_object,
+    require_string,
+    sorted_unique_strings,
     utc_time,
     without_qualifiers,
-    words,
 )
+
+__all__ = [
+    "ARTIFACT_TYPE",
+    "MAX_GIVEN_BYTES",
+    "MAX_GIVEN_VALUES",
+    "MAX_RESULTS",
+    "OPERATING_SYSTEM_CLASS",
+    "RESULT_CLASSES",
+    "ResultClass",
+    "SCHEMA_VERSION",
+    "TOOL",
+    "TrivyOperatingSystem",
+    "TrivyReport",
+    "TrivyResult",
+    "TrivySuppressedFinding",
+    "kept_trivy_image_report",
+    "read_trivy_image_report",
+]
 
 TOOL = "trivy"
 # The name a refusal gives the report.
@@ -140,53 +158,53 @@ class TrivyReport(StrictModel):
 
 
 def _finding(entry: object, package_type: str, target: str | None, what: str) -> dict[str, Any]:
-    vulnerability = obj(entry, what)
-    identifier = optional(vulnerability, "PkgIdentifier", what)
-    purl = optional(identifier, "PURL", f"{what} PkgIdentifier") if identifier is not None else None
-    status = optional(vulnerability, "Status", what)
+    vulnerability = require_object(entry, what)
+    identifier = optional_field(vulnerability, "PkgIdentifier", what)
+    purl = optional_field(identifier, "PURL", f"{what} PkgIdentifier") if identifier is not None else None
+    status = optional_field(vulnerability, "Status", what)
     if status is None:
         raise ReportError(f"{what} names no Status: Trivy writes one for every finding")
-    fixed = string(optional(vulnerability, "FixedVersion", what) or "", f"{what} FixedVersion")
-    path = optional(vulnerability, "PkgPath", what) or target or None
+    fixed = require_string(optional_field(vulnerability, "FixedVersion", what) or "", f"{what} FixedVersion")
+    path = optional_field(vulnerability, "PkgPath", what) or target or None
     return {
-        "vulnerability_id": field(vulnerability, "VulnerabilityID", what),
-        "related_ids": words(optional(vulnerability, "VendorIDs", what), f"{what} VendorIDs"),
+        "vulnerability_id": require_field(vulnerability, "VulnerabilityID", what),
+        "related_ids": sorted_unique_strings(optional_field(vulnerability, "VendorIDs", what), f"{what} VendorIDs"),
         "package_type": package_type,
-        "package_name": field(vulnerability, "PkgName", what),
+        "package_name": require_field(vulnerability, "PkgName", what),
         "package_url": without_qualifiers(purl, f"{what} PURL"),
-        "installed_version": field(vulnerability, "InstalledVersion", what),
+        "installed_version": require_field(vulnerability, "InstalledVersion", what),
         "fixed_versions": sorted({part.strip() for part in fixed.split(_FIXED_VERSIONS_SEPARATOR) if part.strip()}),
         "tool_status": status,
-        "tool_severity": field(vulnerability, "Severity", what),
-        "severity_source": optional(vulnerability, "SeveritySource", what),
+        "tool_severity": require_field(vulnerability, "Severity", what),
+        "severity_source": optional_field(vulnerability, "SeveritySource", what),
         "locations": [] if path is None else [path],
     }
 
 
 def _suppressed(entry: object, package_type: str, target: str | None, what: str) -> dict[str, Any]:
-    modified = obj(entry, what)
+    modified = require_object(entry, what)
     closed_keys(modified, _SUPPRESSED_KEYS, what)
-    if field(modified, "Type", what) != _SUPPRESSED_KIND:
+    if require_field(modified, "Type", what) != _SUPPRESSED_KIND:
         raise ReportError(f"{what} is not a vulnerability")
     return {
-        "finding": _finding(field(modified, "Finding", what), package_type, target, f"{what} Finding"),
-        "status": field(modified, "Status", what),
-        "statement": field(modified, "Statement", what),
-        "source": field(modified, "Source", what),
+        "finding": _finding(require_field(modified, "Finding", what), package_type, target, f"{what} Finding"),
+        "status": require_field(modified, "Status", what),
+        "statement": require_field(modified, "Statement", what),
+        "source": require_field(modified, "Source", what),
     }
 
 
 def _operating_system(metadata: dict[str, Any]) -> dict[str, Any] | None:
-    found = optional(metadata, "OS", "the report's Metadata")
+    found = optional_field(metadata, "OS", "the report's Metadata")
     if found is None:
         return None
-    system = obj(found, "the report's operating system")
-    end_of_support = optional(system, "EOSL", "the report's operating system")
+    system = require_object(found, "the report's operating system")
+    end_of_support = optional_field(system, "EOSL", "the report's operating system")
     if end_of_support is not None and not isinstance(end_of_support, bool):
         raise ReportError("the report's operating system EOSL is not true or false")
     return {
-        "family": field(system, "Family", "the report's operating system"),
-        "name": field(system, "Name", "the report's operating system"),
+        "family": require_field(system, "Family", "the report's operating system"),
+        "name": require_field(system, "Name", "the report's operating system"),
         "end_of_support": end_of_support is True,
     }
 
@@ -194,12 +212,16 @@ def _operating_system(metadata: dict[str, Any]) -> dict[str, Any] | None:
 def _image(report: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any]:
     """The configuration digest and platform the report names, each checked against the report's other copies: the
     target's id and the layers the configuration lists."""
-    configuration_digest = field(metadata, "ImageID", "the report's Metadata")
-    if optional(report, "ArtifactID", "the trivy report") != configuration_digest:
+    configuration_digest = require_field(metadata, "ImageID", "the report's Metadata")
+    if optional_field(report, "ArtifactID", "the trivy report") != configuration_digest:
         raise ReportError("the trivy report's ArtifactID is not the configuration its ImageID names")
-    configuration = obj(field(metadata, "ImageConfig", "the report's Metadata"), "the image's configuration")
-    rootfs = obj(field(configuration, "rootfs", "the image's configuration"), "the configuration's rootfs")
-    if field(rootfs, "diff_ids", "the configuration's rootfs") != optional(
+    configuration = require_object(
+        require_field(metadata, "ImageConfig", "the report's Metadata"), "the image's configuration"
+    )
+    rootfs = require_object(
+        require_field(configuration, "rootfs", "the image's configuration"), "the configuration's rootfs"
+    )
+    if require_field(rootfs, "diff_ids", "the configuration's rootfs") != optional_field(
         metadata, "DiffIDs", "the report's Metadata"
     ):
         raise ReportError("the layers the trivy report names are not the layers of its image's configuration")
@@ -209,43 +231,55 @@ def _image(report: dict[str, Any], metadata: dict[str, Any]) -> dict[str, Any]:
 def kept_trivy_image_report(data: bytes) -> dict[str, Any]:
     """The kept form of ``data``, a Trivy report of one platform image as Trivy wrote it. Raises ``ReportError`` for a
     report this reader cannot read whole."""
-    report = obj(read_given(data, _WHAT, max_bytes=MAX_GIVEN_BYTES, max_values=MAX_GIVEN_VALUES), "the trivy report")
+    report = require_object(
+        read_given(data, _WHAT, max_bytes=MAX_GIVEN_BYTES, max_values=MAX_GIVEN_VALUES), "the trivy report"
+    )
     closed_keys(report, _REPORT_KEYS, "the trivy report")
-    if field(report, "SchemaVersion", "the trivy report") != SCHEMA_VERSION:
+    if require_field(report, "SchemaVersion", "the trivy report") != SCHEMA_VERSION:
         raise ReportError(f"the trivy report is not of schema version {SCHEMA_VERSION}")
-    if field(report, "ArtifactType", "the trivy report") != ARTIFACT_TYPE:
+    if require_field(report, "ArtifactType", "the trivy report") != ARTIFACT_TYPE:
         raise ReportError("the trivy report is not of a container image")
-    metadata = obj(field(report, "Metadata", "the trivy report"), "the report's Metadata")
+    metadata = require_object(require_field(report, "Metadata", "the trivy report"), "the report's Metadata")
     results: list[dict[str, Any]] = []
     findings: list[dict[str, Any]] = []
     suppressed: list[dict[str, Any]] = []
-    for number, entry in enumerate(items(optional(report, "Results", "the trivy report"), "the report's Results")):
+    for number, entry in enumerate(
+        require_list_or_empty(optional_field(report, "Results", "the trivy report"), "the report's Results")
+    ):
         what = f"result {number}"
-        result = obj(entry, what)
+        result = require_object(entry, what)
         closed_keys(result, _RESULT_KEYS, what)
-        result_class = field(result, "Class", what)
+        result_class = require_field(result, "Class", what)
         if result_class not in RESULT_CLASSES:
             raise ReportError(f"{what} is not of the operating system's packages or a language's")
-        package_type = string(field(result, "Type", what), f"{what} Type")
-        target = string(field(result, "Target", what), f"{what} Target") if result_class == _LANGUAGE_CLASS else None
+        package_type = require_string(require_field(result, "Type", what), f"{what} Type")
+        target = (
+            require_string(require_field(result, "Target", what), f"{what} Target")
+            if result_class == _LANGUAGE_CLASS
+            else None
+        )
         listed = "Packages" in result
-        packages = items(optional(result, "Packages", what), f"{what} Packages")
+        packages = require_list_or_empty(optional_field(result, "Packages", what), f"{what} Packages")
         results.append(
             {"result_class": result_class, "type": package_type, "package_count": len(packages) if listed else None}
         )
-        for index, finding in enumerate(items(optional(result, "Vulnerabilities", what), f"{what} Vulnerabilities")):
+        for index, finding in enumerate(
+            require_list_or_empty(optional_field(result, "Vulnerabilities", what), f"{what} Vulnerabilities")
+        ):
             findings.append(_finding(finding, package_type, target, f"{what} vulnerability {index}"))
-        modified = items(optional(result, "ExperimentalModifiedFindings", what), f"{what} suppressed findings")
+        modified = require_list_or_empty(
+            optional_field(result, "ExperimentalModifiedFindings", what), f"{what} suppressed findings"
+        )
         for index, finding in enumerate(modified):
             suppressed.append(_suppressed(finding, package_type, target, f"{what} suppressed finding {index}"))
         check_findings_count(len(findings) + len(suppressed), TOOL)
-    tool = obj(field(report, "Trivy", "the trivy report"), "the report's Trivy")
+    tool = require_object(require_field(report, "Trivy", "the trivy report"), "the report's Trivy")
     kept = {
         "apiVersion": API_VERSION,
         "kind": KIND,
         "tool": TOOL,
-        "tool_version": field(tool, "Version", "the report's Trivy"),
-        "report_time": utc_time(field(report, "CreatedAt", "the trivy report"), "the report's CreatedAt"),
+        "tool_version": require_field(tool, "Version", "the report's Trivy"),
+        "report_time": utc_time(require_field(report, "CreatedAt", "the trivy report"), "the report's CreatedAt"),
         **_image(report, metadata),
         "operating_system": _operating_system(metadata),
         "results": in_order(results, TOOL),

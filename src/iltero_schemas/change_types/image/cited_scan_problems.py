@@ -39,6 +39,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.image.cited_scans import CitedFile, CitedScan
 
+__all__ = ["OTHER_DEPLOY_FINDINGS_PART", "cited_scan_problems", "cited_tool_scans"]
+
 OTHER_DEPLOY_FINDINGS_PART = (
     "carries a vulnerability_findings part that is not what the files the accepted build's or scan run's scans cite "
     "give at the pre-deploy stage"

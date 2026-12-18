@@ -25,6 +25,15 @@ from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
 
+__all__ = [
+    "NO_EXCEPTED_FAILURES",
+    "record_rows",
+    "row_count_problems",
+    "row_events",
+    "runtime_evaluations",
+    "runtime_resolutions",
+]
+
 # What a stage that applies no served exceptions counts as excepted failures.
 NO_EXCEPTED_FAILURES = 0
 

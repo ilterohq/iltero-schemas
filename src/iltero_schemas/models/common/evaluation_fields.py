@@ -12,9 +12,17 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Final
 
-from iltero_schemas.models.common.event import REASONS_OF_ONE_CHECK, STATUS_REASONS
+from iltero_schemas.models.common.event_reasons import REASONS_OF_ONE_CHECK, STATUS_REASONS
 from iltero_schemas.models.iac.scanner_evaluator import SCANNER_ONLY_REASONS
 from iltero_schemas.opa.output import EvaluatorFailure, PolicyAnswer
+
+__all__ = [
+    "CONTRACT_VIOLATION",
+    "EvaluationFields",
+    "REASONS_A_POLICY_MAY_NOT_GIVE",
+    "WHEN_EXCLUDED",
+    "evaluation_fields",
+]
 
 # Why a status is not applicable: the assertion's own ``when`` condition excluded the subject.
 WHEN_EXCLUDED: Final = "when_guard_excluded"

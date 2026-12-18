@@ -12,6 +12,8 @@ from typing import Literal, get_args
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Identifier
 
+__all__ = ["GIT_HOSTS", "GitHost", "GitRepository"]
+
 # The git hosts a document may name; a new git host adds its name here.
 GitHost = Literal["github"]
 GIT_HOSTS: tuple[str, ...] = get_args(GitHost)

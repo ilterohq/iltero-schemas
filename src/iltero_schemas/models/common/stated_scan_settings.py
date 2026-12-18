@@ -14,6 +14,8 @@ from dataclasses import dataclass
 from iltero_schemas.models.common.scanners import ScannerRequirement
 from iltero_schemas.models.image.vulnerability_scans import VulnerabilityDatabase
 
+__all__ = ["StatedDatabase", "StatedScanSettings", "StatedVulnerabilityScanSettings", "stated_databases"]
+
 
 @dataclass(frozen=True)
 class StatedDatabase:

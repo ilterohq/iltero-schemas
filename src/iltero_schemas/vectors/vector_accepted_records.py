@@ -6,6 +6,8 @@ from typing import Any, Final
 
 from iltero_schemas.models.common.accepted_record import PolicyResultsDecidedAgain
 
+__all__ = ["CONTRACT_VERSION", "stand_in_record"]
+
 # The contract version every stand-in accepted record names.
 CONTRACT_VERSION: Final = "0.1.0"
 

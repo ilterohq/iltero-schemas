@@ -61,6 +61,29 @@ from iltero_schemas.models.iac.runtime_resolution_files import RESOLUTION_FILES
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import remove_pointer, set_pointer
 
+__all__ = [
+    "ARN_START",
+    "FILES",
+    "GENERATED_ASSERTION",
+    "INVALID_FILES",
+    "NUMBERED",
+    "PLACEHOLDER_ACCOUNT",
+    "SAMPLE_CHECKS_DIGEST",
+    "SAMPLE_READING_DIGEST",
+    "SAMPLE_RUN",
+    "SAMPLE_UNIT",
+    "generated_evaluation",
+    "inputs_of",
+    "invalid_file_case",
+    "invalid_file_cases",
+    "listing_case",
+    "numbered_file_cases",
+    "sample_files",
+    "sequence_case",
+    "split_case",
+    "written",
+]
+
 SAMPLE_RUN = "00000000-0000-4000-8000-00000000000a"
 SAMPLE_UNIT = "app"
 # The account AWS uses in its documentation, and the start of an ARN, written in parts so no file spells either.
@@ -113,17 +136,17 @@ def generated_evaluation(index: int) -> RuntimeEvaluation:
     )
 
 
-def generated_evaluations(count: int) -> list[RuntimeEvaluation]:
+def _generated_evaluations(count: int) -> list[RuntimeEvaluation]:
     """``count`` generated evaluations, in the order of the files."""
     return sorted((generated_evaluation(index) for index in range(count)), key=lambda each: each.order_key)
 
 
-def sample_identity() -> dict[str, str]:
+def _sample_identity() -> dict[str, str]:
     """What the files of the generated evaluations say they share."""
     return evaluation_files_identity(SAMPLE_RUN, SAMPLE_UNIT, SAMPLE_READING_DIGEST, SAMPLE_CHECKS_DIGEST)
 
 
-def kind_under(case: Mapping[str, Any]) -> NumberedFileKind[Any]:
+def _kind_under(case: Mapping[str, Any]) -> NumberedFileKind[Any]:
     """The kind of the files of ``case`` (evaluation files, or resolution files when it says ``files_of`` is
     ``resolutions``), with the limits it names (the contract's own where it names none)."""
     base = RESOLUTION_FILES if case.get("files_of") == "resolutions" else EVALUATION_FILES
@@ -145,17 +168,17 @@ def kind_under(case: Mapping[str, Any]) -> NumberedFileKind[Any]:
     return replace(base, limits=changed)
 
 
-def problems_of(problems: Sequence[FileProblem]) -> list[dict[str, Any]]:
+def _problems_of(problems: Sequence[FileProblem]) -> list[dict[str, Any]]:
     """``problems`` as a case writes them."""
     return [{"type": each.type, "message": each.message, "place": each.place} for each in problems]
 
 
 def split_case(case: Mapping[str, Any]) -> dict[str, Any]:
     """What cutting the generated evaluations of ``case`` gives."""
-    kind = kind_under(case)
+    kind = _kind_under(case)
     files = [
         {"entries": each.summary.count, "size_bytes": each.summary.size_bytes, "digest": each.summary.digest}
-        for each in split_into_files(kind, sample_identity(), generated_evaluations(case["evaluations"]))
+        for each in split_into_files(kind, _sample_identity(), _generated_evaluations(case["evaluations"]))
     ]
     return {**case, "cut_files": files}
 
@@ -165,20 +188,20 @@ def _manual_files(
 ) -> list[FileSummary | FileProblem]:
     """What reading the files that hold the generated evaluations ``parts`` (by position among the sorted ones, one
     part each) gives."""
-    everything = generated_evaluations(max(max(part, default=0) for part in parts) + 1)
+    everything = _generated_evaluations(max(max(part, default=0) for part in parts) + 1)
     made: list[FileSummary | FileProblem] = []
     for number, part in enumerate(parts, 1):
         data = canonical_bytes(
-            file_document(kind, sample_identity(), number, [kind.dump(everything[index]) for index in part])
+            file_document(kind, _sample_identity(), number, [kind.dump(everything[index]) for index in part])
         )
-        read = read_numbered_file(kind, sample_identity(), data, digest(data), number)
+        read = read_numbered_file(kind, _sample_identity(), data, digest(data), number)
         made.append(read if isinstance(read, FileProblem) else read.summary)
     return made
 
 
 def sequence_case(case: Mapping[str, Any]) -> dict[str, Any]:
     """What checking the files of ``case`` gives, after the change it names is made to the list."""
-    kind = kind_under(case)
+    kind = _kind_under(case)
     count = case["evaluations"]
     change = case["change"]
     manual = {
@@ -203,7 +226,7 @@ def sequence_case(case: Mapping[str, Any]) -> dict[str, Any]:
             for each, part in zip(read, parts, strict=True)
         ]
     else:
-        summaries = [each.summary for each in split_into_files(kind, sample_identity(), generated_evaluations(count))]
+        summaries = [each.summary for each in split_into_files(kind, _sample_identity(), _generated_evaluations(count))]
         listed = [ListedFile(each.digest, each.count, each.size_bytes) for each in summaries]
         read = [*summaries]
         if change == "a_file_is_missing":
@@ -214,17 +237,17 @@ def sequence_case(case: Mapping[str, Any]) -> dict[str, Any]:
             read[0], read[1] = read[1], read[0]
         elif change == "the_count_is_too_large":
             count += 1
-    return {**case, "problems": problems_of(check_sequence(kind, listed, count, read))}
+    return {**case, "problems": _problems_of(check_sequence(kind, listed, count, read))}
 
 
 def listing_case(case: Mapping[str, Any]) -> dict[str, Any]:
     """What checking the list ``case`` gives, before any file is opened."""
-    kind = kind_under(case)
+    kind = _kind_under(case)
     listed = [
         ListedFile(digest(str(place).encode()), each["count"], each["size_bytes"])
         for place, each in enumerate(case["listed"])
     ]
-    return {**case, "problems": problems_of(listing_problems(kind, listed, case["count"]))}
+    return {**case, "problems": _problems_of(listing_problems(kind, listed, case["count"]))}
 
 
 def invalid_file_case(case: Mapping[str, Any], files: Mapping[str, dict[str, Any]]) -> dict[str, Any]:
@@ -246,7 +269,7 @@ def invalid_file_case(case: Mapping[str, Any], files: Mapping[str, dict[str, Any
     sample = files[case["vector"]]
     unit = case["reader_unit"] or sample["unit"]
     identity = evaluation_files_identity(sample["run"], unit, sample["reading_digest"], sample["checks_digest"])
-    read = read_numbered_file(kind_under(case), identity, data, named, case["number"])
+    read = read_numbered_file(_kind_under(case), identity, data, named, case["number"])
     problem = {"type": read.type, "message": read.message} if isinstance(read, FileProblem) else None
     return {**case, "problem": problem}
 

@@ -19,6 +19,8 @@ from collections.abc import Mapping
 
 from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
 
+__all__ = ["canonical_change_bytes", "change_digest"]
+
 
 def canonical_change_bytes(
     change_type: str, unit: str, environment_key: str | None, checked_content: Mapping[str, str]

@@ -17,6 +17,8 @@ from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.profiles.stage import SERVER_HELD_PARTS
 
+__all__ = ["served_input_part_problems"]
+
 
 def served_input_part_problems(context: AssuranceContext, served: Mapping[str, object] | None) -> list[str]:
     """For each part of ``SERVER_HELD_PARTS`` that ``context`` carries and that is not the part ``served`` holds, a

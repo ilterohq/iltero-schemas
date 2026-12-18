@@ -79,10 +79,10 @@ from iltero_schemas.models.common.run_statement import (
     CI_JOB_OF_THE_EVALUATION_INPUTS,
     RecordListing,
     RunSettings,
-    ServedPartDigests,
     StageStatement,
 )
 from iltero_schemas.models.common.run_statement_gaps import Gaps
+from iltero_schemas.models.common.run_statement_server_parts import ServedPartDigests
 from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
 from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails
 from iltero_schemas.models.image.deploy import AcceptedImageScans, accepted_scans
@@ -125,6 +125,15 @@ from iltero_schemas.statement.served_exception_differences import served_excepti
 from iltero_schemas.statement.verified_sources import verified_source_differences
 from iltero_schemas.statement.verify import Key, VerifiedRunStatement
 from iltero_schemas.trust import SigningKey
+
+__all__ = [
+    "NotCompared",
+    "RecordComparison",
+    "ServedPartDiffers",
+    "StatementDifference",
+    "compare_record",
+    "kept_served_parts",
+]
 
 
 @dataclass(frozen=True)

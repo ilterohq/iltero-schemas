@@ -23,6 +23,8 @@ from pydantic import Field, model_validator
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.fields import Digest, DirectoryPath, ProjectPath, UnitName
 
+__all__ = ["DeclaredUnit", "MAX_UNITS", "UnitsFile"]
+
 # The most units a units file declares: a reader checks one record per declared unit, so the list is bounded.
 MAX_UNITS = 64
 

@@ -10,6 +10,8 @@ from iltero_schemas.models.common.base import sorted_unique
 from iltero_schemas.models.common.bundle import MAX_BUNDLE_ASSERTIONS
 from iltero_schemas.models.common.fields import AssertionRef, OutsideTheActivity
 
+__all__ = ["EXCLUDED_FROM_STAGE_NOT_SORTED", "ExcludedFromStage", "ExcludedFromStageList", "check_excluded_from_stage"]
+
 # Why a record is refused when a stage lists the assertions outside the activity out of order or an assertion twice.
 EXCLUDED_FROM_STAGE_NOT_SORTED = "a stage lists the assertions its activity does not evaluate sorted by id, each once"
 

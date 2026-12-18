@@ -7,6 +7,8 @@ from collections.abc import Iterable
 from iltero_schemas.ast.nodes import All, AnyOf, Assertion, Exists, Expr, Not, Path, Predicate
 from iltero_schemas.ast.roots import ITEM_ROOT
 
+__all__ = ["paths_read", "roots_read"]
+
 
 def paths_read(expr: Expr | None) -> Iterable[Path]:
     """Every path ``expr`` reads: the path of each comparison, its operand when that is a path, and the collection

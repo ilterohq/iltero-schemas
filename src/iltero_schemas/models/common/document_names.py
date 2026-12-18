@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from typing import Literal
 
+__all__ = ["DocumentName"]
+
 # A document a stage sends the server: the record itself, the resource identities document that lists the deployed
 # resources, the raw index of a container image built for several platforms, and, for a stage that reads scanner
 # reports in a run the server opened, the redacted plan they were read against, each report as the stage kept it and the

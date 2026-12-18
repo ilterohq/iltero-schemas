@@ -28,6 +28,8 @@ from types import MappingProxyType
 
 from iltero_schemas.models.iac.scanner_observations import UnresolvedReason
 
+__all__ = ["address_index", "plan_resource_addresses", "resolve", "split_address", "trivy_address", "written_address"]
+
 # One step of a Terraform address: a name, then an optional instance key ``[0]`` or ``["a.b"]``.
 _STEP = re.compile(r'([A-Za-z0-9_-]+)(\[(?:[0-9]+|"(?:[^"\\]|\\.)*")\])?')
 

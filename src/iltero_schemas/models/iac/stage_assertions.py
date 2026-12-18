@@ -12,6 +12,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
 
+__all__ = ["stage_targets"]
+
 
 def stage_targets(car: CAR, stage: Stage, files: KeptFiles) -> tuple[list[Target], list[int]]:
     """The target of every rule ``stage`` evaluated, whatever result it reached, built-ins, rules written by hand and

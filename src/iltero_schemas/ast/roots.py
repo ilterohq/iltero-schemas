@@ -13,6 +13,8 @@ from iltero_schemas.models.common.assertion import Stage, TargetKind
 from iltero_schemas.models.common.change_type import ChangeTypeName
 from iltero_schemas.profiles import roots_for
 
+__all__ = ["ITEM_ROOT", "allowed_roots"]
+
 ITEM_ROOT = "item"
 
 

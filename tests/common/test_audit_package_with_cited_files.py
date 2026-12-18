@@ -25,7 +25,8 @@ from iltero_schemas.vectors.audit_package_run_inputs import (
     sample_run_statement,
 )
 from iltero_schemas.vectors.kept_files import kept_files_of
-from iltero_schemas.vectors.vector_run_statements import case_kept_files, run_statement_vector_keys
+from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files
+from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
 from iltero_schemas.vectors.vector_trust_sets import AUDIT_PACKAGE_TRUST_SETS, vector_trust_sets
 from tests.conftest import VECTORS
 from tests.server_runs import verify_es256

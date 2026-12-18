@@ -17,6 +17,8 @@ from iltero_schemas.models.common.verification_states import VerificationState
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
 
+__all__ = ["NEEDS_THE_SERVER", "pre_deploy_holding"]
+
 # Why a stage of a run the tool opened is out of scope when it reads what only a server supplies: the result
 # run_opened_locally already says so.
 NEEDS_THE_SERVER = "needs_the_server"

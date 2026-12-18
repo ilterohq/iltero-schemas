@@ -102,6 +102,8 @@ from iltero_schemas.models.image.vulnerability_findings_input import (
 )
 from iltero_schemas.profiles import ALWAYS_REQUIRED_PARTS, profile_for
 
+__all__ = ["AssuranceContext", "KIND", "MAX_INPUT_BYTES", "PARTS"]
+
 KIND = "AssuranceContext"
 # The largest input an evaluation reads, measured over the canonical JSON of the input as this model writes it (every
 # part, a part not given written as null): far more than one resource's plan, its related resources

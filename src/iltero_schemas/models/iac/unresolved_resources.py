@@ -25,6 +25,8 @@ from iltero_schemas.models.common.fields import Digest, Timestamp, Uuid
 from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.iac.identity_resolution import NotResolved, ReadIdentity, identity_key
 
+__all__ = ["EMPTY_READING_DIGEST", "KIND", "UnresolvedResource", "UnresolvedResources"]
+
 KIND = "UnresolvedResources"
 # The digest of an empty reading: the kept form of a report that holds no finding, the same for any list of checks.
 EMPTY_READING_DIGEST: Final = digest(canonical_bytes([]))
@@ -37,7 +39,7 @@ class UnresolvedResource(StrictModel):
     resolution: NotResolved
 
 
-def check_identities_sorted_once(identities: Sequence[ReadIdentity], name: str) -> None:
+def _check_identities_sorted_once(identities: Sequence[ReadIdentity], name: str) -> None:
     """Raise ``ValueError`` unless ``identities`` are in order of provider, scheme and value, each once."""
     keys = [identity_key(identity) for identity in identities]
     if any(earlier >= later for earlier, later in zip(keys, keys[1:], strict=False)):
@@ -65,5 +67,5 @@ class UnresolvedResources(StrictModel):
                 "an unresolved resources document names the time of its reading, unless the reading is empty: then it "
                 "names no time and lists no resource"
             )
-        check_identities_sorted_once([resource.identity for resource in self.resources], "the unresolved resources")
+        _check_identities_sorted_once([resource.identity for resource in self.resources], "the unresolved resources")
         return self

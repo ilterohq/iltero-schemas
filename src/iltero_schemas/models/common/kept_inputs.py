@@ -39,6 +39,23 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.image.build_reports import TestReport
 
+__all__ = [
+    "ANOTHER_APPLY_JOB",
+    "ANOTHER_CHANGE",
+    "ANOTHER_COMMIT_REVIEW",
+    "ANOTHER_DEPLOYMENT",
+    "ANOTHER_DRIFT_CHECK",
+    "ANOTHER_ENVIRONMENT",
+    "ANOTHER_REPLAN_CHECK",
+    "GIVEN_FILE_DIGESTS_OF_ANOTHER_RUN",
+    "PRE_DEPLOY_GIVEN_PARTS_DIGEST_NOT_OF_THE_INPUTS",
+    "PRE_DEPLOY_INPUTS_HOLD_DIFFERENT_GIVEN_PARTS",
+    "PRE_DEPLOY_INPUT_LACKS_A_GIVEN_PART",
+    "REPORT_NOT_KEPT",
+    "STATE_DIGEST_OF_ANOTHER_RUN",
+    "kept_input_problems",
+]
+
 ANOTHER_ENVIRONMENT = "names an evaluation input about another environment than the record's"
 ANOTHER_CHANGE = "names an evaluation input about another change than the record's"
 ANOTHER_APPLY_JOB = "names an evaluation input whose apply job's details or approvals are not the ones its stage kept"

@@ -25,6 +25,15 @@ from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.register_order import in_register_order
 
+__all__ = [
+    "PackagedRecord",
+    "PackagedRecordError",
+    "package_record",
+    "record_path_fields",
+    "unpackaged_record",
+    "unpackaged_record_digest",
+]
+
 
 class PackagedRecordError(ValueError):
     """A packaged record and the paths given for it do not make a record; the message says why."""

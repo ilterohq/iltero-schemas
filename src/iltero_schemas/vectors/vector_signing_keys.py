@@ -26,6 +26,17 @@ from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.trust import TRUST_FILE_KIND, KeyPurpose, SigningKey, parse_signing_keys, trust_data_digest
 from iltero_schemas.vectors.paths import VECTORS
 
+__all__ = [
+    "DEVELOPMENT_SERVER",
+    "SCANNER_CHECK_MAPPING_KEYS_FILE",
+    "VECTOR_SIGNING_KEYS_FILE",
+    "active_key_entry",
+    "scanner_check_mapping_keys",
+    "scanner_check_mapping_keys_file",
+    "vector_signing_keys",
+    "vector_trust_data_digest",
+]
+
 VECTOR_SIGNING_KEYS_FILE = VECTORS / "signing_keys" / "development.json"
 SCANNER_CHECK_MAPPING_KEYS_FILE = VECTORS / "signing_keys" / "scanner_check_mappings.json"
 # The server the development keys belong to.

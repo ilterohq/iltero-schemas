@@ -30,6 +30,16 @@ from iltero_schemas.opa.output import EvaluatorFailure, PolicyAnswer
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
 
+__all__ = [
+    "DifferingField",
+    "FIELDS",
+    "PROCESS_FAILURE_REASONS",
+    "PolicyResultDifference",
+    "ServerOutcome",
+    "beyond_the_limits_of",
+    "policy_result_differences",
+]
+
 # The errors a record states for a process that failed, which depend on the machine it ran on.
 PROCESS_FAILURE_REASONS = frozenset({"evaluator_timeout", "evaluator_memory_limit", "evaluator_crash"})
 DifferingField = Literal["status", "status_reason", "policy_reason", "observations"]

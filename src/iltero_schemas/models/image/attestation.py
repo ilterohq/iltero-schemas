@@ -24,6 +24,18 @@ from typing import Any, Literal, NamedTuple, get_args
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.models.image.naming import ATTESTATION_MEDIA_TYPES
 
+__all__ = [
+    "MAX_ATTESTATION_BYTES",
+    "MAX_SUBJECTS",
+    "PROVENANCE_PREDICATE_TYPES",
+    "ProvenancePredicateType",
+    "STATEMENT_TYPES",
+    "UnverifiedAttestationStatement",
+    "attestation_statement_of",
+    "attestation_statement_of_payload",
+    "check_attestation_subject",
+]
+
 # No build writes an attestation this large; a reader refuses a larger one before parsing it.
 MAX_ATTESTATION_BYTES = 1_048_576
 # More subjects than one statement about one image and its platform images names.

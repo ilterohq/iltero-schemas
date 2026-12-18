@@ -26,7 +26,6 @@ from iltero_schemas.change_types.common.activity import RUN_TYPES_IN_AN_ENVIRONM
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.common.scanner_requirements import check_scanner_requirements
 from iltero_schemas.models.common.accepted_record import AcceptedRecord
-from iltero_schemas.models.common.accounts import CiStarter, check_starter_provider
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.bundle import MAX_BUNDLE_ASSERTIONS
 from iltero_schemas.models.common.cloud_accounts import (
@@ -41,7 +40,6 @@ from iltero_schemas.models.common.fields import (
     AssertionId,
     Digest,
     EnforcementMode,
-    Identifier,
     OutsideTheActivity,
     RunStage,
     Timestamp,
@@ -73,9 +71,9 @@ from iltero_schemas.models.common.run_statement_gaps import (
     check_not_checked_is_not_refused_without_units,
     in_lifecycle_order,
 )
+from iltero_schemas.models.common.run_statement_server_parts import ServedPartDigests, ServerReply, VerifiedCiJob
 from iltero_schemas.models.common.runtime_settings import check_runtime_statement
 from iltero_schemas.models.common.scanners import MAX_SCANNER_REQUIREMENTS, ScannerRequirement
-from iltero_schemas.models.common.server_held_parts import VerifiedSource
 from iltero_schemas.models.common.units_file import MAX_UNITS
 from iltero_schemas.models.iac.applied_identities import AppliedIdentitiesList, check_applied_identities
 from iltero_schemas.models.image.deploy import DeployedImageRef
@@ -86,6 +84,28 @@ from iltero_schemas.models.image.served_databases import (
     check_served_databases,
 )
 from iltero_schemas.models.image.unit_acceptances import UnitAcceptances, check_unit_acceptances
+
+__all__ = [
+    "ACCEPTED_LISTINGS",
+    "CI_JOB_OF_THE_EVALUATION_INPUTS",
+    "ExceptionsApprovedByTheRunStarter",
+    "ExcludedAssertion",
+    "ExclusionReason",
+    "NANOSECONDS_PER_DAY",
+    "REISSUE_FIELDS",
+    "RUN_STATEMENT_PREDICATE_TYPE",
+    "RecordListing",
+    "RunClosePredicate",
+    "RunSettings",
+    "RunStatement",
+    "RunStatementPredicateType",
+    "RunStatementReissueReason",
+    "RunStatementReplacement",
+    "StageStatement",
+    "StatementSubject",
+    "UnitStatement",
+]
+
 
 RunStatementPredicateType = Literal["https://iltero.com/statements/run-close/v1"]
 RUN_STATEMENT_PREDICATE_TYPE: Final[RunStatementPredicateType] = "https://iltero.com/statements/run-close/v1"
@@ -228,48 +248,6 @@ class RunSettings(StrictModel):
         check_one_entry_per_provider(self.expected_cloud_accounts, "the expected cloud accounts")
         check_applied_identities(self.applied_identities)
         return self
-
-
-class VerifiedCiJob(VerifiedSource):
-    """The CI job the server verified held a stage's token: the CI run, repository, commit and pipeline definitions the
-    CI system's identity named, and the job. ``ci_job_id`` is null when the CI system's identity names no job, as some
-    CI instances send none; a job never named is never called verified. It also holds the server's
-    admission of the job's definition by a protected tag, which is the server's decision, not something the identity
-    named.
-
-    ``attempt_started_by`` is who started the CI run's attempt, as the server read the CI system. Every stage of one
-    attempt names one starter, or says the server could not read it. It is never compared with an evaluation input's
-    verified source; a verifier compares it with the approvals the record keeps (``statement.approval_differences``). A
-    named starter is an account of the CI system's namespace (``models.common.accounts``)."""
-
-    ci_job_id: Identifier | None
-    attempt_started_by: CiStarter
-
-    @model_validator(mode="after")
-    def _starter_in_the_ci_systems_namespace(self) -> VerifiedCiJob:
-        check_starter_provider(self.ci_provider, self.attempt_started_by, "a CI job names who started its attempt")
-        return self
-
-
-class ServerReply(StrictModel):
-    """A reply the server issued a stage, by its digest, and when it issued it (which one is the stage's:
-    ``StageStatement``)."""
-
-    digest: Digest
-    issued_at: Timestamp
-
-
-class ServedPartDigests(StrictModel):
-    """The digest of each part the server served a stage that a record keeps a copy of, in the canonical form the
-    record keeps it (``statement.served_part_digest``); null for a part the server did not serve the stage.
-
-    An empty list of served exceptions is served: at the stage its activity applies served exceptions at,
-    ``served_exceptions`` is the digest of the whole served exceptions document, and null at every other stage."""
-
-    approvals: Digest | None
-    commit_review: Digest | None
-    served_exceptions: Digest | None
-    apply_job_details: Digest | None
 
 
 # The part of a stage a record is compared with that is no served part: the CI job the stage's evaluation inputs name,

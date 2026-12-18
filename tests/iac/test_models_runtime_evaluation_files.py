@@ -15,12 +15,11 @@ from iltero_schemas.canonical import canonical_bytes
 from iltero_schemas.change_types import IacRuntimeCheck
 from iltero_schemas.models.common.assertion import ID_MAX_LENGTH
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.event import (
+from iltero_schemas.models.common.event import AssuranceEvent, OpaEvaluator
+from iltero_schemas.models.common.event_reasons import (
     EVALUATOR_UNAVAILABLE_REASON,
     NO_SUBJECT_IN_SCOPE_REASON,
     SUBJECT_UNRESOLVED_REASON,
-    AssuranceEvent,
-    OpaEvaluator,
 )
 from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.numbered_files import (

@@ -19,6 +19,8 @@ from pydantic import Field, model_validator
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Count, Digest
 
+__all__ = ["MAX_REPORTS", "REPORT_MEDIA_TYPES_OF", "ReportFormat", "TestCounts", "TestReport", "TestReports"]
+
 # More test reports than a build is given.
 MAX_REPORTS = 64
 # The report formats a reader exists for: JUnit XML test reports.

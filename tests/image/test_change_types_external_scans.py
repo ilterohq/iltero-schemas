@@ -28,7 +28,7 @@ from iltero_schemas.models.image.external_images import ExternalImageScanRun
 from iltero_schemas.models.image.served_databases import served_by_accepted_scans
 from iltero_schemas.models.image.vulnerability_findings_input import accepted_image_findings
 from iltero_schemas.scanners.common.pin import SCANNER_PIN
-from iltero_schemas.vectors.vector_run_statements import case_kept_files, case_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
 from tests.conftest import VECTORS
 
 SCANNED = "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json"

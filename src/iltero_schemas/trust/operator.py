@@ -34,6 +34,19 @@ from iltero_schemas.trust.keys import (
     trust_file_keys,
 )
 
+__all__ = [
+    "ILTERO_KEY_PREFIX",
+    "ListedIn",
+    "MAX_OPERATOR_NAME_LENGTH",
+    "MAX_OPERATOR_TRUST_FILE_BYTES",
+    "OPERATOR_TRUST_FILE_KIND",
+    "OperatorSigningKeys",
+    "TrustedKey",
+    "parse_operator_signing_keys",
+    "trust_data_digest",
+    "trusted_keys",
+]
+
 OPERATOR_TRUST_FILE_KIND = "OperatorSigningKeys"
 # The largest operator trust file a tool reads: room for about a hundred keys, far more than one server rotates through.
 MAX_OPERATOR_TRUST_FILE_BYTES = 64 * 1024

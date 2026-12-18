@@ -6,6 +6,18 @@ from __future__ import annotations
 
 from typing import Final
 
+__all__ = [
+    "MONTH_LABEL_PATTERN",
+    "RECORD_FILE_NAME",
+    "RUNS_FOLDER",
+    "RUN_LISTS_FOLDER",
+    "UNITS_FOLDER",
+    "USTAR_NAME_BYTES",
+    "USTAR_PREFIX_BYTES",
+    "fits_ustar_name",
+    "is_inside_another",
+]
+
 # The folder of the files the contract defines in an audit package (``iltero_schemas.audit_package.layout``).
 RUNS_FOLDER: Final = "runs"
 # The folder of the run lists of an audit package's months, one file for each month: ``run-lists/<YYYY-MM>.json``.

@@ -37,6 +37,50 @@ from iltero_schemas.models.common.assertion_id import (
 from iltero_schemas.models.common.change_type import IAC_CHANGE_TYPE, IMAGE_RELEASE_TYPE, ChangeTypeName
 from iltero_schemas.models.iac.tool_names import RESOURCE_TYPE_PATTERNS, IacTool
 
+__all__ = [
+    "ASSERTION_TYPE_FOR_TARGET",
+    "AssertionType",
+    "CHANGE_TYPE_MISSING",
+    "COMBINATIONS",
+    "CONTROL_CHARACTERS",
+    "Combination",
+    "DESCRIPTION_MAX_LENGTH",
+    "Evidence",
+    "ID_MAX_LENGTH",
+    "ID_PATTERN",
+    "KIND",
+    "KINDS_MAX",
+    "KIND_MAX_LENGTH",
+    "KindSelector",
+    "Metadata",
+    "NAME_PATTERN",
+    "PROVIDER_MAX_LENGTH",
+    "PROVIDER_PATTERN",
+    "ProcessTarget",
+    "ProviderName",
+    "REMEDIATION_MAX_LENGTH",
+    "RESOURCE_TYPES_MAX",
+    "RESOURCE_TYPE_MAX_LENGTH",
+    "ResourceTarget",
+    "SCOPED_STAGES",
+    "SELECTORS_MAX",
+    "STAGES_WITH_SCANNER_RESULTS",
+    "Spec",
+    "Stage",
+    "TITLE_MAX_LENGTH",
+    "Target",
+    "TargetKind",
+    "TechnicalAssertion",
+    "ToolSelector",
+    "VALID_COMBINATIONS",
+    "VERSION_MAX_LENGTH",
+    "VERSION_PATTERN",
+    "assert_assertion_id",
+    "check_evidence_stages",
+    "check_target",
+    "stage_name",
+]
+
 # The document's kind. Its apiVersion is ``models.common.base.API_VERSION``, which this module cannot import: the base
 # model reads this module's stages and target kinds.
 KIND = "TechnicalAssertion"

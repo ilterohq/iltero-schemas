@@ -31,6 +31,12 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.event import AssuranceEvent
     from iltero_schemas.models.common.kept_files import KeptFiles
 
+__all__ = [
+    "ASSERTION_DOCUMENT_NOT_READABLE",
+    "ASSERTION_NOT_EVALUATED_BY_THE_ACTIVITY",
+    "kept_assertion_applicability_problems",
+]
+
 # What a reader lists for an event whose assertion its activity does not evaluate.
 ASSERTION_NOT_EVALUATED_BY_THE_ACTIVITY = (
     "names an assertion that the record's activity does not evaluate at this stage"

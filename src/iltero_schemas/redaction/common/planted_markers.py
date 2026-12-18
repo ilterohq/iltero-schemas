@@ -14,6 +14,8 @@ from typing import Any, Literal
 from iltero_schemas.redaction.common.apply import REDACTED_KEY, UNKNOWN_KEY, RedactionError
 from iltero_schemas.redaction.common.paths import TreePath, named_path, path_before_credential_key
 
+__all__ = ["CheckedInput", "MARKER_KEYS", "refuse_planted_markers"]
+
 MARKER_KEYS = frozenset({REDACTED_KEY, UNKNOWN_KEY})
 # What a checked input is, as its refusal names it: a tool's plan or its state.
 CheckedInput = Literal["plan", "state"]

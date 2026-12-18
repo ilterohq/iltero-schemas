@@ -22,6 +22,8 @@ from iltero_schemas.redaction.common.planted_markers import refuse_planted_marke
 from iltero_schemas.redaction.common.policy import RedactionPolicy
 from iltero_schemas.redaction.iac.terraform import state_reading
 
+__all__ = ["STATE_KEYS_NOT_READ", "STATE_MARK_READERS", "STATE_SUBJECT", "redact_state", "redacted_state_digest"]
+
 # The reader that gives the marks and anchors of each IaC tool's state.
 STATE_MARK_READERS: Mapping[IacTool, Callable[[Any], Reading]] = MappingProxyType({"terraform": state_reading})
 # The top-level keys of each tool's state its reader never reads, dropped before redaction; the digest leaves them out

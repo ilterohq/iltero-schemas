@@ -8,6 +8,17 @@ import re
 from datetime import datetime, timedelta
 from typing import Any
 
+__all__ = [
+    "SHA256_HEX",
+    "WAITING_PERIOD",
+    "check_waiting_period",
+    "pin_time",
+    "require_count",
+    "require_exact_keys",
+    "require_sha256",
+    "require_text",
+]
+
 SHA256_HEX = re.compile(r"[0-9a-f]{64}")
 # How long a release must have been published before it is pinned, to the second: a release that is broken or
 # compromised has time to be found first. A release of the Open Policy Agent or of a signed program that is pinned
@@ -18,28 +29,28 @@ WAITING_PERIOD = timedelta(days=14)
 _PIN_TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?Z")
 
 
-def keys(raw: Any, expected: frozenset[str], where: str) -> dict[str, Any]:
+def require_exact_keys(raw: Any, expected: frozenset[str], where: str) -> dict[str, Any]:
     """``raw`` as an object that holds exactly the keys ``expected``; ``ValueError`` otherwise."""
     if not isinstance(raw, dict) or set(raw) != expected:
         raise ValueError(f"PIN.json: {where} holds exactly {sorted(expected)}")
     return raw
 
 
-def sha256(value: str, where: str) -> str:
+def require_sha256(value: str, where: str) -> str:
     """``value`` when it is 64 lowercase hex characters."""
     if not isinstance(value, str) or not SHA256_HEX.fullmatch(value):
         raise ValueError(f"PIN.json: {where} is not 64 lowercase hex characters")
     return value
 
 
-def text(value: Any, where: str) -> str:
+def require_text(value: Any, where: str) -> str:
     """``value`` when it is a string that is not empty."""
     if not isinstance(value, str) or not value:
         raise ValueError(f"PIN.json: {where} is a string, not empty")
     return value
 
 
-def count(value: Any, where: str) -> int:
+def require_count(value: Any, where: str) -> int:
     """``value`` when it is a whole number that is not negative."""
     if isinstance(value, bool) or not isinstance(value, int) or value < 0:
         raise ValueError(f"PIN.json: {where} is a whole number, not negative")
@@ -53,7 +64,7 @@ def pin_time(value: Any, where: str) -> datetime:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-def waited(earliest: Any, pinned_at: datetime, reason: str | None, where: str) -> None:
+def check_waiting_period(earliest: Any, pinned_at: datetime, reason: str | None, where: str) -> None:
     """Refuse a time ``earliest`` less than ``WAITING_PERIOD`` before ``pinned_at``, unless a reason is recorded."""
     published = pin_time(earliest, where)
     if reason is None and published + WAITING_PERIOD > pinned_at:

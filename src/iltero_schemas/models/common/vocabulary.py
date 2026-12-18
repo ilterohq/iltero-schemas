@@ -9,5 +9,7 @@ from __future__ import annotations
 
 from typing import Final
 
+__all__ = ["SCHEME_UNIT"]
+
 # A deployment named by its Iltero unit: the part of a project that is planned and applied as one.
 SCHEME_UNIT: Final = "iltero_unit"

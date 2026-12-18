@@ -39,6 +39,17 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.run_statement import ExceptionsApprovedByTheRunStarter
     from iltero_schemas.models.common.verification_states import VerificationState
 
+__all__ = [
+    "ACCEPTANCE_APPROVED_BY_RUN_STARTER",
+    "ACCEPTANCE_APPROVER_NOT_LINKED_TO_RUN_STARTER",
+    "APPROVED_BY_RUN_STARTER",
+    "APPROVER_NOT_LINKED_TO_RUN_STARTER",
+    "NO_PINS_HELD",
+    "SERVED_EXCEPTION_RELIED_ON",
+    "exception_results",
+    "scanner_reports_result",
+]
+
 # What a reader of the record and its kept files cannot confirm about an exception the server served.
 SERVED_EXCEPTION_RELIED_ON = (
     "the kept copy gives each failure the record names as excepted; only the server that opened the run confirms that "

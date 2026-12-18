@@ -54,7 +54,26 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.scanners import ScannerRequirements
     from iltero_schemas.models.common.served_exceptions import ExceptedFailure
 
-# Every status, the one that wins first.
+__all__ = [
+    "CANCELLED_BY_AN_UNMET_SCANNER_REQUIREMENT",
+    "COMBINING_ORDER",
+    "CombinedVerdict",
+    "DECIDED_BESIDE_AN_EXCEPTED_FAILURE",
+    "Evaluated",
+    "NO_DECISION_STATUSES",
+    "SCANNER_REQUIREMENT_GAP_REASONS",
+    "combined_verdict",
+    "evaluator_did_not_decide_counts",
+    "evaluator_did_not_decide_gaps",
+    "excepted_failure_count",
+    "no_decision_reason_counts",
+    "stage_scanner_requirements",
+    "stage_verdicts",
+    "unmet_scanner_requirement",
+]
+
+# Every status, in the order verdicts are combined: of the statuses the evaluators gave, the one earliest in this list
+# is the combined status.
 COMBINING_ORDER: tuple[Status, ...] = ("fail", "unknown", "pass", "not_applicable", "error", "not_evaluated")
 # The decisions a scanner requirement's gap cancels.
 CANCELLED_BY_AN_UNMET_SCANNER_REQUIREMENT: frozenset[Status] = frozenset({"pass", "not_applicable"})

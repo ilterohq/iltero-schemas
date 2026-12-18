@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+__all__ = ["now_rfc3339_milliseconds", "rfc3339_milliseconds"]
+
 
 def rfc3339_milliseconds(moment: datetime) -> str:
     """``moment`` in UTC with three fractional digits; a naive value is refused."""

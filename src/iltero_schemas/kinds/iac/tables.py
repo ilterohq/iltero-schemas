@@ -15,6 +15,8 @@ from types import MappingProxyType
 
 from iltero_schemas.models.iac.tool_names import IacTool
 
+__all__ = ["TOOL_KINDS", "kind_of"]
+
 _TOOLS: tuple[IacTool, ...] = ("terraform",)
 
 

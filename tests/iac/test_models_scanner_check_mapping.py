@@ -16,7 +16,8 @@ from iltero_schemas.assertions.paths import NOT_DECIDED_BY_SCANNERS, SHIPPED_DOC
 from iltero_schemas.ast.document import DocumentError, load_document
 from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.assertion import Stage, TechnicalAssertion
-from iltero_schemas.models.common.event import POLICY_STATUSES, Evaluation
+from iltero_schemas.models.common.event import Evaluation
+from iltero_schemas.models.common.event_reasons import POLICY_STATUSES
 from iltero_schemas.models.iac.scanner_check_mapping import (
     MAX_ASSERTION_MAPPINGS,
     MAX_RULE_IDS,

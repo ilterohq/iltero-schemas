@@ -9,6 +9,13 @@ from __future__ import annotations
 
 from iltero_schemas.models.common.sent_documents import SentDocumentLimits
 
+__all__ = [
+    "KEPT_SCANNER_REPORT_LIMITS",
+    "PACKAGE_COUNTS_LIMITS",
+    "PLATFORM_MANIFEST_LIMITS",
+    "TRIVY_DATABASE_METADATA_LIMITS",
+]
+
 # A kept scanner report (``ImageScannerReport``). Measured on that image: Trivy's kept report is 980,636 bytes and
 # 43,008 values, Grype's 1,265,903 bytes and 49,078 values, as the reader counts them.
 KEPT_SCANNER_REPORT_LIMITS = SentDocumentLimits(max_bytes=6 * 1024 * 1024, max_values=200_000)

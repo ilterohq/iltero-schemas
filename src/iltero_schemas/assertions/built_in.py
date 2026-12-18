@@ -20,6 +20,8 @@ from iltero_schemas.ast.nodes import Assertion
 from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.compiler import compile
 
+__all__ = ["BUILT_INS", "SHIPPED_ASSERTIONS", "ShippedAssertion"]
+
 
 @dataclass(frozen=True)
 class ShippedAssertion:

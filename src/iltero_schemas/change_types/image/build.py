@@ -75,6 +75,19 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.stated_scan_settings import StatedScanSettings
     from iltero_schemas.models.common.verification_states import VerificationState
 
+__all__ = [
+    "AttestationRef",
+    "BuildCommit",
+    "IMAGE_BUILD",
+    "ImageBuild",
+    "ImageRef",
+    "ReportRef",
+    "TagResolution",
+    "check_attestation_outcome",
+    "check_build_metadata",
+    "reports_named_by_the_build",
+]
+
 
 class TagResolution(StrictModel):
     """The tag the pipeline gave, and where the record's link from it to the digest came from.

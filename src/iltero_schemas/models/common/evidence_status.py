@@ -16,6 +16,35 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.base import StageValue, StrictModel
 from iltero_schemas.models.common.fields import plain_text
 
+__all__ = [
+    "DETAIL_MAX_LENGTH",
+    "EVALUATOR_ERROR_REASON",
+    "EXCLUDED_IDENTITY_REASON",
+    "EvidenceStatus",
+    "GAP_REASON_PRECEDENCE",
+    "GapReason",
+    "GapReasonValue",
+    "MAX_GAP_REASONS",
+    "NOT_IN_THE_READING_REASON",
+    "NO_ASSERTION_DETAIL",
+    "NO_ASSERTION_REASON",
+    "NO_RESOURCE_DETAIL",
+    "NO_RESOURCE_KINDS_DETAIL",
+    "NO_RESOURCE_KINDS_REASON",
+    "NO_RESOURCE_REASON",
+    "OPEN_CHECKS_REASON",
+    "PLAN_REASON",
+    "READ_BEFORE_THE_APPLIED_IDENTITIES_REASON",
+    "REQUIRED_CHECKS_REASON",
+    "STAGE_NOT_REPORTED_REASON",
+    "STATE_DETAIL",
+    "STATE_REASON",
+    "SUBSTITUTED_REASON",
+    "UNREVIEWED_DETAIL",
+    "UNREVIEWED_SOURCE_REASON",
+    "evidence_status",
+]
+
 # Long enough for a stage name and a sentence about what stopped it.
 DETAIL_MAX_LENGTH = 1024
 
@@ -117,14 +146,14 @@ class GapReason(StrictModel):
     detail: Annotated[str, Field(min_length=1, max_length=DETAIL_MAX_LENGTH), AfterValidator(plain_text)]
 
 
-def gap_order(gap: GapReason) -> int:
+def _gap_order(gap: GapReason) -> int:
     """Where ``gap`` comes among the reasons of one status: by its reason's place in ``GAP_REASON_PRECEDENCE``."""
     return GAP_REASON_PRECEDENCE.index(gap.reason)
 
 
-def sorted_gaps(gaps: Iterable[GapReason]) -> list[GapReason]:
+def _sorted_gaps(gaps: Iterable[GapReason]) -> list[GapReason]:
     """``gaps`` in the order a status lists them: by reason, and in the order given for one reason (stage order)."""
-    return sorted(gaps, key=gap_order)
+    return sorted(gaps, key=_gap_order)
 
 
 class EvidenceStatus(StrictModel):
@@ -139,7 +168,7 @@ class EvidenceStatus(StrictModel):
     def _one_meaning(self) -> EvidenceStatus:
         if (self.value == "has_gaps") != bool(self.reasons):
             raise ValueError("the evidence has gaps exactly when the status lists a reason")
-        if [gap_order(gap) for gap in self.reasons] != sorted(gap_order(gap) for gap in self.reasons):
+        if [_gap_order(gap) for gap in self.reasons] != sorted(_gap_order(gap) for gap in self.reasons):
             raise ValueError("the reasons are in the order of GAP_REASON_PRECEDENCE")
         keys = [(gap.reason, gap.stage) for gap in self.reasons]
         if len(set(keys)) != len(keys):
@@ -154,5 +183,5 @@ class EvidenceStatus(StrictModel):
 
 def evidence_status(gaps: Iterable[GapReason]) -> EvidenceStatus:
     """The status that lists ``gaps``, sorted: whole when there is none."""
-    ordered = sorted_gaps(gaps)
+    ordered = _sorted_gaps(gaps)
     return EvidenceStatus(value="has_gaps" if ordered else "whole", reasons=ordered)

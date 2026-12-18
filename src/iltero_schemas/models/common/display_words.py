@@ -20,6 +20,42 @@ from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.fields import plain_text
 from iltero_schemas.models.common.verification_states import VerificationState
 
+__all__ = [
+    "AlwaysShown",
+    "AssertionOriginWords",
+    "AuditPackageWords",
+    "DISPLAY_ONLY_AGE_LIMIT_KEYS",
+    "DisplayWords",
+    "ExternalImageScanNotes",
+    "Icon",
+    "MAX_TEXT_LENGTH",
+    "MAX_WORD_LENGTH",
+    "NOT_SHOWN_SOURCE",
+    "NotAllFindingsListedNotes",
+    "Notes",
+    "PLACEHOLDER",
+    "PLACEHOLDER_NAME",
+    "PROCESS_OUTCOME_REASONS",
+    "PlaceholderWords",
+    "ProcessOutcome",
+    "ProcessOutcomeWords",
+    "PropertyResultWords",
+    "PropertyWords",
+    "ReasonGroup",
+    "RunListWords",
+    "ScanNamesAnotherImageNotes",
+    "ShortText",
+    "StatusReason",
+    "THIS_RUN_SOURCE",
+    "Text",
+    "Tone",
+    "TrustLevelWords",
+    "VULNERABILITY_DATABASE_CHANGED_DURING_SCAN",
+    "VerdictWords",
+    "VulnerabilityDatabaseAgeNotes",
+    "Word",
+]
+
 # A placeholder is a name in braces, in lower case with underscores, such as ``{approver}``.
 PLACEHOLDER_NAME = "[a-z][a-z0-9_]*"
 PLACEHOLDER = re.compile(rf"\{{({PLACEHOLDER_NAME})\}}")

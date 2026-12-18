@@ -27,6 +27,21 @@ from iltero_schemas.models.iac.tools.terraform import (
     check_deposed,
 )
 
+__all__ = [
+    "ApplyToolData",
+    "DEPOSED_KEY_PATTERNS",
+    "IdentityToolData",
+    "KEPT_PLANNED_RESOURCE_READERS",
+    "PLANNED_RESOURCE_READERS",
+    "PLAN_NAMING",
+    "PlanNaming",
+    "RelatedToolData",
+    "ResourceToolData",
+    "ToolKeyed",
+    "check_identity_against_apply",
+    "check_tool_data",
+]
+
 # What only the tool that planned a resource says about it.
 ResourceToolData = TerraformResourceData
 # What only that tool says about a resource that refers to it.

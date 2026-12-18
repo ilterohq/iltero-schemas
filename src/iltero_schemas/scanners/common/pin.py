@@ -35,6 +35,16 @@ from iltero_schemas.models.common.scanners import INSTALLED_AS_PYTHON_PACKAGES, 
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.scanners.common.python_packages import PythonPackageRelease, parse_python_package_release
 
+__all__ = [
+    "ARCHIVE_FORMATS",
+    "ReleaseSignature",
+    "SCANNER_PIN",
+    "ScannerPin",
+    "SignedProgram",
+    "SignedProgramRelease",
+    "parse_scanner_pin",
+]
+
 _COMMIT = re.compile(r"[0-9a-f]{40}")
 _NUMERIC_ID = re.compile(r"[1-9][0-9]*")
 # The archive formats a signed program's release ships its programs in.
@@ -191,8 +201,10 @@ def _checksums(data: bytes, name: str) -> dict[str, str]:
 
 
 def _signature(raw: Any, release_commit: str, read: Callable[[str], bytes], where: str) -> ReleaseSignature:
-    raw = pin_values.keys(raw, _SIGNATURE_KEYS, where)
-    texts = {key: pin_values.text(raw[key], f"{where}.{key}") for key in _SIGNATURE_KEYS - {"transparency_log_index"}}
+    raw = pin_values.require_exact_keys(raw, _SIGNATURE_KEYS, where)
+    texts = {
+        key: pin_values.require_text(raw[key], f"{where}.{key}") for key in _SIGNATURE_KEYS - {"transparency_log_index"}
+    }
     for key in ("source_repository_id", "source_repository_owner_id"):
         if not _NUMERIC_ID.fullmatch(texts[key]):
             raise ValueError(f"PIN.json: {where}.{key} is the numeric id the certificate states")
@@ -208,7 +220,7 @@ def _signature(raw: Any, release_commit: str, read: Callable[[str], bytes], wher
         raise ValueError(
             f"PIN.json: {where}: the certificate identity is a workflow of the source repository at the source ref"
         )
-    log_index = pin_values.count(raw["transparency_log_index"], f"{where}.transparency_log_index")
+    log_index = pin_values.require_count(raw["transparency_log_index"], f"{where}.transparency_log_index")
     try:
         bundle = strict_json(read(texts["bundle_file"]), texts["bundle_file"])
         bundle_log_index = int(bundle["verificationMaterial"]["tlogEntries"][0]["logIndex"])
@@ -223,17 +235,19 @@ def _signature(raw: Any, release_commit: str, read: Callable[[str], bytes], wher
 
 def _signed_program_release(tool: str, raw: Any, read: Callable[[str], bytes]) -> SignedProgramRelease:
     where = f"programs.{tool}"
-    raw = pin_values.keys(raw, _RELEASE_KEYS, where)
+    raw = pin_values.require_exact_keys(raw, _RELEASE_KEYS, where)
     release_commit = raw["release_commit"]
     if not isinstance(release_commit, str) or not _COMMIT.fullmatch(release_commit):
         raise ValueError(f"PIN.json: {where}.release_commit is a commit id, 40 lowercase hex characters")
-    signed = _checksums(read(pin_values.text(raw["checksums_file"], f"{where}.checksums_file")), raw["checksums_file"])
+    signed = _checksums(
+        read(pin_values.require_text(raw["checksums_file"], f"{where}.checksums_file")), raw["checksums_file"]
+    )
     if not isinstance(raw["platforms"], dict) or not raw["platforms"]:
         raise ValueError(f"PIN.json: {where}.platforms names the program of at least one platform")
     platforms = {}
     for platform, entry in raw["platforms"].items():
         at = f"{where}.platforms.{platform}"
-        entry = pin_values.keys(entry, _PLATFORM_KEYS, at)
+        entry = pin_values.require_exact_keys(entry, _PLATFORM_KEYS, at)
         if entry["archive_format"] not in ARCHIVE_FORMATS:
             raise ValueError(f"PIN.json: {at}.archive_format is not one of {sorted(ARCHIVE_FORMATS)}")
         if signed.get(entry["archive"]) != entry["archive_sha256"]:
@@ -242,25 +256,25 @@ def _signed_program_release(tool: str, raw: Any, read: Callable[[str], bytes]) -
             platform=platform,
             archive=entry["archive"],
             archive_format=entry["archive_format"],
-            archive_sha256=pin_values.sha256(entry["archive_sha256"], f"{at}.archive_sha256"),
-            archive_size_bytes=pin_values.count(entry["archive_size_bytes"], f"{at}.archive_size_bytes"),
-            program=pin_values.text(entry["program"], f"{at}.program"),
-            program_sha256=pin_values.sha256(entry["program_sha256"], f"{at}.program_sha256"),
-            program_size_bytes=pin_values.count(entry["program_size_bytes"], f"{at}.program_size_bytes"),
+            archive_sha256=pin_values.require_sha256(entry["archive_sha256"], f"{at}.archive_sha256"),
+            archive_size_bytes=pin_values.require_count(entry["archive_size_bytes"], f"{at}.archive_size_bytes"),
+            program=pin_values.require_text(entry["program"], f"{at}.program"),
+            program_sha256=pin_values.require_sha256(entry["program_sha256"], f"{at}.program_sha256"),
+            program_size_bytes=pin_values.require_count(entry["program_size_bytes"], f"{at}.program_size_bytes"),
         )
     reason = raw["pinned_early_reason"]
     if reason is not None:
-        reason = pin_values.text(reason, f"{where}.pinned_early_reason")
+        reason = pin_values.require_text(reason, f"{where}.pinned_early_reason")
     pinned_at = pin_values.pin_time(raw["pinned_at"], f"{where}.pinned_at")
-    pin_values.waited(raw["published_at"], pinned_at, reason, f"{where}.published_at")
+    pin_values.check_waiting_period(raw["published_at"], pinned_at, reason, f"{where}.published_at")
     return SignedProgramRelease(
-        version=pin_values.text(raw["version"], f"{where}.version"),
-        release_tag=pin_values.text(raw["release_tag"], f"{where}.release_tag"),
+        version=pin_values.require_text(raw["version"], f"{where}.version"),
+        release_tag=pin_values.require_text(raw["release_tag"], f"{where}.release_tag"),
         release_commit=release_commit,
         published_at=raw["published_at"],
         pinned_at=raw["pinned_at"],
         pinned_early_reason=reason,
-        download_url=pin_values.text(raw["download_url"], f"{where}.download_url"),
+        download_url=pin_values.require_text(raw["download_url"], f"{where}.download_url"),
         checksums_file=raw["checksums_file"],
         signature=_signature(raw["signature"], release_commit, read, f"{where}.signature"),
         platforms=MappingProxyType(platforms),
@@ -274,7 +288,7 @@ def parse_scanner_pin(raw: Any, read: Callable[[str], bytes]) -> ScannerPin:
     The pin may hold a release of any scanner some change type may name (``models.common.scanners.SCANNER_TOOLS``)
     and of no other; which scanners it must hold is the scanner pin's coverage (``models.common.pinned_scanner``).
     """
-    raw = pin_values.keys(raw, frozenset({_PROGRAMS, _PYTHON_PACKAGES}), "the pin")
+    raw = pin_values.require_exact_keys(raw, frozenset({_PROGRAMS, _PYTHON_PACKAGES}), "the pin")
     for key in (_PROGRAMS, _PYTHON_PACKAGES):
         if not isinstance(raw[key], dict):
             raise ValueError(f"PIN.json: {key} holds one release by scanner")

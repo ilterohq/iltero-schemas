@@ -25,7 +25,8 @@ from iltero_schemas.canonical import digest_of
 from iltero_schemas.change_types import ACTIVITIES
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.vectors.vector_accepted_records import CONTRACT_VERSION
-from iltero_schemas.vectors.vector_run_statements import case_record, days_after
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
+from iltero_schemas.vectors.vector_run_statements import days_after
 
 POST_VERIFY = "iac/tracked_run_post_verify.json"
 SCANNED = "iac/tracked_run_scanned_with_the_served_mapping.json"

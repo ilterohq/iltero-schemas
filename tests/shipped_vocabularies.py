@@ -61,9 +61,9 @@ NOT_PINNED: Final[dict[str, str]] = {
 # The lists the code holds as tables of open strings, or a constant a consumer keeps, named by module and name.
 # A constant holding a single string is one value of its own list.
 NAMED: Final = (
-    ("iltero_schemas.models.common.event", "STATUS_REASONS"),
-    ("iltero_schemas.models.common.event", "EVALUATOR_FAULT_REASONS"),
-    ("iltero_schemas.models.common.event", "NO_EVALUATOR_REASONS"),
+    ("iltero_schemas.models.common.event_reasons", "STATUS_REASONS"),
+    ("iltero_schemas.models.common.event_reasons", "EVALUATOR_FAULT_REASONS"),
+    ("iltero_schemas.models.common.event_reasons", "NO_EVALUATOR_REASONS"),
     ("iltero_schemas.models.common.report_trust", "NO_STATEMENT_REASONS"),
     ("iltero_schemas.models.common.report_trust", "WITH_A_PROBLEM_REASONS"),
     ("iltero_schemas.models.image.vulnerability_markers", "VULNERABILITY_SCAN_REASONS"),
@@ -112,13 +112,14 @@ FREE_TEXT: Final = "free text"
 SERVER_CODE: Final = "a code the server gives"
 TOOL_VALUE: Final = "a value the infrastructure tool gives"
 _MODELS: Final = "iltero_schemas.models"
+_STATUS_REASONS_KEY: Final = f"{_MODELS}.common.event_reasons.STATUS_REASONS"
 OPEN_REASON_FIELDS: Final[dict[str, str]] = {
-    f"{_MODELS}.common.car.Execution.reason": f"{_MODELS}.common.event.NO_EVALUATOR_REASONS",
+    f"{_MODELS}.common.car.Execution.reason": f"{_MODELS}.common.event_reasons.NO_EVALUATOR_REASONS",
     f"{_MODELS}.common.commit_review.ReviewStartingPoint.reason": FREE_TEXT,
     f"{_MODELS}.common.coverage.Truncated.reason": SINGLE_REASONS_KEY,
-    f"{_MODELS}.common.coverage_gaps.EvaluatorDidNotDecideGap.reason": f"{_MODELS}.common.event.STATUS_REASONS",
+    f"{_MODELS}.common.coverage_gaps.EvaluatorDidNotDecideGap.reason": _STATUS_REASONS_KEY,
     f"{_MODELS}.common.event.Evaluation.policy_reason": FREE_TEXT,
-    f"{_MODELS}.common.event.Evaluation.status_reason": f"{_MODELS}.common.event.STATUS_REASONS",
+    f"{_MODELS}.common.event.Evaluation.status_reason": _STATUS_REASONS_KEY,
     f"{_MODELS}.common.evidence_status.EvidenceStatus.reasons": f"{_MODELS}.common.evidence_status.GapReasonValue",
     f"{_MODELS}.common.redaction.ExemptPathRule.reason": FREE_TEXT,
     f"{_MODELS}.common.redaction.ExemptedPath.reason": FREE_TEXT,
@@ -130,8 +131,8 @@ OPEN_REASON_FIELDS: Final[dict[str, str]] = {
     f"{_MODELS}.image.external_images.AcceptedExternalImage.reason": FREE_TEXT,
     f"{_MODELS}.common.served_exceptions.ServedException.reason": FREE_TEXT,
     f"{_MODELS}.iac.local_exceptions.LocalException.reason": FREE_TEXT,
-    f"{_MODELS}.iac.runtime_check_rows.RuntimeOutcome.status_reason": f"{_MODELS}.common.event.STATUS_REASONS",
-    f"{_MODELS}.iac.runtime_evaluation_files.RuntimeEvaluation.status_reason": f"{_MODELS}.common.event.STATUS_REASONS",
+    f"{_MODELS}.iac.runtime_check_rows.RuntimeOutcome.status_reason": _STATUS_REASONS_KEY,
+    f"{_MODELS}.iac.runtime_evaluation_files.RuntimeEvaluation.status_reason": _STATUS_REASONS_KEY,
     f"{_MODELS}.iac.tools.terraform.TerraformResourceData.action_reason": TOOL_VALUE,
 }
 

@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+__all__ = ["strict_json"]
+
 
 def strict_json(data: bytes, what: str) -> Any:
     """The JSON document in ``data``: UTF-8 with no byte order mark, each key once, and no constant such as NaN.

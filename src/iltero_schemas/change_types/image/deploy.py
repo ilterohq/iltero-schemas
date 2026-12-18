@@ -47,7 +47,7 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.change_type import IMAGE_DEPLOY_ACTIVITY, IMAGE_RELEASE_TYPE
 from iltero_schemas.models.common.checked_content import CheckedImage, checked_image
-from iltero_schemas.models.common.event import EVALUATOR_FAULT_REASONS
+from iltero_schemas.models.common.event_reasons import EVALUATOR_FAULT_REASONS
 from iltero_schemas.models.common.fields import Digest
 from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
 from iltero_schemas.models.image.deploy import (
@@ -72,6 +72,7 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.verification_states import VerificationState
     from iltero_schemas.models.image.vulnerability_exceptions import ExceptedFindingsFailure
 
+__all__ = ["ACCEPTANCE_CHECK_IDS", "IMAGE_DEPLOY", "ImageDeploy", "platform_digests_of", "running_image_status"]
 
 # The two built-in checks of how the environment accepted the image: a build Iltero recorded, or an external image
 # accepted by its digest. In a run the server opened, exactly one applies.

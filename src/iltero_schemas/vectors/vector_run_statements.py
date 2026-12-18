@@ -18,7 +18,7 @@ it.
 would sign it: the CI job the served verified source names and a server reply for each stage served reply
 (``server_reply``), with stand-ins for what only that server knows: the rest of its CI job, its environment policy, the
 reply it issued, its retention rule, and the records each stage before the record's latest accepted
-(``earlier_record_digest``), since the vectors keep only each run's final record. The settings name the required
+(``_earlier_record_digest``), since the vectors keep only each run's final record. The settings name the required
 assertions of each expected stage the record never reached as those its served bundle holds that the run's activity
 evaluates at that stage, less the ones its first stage excludes, or the empty set
 (``NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS``) where the record names no served bundle or its run was opened by the tool;
@@ -47,25 +47,21 @@ from typing import Any
 from pydantic import ValidationError
 
 from iltero_schemas.canonical.common.assertion_set import required_assertion_digest
-from iltero_schemas.canonical.common.encoding import canonical_bytes, digest, digest_of
+from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
 from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.change_types.image.scan import ExternalImageScan
-from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_OF
 from iltero_schemas.models.common.evaluation_batches import is_decided_again, policy_results_when_decided_again
 from iltero_schemas.models.common.fields import RUN_STAGES, parse_timestamp
-from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.profiles.stage import SERVER_HELD_PARTS
 from iltero_schemas.scanners.common.pin_digest import SCANNER_PIN_DIGEST
 from iltero_schemas.statement.differences import kept_served_parts
 from iltero_schemas.trust import SigningKey, parse_signing_keys
-from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.paths import VECTORS
-from iltero_schemas.vectors.plans import set_pointer
-from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_sample_runs import (
     CI_JOB_IDS_BY_RUN,
     CI_JOB_REPOSITORIES,
@@ -77,6 +73,37 @@ from iltero_schemas.vectors.vector_sample_runs import (
 )
 from iltero_schemas.vectors.vector_scan_settings import served_scan_settings
 from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER, vector_signing_keys
+
+__all__ = [
+    "ANOTHER_ORGANIZATION_ID",
+    "ATTEMPT_STARTER",
+    "AUDIT_PACKAGE_KEY_ID",
+    "CITATION",
+    "CI_JOB",
+    "CI_JOB_DEFINITION",
+    "MACHINE_USERS",
+    "NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS",
+    "OPERATOR_RUN_STATEMENT_KEY_ID",
+    "OPERATOR_SERVER",
+    "PACKAGED_RECORD",
+    "RECORDS",
+    "RETENTION_DAYS",
+    "RUN_STARTER",
+    "RUN_STATEMENT_KEYS_FILE",
+    "RUN_STATEMENT_KEY_ID",
+    "SECOND_SUCCESSOR_RUN_STATEMENT_KEY_ID",
+    "SUCCESSOR_AUDIT_PACKAGE_KEY_ID",
+    "SUCCESSOR_RUN_STATEMENT_KEY_ID",
+    "UNPACKAGED_RECORD",
+    "VECTOR_ORGANIZATION_ID",
+    "VERIFIED_CI_FIELDS",
+    "days_after",
+    "run_statement_vector_keys",
+    "server_reply",
+    "tracked_records",
+    "vector_run_statement_predicate",
+]
+
 
 # The organization every vector run belongs to, and another one, for the cases of a run or a package of another
 # organization.
@@ -161,62 +188,6 @@ def run_statement_vector_keys() -> dict[str, SigningKey]:
     }
 
 
-def _case_record_and_files(case: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, bytes]]:
-    """The document of the record ``case["record"]`` names, with each JSON Pointer of ``case["record_set"]`` and, in the
-    copy of the exceptions the server served that the record kept, of ``case["served_exceptions_set"]`` (when given)
-    set, and the files the changed record kept, by path. Only the first stage that names served exceptions changes its
-    copy; ``ValueError`` when no stage names any."""
-    document = json.loads((RECORDS / case["record"]).read_bytes())
-    for pointer, value in case.get("record_set", {}).items():
-        set_pointer(document, pointer, value)
-    files = dict(kept_files_of(case["record"]))
-    changes = case.get("served_exceptions_set", {})
-    if changes:
-        used = next(
-            (stage["served_exceptions"] for stage in document["stages"].values() if stage.get("served_exceptions")),
-            None,
-        )
-        if used is None:
-            raise ValueError(f"{case['record']} names no served exceptions for the case to change")
-        copy = json.loads(files[used["copy_path"]])
-        for pointer, value in changes.items():
-            set_pointer(copy, pointer, value)
-        data = canonical_bytes(copy)
-        for ref in document["evidence_refs"]:
-            if ref["digest"] == used["digest"]:
-                ref.update(digest=digest(data), size_bytes=len(data))
-        used["digest"] = digest(data)
-        files[used["copy_path"]] = data
-    return document, files
-
-
-def case_record(case: Mapping[str, Any]) -> CAR:
-    """The record ``case["record"]`` names, with each JSON Pointer of ``case["record_set"]`` (when given) set first, and
-    its served exceptions changed by ``case["served_exceptions_set"]`` (which the record's own checks accept); a record
-    changed by ``record_set`` is read without its integrity checks, which compare values the change does not touch, and
-    so is the packaged record, which cites the package's
-    paths."""
-    document, _files = _case_record_and_files(case)
-    changed = "record_set" in case
-    return CAR.model_validate(
-        document, context={SKIP_INTEGRITY_CHECKS: True} if changed or case["record"] == PACKAGED_RECORD else None
-    )
-
-
-def case_inputs(case: Mapping[str, Any]) -> dict[str, bytes]:
-    """The files the record ``case["record"]`` names kept, as the case changes them, by the digest its register names
-    each by: what a statement is made from."""
-    document, files = _case_record_and_files(case)
-    return {ref["digest"]: files[ref["path"]] for ref in document["evidence_refs"] if ref["path"] in files}
-
-
-def case_kept_files(case: Mapping[str, Any]) -> KeptFiles:
-    """The files a reader gives the checks of the record ``case["record"]`` names, as the case changes them: what
-    ``compare_record`` reads the stages' inputs and served exceptions from."""
-    document, files = _case_record_and_files(case)
-    return reader_kept_files(document, files)
-
-
 def days_after(timestamp: str, days: int) -> str:
     """The ``Timestamp`` ``days`` whole days after ``timestamp``, its fraction of a second kept as written."""
     whole, dot, fraction = timestamp.removesuffix("Z").partition(".")
@@ -224,7 +195,7 @@ def days_after(timestamp: str, days: int) -> str:
     return f"{later.strftime('%Y-%m-%dT%H:%M:%S')}{dot}{fraction}Z"
 
 
-def earlier_record_digest(car: CAR, stage: str) -> str:
+def _earlier_record_digest(car: CAR, stage: str) -> str:
     """The stand-in digest of the record the upload of ``stage`` made, for a stage before the record's latest: the
     vectors keep only the final record of each run."""
     return digest_of({"run": car.run.id, "unit": car.unit, "stage": stage, "record": "uploaded at this stage"})
@@ -308,7 +279,7 @@ def _stage(car: CAR, record_digest: str, name: str, kept: Mapping[str, bytes], *
         "served_parts": kept_served_parts(stage).model_dump(mode="json"),
         "accepted_records": [
             {
-                "digest": record_digest if latest else earlier_record_digest(car, name),
+                "digest": record_digest if latest else _earlier_record_digest(car, name),
                 "counts": True,
                 "contract_version": stage.compiler.contract_version,
                 "policy_results_decided_again": _decided_again(car, name, latest=latest),

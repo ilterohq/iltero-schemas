@@ -59,6 +59,39 @@ from iltero_schemas.models.iac.scanner_tools import IAC_SCANNER_TOOLS, IacScanne
 from iltero_schemas.models.image.attestation import ProvenancePredicateType
 from iltero_schemas.profiles import reads_checked_content
 
+__all__ = [
+    "Approval",
+    "ApprovalMethod",
+    "ApprovalSubject",
+    "Approvals",
+    "AttestationCheck",
+    "AttestationNotSent",
+    "AttestationOutcome",
+    "AttestationRefusal",
+    "AttestationVerifier",
+    "CertificateValue",
+    "ChangeSubject",
+    "CiRunSource",
+    "ENGINES",
+    "EarlierEvaluation",
+    "Engine",
+    "EvaluatedSubject",
+    "Evaluations",
+    "Independence",
+    "MAX_ROLES",
+    "MAX_SERVED_ITEMS",
+    "RefusedAttestation",
+    "Result",
+    "RunSubject",
+    "RunnerEnvironment",
+    "TEXT_MAX_LENGTH",
+    "Text",
+    "TransparencyLogEntry",
+    "TrustRoot",
+    "VerifiedAttestation",
+    "VerifiedSource",
+]
+
 # The most items of each kind one server reply carries: more than one stage needs.
 MAX_SERVED_ITEMS = 256
 MAX_ROLES = 32

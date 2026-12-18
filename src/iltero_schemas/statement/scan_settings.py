@@ -46,6 +46,15 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.run_statement import RunSettings, StageStatement
     from iltero_schemas.models.image.deploy import AcceptedImageScans
 
+__all__ = [
+    "Difference",
+    "REPORT_AFTER_THE_RUN_ENDED",
+    "REPORT_BEFORE_THE_TOKEN",
+    "scan_settings_differences",
+    "scanner_report_after_the_run_ended",
+    "scanner_report_before_the_token",
+]
+
 # A difference: its code and its sentence.
 Difference = tuple[str, str]
 REPORT_BEFORE_THE_TOKEN = (

@@ -20,6 +20,18 @@ from iltero_schemas.models.common.fields import Address, Digest, Timestamp, Unit
 from iltero_schemas.models.common.size_limits import MAX_RESOURCES, MEBIBYTE
 from iltero_schemas.models.common.units_file import MAX_UNITS
 
+__all__ = [
+    "AppliedIdentities",
+    "AppliedIdentitiesList",
+    "MAX_APPLIED_IDENTITIES_BYTES",
+    "MAX_APPLIED_IDENTITIES_CHARACTERS",
+    "MAX_APPLIED_IDENTITIES_RESOURCES",
+    "applied_identities_character_count_problem",
+    "applied_identities_resource_count_problem",
+    "applied_identities_size_problem",
+    "check_applied_identities",
+]
+
 # Three limits bound what a runtime check holds in memory while it reads the applied identities documents it was
 # resolved against (a reader opens one at a time and indexes it, but may hold every document's bytes). Each was
 # measured with scripts/measure_runtime_check.py in a Linux container on arm64 (times and memory vary with the

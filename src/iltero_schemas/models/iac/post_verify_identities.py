@@ -26,6 +26,22 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
 
+__all__ = [
+    "ANOTHER_TOOL",
+    "ANOTHER_UNIT",
+    "APPLIED_PLAN_NAMED",
+    "IDENTITIES_NOT_GIVEN",
+    "IDENTITIES_NOT_READABLE",
+    "IDENTITIES_WITHOUT_A_POST_VERIFY_STAGE",
+    "NOT_READ_FROM_A_REFRESH_ONLY_PLAN",
+    "NOT_THE_SECOND_READING",
+    "POST_VERIFY_IDENTITIES_REF_ID",
+    "REFRESH_ONLY_PLAN_NOT_NAMED_BY_A_KEYED_DIGEST",
+    "STATE_NAMED_BY_A_KEYED_DIGEST_IN_A_TOOL_RUN",
+    "check_post_verify_identities_entry",
+    "post_verify_identities_problems",
+]
+
 # The name (``ref_id``) of the register entry a post-verify stage keeps the resource identities it read after the
 # deployment as: the name readers find it by, which a record package keeps.
 POST_VERIFY_IDENTITIES_REF_ID = "post_verify/resource-identities.json"

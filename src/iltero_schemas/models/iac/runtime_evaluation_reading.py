@@ -59,6 +59,25 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
 
+__all__ = [
+    "BothObservers",
+    "CHECKS_WHERE",
+    "EVALUATION_PLACE",
+    "EvaluationObserver",
+    "EvaluationsChecked",
+    "FILES_WHERE",
+    "IgnoreEvaluations",
+    "LISTED_NOT_THE_FIRST",
+    "LISTED_WHERE",
+    "NOT_AN_EVALUATION_OF_ITS_CHECK",
+    "NO_ROW_FOR_ITS_CHECK",
+    "ROW_HAS_NO_EVALUATION_IN_THE_FILES",
+    "ROW_NOT_COUNTED_BY_THE_FILES",
+    "SUBJECTS_NOT_COUNTED",
+    "check_evaluations",
+    "listed_files",
+]
+
 # Where the problems of the evaluations the files give are, before each one's place in the order of the files.
 EVALUATION_PLACE = "evaluations"
 FILES_WHERE = "change.evaluations.files"

@@ -17,6 +17,8 @@ from iltero_schemas.models.common.fields import Address, Timestamp
 from iltero_schemas.models.iac.scanner_reports.prowler import MAX_FINDINGS, findings_of, time_as_timestamp
 from iltero_schemas.models.providers.aws import AwsAccountsRead
 
+__all__ = ["ProwlerReading", "prowler_reading"]
+
 
 class ProwlerReading(StrictModel):
     """What one Prowler report covers."""

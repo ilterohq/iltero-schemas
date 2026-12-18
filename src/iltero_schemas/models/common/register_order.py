@@ -11,6 +11,16 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable
 from typing import Final, TypeVar
 
+__all__ = [
+    "Entry",
+    "REGISTER_OUT_OF_ORDER",
+    "REGISTER_REPEATS_A_PATH",
+    "has_a_repeated_path",
+    "in_register_order",
+    "is_in_register_order",
+    "register_order_key",
+]
+
 REGISTER_OUT_OF_ORDER: Final = (
     "the evidence register lists its entries in order of their paths, in the bytes of their UTF-8 text"
 )

@@ -17,6 +17,8 @@ from typing import Any
 
 from iltero_schemas.models.iac.scanner_addresses import split_address
 
+__all__ = ["plan_configures"]
+
 
 def _references(node: Any) -> Iterator[str]:
     """Every reference an argument's expression, or a nested block of them, names. What a fixed value

@@ -25,12 +25,12 @@ from iltero_schemas.signing.envelope import (
 from iltero_schemas.statement.reasons import RunStatementError
 
 __all__ = [
+    "Envelope",
     "MAX_RUN_STATEMENT_BYTES",
     "MAX_RUN_STATEMENT_PAYLOAD_BYTES",
     "PAYLOAD_TYPE",
     "RUN_STATEMENT_FILE_NAME",
     "RUN_STATEMENT_TIMESTAMP_FILE_NAME",
-    "Envelope",
     "check_payload_size",
     "der_signature",
     "dsse_signing_input",

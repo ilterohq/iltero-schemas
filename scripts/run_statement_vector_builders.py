@@ -27,11 +27,11 @@ from iltero_schemas.statement import (
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.vector_accepted_records import stand_in_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.vectors.vector_run_statements import (
     PACKAGED_RECORD,
     RUN_STATEMENT_KEY_ID,
     UNPACKAGED_RECORD,
-    case_record,
     vector_run_statement_predicate,
 )
 

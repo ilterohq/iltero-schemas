@@ -32,6 +32,8 @@ from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.record_cases import case_document, valid_case
 
+__all__ = ["KEPT_FORMS", "iac_case_problems", "image_case_problems"]
+
 
 def _indented(document: Any) -> bytes:
     return json.dumps(document, indent=2).encode()

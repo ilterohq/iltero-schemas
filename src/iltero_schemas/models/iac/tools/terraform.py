@@ -25,6 +25,30 @@ from iltero_schemas.models.iac.markers import ApplyLogIncomplete, OutcomeUnknown
 if TYPE_CHECKING:
     from iltero_schemas.models.iac.deployment import Apply
 
+__all__ = [
+    "ConfiguredModule",
+    "DEPOSED_KEY",
+    "DEPOSED_KEY_PATTERN",
+    "DeposedDelete",
+    "DeposedKey",
+    "PLAN_NAMING_FIELDS",
+    "REVIEWED_PROVIDER_SOURCES",
+    "TYPES_THAT_MAKE_NO_OUTSIDE_OBJECT_WITHOUT_A_PROVISIONER",
+    "TYPE_PREFIXES_THAT_MAKE_NO_OUTSIDE_OBJECT",
+    "TerraformApplyData",
+    "TerraformApplySummary",
+    "TerraformIdentityData",
+    "TerraformLogLines",
+    "TerraformRelatedData",
+    "TerraformResourceData",
+    "check_deposed",
+    "configured_address",
+    "configured_modules",
+    "configured_provisioners",
+    "makes_no_outside_object",
+    "provider_short_name",
+]
+
 # The fields of a Terraform plan's resource change that name the resource, by what each names: its address, its
 # module's address, its type and its provider's source address.
 PLAN_NAMING_FIELDS: Mapping[str, str] = MappingProxyType(

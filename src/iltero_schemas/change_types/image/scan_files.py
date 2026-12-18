@@ -45,6 +45,20 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR, EvidenceRef
     from iltero_schemas.models.common.kept_files import KeptFiles
 
+__all__ = [
+    "NOT_GIVEN",
+    "OTHER_DATABASE",
+    "OTHER_SCANNER",
+    "Problems",
+    "ScanReader",
+    "check_kept_document",
+    "check_kept_manifest",
+    "check_raw_index",
+    "input_problems",
+    "same_time",
+    "tool_scan_of",
+]
+
 NOT_GIVEN = "names a file that is not given, or one whose bytes are not its register entry's"
 OTHER_DATABASE = "names a database whose schema version or build time is not the one the scan's kept files name"
 OTHER_SCANNER = "is a kept report of another scanner than the scan's"
@@ -80,7 +94,7 @@ def check_kept_manifest(ref: EvidenceRef, platform_digest: str) -> None:
         raise ValueError("a scan names the manifest of the platform image it scanned, whose digest is the image's own")
 
 
-def kept_bytes(files: Mapping[str, object], ref: EvidenceRef) -> bytes | None:
+def _kept_bytes(files: Mapping[str, object], ref: EvidenceRef) -> bytes | None:
     """The bytes ``files`` hold of the register entry ``ref``: None when they hold none of its size."""
     data = files.get(ref.digest)
     return data if isinstance(data, bytes) and len(data) == ref.size_bytes else None
@@ -126,7 +140,7 @@ class ScanReader:
 
     def report(self, ref: EvidenceRef, where: str) -> TrivyReport | GrypeReport | None:
         """The kept report of ``ref``, read; None, noting why, when it is not given or does not read."""
-        data = kept_bytes(self.files.reports, ref)
+        data = _kept_bytes(self.files.reports, ref)
         if data is None:
             self.problems.append((where, NOT_GIVEN))
             return None
@@ -138,7 +152,7 @@ class ScanReader:
 
     def manifest(self, ref: EvidenceRef, where: str) -> PlatformManifest | None:
         """The platform image's manifest of ``ref``, read; None, noting why, when it is not given or does not read."""
-        data = kept_bytes(self.files.platform_manifests, ref)
+        data = _kept_bytes(self.files.platform_manifests, ref)
         if data is None:
             self.problems.append((where, NOT_GIVEN))
             return None
@@ -150,7 +164,7 @@ class ScanReader:
 
     def counts(self, ref: EvidenceRef, where: str) -> PackageCounts | None:
         """The package counts document of ``ref``, read; None, noting why, when it is not given or does not read."""
-        data = kept_bytes(self.files.package_counts, ref)
+        data = _kept_bytes(self.files.package_counts, ref)
         if data is None:
             self.problems.append((where, NOT_GIVEN))
             return None
@@ -172,7 +186,7 @@ class ScanReader:
                 stated = (report.database.schema_version, report.database.built)
             elif database.metadata_evidence_ref is not None:
                 ref = self.refs[database.metadata_evidence_ref]
-                data = kept_bytes(self.files.vulnerability_database_metadata, ref)
+                data = _kept_bytes(self.files.vulnerability_database_metadata, ref)
                 if data is None:
                     self.problems.append((f"{at}.metadata_evidence_ref", NOT_GIVEN))
                     held = False

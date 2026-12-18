@@ -55,6 +55,21 @@ from iltero_schemas.redaction.common.words import (
     names_by_value_key,
 )
 
+__all__ = [
+    "Finding",
+    "MAX_CHECKED_DEPTH",
+    "REDACTED_KEY",
+    "Redacted",
+    "RedactionError",
+    "RedactionReport",
+    "RedactionRule",
+    "UNKNOWN_KEY",
+    "redact",
+    "redacted_marker",
+    "redaction_findings",
+    "sensitive_strings",
+]
+
 REDACTED_KEY = "__redacted"
 UNKNOWN_KEY = "__unknown"
 _TYPE_NAMES: dict[type, JsonTypeName] = {
@@ -108,14 +123,16 @@ def _type_name(value: Any) -> JsonTypeName:
 
 
 def redacted_marker(reason: RedactionReason, value: Any) -> dict[str, Any]:
+    """The marker that replaces a hidden value: the reason, whether the value was present and its type."""
     return {REDACTED_KEY: True, "reason": reason, "present": value is not None, "type": _type_name(value)}
 
 
-def unknown_marker() -> dict[str, Any]:
+def _unknown_marker() -> dict[str, Any]:
+    """The marker for a value known only after the deployment."""
     return {UNKNOWN_KEY: True, "reason": KNOWN_AFTER_DEPLOY, "present": True}
 
 
-def value_at(tree: Any, path: TreePath) -> Any:
+def _value_at(tree: Any, path: TreePath) -> Any:
     """The value at ``path``, or None when the path is not in the tree."""
     return present_at(tree, path)[1]
 
@@ -148,7 +165,7 @@ def sensitive_strings(tree: Any, marks: Sequence[Mark], anchors: Sequence[TreePa
     found: set[str] = set()
     for mark in marks:
         if mark.declared_sensitive:
-            value = value_at(tree, mark.path)
+            value = _value_at(tree, mark.path)
             if isinstance(value, str) or _under(mark.path, anchor_set):
                 _strings_in(value, found)
     return found
@@ -293,7 +310,7 @@ class _Redactor:
         self.unknown.append(list(path))
         if path in self.sensitive_at:
             self.redacted.append({"path": list(path), "reason": self.sensitive_at[path], "value_change": None})
-        return unknown_marker()
+        return _unknown_marker()
 
     def node(self, value: Any, path: TreePath, relative: TreePath | None, named_as_credential: bool = False) -> Any:
         """Redact one node. ``relative`` is its path under the nearest anchor, or None outside any.

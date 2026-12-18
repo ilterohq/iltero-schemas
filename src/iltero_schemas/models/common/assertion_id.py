@@ -33,6 +33,22 @@ from typing import Literal
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_SEGMENT, COMMON_SEGMENT, ChangeTypeName
 from iltero_schemas.models.common.device_names import is_windows_device_name
 
+__all__ = [
+    "ASSERTION_AREAS",
+    "ASSERTION_ID_MAX_LENGTH",
+    "ILTERO_ID_PREFIX",
+    "ILTERO_NAMESPACE",
+    "SCOPE_SEGMENTS",
+    "SEGMENT_MAX_LENGTH",
+    "TargetKindName",
+    "change_type_of_id",
+    "change_type_segment",
+    "check_assertion_id",
+    "check_no_device_name_segment",
+    "check_project_id",
+    "provider_segment",
+]
+
 # Iltero's own namespace, and the start of every one of its ids.
 ILTERO_NAMESPACE = "ILT"
 ILTERO_ID_PREFIX = f"{ILTERO_NAMESPACE}."

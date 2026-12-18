@@ -29,6 +29,8 @@ from iltero_schemas.models.image.cited_scans import cited_files
 from iltero_schemas.models.image.deploy import accepted_image_scans
 from iltero_schemas.vectors.kept_files import kept_served_bundles
 
+__all__ = ["SCANNER_STAGES", "image_scan_files", "reader_kept_files"]
+
 # The stages that read scanner reports.
 SCANNER_STAGES = (Stage.PLAN, Stage.RUNTIME)
 

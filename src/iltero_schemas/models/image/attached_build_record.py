@@ -30,6 +30,32 @@ from iltero_schemas.models.image.naming import INDEX_MEDIA_TYPES
 from iltero_schemas.models.image.platform_manifest import MANIFEST_MEDIA_TYPES, OCI_MANIFEST_MEDIA_TYPE
 from iltero_schemas.statement.envelope import MAX_RUN_STATEMENT_BYTES
 
+__all__ = [
+    "ANOTHER_IMAGE",
+    "ATTACHED_BUILD_RECORD_ARTIFACT_TYPE",
+    "ATTACHED_BUILD_RECORD_LIMITS",
+    "AttachedBuildRecord",
+    "AttachedBuildRecordError",
+    "BAD_ANNOTATIONS",
+    "BAD_DESCRIPTOR",
+    "EMPTY_CONFIG_BYTES",
+    "EMPTY_CONFIG_DIGEST",
+    "EMPTY_CONFIG_MEDIA_TYPE",
+    "LAYER_TOO_LARGE",
+    "LayerRef",
+    "MAX_ATTACHED_BUILD_RECORD_ANNOTATIONS",
+    "NOT_A_MANIFEST",
+    "NOT_EMPTY_CONFIG",
+    "NOT_WITHIN_LIMITS",
+    "RECORD_LAYER_MEDIA_TYPE",
+    "RUN_STATEMENT_LAYER_MEDIA_TYPE",
+    "SCHEMA_VERSION",
+    "UNKNOWN_FIELD",
+    "WRONG_ARTIFACT_TYPE",
+    "WRONG_LAYERS",
+    "read_attached_build_record",
+]
+
 # The type of an artifact that is a build's record, and the types of its two files and of its empty configuration.
 ATTACHED_BUILD_RECORD_ARTIFACT_TYPE: Final = "application/vnd.iltero.build-record.v1+json"
 RECORD_LAYER_MEDIA_TYPE: Final = "application/vnd.iltero.change-assurance-record.v1+json"

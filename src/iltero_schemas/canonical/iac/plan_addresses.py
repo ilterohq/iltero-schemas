@@ -37,6 +37,13 @@ from iltero_schemas.canonical.common.run_digest_key import PLAN_ADDRESS_DIGEST_R
 from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH, MAX_RESOURCES
 from iltero_schemas.models.iac.tool_names import IacTool
 
+__all__ = [
+    "PLAN_ADDRESS_READERS",
+    "addresses_named_in_plan",
+    "keyed_addresses_named_in_plan",
+    "keyed_plan_address_digest",
+]
+
 # The plan sections of Terraform that name the resources the plan changes or found changed outside the tool.
 _TERRAFORM_SECTIONS: Final = ("resource_changes", "resource_drift")
 _MANAGED: Final = "managed"

@@ -15,6 +15,22 @@ from typing import Any, Final, Literal
 
 from iltero_schemas.canonical import canonical_bytes
 
+__all__ = [
+    "BUNDLE_SIGNING_SCOPE",
+    "P256_ORDER",
+    "SCANNER_CHECK_MAPPING_SIGNING_SCOPE",
+    "SIGNATURE_BYTES",
+    "SIGNING_ALGORITHM",
+    "SignatureError",
+    "SigningScope",
+    "base64url",
+    "check_low_s",
+    "from_base64url",
+    "normalized_signature",
+    "signing_input",
+    "split_raw_signature",
+]
+
 SIGNING_ALGORITHM: Final = "ES256"
 # An ES256 signature is the two 32-byte numbers r and s, one after the other.
 SIGNATURE_BYTES: Final = 64
@@ -62,7 +78,7 @@ def signing_input(*, key_id: str, scope: SigningScope, payload: Mapping[str, Any
     return base64url(canonical_bytes(header)) + b"." + base64url(canonical_bytes(body))
 
 
-def r_and_s(signature: bytes) -> tuple[int, int]:
+def split_raw_signature(signature: bytes) -> tuple[int, int]:
     """The two numbers of a raw 64-byte ``r‖s`` signature. Each must lie strictly between 0 and the curve order."""
     if len(signature) != SIGNATURE_BYTES:
         raise SignatureError(f"an {SIGNING_ALGORITHM} signature is {SIGNATURE_BYTES} bytes, r then s")
@@ -75,7 +91,7 @@ def r_and_s(signature: bytes) -> tuple[int, int]:
 
 def check_low_s(signature: bytes) -> None:
     """Raise ``SignatureError`` unless ``signature`` (raw ``r‖s``) is in its low-S form."""
-    _, s = r_and_s(signature)
+    _, s = split_raw_signature(signature)
     if s > P256_ORDER // 2:
         raise SignatureError(
             f"an {SIGNING_ALGORITHM} signature is written in its low-S form: s at most half the curve order"
@@ -87,6 +103,6 @@ def normalized_signature(signature: bytes) -> bytes:
 
     Both forms verify. Signing services do not all return the low one, and a signed document carries only that form.
     """
-    _, s = r_and_s(signature)
+    _, s = split_raw_signature(signature)
     half = SIGNATURE_BYTES // 2
     return signature[:half] + min(s, P256_ORDER - s).to_bytes(half, "big")

@@ -12,6 +12,8 @@ from typing import Literal, NamedTuple
 from iltero_schemas.models.common.redaction import SensitiveMarkReason
 from iltero_schemas.redaction.common.paths import TreePath
 
+__all__ = ["Mark", "MarkReason", "Reading"]
+
 # A tool's word about a value: it is sensitive (or sits where sensitive values live), or not known yet.
 MarkReason = SensitiveMarkReason | Literal["known_after_deploy"]
 

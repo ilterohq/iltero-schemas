@@ -75,6 +75,16 @@ from iltero_schemas.models.iac.scanner_evaluator import (
 )
 from iltero_schemas.models.iac.scanner_observations import AccountOrRegionFailure, ScannerObservations, ScannerResult
 
+__all__ = [
+    "REPORTS_ONLY_FAILURES",
+    "ScannerVerdict",
+    "deployed_resource_verdict_of",
+    "deployed_resource_verdicts",
+    "key_segments",
+    "plan_unknown_paths",
+    "scanner_verdicts",
+]
+
 # Why a result names no resource of the plan at all: it gives no address, or one the plan does not hold. A result
 # whose address several resources share is ambiguous instead, and is decided for each of them.
 _TIED_TO_NO_RESOURCE = frozenset({"no_address", "not_in_plan"})

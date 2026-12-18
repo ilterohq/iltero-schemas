@@ -38,8 +38,8 @@ from iltero_schemas.statement.envelope import RUN_STATEMENT_FILE_NAME, RUN_STATE
 
 __all__ = [
     "RECORD_FILE_NAME",
-    "RUN_LISTS_FOLDER",
     "RUNS_FOLDER",
+    "RUN_LISTS_FOLDER",
     "RUN_STATEMENT_FILE_NAME",
     "RUN_STATEMENT_TIMESTAMP_FILE_NAME",
     "STATEMENT_FILE_NAME",

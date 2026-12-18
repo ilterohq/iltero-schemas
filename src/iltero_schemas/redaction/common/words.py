@@ -22,6 +22,20 @@ from iltero_schemas.redaction.common.credentials import (
     VALUE_SHAPES,
 )
 
+__all__ = [
+    "CACHED_KEY_LENGTH",
+    "DIGITS",
+    "KEY_CACHE_SIZE",
+    "TRAILING_DIGITS_PATTERN",
+    "WORD_SPLIT",
+    "assigns_a_credential",
+    "key_is_denied",
+    "key_is_shaped_like_a_credential",
+    "matching_shape",
+    "names_by_value_key",
+    "singular",
+]
+
 # Words the lists name as written (``status``, ``pass``) are never read as plurals.
 _KNOWN_WORDS = CREDENTIAL_WORDS | IDENTIFIER_WORDS | KEY_QUALIFIERS | KEY_FORMAT_WORDS | {KEY_WORD}
 # How a key's name is split into words: at separators, and where a lower-case letter or digit meets an upper-case one.

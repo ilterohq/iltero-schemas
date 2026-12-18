@@ -17,6 +17,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.run_statement import RunSettings
 
+__all__ = ["Finding", "scan_target_differences"]
+
 # A difference: its code and its sentence.
 Finding = tuple[str, str]
 

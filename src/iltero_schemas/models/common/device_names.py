@@ -3,6 +3,8 @@ dot (``con``, ``CON.txt``, ``com1.tar.gz``) opens the device, so a document that
 
 from __future__ import annotations
 
+__all__ = ["WINDOWS_DEVICE_NAMES", "is_windows_device_name"]
+
 WINDOWS_DEVICE_NAMES = frozenset(
     {"con", "prn", "aux", "nul", *(f"com{number}" for number in range(10)), *(f"lpt{number}" for number in range(10))}
 )

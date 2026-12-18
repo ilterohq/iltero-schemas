@@ -31,6 +31,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.iac.runtime_evaluation_reading import EvaluationObserver
 
+__all__ = ["RuntimeFileProblems", "runtime_file_problems"]
+
 
 @dataclass(frozen=True)
 class RuntimeFileProblems:

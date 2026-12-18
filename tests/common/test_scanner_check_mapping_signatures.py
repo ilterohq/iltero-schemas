@@ -18,8 +18,8 @@ from cryptography.hazmat.primitives.serialization import load_der_public_key
 from iltero_schemas.signing.signature import (
     SCANNER_CHECK_MAPPING_SIGNING_SCOPE,
     from_base64url,
-    r_and_s,
     signing_input,
+    split_raw_signature,
 )
 from iltero_schemas.vectors.vector_signing_keys import scanner_check_mapping_keys, vector_signing_keys
 from tests.conftest import VECTORS
@@ -42,7 +42,7 @@ SERVED_ENTRIES = 24
 def _verifies(key_id: str, mapping_digest: str, signature: str) -> bool:
     key = load_der_public_key(KEYS[key_id].public_key_der)
     assert isinstance(key, ec.EllipticCurvePublicKey)
-    r, s = r_and_s(from_base64url(signature))
+    r, s = split_raw_signature(from_base64url(signature))
     signed = signing_input(key_id=key_id, scope=SCANNER_CHECK_MAPPING_SIGNING_SCOPE, payload={"digest": mapping_digest})
     try:
         key.verify(encode_dss_signature(r, s), signed, ec.ECDSA(hashes.SHA256()))

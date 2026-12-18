@@ -32,6 +32,13 @@ from iltero_schemas.models.common.change_type import CHANGE_TYPE_OF, ActivityNam
 from iltero_schemas.models.common.policy_source import PolicyEntry
 from iltero_schemas.profiles import evaluated_profile
 
+__all__ = [
+    "assertions_outside_the_activity",
+    "evaluates_assertion",
+    "evaluates_assertion_at",
+    "evaluates_policy_entry_at",
+]
+
 
 def evaluates_assertion_at(activity: ActivityName, assertion: Assertion, stage: Stage) -> bool:
     """Whether ``activity`` evaluates ``assertion`` at ``stage``, by the rules in this module's description."""

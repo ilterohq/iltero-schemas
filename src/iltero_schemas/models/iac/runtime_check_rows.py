@@ -24,13 +24,8 @@ from pydantic import Field, model_validator
 from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.coverage import STATUSES
-from iltero_schemas.models.common.event import (
-    NO_ENGINE,
-    NO_EVALUATOR_REASONS,
-    NO_SUBJECT_IN_SCOPE_REASON,
-    Compiler,
-    Executor,
-)
+from iltero_schemas.models.common.event import Compiler, Executor
+from iltero_schemas.models.common.event_reasons import NO_ENGINE, NO_EVALUATOR_REASONS, NO_SUBJECT_IN_SCOPE_REASON
 from iltero_schemas.models.common.fields import AssertionRef, Digest, Identifier, Status
 from iltero_schemas.models.common.verdicts import NO_DECISION_STATUSES
 from iltero_schemas.models.iac.runtime_evaluation_files import (
@@ -45,6 +40,19 @@ from iltero_schemas.models.iac.runtime_evaluation_files import (
 from iltero_schemas.models.iac.scanner_check_mapping import MAX_RULE_IDS, RuleId, SubjectMatch
 from iltero_schemas.models.iac.scanner_evaluator import ScannerChecksRef
 from iltero_schemas.models.iac.scanner_tools import IacScannerTool
+
+__all__ = [
+    "AssertionSource",
+    "ListedEvaluationFile",
+    "RowCounts",
+    "RuntimeCheckEvaluations",
+    "RuntimeCheckRow",
+    "RuntimeOutcome",
+    "RuntimeScanner",
+    "checks_digest_of",
+    "outcomes_counted",
+    "row_counts",
+]
 
 # Where a runtime check's assertion came from; a runtime check evaluates no rule written by hand in Rego.
 AssertionSource = Literal["server_bundle", "local", "contract_starter"]
@@ -140,7 +148,7 @@ class RuntimeCheckRow(StrictModel):
         return self
 
 
-def check_rows(rows: Sequence[RuntimeCheckRow]) -> None:
+def _check_rows(rows: Sequence[RuntimeCheckRow]) -> None:
     """Raise ``ValueError`` unless ``rows`` are sorted by assertion id, one row for each assertion."""
     ids = [row.assertion.id for row in rows]
     if not sorted_unique(ids):
@@ -236,7 +244,7 @@ class RuntimeCheckEvaluations(StrictModel):
 
     @model_validator(mode="after")
     def _consistent(self) -> RuntimeCheckEvaluations:
-        check_rows(self.checks)
+        _check_rows(self.checks)
         if sum(row.evaluations for row in self.checks) != self.count:
             raise ValueError("the evaluations of a runtime check's rows add up to the count the record gives")
         if sum(each.count for each in self.files) != self.count:

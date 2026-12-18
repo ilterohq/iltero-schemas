@@ -39,6 +39,21 @@ from iltero_schemas.models.iac.identity_resolution import (
 )
 from iltero_schemas.models.iac.tool_names import IacTool
 
+__all__ = [
+    "NOTHING_UNREAD",
+    "NOT_NAMED",
+    "READ_BEFORE",
+    "UnreadEntry",
+    "UnreadResources",
+    "WITHHELD",
+    "WITHOUT_A_CLOUD_IDENTIFIER",
+    "WhyUnseen",
+    "selected_by",
+    "selects_type",
+    "unread_entries",
+    "unread_resources",
+]
+
 WhyUnseen = Literal["withheld", "not_named", "read_before", "without_a_cloud_identifier"]
 WITHHELD: Final[WhyUnseen] = "withheld"
 NOT_NAMED: Final[WhyUnseen] = "not_named"

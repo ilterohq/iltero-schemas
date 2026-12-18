@@ -15,7 +15,7 @@ from iltero_schemas.change_types.common.kept_assertion_applicability import kept
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.evaluation_batches import evaluation_counts
-from iltero_schemas.models.common.event import NO_EVALUATOR_REASONS
+from iltero_schemas.models.common.event_reasons import NO_EVALUATOR_REASONS
 from iltero_schemas.models.common.kept_bundles import served_bundle_results
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.iac.runtime_check_rows import RuntimeCheckRow, RuntimeOutcome

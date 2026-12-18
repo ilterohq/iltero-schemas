@@ -98,8 +98,16 @@ if TYPE_CHECKING:
     from iltero_schemas.models.iac.resolved_resources import ResolvedResources
     from iltero_schemas.models.iac.stage_scanners import ScannerReport, Scanners
 
+__all__ = [
+    "ScannerEvaluationsCheck",
+    "ScannerProblems",
+    "reading_resource_problems",
+    "runtime_scanner_problems",
+    "scanner_problems_of",
+]
 
-def reading_problems(change: IacRuntimeCheck, reading: ProwlerReading) -> Problems:
+
+def _reading_problems(change: IacRuntimeCheck, reading: ProwlerReading) -> Problems:
     """How the time and the accounts and regions the record names differ from what its kept report gives."""
     problems: Problems = []
     if change.read_at != reading.read_at:
@@ -351,7 +359,7 @@ def _scanner_check(
     # The reading refuses exactly the reports the observations' reader refuses, which it has just read.
     reading = TOOL_READINGS[report.tool](document, mapped)
     applied = kept.applied
-    problems += reading_problems(change, reading)
+    problems += _reading_problems(change, reading)
     if resolved.files_read == "complete":
         problems += reading_resource_problems(car, change, kept.unresolved, applied, reading, resolved.resolutions)
     shared = _SharedFacts(

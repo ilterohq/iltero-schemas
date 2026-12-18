@@ -61,12 +61,8 @@ from iltero_schemas.vectors.audit_package_run_inputs import (
 )
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.vector_admission import ADMISSION_CASES, case_inputs, expectations_of
-from iltero_schemas.vectors.vector_run_statements import (
-    case_kept_files,
-    case_record,
-    run_statement_vector_keys,
-    tracked_records,
-)
+from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
+from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys, tracked_records
 from iltero_schemas.vectors.vector_trust_sets import (
     AUDIT_PACKAGE_TRUST_SETS,
     RUN_LIST_TRUST_SETS,

@@ -18,6 +18,15 @@ from pydantic import Field, model_validator
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Count, Identifier, Uuid
 
+__all__ = [
+    "DaemonSetRollout",
+    "DeploymentRollout",
+    "KubernetesRollout",
+    "KubernetesWorkload",
+    "KubernetesWorkloadKind",
+    "StatefulSetRollout",
+]
+
 # The Kubernetes workload kinds whose running images a reader can read: those whose pods a controller rolls out.
 KubernetesWorkloadKind = Literal["deployment", "stateful_set", "daemon_set"]
 

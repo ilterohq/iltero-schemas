@@ -30,7 +30,7 @@ from iltero_schemas.models.common.display_words import (
     DisplayWords,
     ProcessOutcome,
 )
-from iltero_schemas.models.common.event import STATUS_REASONS
+from iltero_schemas.models.common.event_reasons import STATUS_REASONS
 from iltero_schemas.models.common.fields import Status
 from iltero_schemas.models.common.report_trust import TRUST_LEVEL_RESULTS, TrustLevel
 from iltero_schemas.models.common.run_end import AttemptState, NotReadBecause, RunEndingReason
@@ -54,12 +54,14 @@ from iltero_schemas.run_list.reasons import (
 )
 from iltero_schemas.trust.operator import ListedIn
 
+__all__ = ["completeness_problems", "near_miss_reasons", "reported_results", "result_in_words"]
 
-def literal_values(annotation: Any) -> frozenset[str]:
+
+def _literal_values(annotation: Any) -> frozenset[str]:
     """Every value of a ``Literal``, or of a union of them."""
     if get_origin(annotation) is Literal:
         return frozenset(get_args(annotation))
-    return frozenset(value for member in get_args(annotation) for value in literal_values(member))
+    return frozenset(value for member in get_args(annotation) for value in _literal_values(member))
 
 
 def reported_results(name: str) -> frozenset[Result]:
@@ -74,13 +76,13 @@ def reported_results(name: str) -> frozenset[Result]:
 def near_miss_reasons() -> frozenset[str]:
     """Why a served exception about a failed result's assertion and resource, or finding, did not cover it: every reason
     but those that say no exception came close."""
-    return literal_values(NoServedExceptionReason) - {
+    return _literal_values(NoServedExceptionReason) - {
         NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE,
         NO_EXCEPTION_FOR_THE_ASSERTION_AND_FINDING,
     }
 
 
-def named(key: str | Result) -> str:
+def result_in_words(key: str | Result) -> str:
     """A code, or a verification result in words: "state verified with reason run_statement", or "… with no reason"."""
     if isinstance(key, str):
         return key
@@ -90,8 +92,8 @@ def named(key: str | Result) -> str:
 
 def _difference(where: str, given: Iterable[Any], expected: Collection[Any]) -> list[str]:
     given = set(given)
-    missing = sorted(map(named, set(expected) - given))
-    extra = sorted(map(named, given - set(expected)))
+    missing = sorted(map(result_in_words, set(expected) - given))
+    extra = sorted(map(result_in_words, given - set(expected)))
     return [f"{where} has no entry for {key}" for key in missing] + [
         f"{where} has an entry for {key}, which the contract does not define" for key in extra
     ]
@@ -151,52 +153,54 @@ def completeness_problems(words: DisplayWords) -> list[str]:
     """Every entry ``words`` lacks or holds beyond the contract's codes, and every reason group it names wrongly; none
     for a complete file."""
     return [
-        *_difference("result_statuses", words.result_statuses, literal_values(Status)),
+        *_difference("result_statuses", words.result_statuses, _literal_values(Status)),
         *_status_reason_problems(words),
-        *_difference("verdicts", words.verdicts, literal_values(VerdictValue)),
+        *_difference("verdicts", words.verdicts, _literal_values(VerdictValue)),
         *_difference("notes.no_exception_in_force", words.notes.no_exception_in_force, near_miss_reasons()),
         *_vulnerability_note_problems(words),
         *_difference(
             "notes.vulnerability_database_age.limit",
             words.notes.vulnerability_database_age.limit,
-            literal_values(SettingSource) | DISPLAY_ONLY_AGE_LIMIT_KEYS,
+            _literal_values(SettingSource) | DISPLAY_ONLY_AGE_LIMIT_KEYS,
         ),
-        *_difference("trust_levels", words.trust_levels, literal_values(TrustLevel)),
+        *_difference("trust_levels", words.trust_levels, _literal_values(TrustLevel)),
         *_reason_problems(words),
-        *_difference("signed_by", words.signed_by, literal_values(ListedIn)),
-        *_difference("assertion_origins", words.assertion_origins, literal_values(AssertionOrigin)),
-        *_difference("audit_package.signed_by", words.audit_package.signed_by, literal_values(ListedIn)),
+        *_difference("signed_by", words.signed_by, _literal_values(ListedIn)),
+        *_difference("assertion_origins", words.assertion_origins, _literal_values(AssertionOrigin)),
+        *_difference("audit_package.signed_by", words.audit_package.signed_by, _literal_values(ListedIn)),
         *_difference(
             "audit_package.replaced_package",
             words.audit_package.replaced_package,
-            literal_values(AuditPackageReissueReason),
+            _literal_values(AuditPackageReissueReason),
         ),
         *_difference(
             "audit_package.population_not_checked",
             words.audit_package.population_not_checked,
             MONTH_NOT_CHECKED_REASONS,
         ),
-        *_difference("run_list.signed_by", words.run_list.signed_by, literal_values(ListedIn)),
+        *_difference("run_list.signed_by", words.run_list.signed_by, _literal_values(ListedIn)),
         *_difference(
-            "run_list.replaced_run_list", words.run_list.replaced_run_list, literal_values(RunListReissueReason)
+            "run_list.replaced_run_list", words.run_list.replaced_run_list, _literal_values(RunListReissueReason)
         ),
         *_difference(
-            "run_list.no_statement_reasons", words.run_list.no_statement_reasons, literal_values(NoStatementReason)
+            "run_list.no_statement_reasons", words.run_list.no_statement_reasons, _literal_values(NoStatementReason)
         ),
         *_difference(
             "run_list.problems",
             words.run_list.problems,
             CHAIN_PROBLEMS | STATEMENT_PROBLEMS | RECORD_PROBLEMS | POPULATION_PROBLEMS | RUN_LIST_NOTES,
         ),
-        *_difference("reissued_run_statement", words.reissued_run_statement, literal_values(RunStatementReissueReason)),
-        *_difference("run_ending_reasons", words.run_ending_reasons, literal_values(RunEndingReason)),
-        *_difference("latest_attempt_states", words.latest_attempt_states, literal_values(AttemptState)),
         *_difference(
-            "latest_attempt_not_read_because", words.latest_attempt_not_read_because, literal_values(NotReadBecause)
+            "reissued_run_statement", words.reissued_run_statement, _literal_values(RunStatementReissueReason)
         ),
-        *_difference("verification_states", words.verification_states, literal_values(VerificationState)),
+        *_difference("run_ending_reasons", words.run_ending_reasons, _literal_values(RunEndingReason)),
+        *_difference("latest_attempt_states", words.latest_attempt_states, _literal_values(AttemptState)),
+        *_difference(
+            "latest_attempt_not_read_because", words.latest_attempt_not_read_because, _literal_values(NotReadBecause)
+        ),
+        *_difference("verification_states", words.verification_states, _literal_values(VerificationState)),
         *_property_problems(words),
-        *_difference("process_outcomes", words.process_outcomes, literal_values(ProcessOutcome)),
+        *_difference("process_outcomes", words.process_outcomes, _literal_values(ProcessOutcome)),
         *(
             problem
             for outcome, entry in words.process_outcomes.items()

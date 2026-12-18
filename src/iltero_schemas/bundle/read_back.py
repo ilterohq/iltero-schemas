@@ -21,6 +21,16 @@ from iltero_schemas.canonical.common.encoding import digest, digest_of
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.trust import KeyNotHeldError, KeyOfAnotherPurposeError, SigningKey, key_of_purpose
 
+__all__ = [
+    "KEY_NEVER_HELD",
+    "NOT_THE_PINNED_TARBALL",
+    "PINNED_KEY_OF_ANOTHER_PURPOSE",
+    "REVISION_NOT_ITS_METADATA",
+    "ReadBackBundle",
+    "SIGNATURE_DOES_NOT_COVER",
+    "read_signed_bundle",
+]
+
 # Why ``read_signed_bundle`` refuses a tarball, for the rules a caller tells apart.
 NOT_THE_PINNED_TARBALL = "the tarball is not the one the run pinned"
 KEY_NEVER_HELD = "the pinned key_id names a key the trust set never held"

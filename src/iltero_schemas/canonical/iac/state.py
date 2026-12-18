@@ -23,6 +23,15 @@ from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
 from iltero_schemas.canonical.common.run_digest_key import REDACTED_STATE_DIGEST_RULE
 from iltero_schemas.models.iac.tool_names import IacTool
 
+__all__ = [
+    "KEYED_STATE_DIGEST_VERSIONS",
+    "REDACTED_STATE_DIGEST_VERSIONS",
+    "STATE_EXCLUDED_TOP_LEVEL_KEYS",
+    "canonical_redacted_state_bytes",
+    "check_state_digest_version",
+    "redacted_state_digest_of_kept",
+]
+
 # The version of each tool's keyed rule, the keyed digest of the state's bytes.
 KEYED_STATE_DIGEST_VERSIONS: Mapping[IacTool, str] = MappingProxyType({"terraform": "1"})
 # The version of each tool's rule over the redacted state; it moves when the redaction rules change what they hide.

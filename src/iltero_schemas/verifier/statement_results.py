@@ -91,6 +91,20 @@ from iltero_schemas.verifier.record_results import exceptions_result, result
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
 
+__all__ = [
+    "FAILED_BY_DIFFERENCE",
+    "FAILED_BY_SERVED_PART",
+    "STAGE_PENDING",
+    "UPGRADED_BY_RUN_STATEMENT",
+    "failed_by_differences",
+    "held_by_run_statement",
+    "pins_held_by_statement",
+    "policy_results_held",
+    "policy_results_refusal",
+    "refusal_detail",
+    "scanner_pin_held",
+]
+
 # The result of the check after deployment a later record's result replaces for a record that lacks the stage.
 STAGE_PENDING: Result = ("not_assessed", "stage_pending")
 # Each result a run statement that holds for the record upgrades, by property, and what it becomes.
@@ -293,7 +307,7 @@ def held_by_run_statement(
         held["stage_completeness"] = result(*LATER_RECORD_HOLDS_THE_LATER_STAGES, detail)
         if (held["check_after_deployment"].state, held["check_after_deployment"].reason) == STAGE_PENDING:
             held["check_after_deployment"] = result(*LATER_RECORD_HOLDS_THE_LATER_STAGES, detail)
-    held = {name: upgraded(name, kept) for name, kept in held.items()}
+    held = {name: _upgraded(name, kept) for name, kept in held.items()}
     held["scanner_reports"] = scanner_pin_held(held["scanner_reports"], car)
     held["policy_results"] = policy_results_held(car, statement, comparison.record_digest)
     if held["source_identity"].state == "verified":
@@ -367,7 +381,7 @@ def scanner_pin_held(found: PropertyResult, car: CAR) -> PropertyResult:
     return result("claimed_by_record", "ran_by_iltero_cli", f"the run statement holds the scanner pin {pins}")
 
 
-def upgraded(name: str, found: PropertyResult) -> PropertyResult:
+def _upgraded(name: str, found: PropertyResult) -> PropertyResult:
     """``found``, the result of the property ``name``, as a run statement that holds for the record leaves it."""
     after = UPGRADED_BY_RUN_STATEMENT.get((name, (found.state, found.reason)))
     return found if after is None else result(*after, found.detail)

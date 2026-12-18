@@ -90,6 +90,34 @@ from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails
 from iltero_schemas.models.iac.postponed_checks import PostponedChecks
 from iltero_schemas.models.iac.stage_scanners import Scanners
 
+__all__ = [
+    "AssertionIndex",
+    "CAR",
+    "Collector",
+    "EventsFile",
+    "EvidenceRef",
+    "EvidenceSource",
+    "Execution",
+    "ExecutionBundle",
+    "ExecutionEvaluator",
+    "FILES_PER_EVENT",
+    "FILES_PER_STAGE",
+    "KIND",
+    "LOCAL_BUNDLE_WITH_TRUST_DATA",
+    "MAX_EVENTS",
+    "MAX_EVIDENCE_REFS",
+    "OutOfScope",
+    "OutOfScopeReason",
+    "PATH_OF_TWO_DIGESTS",
+    "PATH_OF_TWO_FILES",
+    "RUNTIME_RECORD_LISTS_NO_EVENTS",
+    "RecordMetadata",
+    "RecordRun",
+    "SERVER_BUNDLE_WITHOUT_TRUST_DATA",
+    "SKIP_INTEGRITY_CHECKS",
+    "StageRecord",
+]
+
 KIND = "ChangeAssuranceRecord"
 # Validation context key, set to True (any other value is ignored): the model skips the integrity checks, which compare
 # each value a reader can recompute (the change digest and the digests bound to it, the counts, the verdicts) with what
@@ -134,6 +162,8 @@ class RecordRun(StrictModel):
 
 
 class Collector(StrictModel):
+    """The tool that collected the file, by name and version."""
+
     tool: Identifier
     version: Identifier
 

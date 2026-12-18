@@ -39,7 +39,7 @@ from iltero_schemas.models.common.coverage_gaps import (
     coverage_gap_order,
     postponed_count,
 )
-from iltero_schemas.models.common.event import STATUS_REASONS
+from iltero_schemas.models.common.event_reasons import STATUS_REASONS
 from iltero_schemas.models.common.evidence_status import (
     EVALUATOR_ERROR_REASON,
     EXCLUDED_IDENTITY_REASON,
@@ -62,6 +62,30 @@ from iltero_schemas.models.common.evidence_status import (
 from iltero_schemas.models.common.fields import Address, Count, Digest, Identifier, RawText, Status
 from iltero_schemas.models.common.server_held_parts import Engine
 from iltero_schemas.models.common.size_limits import MAX_RESOURCES
+
+__all__ = [
+    "AssertionsRequired",
+    "Coverage",
+    "EVERY_FAILURE_EXCEPTED",
+    "ExceptedReason",
+    "Excluded",
+    "ExclusionReason",
+    "IncompleteReason",
+    "MAX_SUBSTITUTED_INPUTS",
+    "STATUSES",
+    "StageOutcome",
+    "SubjectsInScope",
+    "SubstitutedInput",
+    "Truncated",
+    "UNIT_DOCUMENT_CLAUSES",
+    "VERDICT_RANKING",
+    "Verdict",
+    "VerdictReason",
+    "VerdictValue",
+    "every_required_check_made",
+    "stage_outcome",
+    "state_not_read_reason_problem",
+]
 
 STATUSES: tuple[Status, ...] = ("pass", "fail", "unknown", "not_applicable", "not_evaluated", "error")
 # A verdict: every required check passed or did not apply (``met``); a required check failed (``not_met``); a
@@ -142,6 +166,10 @@ class Excluded(StrictModel):
 
 
 class SubjectsInScope(StrictModel):
+    """The subjects a stage's checks are counted against: how many (``value``), how they were counted
+    (``counted_from``), the digest of the source they were counted from (``source_digest``), how many plan resources
+    the plan removes (``removed_by_plan``) and which were left out (``excluded``)."""
+
     value: Count
     # How the subjects were counted: each resource the plan names, the unit's one change (at pre-deploy), the
     # one deployment of the unit (after it), the one artifact a build of the unit produced, or each resource a runtime
@@ -186,6 +214,8 @@ class AssertionsRequired(StrictModel):
 
 
 class Truncated(StrictModel):
+    """Whether a stage's list of evaluations was cut short, with the limit and the reason when it was."""
+
     value: bool
     limit: Count | None
     reason: Identifier | None
@@ -333,7 +363,7 @@ UNIT_DOCUMENT_CLAUSES: Final[dict[str, str]] = {
 }
 
 
-def required_checks_missing(coverage: Coverage) -> str | None:
+def _required_checks_missing(coverage: Coverage) -> str | None:
     """Why the stage did not make every required check, or None when it made them all.
 
     A required check is one required assertion about one subject in scope. An assertion that ran and found no subject
@@ -359,7 +389,7 @@ def required_checks_missing(coverage: Coverage) -> str | None:
 def every_required_check_made(coverage: Coverage) -> bool:
     """Whether the stage made every required check and read the state after the apply wherever it should have: the
     condition that keeps its verdict from being ``incomplete`` with ``not_evaluated``."""
-    return required_checks_missing(coverage) is None and not any(
+    return _required_checks_missing(coverage) is None and not any(
         isinstance(gap, StateNotReadGap) for gap in coverage.gaps
     )
 
@@ -416,7 +446,7 @@ def stage_outcome(coverage: Coverage) -> StageOutcome:
         )
     if any(isinstance(gap, StateNotReadGap) for gap in coverage.gaps):
         holding[STATE_REASON] = STATE_DETAIL
-    if (missing := required_checks_missing(coverage)) is not None:
+    if (missing := _required_checks_missing(coverage)) is not None:
         holding[REQUIRED_CHECKS_REASON] = missing
     if plan is not None:
         holding[PLAN_REASON] = (

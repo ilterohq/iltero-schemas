@@ -24,6 +24,8 @@ from iltero_schemas.statement.reasons import (
 )
 from iltero_schemas.statement.verify import read_run_statement
 
+__all__ = ["ReissueDifference", "reissue_differences"]
+
 
 @dataclass(frozen=True)
 class ReissueDifference:

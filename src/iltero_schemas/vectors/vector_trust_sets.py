@@ -19,6 +19,15 @@ from iltero_schemas.trust import SigningKey, parse_signing_keys
 from iltero_schemas.vectors.kept_files import is_inside_its_folder
 from iltero_schemas.vectors.paths import VECTORS
 
+__all__ = [
+    "AUDIT_PACKAGE_TRUST_SETS",
+    "DEFINITION_FIELDS",
+    "KEPT_BUNDLE_TRUST_SETS",
+    "RUN_LIST_TRUST_SETS",
+    "RUN_STATEMENT_TRUST_SETS",
+    "vector_trust_sets",
+]
+
 # The trust sets the kept-bundle cases name, those the run statement cases name, those the audit package statements are
 # checked under, and those the run lists are.
 KEPT_BUNDLE_TRUST_SETS = VECTORS / "kept_bundles" / "trust_sets.json"

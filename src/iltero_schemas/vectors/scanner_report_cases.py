@@ -21,6 +21,8 @@ from iltero_schemas.models.image.scanner_reports.trivy_database import kept_triv
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import remove_pointer, set_pointer
 
+__all__ = ["CASES", "FOLDER", "case_bytes", "file_digests", "kept_vectors"]
+
 FOLDER = VECTORS.joinpath("scanner_reports", "image")
 CASES: list[dict[str, Any]] = json.loads((FOLDER / "cases.json").read_text(encoding="utf-8"))
 

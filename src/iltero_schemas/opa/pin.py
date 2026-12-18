@@ -21,6 +21,8 @@ from typing import Any
 from iltero_schemas import pin_values
 from iltero_schemas.models.common.strict_json import strict_json
 
+__all__ = ["OPA_RELEASE_PIN", "OpaBinary", "OpaPin", "parse_opa_pin", "platform_key"]
+
 _PIN_KEYS = frozenset({"version", "release_tag", "published_at", "pinned_at", "pinned_early_reason", "binaries"})
 _BINARY_KEYS = frozenset({"asset", "sha256"})
 
@@ -73,25 +75,27 @@ def platform_key(system: str, machine: str) -> str:
 def parse_opa_pin(raw: Any) -> OpaPin:
     """The pin the document ``raw`` gives; ``ValueError`` when it does not hold exactly the pin's fields, or names a
     release younger than the waiting period with no reason."""
-    raw = pin_values.keys(raw, _PIN_KEYS, "the OPA pin")
+    raw = pin_values.require_exact_keys(raw, _PIN_KEYS, "the OPA pin")
     if not isinstance(raw["binaries"], dict) or not raw["binaries"]:
         raise ValueError("PIN.json: binaries names the binary of at least one platform")
     binaries = {}
     for key, entry in raw["binaries"].items():
         where = f"binaries.{key}"
-        entry = pin_values.keys(entry, _BINARY_KEYS, where)
+        entry = pin_values.require_exact_keys(entry, _BINARY_KEYS, where)
         binaries[key] = OpaBinary(
             platform=key,
-            asset=pin_values.text(entry["asset"], f"{where}.asset"),
-            sha256=pin_values.sha256(entry["sha256"], f"{where}.sha256"),
+            asset=pin_values.require_text(entry["asset"], f"{where}.asset"),
+            sha256=pin_values.require_sha256(entry["sha256"], f"{where}.sha256"),
         )
     reason = raw["pinned_early_reason"]
     if reason is not None:
-        reason = pin_values.text(reason, "pinned_early_reason")
-    pin_values.waited(raw["published_at"], pin_values.pin_time(raw["pinned_at"], "pinned_at"), reason, "published_at")
+        reason = pin_values.require_text(reason, "pinned_early_reason")
+    pin_values.check_waiting_period(
+        raw["published_at"], pin_values.pin_time(raw["pinned_at"], "pinned_at"), reason, "published_at"
+    )
     return OpaPin(
-        version=pin_values.text(raw["version"], "version"),
-        release_tag=pin_values.text(raw["release_tag"], "release_tag"),
+        version=pin_values.require_text(raw["version"], "version"),
+        release_tag=pin_values.require_text(raw["release_tag"], "release_tag"),
         published_at=raw["published_at"],
         pinned_at=raw["pinned_at"],
         pinned_early_reason=reason,

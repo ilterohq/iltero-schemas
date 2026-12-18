@@ -22,6 +22,8 @@ from typing import Any, NamedTuple
 from iltero_schemas.models.common.fields import DIGEST_PATTERN, GIT_OBJECT_ID_PATTERN
 from iltero_schemas.models.common.strict_json import strict_json
 
+__all__ = ["BuildMetadata", "MAX_METADATA_BYTES", "build_metadata_of"]
+
 # The keys Buildx writes in its metadata file.
 _IMAGE_DIGEST = "containerimage.digest"
 _DESCRIPTOR = "containerimage.descriptor"

@@ -74,6 +74,27 @@ from iltero_schemas.models.image.vulnerability_exceptions import (
     VulnerabilityFindingsScope,
 )
 
+__all__ = [
+    "ExceptedFailure",
+    "KIND",
+    "MAX_EXCEPTED_FAILURES",
+    "MAX_SERVED_EXCEPTIONS_BYTES",
+    "NoServedException",
+    "NoServedExceptionReason",
+    "SameAsRunStarter",
+    "ServedException",
+    "ServedExceptionScope",
+    "ServedExceptions",
+    "ServedExceptionsMetadata",
+    "ServedExceptionsSpec",
+    "ServedExceptionsUsed",
+    "TRACKING_REFERENCE_MAX_LENGTH",
+    "TrackingReference",
+    "served_exception_for",
+    "served_exception_or_near_miss",
+    "sorted_excepted_failures",
+]
+
 KIND = "ServedExceptions"
 # The most failed results a stage names as excepted: each is one failed event of the stage, so no more than a record
 # holds events (``car.MAX_EVENTS``, which cannot be imported here).

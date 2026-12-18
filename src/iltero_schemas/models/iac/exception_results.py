@@ -19,6 +19,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.common.verification_states import VerificationState
 
+__all__ = ["iac_project_exception_results"]
+
 
 def iac_project_exception_results(car: CAR, files: KeptFiles) -> ProjectExceptionResults:
     """What the project's own exceptions files ``car`` names, among the ``files`` its stages kept, give of its

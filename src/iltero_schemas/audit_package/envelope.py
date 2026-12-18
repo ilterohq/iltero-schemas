@@ -28,11 +28,12 @@ from iltero_schemas.signing.envelope import Envelope, EnvelopeError, envelope_si
 from iltero_schemas.trust.keys import MAX_SERVER_NAME_LENGTH
 
 __all__ = [
+    "Envelope",
     "MAX_AUDIT_PACKAGE_PAYLOAD_BYTES",
     "MAX_AUDIT_PACKAGE_STATEMENT_BYTES",
-    "Envelope",
     "check_payload_size",
     "envelope",
+    "largest_payload_bytes",
     "read_envelope",
 ]
 

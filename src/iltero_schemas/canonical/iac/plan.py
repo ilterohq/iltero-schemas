@@ -45,6 +45,18 @@ from iltero_schemas.canonical.common.run_digest_key import (
 )
 from iltero_schemas.models.iac.tool_names import IacTool
 
+__all__ = [
+    "KEYED_PLAN_DIGEST_VERSIONS",
+    "KEYED_PLAN_EXCLUDED_TOP_LEVEL_KEYS",
+    "REDACTED_PLAN_DIGEST_VERSIONS",
+    "REDACTED_PLAN_EXCLUDED_TOP_LEVEL_KEYS",
+    "canonical_keyed_plan_bytes",
+    "canonical_redacted_plan_bytes",
+    "check_plan_digest_version",
+    "keyed_plan_digest",
+    "redacted_plan_digest_of_kept",
+]
+
 # The version of each tool's keyed rule; it moves when the bytes the rule produces change.
 KEYED_PLAN_DIGEST_VERSIONS: Mapping[IacTool, str] = MappingProxyType({"terraform": "1"})
 # The version of each tool's rule over the redacted plan; it moves too when the redaction rules change what they hide.

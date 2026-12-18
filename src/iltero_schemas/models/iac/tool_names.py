@@ -13,6 +13,8 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Literal, get_args
 
+__all__ = ["ADDRESS_SCHEMES", "APPLY_COLLECTORS", "IAC_TOOLS", "IacTool", "PLAN_COLLECTORS", "RESOURCE_TYPE_PATTERNS"]
+
 IacTool = Literal["terraform"]
 # The same names as a tuple, in the order the type lists them.
 IAC_TOOLS: tuple[IacTool, ...] = get_args(IacTool)

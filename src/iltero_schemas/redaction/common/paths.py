@@ -15,6 +15,21 @@ from typing import TypeAlias
 
 from iltero_schemas.redaction.common.words import key_is_shaped_like_a_credential
 
+__all__ = [
+    "COPIED_ATTRIBUTES",
+    "MAX_LISTED_KEY_LENGTH",
+    "PathKey",
+    "PathPattern",
+    "REDACTION_PATH_PATTERN",
+    "TreePath",
+    "dotted",
+    "listed_path",
+    "named_path",
+    "parse_path",
+    "path_before_credential_key",
+    "path_of_copy",
+]
+
 # One step of a tree path: an object's key, or a list's index.
 PathKey: TypeAlias = str | int
 TreePath: TypeAlias = tuple[PathKey, ...]

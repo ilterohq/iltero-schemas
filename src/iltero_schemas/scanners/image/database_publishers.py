@@ -28,6 +28,15 @@ from typing import Any
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.models.image.vulnerability_scans import DATABASES_OF
 
+__all__ = [
+    "DATABASE_PUBLISHERS",
+    "PUBLISHERS_FILE_NAME",
+    "PublisherLocation",
+    "from_the_publisher",
+    "parse_database_publishers",
+    "publisher_location",
+]
+
 PUBLISHERS_FILE_NAME = "DATABASE_PUBLISHERS.json"
 _FIELDS = ("download_base", "published_at")
 

@@ -44,6 +44,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.iac.stage_scanners import Scanners
 
+__all__ = ["IndexedEvents", "scanner_evidence_problems"]
+
 # The events of a stage that evaluated one assertion, each with its index in the record.
 IndexedEvents = list[tuple[int, AssuranceEvent]]
 

@@ -10,9 +10,9 @@ from typing import Any
 import pytest
 
 from iltero_schemas.display import DISPLAY_WORDS
-from iltero_schemas.display.complete import named, near_miss_reasons, reported_results
+from iltero_schemas.display.complete import near_miss_reasons, reported_results, result_in_words
 from iltero_schemas.models.common.coverage import VERDICT_RANKING
-from iltero_schemas.models.common.event import STATUS_REASONS
+from iltero_schemas.models.common.event_reasons import STATUS_REASONS
 from iltero_schemas.models.common.report_trust import TRUST_LEVEL_RESULTS
 from iltero_schemas.models.common.verification import COULD_NOT_DECIDE, INTEGRITY_FAILED, Properties
 from iltero_schemas.models.common.verification_results import PROPERTY_RESULTS
@@ -280,9 +280,9 @@ def test_a_words_file_with_an_entry_the_contract_does_not_define_is_refused(chan
 
 
 def test_a_result_is_named_inwords_document() -> None:
-    assert named(("verified", "run_statement")) == "state verified with reason run_statement"
-    assert named(("not_assessed", None)) == "state not_assessed with no reason"
-    assert named("stopped") == "stopped"
+    assert result_in_words(("verified", "run_statement")) == "state verified with reason run_statement"
+    assert result_in_words(("not_assessed", None)) == "state not_assessed with no reason"
+    assert result_in_words("stopped") == "stopped"
 
 
 def test_every_status_reason_has_exactly_one_entry() -> None:

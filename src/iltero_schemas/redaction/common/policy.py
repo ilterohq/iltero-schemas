@@ -72,6 +72,18 @@ from iltero_schemas.redaction.common.credentials import (
 from iltero_schemas.redaction.common.paths import COPIED_ATTRIBUTES, PathPattern, TreePath, parse_path, path_of_copy
 from iltero_schemas.redaction.common.words import TRAILING_DIGITS_PATTERN, WORD_SPLIT
 
+__all__ = [
+    "BUILT_IN_REDACTION_POLICY",
+    "ExemptPaths",
+    "HIDDEN_PLAN_PLACES",
+    "NAMES_NOT_TESTED_AS_CREDENTIAL_KEYS",
+    "POLICY_ID",
+    "POLICY_VERSION",
+    "REUSE_MIN_CHARS",
+    "RedactionPolicy",
+    "policy_from_document",
+]
+
 POLICY_ID = "iltero.redaction"
 # The version of the policy's rules and of ``redact()``, which applies them, so the policy's digest names both. It stays
 # "1" until the first release; after it, any change to what ``redact()`` hides or reports moves it.

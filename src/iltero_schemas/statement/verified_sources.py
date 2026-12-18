@@ -22,6 +22,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.run_statement import StageStatement
 
+__all__ = ["verified_source_differences"]
+
 
 def verified_source_differences(
     car: CAR, signed: StageStatement, inputs: Mapping[str, bytes]

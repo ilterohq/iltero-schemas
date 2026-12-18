@@ -17,6 +17,8 @@ if TYPE_CHECKING:
     from iltero_schemas.change_types.common.activity import Activity
     from iltero_schemas.models.common.car import CAR
 
+__all__ = ["check_scope"]
+
 _ORDER = list(Stage)
 
 

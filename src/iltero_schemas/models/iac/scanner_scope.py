@@ -15,6 +15,8 @@ from iltero_schemas.models.iac.plan_relations import plan_configures
 from iltero_schemas.models.iac.scanner_verdicts import plan_unknown_paths
 from iltero_schemas.models.iac.tool_names import IacTool
 
+__all__ = ["PlanScope", "exclusion_holds", "left_out_of_scope", "plan_scope"]
+
 
 @dataclass(frozen=True)
 class PlanScope:

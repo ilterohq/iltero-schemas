@@ -54,6 +54,18 @@ from iltero_schemas.opa.capabilities import CAPABILITIES_DIGEST
 from iltero_schemas.signing.signature import SIGNATURE_BYTES
 from iltero_schemas.trust import KeyNotHeldError, KeyOfAnotherPurposeError, SigningKey, key_of_purpose
 
+__all__ = [
+    "KEY_NOT_TRUSTED",
+    "KEY_OF_ANOTHER_PURPOSE",
+    "MAX_MEMBERS",
+    "MAX_UNPACKED_BYTES",
+    "UnverifiedBundle",
+    "check_descriptor",
+    "read_tarball",
+    "signature_in",
+    "signature_of",
+]
+
 # The tar entry types OPA loads as files; it skips every other type, so no other is accepted here either.
 _PLAIN_FILE = (tarfile.REGTYPE, tarfile.AREGTYPE)
 # The manifest, the signatures, and one module per assertion.

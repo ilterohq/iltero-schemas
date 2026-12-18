@@ -17,6 +17,13 @@ from iltero_schemas.models.iac.identity_resolution import unresolved_types_of
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
 from iltero_schemas.models.iac.tool_names import IacTool
 
+__all__ = [
+    "AppliedIdentitiesCount",
+    "AppliedIdentitiesTally",
+    "applied_identities_count",
+    "applied_identities_count_problem",
+]
+
 
 @dataclass(frozen=True)
 class AppliedIdentitiesCount:

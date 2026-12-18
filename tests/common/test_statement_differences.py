@@ -12,7 +12,8 @@ from iltero_schemas.canonical import canonical_bytes, digest, digest_of
 from iltero_schemas.change_types import ACTIVITIES
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.run_statement import CI_JOB_OF_THE_EVALUATION_INPUTS, ServedPartDigests
+from iltero_schemas.models.common.run_statement import CI_JOB_OF_THE_EVALUATION_INPUTS
+from iltero_schemas.models.common.run_statement_server_parts import ServedPartDigests
 from iltero_schemas.statement import (
     ServedPartDiffers,
     kept_served_parts,

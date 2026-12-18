@@ -28,6 +28,22 @@ from iltero_schemas.models.common.fields import Digest, Identifier
 from iltero_schemas.models.common.sent_documents import SentDocumentError, read_json_within, read_sent_document
 from iltero_schemas.models.image.sent_document_limits import PACKAGE_COUNTS_LIMITS
 
+__all__ = [
+    "GRYPE_PACKAGE_URL_TYPES",
+    "KIND",
+    "LANGUAGE_PACKAGE_TYPES",
+    "MAX_GIVEN_BYTES",
+    "MAX_GIVEN_VALUES",
+    "MAX_PACKAGE_URL_TYPES",
+    "OperatingSystem",
+    "PackageCount",
+    "PackageCounts",
+    "PackageCountsError",
+    "check_counts_cover_report",
+    "package_counts_of",
+    "read_package_counts",
+]
+
 KIND = "PackageCounts"
 # The largest CycloneDX file a reader reads, four times the 22.2 MB Grype wrote for the largest image captured, and the
 # values it may hold, four times the 551,510 counted in that file.

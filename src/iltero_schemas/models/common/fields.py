@@ -388,8 +388,13 @@ class Identity(StrictModel):
     """One external name of a subject: a scheme, its value, and the scope the value is unique in."""
 
     scheme: Identifier
+    """The naming system the value is written in, such as ``terraform_address`` for a resource's address in its unit,
+    or ``aws_arn`` for an Amazon Resource Name (ARN)."""
     value: Address
+    """The subject's name in the naming system the scheme names."""
     scope: Annotated[dict[Identifier, Identifier], Field(max_length=MAX_SCOPE_KEYS)] | None = None
+    """Names and values that make the identity's value unique, such as ``{"unit": "root"}`` for a resource address in
+    one unit; null for a value that is unique alone, such as an Amazon Resource Name (ARN)."""
 
 
 # What an evaluation found. The runner's reason for it is kept apart, per status (see ``models.common.event``).
@@ -402,13 +407,17 @@ class AssertionKey(StrictModel):
     """An assertion by its id and version: enough for a rule to name itself, never its digest."""
 
     id: AssertionId
+    """The id of the assertion."""
     version: Version
+    """The version of the assertion."""
 
 
 class AssertionRef(AssertionKey):
     """The assertion, with the digest of its document as it was read."""
 
     digest: Digest
+    """The digest of the assertion's document as it was read, over everything the document says, its title
+    included."""
 
 
 # Why an assertion is listed as left out: the activity's input cannot decide it (``change_types.evaluates_assertion``).
@@ -460,3 +469,5 @@ class ProjectDocumentMetadata(StrictModel):
     """The metadata of a document a project writes for itself: the name the project gives it."""
 
     name: Annotated[str, Field(pattern=PROJECT_DOCUMENT_NAME_PATTERN)]
+    """The name the project gives the document: at most 63 lowercase letters, digits and hyphens, starting and ending
+    with a letter or digit."""

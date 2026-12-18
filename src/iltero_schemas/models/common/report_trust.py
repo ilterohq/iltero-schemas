@@ -110,10 +110,15 @@ OperatorName = Annotated[str, Field(min_length=1, max_length=MAX_OPERATOR_NAME_L
 
 
 class AssignedTrustLevel(StrictModel):
-    """The trust level the verifier assigns the record, and why (``TRUST_LEVEL_RESULTS``)."""
+    """The trust level the verifier assigns the record, and why: one of the fixed pairs of a level and a reason that the
+    contract defines."""
 
     level: TrustLevel
+    """The trust level the verifier gives the record: ``policy_enforced``, a run statement that verified lists the
+    record as accepted and the record differs from it in nothing; ``self_attested``, the record's own word."""
     reason: str
+    """Why the verifier gave the level, as one of the fixed reasons that go with it, such as ``run_statement`` or
+    ``run_opened_locally``."""
 
     @model_validator(mode="after")
     def _known(self) -> AssignedTrustLevel:
@@ -123,15 +128,20 @@ class AssignedTrustLevel(StrictModel):
 
 
 class StatementTrustRoot(StrictModel):
-    """The key that signed the run statement, the file of the trust set that lists it (``iltero``, the file shipped with
-    this contract, or ``operator``, an operator's trust file the reader gave), the operator's name when an operator's
-    file lists it (null otherwise), and the digest of the trust data the reader checked against
-    (``trust.trust_data_digest``)."""
+    """The key that signed the run statement, the file of the trust set that lists it (``iltero``, the file the contract
+    package ships, or ``operator``, an operator's trust file the reader gave), the operator's name when an operator's
+    file lists it (null otherwise), and the digest of the trust data the reader checked against: the digest of Iltero's
+    file alone, or, with an operator's file too, the digest of the sorted list of the two files' digests."""
 
     key_id: KeyId
+    """The id of the key that signed the run statement."""
     listed_in: ListedIn
+    """The trust file that lists the key: ``iltero``, the file the contract package ships; ``operator``, an
+    operator's trust file the reader gave."""
     operator: OperatorName | None
+    """The operator's name when an operator's trust file lists the key; null otherwise."""
     trust_data_digest: Digest
+    """The digest of the trust data the reader checked the key against."""
 
     @model_validator(mode="after")
     def _operator_named(self) -> StatementTrustRoot:
@@ -144,7 +154,10 @@ class StatementFinding(StrictModel):
     """One thing reading the run statement found: its reason code and a sentence."""
 
     reason: ReasonCode
+    """The reason code of the finding: why the run statement was refused, how it differs from the record, or a note
+    from comparing them."""
     sentence: Sentence
+    """A plain sentence saying what was found."""
 
 
 class ReportedRunEnd(StrictModel):
@@ -155,22 +168,37 @@ class ReportedRunEnd(StrictModel):
     that exceeded the run's upload budget (its stage, unit, when the server received it and the digest of the bytes
     received; null when no upload did). The server refused that upload and every later upload of the run, and
     listed none of them. ``latest_attempt_as_read`` is the server's reading of the CI run's latest attempt, copied
-    from the statement (``run_end.LatestAttemptAsRead``); null for a run that ended without one.
+    from the statement; null for a run that ended without one.
     ``exceptions_approved_by_the_run_starter`` is the run's setting for an exception approved by the person who started
-    the run (``RunSettings.exceptions_approved_by_the_run_starter``); null for a run whose activity applies no served
-    exception."""
+    the run, as
+    the settings the run statement signs give it; null for a run whose activity applies no served exception."""
 
     ending: RunEnding
+    """How the run ended: ``closed`` or ``abandoned``."""
     ending_reason: RunEndingReason
+    """Why the run ended the way it did, as one of a fixed list of reasons, such as ``completed`` or ``idle``."""
     latest_attempt_as_read: LatestAttemptAsRead | None
+    """How the server read the latest attempt of the run's CI run when it ended the run, copied from the statement;
+    null for a run that ended without a reading."""
     ended_at: Timestamp
+    """When the run ended, by the server's clock."""
     units: Annotated[int, Field(ge=0)]
+    """How many units the run was held to; 0 for a run that held none, which accepted no record."""
     unanswered_results: Annotated[int, Field(ge=0)]
+    """How many results the run required that no accepted record answered."""
     stages_never_accepted: Annotated[int, Field(ge=0)]
+    """How many stages the run expected at which the server accepted no record."""
     documents_never_accepted: Annotated[int, Field(ge=0)]
+    """How many documents the stages were to send beside their records that the server never accepted."""
     records_not_checked: Annotated[int, Field(ge=0)]
+    """How many records the server received and could not check."""
     upload_budget_exceeded: UploadBudgetExceeded | None
+    """The upload that went over the run's upload budget: its stage, its unit, when the server received it and the
+    digest of the bytes received; null when no upload did. The server refused it and every later upload of the
+    run."""
     exceptions_approved_by_the_run_starter: ExceptionsApprovedByTheRunStarter | None
+    """What the run's settings say the server does with a served exception approved by the person who started the
+    run: ``recorded`` or ``refused``; null for a run whose activity applies no served exception."""
 
     @model_validator(mode="after")
     def _ending_agrees_with_its_reason_and_reading(self) -> ReportedRunEnd:
@@ -183,9 +211,13 @@ class ReportedReplacement(StrictModel):
     replaces and the id of the key that signed it, why the server re-issued it, and when, by the server's clock."""
 
     digest: Digest
+    """The digest of the replaced run statement: the sha256 digest of its payload."""
     key_id: KeyId
+    """The id of the key that signed the replaced run statement."""
     reason: RunStatementReissueReason
+    """Why the server re-issued the run statement, such as ``signing_key_revoked``."""
     reissued_at: Timestamp
+    """When the server re-issued the statement, by the server's clock."""
 
 
 # The parts a record may not be compared on, by stage: the parts a run statement signs for a stage, by their names in
@@ -199,36 +231,55 @@ COMPARED_PART_NAMES: tuple[str, ...] = (*ServedPartDigests.model_fields, CI_JOB_
 class PartNotCompared(StrictModel):
     """A part the run statement signs for a stage that the verifier could not compare: the record keeps no copy of it
     (it keeps a marker or nothing), or, for ``ci_job_of_the_evaluation_inputs``, a kept evaluation input of the stage
-    is not given or cannot be read. The stage, and the part's name in ``ServedPartDigests`` or that one."""
+    is not given or cannot be read. The stage, and the part's name: the name the run statement
+    gives the served part, or ``ci_job_of_the_evaluation_inputs``."""
 
     stage: RunStage
+    """The stage of the run the part belongs to."""
     part: ComparedPartName
+    """The part the run statement signs that could not be compared with the record: ``approvals``,
+    ``commit_review``, ``served_exceptions``, ``apply_job_details``, or ``ci_job_of_the_evaluation_inputs``, the CI
+    job the stage's evaluation inputs name."""
 
 
 class RunStatementFindings(StrictModel):
     """What the verifier found reading the run statement it was given with the record.
 
-    ``digest`` is the statement's digest (the sha256 digest of its payload), ``listed_as`` how it lists the record and
+    ``digest`` is the statement's digest (the SHA-256 digest of its payload), ``listed_as`` how it lists the record and
     ``run`` how the run ended; all three are null when the statement did not verify, and ``run`` is null too for the
-    statement of another run, whose ending is not this record's run's. ``problems`` are why it does not
-    verify (one reason of ``statement.RUN_STATEMENT_DOES_NOT_HOLD``) or every way it does not hold for the record (the
-    differences of ``statement.compare_record`` but a refusal), ``notes`` what the comparison says that is not a
-    problem, and ``not_compared`` the parts the statement signs that the record keeps no copy of, by stage in the order
-    of the lifecycle, then part in the order of ``ServedPartDigests``, each once; empty when the statement did not
-    verify. ``replaces`` is what a re-issued statement that verified replaces, and null for any other statement; a
-    re-issue neither raises nor lowers the record's trust level. ``settings`` are what the server held the run to, as
-    the statement signs them, only when the statement holds for the record (the trust level is ``policy_enforced``);
-    null otherwise, so a reader never takes a setting from a statement that does not hold for the record.
+    statement of another run, whose ending is not that of the record's run. ``problems`` are why it does not verify (one
+    reason the statement is refused, such as ``signature_invalid``) or every way it does not hold for the record (every
+    difference the comparison of the statement with the record finds but a refusal), ``notes`` what the comparison says
+    that is not a problem, and ``not_compared`` the parts the statement signs that the record keeps no copy of, by stage
+    in the order of the lifecycle, then part in the order ``approvals``, ``commit_review``, ``served_exceptions``,
+    ``apply_job_details``, ``ci_job_of_the_evaluation_inputs``, each once; empty when the statement did not verify.
+    ``replaces`` is what a re-issued statement that verified replaces, and null for any other statement; a re-issue
+    neither raises nor lowers the record's trust level. ``settings`` are what the server held the run to, as the
+    statement signs them, only when the statement holds for the record (the trust level is ``policy_enforced``); null
+    otherwise, so a reader never takes a setting from a statement that does not hold for the record.
     """
 
     digest: Digest | None
+    """The run statement's digest, the sha256 digest of its payload; null when the statement did not verify."""
     listed_as: RecordListing | None
+    """How the statement lists the record, such as ``subject``, ``refused`` or ``not_listed``; null when the statement
+    did not verify."""
     run: ReportedRunEnd | None
+    """How the run ended, as the statement says; null when the statement did not verify or is the statement of
+    another run."""
     replaces: ReportedReplacement | None
+    """What a re-issued statement that verified replaces; null for any other statement."""
     settings: RunSettings | None
+    """What the server held the run to, as the statement signs it; set only when the statement holds for the record
+    and the trust level is ``policy_enforced``, null otherwise."""
     problems: list[StatementFinding]
+    """Why the statement does not verify, as exactly one finding, or every way it does not hold for the record."""
     notes: list[StatementFinding]
+    """What the comparison of the statement with the record says that is not a problem."""
     not_compared: Annotated[list[PartNotCompared], Field(max_length=len(RUN_STAGES) * len(COMPARED_PART_NAMES))]
+    """The parts the statement signs for a stage that could not be compared with the record, because the record keeps
+    no copy of them or a kept evaluation input is not given or cannot be read; by stage in lifecycle order, then by
+    part, each once. Empty when the statement did not verify."""
 
     @model_validator(mode="after")
     def _consistent(self) -> RunStatementFindings:

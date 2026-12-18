@@ -1,0 +1,148 @@
+{
+  "$defs": {
+    "AwsReadIdentity": {
+      "additionalProperties": false,
+      "description": "A cloud resource a reading of an account names, by its Amazon Resource Name (ARN), whatever its service or kind.",
+      "properties": {
+        "provider": {
+          "const": "aws",
+          "description": "Always `aws`, which tells this identity apart from those of other cloud providers.",
+          "title": "Provider",
+          "type": "string"
+        },
+        "scheme": {
+          "const": "aws_arn",
+          "description": "Always `aws_arn`: the identifier is written as an Amazon Resource Name (ARN).",
+          "title": "Scheme",
+          "type": "string"
+        },
+        "value": {
+          "description": "The Amazon Resource Name (ARN) of the cloud resource the reading names, whatever its service or kind.",
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "scheme",
+        "value"
+      ],
+      "title": "AwsReadIdentity",
+      "type": "object"
+    },
+    "RuntimeResolutionEntry": {
+      "additionalProperties": false,
+      "description": "A resource of the reading that resolves to the file's unit: its cloud identity, and the tool and the address of the resource of the unit's configuration it is the identifier of.",
+      "properties": {
+        "address": {
+          "description": "The address, in the unit's configuration, of the resource the cloud identity is bound to.",
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Address",
+          "type": "string"
+        },
+        "identity": {
+          "description": "The cloud identity of the resource that was read: its provider, identifier scheme and value.",
+          "discriminator": {
+            "mapping": {
+              "aws": "#/$defs/AwsReadIdentity"
+            },
+            "propertyName": "provider"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AwsReadIdentity"
+            }
+          ],
+          "title": "Identity"
+        },
+        "tool": {
+          "const": "terraform",
+          "description": "The infrastructure as code (IaC) tool whose configuration holds the resource.",
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "identity",
+        "tool",
+        "address"
+      ],
+      "title": "RuntimeResolutionEntry",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the RuntimeResolutions document.\n\nA file of a unit's resolved resources: the run, unit, reading and applied identities document they come from, its place in the list, and the entries, in strictly increasing order of their cloud identities.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "The version of the document format, always `iltero.com/v1`.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "identities_digest": {
+      "description": "The digest of the unit's applied identities document the resolutions were worked out against.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Identities Digest",
+      "type": "string"
+    },
+    "kind": {
+      "const": "RuntimeResolutions",
+      "description": "Always `RuntimeResolutions`, which tells this document apart from other kinds.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "number": {
+      "description": "The file's number in the unit's numbered list of resolution files, which starts at 1.",
+      "maximum": 120,
+      "minimum": 1,
+      "title": "Number",
+      "type": "integer"
+    },
+    "reading_digest": {
+      "description": "The digest of the reading of the deployed resources that the entries come from.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Reading Digest",
+      "type": "string"
+    },
+    "resolutions": {
+      "description": "The resources that resolve to the unit, at least one, in strictly increasing order of their cloud identities' provider, scheme and value.",
+      "items": {
+        "$ref": "#/$defs/RuntimeResolutionEntry"
+      },
+      "maxItems": 5000,
+      "minItems": 1,
+      "title": "Resolutions",
+      "type": "array"
+    },
+    "run": {
+      "description": "The id of the run the resolutions belong to.",
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Run",
+      "type": "string"
+    },
+    "unit": {
+      "description": "The name of the unit the listed resources resolve to.",
+      "pattern": "^[a-z0-9_][a-z0-9_-]{0,63}$",
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "run",
+    "unit",
+    "reading_digest",
+    "identities_digest",
+    "number",
+    "resolutions"
+  ],
+  "title": "RuntimeResolutionFile",
+  "type": "object"
+}

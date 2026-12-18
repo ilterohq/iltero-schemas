@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from iltero_schemas.display import DISPLAY_WORDS, render
-from iltero_schemas.models.common.display_words import Word
+from iltero_schemas.models.common.display_text import Word
 
 COMPLIANCE = "A record says what was checked and how it came out; it never establishes compliance with a framework."
 LOCAL_RUN = "opened by the CLI, not by a server"

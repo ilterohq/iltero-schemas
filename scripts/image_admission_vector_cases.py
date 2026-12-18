@@ -21,7 +21,8 @@ from run_statement_vector_builders import OTHER_DIGEST, Edit, Signer, ended_for,
 from iltero_schemas.admission import admit_image
 from iltero_schemas.canonical import canonical_bytes, digest, digest_of
 from iltero_schemas.models.common.car import CAR
-from iltero_schemas.models.common.run_statement import RunClosePredicate, StatementSubject
+from iltero_schemas.models.common.run_statement import RunClosePredicate
+from iltero_schemas.models.common.run_statement_subjects import StatementSubject
 from iltero_schemas.models.image.naming import OCI_INDEX_MEDIA_TYPE
 from iltero_schemas.models.image.platform_manifest import OCI_MANIFEST_MEDIA_TYPE
 from iltero_schemas.statement import run_statement_payload

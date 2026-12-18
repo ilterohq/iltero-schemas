@@ -13,11 +13,8 @@ from iltero_schemas.canonical import canonical_bytes, digest_of
 from iltero_schemas.models.common.evaluation_batches import policy_results_when_decided_again
 from iltero_schemas.models.common.in_toto import STATEMENT_TYPE
 from iltero_schemas.models.common.run_end import ENDING_OF_REASON, AttemptState, NotReadBecause, RunEndingReason
-from iltero_schemas.models.common.run_statement import (
-    RUN_STATEMENT_PREDICATE_TYPE,
-    RunClosePredicate,
-    StatementSubject,
-)
+from iltero_schemas.models.common.run_statement import RUN_STATEMENT_PREDICATE_TYPE, RunClosePredicate
+from iltero_schemas.models.common.run_statement_subjects import StatementSubject
 from iltero_schemas.statement import (
     dsse_signing_input,
     envelope,

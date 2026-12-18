@@ -25,7 +25,8 @@ from iltero_schemas.models.iac.runtime_resolution_files import (
 from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 
 if TYPE_CHECKING:
-    from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.car import CAR
+    from iltero_schemas.models.common.record_files import EvidenceRef
     from iltero_schemas.models.iac.local_exceptions import LocalExceptionsUsed
 
 __all__ = ["check_register"]

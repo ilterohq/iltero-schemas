@@ -36,7 +36,9 @@ class UnresolvedResource(StrictModel):
     """A resource a reading named, by its cloud identity, and why it resolves to no unit."""
 
     identity: ReadIdentity
+    """The cloud identity of the resource that was read: its provider, identifier scheme and value."""
     resolution: NotResolved
+    """Always an unresolved outcome, with the reason the resource resolves to no unit."""
 
 
 def _check_identities_sorted_once(identities: Sequence[ReadIdentity], name: str) -> None:
@@ -50,13 +52,19 @@ class UnresolvedResources(StrictModel):
     """The unresolved resources of one run, as the pipeline wrote them when it read the environment."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format, always ``iltero.com/v1``."""
     kind: Literal["UnresolvedResources"]
+    """Always ``UnresolvedResources``, which tells this document apart from other kinds."""
     run: Uuid
-    # When the cloud was read, null for an empty reading, and the digest of the redacted reading, which every record of
-    # the run names the same.
+    """The id of the run whose reading the document lists."""
     read_at: Timestamp | None
+    """When the cloud was read; null for an empty reading."""
     reading_digest: Digest
+    """The digest of the redacted reading, which every record of the run names the same; the digest of an empty list
+    for an empty reading."""
     resources: Annotated[list[UnresolvedResource], Field(max_length=MAX_RESOURCES)]
+    """The resources the reading named that resolve to no unit; sorted by provider, scheme and value, each once;
+    empty for an empty reading."""
 
     @model_validator(mode="after")
     def _consistent(self) -> UnresolvedResources:

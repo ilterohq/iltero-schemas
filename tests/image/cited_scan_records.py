@@ -14,8 +14,9 @@ from typing import Any
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.change_types import ImageDeploy
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS, EvidenceRef
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.record_files import EvidenceRef
 from iltero_schemas.models.image.package_counts import PackageCounts
 from iltero_schemas.models.image.platform_manifest import PlatformManifest, platform_manifest_of
 from iltero_schemas.models.image.scan_outcome import ToolScan

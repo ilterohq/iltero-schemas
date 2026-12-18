@@ -16,7 +16,8 @@ from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 from iltero_schemas.canonical import digest, digest_of
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.models.common.run_statement import RunClosePredicate, RunStatement, StatementSubject
+from iltero_schemas.models.common.run_statement import RunClosePredicate, RunStatement
+from iltero_schemas.models.common.run_statement_subjects import StatementSubject
 from iltero_schemas.signing.signature import SIGNATURE_BYTES, normalized_signature
 from iltero_schemas.statement import (
     RecordComparison,

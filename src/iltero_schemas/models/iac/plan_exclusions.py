@@ -25,7 +25,7 @@ from iltero_schemas.models.common.assertion import (
     Target,
     ToolSelector,
 )
-from iltero_schemas.models.common.coverage import ExclusionReason
+from iltero_schemas.models.common.coverage_parts import ExclusionReason
 from iltero_schemas.models.common.fields import IDENTIFIER_MAX_LENGTH
 from iltero_schemas.models.common.redaction import is_redaction_marker
 from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH

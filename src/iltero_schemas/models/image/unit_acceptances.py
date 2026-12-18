@@ -26,11 +26,15 @@ __all__ = ["UnitAcceptances", "check_unit_acceptances"]
 
 class UnitAcceptances(StrictModel):
     """The build the server accepted for an image deploy's unit, or the external image the environment accepted by its
-    digest (``AcceptedExternalImage``), which a record of the deploy names too. Each is null when the server accepted
-    none for the unit, and for every other activity; a unit never names both."""
+    digest, which a record of the deploy names too. Each is null when the server accepted none for the unit, and for
+    every other activity; a unit never names both."""
 
     accepted_build: AcceptedBuild | None
+    """The build the server accepted for an image deploy's unit; null when none was accepted and for every other
+    activity."""
     accepted_external_image: AcceptedExternalImage | None
+    """The external image the environment accepted by its digest, when Iltero recorded no build of it; null when none
+    was accepted for the unit, and for every activity other than an image deploy."""
 
     @model_validator(mode="after")
     def _never_both(self) -> UnitAcceptances:

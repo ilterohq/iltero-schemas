@@ -25,3 +25,4 @@ class SubjectDigest(StrictModel):
     """A subject's digest, as in-toto names it: by algorithm, here sha256 only, in lowercase hex."""
 
     sha256: Sha256Hex
+    """The SHA-256 digest of the subject, written as 64 lowercase hexadecimal digits with no algorithm prefix."""

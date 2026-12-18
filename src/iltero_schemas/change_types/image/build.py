@@ -70,8 +70,9 @@ from iltero_schemas.models.image.vulnerability_scans import VulnerabilityScans
 from iltero_schemas.scanners.image.runs import IMAGE_SCANNER_RUNS
 
 if TYPE_CHECKING:
-    from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.common.record_files import EvidenceRef
     from iltero_schemas.models.common.stated_scan_settings import StatedScanSettings
     from iltero_schemas.models.common.verification_states import VerificationState
 
@@ -96,18 +97,26 @@ class TagResolution(StrictModel):
     """
 
     tag: ImageTag
+    """The tag the pipeline gave the image."""
     read_from: Literal["pipeline_metadata_file"]
-    # The evidence file the link was read from, by its name in the record's evidence register. No registry was asked.
+    """Always ``pipeline_metadata_file``: the link from the tag to the image digest was read from the build tool's
+    metadata file, which the pipeline gave."""
     read_from_evidence_ref: Identifier
+    """The name, in the record's evidence register, of the build tool's metadata file the link was read from; no
+    registry was asked."""
 
 
 class ImageRef(StrictModel):
     """An image: the repository it was pushed to, its digest, and the tag the pipeline gave, if any."""
 
     repository: ImageRepository
-    # The image's digest: the index digest for an image built for several platforms.
+    """The repository the image is in."""
     digest: Digest
+    """The image's digest: the index digest for an image built for several platforms, the manifest digest for an image
+    pushed as a single manifest."""
     tag_resolution: TagResolution | None
+    """The tag the pipeline gave the image and where its link to the digest was read; null when the pipeline gave no
+    tag."""
 
 
 class AttestationRef(StrictModel):
@@ -118,53 +127,66 @@ class AttestationRef(StrictModel):
     """
 
     evidence_ref: Identifier
+    """The name, in the record's evidence register, of the build's attestation file."""
     verification: Literal["not_verified"]
-    # Whether the file was sent to the server for checking, whatever its answer: false on a run the tool opened.
+    """Always ``not_verified``: the Iltero CLI never checks the attestation's signature itself."""
     sent_to_server: bool
+    """Whether the attestation file was sent to the server for checking, whatever its answer; always false in a local
+    run."""
 
 
 class BuildCommit(StrictModel):
     """The commit the build tool's own provenance says the image was built from, and the file it was read from.
 
     The file is the build tool's metadata file, which the pipeline gave and the record keeps as given; the commit is
-    what the build tool wrote there (``iltero_schemas.models.image.buildx``), not a commit anyone verified.
+    what the build tool wrote there, not a commit anyone verified.
     """
 
     commit: Commit
+    """The commit the build tool's own provenance says the image was built from; it is not verified."""
     read_from: Literal["buildx_provenance"]
+    """Always ``buildx_provenance``: the commit was read from the build tool's provenance in its metadata file."""
     evidence_ref: Identifier
+    """The name, in the record's evidence register, of the build tool's metadata file the commit was read from."""
     verification: Literal["not_verified"]
+    """Always ``not_verified``: the commit is only what the build tool wrote."""
 
 
 class ReportRef(StrictModel):
     """One test report the build was given: its file, its format, and the image the pipeline says it is about."""
 
     evidence_ref: Identifier
+    """The name, in the record's evidence register, of the test report file."""
     format: ReportFormat
-    # The image's digest, or one of its platform digests.
+    """The format of the test report file: ``junit``."""
     image_digest: Digest
+    """The digest of the image the report is about: the image's own digest, or one of its platform digests."""
 
 
 class ImageBuild(StrictModel):
     """The image one build of a unit pushed, the commit its provenance names, and the files that describe it."""
 
     activity: Literal["image_build"]
+    """Always ``image_build``, which tells this body apart from the bodies of the other activities."""
     image: ImageRef
-    # The digest of each platform's image the index lists, without the build's attestation manifests; empty exactly
-    # for an image pushed as a single manifest.
+    """The image the build pushed: its repository, its digest and the tag the pipeline gave, if any."""
     platform_digests: Annotated[list[Digest], Field(max_length=MAX_PLATFORM_DIGESTS)]
-    # The raw index the pipeline pushed, whose digest is the image's; null for an image pushed as a single manifest.
+    """The digest of each platform's image the index lists, without the build's attestation manifests; empty exactly
+    for an image pushed as a single manifest."""
     index_evidence_ref: Identifier | None
-    # The test reports the build was given, sorted by their names in the record's evidence register; each report an
-    # evaluation reads is one of them, by the digest of the file as the pipeline gave it.
+    """The name, in the record's evidence register, of the raw index the pipeline pushed, whose digest is the image's;
+    null exactly for an image pushed as a single manifest."""
     reports: Annotated[list[ReportRef], Field(max_length=MAX_REPORTS)]
-    # Null when the build tool's provenance names no commit; the commit the run's checkout was at is the record's
-    # source commit, which says nothing of the image.
+    """The test reports the build was given, sorted by their names in the record's evidence register, each once; each
+    report an evaluation reads is one of them, by the digest of the file as the pipeline gave it."""
     build_commit: BuildCommit | None
+    """The commit the build tool's provenance says the image was built from, and the file it was read from; null when
+    the provenance names no commit."""
     attestation: AttestationRef | None
-    # The vulnerability scans the plan stage kept, one per scanner and platform image; null for a stage that kept no
-    # scan and requires none.
+    """The build's attestation file as the pipeline gave it; null when the pipeline gave none."""
     vulnerability_scans: VulnerabilityScans | None
+    """The vulnerability scans the plan stage kept, one per scanner and platform image; null for a stage that kept no
+    scan and requires none."""
 
     @model_validator(mode="after")
     def _platforms_come_from_the_index(self) -> ImageBuild:

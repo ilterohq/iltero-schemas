@@ -96,9 +96,14 @@ class ResourcesScope(StrictModel):
     """
 
     kind: Literal["resources"]
+    """Always ``resources``, which tells this scope apart from other kinds of exception scope."""
     assertion: AssertionRef
+    """The assertion document the exception covers, by its id, version and digest; always an infrastructure as code
+    (IaC) assertion."""
     environment: Identifier
+    """The name of the environment the exception covers."""
     resources: Annotated[list[Identity], Field(min_length=1, max_length=MAX_EXCEPTION_RESOURCES)]
+    """The resources the exception covers, each named by its address scoped by its unit; at least one."""
 
     @model_validator(mode="after")
     def _named_by_their_addresses(self) -> ResourcesScope:
@@ -117,10 +122,16 @@ class ExceptedResourceFailure(StrictModel):
     evaluator that gave it (together, the one event they name) and the exception."""
 
     kind: Literal["resources"]
+    """Always ``resources``, which tells a failed result about a resource apart from other kinds."""
     assertion: AssertionRef
+    """The assertion whose result failed, by its id, version and digest."""
     resource: Identity
+    """The resource the failed result is about, named by its address scoped by its unit."""
     engine: Engine
+    """The evaluator that gave the failed result: ``opa`` for the Open Policy Agent (OPA) evaluator, or the scanner
+    that decided it."""
     exception_id: Identifier
+    """The id of the served exception that covers the failed result."""
 
     @model_validator(mode="after")
     def _named_by_its_address(self) -> ExceptedResourceFailure:

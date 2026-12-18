@@ -12,7 +12,6 @@ from typing import Annotated, Final, Literal
 
 from pydantic import Field, model_validator
 
-from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.base import StageValue, StrictModel
 from iltero_schemas.models.common.coverage_gaps import (
     APPLIED_IDENTITIES_OLDER_THAN_THE_LATEST_APPLY,
@@ -29,7 +28,6 @@ from iltero_schemas.models.common.coverage_gaps import (
     WITHOUT_A_CLOUD_IDENTIFIER_OF_A_SELECTED_TYPE,
     EvaluatorDidNotDecideGap,
     Gap,
-    IdentityReason,
     PlanFlagGap,
     PlanIndexGap,
     ProviderSourceGap,
@@ -38,6 +36,12 @@ from iltero_schemas.models.common.coverage_gaps import (
     count_of,
     coverage_gap_order,
     postponed_count,
+)
+from iltero_schemas.models.common.coverage_parts import (
+    AssertionsRequired,
+    SubjectsInScope,
+    SubstitutedInput,
+    Truncated,
 )
 from iltero_schemas.models.common.event_reasons import STATUS_REASONS
 from iltero_schemas.models.common.evidence_status import (
@@ -59,24 +63,17 @@ from iltero_schemas.models.common.evidence_status import (
     GapReasonValue,
     evidence_status,
 )
-from iltero_schemas.models.common.fields import Address, Count, Digest, Identifier, RawText, Status
+from iltero_schemas.models.common.fields import Count, Status
 from iltero_schemas.models.common.server_held_parts import Engine
-from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 
 __all__ = [
-    "AssertionsRequired",
     "Coverage",
     "EVERY_FAILURE_EXCEPTED",
     "ExceptedReason",
-    "Excluded",
-    "ExclusionReason",
     "IncompleteReason",
     "MAX_SUBSTITUTED_INPUTS",
     "STATUSES",
     "StageOutcome",
-    "SubjectsInScope",
-    "SubstitutedInput",
-    "Truncated",
     "UNIT_DOCUMENT_CLAUSES",
     "VERDICT_RANKING",
     "Verdict",
@@ -122,17 +119,26 @@ MAX_SUBSTITUTED_INPUTS = 256
 class Verdict(StrictModel):
     """A verdict, why it is incomplete when it is, and where it came from.
 
-    A stage's verdict follows from that stage's own counts (``status_counts``).
-    A record's is the verdict of the stage that wins by ``VERDICT_RANKING``
-    (``stage_precedence``), and names that stage.
+    A stage's verdict follows from that stage's own status counts (``status_counts``). A record's is the verdict of the
+    stage that wins when the record combines its stages (``stage_precedence``), and names that stage. From the verdict
+    that wins to the one that loses: ``not_met``; ``incomplete`` with the reason ``not_evaluated``; ``incomplete`` with
+    the reason ``evaluator_failed``; ``undecided``; ``not_met`` with the reason ``every_failure_excepted``; ``met``.
     """
 
     value: VerdictValue
-    # Why the verdict is incomplete, or why it is ``not_met`` with every failure excepted; null otherwise
-    # (``VERDICT_RANKING``).
+    """The verdict: ``met``, every required check passed, did not apply, or was postponed until after the deployment;
+    ``not_met``, a required check failed; ``undecided``, a required check could not be decided; ``incomplete``, not
+    every required check was made, or an evaluator ended in an error."""
     reason: VerdictReason | None
+    """Why the verdict is ``incomplete`` (``not_evaluated`` or ``evaluator_failed``), or ``every_failure_excepted``
+    for a ``not_met`` verdict whose every failed check an exception the server served covers in full; null
+    otherwise."""
     computed_from: Literal["status_counts", "stage_precedence"]
+    """How the verdict was reached: ``status_counts``, from a stage's own status counts; ``stage_precedence``, from
+    the stage that wins when a record combines its stages."""
     stage: StageValue | None
+    """The stage a record's combined verdict was taken from; null for a verdict a stage reached from its own
+    counts."""
 
     @model_validator(mode="after")
     def _one_meaning(self) -> Verdict:
@@ -150,116 +156,47 @@ class Verdict(StrictModel):
         return VERDICT_RANKING.index((self.value, self.reason))
 
 
-# Why a plan resource is left out of the subjects in scope: not managed by the configuration, a deposed object, a type
-# that creates no object outside the tool, or an identity that was redacted or cannot be named.
-ExclusionReason = Literal["not_managed", "deposed", "makes_no_outside_object", IdentityReason]
-
-
-class Excluded(StrictModel):
-    """A plan resource left out of the subjects in scope, by its index in the plan's resource list (``plan_index``)."""
-
-    plan_index: Count
-    # The resource's address as the plan wrote it, null when it was redacted. An address that cannot be named is
-    # kept as written, whatever its characters.
-    id: RawText | None
-    reason: ExclusionReason
-
-
-class SubjectsInScope(StrictModel):
-    """The subjects a stage's checks are counted against: how many (``value``), how they were counted
-    (``counted_from``), the digest of the source they were counted from (``source_digest``), how many plan resources
-    the plan removes (``removed_by_plan``) and which were left out (``excluded``)."""
-
-    value: Count
-    # How the subjects were counted: each resource the plan names, the unit's one change (at pre-deploy), the
-    # one deployment of the unit (after it), the one artifact a build of the unit produced, or each resource a runtime
-    # check's reading of the environment names.
-    counted_from: Literal[
-        "plan_resource_enumeration", "change_unit", "deployment_unit", "artifact_unit", "runtime_reading"
-    ]
-    source_digest: Digest
-    removed_by_plan: Count
-    # Each once, in the plan's order.
-    excluded: Annotated[list[Excluded], Field(max_length=MAX_RESOURCES)]
-
-    @model_validator(mode="after")
-    def _one_subject(self) -> SubjectsInScope:
-        from_a_unit = self.counted_from not in ("plan_resource_enumeration", "runtime_reading")
-        if from_a_unit and (self.value, self.removed_by_plan, self.excluded) != (1, 0, []):
-            raise ValueError("a scope counted from a unit is that one subject, with nothing removed or excluded")
-        if self.counted_from == "runtime_reading" and (self.removed_by_plan, self.excluded) != (0, []):
-            raise ValueError("a scope counted from a runtime reading has nothing removed by a plan or excluded")
-        indexes = [entry.plan_index for entry in self.excluded]
-        if indexes != sorted(set(indexes)):
-            raise ValueError("a plan resource is excluded once, for one reason, in the plan's order")
-        return self
-
-    def counts_one(self, part: StrictModel) -> bool:
-        """Whether the scope counts one subject, ``part`` (a deployment or a drift check), by the digest of its JSON
-        form."""
-        return self.value == 1 and self.source_digest == digest_of(part.model_dump(mode="json", by_alias=True))
-
-
-class AssertionsRequired(StrictModel):
-    """The assertions a stage was required to evaluate, whether or not each was evaluated, and the digest of that set.
-
-    ``project_files``: the set as the project's files gave it.
-    ``server_pinned``: the assertions the server set for this stage of the run. The record's top level combines the
-    stage digests by stage name.
-    """
-
-    value: Count
-    origin: Literal["server_pinned", "project_files"]
-    required_assertion_digest: Digest
-
-
-class Truncated(StrictModel):
-    """Whether a stage's list of evaluations was cut short, with the limit and the reason when it was."""
-
-    value: bool
-    limit: Count | None
-    reason: Identifier | None
-
-
-class SubstitutedInput(StrictModel):
-    """An input the stage could not read, which its tool replaced with a placeholder value.
-
-    ``upstream_state``: the state of a unit this one reads from, such as a remote state another unit wrote.
-    ``source`` is the tool's address of the input (for Terraform, the module path and the data source, with no
-    instance key). A stage lists its entries sorted by ``source``, by Unicode code point.
-    A stage's own entries name no stage; a record's combined coverage names each entry's stage. The list is the
-    writer's claim: an empty one does not show that no input was replaced.
-    """
-
-    kind: Literal["upstream_state"]
-    source: Address
-    stage: StageValue | None
-
-
 class Coverage(StrictModel):
     """The denominator every verdict is read against."""
 
     subjects_in_scope: SubjectsInScope
+    """The subjects the stage's checks are counted against, and how they were counted."""
     subjects_evaluated: Count
+    """How many different subjects at least one required assertion reached a result about; a result is any status
+    except ``not_evaluated`` and ``error``. A record's combined coverage gives its first stage's count."""
     assertions_required: AssertionsRequired
+    """The assertions the stage was required to evaluate."""
     assertions_evaluated: Count
+    """How many required assertions reached a result, including one that found no subject in scope; a result is any
+    status except ``not_evaluated`` and ``error``."""
     subjects_per_assertion: dict[str, Count]
+    """For each required assertion with an evaluation, under the key ``<id>@<version>``, how many different subjects it
+    was evaluated about; 0 for one that found no subject in scope."""
     status_counts: dict[Status, Count]
-    # The failed checks, of those ``status_counts`` counts, that an exception the server served covers in full
-    # (``verdicts.excepted_failure_count``); 0 at a stage that applies no served exceptions.
+    """How many evaluations ended in each status, naming every status: ``pass``, ``fail``, ``unknown``,
+    ``not_applicable``, ``not_evaluated`` and ``error``. An evaluation is the combined result of every evaluator for
+    one assertion and one subject."""
     failed_checks_excepted: Count
-    # Each evaluator's own results before they combine, by engine (``none`` for evaluations no evaluator ran): one per
-    # assertion and subject it evaluated, so they add up to the events, not to ``evaluations``. The verdict reads only
-    # ``status_counts``, where a scanner requirement's gap can cancel another evaluator's pass. A scanner's counts are
-    # its report's own results, as the pipeline supplied it.
+    """How many of the stage's failed checks an exception the server served covers in full; they still count as
+    ``fail``. 0 at a stage that applies no served exceptions."""
     evaluator_status_counts: dict[Engine, dict[Status, Count]]
+    """Each evaluator's own results before they are combined, by engine (``none`` for evaluations no evaluator ran),
+    each naming every status: one for each event the evaluator gave, so they add up to the stage's events, not to its
+    evaluations. Only an evaluator that gave an event is listed. The verdict does not read these counts."""
     evaluations: Count
-    # Each once, in the order ``coverage_gaps.sorted_coverage_gaps`` gives; a record's, stage by stage.
+    """How many evaluations the stage made, one for each assertion and subject, which equals the sum of the status
+    counts."""
     gaps: Annotated[list[Gap], Field(max_length=MAX_GAPS)]
+    """What the stage could not check, each gap once, in a fixed order of their kinds, then by plan index or by name.
+    A record's combined coverage lists each stage's gaps, stage by stage, each naming its stage."""
     truncated: Truncated
+    """Whether the stage's list of evaluations was cut short, and why."""
     sampled: bool
-    # Inputs replaced with placeholders. A stage with any has evidence gaps; its verdict still follows its checks.
+    """Whether the stage evaluated only a sample of the subjects in scope instead of every one; a record's combined
+    coverage is sampled when any of its stages is."""
     substituted_inputs: Annotated[list[SubstitutedInput], Field(max_length=MAX_SUBSTITUTED_INPUTS)]
+    """The inputs the stage could not read, which its tool replaced with placeholders. A stage that lists any gives
+    evidence with gaps; its verdict still follows its checks."""
 
     @model_validator(mode="after")
     def _counts_are_complete(self) -> Coverage:
@@ -323,8 +260,11 @@ class StageOutcome(StrictModel):
     """One stage's own count and verdict, as the stage reached them."""
 
     coverage: Coverage
+    """What the stage's verdict is read against: its counts of subjects, assertions and results."""
     verdict: Verdict
+    """The verdict the stage reached from its own counts."""
     evidence_status: EvidenceStatus
+    """Whether the evidence the stage gives is complete, with the reasons when it is not."""
 
 
 def state_not_read_reason_problem(index: int) -> tuple[str, str]:

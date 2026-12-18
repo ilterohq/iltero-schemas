@@ -17,10 +17,11 @@ from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.change_types.image.excepted_findings import findings_failures_covered
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.car import CAR, EvidenceRef
+from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.git import GitRepository
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.provenance import check_provenance
+from iltero_schemas.models.common.record_files import EvidenceRef
 from iltero_schemas.models.common.served_exception_problems import (
     SERVED_LEFT_OUT,
     SERVED_NOT_GIVEN,

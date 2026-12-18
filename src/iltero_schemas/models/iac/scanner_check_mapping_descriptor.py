@@ -30,7 +30,7 @@ MAX_SERVED_SCANNER_CHECK_MAPPING_BYTES: Final = 8 * 1024 * 1024
 _SIGNATURE_CHARACTERS = math.ceil(SIGNATURE_BYTES * 4 / 3)
 # The raw r then s of an ES256 signature, in base64url with no padding.
 Signature = Annotated[
-    str, Field(min_length=_SIGNATURE_CHARACTERS, max_length=_SIGNATURE_CHARACTERS, pattern=r"\A[A-Za-z0-9_-]+\z")
+    str, Field(min_length=_SIGNATURE_CHARACTERS, max_length=_SIGNATURE_CHARACTERS, pattern=r"^[A-Za-z0-9_-]+$")
 ]
 
 
@@ -38,13 +38,20 @@ class ScannerCheckMappingDescriptor(StrictModel):
     """A scanner check mapping as the server serves it: the mapping, its digest, the signing key and the signature."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format, always ``iltero.com/v1``."""
     kind: Literal["ScannerCheckMappingDescriptor"]
-    # The ScannerCheckMapping document as a JSON object; ``digest`` is over its canonical JSON.
+    """Always ``ScannerCheckMappingDescriptor``, which tells this document apart from other kinds."""
     mapping: dict[str, Any]
+    """The served scanner check mapping document, as a JSON object of at most 8 MiB of canonical JSON."""
     digest: Digest
+    """The digest of the mapping's canonical JSON, which the signature covers."""
     key_id: Identifier
+    """The id of the key that signed the mapping: a key of the trust set held for signing check definitions."""
     algorithm: Literal["ES256"]
+    """Always ``ES256``: the Elliptic Curve Digital Signature Algorithm (ECDSA) with the P-256 curve and SHA-256."""
     signature: Signature
+    """The signature over a JSON Web Signature header and a payload naming the mapping's digest, as base64url text
+    with no padding, in its low-S form; a reader verifies it with the signing key's public key."""
 
     @model_validator(mode="after")
     def _within_its_size(self) -> ScannerCheckMappingDescriptor:

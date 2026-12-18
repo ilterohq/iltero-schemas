@@ -13,4 +13,6 @@ class DeclaredIn(StrictModel):
     file a stage read the groups of scanners it requires from."""
 
     path: ProjectPath
+    """The path of the project file, relative to the project."""
     digest: Digest
+    """The digest of the file's content."""

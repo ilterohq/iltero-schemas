@@ -79,21 +79,29 @@ class AcceptedPlanStageRecord(StrictModel):
     change and the plan it evaluated."""
 
     run_id: Uuid
+    """The id of the run of the plan-stage record the server accepted."""
     change_digest: Digest
+    """The change digest of the accepted record: the digest of the change it is about."""
     plan_digest: KeyedDigest
-    # The saved plan file the plan stage evaluated, by digest; null when the plan stage was given none.
+    """The digest of the plan the accepted record evaluated, made with the run's digest key."""
     artifact_digest: Digest | None
+    """The digest of the saved plan file the plan stage evaluated; null when the plan stage was given none."""
 
 
 class PlanAgeLimit(StrictModel):
-    """The longest plan age the apply job's details accept (``ApplyJobTiming.plan_age_seconds``): set by the
-    environment's policy, or by the server's default.
+    """The longest plan age the apply job's details accept, which a check compares with the plan's age in the
+    input's apply job timing: set by the environment's policy, or by the server's default.
 
     ``policy_version`` is the id of the environment policy version that set the limit."""
 
     seconds: Annotated[int, Field(ge=1, le=MAX_PLAN_AGE_SECONDS)]
+    """The longest age, in seconds, the apply job's details accept for a plan; at least 1, and at most seven days."""
     source: IacSettingSource
+    """What set the limit: ``environment_policy``, the environment's policy; ``server_default``, the server's
+    default."""
     policy_version: Identifier | None
+    """The identifier of the environment policy version that set the limit; null exactly when the server's default
+    did."""
 
     @model_validator(mode="after")
     def _names_its_policy(self) -> PlanAgeLimit:
@@ -109,8 +117,14 @@ class ApprovalRequirement(StrictModel):
     ``policy_version`` is the id of the environment policy version that set the requirement."""
 
     required: bool
+    """Whether an approval of the apply job is required; only the environment's policy can make it false, and never
+    for a production environment."""
     source: IacSettingSource
+    """What set the requirement: ``environment_policy``, the environment's policy; ``server_default``, the server's
+    default, which always requires an approval."""
     policy_version: Identifier | None
+    """The identifier of the environment policy version that set the requirement; null exactly when the server's
+    default did."""
 
     @model_validator(mode="after")
     def _names_its_policy(self) -> ApprovalRequirement:
@@ -137,16 +151,23 @@ class PlanFileNotSent(StrictModel):
     """The pipeline of a later apply job sent no saved plan file with its request for the details."""
 
     outcome: Literal["not_sent"]
+    """Always ``not_sent``: the pipeline of a later apply job sent no saved plan file with its request for the
+    details."""
 
 
 class RenderedPlan(StrictModel):
-    """The apply job's report, which the server passes on: the keyed plan digest of the plan the job reports it
-    rendered from its saved plan file (turned back into the tool's plan document), with the IaC tool and the version
-    of the rule that computed the digest."""
+    """The apply job's report, which the server passes on: the plan digest, made with the run's digest key, of the plan
+    the job reports it rendered from its saved plan file (turned back into the tool's plan document), with the
+    infrastructure as code (IaC) tool and the version of the rule that computed the digest."""
 
     digest: KeyedDigest
+    """The digest of the plan the apply job reports it rendered from its saved plan file, made with the run's digest
+    key."""
     digest_version: Identifier
+    """The version of the tool's rule for a plan digest made with the run's digest key, under which the digest was
+    computed."""
     tool: IacTool
+    """The infrastructure as code (IaC) tool whose plan it is."""
 
     @model_validator(mode="after")
     def _version_is_the_tools(self) -> RenderedPlan:
@@ -159,6 +180,7 @@ class RenderedPlanNotSent(StrictModel):
     details."""
 
     outcome: Literal["not_sent"]
+    """Always ``not_sent``: the pipeline of a later apply job reported no plan rendered from its saved plan file."""
 
 
 def rendered_plan_matches(
@@ -174,26 +196,34 @@ def rendered_plan_matches(
 
 
 class ApplyJobDetails(StrictModel):
-    """The details the server that opened the run gives its pre-deploy stage about the job that applies the change."""
+    """The details the server gives the pre-deploy stage of a tracked run about the job that applies the change."""
 
     flow: ApplyJobFlow
-    # The job that asked for these details.
+    """How the run applies its change: ``plan_and_apply_in_one_job``, in the job that planned it;
+    ``apply_in_a_later_job``, in a later job; ``job_not_identified``, in a job the server could not identify, held to
+    the rules of a later job."""
     apply_job: CiJob
+    """The CI job that asked for the apply job's details."""
     accepted_plan_stage_record: AcceptedPlanStageRecord
-    # When the server received ``accepted_plan_stage_record``, and when it issued these details, by its own clock.
+    """The plan-stage record the server accepted for the plan the run applies."""
     plan_stage_record_accepted_at: Timestamp
+    """When the server received the accepted plan-stage record, by its own clock; no later than it issued the
+    details."""
     reply_issued_at: Timestamp
+    """The time at which the server issued the apply job's details, by its own clock."""
     plan_age_limit: PlanAgeLimit
-    # Whether an approval of the apply job is required, and what set that.
+    """The longest plan age the apply job's details accept, and what set it."""
     approval_requirement: ApprovalRequirement
-    # The digest of the saved plan file the apply job sent; the marker when a later apply job sent none; null when the
-    # run plans and applies in one job.
+    """Whether an approval of the apply job is required, and what set that."""
     received_plan_file_digest: Digest | PlanFileNotSent | None
-    # The plan the apply job reports it rendered from its saved plan file; the marker when a later apply job sent
-    # none; null when the run plans and applies in one job.
+    """The digest of the saved plan file the pipeline of a later apply job sent with its request for the details; an
+    object whose ``outcome`` is ``not_sent`` when it sent none; null exactly when the run plans and applies in one
+    job."""
     rendered_plan: RenderedPlan | RenderedPlanNotSent | None
-    # The plan the run is held to, by its digest.
+    """The plan the apply job reports it rendered from its saved plan file; an object whose ``outcome`` is
+    ``not_sent`` when a later apply job reported none; null exactly when the run plans and applies in one job."""
     pinned_plan_digest: KeyedDigest
+    """The digest of the plan the run is held to, made with the run's digest key."""
 
     @model_validator(mode="after")
     def _consistent(self) -> ApplyJobDetails:
@@ -213,18 +243,23 @@ class ApplyJobDetails(StrictModel):
 
 
 class ApplyJobTiming(StrictModel):
-    """What ``apply_job_timing`` works out from the apply job's details and the approvals, for a check to compare.
+    """The plan's age and the counts of the apply job's approvals given before and after the server received the
+    plan-stage record, worked out from the apply job's details and the approvals, for a check to compare.
 
     Each value is the unknown marker when the details or the approvals it is worked out from are.
     """
 
-    # The plan age in whole seconds, rounded up, from ``plan_stage_record_accepted_at`` to ``reply_issued_at``: the time
-    # since the server received ``accepted_plan_stage_record``, not the time since the IaC tool wrote the plan file.
     plan_age_seconds: Count | NotSuppliedByTheServer
-    # The approvals of the apply job given before ``plan_stage_record_accepted_at`` by any kind of account, and those
-    # given at or after it and no later than ``reply_issued_at`` by an account of the kind ``user``.
+    """The plan's age in whole seconds, rounded up: the time from when the server received the plan-stage record that
+    counts to when it issued the apply job's details, not the time since the infrastructure as code (IaC) tool wrote
+    the plan file. The unknown marker when the details are unknown."""
     approvals_given_before_plan_stage_record_accepted: Count | NotSuppliedByTheServer
+    """How many approvals of the apply job, by any kind of account, the server received before it received the
+    plan-stage record that counts; the unknown marker when the details or the approvals are unknown."""
     approvals_given_after_plan_stage_record_accepted: Count | NotSuppliedByTheServer
+    """How many approvals of the apply job by an account of the kind ``user`` the server received at or after it
+    received the plan-stage record that counts, and no later than it issued the details; the unknown marker when the
+    details or the approvals are unknown."""
 
 
 def apply_job_timing(

@@ -74,15 +74,24 @@ class WriterNamed(StrictModel):
     """A writer the git host linked to an account."""
 
     role: WriterRole
+    """The part the account had in the change: ``pull_request_author``, ``commit_author``, ``commit_committer``,
+    ``merge_commit_author`` or ``merge_commit_committer``."""
     outcome: Literal["named"]
+    """Always ``named``, which tells a writer the git host linked to an account apart from one it did not."""
     account: Account
+    """The account the git host linked the writer to."""
 
 
 class WriterNotNamed(StrictModel):
     """A writer the git host did not link to an account the contract can compare."""
 
     role: WriterRole
+    """The part the writer had in the change: ``pull_request_author``, ``commit_author``, ``commit_committer``,
+    ``merge_commit_author`` or ``merge_commit_committer``."""
     outcome: NotNamedOutcome
+    """Why no account is named: ``no_account``, the git host linked the commit's author or committer details to no
+    account; ``deleted_account``, it names its placeholder for a deleted account; ``account_of_another_kind``, it names
+    an account of a kind the contract does not know, such as an organization."""
 
 
 Writer = Annotated[WriterNamed | WriterNotNamed, Field(discriminator="outcome")]

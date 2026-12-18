@@ -1,0 +1,114 @@
+{
+  "$defs": {
+    "OperatingSystem": {
+      "additionalProperties": false,
+      "description": "The distribution the CycloneDX file's `operating-system` component names: the values of `ID` and `VERSION_ID` in the image's `os-release` file, the version id null when the file names none.",
+      "properties": {
+        "id": {
+          "description": "The distribution's `ID` from its os-release file, as the CycloneDX file's operating-system component names it.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "version_id": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The distribution's `VERSION_ID` from its os-release file, as the operating-system component names it; null when the component names none.",
+          "title": "Version Id"
+        }
+      },
+      "required": [
+        "id",
+        "version_id"
+      ],
+      "title": "OperatingSystem",
+      "type": "object"
+    },
+    "PackageCount": {
+      "additionalProperties": false,
+      "description": "How many components of the CycloneDX file carry a package URL of one type.",
+      "properties": {
+        "count": {
+          "description": "How many components of the file carry a package URL of that type; at least 1.",
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        },
+        "package_url_type": {
+          "description": "The package URL type the counted components carry, such as `deb` or `maven`.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Package Url Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "package_url_type",
+        "count"
+      ],
+      "title": "PackageCount",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the PackageCounts document.\n\nThe package counts of one platform image.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "The version of the document format; always `iltero.com/v1`.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "counts": {
+      "description": "How many components carry a package URL of each type; sorted by type, each type once, and a type with no package is not listed.",
+      "items": {
+        "$ref": "#/$defs/PackageCount"
+      },
+      "maxItems": 256,
+      "title": "Counts",
+      "type": "array"
+    },
+    "kind": {
+      "const": "PackageCounts",
+      "description": "Always `PackageCounts`, which names this kind of document.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "operating_system": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/OperatingSystem"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The distribution the CycloneDX file's operating-system component names; null when the file holds no such component."
+    },
+    "subject": {
+      "description": "The digest of the manifest Grype read, which the CycloneDX file names as its subject (`metadata.component.version`).",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Subject",
+      "type": "string"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "subject",
+    "operating_system",
+    "counts"
+  ],
+  "title": "PackageCounts",
+  "type": "object"
+}

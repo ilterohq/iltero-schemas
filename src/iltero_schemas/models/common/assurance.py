@@ -24,32 +24,45 @@ class AssuranceResult(StrictModel):
     """One result of the assertion about the subject: its status, the stage that reached it, and when."""
 
     status: Status
+    """The result of the assertion for the subject: ``pass``, ``fail``, ``unknown``, ``not_applicable``,
+    ``not_evaluated`` or ``error``."""
     stage: StageValue
+    """The stage that reached the result."""
     observed_at: Timestamp
+    """When the result was observed."""
 
 
 class RecordedDeployment(StrictModel):
     """A deployment recorded for the subject's unit: the record that describes it, its change, and when."""
 
     record: Uuid
+    """The id of the record that describes the deployment."""
     change_digest: Digest
+    """The digest of the change that was deployed."""
     deployed_at: Timestamp
+    """When the deployment happened."""
 
 
 class SincePrevious(StrictModel):
     """What happened between the previous result and the current one."""
 
     deployments: Annotated[list[RecordedDeployment], Field(max_length=MAX_SERVED_ITEMS)]
+    """The deployments recorded for the subject's unit between the previous result and the current one."""
 
 
 class Assurance(StrictModel):
     """An assertion's results about one subject: now, the time before, and what happened in between."""
 
     assertion: AssertionKey
+    """The assertion whose results the document holds, by id and version."""
     subject: EvaluatedSubject
+    """The subject the assertion's results are about."""
     current: AssuranceResult
+    """The assertion's latest result for the subject."""
     previous: AssuranceResult | None
+    """The result before the current one; null when the subject has no earlier result."""
     since_previous: SincePrevious | None
+    """What happened between the previous result and the current one; null exactly when there is no previous result."""
 
     @model_validator(mode="after")
     def _between_two_results(self) -> Assurance:

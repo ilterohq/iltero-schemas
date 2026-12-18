@@ -116,7 +116,7 @@ _STATUS_REASONS_KEY: Final = f"{_MODELS}.common.event_reasons.STATUS_REASONS"
 OPEN_REASON_FIELDS: Final[dict[str, str]] = {
     f"{_MODELS}.common.car.Execution.reason": f"{_MODELS}.common.event_reasons.NO_EVALUATOR_REASONS",
     f"{_MODELS}.common.commit_review.ReviewStartingPoint.reason": FREE_TEXT,
-    f"{_MODELS}.common.coverage.Truncated.reason": SINGLE_REASONS_KEY,
+    f"{_MODELS}.common.coverage_parts.Truncated.reason": SINGLE_REASONS_KEY,
     f"{_MODELS}.common.coverage_gaps.EvaluatorDidNotDecideGap.reason": _STATUS_REASONS_KEY,
     f"{_MODELS}.common.event.Evaluation.policy_reason": FREE_TEXT,
     f"{_MODELS}.common.event.Evaluation.status_reason": _STATUS_REASONS_KEY,

@@ -76,33 +76,42 @@ class DriftedResource(StrictModel):
     """One resource of the state that differed from what the apply wrote in a reading, by its address."""
 
     address: Address
+    """The address of the resource that differs from what the apply wrote."""
     difference: Difference
+    """How the resource differs from what the apply wrote: ``changed``, its values changed, or ``deleted``, it is no
+    longer there."""
 
 
 class DriftReadings(StrictModel):
     """What two refresh-only readings of one unit's deployed resources found: the resources that differ from the unit's
-    state as the IaC tool held it when it read them."""
+    state as the infrastructure as code (IaC) tool held it when it read them."""
 
     tool: IacTool
+    """The infrastructure as code (IaC) tool that made the readings."""
     tool_version: Identifier
-    # The number of managed resources of the state that the readings read. A post-verify check counts those the unit's
-    # identities list; a runtime check counts what its readings read (``RuntimeDriftCheck``).
+    """The version of the infrastructure as code (IaC) tool that made the readings."""
     resources_read: Annotated[int, Field(ge=0, le=MAX_RESOURCES)]
+    """How many managed resources the readings read: after a deployment, every resource the record's identities list;
+    in a runtime check, the managed resources of the second reading's state plus those its drift lists as deleted."""
     first_reading_at: Timestamp
+    """The time the tool wrote into the first reading."""
     second_reading_at: Timestamp
-    # The digest of each refresh-only plan's bytes as the tool wrote them, which the record never keeps: keyed in a
-    # run the server opened, null in a run the tool opened (``models.common.given_file_digests``).
+    """The time the tool wrote into the second reading, at least ``minimum_interval_seconds`` after the first."""
     first_reading_digest: GivenFileDigest | None
+    """The digest of the first refresh-only plan as the tool wrote it, which the record never keeps: made with the
+    run's digest key in a tracked run; null in a local run."""
     second_reading_digest: GivenFileDigest | None
-    # The least time the readings had to be apart.
+    """The digest of the second refresh-only plan as the tool wrote it, which the record never keeps: made with the
+    run's digest key in a tracked run; null in a local run. Present exactly when ``first_reading_digest`` is."""
     minimum_interval_seconds: Annotated[int, Field(gt=0, le=MAX_MINIMUM_INTERVAL_SECONDS)]
-    # Sorted by address, each once.
+    """The least time, in seconds, the two readings had to be apart; at most one day."""
     differences: Annotated[list[DriftedResource], Field(max_length=MAX_RESOURCES)]
-    # The number of differences, which an assertion can compare.
+    """The resources the second reading, the latest, found changed or gone; sorted by address, each once."""
     differences_count: Count
-    # Each resource that differed in the first reading but not in the latest, as the first reading found it. Sorted
-    # by address, each once.
+    """The number of entries in ``differences``, which an assertion can compare."""
     first_reading_only_differences: Annotated[list[DriftedResource], Field(max_length=MAX_RESOURCES)]
+    """Each resource that differed in the first reading but not in the second, as the first reading found it; sorted
+    by address, each once."""
 
     @model_validator(mode="after")
     def _consistent(self) -> DriftReadings:
@@ -134,9 +143,10 @@ class DriftReadings(StrictModel):
 class DriftCheck(DriftReadings):
     """Two readings of one unit's deployed resources, for one run's change, and the resources that drifted."""
 
-    # The run and the change this check was made for, so the check cannot be presented for another.
     run_id: Uuid
+    """The id of the run this check was made for, so the check cannot be presented for another run."""
     change_digest: Digest
+    """The digest of the change this check was made for."""
 
 
 class RuntimeDriftCheck(DriftReadings):
@@ -150,9 +160,11 @@ class RuntimeDriftCheck(DriftReadings):
     resources outside the state. The drift check is not tied to one run.
     """
 
-    # Sorted by address, each once.
     addresses_not_in_the_applied_identities: Annotated[list[Address], Field(max_length=MAX_RESOURCES)]
+    """The addresses the readings read that the applied identities document does not list; sorted, each once."""
     addresses_not_in_the_state: Annotated[list[Address], Field(max_length=MAX_RESOURCES)]
+    """The addresses the applied identities document lists that the second reading's state does not hold, so the
+    readings did not read them; sorted, each once."""
 
     @model_validator(mode="after")
     def _lists_reconcile(self) -> RuntimeDriftCheck:

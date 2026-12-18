@@ -20,9 +20,15 @@ PolicyResultsDecidedAgain = Literal["same_results", "no_result_to_decide_again",
 class AcceptedRecord(StrictModel):
     """A record the server accepted at a stage: its digest, whether it is the one that counts, the version of the
     contract the server had installed when it accepted it, whose rules the record passed, and whether it decided the
-    record's policy results again (``PolicyResultsDecidedAgain``)."""
+    record's policy results again."""
 
     digest: Digest
+    """The digest of the record the server accepted."""
     counts: bool
+    """Whether this is the record that counts at its stage; of the records a stage accepted, exactly one counts."""
     contract_version: Identifier
+    """The version of the contract package the server had installed when it accepted the record."""
     policy_results_decided_again: PolicyResultsDecidedAgain
+    """What the server found when it decided the record's policy results again: ``same_results``;
+    ``no_result_to_decide_again``, the record holds no result it decides again; or ``server_could_not_evaluate``, a
+    server fault left a result undecided and the others did not differ."""

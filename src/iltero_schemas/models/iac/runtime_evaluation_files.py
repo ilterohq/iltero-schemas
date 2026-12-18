@@ -227,7 +227,11 @@ class RuntimeSubject(StrictModel):
     """The resource an evaluation is about: its key and identities, or neither when it names none."""
 
     key: Digest | None
+    """The resource's key: the digest of its kind and its local identity, its address in its unit; null when the
+    evaluation names no resource."""
     identities: Annotated[list[Identity], Field(max_length=MAX_SUBJECT_IDENTITIES)]
+    """The identities that name the resource: its address in its unit, then its cloud identifier when it has one;
+    empty when the evaluation names no resource."""
 
     @model_validator(mode="after")
     def _cloud_identities_have_no_scope(self) -> RuntimeSubject:
@@ -237,22 +241,35 @@ class RuntimeSubject(StrictModel):
 
 
 class RuntimeEvaluation(StrictModel):
-    """One evaluation of a runtime check, short (see the module docstring).
+    """One evaluation of a runtime check, in short form: only what differs from one evaluation to the next, the
+    assertion, the resource, the answer, and the scanner's checks that failed or decided nothing.
 
     ``result_addresses`` is the identifier of the resource itself when a result of the scanner named it, otherwise
-    empty. Whether a result named it does not follow from the status and its reason, so it is kept.
-    ``failed_rule_ids`` and ``undecided_rule_ids`` are the scanner's checks that failed for the resource and that
-    decided nothing about it, sorted, each once, and together at most ``MAX_RULE_IDS``; all three are empty when no
-    evaluator ran. A pass or a fail names the resource's own cloud identifier, so a resource with none can have neither.
+    empty. Whether a result named it does not follow from the status and its reason, so it is kept. ``failed_rule_ids``
+    and ``undecided_rule_ids`` are the scanner's checks that failed for the resource and that decided nothing about it,
+    sorted, each once, and together at most 16; all three are empty when no evaluator ran. A pass or a fail names the
+    resource's own cloud identifier, so a resource with none can have neither.
     """
 
     assertion_id: AssertionId
+    """The id of the assertion that was evaluated."""
     subject: RuntimeSubject
+    """The resource the evaluation is about; one with no key and no identities when no resource was in scope or the
+    unit's resources could not be resolved."""
     status: Status
+    """The status of the evaluation, such as ``pass``, ``fail``, ``unknown`` or ``not_evaluated``; one a runtime check
+    can give."""
     status_reason: Identifier | None
+    """A short code saying why the status was given, such as ``no_subject_in_scope``; null for a pass or a fail."""
     result_addresses: Annotated[list[Address], Field(max_length=1)]
+    """The resource's own cloud identifier when a result of the scanner named it, otherwise empty; a pass or a fail
+    always names it."""
     failed_rule_ids: Annotated[list[RuleId], Field(max_length=MAX_RULE_IDS)]
+    """The ids of the scanner's checks that failed for the resource; sorted, each once; not empty exactly when the
+    status is ``fail``."""
     undecided_rule_ids: Annotated[list[RuleId], Field(max_length=MAX_RULE_IDS)]
+    """The ids of the scanner's checks that decided nothing about the resource; sorted, each once; empty for a pass
+    and when no scanner ran."""
 
     @property
     def order_key(self) -> OrderKey:
@@ -302,13 +319,23 @@ class RuntimeEvaluationFile(StrictModel):
     the list, and the evaluations, in strictly increasing order."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format, always ``iltero.com/v1``."""
     kind: Literal["RuntimeEvaluations"]
+    """Always ``RuntimeEvaluations``, which tells this document apart from other kinds."""
     run: Identifier
+    """The id of the run the evaluations belong to."""
     unit: UnitName
+    """The name of the unit the evaluations belong to."""
     reading_digest: Digest
+    """The digest of the reading of the deployed resources that the evaluations were made from."""
     checks_digest: Digest
+    """The digest of the checks the evaluations were decided under: for each check row of the record, in order, the
+    assertion's id, version and digest and the digest of its scanner checks entry."""
     number: Annotated[int, Field(ge=1, le=MAX_EVALUATION_FILES)]
+    """The file's number in the unit's numbered list of evaluation files, which starts at 1."""
     evaluations: Annotated[list[RuntimeEvaluation], Field(min_length=1, max_length=EVALUATIONS_PER_FILE)]
+    """The evaluations the file holds, at least one, in strictly increasing order of assertion id, then the
+    resource's key."""
 
     @model_validator(mode="after")
     def _consistent(self) -> RuntimeEvaluationFile:

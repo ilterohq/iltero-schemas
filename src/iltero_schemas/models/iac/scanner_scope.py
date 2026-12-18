@@ -8,8 +8,8 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from iltero_schemas.models.common.coverage import Excluded
 from iltero_schemas.models.common.coverage_gaps import IDENTITY_REASONS
+from iltero_schemas.models.common.coverage_parts import Excluded
 from iltero_schemas.models.iac.plan_exclusions import NamedTypes, exclusion_reason, leaves_scope
 from iltero_schemas.models.iac.plan_relations import plan_configures
 from iltero_schemas.models.iac.scanner_verdicts import plan_unknown_paths

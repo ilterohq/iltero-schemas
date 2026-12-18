@@ -26,7 +26,8 @@ class GitRepository(StrictModel):
     """
 
     host: GitHost
-    # The instance of the git host, by its host name, such as github.com.
+    """The git host that keeps the repository, such as ``github``."""
     instance: Identifier
-    # The repository's id at the git host, which does not change when the repository is renamed.
+    """The instance of the git host, by its host name, such as ``github.com``."""
     repository_id: Identifier
+    """The repository's id at the git host, which does not change when the repository is renamed."""

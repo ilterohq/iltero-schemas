@@ -1,0 +1,979 @@
+{
+  "$defs": {
+    "AlwaysShown": {
+      "additionalProperties": false,
+      "description": "The sentences every report shows, whatever the record says.",
+      "properties": {
+        "compliance": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence every report shows about compliance, whatever the record says."
+        }
+      },
+      "required": [
+        "compliance"
+      ],
+      "title": "AlwaysShown",
+      "type": "object"
+    },
+    "AssertionOriginWords": {
+      "additionalProperties": false,
+      "description": "A label for whose an assertion is, by its origin, such as `project_files`, and the sentence that says what it means.",
+      "properties": {
+        "label": {
+          "description": "The label shown for where an assertion comes from, such as \"The project's own\".",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "sentence": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence that says what the assertion's origin means."
+        }
+      },
+      "required": [
+        "label",
+        "sentence"
+      ],
+      "title": "AssertionOriginWords",
+      "type": "object"
+    },
+    "AuditPackageWords": {
+      "additionalProperties": false,
+      "description": "The sentences a reader prints when it verifies an audit package: the runs the package holds and the files their records cite.\n\n`checks`: what verifying checks. `does_not_show`: what it does not show, one sentence each, printed after `checks`. `record_with_its_cited_files`: a record whose cited files are all in the package. `record_without_its_cited_files`: a record whose cited files are not, with the placeholders `unit`, `files` (each file as its path, digest and size, separated by commas) and `record_verify_command` (the command of the reader's own tool that verifies a record with its run statement: the contract names none). `record_that_differs_without_its_cited_files`: the same, for a record that also differs from its run statement (the differences are printed before it), with the same placeholders. `signed_by`: who signed the package, with the placeholders of the file's top-level `signed_by` sentences, by the trust file that lists the key. `replaced_package`: for a package that replaces another, by the reason the server gave, with the placeholders `replaced_digest` and `replaced_key_id`. `no_run`: a package that holds no run. `server_file`: printed after each file the server added. `population_checked`: the months whose run list the package's runs were compared with, both ways, with the placeholder `months`. `population_not_checked`: for each month that was not, by why (`no_run_list_held` or `too_many_runs_to_list`), with `month`. `run_without_a_statement`: a run a run list lists as ended in the period with no run statement, with `run_id`, `ended_at` and `reason`, the sentence of `run_list.no_statement_reasons`. `runs_open_after_the_period`: how many runs of the period's last month were open when the period ended or ended after it, with `count` and `month`.",
+      "properties": {
+        "checks": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence saying what verifying an audit package checks."
+        },
+        "does_not_show": {
+          "description": "The sentences saying what verifying does not show, one each, printed after the checks sentence.",
+          "items": {
+            "$ref": "#/$defs/Text"
+          },
+          "title": "Does Not Show",
+          "type": "array"
+        },
+        "no_run": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence for a package that holds no run."
+        },
+        "population_checked": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence naming the months whose run list the package's runs were compared with, both ways, with the placeholder `{months}`."
+        },
+        "population_not_checked": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The sentence for a month whose run list the package's runs were not compared with, by why: `no_run_list_held` or `too_many_runs_to_list`; with the placeholder `{month}`.",
+          "title": "Population Not Checked",
+          "type": "object"
+        },
+        "record_that_differs_without_its_cited_files": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence for a record that differs from its run statement and whose cited files are not all in the package, with the placeholders `{unit}`, `{files}` and `{record_verify_command}`."
+        },
+        "record_with_its_cited_files": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence for a record whose cited files are all in the package."
+        },
+        "record_without_its_cited_files": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence for a record whose cited files are not all in the package, with the placeholders `{unit}`, `{files}` (each file as its path, digest and size) and `{record_verify_command}` (the reader's own command that verifies a record with its run statement)."
+        },
+        "replaced_package": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The sentence for a package that replaces another, by the reason the server gave, such as `rebuilt`, with the placeholders `{replaced_digest}` and `{replaced_key_id}`.",
+          "title": "Replaced Package",
+          "type": "object"
+        },
+        "run_without_a_statement": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence for a run a run list says ended in the period but that has no run statement, with the placeholders `{run_id}`, `{ended_at}` and `{reason}`."
+        },
+        "runs_open_after_the_period": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence saying how many runs of the period's last month were still open when the period ended, or ended after it, with the placeholders `{count}` and `{month}`."
+        },
+        "server_file": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence printed after each file the server added."
+        },
+        "signed_by": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The sentence saying who signed the package, by the trust file that lists the key: `iltero`, the file the contract package ships; `operator`, an operator's own file.",
+          "title": "Signed By",
+          "type": "object"
+        }
+      },
+      "required": [
+        "checks",
+        "does_not_show",
+        "record_with_its_cited_files",
+        "record_without_its_cited_files",
+        "record_that_differs_without_its_cited_files",
+        "signed_by",
+        "replaced_package",
+        "no_run",
+        "server_file",
+        "population_checked",
+        "population_not_checked",
+        "run_without_a_statement",
+        "runs_open_after_the_period"
+      ],
+      "title": "AuditPackageWords",
+      "type": "object"
+    },
+    "ExternalImageScanNotes": {
+      "additionalProperties": false,
+      "description": "Beside the vulnerability checks of an image deploy that read the scan run of an accepted external image: `scan_run`, which run it was, who ran it, how many scan runs the server counted of the digest and the digest of the list of their ids; `scan_age`, when it was made and how old it is at the check, which sits beside the age of the oldest vulnerability database (`vulnerability_database_age.age`); `database`, one sentence for each database its scans matched against.",
+      "properties": {
+        "database": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence given for each database the scans matched against."
+        },
+        "scan_age": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence saying when the scan was made and how old it is at the check."
+        },
+        "scan_run": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence saying which scan run was read, who ran it, how many scan runs the server counted for the image's digest, and the digest of the list of their ids."
+        }
+      },
+      "required": [
+        "scan_run",
+        "scan_age",
+        "database"
+      ],
+      "title": "ExternalImageScanNotes",
+      "type": "object"
+    },
+    "NotAllFindingsListedNotes": {
+      "additionalProperties": false,
+      "description": "Beside a failed vulnerability check whose finding lines cannot explain it alone: `findings_not_read` when the findings of one or more platform images could not be read (the part `vulnerability_findings`, or a platform image in it, holds an unknown marker), so their findings are not listed; `too_many_to_list` when an exception covers every finding the check fails on but the failure was too large for the record to name as excepted: more findings than one scanner report may hold, or more than a quarter of the most bytes a record may hold.",
+      "properties": {
+        "findings_not_read": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence shown when the findings of one or more platform images could not be read, so they are not listed."
+        },
+        "too_many_to_list": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence shown when an exception covers every finding the check fails on but the failure was too large for the record to name as excepted."
+        }
+      },
+      "required": [
+        "findings_not_read",
+        "too_many_to_list"
+      ],
+      "title": "NotAllFindingsListedNotes",
+      "type": "object"
+    },
+    "Notes": {
+      "additionalProperties": false,
+      "description": "The notes a report adds to a result or a gate, each a sentence of its own.\n\n`served_exception`: a failed result an exception the server served covers. `project_exception`: one an exception of the project's own file covers, whose approver nothing checks. `suppressed_in_source_excepted` and `suppressed_in_source_not_excepted`: a scanner check the source suppressed, covered by a project's exception or by none. `no_exception_in_force`: a failed result an exception was about, by why it did not cover it. `every_failure_excepted`: every failure was excepted, so the gate let the pipeline go on. `advisory_let_through`: shown only when advisory mode let a result not met or undecided through. `incomplete_stopped`: an incomplete verdict stops the pipeline even in advisory mode. `vulnerability_gap_from_the_build`: at an image deploy, beside a vulnerability scan's reason that comes from the build's scans, which is every reason but the two of the deploy's own database age limit. `vulnerability_finding_not_excepted` and `vulnerability_finding_excepted`: at an image deploy, one line for each finding a failed vulnerability check fails on, those no exception covers first, each followed by the `no_exception_in_force` note about it, if any. `vulnerability_database_age`: beside the vulnerability checks of every stage whose scans matched against databases. `vulnerability_findings_not_all_listed`: beside a failed vulnerability check that can show only the lines of the findings an exception covers. `scan_names_another_image`: beside a scan of another image. `scanner_settings_not_checked`: beside the vulnerability checks, for each kept report a pipeline ran that does not show the settings it ran with. `external_image_not_scanned`: at an image deploy of an image accepted by its digest in place of an accepted build whose acceptance names no scan run, it leads the notes, with the remedy. `external_image_scanned` and `external_image_scan`: at one whose acceptance names a scan run, what a scan shows and which run the vulnerability checks read.",
+      "properties": {
+        "advisory_let_through": {
+          "$ref": "#/$defs/Text",
+          "description": "The note shown when advisory mode let a result that is not met or undecided through."
+        },
+        "every_failure_excepted": {
+          "$ref": "#/$defs/Text",
+          "description": "The note shown when every failure was excepted, so the gate let the pipeline go on."
+        },
+        "external_image_not_scanned": {
+          "$ref": "#/$defs/Text",
+          "description": "The note shown at an image deploy of an external image accepted by its digest whose acceptance names no scan run, with the remedy."
+        },
+        "external_image_scan": {
+          "$ref": "#/$defs/ExternalImageScanNotes",
+          "description": "The notes saying which scan run of an accepted external image the vulnerability checks read."
+        },
+        "external_image_scanned": {
+          "$ref": "#/$defs/Text",
+          "description": "The note shown at an image deploy of an external image whose acceptance names a scan run, saying what a scan shows."
+        },
+        "incomplete_stopped": {
+          "$ref": "#/$defs/Text",
+          "description": "The note shown when an incomplete verdict stops the pipeline even in advisory mode."
+        },
+        "no_exception_in_force": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The note for a failed result an exception was about but did not cover, by the reason it did not.",
+          "title": "No Exception In Force",
+          "type": "object"
+        },
+        "project_exception": {
+          "$ref": "#/$defs/Text",
+          "description": "The note for a failed result covered by an exception in the project's own file, whose approver nothing checks."
+        },
+        "scan_names_another_image": {
+          "$ref": "#/$defs/ScanNamesAnotherImageNotes",
+          "description": "The notes shown beside a scan that names another image than the one checked."
+        },
+        "scanner_settings_not_checked": {
+          "$ref": "#/$defs/Text",
+          "description": "The note shown beside the vulnerability checks for each kept report, of a scanner a pipeline ran, that does not show the settings the scanner ran with."
+        },
+        "served_exception": {
+          "$ref": "#/$defs/Text",
+          "description": "The note for a failed result that an exception the server served covers."
+        },
+        "suppressed_in_source_excepted": {
+          "$ref": "#/$defs/Text",
+          "description": "The note for a scanner check suppressed in the source that a project exception covers."
+        },
+        "suppressed_in_source_not_excepted": {
+          "$ref": "#/$defs/Text",
+          "description": "The note for a scanner check suppressed in the source that no exception covers."
+        },
+        "vulnerability_database_age": {
+          "$ref": "#/$defs/VulnerabilityDatabaseAgeNotes",
+          "description": "The notes about the age of the vulnerability databases a stage's scans matched against."
+        },
+        "vulnerability_finding_excepted": {
+          "$ref": "#/$defs/Text",
+          "description": "The line shown at an image deploy for each finding a failed vulnerability check fails on that an exception covers."
+        },
+        "vulnerability_finding_not_excepted": {
+          "$ref": "#/$defs/Text",
+          "description": "The line shown at an image deploy for each finding a failed vulnerability check fails on that no exception covers."
+        },
+        "vulnerability_findings_not_all_listed": {
+          "$ref": "#/$defs/NotAllFindingsListedNotes",
+          "description": "The notes shown beside a failed vulnerability check that cannot list all its findings."
+        },
+        "vulnerability_gap_from_the_build": {
+          "$ref": "#/$defs/Text",
+          "description": "The note shown at an image deploy beside a vulnerability scan reason that comes from the build's scans."
+        }
+      },
+      "required": [
+        "served_exception",
+        "project_exception",
+        "suppressed_in_source_excepted",
+        "suppressed_in_source_not_excepted",
+        "no_exception_in_force",
+        "every_failure_excepted",
+        "advisory_let_through",
+        "incomplete_stopped",
+        "vulnerability_gap_from_the_build",
+        "vulnerability_finding_not_excepted",
+        "vulnerability_finding_excepted",
+        "vulnerability_database_age",
+        "vulnerability_findings_not_all_listed",
+        "scan_names_another_image",
+        "scanner_settings_not_checked",
+        "external_image_not_scanned",
+        "external_image_scanned",
+        "external_image_scan"
+      ],
+      "title": "Notes",
+      "type": "object"
+    },
+    "PlaceholderWords": {
+      "additionalProperties": false,
+      "description": "The words a display puts in a placeholder the record holds no value for: `platform_not_named`, for `{platform}` when the image index names no platform for the platform image, or the image was pushed as a single manifest; `version_not_stated`, for `{installed_version}` when the scanner wrote none.",
+      "properties": {
+        "platform_not_named": {
+          "description": "The words shown for `{platform}` when the image index names no platform for the platform image, or the image was pushed as a single manifest.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Platform Not Named",
+          "type": "string"
+        },
+        "version_not_stated": {
+          "description": "The words shown for `{installed_version}` when the scanner wrote no installed version.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Version Not Stated",
+          "type": "string"
+        }
+      },
+      "required": [
+        "platform_not_named",
+        "version_not_stated"
+      ],
+      "title": "PlaceholderWords",
+      "type": "object"
+    },
+    "ProcessOutcomeWords": {
+      "additionalProperties": false,
+      "description": "An outcome of the CLI's process, and a sentence with its next step for each reason it is given.",
+      "properties": {
+        "icon": {
+          "description": "The name of the icon a display draws for the code, such as `check` or `cross`.",
+          "enum": [
+            "check",
+            "cross",
+            "dash",
+            "question",
+            "circle",
+            "warning",
+            "info",
+            "stop"
+          ],
+          "title": "Icon",
+          "type": "string"
+        },
+        "plain": {
+          "description": "The form a terminal with no color or icons prints: a mark for the icon, a space, then the word, in printable ASCII (the basic English character set), such as `[ok] Met`.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Plain",
+          "type": "string"
+        },
+        "reasons": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The sentence, with its next step, for each reason the outcome is given, by reason.",
+          "title": "Reasons",
+          "type": "object"
+        },
+        "sentence": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence that says what the code means."
+        },
+        "tone": {
+          "description": "The meaning of the word, never a color: `positive`, `negative`, `caution` or `neutral`.",
+          "enum": [
+            "positive",
+            "negative",
+            "caution",
+            "neutral"
+          ],
+          "title": "Tone",
+          "type": "string"
+        },
+        "word": {
+          "description": "The word a display shows for the code.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Word",
+          "type": "string"
+        }
+      },
+      "required": [
+        "word",
+        "plain",
+        "tone",
+        "icon",
+        "sentence",
+        "reasons"
+      ],
+      "title": "ProcessOutcomeWords",
+      "type": "object"
+    },
+    "PropertyResultWords": {
+      "additionalProperties": false,
+      "description": "The sentence for one result of a property: its state and its reason (null for a result with none).",
+      "properties": {
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The reason code of the result; null for a result with none.",
+          "title": "Reason"
+        },
+        "sentence": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence shown for the result."
+        },
+        "state": {
+          "description": "The verification state of the result, such as `verified` or `failed`.",
+          "enum": [
+            "verified",
+            "failed",
+            "could_not_decide",
+            "not_assessed",
+            "not_performed",
+            "claimed_by_record"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "reason",
+        "sentence"
+      ],
+      "title": "PropertyResultWords",
+      "type": "object"
+    },
+    "PropertyWords": {
+      "additionalProperties": false,
+      "description": "A property's label, and the sentence for each result a verifier gives it.",
+      "properties": {
+        "label": {
+          "description": "The label shown for the property.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "results": {
+          "description": "The sentence for each result a verifier gives the property, each result once.",
+          "items": {
+            "$ref": "#/$defs/PropertyResultWords"
+          },
+          "title": "Results",
+          "type": "array"
+        }
+      },
+      "required": [
+        "label",
+        "results"
+      ],
+      "title": "PropertyWords",
+      "type": "object"
+    },
+    "ReasonGroup": {
+      "additionalProperties": false,
+      "description": "A group of status reasons a display may show as one sentence; the exact reason stays in the data.",
+      "properties": {
+        "label": {
+          "description": "The short label for the group of reasons.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "sentence": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence a display may show for the whole group."
+        }
+      },
+      "required": [
+        "label",
+        "sentence"
+      ],
+      "title": "ReasonGroup",
+      "type": "object"
+    },
+    "RunListWords": {
+      "additionalProperties": false,
+      "description": "The sentences a reader prints when it verifies run lists.\n\n`checks`: what verifying checks. `does_not_show`: what it does not show, one sentence each, printed after `checks`. `problems`: one sentence for each code of the chain, statement, record and audit package problems and of the note `statement_decided_after_the_cut`. `no_statement_reasons`: one sentence for why a run that ended has no run statement. `open_at_the_period_end`: a run listed with no end. `too_many_runs_to_list`: a month whose run list names no runs, with the placeholder `run_count`. `signed_by`: who signed the run list, with the placeholders of the file's top-level `signed_by` sentences, by the trust file that lists the key. `replaced_run_list`: for a run list that replaces another, by the reason the server gave, with the placeholders `replaced_digest` and `replaced_key_id`. `first_run_list`: a run list that names no previous one.",
+      "properties": {
+        "checks": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence saying what verifying run lists checks."
+        },
+        "does_not_show": {
+          "description": "The sentences saying what verifying does not show, one each, printed after the checks sentence.",
+          "items": {
+            "$ref": "#/$defs/Text"
+          },
+          "title": "Does Not Show",
+          "type": "array"
+        },
+        "first_run_list": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence for a run list that names no previous one."
+        },
+        "no_statement_reasons": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The sentence for why a run that ended has no run statement, by reason.",
+          "title": "No Statement Reasons",
+          "type": "object"
+        },
+        "open_at_the_period_end": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence for a run listed with no end."
+        },
+        "problems": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The sentence for each problem code found in verifying the chain of run lists, a run statement, a record or an audit package, and for the note `statement_decided_after_the_cut`, by code.",
+          "title": "Problems",
+          "type": "object"
+        },
+        "replaced_run_list": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The sentence for a run list that replaces another, by the reason the server gave, such as `signing_key_revoked`, with the placeholders `{replaced_digest}` and `{replaced_key_id}`.",
+          "title": "Replaced Run List",
+          "type": "object"
+        },
+        "signed_by": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The sentence saying who signed the run list, by the trust file that lists the key: `iltero`, the file the contract package ships; `operator`, an operator's own file.",
+          "title": "Signed By",
+          "type": "object"
+        },
+        "too_many_runs_to_list": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence for a month whose run list names no runs because there were too many, with the placeholder `{run_count}`."
+        }
+      },
+      "required": [
+        "checks",
+        "does_not_show",
+        "problems",
+        "no_statement_reasons",
+        "open_at_the_period_end",
+        "too_many_runs_to_list",
+        "signed_by",
+        "replaced_run_list",
+        "first_run_list"
+      ],
+      "title": "RunListWords",
+      "type": "object"
+    },
+    "ScanNamesAnotherImageNotes": {
+      "additionalProperties": false,
+      "description": "Beside a scan whose reason is `scan_names_another_image`: `manifest` when the kept files name another platform image's digest (Grype's report or package list, or Trivy's kept manifest), `configuration` when a Trivy report names another image configuration than the platform image's kept manifest.",
+      "properties": {
+        "configuration": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence shown when a Trivy report names another image configuration than the platform image's kept manifest."
+        },
+        "manifest": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence shown when the kept files name the digest of another platform image than the scanned one."
+        }
+      },
+      "required": [
+        "manifest",
+        "configuration"
+      ],
+      "title": "ScanNamesAnotherImageNotes",
+      "type": "object"
+    },
+    "StatusReason": {
+      "additionalProperties": false,
+      "description": "One reason a result has its status: the group it reads in, if any, and its own sentence.",
+      "properties": {
+        "group": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The key of the reason group the reason reads in, such as `hidden`; null when it belongs to none.",
+          "title": "Group"
+        },
+        "sentence": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence that says why the result has its status."
+        }
+      },
+      "required": [
+        "group",
+        "sentence"
+      ],
+      "title": "StatusReason",
+      "type": "object"
+    },
+    "Text": {
+      "additionalProperties": false,
+      "description": "A sentence, and the placeholders it allows, each a name in braces it holds, sorted, each once.",
+      "properties": {
+        "placeholders": {
+          "description": "The names of the placeholders the sentence holds, sorted and each listed once.",
+          "items": {
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "title": "Placeholders",
+          "type": "array"
+        },
+        "text": {
+          "description": "The sentence itself, which may hold named placeholders in braces, such as `{approver}`.",
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "placeholders"
+      ],
+      "title": "Text",
+      "type": "object"
+    },
+    "TrustLevelWords": {
+      "additionalProperties": false,
+      "description": "A trust level's label, and a sentence for each reason a verifier gives it.",
+      "properties": {
+        "label": {
+          "description": "The label shown for the trust level.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "reasons": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The sentence for each reason a verifier gives the trust level, by reason code.",
+          "title": "Reasons",
+          "type": "object"
+        }
+      },
+      "required": [
+        "label",
+        "reasons"
+      ],
+      "title": "TrustLevelWords",
+      "type": "object"
+    },
+    "VerdictWords": {
+      "additionalProperties": false,
+      "description": "A verdict's words, and a sentence for each reason it may give.",
+      "properties": {
+        "icon": {
+          "description": "The name of the icon a display draws for the code, such as `check` or `cross`.",
+          "enum": [
+            "check",
+            "cross",
+            "dash",
+            "question",
+            "circle",
+            "warning",
+            "info",
+            "stop"
+          ],
+          "title": "Icon",
+          "type": "string"
+        },
+        "plain": {
+          "description": "The form a terminal with no color or icons prints: a mark for the icon, a space, then the word, in printable ASCII (the basic English character set), such as `[ok] Met`.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Plain",
+          "type": "string"
+        },
+        "reasons": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The sentence for each reason the verdict may give, by reason, such as `not_evaluated`.",
+          "title": "Reasons",
+          "type": "object"
+        },
+        "sentence": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence that says what the code means."
+        },
+        "tone": {
+          "description": "The meaning of the word, never a color: `positive`, `negative`, `caution` or `neutral`.",
+          "enum": [
+            "positive",
+            "negative",
+            "caution",
+            "neutral"
+          ],
+          "title": "Tone",
+          "type": "string"
+        },
+        "word": {
+          "description": "The word a display shows for the code.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Word",
+          "type": "string"
+        }
+      },
+      "required": [
+        "word",
+        "plain",
+        "tone",
+        "icon",
+        "sentence",
+        "reasons"
+      ],
+      "title": "VerdictWords",
+      "type": "object"
+    },
+    "VulnerabilityDatabaseAgeNotes": {
+      "additionalProperties": false,
+      "description": "How old the oldest vulnerability database a stage's scans matched against was at the stage's reference time (`age`, counting only the databases whose age the scan outcome rules measure), then `limit`'s sentence for where the stage's age limit came from (one of the server's sources, `server_default`, `build_policy` or `environment_policy`, or one only a display gives, `this_run` or `source_not_shown`), then `downloaded_from_a_mirror` for each database the server served from a mirror the organization declared.",
+      "properties": {
+        "age": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence saying how old the oldest vulnerability database the stage's scans matched against was at the stage's reference time."
+        },
+        "downloaded_from_a_mirror": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence shown for each database the server served from a mirror the organization declared."
+        },
+        "limit": {
+          "additionalProperties": {
+            "$ref": "#/$defs/Text"
+          },
+          "description": "The sentence for where the stage's age limit for vulnerability databases came from, by source, such as `environment_policy`; `this_run` for a limit given to a local run, `source_not_shown` for a tracked run's limit whose source no verified run statement that agrees with the record shows.",
+          "title": "Limit",
+          "type": "object"
+        }
+      },
+      "required": [
+        "age",
+        "limit",
+        "downloaded_from_a_mirror"
+      ],
+      "title": "VulnerabilityDatabaseAgeNotes",
+      "type": "object"
+    },
+    "Word": {
+      "additionalProperties": false,
+      "description": "How a display shows one code: its word, its plain form, its tone and icon, and the sentence that says what it means.",
+      "properties": {
+        "icon": {
+          "description": "The name of the icon a display draws for the code, such as `check` or `cross`.",
+          "enum": [
+            "check",
+            "cross",
+            "dash",
+            "question",
+            "circle",
+            "warning",
+            "info",
+            "stop"
+          ],
+          "title": "Icon",
+          "type": "string"
+        },
+        "plain": {
+          "description": "The form a terminal with no color or icons prints: a mark for the icon, a space, then the word, in printable ASCII (the basic English character set), such as `[ok] Met`.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Plain",
+          "type": "string"
+        },
+        "sentence": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence that says what the code means."
+        },
+        "tone": {
+          "description": "The meaning of the word, never a color: `positive`, `negative`, `caution` or `neutral`.",
+          "enum": [
+            "positive",
+            "negative",
+            "caution",
+            "neutral"
+          ],
+          "title": "Tone",
+          "type": "string"
+        },
+        "word": {
+          "description": "The word a display shows for the code.",
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Word",
+          "type": "string"
+        }
+      },
+      "required": [
+        "word",
+        "plain",
+        "tone",
+        "icon",
+        "sentence"
+      ],
+      "title": "Word",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the DisplayWords document.\n\nThe display words file's shape. That it has exactly one entry for each code the contract defines, and none extra, is a separate check the contract package applies when it reads the file.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "always_shown": {
+      "$ref": "#/$defs/AlwaysShown",
+      "description": "The sentences a report shows whatever the record says, such as the one about compliance."
+    },
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "Always `iltero.com/v1`, the version of the document format; written under the key `apiVersion`.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "assertion_origins": {
+      "additionalProperties": {
+        "$ref": "#/$defs/AssertionOriginWords"
+      },
+      "description": "The words for each origin of an assertion, by origin, such as `project_files`.",
+      "title": "Assertion Origins",
+      "type": "object"
+    },
+    "audit_package": {
+      "$ref": "#/$defs/AuditPackageWords",
+      "description": "The sentences printed when verifying an audit package."
+    },
+    "kind": {
+      "const": "DisplayWords",
+      "description": "Always `DisplayWords`, which tells this document apart from the other kinds.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "latest_attempt_not_read_because": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Text"
+      },
+      "description": "Beside the `not_read` state, the sentence for why the server read nothing, by reason, such as `ci_system_not_asked`.",
+      "title": "Latest Attempt Not Read Because",
+      "type": "object"
+    },
+    "latest_attempt_states": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Text"
+      },
+      "description": "The sentence for each state in which the server read the latest attempt of the run's CI run, by state, such as `succeeded`; every sentence but the one for `not_read` holds `{read_at}`.",
+      "title": "Latest Attempt States",
+      "type": "object"
+    },
+    "notes": {
+      "$ref": "#/$defs/Notes",
+      "description": "The notes a report adds to a result or a gate."
+    },
+    "placeholder_words": {
+      "$ref": "#/$defs/PlaceholderWords",
+      "description": "The words a display puts in a placeholder the record holds no value for."
+    },
+    "process_outcomes": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ProcessOutcomeWords"
+      },
+      "description": "The words for each outcome of the Iltero CLI's process that no record holds, by outcome, such as `stopped`.",
+      "title": "Process Outcomes",
+      "type": "object"
+    },
+    "reissued_run_statement": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Text"
+      },
+      "description": "Beside a run statement that verified and replaces another, the sentence for why the server re-issued it, by reason, such as `signing_key_revoked`.",
+      "title": "Reissued Run Statement",
+      "type": "object"
+    },
+    "result_statuses": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Word"
+      },
+      "description": "The words for each result status, by status, such as `pass`.",
+      "title": "Result Statuses",
+      "type": "object"
+    },
+    "run_ending_reasons": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Text"
+      },
+      "description": "The sentence for why the server ended a run, by reason, such as `completed` or `idle`.",
+      "title": "Run Ending Reasons",
+      "type": "object"
+    },
+    "run_list": {
+      "$ref": "#/$defs/RunListWords",
+      "description": "The sentences printed when verifying run lists."
+    },
+    "signed_by": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Text"
+      },
+      "description": "The sentence saying who signed a run statement, by the trust file that lists the key: `iltero`, the file the contract package ships; `operator`, an operator's own file.",
+      "title": "Signed By",
+      "type": "object"
+    },
+    "status_reason_groups": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ReasonGroup"
+      },
+      "description": "The groups of status reasons a display may show as one sentence, by group, such as `hidden`.",
+      "title": "Status Reason Groups",
+      "type": "object"
+    },
+    "status_reasons": {
+      "additionalProperties": {
+        "additionalProperties": {
+          "$ref": "#/$defs/StatusReason"
+        },
+        "type": "object"
+      },
+      "description": "The sentence for each reason a result has its status, by status and then by reason.",
+      "title": "Status Reasons",
+      "type": "object"
+    },
+    "trust_levels": {
+      "additionalProperties": {
+        "$ref": "#/$defs/TrustLevelWords"
+      },
+      "description": "The words for each trust level, by level: `policy_enforced` and `self_attested`.",
+      "title": "Trust Levels",
+      "type": "object"
+    },
+    "verdicts": {
+      "additionalProperties": {
+        "$ref": "#/$defs/VerdictWords"
+      },
+      "description": "The words for each verdict, by verdict, such as `met`.",
+      "title": "Verdicts",
+      "type": "object"
+    },
+    "verification_properties": {
+      "additionalProperties": {
+        "$ref": "#/$defs/PropertyWords"
+      },
+      "description": "The words for each property a verifier checks, by property.",
+      "title": "Verification Properties",
+      "type": "object"
+    },
+    "verification_states": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Word"
+      },
+      "description": "The words for each verification state, by state, such as `verified`.",
+      "title": "Verification States",
+      "type": "object"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "always_shown",
+    "result_statuses",
+    "status_reason_groups",
+    "status_reasons",
+    "verdicts",
+    "notes",
+    "trust_levels",
+    "signed_by",
+    "assertion_origins",
+    "reissued_run_statement",
+    "run_ending_reasons",
+    "latest_attempt_states",
+    "latest_attempt_not_read_because",
+    "placeholder_words",
+    "verification_states",
+    "verification_properties",
+    "process_outcomes",
+    "audit_package",
+    "run_list"
+  ],
+  "title": "DisplayWords",
+  "type": "object"
+}

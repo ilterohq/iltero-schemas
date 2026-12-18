@@ -16,9 +16,12 @@ IlteroUserIdProvider = Literal["iltero_user_id"]
 
 
 class IlteroUser(StrictModel):
-    """An Iltero user, by their Iltero user id in the organization: the same for one user everywhere that
-    organization's records name them, and unrelated to the same person's Iltero user id in another organization.
-    Iltero keeps which person an Iltero user id stands for; the record does not (``models.common.accounts``)."""
+    """An Iltero user, by their Iltero user id in the organization: the same for one user everywhere that organization's
+    records name them, and unrelated to the same person's Iltero user id in another organization. Iltero keeps which
+    person an Iltero user id stands for; the record does not."""
 
     provider: IlteroUserIdProvider
+    """Always ``iltero_user_id``: the id is an Iltero user id."""
     id: Uuid
+    """The user's Iltero user id, a random UUID (universally unique identifier) that is the same for one user across
+    one organization's records."""

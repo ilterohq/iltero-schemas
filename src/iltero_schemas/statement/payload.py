@@ -19,8 +19,8 @@ from iltero_schemas.models.common.run_statement import (
     RUN_STATEMENT_PREDICATE_TYPE,
     RunClosePredicate,
     RunStatement,
-    StatementSubject,
 )
+from iltero_schemas.models.common.run_statement_subjects import StatementSubject
 from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails
 from iltero_schemas.statement.envelope import check_payload_size, dsse_signing_input
 

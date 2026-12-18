@@ -20,7 +20,10 @@ class ReferenceTime(StrictModel):
     """The time every expiry or ordering comparison uses, and the source it came from."""
 
     value: Timestamp
+    """The time every expiry or ordering comparison in the document uses."""
     source: ReferenceTimeSource
+    """Where the time came from: ``server``, the time the server gave the stage in a tracked run; ``runner_clock``,
+    the runner's own clock."""
 
 
 def taken_after_the_scans(reference: ReferenceTime) -> bool:

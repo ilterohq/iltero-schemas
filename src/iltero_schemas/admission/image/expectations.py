@@ -36,8 +36,11 @@ class AllowedSource(StrictModel):
     renamed."""
 
     ci_provider: CiSystem
+    """The continuous integration (CI) system the build's job ran on, such as ``github_actions``."""
     ci_instance: Identifier
+    """The instance of the CI system that hosts the repository, named by its host name, such as ``github.com``."""
     repository_id: Identifier
+    """The repository's id at the CI system, which stays the same when the repository is renamed."""
 
     @property
     def sort_key(self) -> tuple[str, str, str]:
@@ -51,20 +54,29 @@ class AdmissionExpectations(StrictModel):
     ``server`` is the name of the server the run statement's key belongs to, and ``organization_id`` the organization
     the build ran for: one key signs the statements of every organization of a server. ``allowed_sources`` holds the
     repositories a build may have run in, at least one. ``allowed_pipeline_definitions`` holds the pipeline definitions
-    the build's job may have run from; ``None``, written explicitly, allows any definition of an allowed repository,
+    the build's job may have run from; null, written explicitly, allows any definition of an allowed repository,
     and an empty set allows none. ``required_assertions`` holds the digests of the assertion documents the build must
-    have been required to evaluate; ``None``, written explicitly, expects none. ``require_policy_results_decided_again``
+    have been required to evaluate; null, written explicitly, expects none. ``require_policy_results_decided_again``
     asks that the server decided the build's policy results again and got the same ones.
     """
 
     server: ServerName
+    """The host name of the server whose key must have signed the build's run statement, as the statement names
+    it."""
     organization_id: Uuid
+    """The id of the organization the build must have run for."""
     allowed_sources: Annotated[frozenset[AllowedSource], Field(max_length=MAX_ALLOWED_SOURCES)]
+    """The repositories the build's job may have run in; at least one, at most 256."""
     allowed_pipeline_definitions: (
         Annotated[frozenset[AllowedPipelineDefinition], Field(max_length=MAX_ALLOWED_PIPELINE_DEFINITIONS)] | None
     )
+    """The pipeline definitions the build's job may have run from; null allows any definition of an allowed
+    repository, and an empty set allows none."""
     required_assertions: Annotated[frozenset[Digest], Field(max_length=MAX_BUNDLE_ASSERTIONS)] | None
+    """The digests of the assertion documents the build's record must hold a plan-stage evaluation of; null expects
+    none."""
     require_policy_results_decided_again: StrictBool
+    """Whether the server must have decided the build's policy results again and reached the same ones."""
 
     @field_validator("allowed_sources")
     @classmethod

@@ -1,0 +1,407 @@
+{
+  "$defs": {
+    "AccountOrRegionFailure": {
+      "additionalProperties": false,
+      "description": "A failed check about an account or a region as a whole, which names no resource: the check, and the account and region the identifier it was written for names (`region` is null when it names none, so the failure covers every region of the account).",
+      "properties": {
+        "account": {
+          "description": "The cloud account that the failed check's identifier names.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Account",
+          "type": "string"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The cloud region that the failed check's identifier names; null when it names none, so the failure covers every region of the account.",
+          "title": "Region"
+        },
+        "rule_id": {
+          "description": "The scanner's own id of the check that failed.",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "title": "Rule Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule_id",
+        "account",
+        "region"
+      ],
+      "title": "AccountOrRegionFailure",
+      "type": "object"
+    },
+    "ScannerResult": {
+      "additionalProperties": false,
+      "description": "One result of one check, as the tool reported it and as the stage resolved it.",
+      "properties": {
+        "connected_plan_address": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The plan address that the connected resource's address resolves to; null when there is no connected address or it did not resolve.",
+          "title": "Connected Plan Address"
+        },
+        "connected_scanner_address": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The address of another resource the tool read for this result, as the tool wrote it, when the check relates two resources, such as a recorder status and its recorder; null otherwise, and always null for a result about the resources as deployed.",
+          "title": "Connected Scanner Address"
+        },
+        "decision": {
+          "anyOf": [
+            {
+              "enum": [
+                "pass",
+                "fail"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The decision the scanner's word for the outcome names, `pass` or `fail`; null when the word is not a decision, such as for a skipped check, and always null for a suppressed result.",
+          "title": "Decision"
+        },
+        "evaluated_keys": {
+          "description": "The attribute paths the tool says it read for the result; sorted, each once; empty when the tool names none.",
+          "items": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Evaluated Keys",
+          "type": "array"
+        },
+        "input_kind": {
+          "description": "What the tool read for this result: `plan`, the plan, or `deployed_resources`, the resources as deployed.",
+          "enum": [
+            "plan",
+            "deployed_resources"
+          ],
+          "title": "Input Kind",
+          "type": "string"
+        },
+        "plan_address": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The address of the plan's resource the result resolves to; null when it resolves to none, and always null for a result about the resources as deployed.",
+          "title": "Plan Address"
+        },
+        "rule_id": {
+          "description": "The scanner's own id of the check the result is about.",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "scanner_address": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The resource address exactly as the tool wrote it; null when it wrote none. For a result about the resources as deployed, the cloud's own identifier of the resource, such as an Amazon Resource Name (ARN), which such a result always has.",
+          "title": "Scanner Address"
+        },
+        "suppressed": {
+          "description": "Whether the tool skipped the check because the scanned source asked it to.",
+          "title": "Suppressed",
+          "type": "boolean"
+        },
+        "tool_status": {
+          "description": "The scanner's own word for the result's outcome, such as Checkov's `PASSED`, `FAILED` or `SKIPPED`.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Tool Status",
+          "type": "string"
+        },
+        "unresolved_reason": {
+          "anyOf": [
+            {
+              "enum": [
+                "not_in_plan",
+                "ambiguous",
+                "no_address"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why the result's address resolves to no resource of the plan: `not_in_plan`, it names none; `ambiguous`, it could name more than one; `no_address`, the tool wrote none. Null when it resolves to a plan address, and for a result about the resources as deployed.",
+          "title": "Unresolved Reason"
+        }
+      },
+      "required": [
+        "rule_id",
+        "tool_status",
+        "decision",
+        "suppressed",
+        "input_kind",
+        "scanner_address",
+        "plan_address",
+        "unresolved_reason",
+        "connected_scanner_address",
+        "connected_plan_address",
+        "evaluated_keys"
+      ],
+      "title": "ScannerResult",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the ScannerObservations document.\n\nEvery result a stage read from one scanner's report, and what it was read from.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "The version of the document format, always `iltero.com/v1`.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "configuration_digest": {
+      "anyOf": [
+        {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The digest of the reviewed run configuration the Iltero CLI ran the scanner with, the one its report names; null exactly when the pipeline ran the scanner.",
+      "title": "Configuration Digest"
+    },
+    "failures_about_an_account_or_region": {
+      "description": "The failed results among those about an account or a region, one for each check, account and region; sorted by check, then account, then region, a failure that names no region first; empty for a scanner of the plan. Such a failure of a mapped check may be about any resource of that account and region, so no resource there passes the check; one with no region covers every region of the account.",
+      "items": {
+        "$ref": "#/$defs/AccountOrRegionFailure"
+      },
+      "maxItems": 200000,
+      "title": "Failures About An Account Or Region",
+      "type": "array"
+    },
+    "input_kinds": {
+      "description": "What the scanner read; sorted, each once. When the Iltero CLI ran it, the one input it gave the scanner, even when the scanner found nothing; when the pipeline ran it, the inputs its results cover, from the scanner's own words for them.",
+      "items": {
+        "enum": [
+          "plan",
+          "deployed_resources"
+        ],
+        "type": "string"
+      },
+      "maxItems": 2,
+      "title": "Input Kinds",
+      "type": "array"
+    },
+    "kept_plan_digest": {
+      "anyOf": [
+        {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The digest of the stage's kept copy of the redacted plan the report was read against; null exactly for a scanner of the resources as deployed, whose report is read against no plan.",
+      "title": "Kept Plan Digest"
+    },
+    "kind": {
+      "const": "ScannerObservations",
+      "description": "Always `ScannerObservations`, which tells this document apart from other kinds.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "malformed_results": {
+      "description": "How many results of the report the stage could not read for a reason other than hidden text, so they decide nothing: such as a value of the wrong type, a redaction marker of anything but text, a status that disagrees with the list it came from, or more than 32 evaluated keys. A result that is also redacted is counted here.",
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Malformed Results",
+      "type": "integer"
+    },
+    "ran_by": {
+      "description": "Who ran the scanner: `pipeline`, the pipeline, which gave the stage the report, or `iltero_cli`, the Iltero CLI on the runner; the same as on the report the observations were read from.",
+      "enum": [
+        "pipeline",
+        "iltero_cli"
+      ],
+      "title": "Ran By",
+      "type": "string"
+    },
+    "redacted_results": {
+      "description": "How many results of the report the stage did not read for one reason alone: a value in them is a marker of hidden text.",
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Redacted Results",
+      "type": "integer"
+    },
+    "report_digest": {
+      "description": "The digest of the scanner's report as the stage kept it.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Report Digest",
+      "type": "string"
+    },
+    "results": {
+      "description": "The results the stage read from the report; sorted by check, then input kind, then the address the scanner wrote, a result with no address first; each once.",
+      "items": {
+        "$ref": "#/$defs/ScannerResult"
+      },
+      "maxItems": 200000,
+      "title": "Results",
+      "type": "array"
+    },
+    "results_about_an_account_or_region": {
+      "description": "How many results of a scanner of the resources as deployed were about an account or a region as a whole, so about no resource, and were counted and left out; 0 for a scanner of the plan. Prowler writes such a result, with an identifier shaped like an Amazon Resource Name (ARN) that names no resource, for a check of an account's settings.",
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Results About An Account Or Region",
+      "type": "integer"
+    },
+    "results_about_other_inputs": {
+      "description": "How many results were about an input that no scanner checks entry reads, such as a secrets scan; the scanner wrote them as it should, and they decide nothing.",
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Results About Other Inputs",
+      "type": "integer"
+    },
+    "results_not_listed": {
+      "anyOf": [
+        {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "How many results the scanner's own summary counts that its report does not list, such as the passes Checkov leaves out when run with `--quiet`; null for a scanner that writes no counts, Prowler and Trivy. The scanner's own word: 0 shows only that every result it counts is listed, not that every check ran.",
+      "title": "Results Not Listed"
+    },
+    "results_of_unmapped_checks": {
+      "description": "How many results of a scanner of the resources as deployed were counted and left out because the scanner check mapping does not name their check, so they decide nothing; 0 for a scanner of the plan.",
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Results Of Unmapped Checks",
+      "type": "integer"
+    },
+    "rules_digest": {
+      "anyOf": [
+        {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The digest of the separately downloaded checks the pipeline ran the scanner with, such as Trivy's checks bundle; always null when the Iltero CLI ran it, which uses only the checks built into the pinned release. When the pipeline ran it, null means the stage was not given them, never that none was used.",
+      "title": "Rules Digest"
+    },
+    "tool": {
+      "description": "The scanner whose report the observations were read from: `checkov`, `prowler` or `trivy`.",
+      "enum": [
+        "checkov",
+        "prowler",
+        "trivy"
+      ],
+      "title": "Tool",
+      "type": "string"
+    },
+    "tool_parsing_errors": {
+      "anyOf": [
+        {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "How many files the scanner itself says it could not parse, so whose resources it never scanned; null for a scanner that writes no such count, Prowler and Trivy.",
+      "title": "Tool Parsing Errors"
+    },
+    "tool_version": {
+      "description": "The scanner's version, as it wrote it in its own report; nothing checks it against the scanner that ran.",
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Tool Version",
+      "type": "string"
+    },
+    "written_configuration_results": {
+      "description": "How many results were about the configuration as written, which no stage reads, so were counted and left out.",
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "title": "Written Configuration Results",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "tool",
+    "tool_version",
+    "ran_by",
+    "rules_digest",
+    "configuration_digest",
+    "report_digest",
+    "kept_plan_digest",
+    "input_kinds",
+    "malformed_results",
+    "redacted_results",
+    "results_about_other_inputs",
+    "results_about_an_account_or_region",
+    "results_of_unmapped_checks",
+    "failures_about_an_account_or_region",
+    "written_configuration_results",
+    "tool_parsing_errors",
+    "results_not_listed",
+    "results"
+  ],
+  "title": "ScannerObservations",
+  "type": "object"
+}

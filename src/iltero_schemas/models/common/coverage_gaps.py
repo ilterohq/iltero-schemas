@@ -72,23 +72,28 @@ IDENTITY_REASONS: frozenset[str] = frozenset(get_args(IdentityReason))
 
 
 class _Gap(StrictModel):
-    # Null or left out in a stage's own coverage, since a stage's writer does not name itself; the record's combined
-    # coverage names the stage each gap came from.
     stage: StageValue | None = None
+    """The stage the gap came from, in a record's combined coverage; null or left out in a stage's own coverage."""
 
 
 class PlanFlagGap(_Gap):
     """A plan flag that is not true; ``value`` is the plan's flag: false, or the not-reported marker."""
 
     kind: Literal["plan_incomplete", "plan_not_applyable"]
+    """Which plan flag is not true: ``plan_incomplete``, the flag that says the plan is complete;
+    ``plan_not_applyable``, the flag that says the plan can be applied."""
     value: Literal[False] | NotReported
+    """The plan's value for the flag: false, or the not-reported marker when the plan does not say."""
 
 
 class PlanIndexGap(_Gap):
     """A plan resource whose identity was redacted or cannot be named, by its index in the plan's resource list."""
 
     kind: IdentityReason
+    """Why the plan resource has no usable identity: ``identity_redacted``, its identity was redacted;
+    ``identity_unnameable``, its identity cannot be named."""
     plan_index: Count
+    """The position of the resource in the plan's resource list, counted from 0."""
 
 
 # The count gap a plan stage counts its checks postponed until after the deployment under
@@ -175,7 +180,12 @@ class CountGap(_Gap):
     """How many of one thing are missing from what the stage evaluated."""
 
     kind: Annotated[str, AfterValidator(_count_gap_kind)]
+    """What the gap counts, such as ``deferred_changes``, ``unresolved_references``, ``checked_after_deployment``
+    (checks postponed until after the deployment) or ``not_in_the_reading``, or the reason a group of evaluations gave
+    ``not_evaluated`` or ``error``, such as ``timeout``."""
     count: Annotated[int, Field(ge=1)]
+    """How many the gap counts of what its kind names, such as changes, references, resources or checks; at least
+    1."""
 
 
 class UnitDocumentGap(_Gap):
@@ -184,6 +194,9 @@ class UnitDocumentGap(_Gap):
     the unit, whose own document the server did not accept (``applied_identities_older_than_the_latest_apply``)."""
 
     kind: Literal["no_applied_identities_for_the_unit", "applied_identities_older_than_the_latest_apply"]
+    """What the runtime stage could not check: ``no_applied_identities_for_the_unit``, the server served no applied
+    identities document for the unit; ``applied_identities_older_than_the_latest_apply``, the document it served is
+    older than the latest apply of the unit."""
 
 
 class StateNotReadGap(_Gap):
@@ -195,6 +208,8 @@ class StateNotReadGap(_Gap):
     """
 
     kind: Literal["state_not_read"]
+    """Always ``state_not_read``, which tells this gap apart from the other gaps: the state after the apply was not
+    read."""
 
 
 def _no_decision_reason(value: str) -> str:
@@ -210,9 +225,16 @@ class EvaluatorDidNotDecideGap(_Gap):
     never takes a verdict for one every evaluator reached."""
 
     kind: Literal["evaluator_did_not_decide"]
+    """Always ``evaluator_did_not_decide``, which tells this gap apart from the other gaps: an evaluator could not
+    decide an assertion about a subject."""
     engine: Engine
+    """The evaluator that did not decide: ``opa``, the Open Policy Agent (OPA) evaluator, or a scanner, such as
+    ``checkov``; ``none`` for an evaluation no evaluator ran."""
     reason: Annotated[str, AfterValidator(_no_decision_reason)]
+    """Why the evaluator did not decide: a reason an evaluation is not evaluated or ends in an error, such as
+    ``timeout`` or ``evaluator_crash``."""
     count: Annotated[int, Field(ge=1)]
+    """How many times the evaluator did not decide for the reason the gap names; at least 1."""
 
 
 # Why no check reaches the resources of a provider as its kind table describes them: the provider has no list of
@@ -236,8 +258,13 @@ class ProviderSourceGap(_Gap):
     source address the plan wrote, such as ``registry.terraform.io/hashicorp/awscc``."""
 
     kind: ProviderSourceGapKind
+    """Why no check reaches the resources from the source: ``provider_has_no_resource_kinds``, the provider has no
+    list of resource kinds a selector can name; ``provider_source_not_reviewed``, the provider's table of resource kinds
+    was not reviewed against this source, such as a fork of the same name."""
     provider_source: Identifier
+    """The address of the provider source as the plan wrote it, such as ``registry.terraform.io/hashicorp/awscc``."""
     count: Annotated[int, Field(ge=1)]
+    """How many of the plan's resources in scope come from the provider source; at least 1."""
 
 
 # One gap in a stage's coverage; each shape has its own fields, so a gap reads as exactly one of them.

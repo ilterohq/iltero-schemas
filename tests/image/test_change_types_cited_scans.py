@@ -19,8 +19,9 @@ from iltero_schemas.change_types.image.cited_scan_checks import (
 from iltero_schemas.change_types.image.cited_scan_problems import OTHER_DEPLOY_FINDINGS_PART, cited_scan_problems
 from iltero_schemas.change_types.image.scan_files import NOT_GIVEN, OTHER_DATABASE, OTHER_SCANNER
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS, EvidenceRef
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.pinned_scanner import recorded_scanner_run_problems
+from iltero_schemas.models.common.record_files import EvidenceRef
 from iltero_schemas.scanners.common.pin import SCANNER_PIN
 from iltero_schemas.vectors.reader_files import image_scan_files
 from tests.image.cited_scan_records import (

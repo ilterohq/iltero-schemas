@@ -114,27 +114,39 @@ class PackageCount(StrictModel):
     """How many components of the CycloneDX file carry a package URL of one type."""
 
     package_url_type: Identifier
+    """The package URL type the counted components carry, such as ``deb`` or ``maven``."""
     count: Annotated[int, Field(ge=1)]
+    """How many components of the file carry a package URL of that type; at least 1."""
 
 
 class OperatingSystem(StrictModel):
-    """The distribution the CycloneDX file's ``operating-system`` component names: the ``ID`` and ``VERSION_ID`` of the
-    image's ``os-release`` file, the version id null when the file names none."""
+    """The distribution the CycloneDX file's ``operating-system`` component names: the values of ``ID`` and
+    ``VERSION_ID`` in the image's ``os-release`` file, the version id null when the file names none."""
 
     id: Identifier
+    """The distribution's ``ID`` from its os-release file, as the CycloneDX file's operating-system component names
+    it."""
     version_id: Identifier | None
+    """The distribution's ``VERSION_ID`` from its os-release file, as the operating-system component names it; null when
+    the component names none."""
 
 
 class PackageCounts(StrictModel):
     """The package counts of one platform image."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format; always ``iltero.com/v1``."""
     kind: Literal["PackageCounts"]
-    # The digest of the manifest the CycloneDX file names as its subject (``metadata.component.version``).
+    """Always ``PackageCounts``, which names this kind of document."""
     subject: Digest
+    """The digest of the manifest Grype read, which the CycloneDX file names as its subject
+    (``metadata.component.version``)."""
     operating_system: OperatingSystem | None
-    # Sorted by type, each once; a type with no package is not listed.
+    """The distribution the CycloneDX file's operating-system component names; null when the file holds no such
+    component."""
     counts: Annotated[list[PackageCount], Field(max_length=MAX_PACKAGE_URL_TYPES)]
+    """How many components carry a package URL of each type; sorted by type, each type once, and a type with no package
+    is not listed."""
 
     @model_validator(mode="after")
     def _sorted(self) -> PackageCounts:

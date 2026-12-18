@@ -107,34 +107,41 @@ MAX_UNKNOWN_PATHS = 512
 
 
 class ScannerEvaluator(StrictModel):
-    """A scanner that ran elsewhere, whose results decided the assertion through a scanner checks entry
-    (``models.iac.scanner_check_mapping``), or a member of a scanner requirement that gave no report
-    (``scanner_not_run``), which decided nothing.
+    """A scanner that ran elsewhere, whose results decided the assertion through a scanner checks entry, the part of a
+    scanner check mapping that names the checks of one tool that together decide one assertion at one stage; or a member
+    of a scanner requirement that gave no report (``scanner_not_run``), which decided nothing.
 
-    The version is the one the tool wrote into its own report; what ran, and where, is named once on that report
-    (``ScannerReport``), which the evaluation names as its input. The evaluator names the checks its entry maps,
-    how their results found the subject, the plan addresses (or, for a scanner of the resources as deployed, the cloud
-    identifiers) of the resources those results were about, and the paths
-    the plan leaves unknown on them.
+    The version is the one the tool wrote into its own report; what ran, and where, is named once on the stage's entry
+    for that report, which the evaluation names as its input. The evaluator names the checks its entry maps, how their
+    results found the subject, the plan addresses (or, for a scanner of the resources as deployed, the cloud
+    identifiers) of the resources those results were about, and the paths the plan leaves unknown on them.
     """
 
     engine: IacScannerTool
-    # The version the tool wrote into its report; null exactly when a member of a scanner requirement gave no report.
+    """The scanner whose results decided the evaluation: ``checkov``, ``prowler`` or ``trivy``."""
     version: Identifier | None
+    """The scanner's version, as it wrote it into its report; null exactly when a member of a scanner requirement
+    gave no report."""
     rule_ids: Annotated[list[RuleId], Field(min_length=1, max_length=MAX_RULE_IDS)]
+    """The scanner's own ids of the checks its scanner checks entry maps to the assertion; sorted, each once."""
     subject_match: SubjectMatch
-    # Sorted, each once; empty when no result of a mapped check was about the subject.
+    """How the scanner's results found the resource they decide: ``exact_address``, by exact address;
+    ``plan_configures``, by what the plan configures; ``cloud_identity``, by cloud identifier."""
     result_addresses: Annotated[list[Address], Field(max_length=MAX_RESULT_ADDRESSES)]
-    # The paths, sorted, each once, that the plan marks known only after the deployment on those resources and that a
-    # key the result read, or a path its scanner checks entry says its checks read (``paths_read``), meets.
+    """The plan addresses of the resources the results of the mapped checks were about, or, for a scanner of the
+    resources as deployed, their cloud identifiers; sorted, each once; empty when no such result was about the
+    subject."""
     unknown_paths: Annotated[list[Identifier], Field(max_length=MAX_UNKNOWN_PATHS)]
-    # The mapped checks that failed for the subject, and those that decided nothing about it (suppressed, no result,
-    # or no decision), sorted, each once.
+    """The paths the plan marks as known only after the deployment on the resources the results were about, that a
+    key a result read, or a path the scanner checks entry says its checks read, meets; sorted, each once."""
     failed_rule_ids: Annotated[list[RuleId], Field(max_length=MAX_RULE_IDS)]
+    """The ids of the mapped checks that failed for the subject; sorted, each once, and none also undecided."""
     undecided_rule_ids: Annotated[list[RuleId], Field(max_length=MAX_RULE_IDS)]
-    # The project's own exception the source's suppression rests on (``models.iac.local_exceptions``); null when it
-    # names none.
+    """The ids of the mapped checks that decided nothing about the subject, such as suppressed ones, ones with no
+    result or ones with no decision; sorted, each once."""
     local_exception: LocalExceptionRef | None
+    """The project's own exception that the scanned source's suppression of a mapped check rests on, by its id and
+    the digest of its file; named only for an evaluation the source suppressed, and null when none is named."""
 
     @model_validator(mode="after")
     def _consistent(self) -> ScannerEvaluator:
@@ -148,7 +155,10 @@ class ScannerEvaluator(StrictModel):
 
 
 class ScannerChecksRef(StrictModel):
-    """The scanner checks entry whose checks decided this evaluation (see ``models.iac.scanner_check_mapping``): the
-    digest of the entry together with the assertion it cites. The tool and stage are the event's own."""
+    """The scanner checks entry whose checks decided this evaluation: the digest of the entry together with the
+    assertion it cites. A scanner checks entry is the part of a scanner check mapping that names the checks of one tool
+    that together decide one assertion at one stage. The tool and stage are the event's own."""
 
     digest: Digest
+    """The digest of the scanner checks entry, together with the assertion it cites, whose checks decided the
+    evaluation."""

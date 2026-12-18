@@ -21,7 +21,8 @@ from iltero_schemas.models.iac.tool_names import PLAN_COLLECTORS, IacTool
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.assertion import Stage
-    from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.car import CAR
+    from iltero_schemas.models.common.record_files import EvidenceRef
 
 __all__ = [
     "SCANNER_STAGE_DOCUMENTS",

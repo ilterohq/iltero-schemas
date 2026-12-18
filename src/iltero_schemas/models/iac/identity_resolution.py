@@ -102,18 +102,28 @@ class MatchedByIdentifier(StrictModel):
     configuration (written by ``tool``), recorded by the run ``bound_by_run`` at ``bound_at``."""
 
     outcome: Literal["matched_by_identifier"]
+    """Always ``matched_by_identifier``, which tells this resolution apart from an unresolved one."""
     tool: IacTool
+    """The infrastructure as code (IaC) tool that manages the resource the identifier is bound to."""
     unit: UnitName
+    """The name of the unit the resource belongs to."""
     address: Address
+    """The address of the resource in the unit's configuration."""
     bound_by_run: Uuid
+    """The id of the run that applied the change whose applied identities document binds the identifier to the
+    resource."""
     bound_at: Timestamp
+    """When the server recorded the applied identities document that binds the identifier to the resource."""
 
 
 class NotResolved(StrictModel):
     """The read identity resolves to no unit, and why."""
 
     outcome: Literal["unresolved"]
+    """Always ``unresolved``, which tells this resolution apart from a match."""
     reason: UnresolvedReasonAtRuntime
+    """Why the read identity resolves to no unit, such as ``withheld_by_the_server`` or
+    ``not_in_any_applied_identities_served``."""
 
 
 Resolution: TypeAlias = Annotated[MatchedByIdentifier | NotResolved, Field(discriminator="outcome")]

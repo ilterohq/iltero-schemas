@@ -66,20 +66,25 @@ __all__ = ["EXTERNAL_IMAGE_SCAN", "ExternalImageScan"]
 class ExternalImageScan(StrictModel):
     """The image one scan run scanned, and the vulnerability scans of each of its platform images.
 
-    ``image`` names no tag: nothing ties a tag to a digest without the build tool's own file, which this record never
+    ``image`` names no tag: nothing ties a tag to a digest without the build tool's own file, which the record never
     has. ``platform_digests`` and ``index_evidence_ref`` are those of an image build's record, and follow the same
     rules. ``vulnerability_scans`` is always present: a run that ran no scanner still lists each platform image as not
     scanned.
     """
 
     activity: Literal["external_image_scan"]
+    """Always ``external_image_scan``, which tells this body apart from the bodies of the other activities."""
     image: DeployedImageRef
-    # The digest of each platform's image the index lists, without attestation manifests; empty exactly for an image
-    # pushed as a single manifest.
+    """The image that another party built and the run scanned, named by its repository and digest."""
     platform_digests: Annotated[list[Digest], Field(max_length=MAX_PLATFORM_DIGESTS)]
-    # The raw index the pipeline pushed, whose digest is the image's; null for an image pushed as a single manifest.
+    """The digest of each platform's image the index lists, without attestation manifests; empty exactly for an image
+    pushed as a single manifest."""
     index_evidence_ref: Identifier | None
+    """The name, in the record's evidence register, of the image's raw index as the pipeline gave it, whose digest is
+    the image's; null exactly for an image pushed as a single manifest."""
     vulnerability_scans: VulnerabilityScans
+    """The vulnerability scans of each platform image; always present, and a platform image no scanner ran on is listed
+    as not scanned."""
 
     @model_validator(mode="after")
     def _platforms_come_from_the_index(self) -> ExternalImageScan:

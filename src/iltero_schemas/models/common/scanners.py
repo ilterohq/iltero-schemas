@@ -70,10 +70,11 @@ MAX_SCANNER_REQUIREMENTS = 16
 
 class ScannerRequirement(StrictModel):
     """A group of scanners the run requires one of; a group of one requires that scanner. Each change type has its own
-    rule for which scanners a group may name (``Activity.scanner_tools``) and for when a group is met, such as the one
-    for a change made with an IaC tool (``models.iac.stage_scanners.Scanners``)."""
+    rule for which scanners a group may name and for when a group is met, such as the one for a change made with an
+    infrastructure as code (IaC) tool."""
 
     any_of: Annotated[list[ScannerTool], Field(min_length=1, max_length=len(SCANNER_TOOLS))]
+    """The scanners of one group, any one of which meets the requirement, sorted and each named once."""
 
     @model_validator(mode="after")
     def _sorted_each_once(self) -> ScannerRequirement:
@@ -94,10 +95,13 @@ ScannerRequirementSource = Literal["project_file", "command_line", "server"]
 
 class RecordedScannerRequirement(ScannerRequirement):
     """A group of required scanners as a record states it, with where the group came from. A group from the command
-    line names exactly one scanner. The groups a run statement signs carry no source (``ScannerRequirement``): the
-    server does not say where its own groups came from."""
+    line names exactly one scanner. The groups a run statement signs carry no source: the server does not say where its
+    own groups came from."""
 
     source: ScannerRequirementSource
+    """Where the group of required scanners came from: ``project_file``, the project's configuration file;
+    ``command_line``, an option of the command that ran the stage, which names exactly one scanner; ``server``, the
+    settings the server served."""
 
     @model_validator(mode="after")
     def _a_command_line_group_names_one_scanner(self) -> RecordedScannerRequirement:

@@ -17,7 +17,8 @@ from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.fields import MOST_STAGES_OF_AN_ACTIVITY, RUN_STAGES
 from iltero_schemas.models.common.numbered_files import ABSENT, FileNotGiven
-from iltero_schemas.models.common.run_statement import RunClosePredicate, StatementSubject
+from iltero_schemas.models.common.run_statement import RunClosePredicate
+from iltero_schemas.models.common.run_statement_subjects import StatementSubject
 from iltero_schemas.models.common.verification import RESULT_DETAIL_MAX_LENGTH, RUN_STATEMENT, VerificationReport
 from iltero_schemas.models.common.verification_results import PRE_DEPLOY_RESULT_ORDER
 from iltero_schemas.models.iac.runtime_evaluation_files import EVALUATIONS_PER_FILE

@@ -35,18 +35,16 @@ from iltero_schemas.models.common.cloud_accounts import (
 )
 from iltero_schemas.models.common.fields import (
     NANOSECONDS_PER_SECOND,
-    OUTSIDE_THE_ACTIVITY,
     RUN_STAGES,
     AssertionId,
     Digest,
     EnforcementMode,
-    OutsideTheActivity,
     RunStage,
     Timestamp,
     UnitName,
     nanoseconds_between,
 )
-from iltero_schemas.models.common.in_toto import StatementType, SubjectDigest
+from iltero_schemas.models.common.in_toto import StatementType
 from iltero_schemas.models.common.pipeline_definitions import AllowedPipelineDefinitions
 from iltero_schemas.models.common.replacement import Replacement
 from iltero_schemas.models.common.retention import Retention
@@ -72,6 +70,7 @@ from iltero_schemas.models.common.run_statement_gaps import (
     in_lifecycle_order,
 )
 from iltero_schemas.models.common.run_statement_server_parts import ServedPartDigests, ServerReply, VerifiedCiJob
+from iltero_schemas.models.common.run_statement_subjects import ExcludedAssertion, StatementSubject
 from iltero_schemas.models.common.runtime_settings import check_runtime_statement
 from iltero_schemas.models.common.scanners import MAX_SCANNER_REQUIREMENTS, ScannerRequirement
 from iltero_schemas.models.common.units_file import MAX_UNITS
@@ -89,8 +88,6 @@ __all__ = [
     "ACCEPTED_LISTINGS",
     "CI_JOB_OF_THE_EVALUATION_INPUTS",
     "ExceptionsApprovedByTheRunStarter",
-    "ExcludedAssertion",
-    "ExclusionReason",
     "NANOSECONDS_PER_DAY",
     "REISSUE_FIELDS",
     "RUN_STATEMENT_PREDICATE_TYPE",
@@ -102,7 +99,6 @@ __all__ = [
     "RunStatementReissueReason",
     "RunStatementReplacement",
     "StageStatement",
-    "StatementSubject",
     "UnitStatement",
 ]
 
@@ -122,10 +118,6 @@ RunStatementReissueReason = Literal["signing_key_revoked"]
 RunStatementReplacement = Replacement[RunStatementReissueReason]
 # The fields a re-issue sets, which differ from the statement it replaces when that statement is itself a re-issue.
 REISSUE_FIELDS = frozenset({"replaces", "reissued_at"})
-# Why the server excluded an assertion from a run: the environment's policy excluded it (the policy's own words stay in
-# the policy, which ``RunSettings.policy_digest`` covers), or the run's activity does not evaluate it
-# (``change_types.assertions_outside_the_activity``).
-ExclusionReason = Literal["excluded_by_policy", OutsideTheActivity]
 # What a run's settings say to do with a served exception whose approver is the run's starter, or whom the server could
 # not tell from the run's starter: ``recorded``, the server serves it and the verification report flags one the record
 # relies on; ``refused``, the server serves no exception whose ``approver_and_run_starter`` is ``same_user`` or
@@ -135,104 +127,115 @@ ExceptionsApprovedByTheRunStarter = Literal["recorded", "refused"]
 NANOSECONDS_PER_DAY = 24 * 60 * 60 * NANOSECONDS_PER_SECOND
 
 
-class StatementSubject(StrictModel):
-    """One accepted record: its unit, and the sha256 digest of the record file."""
-
-    name: UnitName
-    digest: SubjectDigest
-
-    @property
-    def record_digest(self) -> str:
-        """The digest in the form every record digest takes, ``sha256:<hex>``."""
-        return f"sha256:{self.digest.sha256}"
-
-
-class ExcludedAssertion(StrictModel):
-    """An assertion the server excluded from the run: its id, why, the digest of the reason the environment's policy
-    gives in its own words (``digest_of`` the text as a JSON string; null when it gives none), and until when (null for
-    no end). An assertion outside the activity has neither a reason text nor an end. An assertion that is both outside
-    the activity and excluded by the policy is listed once, as outside the activity."""
-
-    id: AssertionId
-    reason: ExclusionReason
-    reason_text_digest: Digest | None
-    ends_at: Timestamp | None
-
-    @model_validator(mode="after")
-    def _outside_the_activity_has_no_policy_words(self) -> ExcludedAssertion:
-        if self.reason == OUTSIDE_THE_ACTIVITY and (self.reason_text_digest is not None or self.ends_at is not None):
-            raise ValueError(
-                "an assertion excluded because it is outside the run's activity has no reason text and no end date"
-            )
-        return self
-
-
 class RunSettings(StrictModel):
     """What the server held the run to.
 
-    The assertion bundle it served, by the digest of its content and of its tarball; the scanner check mapping it
-    served, by the digest of its descriptor, and the scanner pin, by its digest (each null when the server served none,
-    whether or not the run requires a scanner); the digest of the assertions each stage was required to evaluate
-    (``canonical.required_assertion_digest``), by stage; the assertions it excluded; the stages the run expects; the
-    groups of scanners it requires; the vulnerability databases it served the run's scans (empty when it served none)
-    and the age limit they are measured with; the enforcement mode of the stages before the deployment (every stage
-    after it enforces); the pipeline definitions the environment allowed when the run opened
-    (``models.common.pipeline_definitions``: sorted, each once, an empty list allowing none; empty, with no list
-    applying, for an image build or an external image scan, which are of no environment); what to do with an
-    exception approved by the run's starter (``ExceptionsApprovedByTheRunStarter``, null exactly when the run's
-    activity applies no served exception, as the image build); the image the run was opened to scan
-    (``scanned_image``, null exactly when the run's activity is not an external image scan); and the digest of the
-    environment's policy, which only the server can read; and the digest of the organization's list of machine users as
-    it stood when the run opened (``machine_users_digest``). It names the list the server held the run to; the list's
-    content, like the policy's, stays with the server, and the digest cannot be recomputed from the record.
+    The settings name the assertion bundle the server served, by the digest of its content and of its tarball. They
+    name the scanner check mapping it served, by the digest of its descriptor, and the scanner pin, by its digest. They
+    give, for each expected stage, the digest of the set of assertions the stage was required to evaluate. They list
+    the assertions the server excluded, the stages the run expects, the groups of scanners it requires, and the
+    vulnerability databases it served the run's scans with the age limit they are measured with. They give the
+    enforcement mode of the stages before the deployment; every stage after the deployment enforces. They list the
+    pipeline definitions the environment allowed when the run opened, sorted, each once. They say what the server does
+    with an exception approved by the person who started the run, and name the image a scan run was opened to scan.
+    They end with the digest of the environment's policy and the digest of the organization's list of machine users
+    as it stood when the run opened (``machine_users_digest``). The policy and the list stay with the server, so a
+    reader cannot recompute either digest.
+
+    Some values may be null or empty:
+
+    - the scanner check mapping's digest and the scanner pin's digest are null when the server served none, whether
+      or not the run requires a scanner;
+    - ``vulnerability_databases`` is empty when the server served none;
+    - ``vulnerability_database_age_limit`` is null for a run that reads no vulnerability scan;
+    - ``allowed_pipeline_definitions`` is an empty list, which allows none, when the environment allows none, and is
+      always empty for an image build or an external image scan, which are of no environment;
+    - ``exceptions_approved_by_the_run_starter`` is null exactly when the run's activity applies no served
+      exception, as for an image build;
+    - ``scanned_image`` is null exactly when the run is not an external image scan;
+    - ``current_units_record_digest`` is null when no units file decided the current units, and for any run other
+      than a runtime check.
 
     ``required_assertion_digests`` names every expected stage and no other, a stage the server required no assertion of
     by the digest of the empty set.
 
-    What the settings name of vulnerability databases depends on the run's activity
-    (``Activity.vulnerability_database_settings``). An image build, which is of no environment, names the databases the
-    server served its plan stage together with the age limit, set by the server's default or its build policy, and then
-    the scanner pin the build ran its scans under. An image deploy downloads no database: it names the age limit, set by
-    the server's default or the environment's policy, which its pre-deploy stage measures the accepted build's databases
-    against, and its scanner groups are the environment's; the databases and the scanner pin are those of the accepted
-    build's scans, which the statement signs in ``UnitStatement.accepted_build``. A change made with an IaC tool names
-    no database, and names the scanner pin whenever the Iltero CLI ran one of its scanners.
+    What the settings name of vulnerability databases depends on the run's activity. An image build, which is of no
+    environment, names the databases the server served its plan stage together with the age limit, set by the server's
+    default or its build policy, and then the scanner pin the build ran its scans under. An image deploy downloads no
+    database: it names the age limit, set by the server's default or the environment's policy, which its pre-deploy
+    stage measures the accepted build's databases against, and its scanner groups are the environment's; the databases
+    and the scanner pin are those of the accepted build's scans, which the statement signs in the unit's
+    ``accepted_build``. A change made with an infrastructure as code (IaC) tool names no database, and names the scanner
+    pin whenever the Iltero CLI ran one of its scanners.
     """
 
     bundle_content_digest: Digest
+    """The content digest of the assertion bundle the server served the run: the digest of its manifest's
+    ``metadata.iltero``, the same however often the bundle is signed."""
     bundle_tarball_digest: Digest
+    """The digest of the signed tarball of the assertion bundle the server served the run, over the tarball's
+    bytes."""
     scanner_check_mapping_descriptor_digest: Digest | None
+    """The digest of the descriptor of the scanner check mapping the server served the run; null when it served
+    none."""
     scanner_pin_digest: Digest | None
+    """The digest of the scanner pin the run was held to: the exact scanner versions, how the Iltero CLI runs each
+    scanner, and the database publishers; null when the server served none."""
     required_assertion_digests: Annotated[dict[RunStage, Digest], Field(min_length=1, max_length=len(RUN_STAGES))]
+    """For each expected stage and no other, the digest of the set of assertions the stage was required to evaluate;
+    a stage required to evaluate none has the digest of the empty set."""
     excluded_assertions: Annotated[list[ExcludedAssertion], Field(max_length=MAX_BUNDLE_ASSERTIONS)]
+    """The assertions the server excluded from the run, sorted by id, each once."""
     expected_stages: Annotated[list[RunStage], Field(min_length=1, max_length=len(RUN_STAGES))]
+    """The stages the run expects, in lifecycle order, each once."""
     scanner_requirements: Annotated[list[ScannerRequirement], Field(max_length=MAX_SCANNER_REQUIREMENTS)]
-    # Sorted by scanner, then role, each scanner's role once (``served_databases.check_served_databases``).
+    """The groups of scanners the run requires, where each group needs at least one of its scanners."""
     vulnerability_databases: Annotated[
         list[ServedVulnerabilityDatabase], Field(max_length=MAX_SERVED_VULNERABILITY_DATABASES)
     ]
+    """The vulnerability databases the server served the run's scans, sorted by scanner, then role, each scanner's role
+    once; empty when it served none, and always empty for a run that downloads no database."""
     vulnerability_database_age_limit: VulnerabilityDatabaseAgeLimit | None
+    """How many days old a vulnerability database may be, and where that limit came from. Null for a run that reads
+    no vulnerability scan. For a run whose scans download their databases, as an image build's do, set exactly when
+    the server served databases."""
     enforcement_mode: EnforcementMode
-    # The checks that stop the pipeline in advisory mode, by id (``run_settings_checks``): sorted, each once.
+    """The enforcement mode of the stages before the deployment: ``enforcing``, a failed check stops the pipeline;
+    ``advisory``, it is only reported. Every stage after the deployment enforces."""
     checks_enforced_in_advisory_mode: Annotated[list[AssertionId], Field(max_length=MAX_BUNDLE_ASSERTIONS)]
+    """The ids of the checks that stop the pipeline even in advisory mode, sorted, each once: every check the run's
+    activity always enforces, and any other the server enforces for the run; never one the run excludes."""
     allowed_pipeline_definitions: AllowedPipelineDefinitions
+    """The pipeline definitions the environment allowed when the run opened, sorted, each once; an empty list allows
+    none, and the list is always empty for a run for no environment."""
     exceptions_approved_by_the_run_starter: ExceptionsApprovedByTheRunStarter | None
-    # The image a run of an external image scan was opened for, which its record names as the image it scanned; null for
-    # any other run (``run_settings_checks.check_scanned_image_setting``).
+    """What the server does with a served exception approved by the person who started the run, or by someone it
+    could not tell apart from that person: ``recorded``, it serves the exception and the verification report flags one
+    the record relies on; ``refused``, it serves none. Null exactly when the run's activity applies no served
+    exception."""
     scanned_image: DeployedImageRef | None
-    # What a runtime check was held to: the cloud accounts its environment expects it to read, and the latest applied
-    # identities document of each unit it resolves what it reads against (``runtime_settings``); both empty for any
-    # other run.
+    """The image an external image scan run was opened to scan, which its record names as the image it scanned; null
+    exactly for any other run."""
     expected_cloud_accounts: Annotated[list[ExpectedAccounts], Field(max_length=MAX_CLOUD_PROVIDERS)]
+    """The cloud accounts a runtime check's environment expects it to read, one entry for each cloud provider; empty
+    for any other run."""
     applied_identities: AppliedIdentitiesList
-    # The accepted record of a change run whose units file decided the units current when a runtime check opened (null
-    # when none did): the current units are those that file listed, and the server does not confirm that the project
-    # has no others. And the units that have an applied identities document and are no longer current
-    # (``runtime_settings``).
+    """The most recent applied identities document of each unit, recorded no later than the run opened, that a runtime
+    check resolves what it reads against; each unit is one of the run's units. Empty for any other run."""
     current_units_record_digest: Digest | None
+    """The digest of the accepted record of a change run whose units file decided the units current when a runtime
+    check opened: the current units are those that file listed, and the server does not confirm that the project has
+    no others. Null when no units file decided them, and always null for any other run."""
     units_no_longer_current: Annotated[list[UnitName], Field(max_length=MAX_UNITS)]
+    """The units the server holds an applied identities document for that are no longer current, because the units
+    file that decided the current units does not list them; sorted, each once. Empty when no units file decided the
+    current units, and for any run other than a runtime check."""
     policy_digest: Digest
+    """The digest of the environment's policy; the policy itself stays with the server, so a reader cannot recompute
+    the digest."""
     machine_users_digest: Digest
+    """The digest of the organization's list of machine users as it stood when the run opened; the list itself stays
+    with the server."""
 
     @model_validator(mode="after")
     def _consistent(self) -> RunSettings:
@@ -261,7 +264,7 @@ class StageStatement(StrictModel):
     with the one that counts, by digest.
 
     ``reply`` is, at a stage whose activity binds its reference time to ``reply_issued_at``
-    (``Activity.server_reference_times``: the pre-deploy stage of an iac_change and of an image_deploy), the server
+    (the pre-deploy stage of an ``iac_change`` and of an ``image_deploy``), the server
     reply issued at the reference time of the record that counts. At any other stage it is the latest server reply
     issued to the counting record's token no later than the server accepted that record. A stage with a token but no
     accepted record names the latest server reply issued to its latest token, or null when none was. ``served_parts``
@@ -269,12 +272,23 @@ class StageStatement(StrictModel):
     """
 
     stage: RunStage
+    """The stage, such as ``plan`` or ``pre_deploy``."""
     ci_job: VerifiedCiJob
+    """The CI job the server verified held the stage's token."""
     reply: ServerReply | None
+    """The server reply of the stage, by digest and issue time: at a stage whose reference time is when its reply was
+    issued, the reply issued at the reference time of the record that counts; at any other stage, the most recent reply
+    issued to the counting record's token no later than the server accepted that record, or to the stage's most recent
+    token when it accepted none. Null when no reply was issued."""
     token_issued_at: Timestamp
+    """When the server issued the stage's token, by the server's clock."""
     served_parts: ServedPartDigests
+    """The digest of each part of the stage's server reply that a record keeps a copy of."""
     accepted_records: Annotated[list[AcceptedRecord], Field(max_length=MAX_UPLOADS_PER_STAGE)]
+    """The records the server accepted at the stage, each once; when there are any, exactly one of them counts."""
     conflicting_uploads: Annotated[list[Digest], Field(max_length=MAX_UPLOADS_PER_STAGE)]
+    """The digests of the uploads that conflicted with the record that counts, sorted, each once, none of them an
+    accepted record."""
 
     @model_validator(mode="after")
     def _consistent(self) -> StageStatement:
@@ -294,11 +308,12 @@ class StageStatement(StrictModel):
 
 
 class UnitStatement(UnitAcceptances):
-    """One unit of the run: its stages, and the build or external image the server accepted for it
-    (``UnitAcceptances``)."""
+    """One unit of the run: its stages, and the build or external image the server accepted for it."""
 
     unit: UnitName
+    """The name of the unit."""
     stages: Annotated[list[StageStatement], Field(max_length=len(RUN_STAGES))]
+    """The stages of the unit that held a token, in lifecycle order, each once."""
 
     @model_validator(mode="after")
     def _stages_in_order(self) -> UnitStatement:
@@ -314,11 +329,11 @@ class UnitStatement(UnitAcceptances):
 
 
 class RunClosePredicate(StrictModel):
-    """What the server states about the run that ended (see the module's description).
+    """What the server states about the run that ended.
 
     A re-issued statement names the statement it replaces in ``replaces`` and when the server re-issued it, by its own
     clock, in ``reissued_at``; both are null in a statement that replaces none. A re-issue keeps every other field of
-    the statement it replaces, and its subjects (``statement.reissue_differences``).
+    the statement it replaces, and its subjects.
 
     ``latest_run_list`` is the newest run list the server had cut for the run's organization when it signed the
     statement (null before it had cut one): two statements that name different run lists for one month show that the
@@ -326,17 +341,29 @@ class RunClosePredicate(StrictModel):
     """
 
     run: StatementRun
+    """The run that ended and how it ended."""
     settings: RunSettings
+    """What the server held the run to."""
     settings_digest: Digest
+    """The digest of the canonical JSON of the run's settings."""
     retention: Retention
+    """How long the run's records are kept."""
     units: Annotated[list[UnitStatement], Field(max_length=MAX_UNITS)]
-    # The digest of the document of the resources a runtime check read that resolve to no unit, which every record of
-    # the run keeps (``runtime_settings.check_unresolved_resources_digest``); null for any other run.
+    """What each unit of the run was served and accepted, one entry for each unit the run names, in the same
+    order."""
     unresolved_resources_digest: Digest | None
+    """The digest of the document of the resources a runtime check read that resolve to no unit, which every record
+    of the run keeps; null exactly when the run is not a runtime check or the server accepted no record of it."""
     gaps: Gaps
+    """What the run left unanswered or refused."""
     latest_run_list: RunListReference | None
+    """The month and content digest of the most recent run list the server had cut for the organization when it
+    signed the statement; null when it had cut none."""
     replaces: RunStatementReplacement | None
+    """The run statement this one replaces, re-issued because the key that signed it was revoked; null for a
+    statement that replaces none."""
     reissued_at: Timestamp | None
+    """When the server re-issued the statement, by its clock; null exactly when it replaces none."""
 
     @model_validator(mode="after")
     def _consistent(self) -> RunClosePredicate:
@@ -440,16 +467,22 @@ def _check_gaps(predicate: RunClosePredicate) -> None:
 
 
 class RunStatement(StrictModel):
-    """The in-toto Statement a server signs when a run ends (see the module's description).
+    """The in-toto Statement a server signs when a run ends.
 
     Its subjects are the units that accepted a record, each once, sorted: each names the record that counts at the
-    unit's latest stage that accepted one (``UnitStatement.final_record``). A unit that accepted none has no subject.
+    unit's latest stage that accepted one. A unit that accepted none has no subject.
     """
 
     type: StatementType = Field(alias="_type")
+    """Always ``https://in-toto.io/Statement/v1``, the in-toto Statement type of version 1."""
     subject: Annotated[list[StatementSubject], Field(max_length=MAX_UNITS)]
+    """For each unit that accepted a record, the record that counts at its latest stage that accepted one, named by
+    the unit and the record's digest; sorted by unit, each once."""
     predicate_type: RunStatementPredicateType = Field(alias="predicateType")
+    """Always ``https://iltero.com/statements/run-close/v1``, which names the run statement document type; it is
+    never fetched."""
     predicate: RunClosePredicate
+    """What the server states about the run that ended."""
 
     @model_validator(mode="after")
     def _consistent(self) -> RunStatement:

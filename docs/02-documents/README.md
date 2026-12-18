@@ -55,4 +55,9 @@ with an infrastructure-as-code (IaC) tool, and `image/` for container image buil
 Every name in the last column is under `iltero_schemas`. A run statement, audit package statement and run list use
 the predicate types `https://iltero.com/statements/run-close/v1`, `…/audit-package/v1` and `…/run-list/v1`.
 
+A JSON Schema (a standard description of a JSON document's shape) for most kinds is in the package at
+`iltero_schemas/json_schemas/<kind>.schema.json`, with `ImageScannerReport.trivy` and `ImageScannerReport.grype` for
+the two image scanner reports. Each GitHub release attaches the same files and lists them in its `SHA256SUMS`. A
+schema checks a document's shape only: a document that passes it can still be refused by its model.
+
 Details: [docs.iltero.com](https://docs.iltero.com).

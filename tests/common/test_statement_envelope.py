@@ -9,7 +9,8 @@ from typing import Any
 
 import pytest
 
-from iltero_schemas.models.common.run_statement import RunClosePredicate, StatementSubject
+from iltero_schemas.models.common.run_statement import RunClosePredicate
+from iltero_schemas.models.common.run_statement_subjects import StatementSubject
 from iltero_schemas.signing.envelope import EnvelopeError
 from iltero_schemas.signing.signature import P256_ORDER, SignatureError
 from iltero_schemas.statement import (

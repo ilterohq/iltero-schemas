@@ -19,6 +19,8 @@ class ProjectTree(StrictModel):
     file git tracks under it, and the commit's root tree for the project directory ``.``."""
 
     id: GitObjectId
+    """Git's id for the project directory's tree at the record's commit, which covers the names, modes and contents
+    of the files git tracks under it."""
 
 
 class RecordSubject(StrictModel):
@@ -42,11 +44,19 @@ class RecordSubject(StrictModel):
     such as an image build."""
 
     kind: Literal["change"]
+    """Always ``change``: the record is about a change."""
     environment: Environment | None
+    """The environment the change is for: its name, and whether the environment's policy treats it as production;
+    null when the change is for no environment, such as an image build."""
     unit: UnitName
+    """The name of the unit the change is for."""
     project_directory: DirectoryPath
+    """The project's directory relative to the repository's root, ``.`` for the root itself; every project path the
+    record names is relative to it."""
     project_tree: ProjectTree
+    """The git tree of the project directory at the record's commit, as the writer read it."""
     source: Source
+    """The code the change comes from, including its commit."""
 
     @property
     def environment_name(self) -> str | None:

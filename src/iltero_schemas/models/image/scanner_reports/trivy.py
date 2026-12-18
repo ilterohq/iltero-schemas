@@ -106,8 +106,12 @@ class TrivyOperatingSystem(StrictModel):
     version, and whether Trivy says it is past its end of support."""
 
     family: TextOrEmpty
+    """The operating system family Trivy detected, such as ``alpine``; ``none`` when Trivy knows the files but not the
+    system, and empty when it wrote none."""
     name: TextOrEmpty
+    """The operating system version Trivy detected; empty when it wrote none."""
     end_of_support: bool
+    """Whether Trivy says the operating system is past its end of support (its ``EOSL``)."""
 
 
 class TrivyResult(StrictModel):
@@ -115,38 +119,56 @@ class TrivyResult(StrictModel):
     none, as without ``--list-all-pkgs``: then the report cannot show whether Trivy read any package."""
 
     result_class: ResultClass
+    """Whether the result is about the operating system's packages (``os-pkgs``) or a language's packages
+    (``lang-pkgs``)."""
     type: Text
+    """Trivy's word for the kind of package the result covers, such as ``alpine`` or ``jar``."""
     package_count: Count | None
+    """How many packages Trivy listed for the result; null when the result holds no package list."""
 
 
 class TrivySuppressedFinding(StrictModel):
-    """A finding Trivy hid, with what hid it: its status (``ignored`` for an ignore file, ``not_affected`` for a VEX
-    statement), the statement given with it, and the file it came from, as Trivy names it."""
+    """A finding Trivy hid, with what hid it: its status (``ignored`` for an ignore file, ``not_affected`` for a
+    Vulnerability Exploitability eXchange (VEX) statement), the statement given with it, and the file it came from, as
+    Trivy names it."""
 
     finding: KeptFinding
+    """The finding that Trivy hid."""
     status: Text
+    """Why Trivy hid the finding, in its own word, such as ``ignored`` for an ignore file or ``not_affected`` for a
+    Vulnerability Exploitability eXchange (VEX) statement, a vendor's statement that a product is not affected."""
     statement: LongTextOrEmpty
+    """The statement given with the suppression; empty when none was written."""
     source: LongTextOrEmpty
+    """The file the suppression came from, as Trivy names it; empty when none was written."""
 
 
 class TrivyReport(StrictModel):
     """A Trivy report of one platform image, as a stage keeps it."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format; always ``iltero.com/v1``."""
     kind: Literal["ImageScannerReport"]
+    """Always ``ImageScannerReport``, which names this kind of document."""
     tool: Literal["trivy"]
+    """Always ``trivy``, the scanner that wrote the report."""
     tool_version: Text
-    # When Trivy says it wrote the report, in UTC.
+    """The version of Trivy that wrote the report."""
     report_time: Timestamp
-    # The digest of the image's configuration the report names (``Metadata.ImageID``), and the platform it names.
+    """When Trivy says it wrote the report, in UTC."""
     configuration_digest: Digest
+    """The digest of the image configuration the report names (Trivy's ``Metadata.ImageID``)."""
     platform: ImagePlatform
-    # Null when Trivy detected no operating system.
+    """The platform the image's configuration names."""
     operating_system: TrivyOperatingSystem | None
-    # Each in the order of its canonical JSON.
+    """The operating system Trivy detected; null when it detected none."""
     results: Annotated[list[TrivyResult], Field(max_length=MAX_RESULTS)]
+    """One entry for each kind of package Trivy read, with its class, type and number of packages, in the order of their
+    canonical JSON."""
     findings: Annotated[list[KeptFinding], Field(max_length=MAX_FINDINGS)]
+    """The vulnerabilities Trivy found, in the order of their canonical JSON."""
     suppressed_findings: Annotated[list[TrivySuppressedFinding], Field(max_length=MAX_FINDINGS)]
+    """The findings Trivy hid, each with what hid it, in the order of their canonical JSON."""
 
     @model_validator(mode="after")
     def _consistent(self) -> TrivyReport:

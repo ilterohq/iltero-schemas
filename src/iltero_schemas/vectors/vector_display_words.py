@@ -15,7 +15,7 @@ from typing import Any
 
 from iltero_schemas.display.render import render, render_with_code_values
 from iltero_schemas.display.words import DISPLAY_WORDS, DISPLAY_WORDS_BYTES, result_sentence
-from iltero_schemas.models.common.display_words import Text
+from iltero_schemas.models.common.display_text import Text
 
 __all__ = ["rendered_case"]
 

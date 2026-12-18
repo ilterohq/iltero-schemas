@@ -25,5 +25,8 @@ class CiJob(StrictModel):
     """One job of a CI run, as the CI system names it: the run, the attempt of the run, and the job in that attempt."""
 
     ci_run_id: Identifier
+    """The CI system's id of the run."""
     ci_run_attempt: Annotated[int, Field(ge=1, le=INT_MAX)]
+    """The number of the attempt of the run, starting at 1."""
     ci_job_id: Identifier
+    """The CI system's id of the job within the attempt of the run."""

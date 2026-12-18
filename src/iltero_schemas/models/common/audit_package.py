@@ -119,6 +119,7 @@ class FileSize(StrictModel):
     """The annotations of a listed file: its size in bytes."""
 
     size: Annotated[int, Field(ge=0, le=MAX_AUDIT_PACKAGE_UNPACKED_BYTES)]
+    """The file's size in bytes, at most 2 GiB."""
 
 
 class PackageFile(StrictModel):
@@ -126,8 +127,12 @@ class PackageFile(StrictModel):
     its size in bytes."""
 
     name: ListedPath
+    """The file's path inside the archive: a relative path of plain names separated by /, such as runs/<run
+    id>/run-statement.json."""
     digest: SubjectDigest
+    """The sha256 digest of the file's bytes."""
     annotations: FileSize
+    """The extra facts listed about the file: its size in bytes."""
 
     @property
     def size(self) -> int:
@@ -146,12 +151,20 @@ class AuditPackagePredicate(StrictModel):
     statement it replaces (null for one that replaces none)."""
 
     package_id: Uuid
+    """The id of the audit package."""
     server: ServerName
+    """The host name of the server that built and signed the package, as its keys name it."""
     organization_id: Uuid
+    """The id of the organization the package was built for."""
     period_start: Timestamp
+    """The start of the period the package covers."""
     period_end: Timestamp
+    """The end of the period the package covers, later than the period's start."""
     issued_at: Timestamp
+    """When the server issued the package, by its own clock, no earlier than the period's end."""
     replaces: AuditPackageReplacement | None
+    """The statement the package replaces, by its digest and signing key id, and why: ``signing_key_revoked`` or
+    ``rebuilt``; null for a package that replaces none."""
 
     @model_validator(mode="after")
     def _period_runs_forward(self) -> AuditPackagePredicate:
@@ -163,15 +176,22 @@ class AuditPackagePredicate(StrictModel):
 
 
 class AuditPackageStatement(StrictModel):
-    """The in-toto Statement a server signs for an audit package (see the module's description).
+    """The in-toto Statement a server signs for an audit package.
 
     Its subjects are every file of the archive but the statement, each once, sorted by path.
     """
 
     type: StatementType = Field(alias="_type")
+    """Always ``https://in-toto.io/Statement/v1``, the in-toto statement type of version 1."""
     subject: list[PackageFile]
+    """The files of the archive other than the statement, each once, sorted by path; at most 60,000, coming to at most 2
+    GiB."""
     predicate_type: AuditPackagePredicateType = Field(alias="predicateType")
+    """Always ``https://iltero.com/statements/audit-package/v1``, which names the audit package statement; it is never
+    fetched."""
     predicate: AuditPackagePredicate
+    """What the server states about the package: its id, the server, the organization, the period, the issue time and
+    the statement it replaces."""
 
     @model_validator(mode="after")
     def _consistent(self) -> AuditPackageStatement:

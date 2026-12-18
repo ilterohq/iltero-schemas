@@ -24,9 +24,9 @@ from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.fields import Count, Digest, Identifier
-from iltero_schemas.models.common.scanner_run_details import ScannerRunDetails
 from iltero_schemas.models.common.scanners import ILTERO_CLI
 from iltero_schemas.models.image.platform_manifest import MANIFEST_MEDIA_TYPES
+from iltero_schemas.models.image.scanner_run_details import ImageScannerRunDetails
 from iltero_schemas.models.image.scanner_tools import GRYPE, IMAGE_SCANNER_TOOLS, TRIVY, ImageScannerTool
 from iltero_schemas.models.image.vulnerability_markers import (
     PLATFORM_IMAGE_NOT_SCANNED,
@@ -61,24 +61,35 @@ class CitedFile(StrictModel):
     """A file another record keeps, cited by its digest, media type and size."""
 
     digest: Digest
+    """The digest of the cited file."""
     media_type: Identifier
+    """The file's media type, such as ``application/json``."""
     size_bytes: Count
+    """The file's size in bytes."""
 
 
 class CitedScan(StrictModel):
     """One scanner's scan of one platform image, as the build's record names it, with the files it kept cited."""
 
     tool: ImageScannerTool
-    run_details: ScannerRunDetails[ImageScannerTool]
-    # The kept report, the platform image's manifest, and, for Grype only, its package counts document.
+    """The scanner that ran the scan: ``grype`` or ``trivy``."""
+    run_details: ImageScannerRunDetails
+    """What the scan ran with and who ran it, always the Iltero CLI; the details name the scan's own scanner."""
     report: CitedFile
+    """The scanner report the build kept of the scan."""
     platform_manifest: CitedFile
+    """The manifest the build kept of the platform image that was scanned, the description of its contents; its
+    digest is the platform image's own."""
     package_counts: CitedFile | None
-    # The databases the scan matched against, in the order ``DATABASES_OF`` gives.
+    """The package counts document the build kept of a Grype scan; null exactly when the scan is not Grype's."""
     databases: Annotated[list[VulnerabilityDatabase], Field(min_length=1, max_length=len(DATABASES_OF[TRIVY]))]
-    # What the build's record says the scan showed of the platform image, at the build's reference time.
+    """The databases the scan matched against: the scanner's vulnerability database, then, for Trivy only, its Java
+    database when it named one; each named by its registry, digest, size, schema version and build time."""
     scan_read: bool
+    """Whether the scan read the platform image, as the build's record says at the build's reference time."""
     reasons: Annotated[list[PlatformImageReason], Field(max_length=len(REASON_ORDER))]
+    """Why the scan cannot decide or did not read the platform image, as the build's record gives them; each once, in
+    a fixed order, and none a reason a tracked build's record is refused for."""
 
     @model_validator(mode="after")
     def _of_a_tracked_build(self) -> CitedScan:
@@ -111,11 +122,12 @@ class PlatformImageScans(StrictModel):
     """The scans the build kept a report of for one platform image, or the build's gap reason when it kept none."""
 
     platform_digest: Digest
-    # Sorted by scanner, each once; the marker ``platform_image_not_scanned`` when the build kept no report of the
-    # platform image.
+    """The digest of the platform image whose scans are listed."""
     scans: (
         Annotated[list[CitedScan], Field(min_length=1, max_length=len(IMAGE_SCANNER_TOOLS))] | PlatformImageNotCheckable
     )
+    """The scans of the platform image the build kept a report of, sorted by scanner, one for each scanner; the
+    marker ``platform_image_not_scanned`` when the build kept no report of the platform image."""
 
     @model_validator(mode="after")
     def _consistent(self) -> PlatformImageScans:

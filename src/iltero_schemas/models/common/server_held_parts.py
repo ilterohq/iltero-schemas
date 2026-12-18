@@ -109,38 +109,57 @@ ApprovalMethod = Literal["ci_deployment_review", "iltero_review"]
 
 
 class ChangeSubject(StrictModel):
-    """An approval of one change: its digest (``canonical.change_digest``) binds it to that change type, unit,
-    environment and checked content."""
+    """An approval of one change: its change digest, the digest of the change type, unit, environment and checked
+    content, binds it to that change."""
 
     kind: Literal["change"]
+    """Always ``change``, which tells an approval of a change apart from an approval of a run."""
     digest: Digest
+    """The change digest the approval covers, which binds the approval to the change type, unit, environment and
+    checked content."""
 
 
 class RunSubject(StrictModel):
     """An approval of one run, by Iltero's run id: it approves the run, not a plan's content."""
 
     kind: Literal["run"]
+    """Always ``run``, which tells an approval of a run apart from an approval of a change."""
     id: Uuid
+    """The Iltero run id of the run the approval covers."""
 
 
 ApprovalSubject = Annotated[ChangeSubject | RunSubject, Field(discriminator="kind")]
 
 
 class Approval(StrictModel):
-    """One approval, normalised whatever produced it."""
+    """One approval, normalized whatever produced it."""
 
     id: Identifier
+    """The identifier of the approval."""
     actor: Account
+    """The approver's account and its kind: an account of the CI system's namespace for a CI deployment review, an
+    Iltero user id for a review in Iltero."""
     roles: Annotated[list[Identifier], Field(max_length=MAX_ROLES)]
+    """The roles of the approver; empty for an approval a CI deployment review gave, since none is verified."""
     status: Literal["approved"]
+    """Always ``approved``: the server serves only approvals that were given."""
     subject: ApprovalSubject
+    """What the approval covers: a change by its digest, or a run by its Iltero run id, told apart by ``kind``."""
     method: ApprovalMethod
+    """How the approval was obtained: ``ci_deployment_review``, a CI system's deployment review; ``iltero_review``, a
+    review in Iltero."""
     independence: Independence
+    """Whether the approver is someone other than whoever started the run or the attempt, as the server says:
+    ``independent``, the server linked the approver to those starters and the approver is neither;
+    ``self_permitted_by_policy``, the approver started the run or the attempt and the policy permits it;
+    ``could_not_tell``, the server could not link them, which never means they differ."""
     policy_version: Identifier | None
-    # When Iltero received the approval, by its own clock.
+    """The identifier of the policy version that permitted a self-approval; null exactly for any other approval."""
     timestamp: Timestamp
-    # The CI job a CI system's deployment review approved; null for a review in Iltero, which approves no one job.
+    """When Iltero received the approval, by its own clock."""
     bound_to: CiJob | None
+    """The CI job a CI system's deployment review approved; null exactly for a review in Iltero, which approves no one
+    job."""
 
     @model_validator(mode="after")
     def _consistent(self) -> Approval:
@@ -163,10 +182,13 @@ class Approval(StrictModel):
 
 
 class EvaluatedSubject(StrictModel):
-    """What an earlier evaluation was about: its kind and its key (``models.common.subjects``)."""
+    """What an earlier evaluation was about: its kind and its key, the digest of its kind and its local identity."""
 
     kind: TargetKindValue
+    """The kind of the subject the earlier evaluation was about."""
     key: Digest
+    """The subject's key: the digest of its kind and its local identity, such as a resource's address in its unit, so
+    one subject has one key in every record."""
 
 
 # The engines an evaluation may name: this CLI's evaluator, a scanner whose results a scanner checks entry read, or none
@@ -176,12 +198,16 @@ ENGINES = ("opa", "none", *IAC_SCANNER_TOOLS)
 
 
 class Result(StrictModel):
-    """What an earlier stage found for one assertion about one subject: the verdict its evaluators combined into
-    (``models.common.verdicts``), and the engine of each evaluator that reached it (``opa``, or a scanner), sorted, each
-    once."""
+    """What an earlier stage found for one assertion about one subject: the verdict its evaluators combined into, and
+    the engine of each evaluator that reached it (``opa``, the Open Policy Agent (OPA) evaluator, a scanner, or ``none``
+    when no evaluator ran), sorted, each once."""
 
     status: Status
+    """The status the evaluators of an earlier stage combined into for one assertion and subject, such as ``pass`` or
+    ``fail``."""
     decided_by: Annotated[list[Engine], Field(min_length=1, max_length=len(ENGINES))]
+    """The engines of the evaluators that reached the status: ``opa``, the Open Policy Agent (OPA) evaluator; a
+    scanner, such as ``checkov``; or ``none`` when no evaluator ran. Sorted, each once."""
 
     @model_validator(mode="after")
     def _engines_once_in_order(self) -> Result:
@@ -195,13 +221,20 @@ class EarlierEvaluation(StrictModel):
     recorded it."""
 
     id: Identifier
+    """The identifier of the earlier evaluation."""
     assertion: AssertionKey
+    """The assertion that was evaluated, by its id and version."""
     stage: StageValue
+    """The stage in which the evaluation took place."""
     subject: EvaluatedSubject
+    """What the evaluation was about."""
     result: Result
-    # The content the evaluation read; null for an evaluation whose input carried none, such as at runtime.
+    """The combined result of the evaluation."""
     checked_content: CheckedContent | None
+    """The content the evaluation read; null exactly when the evaluation's stage reads no such content, such as at
+    runtime."""
     observed_at: Timestamp
+    """The time at which the server recorded the evaluation."""
 
     @model_validator(mode="after")
     def _checked_content_where_it_was_read(self) -> EarlierEvaluation:
@@ -221,13 +254,17 @@ class CiRunSource(StrictModel):
     """
 
     commit: Commit
+    """The Git commit the CI system's identity named for the run."""
     ci_provider: CiSystem
-    # The instance of the CI system, by its host name, such as github.com.
+    """The CI system the run ran on, such as ``github_actions``."""
     ci_instance: Identifier
-    # The repository's id at the CI system, which does not change when the repository is renamed.
+    """The instance of the CI system, by its host name, such as ``github.com``."""
     repository_id: Identifier
+    """The repository's id at the CI system, which does not change when the repository is renamed."""
     ci_run_id: Identifier
+    """The identifier of the CI run, which is unique only within one instance of the CI system."""
     ci_run_attempt: Annotated[int, Field(ge=1, le=INT_MAX)]
+    """The attempt number of the CI run, starting at 1."""
 
 
 class VerifiedSource(CiRunSource):
@@ -245,9 +282,16 @@ class VerifiedSource(CiRunSource):
     that branch."""
 
     repository: Identifier
+    """The name of the repository the CI system's identity named."""
     pipeline_definition: PipelineDefinition
+    """The pipeline definition the CI run started from."""
     job_definition: PipelineDefinition
+    """The pipeline definition the job's steps came from, which is the same as the pipeline definition when the job
+    runs no shared one."""
     job_definition_admitted_by_protected_tag: AllowedPipelineDefinition | None
+    """The entry of the environment's allowed pipeline definitions, read at a branch, by which the server admitted the
+    job's definition read at a protected tag: the server's word that the Git host reported the tag protected and that
+    the job's commit is on that branch. Null when the server admitted the definition by no such entry."""
 
     @model_validator(mode="after")
     def _admitted_by_a_branch_entry_for_a_tag_read_definition(self) -> VerifiedSource:
@@ -293,32 +337,41 @@ class TransparencyLogEntry(StrictModel):
     """The entry of a transparency log that recorded the signature, so it can be found again."""
 
     log_id: Identifier
+    """The identifier of the transparency log that recorded the signature."""
     log_index: Annotated[int, Field(ge=0, le=INT_MAX)]
+    """The position of the entry in the transparency log."""
 
 
 class AttestationVerifier(StrictModel):
-    """The program that verified the attestation, and its version."""
+    """A program that checks attestations: its name and its version."""
 
     name: Identifier
+    """The name of the program that checked the attestation."""
     version: Identifier
+    """The version of the program that checked the attestation."""
 
 
 class TrustRoot(StrictModel):
     """The trust root the server checked the signature against: its name and the digest of its contents."""
 
     name: Identifier
+    """The name of the trust root the server checked the signature against."""
     digest: Digest
+    """The digest of the contents of the trust root."""
 
 
 class AttestationCheck(StrictModel):
     """The server's check of a build's attestation: the file it checked, what it checked it against, and when, so the
     check can be repeated."""
 
-    # The digest of the attestation file the server checked; the server's word that it is the record's attestation.
     attestation_digest: Digest
+    """The digest of the attestation file the server checked; the server's word that it is the record's attestation."""
     trust_root: TrustRoot
+    """The trust root the server checked the signature against."""
     verifier: AttestationVerifier
+    """The program that checked the attestation, and its version."""
     verified_at: Timestamp
+    """The time at which the server checked the attestation."""
 
 
 class VerifiedAttestation(CiRunSource, AttestationCheck):
@@ -330,25 +383,35 @@ class VerifiedAttestation(CiRunSource, AttestationCheck):
     """
 
     outcome: Literal["verified"]
-    # The subject the server matched: the image's own digest.
+    """Always ``verified``, which tells a verified attestation apart from a refused or an unsent one."""
     image_digest: Digest
+    """The image's own digest, the subject the server matched in the attestation."""
     predicate_type: ProvenancePredicateType
-    # Who issued the CI system's identity token, such as https://token.actions.githubusercontent.com.
+    """The type of provenance statement the attestation holds, such as ``https://slsa.dev/provenance/v1``."""
     issuer: CertificateValue
-    # The Git reference the run was for, such as refs/heads/main.
+    """Who issued the CI identity token, as the signing certificate names it, such as
+    ``https://token.actions.githubusercontent.com``."""
     source_ref: CertificateValue
-    # The workflow that signed, by its path and reference, and the commit that workflow file was at.
+    """The Git reference the run was for, as the signing certificate names it, such as ``refs/heads/main``."""
     signer_identity: CertificateValue
+    """The workflow that signed, by its path and reference, as the signing certificate names it."""
     signer_commit: Commit
-    # The workflow the run started from.
+    """The Git commit the signing workflow file was at."""
     build_config: CertificateValue
-    # True when the job's own workflow signed, rather than a workflow separate from the job.
+    """The workflow the run started from, as the signing certificate names it."""
     signed_by_same_job: bool
+    """Whether the job's own workflow signed, rather than a workflow separate from the job."""
     runner_environment: RunnerEnvironment
+    """Where the job that signed ran: ``ci_hosted``, on the CI system's own runners; ``self_hosted``, on runners the CI
+    system's user runs."""
     signed_at: Timestamp
-    # Where the signing time comes from: a transparency log's entry, or a timestamp authority, which logs nothing.
+    """The time at which the attestation was signed, no later than it was verified."""
     timestamp_source: Literal["transparency_log", "timestamp_authority"]
+    """Where the signing time comes from: ``transparency_log``, a transparency log's entry; ``timestamp_authority``, a
+    timestamp authority, which logs nothing."""
     log_entry: TransparencyLogEntry | None
+    """The transparency log entry that recorded the signature; null exactly when a timestamp authority, which logs
+    nothing, gave the signing time."""
 
     @model_validator(mode="after")
     def _logged_and_signed_before_it_was_verified(self) -> VerifiedAttestation:
@@ -363,13 +426,17 @@ class RefusedAttestation(AttestationCheck):
     """A build's attestation the server refused, why, and what it checked it against."""
 
     outcome: Literal["refused"]
+    """Always ``refused``, which tells a refused attestation apart from a verified or an unsent one."""
     reason: AttestationRefusal
+    """Why the server refused the attestation, such as ``signature_invalid``, its signature does not hold, or
+    ``identity_mismatch``, its certificate names another CI identity than the run's."""
 
 
 class AttestationNotSent(StrictModel):
     """No attestation was sent with the build."""
 
     outcome: Literal["not_sent"]
+    """Always ``not_sent``: no attestation was sent with the build."""
 
 
 AttestationOutcome = Annotated[

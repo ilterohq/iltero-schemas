@@ -9,8 +9,9 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.canonical import canonical_bytes, digest, digest_of
-from iltero_schemas.models.common.run_statement import RunClosePredicate, RunStatement, StatementSubject
+from iltero_schemas.models.common.run_statement import RunClosePredicate, RunStatement
 from iltero_schemas.models.common.run_statement_server_parts import ServedPartDigests
+from iltero_schemas.models.common.run_statement_subjects import StatementSubject
 from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails
 from iltero_schemas.statement import (
     apply_job_details_digest,

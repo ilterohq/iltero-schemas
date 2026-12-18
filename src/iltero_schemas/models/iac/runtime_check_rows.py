@@ -63,9 +63,15 @@ class RuntimeOutcome(StrictModel):
     evaluation names no resource only when none was in scope, or the unit's resources could not be resolved."""
 
     status: Status
+    """The status the evaluations gave, such as ``pass``, ``fail`` or ``not_evaluated``; one a runtime check can
+    give."""
     status_reason: Identifier | None
+    """A short code saying why the status was given, such as ``no_subject_in_scope``; null for a pass or a fail."""
     about_a_resource: bool
+    """Whether these evaluations were about a resource; false only when no resource was in scope or the unit's
+    resources could not be resolved, and always true for a pass or a fail."""
     count: Annotated[int, Field(ge=1)]
+    """How many evaluations of the check gave this status, reason and ``about_a_resource`` answer; at least 1."""
 
     @property
     def order(self) -> tuple[str, str, bool]:
@@ -86,9 +92,14 @@ class RuntimeScanner(StrictModel):
     """The scanner whose results decided a check, as every one of the check's evaluations names it."""
 
     engine: IacScannerTool
+    """The scanner whose results decided the check: ``checkov``, ``prowler`` or ``trivy``."""
     version: Identifier
+    """The scanner's version, as the scanner wrote it in its own report."""
     rule_ids: Annotated[list[RuleId], Field(min_length=1, max_length=MAX_RULE_IDS)]
+    """The scanner's own ids of the checks that together decide the assertion; sorted, each once."""
     subject_match: SubjectMatch
+    """How a result of the scanner is matched to the resource it decides: ``exact_address``, by exact address;
+    ``plan_configures``, by what the plan configures; ``cloud_identity``, by cloud identifier."""
 
     @model_validator(mode="after")
     def _sorted(self) -> RuntimeScanner:
@@ -107,13 +118,27 @@ class RuntimeCheckRow(StrictModel):
     names the scanner, or the module the check was compiled into, once for all of them."""
 
     assertion: AssertionRef
+    """The assertion the check evaluates, by its id, version and document digest."""
     assertion_source: AssertionSource
+    """Where the assertion came from: ``server_bundle``, the server's bundle; ``local``, the project's own files;
+    ``contract_starter``, the starter assertions the contract package ships."""
     assertion_source_digest: Digest
+    """The digest of the assertion's logic: the canonical JSON of its parsed conditions, which stays the same however
+    the YAML is laid out."""
     scanner: RuntimeScanner | None
+    """The scanner whose results decided every evaluation of the check; null when no scanner decided it."""
     scanner_checks: ScannerChecksRef | None
+    """The scanner checks entry, by its digest, that maps the scanner's checks to the assertion; null exactly when no
+    scanner decided the check."""
     compiled_digest: Digest | None
+    """The digest of the policy module the assertion was compiled into; null exactly when a scanner decided the
+    check."""
     compiler: Compiler | None
+    """The compiler that compiled the assertion into its policy module; null exactly when a scanner decided the
+    check."""
     outcomes: Annotated[list[RuntimeOutcome], Field(min_length=1, max_length=len(RUNTIME_OUTCOMES) * 2)]
+    """How the check's evaluations came out: a count for each status, reason and ``about_a_resource`` answer; sorted
+    by status, reason, then ``about_a_resource``, each once."""
 
     @property
     def evaluations(self) -> int:
@@ -227,20 +252,30 @@ class ListedEvaluationFile(StrictModel):
     evidence register gives its path and size."""
 
     digest: Digest
+    """The digest of the file of evaluations."""
     count: Annotated[int, Field(ge=1, le=EVALUATIONS_PER_FILE)]
+    """How many evaluations the file holds: at least 1, at most 5,000."""
 
 
 class RuntimeCheckEvaluations(StrictModel):
     """What a runtime check's record says of its evaluations, which are kept in numbered files beside it: who ran them,
     a row for each check the stage had to evaluate (sorted by assertion id), how many evaluations there are in all, and
     the files, in order. Every evaluation is in a file, passes and failures alike; the evaluations that did not pass are
-    listed here too, up to the most a list may hold (``runtime_listed_evaluations``)."""
+    listed here too, as many as ``failed_or_undecided`` may hold."""
 
     executor: Executor
+    """Who ran the evaluations: a person on a machine, or a pipeline workload."""
     checks: Annotated[list[RuntimeCheckRow], Field(max_length=MAX_CHECKS)]
+    """One row for each check the stage had to evaluate, one for each assertion; sorted by assertion id."""
     count: Annotated[int, Field(ge=0, le=MAX_EVALUATIONS)]
+    """The total number of evaluations, which equals the sum of the counts of the check rows and of the files."""
     files: Annotated[list[ListedEvaluationFile], Field(max_length=MAX_EVALUATION_FILES)]
+    """The numbered files that hold the evaluations, in the order of their numbers, each with its digest and count;
+    each file once."""
     failed_or_undecided: Annotated[list[RuntimeEvaluation], Field(max_length=LISTED_EVALUATIONS_MAX_COUNT)]
+    """The evaluations that failed or could not be decided, listed here as well as in the files: failures first, then
+    those that gave ``error``, ``unknown`` or ``not_evaluated``; the longest start of that order within 2,000
+    evaluations and 1 MiB of canonical JSON."""
 
     @model_validator(mode="after")
     def _consistent(self) -> RuntimeCheckEvaluations:

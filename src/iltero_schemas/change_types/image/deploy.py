@@ -83,23 +83,27 @@ class ImageDeploy(StrictModel):
     """One deployment of a built image: the image, the build the server accepted, and what the pipeline reported."""
 
     activity: Literal["image_deploy"]
-    # The change digest (``canonical.change_digest``), which an approval binds to.
+    """Always ``image_deploy``, which tells this body apart from the bodies of the other activities."""
     digest: Digest
+    """The change digest: the digest of the change type, the unit, the environment and the image deployed, which an
+    approval binds to."""
     image: ImageRef
-    # Null when no server opened the run, or the server accepted no build of the image for the environment.
+    """The image being deployed: its repository, its digest and the tag the pipeline gave, if any."""
     build: AcceptedBuild | None
-    # The acceptance of an image whose build Iltero did not record, which the server served: null when no server
-    # opened the run, or it served none, which it never does beside a build.
+    """The build of the image the server accepted for the environment, as it served it; null in a local run, or when the
+    server accepted no build of the image for the environment."""
     accepted_external_image: AcceptedExternalImage | None
-    # The scanner groups and database age limit the environment holds the deploy's vulnerability checks to, as the
-    # record states them; a reader compares them with the run statement's settings. Set exactly when the server opened
-    # the run and accepted a build of the image or an external image, whether or not it names vulnerability scans
-    # (``check_cited_scans``).
+    """The server's acceptance of an image whose build Iltero did not record, as it served it; null in a local run, when
+    the server served none, and whenever the record names an accepted build."""
     vulnerability_scan_settings: VulnerabilityScanSettings | None
-    # Null until the post-deploy stage has reported.
+    """The scanner groups and database age limit the environment holds the deploy's vulnerability checks to, as the
+    record states them; a reader compares them with the run statement's settings. Set exactly in a tracked run whose
+    server accepted a build of the image or an external image, whether or not it names vulnerability scans."""
     deployment: ImageDeployment | None
-    # Null until the post-verify stage has read the workload.
+    """What the pipeline reports it deployed; set exactly when the post-deploy stage has reported, null before."""
     drift_check: ImageDriftCheck | None
+    """What reading the workload after the deployment found; set exactly when the post-verify stage has reported, null
+    before."""
 
     @model_validator(mode="after")
     def _build_of_the_image(self) -> ImageDeploy:

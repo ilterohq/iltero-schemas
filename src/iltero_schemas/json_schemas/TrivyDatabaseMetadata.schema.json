@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the TrivyDatabaseMetadata document.\n\nThe schema version and build time of one Trivy database, as a stage keeps them.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "The version of the document format; always `iltero.com/v1`.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "built": {
+      "description": "When the database was built, in UTC, from the metadata file's `UpdatedAt`.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "title": "Built",
+      "type": "string"
+    },
+    "kind": {
+      "const": "TrivyDatabaseMetadata",
+      "description": "Always `TrivyDatabaseMetadata`, which names this kind of document.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "schema_version": {
+      "description": "The schema version of the Trivy database, from the metadata file's `Version`; at least 1.",
+      "maximum": 1024,
+      "minimum": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "schema_version",
+    "built"
+  ],
+  "title": "TrivyDatabaseMetadata",
+  "type": "object"
+}

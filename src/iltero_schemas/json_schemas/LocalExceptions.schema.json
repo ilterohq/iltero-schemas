@@ -1,0 +1,260 @@
+{
+  "$defs": {
+    "Actor": {
+      "additionalProperties": false,
+      "description": "A person or workload, named by the system that knows them.",
+      "properties": {
+        "id": {
+          "description": "The account's stable id in its namespace, a lowercase universally unique identifier (UUID) for an Iltero user; never a login, a name or an address.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "provider": {
+          "description": "The namespace the account's id lives in: `github`, GitHub's accounts, or `iltero_user_id`, the Iltero users of the organization.",
+          "enum": [
+            "github",
+            "iltero_user_id"
+          ],
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "id"
+      ],
+      "title": "Actor",
+      "type": "object"
+    },
+    "AssertionName": {
+      "additionalProperties": false,
+      "description": "An assertion by its id: a project's exception covers every version of it.",
+      "properties": {
+        "id": {
+          "description": "The id of the assertion the exception covers, in every version of it.",
+          "maxLength": 72,
+          "pattern": "^[A-Z][A-Z0-9_]*(\\.[A-Z][A-Z0-9_]*)+$",
+          "title": "Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "AssertionName",
+      "type": "object"
+    },
+    "Identity": {
+      "additionalProperties": false,
+      "description": "One external name of a subject: a scheme, its value, and the scope the value is unique in.",
+      "properties": {
+        "scheme": {
+          "description": "The naming system the value is written in, such as `terraform_address` for a resource's address in its unit, or `aws_arn` for an Amazon Resource Name (ARN).",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Scheme",
+          "type": "string"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxProperties": 8,
+              "propertyNames": {
+                "maxLength": 256,
+                "minLength": 1
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Names and values that make the identity's value unique, such as `{\"unit\": \"root\"}` for a resource address in one unit; null for a value that is unique alone, such as an Amazon Resource Name (ARN).",
+          "title": "Scope"
+        },
+        "value": {
+          "description": "The subject's name in the naming system the scheme names.",
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scheme",
+        "value"
+      ],
+      "title": "Identity",
+      "type": "object"
+    },
+    "LocalException": {
+      "additionalProperties": false,
+      "description": "One exception a project wrote: an assertion waived for an environment and resources, between two times, why, and who the project says approved it.",
+      "properties": {
+        "approved_by": {
+          "$ref": "#/$defs/Actor",
+          "description": "Who the project says approved the exception; nothing outside the project confirms it."
+        },
+        "expires_at": {
+          "description": "When the exception stops being in force: after `valid_from`, and at most the longest an exception may last from it.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Expires At",
+          "type": "string"
+        },
+        "id": {
+          "description": "The exception's id, unique in its file.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the exception was granted, as plain text.",
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Reason",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/LocalExceptionScope",
+          "description": "The assertion, environment and resources the exception covers."
+        },
+        "status": {
+          "const": "approved",
+          "description": "Always `approved`: a project's file holds only exceptions the project says were approved.",
+          "title": "Status",
+          "type": "string"
+        },
+        "valid_from": {
+          "description": "When the exception comes into force.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Valid From",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "status",
+        "scope",
+        "valid_from",
+        "expires_at",
+        "approved_by",
+        "reason"
+      ],
+      "title": "LocalException",
+      "type": "object"
+    },
+    "LocalExceptionScope": {
+      "additionalProperties": false,
+      "description": "What a project's exception covers: one assertion, in one environment, for the resources it names.",
+      "properties": {
+        "assertion": {
+          "$ref": "#/$defs/AssertionName",
+          "description": "The assertion the exception covers, named by its id; never a built-in assertion, and always an infrastructure as code (IaC) assertion."
+        },
+        "environment": {
+          "description": "The name of the environment the exception covers.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Environment",
+          "type": "string"
+        },
+        "resources": {
+          "description": "The resources the exception covers, each named by its address scoped by its unit; at least one.",
+          "items": {
+            "$ref": "#/$defs/Identity"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Resources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "assertion",
+        "environment",
+        "resources"
+      ],
+      "title": "LocalExceptionScope",
+      "type": "object"
+    },
+    "LocalExceptionsSpec": {
+      "additionalProperties": false,
+      "description": "The exceptions, each id once, and at most one exception for an assertion, environment and resource at any time, so the one that covers a result is never a choice. Empty for a project that has none.",
+      "properties": {
+        "exceptions": {
+          "description": "The project's exceptions, each id once, with at most one covering an assertion, environment and resource at any time; empty for a project that has none.",
+          "items": {
+            "$ref": "#/$defs/LocalException"
+          },
+          "maxItems": 256,
+          "title": "Exceptions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "exceptions"
+      ],
+      "title": "LocalExceptionsSpec",
+      "type": "object"
+    },
+    "ProjectDocumentMetadata": {
+      "additionalProperties": false,
+      "description": "The metadata of a document a project writes for itself: the name the project gives it.",
+      "properties": {
+        "name": {
+          "description": "The name the project gives the document: at most 63 lowercase letters, digits and hyphens, starting and ending with a letter or digit.",
+          "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ProjectDocumentMetadata",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the LocalExceptions document.\n\nA project's own exceptions.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "The version of the document format, always `iltero.com/v1`.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "kind": {
+      "const": "LocalExceptions",
+      "description": "Always `LocalExceptions`, which tells this document apart from other kinds.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/ProjectDocumentMetadata",
+      "description": "The name the project gives the document."
+    },
+    "spec": {
+      "$ref": "#/$defs/LocalExceptionsSpec",
+      "description": "The project's exceptions."
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "title": "LocalExceptions",
+  "type": "object"
+}

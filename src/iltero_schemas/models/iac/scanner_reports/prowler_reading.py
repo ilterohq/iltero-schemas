@@ -23,13 +23,15 @@ __all__ = ["ProwlerReading", "prowler_reading"]
 class ProwlerReading(StrictModel):
     """What one Prowler report covers."""
 
-    # When Prowler started the scan (every finding carries that one time), or null for a report that holds no finding.
     read_at: Timestamp | None
-    # The accounts and regions its findings of mapped checks are about, each sorted and named once.
+    """When Prowler started the scan, the one time every finding of the report carries; null for a report that holds
+    no finding."""
     covers: AwsAccountsRead
-    # The ARNs of the resources those findings are about, sorted and named once, each in plain text. A finding about an
-    # account or a region as a whole names no resource. A report names at most one resource for each finding.
+    """The cloud accounts and regions the report's findings of mapped checks are about, not what Prowler was asked to
+    read; each list sorted, each once."""
     resource_arns: Annotated[list[Address], Field(max_length=MAX_FINDINGS)]
+    """The Amazon Resource Names (ARNs) of the resources the report's findings of mapped checks are about, as plain
+    text; sorted, each once. A finding about an account or a region as a whole names no resource."""
 
 
 def prowler_reading(report: object, mapped_checks: list[str]) -> ProwlerReading:

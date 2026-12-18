@@ -93,8 +93,11 @@ class RuntimeResolutionEntry(StrictModel):
     the resource of the unit's configuration it is the identifier of."""
 
     identity: ReadIdentity
+    """The cloud identity of the resource that was read: its provider, identifier scheme and value."""
     tool: IacTool
+    """The infrastructure as code (IaC) tool whose configuration holds the resource."""
     address: Address
+    """The address, in the unit's configuration, of the resource the cloud identity is bound to."""
 
     @property
     def order_key(self) -> tuple[str, str, str]:
@@ -107,13 +110,22 @@ class RuntimeResolutionFile(StrictModel):
     place in the list, and the entries, in strictly increasing order of their cloud identities."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format, always ``iltero.com/v1``."""
     kind: Literal["RuntimeResolutions"]
+    """Always ``RuntimeResolutions``, which tells this document apart from other kinds."""
     run: Identifier
+    """The id of the run the resolutions belong to."""
     unit: UnitName
+    """The name of the unit the listed resources resolve to."""
     reading_digest: Digest
+    """The digest of the reading of the deployed resources that the entries come from."""
     identities_digest: Digest
+    """The digest of the unit's applied identities document the resolutions were worked out against."""
     number: Annotated[int, Field(ge=1, le=MAX_RESOLUTION_FILES)]
+    """The file's number in the unit's numbered list of resolution files, which starts at 1."""
     resolutions: Annotated[list[RuntimeResolutionEntry], Field(min_length=1, max_length=RESOLUTIONS_PER_FILE)]
+    """The resources that resolve to the unit, at least one, in strictly increasing order of their cloud identities'
+    provider, scheme and value."""
 
     @model_validator(mode="after")
     def _in_order(self) -> RuntimeResolutionFile:
@@ -128,7 +140,9 @@ class ListedResolutionFile(StrictModel):
     evidence register gives its path and size."""
 
     digest: Digest
+    """The digest of the file of resolutions."""
     count: Annotated[int, Field(ge=1, le=RESOLUTIONS_PER_FILE)]
+    """How many resolutions the file holds: at least 1, at most 5,000."""
 
 
 class RuntimeCheckResolutions(StrictModel):
@@ -136,7 +150,10 @@ class RuntimeCheckResolutions(StrictModel):
     numbered files beside it: how many there are, and the files, in order."""
 
     count: Annotated[int, Field(ge=0, le=MAX_RESOLUTIONS)]
+    """How many resources of the reading resolve to the unit, which equals the sum of the files' counts."""
     files: Annotated[list[ListedResolutionFile], Field(max_length=MAX_RESOLUTION_FILES)]
+    """The numbered files that hold the resources of the reading that resolve to the unit, in the order of their
+    numbers, each with its digest and count; each file once."""
 
     @model_validator(mode="after")
     def _consistent(self) -> RuntimeCheckResolutions:

@@ -1,0 +1,308 @@
+{
+  "$defs": {
+    "KindSelector": {
+      "additionalProperties": false,
+      "description": "Resources of one provider, by neutral kinds: names for what a resource is, whichever tool declared it, from the closed list the contract keeps for that provider.",
+      "properties": {
+        "kinds": {
+          "description": "The neutral resource kinds of the provider that the selector picks, such as s3_bucket, each named once.",
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Kinds",
+          "type": "array"
+        },
+        "provider": {
+          "description": "The short name of the provider whose resources the selector picks, such as `aws`; one whose resource kinds the contract lists.",
+          "maxLength": 32,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "kinds"
+      ],
+      "title": "KindSelector",
+      "type": "object"
+    },
+    "PolicyAssertion": {
+      "additionalProperties": false,
+      "description": "Which assertion the policy decides, and which version of it this code is.",
+      "properties": {
+        "id": {
+          "description": "The id of the assertion the hand-written policy decides.",
+          "maxLength": 72,
+          "pattern": "^[A-Z][A-Z0-9_]*(\\.[A-Z][A-Z0-9_]*)+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the assertion the hand-written policy's code is.",
+          "maxLength": 18,
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "title": "PolicyAssertion",
+      "type": "object"
+    },
+    "PolicyEntry": {
+      "additionalProperties": false,
+      "description": "One policy: what it claims, what it decides, when, about what, and which files it is written in.",
+      "properties": {
+        "assertion": {
+          "$ref": "#/$defs/PolicyAssertion",
+          "description": "The assertion the policy decides, by id and version; the id is the project's own, never in Iltero's namespace."
+        },
+        "file": {
+          "description": "The name of the one `.rego` file in the source directory the policy is written in, with no directory part.",
+          "maxLength": 255,
+          "pattern": "^[A-Za-z0-9._-]+\\.rego$",
+          "title": "File",
+          "type": "string"
+        },
+        "stage": {
+          "$ref": "#/$defs/Stage",
+          "description": "The stage of the run at which the policy is evaluated, such as `plan`; never `runtime`."
+        },
+        "target": {
+          "description": "What the policy is about: the kind of subject it checks, such as a resource or a change.",
+          "discriminator": {
+            "mapping": {
+              "artifact": "#/$defs/ProcessTarget",
+              "assurance": "#/$defs/ProcessTarget",
+              "change": "#/$defs/ProcessTarget",
+              "deployment": "#/$defs/ProcessTarget",
+              "resource": "#/$defs/ResourceTarget"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ResourceTarget"
+            },
+            {
+              "$ref": "#/$defs/ProcessTarget"
+            }
+          ],
+          "title": "Target"
+        },
+        "title": {
+          "description": "What the policy claims, in words, the way an assertion's title does.",
+          "maxLength": 200,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "assertion",
+        "stage",
+        "target",
+        "file"
+      ],
+      "title": "PolicyEntry",
+      "type": "object"
+    },
+    "PolicySourceSpec": {
+      "additionalProperties": false,
+      "description": "The policies of the directory, each assertion decided once per stage and each file written once.",
+      "properties": {
+        "policies": {
+          "description": "The policies of the source directory, at least one; each assertion is decided once per stage and each file is used once.",
+          "items": {
+            "$ref": "#/$defs/PolicyEntry"
+          },
+          "maxItems": 512,
+          "minItems": 1,
+          "title": "Policies",
+          "type": "array"
+        }
+      },
+      "required": [
+        "policies"
+      ],
+      "title": "PolicySourceSpec",
+      "type": "object"
+    },
+    "ProcessTarget": {
+      "additionalProperties": false,
+      "description": "A process assertion's target: the change, the deployment, the assurance history or the built artifact.\n\nA change or deployment target may name `resources`, by kinds so it holds for every tool: it is then in scope only when the change touches a resource one of its selectors picks.",
+      "properties": {
+        "kind": {
+          "description": "What the assertion is about: `change`, the change; `deployment`, the deployment; `assurance`, the assurance history; `artifact`, the built artifact.",
+          "enum": [
+            "change",
+            "deployment",
+            "assurance",
+            "artifact"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "resources": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/KindSelector"
+              },
+              "maxItems": 16,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Selectors that limit a `change` or `deployment` target, in an assertion about an `iac_change` at the `pre_deploy` or `post_deploy` stage, to changes touching a resource they pick; null puts every change in scope.",
+          "title": "Resources"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "ProcessTarget",
+      "type": "object"
+    },
+    "ProjectDocumentMetadata": {
+      "additionalProperties": false,
+      "description": "The metadata of a document a project writes for itself: the name the project gives it.",
+      "properties": {
+        "name": {
+          "description": "The name the project gives the document: at most 63 lowercase letters, digits and hyphens, starting and ending with a letter or digit.",
+          "pattern": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ProjectDocumentMetadata",
+      "type": "object"
+    },
+    "ResourceTarget": {
+      "additionalProperties": false,
+      "description": "A state assertion's target: the resources its one tool selector picks, whose values are that tool's own.",
+      "properties": {
+        "kind": {
+          "const": "resource",
+          "description": "Always `resource`, which tells a state assertion's target, the resources it is about, apart from a process assertion's.",
+          "title": "Kind",
+          "type": "string"
+        },
+        "resources": {
+          "description": "The one tool selector that picks the resources the assertion is about.",
+          "items": {
+            "$ref": "#/$defs/ToolSelector"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "title": "Resources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "resources"
+      ],
+      "title": "ResourceTarget",
+      "type": "object"
+    },
+    "Stage": {
+      "description": "Where in the change lifecycle an assertion is evaluated.",
+      "enum": [
+        "plan",
+        "pre_deploy",
+        "post_deploy",
+        "post_verify",
+        "runtime"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "ToolSelector": {
+      "additionalProperties": false,
+      "description": "Resources of the named types, from one provider, as one infrastructure as code (IaC) tool names them.\n\nThe one place a target names a tool's own types: for an assertion that reads that tool's attributes. Each tool spells types its own way, so a type is checked against the rule of the tool named.",
+      "properties": {
+        "provider": {
+          "description": "The short name of the provider the resources belong to, such as `aws`.",
+          "maxLength": 32,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Provider",
+          "type": "string"
+        },
+        "resource_types": {
+          "description": "The resource types the selector picks, spelled as the tool spells them, such as `aws_s3_bucket`, each named once.",
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Resource Types",
+          "type": "array"
+        },
+        "tool": {
+          "const": "terraform",
+          "description": "The infrastructure as code (IaC) tool whose own resource type names the selector uses, such as `terraform`.",
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "provider",
+        "resource_types"
+      ],
+      "title": "ToolSelector",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the PolicySource document.\n\nA directory of hand-written policy, read as a whole so its rules hold before any of it is loaded.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "Always `iltero.com/v1`, the version of the document format; written under the key `apiVersion`.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "kind": {
+      "const": "PolicySource",
+      "description": "Always `PolicySource`, which tells this document apart from the other kinds.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/ProjectDocumentMetadata",
+      "description": "The name the project gives the policy source."
+    },
+    "spec": {
+      "$ref": "#/$defs/PolicySourceSpec",
+      "description": "The policies the source directory holds."
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "title": "PolicySource",
+  "type": "object"
+}

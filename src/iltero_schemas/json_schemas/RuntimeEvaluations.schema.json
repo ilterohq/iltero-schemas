@@ -1,0 +1,246 @@
+{
+  "$defs": {
+    "Identity": {
+      "additionalProperties": false,
+      "description": "One external name of a subject: a scheme, its value, and the scope the value is unique in.",
+      "properties": {
+        "scheme": {
+          "description": "The naming system the value is written in, such as `terraform_address` for a resource's address in its unit, or `aws_arn` for an Amazon Resource Name (ARN).",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Scheme",
+          "type": "string"
+        },
+        "scope": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxProperties": 8,
+              "propertyNames": {
+                "maxLength": 256,
+                "minLength": 1
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Names and values that make the identity's value unique, such as `{\"unit\": \"root\"}` for a resource address in one unit; null for a value that is unique alone, such as an Amazon Resource Name (ARN).",
+          "title": "Scope"
+        },
+        "value": {
+          "description": "The subject's name in the naming system the scheme names.",
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "scheme",
+        "value"
+      ],
+      "title": "Identity",
+      "type": "object"
+    },
+    "RuntimeEvaluation": {
+      "additionalProperties": false,
+      "description": "One evaluation of a runtime check, in short form: only what differs from one evaluation to the next, the assertion, the resource, the answer, and the scanner's checks that failed or decided nothing.\n\n`result_addresses` is the identifier of the resource itself when a result of the scanner named it, otherwise empty. Whether a result named it does not follow from the status and its reason, so it is kept. `failed_rule_ids` and `undecided_rule_ids` are the scanner's checks that failed for the resource and that decided nothing about it, sorted, each once, and together at most 16; all three are empty when no evaluator ran. A pass or a fail names the resource's own cloud identifier, so a resource with none can have neither.",
+      "properties": {
+        "assertion_id": {
+          "description": "The id of the assertion that was evaluated.",
+          "maxLength": 72,
+          "pattern": "^[A-Z][A-Z0-9_]*(\\.[A-Z][A-Z0-9_]*)+$",
+          "title": "Assertion Id",
+          "type": "string"
+        },
+        "failed_rule_ids": {
+          "description": "The ids of the scanner's checks that failed for the resource; sorted, each once; not empty exactly when the status is `fail`.",
+          "items": {
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Failed Rule Ids",
+          "type": "array"
+        },
+        "result_addresses": {
+          "description": "The resource's own cloud identifier when a result of the scanner named it, otherwise empty; a pass or a fail always names it.",
+          "items": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 1,
+          "title": "Result Addresses",
+          "type": "array"
+        },
+        "status": {
+          "description": "The status of the evaluation, such as `pass`, `fail`, `unknown` or `not_evaluated`; one a runtime check can give.",
+          "enum": [
+            "pass",
+            "fail",
+            "unknown",
+            "not_applicable",
+            "not_evaluated",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "status_reason": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A short code saying why the status was given, such as `no_subject_in_scope`; null for a pass or a fail.",
+          "title": "Status Reason"
+        },
+        "subject": {
+          "$ref": "#/$defs/RuntimeSubject",
+          "description": "The resource the evaluation is about; one with no key and no identities when no resource was in scope or the unit's resources could not be resolved."
+        },
+        "undecided_rule_ids": {
+          "description": "The ids of the scanner's checks that decided nothing about the resource; sorted, each once; empty for a pass and when no scanner ran.",
+          "items": {
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$",
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Undecided Rule Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "assertion_id",
+        "subject",
+        "status",
+        "status_reason",
+        "result_addresses",
+        "failed_rule_ids",
+        "undecided_rule_ids"
+      ],
+      "title": "RuntimeEvaluation",
+      "type": "object"
+    },
+    "RuntimeSubject": {
+      "additionalProperties": false,
+      "description": "The resource an evaluation is about: its key and identities, or neither when it names none.",
+      "properties": {
+        "identities": {
+          "description": "The identities that name the resource: its address in its unit, then its cloud identifier when it has one; empty when the evaluation names no resource.",
+          "items": {
+            "$ref": "#/$defs/Identity"
+          },
+          "maxItems": 2,
+          "title": "Identities",
+          "type": "array"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The resource's key: the digest of its kind and its local identity, its address in its unit; null when the evaluation names no resource.",
+          "title": "Key"
+        }
+      },
+      "required": [
+        "key",
+        "identities"
+      ],
+      "title": "RuntimeSubject",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the RuntimeEvaluations document.\n\nA file of a unit's runtime evaluations: the run, unit, reading and set of checks they come from, its place in the list, and the evaluations, in strictly increasing order.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "The version of the document format, always `iltero.com/v1`.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "checks_digest": {
+      "description": "The digest of the checks the evaluations were decided under: for each check row of the record, in order, the assertion's id, version and digest and the digest of its scanner checks entry.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Checks Digest",
+      "type": "string"
+    },
+    "evaluations": {
+      "description": "The evaluations the file holds, at least one, in strictly increasing order of assertion id, then the resource's key.",
+      "items": {
+        "$ref": "#/$defs/RuntimeEvaluation"
+      },
+      "maxItems": 5000,
+      "minItems": 1,
+      "title": "Evaluations",
+      "type": "array"
+    },
+    "kind": {
+      "const": "RuntimeEvaluations",
+      "description": "Always `RuntimeEvaluations`, which tells this document apart from other kinds.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "number": {
+      "description": "The file's number in the unit's numbered list of evaluation files, which starts at 1.",
+      "maximum": 400,
+      "minimum": 1,
+      "title": "Number",
+      "type": "integer"
+    },
+    "reading_digest": {
+      "description": "The digest of the reading of the deployed resources that the evaluations were made from.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Reading Digest",
+      "type": "string"
+    },
+    "run": {
+      "description": "The id of the run the evaluations belong to.",
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Run",
+      "type": "string"
+    },
+    "unit": {
+      "description": "The name of the unit the evaluations belong to.",
+      "pattern": "^[a-z0-9_][a-z0-9_-]{0,63}$",
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "run",
+    "unit",
+    "reading_digest",
+    "checks_digest",
+    "number",
+    "evaluations"
+  ],
+  "title": "RuntimeEvaluationFile",
+  "type": "object"
+}

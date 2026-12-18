@@ -11,7 +11,8 @@ from iltero_schemas.display.words import (
     read_display_words,
     result_sentence,
 )
-from iltero_schemas.models.common.display_words import DisplayWords, ProcessOutcome, Text, Word
+from iltero_schemas.models.common.display_text import Text, Word
+from iltero_schemas.models.common.display_words import DisplayWords, ProcessOutcome
 
 __all__ = [
     "CodeMarkup",

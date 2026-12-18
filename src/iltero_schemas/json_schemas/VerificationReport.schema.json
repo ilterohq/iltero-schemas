@@ -1,0 +1,1517 @@
+{
+  "$defs": {
+    "AllowedPipelineDefinition": {
+      "additionalProperties": false,
+      "description": "A pipeline definition an environment allows: a repository, a path from its root, and exactly one of a Git reference or a commit.",
+      "properties": {
+        "commit": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The commit the file is allowed at; null when the entry names a Git reference instead.",
+          "title": "Commit"
+        },
+        "path": {
+          "description": "The path of the allowed pipeline file from the repository's root.",
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Path",
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The Git reference the file is allowed at; null when the entry names a commit instead.",
+          "title": "Ref"
+        },
+        "repository": {
+          "description": "The repository that holds the allowed pipeline file, by the name the CI system's identity token gives it.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repository",
+        "path",
+        "ref",
+        "commit"
+      ],
+      "title": "AllowedPipelineDefinition",
+      "type": "object"
+    },
+    "AppliedIdentities": {
+      "additionalProperties": false,
+      "description": "The applied identities document of one unit that the server served a runtime check: its digest, the run that applied the change it was read after (`bound_by_run`), when the server recorded the document (`bound_at`), and the addresses of the unit's resources the server withheld, sorted, each once.\n\n`later_apply_without_a_document` is the latest run that deployed the unit after `bound_by_run` and whose document the server did not accept, or null. A run deployed the unit when the server accepted a record of its post-deploy or post-verify stage for the unit before the runtime check opened. A run that deployed but sent no such record cannot be told from one that never deployed, so it is not named. A run whose document arrived but was not applied because a newer run's document already was is not named. Of several runs, the latest by opening time, then by run id, is named. Such a record does not show that the apply succeeded.",
+      "properties": {
+        "bound_at": {
+          "description": "The time at which the server recorded the document.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Bound At",
+          "type": "string"
+        },
+        "bound_by_run": {
+          "description": "The id of the tracked run that applied the change the document was read after.",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Bound By Run",
+          "type": "string"
+        },
+        "digest": {
+          "description": "The digest of the applied identities document's canonical JSON.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "later_apply_without_a_document": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The id of the most recent run that deployed the unit after the run that bound the document, and whose document the server did not accept; null when there is none. A run deployed the unit when the server accepted a record of its post-deploy or post-verify stage for the unit before the runtime check opened.",
+          "title": "Later Apply Without A Document"
+        },
+        "unit": {
+          "description": "The unit the document is about.",
+          "pattern": "^[a-z0-9_][a-z0-9_-]{0,63}$",
+          "title": "Unit",
+          "type": "string"
+        },
+        "withheld_addresses": {
+          "description": "The addresses of the unit's resources the server withheld from the runtime check because another stack claims them, sorted, each once.",
+          "items": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 100000,
+          "title": "Withheld Addresses",
+          "type": "array"
+        }
+      },
+      "required": [
+        "unit",
+        "digest",
+        "bound_by_run",
+        "bound_at",
+        "withheld_addresses",
+        "later_apply_without_a_document"
+      ],
+      "title": "AppliedIdentities",
+      "type": "object"
+    },
+    "AssignedTrustLevel": {
+      "additionalProperties": false,
+      "description": "The trust level the verifier assigns the record, and why: one of the fixed pairs of a level and a reason that the contract defines.",
+      "properties": {
+        "level": {
+          "description": "The trust level the verifier gives the record: `policy_enforced`, a run statement that verified lists the record as accepted and the record differs from it in nothing; `self_attested`, the record's own word.",
+          "enum": [
+            "policy_enforced",
+            "self_attested"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the verifier gave the level, as one of the fixed reasons that go with it, such as `run_statement` or `run_opened_locally`.",
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level",
+        "reason"
+      ],
+      "title": "AssignedTrustLevel",
+      "type": "object"
+    },
+    "AwsAccounts": {
+      "additionalProperties": false,
+      "description": "The Amazon Web Services (AWS) accounts a run's environment expects its readings to cover, sorted, each once.",
+      "properties": {
+        "accounts": {
+          "description": "The 12-digit Amazon Web Services (AWS) account ids, sorted, each once.",
+          "items": {
+            "pattern": "^[0-9]{12}$",
+            "type": "string"
+          },
+          "maxItems": 1024,
+          "title": "Accounts",
+          "type": "array"
+        },
+        "provider": {
+          "const": "aws",
+          "description": "Always `aws`, which tells these accounts apart from those of other cloud providers.",
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "accounts"
+      ],
+      "title": "AwsAccounts",
+      "type": "object"
+    },
+    "DeployedImageRef": {
+      "additionalProperties": false,
+      "description": "An image by its repository and digest.",
+      "properties": {
+        "digest": {
+          "description": "The image's digest: the digest of its index, or of its manifest for an image pushed as a single manifest.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "repository": {
+          "description": "The repository the image is kept in.",
+          "maxLength": 255,
+          "minLength": 1,
+          "title": "Repository",
+          "type": "string"
+        }
+      },
+      "required": [
+        "repository",
+        "digest"
+      ],
+      "title": "DeployedImageRef",
+      "type": "object"
+    },
+    "ExcludedAssertion": {
+      "additionalProperties": false,
+      "description": "An assertion the server excluded from the run: its id, why, the digest of the reason the environment's policy gives in its own words (the digest of the text written as a canonical JSON string; null when it gives none), and until when (null for no end). An assertion outside the activity has neither a reason text nor an end. An assertion that is both outside the activity and excluded by the policy is listed once, as outside the activity.",
+      "properties": {
+        "ends_at": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Until when the policy excludes the assertion; null for no end, and always null for an assertion outside the activity.",
+          "title": "Ends At"
+        },
+        "id": {
+          "description": "The id of the assertion the server excluded from the run.",
+          "maxLength": 72,
+          "pattern": "^[A-Z][A-Z0-9_]*(\\.[A-Z][A-Z0-9_]*)+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the server excluded the assertion: `excluded_by_policy`, the environment's policy excluded it; `outside_the_activity`, the run's activity does not evaluate it.",
+          "enum": [
+            "excluded_by_policy",
+            "outside_the_activity"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "reason_text_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The digest of the reason the environment's policy gives in its own words, taken over the text as a JSON string; null when the policy gives none, and always null for an assertion outside the activity.",
+          "title": "Reason Text Digest"
+        }
+      },
+      "required": [
+        "id",
+        "reason",
+        "reason_text_digest",
+        "ends_at"
+      ],
+      "title": "ExcludedAssertion",
+      "type": "object"
+    },
+    "LatestAttemptAsRead": {
+      "additionalProperties": false,
+      "description": "How the latest attempt of its CI run stood when the server read it from the CI system as it ended the run: its state and, when the server read it, the attempt's number and the server's time when it read it. The server's reading, never the pipeline's word. A `not_read` reading names no attempt and no time, and names why the server read nothing (`not_read_because`); any other reading names no such reason.",
+      "properties": {
+        "attempt": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The number of the CI run's attempt the server read, at least 1; null exactly when the server read nothing.",
+          "title": "Attempt"
+        },
+        "not_read_because": {
+          "anyOf": [
+            {
+              "enum": [
+                "ci_system_not_asked",
+                "ci_system_gave_no_usable_answer",
+                "repository_connection_ended",
+                "token_issued_after_reading"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why the server read nothing: `ci_system_not_asked`, `ci_system_gave_no_usable_answer`, `repository_connection_ended` or `token_issued_after_reading`; null exactly when the server made a reading.",
+          "title": "Not Read Because"
+        },
+        "read_at": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When the server read the attempt, by the server's clock; null exactly when the server read nothing.",
+          "title": "Read At"
+        },
+        "state": {
+          "description": "How the server read the latest attempt of the CI run: `not_finished`, `succeeded`, `failed`, `cancelled`, `ended_otherwise`, or `not_read` when the server read nothing.",
+          "enum": [
+            "not_finished",
+            "succeeded",
+            "failed",
+            "cancelled",
+            "ended_otherwise",
+            "not_read"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "not_read_because",
+        "attempt",
+        "read_at"
+      ],
+      "title": "LatestAttemptAsRead",
+      "type": "object"
+    },
+    "PartNotCompared": {
+      "additionalProperties": false,
+      "description": "A part the run statement signs for a stage that the verifier could not compare: the record keeps no copy of it (it keeps a marker or nothing), or, for `ci_job_of_the_evaluation_inputs`, a kept evaluation input of the stage is not given or cannot be read. The stage, and the part's name: the name the run statement gives the served part, or `ci_job_of_the_evaluation_inputs`.",
+      "properties": {
+        "part": {
+          "description": "The part the run statement signs that could not be compared with the record: `approvals`, `commit_review`, `served_exceptions`, `apply_job_details`, or `ci_job_of_the_evaluation_inputs`, the CI job the stage's evaluation inputs name.",
+          "enum": [
+            "approvals",
+            "commit_review",
+            "served_exceptions",
+            "apply_job_details",
+            "ci_job_of_the_evaluation_inputs"
+          ],
+          "title": "Part",
+          "type": "string"
+        },
+        "stage": {
+          "description": "The stage of the run the part belongs to.",
+          "enum": [
+            "plan",
+            "pre_deploy",
+            "post_deploy",
+            "post_verify",
+            "runtime"
+          ],
+          "title": "Stage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "part"
+      ],
+      "title": "PartNotCompared",
+      "type": "object"
+    },
+    "Properties": {
+      "additionalProperties": false,
+      "description": "The twenty-one properties a verifier reports on. Each says what `verified` would mean; for the properties about the job that applies an infrastructure change that no verifier can verify, what its best result claims.",
+      "properties": {
+        "apply_job_approval_order": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether the server received every approval of the apply job at or after it received the plan-stage record that counts (`plan_stage_record_accepted_at`), and none before. An approval's time is when the server received it, not when the reviewer gave it."
+        },
+        "approval_identity": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether every approval is one the server served the stage."
+        },
+        "bundle_signature": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether the served assertion bundle each stage names, as the stage kept it, is signed by an authorized key that was not revoked; that the stage ran it stays the record's word."
+        },
+        "bundle_used": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether the server held the run to the assertion bundle every stage names."
+        },
+        "check_after_deployment": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether a check after the deployment ran."
+        },
+        "commit_review": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether every commit the change ships was reviewed."
+        },
+        "deployment_coverage": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether no deployment of the project and environment is missing a record."
+        },
+        "evaluator_binary": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether every evaluation ran on the binary of the Open Policy Agent (OPA) release the contract package pins, for its platform."
+        },
+        "exceptions": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether every exception relied on was served by the server and in force at the reference time of the stage that relied on it."
+        },
+        "integrity": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether the record's structure is valid, the evidence it cites has not changed, and it is a record the server accepted."
+        },
+        "pinned_plan": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether the plan the record names as evaluated is the plan the server pinned."
+        },
+        "plan_age": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether no more than the server's limit passed between the server receiving the plan-stage record that counts and issuing the apply job's details; the times and the limit are all the server's own."
+        },
+        "plan_apply_match": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether the plan the record says was evaluated is the plan it says was applied."
+        },
+        "policy_results": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether every evaluation the Open Policy Agent (OPA) evaluator ran over an input was decided again by the server from the inputs the record keeps, with the same results."
+        },
+        "received_plan_file": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether the apply job reported, by its digest, the saved plan file the plan stage evaluated."
+        },
+        "reference_time": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether every stage took its reference time, which every expiry and ordering comparison uses, from the server, at the time the server issued the stage its reply or its token."
+        },
+        "rendered_plan": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether the plan the apply job reports it rendered from its saved plan file is the evaluated plan."
+        },
+        "replan_resource_actions": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether the re-plan the pipeline reports from the apply job acts on the same resources, with the same actions, as the evaluated plan."
+        },
+        "scanner_reports": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether every scanner result comes from a report of the pinned scanner the server required, run on the plan the record evaluated."
+        },
+        "source_identity": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether the repository and the commit are those of the CI jobs the server verified held the stages' tokens."
+        },
+        "stage_completeness": {
+          "$ref": "#/$defs/PropertyResult",
+          "description": "Whether every required stage is present, and every required assertion has a result or is listed as not evaluated."
+        }
+      },
+      "required": [
+        "integrity",
+        "source_identity",
+        "approval_identity",
+        "bundle_signature",
+        "bundle_used",
+        "stage_completeness",
+        "plan_apply_match",
+        "check_after_deployment",
+        "deployment_coverage",
+        "exceptions",
+        "commit_review",
+        "reference_time",
+        "evaluator_binary",
+        "scanner_reports",
+        "policy_results",
+        "plan_age",
+        "apply_job_approval_order",
+        "received_plan_file",
+        "rendered_plan",
+        "pinned_plan",
+        "replan_resource_actions"
+      ],
+      "title": "Properties",
+      "type": "object"
+    },
+    "PropertyResult": {
+      "additionalProperties": false,
+      "description": "One property's state, a short name for why it is that state (null when there is nothing to name), and a plain sentence about what the verifier found (null when there is nothing to add).",
+      "properties": {
+        "detail": {
+          "anyOf": [
+            {
+              "maxLength": 3072,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A plain sentence about what the verifier found; null when there is nothing to add.",
+          "title": "Detail"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A short name for why the property is in its state, such as `run_statement`; null when there is nothing to name.",
+          "title": "Reason"
+        },
+        "state": {
+          "description": "What the verifier found for the property, such as `verified` or `could_not_decide`.",
+          "enum": [
+            "verified",
+            "failed",
+            "could_not_decide",
+            "not_assessed",
+            "not_performed",
+            "claimed_by_record"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "reason",
+        "detail"
+      ],
+      "title": "PropertyResult",
+      "type": "object"
+    },
+    "ReportMetadata": {
+      "additionalProperties": false,
+      "description": "The report's fixed values: the program that wrote it, and when, by its own clock. A result such as a stage still pending holds at that time.",
+      "properties": {
+        "verified_at": {
+          "description": "The time at which the verifier made the report, by its own clock.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Verified At",
+          "type": "string"
+        },
+        "verifier": {
+          "$ref": "#/$defs/Verifier",
+          "description": "The program that wrote the report."
+        }
+      },
+      "required": [
+        "verifier",
+        "verified_at"
+      ],
+      "title": "ReportMetadata",
+      "type": "object"
+    },
+    "ReportedRecord": {
+      "additionalProperties": false,
+      "description": "The record the report is about: its id, and the digest of its canonical JSON as the verifier read it.",
+      "properties": {
+        "digest": {
+          "description": "The digest of the record's canonical JSON as the verifier read it.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "uuid": {
+          "description": "The identifier of the record the report is about.",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+          "title": "Uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "uuid",
+        "digest"
+      ],
+      "title": "ReportedRecord",
+      "type": "object"
+    },
+    "ReportedReplacement": {
+      "additionalProperties": false,
+      "description": "What a re-issued run statement says it replaces, in the server's signed words: the digest of the statement it replaces and the id of the key that signed it, why the server re-issued it, and when, by the server's clock.",
+      "properties": {
+        "digest": {
+          "description": "The digest of the replaced run statement: the sha256 digest of its payload.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "key_id": {
+          "description": "The id of the key that signed the replaced run statement.",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+          "title": "Key Id",
+          "type": "string"
+        },
+        "reason": {
+          "const": "signing_key_revoked",
+          "description": "Why the server re-issued the run statement, such as `signing_key_revoked`.",
+          "title": "Reason",
+          "type": "string"
+        },
+        "reissued_at": {
+          "description": "When the server re-issued the statement, by the server's clock.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Reissued At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "digest",
+        "key_id",
+        "reason",
+        "reissued_at"
+      ],
+      "title": "ReportedReplacement",
+      "type": "object"
+    },
+    "ReportedRunEnd": {
+      "additionalProperties": false,
+      "description": "How the run ended, as its statement says: closed or abandoned, why, when by the server's clock, how many units the run was held to (0 for a run that held none, which accepted no record), how many results it required that no accepted record answered, how many expected stages accepted no record, how many documents its stages were to send beside their records the server never accepted, how many records it received and could not check, and the upload that exceeded the run's upload budget (its stage, unit, when the server received it and the digest of the bytes received; null when no upload did). The server refused that upload and every later upload of the run, and listed none of them. `latest_attempt_as_read` is the server's reading of the CI run's latest attempt, copied from the statement; null for a run that ended without one. `exceptions_approved_by_the_run_starter` is the run's setting for an exception approved by the person who started the run, as the settings the run statement signs give it; null for a run whose activity applies no served exception.",
+      "properties": {
+        "documents_never_accepted": {
+          "description": "How many documents the stages were to send beside their records that the server never accepted.",
+          "minimum": 0,
+          "title": "Documents Never Accepted",
+          "type": "integer"
+        },
+        "ended_at": {
+          "description": "When the run ended, by the server's clock.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Ended At",
+          "type": "string"
+        },
+        "ending": {
+          "description": "How the run ended: `closed` or `abandoned`.",
+          "enum": [
+            "closed",
+            "abandoned"
+          ],
+          "title": "Ending",
+          "type": "string"
+        },
+        "ending_reason": {
+          "description": "Why the run ended the way it did, as one of a fixed list of reasons, such as `completed` or `idle`.",
+          "enum": [
+            "completed",
+            "pipeline_succeeded",
+            "idle",
+            "too_old",
+            "bundle_key_revoked",
+            "attempt_superseded",
+            "environment_became_production"
+          ],
+          "title": "Ending Reason",
+          "type": "string"
+        },
+        "exceptions_approved_by_the_run_starter": {
+          "anyOf": [
+            {
+              "enum": [
+                "recorded",
+                "refused"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the run's settings say the server does with a served exception approved by the person who started the run: `recorded` or `refused`; null for a run whose activity applies no served exception.",
+          "title": "Exceptions Approved By The Run Starter"
+        },
+        "latest_attempt_as_read": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LatestAttemptAsRead"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How the server read the latest attempt of the run's CI run when it ended the run, copied from the statement; null for a run that ended without a reading."
+        },
+        "records_not_checked": {
+          "description": "How many records the server received and could not check.",
+          "minimum": 0,
+          "title": "Records Not Checked",
+          "type": "integer"
+        },
+        "stages_never_accepted": {
+          "description": "How many stages the run expected at which the server accepted no record.",
+          "minimum": 0,
+          "title": "Stages Never Accepted",
+          "type": "integer"
+        },
+        "unanswered_results": {
+          "description": "How many results the run required that no accepted record answered.",
+          "minimum": 0,
+          "title": "Unanswered Results",
+          "type": "integer"
+        },
+        "units": {
+          "description": "How many units the run was held to; 0 for a run that held none, which accepted no record.",
+          "minimum": 0,
+          "title": "Units",
+          "type": "integer"
+        },
+        "upload_budget_exceeded": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UploadBudgetExceeded"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The upload that went over the run's upload budget: its stage, its unit, when the server received it and the digest of the bytes received; null when no upload did. The server refused it and every later upload of the run."
+        }
+      },
+      "required": [
+        "ending",
+        "ending_reason",
+        "latest_attempt_as_read",
+        "ended_at",
+        "units",
+        "unanswered_results",
+        "stages_never_accepted",
+        "documents_never_accepted",
+        "records_not_checked",
+        "upload_budget_exceeded",
+        "exceptions_approved_by_the_run_starter"
+      ],
+      "title": "ReportedRunEnd",
+      "type": "object"
+    },
+    "RunSettings": {
+      "additionalProperties": false,
+      "description": "What the server held the run to.\n\nThe settings name the assertion bundle the server served, by the digest of its content and of its tarball. They name the scanner check mapping it served, by the digest of its descriptor, and the scanner pin, by its digest. They give, for each expected stage, the digest of the set of assertions the stage was required to evaluate. They list the assertions the server excluded, the stages the run expects, the groups of scanners it requires, and the vulnerability databases it served the run's scans with the age limit they are measured with. They give the enforcement mode of the stages before the deployment; every stage after the deployment enforces. They list the pipeline definitions the environment allowed when the run opened, sorted, each once. They say what the server does with an exception approved by the person who started the run, and name the image a scan run was opened to scan. They end with the digest of the environment's policy and the digest of the organization's list of machine users as it stood when the run opened (`machine_users_digest`). The policy and the list stay with the server, so a reader cannot recompute either digest.\n\nSome values may be null or empty:\n\n- the scanner check mapping's digest and the scanner pin's digest are null when the server served none, whether or not the run requires a scanner;\n- `vulnerability_databases` is empty when the server served none;\n- `vulnerability_database_age_limit` is null for a run that reads no vulnerability scan;\n- `allowed_pipeline_definitions` is an empty list, which allows none, when the environment allows none, and is always empty for an image build or an external image scan, which are of no environment;\n- `exceptions_approved_by_the_run_starter` is null exactly when the run's activity applies no served exception, as for an image build;\n- `scanned_image` is null exactly when the run is not an external image scan;\n- `current_units_record_digest` is null when no units file decided the current units, and for any run other than a runtime check.\n\n`required_assertion_digests` names every expected stage and no other, a stage the server required no assertion of by the digest of the empty set.\n\nWhat the settings name of vulnerability databases depends on the run's activity. An image build, which is of no environment, names the databases the server served its plan stage together with the age limit, set by the server's default or its build policy, and then the scanner pin the build ran its scans under. An image deploy downloads no database: it names the age limit, set by the server's default or the environment's policy, which its pre-deploy stage measures the accepted build's databases against, and its scanner groups are the environment's; the databases and the scanner pin are those of the accepted build's scans, which the statement signs in the unit's `accepted_build`. A change made with an infrastructure as code (IaC) tool names no database, and names the scanner pin whenever the Iltero CLI ran one of its scanners.",
+      "properties": {
+        "allowed_pipeline_definitions": {
+          "description": "The pipeline definitions the environment allowed when the run opened, sorted, each once; an empty list allows none, and the list is always empty for a run for no environment.",
+          "items": {
+            "$ref": "#/$defs/AllowedPipelineDefinition"
+          },
+          "maxItems": 256,
+          "title": "Allowed Pipeline Definitions",
+          "type": "array"
+        },
+        "applied_identities": {
+          "description": "The most recent applied identities document of each unit, recorded no later than the run opened, that a runtime check resolves what it reads against; each unit is one of the run's units. Empty for any other run.",
+          "items": {
+            "$ref": "#/$defs/AppliedIdentities"
+          },
+          "maxItems": 64,
+          "title": "Applied Identities",
+          "type": "array"
+        },
+        "bundle_content_digest": {
+          "description": "The content digest of the assertion bundle the server served the run: the digest of its manifest's `metadata.iltero`, the same however often the bundle is signed.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Bundle Content Digest",
+          "type": "string"
+        },
+        "bundle_tarball_digest": {
+          "description": "The digest of the signed tarball of the assertion bundle the server served the run, over the tarball's bytes.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Bundle Tarball Digest",
+          "type": "string"
+        },
+        "checks_enforced_in_advisory_mode": {
+          "description": "The ids of the checks that stop the pipeline even in advisory mode, sorted, each once: every check the run's activity always enforces, and any other the server enforces for the run; never one the run excludes.",
+          "items": {
+            "maxLength": 72,
+            "pattern": "^[A-Z][A-Z0-9_]*(\\.[A-Z][A-Z0-9_]*)+$",
+            "type": "string"
+          },
+          "maxItems": 1024,
+          "title": "Checks Enforced In Advisory Mode",
+          "type": "array"
+        },
+        "current_units_record_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The digest of the accepted record of a change run whose units file decided the units current when a runtime check opened: the current units are those that file listed, and the server does not confirm that the project has no others. Null when no units file decided them, and always null for any other run.",
+          "title": "Current Units Record Digest"
+        },
+        "enforcement_mode": {
+          "description": "The enforcement mode of the stages before the deployment: `enforcing`, a failed check stops the pipeline; `advisory`, it is only reported. Every stage after the deployment enforces.",
+          "enum": [
+            "enforcing",
+            "advisory"
+          ],
+          "title": "Enforcement Mode",
+          "type": "string"
+        },
+        "exceptions_approved_by_the_run_starter": {
+          "anyOf": [
+            {
+              "enum": [
+                "recorded",
+                "refused"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the server does with a served exception approved by the person who started the run, or by someone it could not tell apart from that person: `recorded`, it serves the exception and the verification report flags one the record relies on; `refused`, it serves none. Null exactly when the run's activity applies no served exception.",
+          "title": "Exceptions Approved By The Run Starter"
+        },
+        "excluded_assertions": {
+          "description": "The assertions the server excluded from the run, sorted by id, each once.",
+          "items": {
+            "$ref": "#/$defs/ExcludedAssertion"
+          },
+          "maxItems": 1024,
+          "title": "Excluded Assertions",
+          "type": "array"
+        },
+        "expected_cloud_accounts": {
+          "description": "The cloud accounts a runtime check's environment expects it to read, one entry for each cloud provider; empty for any other run.",
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "aws": "#/$defs/AwsAccounts"
+              },
+              "propertyName": "provider"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AwsAccounts"
+              }
+            ]
+          },
+          "maxItems": 16,
+          "title": "Expected Cloud Accounts",
+          "type": "array"
+        },
+        "expected_stages": {
+          "description": "The stages the run expects, in lifecycle order, each once.",
+          "items": {
+            "enum": [
+              "plan",
+              "pre_deploy",
+              "post_deploy",
+              "post_verify",
+              "runtime"
+            ],
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Expected Stages",
+          "type": "array"
+        },
+        "machine_users_digest": {
+          "description": "The digest of the organization's list of machine users as it stood when the run opened; the list itself stays with the server.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Machine Users Digest",
+          "type": "string"
+        },
+        "policy_digest": {
+          "description": "The digest of the environment's policy; the policy itself stays with the server, so a reader cannot recompute the digest.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Policy Digest",
+          "type": "string"
+        },
+        "required_assertion_digests": {
+          "additionalProperties": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "description": "For each expected stage and no other, the digest of the set of assertions the stage was required to evaluate; a stage required to evaluate none has the digest of the empty set.",
+          "maxProperties": 5,
+          "minProperties": 1,
+          "propertyNames": {
+            "enum": [
+              "plan",
+              "pre_deploy",
+              "post_deploy",
+              "post_verify",
+              "runtime"
+            ]
+          },
+          "title": "Required Assertion Digests",
+          "type": "object"
+        },
+        "scanned_image": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DeployedImageRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The image an external image scan run was opened to scan, which its record names as the image it scanned; null exactly for any other run."
+        },
+        "scanner_check_mapping_descriptor_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The digest of the descriptor of the scanner check mapping the server served the run; null when it served none.",
+          "title": "Scanner Check Mapping Descriptor Digest"
+        },
+        "scanner_pin_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The digest of the scanner pin the run was held to: the exact scanner versions, how the Iltero CLI runs each scanner, and the database publishers; null when the server served none.",
+          "title": "Scanner Pin Digest"
+        },
+        "scanner_requirements": {
+          "description": "The groups of scanners the run requires, where each group needs at least one of its scanners.",
+          "items": {
+            "$ref": "#/$defs/ScannerRequirement"
+          },
+          "maxItems": 16,
+          "title": "Scanner Requirements",
+          "type": "array"
+        },
+        "units_no_longer_current": {
+          "description": "The units the server holds an applied identities document for that are no longer current, because the units file that decided the current units does not list them; sorted, each once. Empty when no units file decided the current units, and for any run other than a runtime check.",
+          "items": {
+            "pattern": "^[a-z0-9_][a-z0-9_-]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Units No Longer Current",
+          "type": "array"
+        },
+        "vulnerability_database_age_limit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VulnerabilityDatabaseAgeLimit"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How many days old a vulnerability database may be, and where that limit came from. Null for a run that reads no vulnerability scan. For a run whose scans download their databases, as an image build's do, set exactly when the server served databases."
+        },
+        "vulnerability_databases": {
+          "description": "The vulnerability databases the server served the run's scans, sorted by scanner, then role, each scanner's role once; empty when it served none, and always empty for a run that downloads no database.",
+          "items": {
+            "$ref": "#/$defs/ServedVulnerabilityDatabase"
+          },
+          "maxItems": 3,
+          "title": "Vulnerability Databases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "bundle_content_digest",
+        "bundle_tarball_digest",
+        "scanner_check_mapping_descriptor_digest",
+        "scanner_pin_digest",
+        "required_assertion_digests",
+        "excluded_assertions",
+        "expected_stages",
+        "scanner_requirements",
+        "vulnerability_databases",
+        "vulnerability_database_age_limit",
+        "enforcement_mode",
+        "checks_enforced_in_advisory_mode",
+        "allowed_pipeline_definitions",
+        "exceptions_approved_by_the_run_starter",
+        "scanned_image",
+        "expected_cloud_accounts",
+        "applied_identities",
+        "current_units_record_digest",
+        "units_no_longer_current",
+        "policy_digest",
+        "machine_users_digest"
+      ],
+      "title": "RunSettings",
+      "type": "object"
+    },
+    "RunStatementFindings": {
+      "additionalProperties": false,
+      "description": "What the verifier found reading the run statement it was given with the record.\n\n`digest` is the statement's digest (the SHA-256 digest of its payload), `listed_as` how it lists the record and `run` how the run ended; all three are null when the statement did not verify, and `run` is null too for the statement of another run, whose ending is not that of the record's run. `problems` are why it does not verify (one reason the statement is refused, such as `signature_invalid`) or every way it does not hold for the record (every difference the comparison of the statement with the record finds but a refusal), `notes` what the comparison says that is not a problem, and `not_compared` the parts the statement signs that the record keeps no copy of, by stage in the order of the lifecycle, then part in the order `approvals`, `commit_review`, `served_exceptions`, `apply_job_details`, `ci_job_of_the_evaluation_inputs`, each once; empty when the statement did not verify. `replaces` is what a re-issued statement that verified replaces, and null for any other statement; a re-issue neither raises nor lowers the record's trust level. `settings` are what the server held the run to, as the statement signs them, only when the statement holds for the record (the trust level is `policy_enforced`); null otherwise, so a reader never takes a setting from a statement that does not hold for the record.",
+      "properties": {
+        "digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The run statement's digest, the sha256 digest of its payload; null when the statement did not verify.",
+          "title": "Digest"
+        },
+        "listed_as": {
+          "anyOf": [
+            {
+              "enum": [
+                "subject",
+                "counting_record",
+                "earlier_copy",
+                "conflicting_upload",
+                "refused",
+                "not_checked",
+                "not_listed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How the statement lists the record, such as `subject`, `refused` or `not_listed`; null when the statement did not verify.",
+          "title": "Listed As"
+        },
+        "not_compared": {
+          "description": "The parts the statement signs for a stage that could not be compared with the record, because the record keeps no copy of them or a kept evaluation input is not given or cannot be read; by stage in lifecycle order, then by part, each once. Empty when the statement did not verify.",
+          "items": {
+            "$ref": "#/$defs/PartNotCompared"
+          },
+          "maxItems": 25,
+          "title": "Not Compared",
+          "type": "array"
+        },
+        "notes": {
+          "description": "What the comparison of the statement with the record says that is not a problem.",
+          "items": {
+            "$ref": "#/$defs/StatementFinding"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "problems": {
+          "description": "Why the statement does not verify, as exactly one finding, or every way it does not hold for the record.",
+          "items": {
+            "$ref": "#/$defs/StatementFinding"
+          },
+          "title": "Problems",
+          "type": "array"
+        },
+        "replaces": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReportedReplacement"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What a re-issued statement that verified replaces; null for any other statement."
+        },
+        "run": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReportedRunEnd"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How the run ended, as the statement says; null when the statement did not verify or is the statement of another run."
+        },
+        "settings": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RunSettings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the server held the run to, as the statement signs it; set only when the statement holds for the record and the trust level is `policy_enforced`, null otherwise."
+        }
+      },
+      "required": [
+        "digest",
+        "listed_as",
+        "run",
+        "replaces",
+        "settings",
+        "problems",
+        "notes",
+        "not_compared"
+      ],
+      "title": "RunStatementFindings",
+      "type": "object"
+    },
+    "ScannerRequirement": {
+      "additionalProperties": false,
+      "description": "A group of scanners the run requires one of; a group of one requires that scanner. Each change type has its own rule for which scanners a group may name and for when a group is met, such as the one for a change made with an infrastructure as code (IaC) tool.",
+      "properties": {
+        "any_of": {
+          "description": "The scanners of one group, any one of which meets the requirement, sorted and each named once.",
+          "items": {
+            "enum": [
+              "checkov",
+              "prowler",
+              "trivy",
+              "grype"
+            ],
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Any Of",
+          "type": "array"
+        }
+      },
+      "required": [
+        "any_of"
+      ],
+      "title": "ScannerRequirement",
+      "type": "object"
+    },
+    "ServedVulnerabilityDatabase": {
+      "additionalProperties": false,
+      "description": "One vulnerability database the server served a run's scans.",
+      "properties": {
+        "built": {
+          "description": "When the database was built, in UTC.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Built",
+          "type": "string"
+        },
+        "database": {
+          "description": "The role of the database: `vulnerability_database`, or Trivy's `java_database`.",
+          "enum": [
+            "vulnerability_database",
+            "java_database"
+          ],
+          "title": "Database",
+          "type": "string"
+        },
+        "declared_by": {
+          "description": "Who chose where the database is downloaded from: `iltero`, or `organization` when the organization chose it, such as a mirror.",
+          "enum": [
+            "iltero",
+            "organization"
+          ],
+          "title": "Declared By",
+          "type": "string"
+        },
+        "digest": {
+          "description": "The SHA-256 digest of the database the Iltero CLI checks: for Trivy the database file itself, for Grype the archive it imports.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "published_at": {
+          "description": "Where the server saw the publisher publish a database with this digest: one of the locations the contract package lists for the scanner and database role.",
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Published At",
+          "type": "string"
+        },
+        "registry": {
+          "description": "Where the database is downloaded from; it holds no user information, query string or fragment.",
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Registry",
+          "type": "string"
+        },
+        "schema_version": {
+          "description": "The database's schema version as the scanner names it.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "size_bytes": {
+          "description": "The size in bytes of the database file or archive that the digest covers.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "tool": {
+          "description": "The scanner that matches against this database.",
+          "enum": [
+            "grype",
+            "trivy"
+          ],
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "database",
+        "declared_by",
+        "registry",
+        "published_at",
+        "digest",
+        "size_bytes",
+        "schema_version",
+        "built"
+      ],
+      "title": "ServedVulnerabilityDatabase",
+      "type": "object"
+    },
+    "Stage": {
+      "description": "Where in the change lifecycle an assertion is evaluated.",
+      "enum": [
+        "plan",
+        "pre_deploy",
+        "post_deploy",
+        "post_verify",
+        "runtime"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "StatementFinding": {
+      "additionalProperties": false,
+      "description": "One thing reading the run statement found: its reason code and a sentence.",
+      "properties": {
+        "reason": {
+          "description": "The reason code of the finding: why the run statement was refused, how it differs from the record, or a note from comparing them.",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "title": "Reason",
+          "type": "string"
+        },
+        "sentence": {
+          "description": "A plain sentence saying what was found.",
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Sentence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason",
+        "sentence"
+      ],
+      "title": "StatementFinding",
+      "type": "object"
+    },
+    "StatementTrustRoot": {
+      "additionalProperties": false,
+      "description": "The key that signed the run statement, the file of the trust set that lists it (`iltero`, the file the contract package ships, or `operator`, an operator's trust file the reader gave), the operator's name when an operator's file lists it (null otherwise), and the digest of the trust data the reader checked against: the digest of Iltero's file alone, or, with an operator's file too, the digest of the sorted list of the two files' digests.",
+      "properties": {
+        "key_id": {
+          "description": "The id of the key that signed the run statement.",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+          "title": "Key Id",
+          "type": "string"
+        },
+        "listed_in": {
+          "description": "The trust file that lists the key: `iltero`, the file the contract package ships; `operator`, an operator's trust file the reader gave.",
+          "enum": [
+            "iltero",
+            "operator"
+          ],
+          "title": "Listed In",
+          "type": "string"
+        },
+        "operator": {
+          "anyOf": [
+            {
+              "maxLength": 253,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The operator's name when an operator's trust file lists the key; null otherwise.",
+          "title": "Operator"
+        },
+        "trust_data_digest": {
+          "description": "The digest of the trust data the reader checked the key against.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Trust Data Digest",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key_id",
+        "listed_in",
+        "operator",
+        "trust_data_digest"
+      ],
+      "title": "StatementTrustRoot",
+      "type": "object"
+    },
+    "UploadBudgetExceeded": {
+      "additionalProperties": false,
+      "description": "The upload that exceeded the run's upload budget, the most uploads the server takes for one run before it refuses the rest: the stage and the unit its token named (null when the token named none), when the server received it, by the server's clock, and the digest of the bytes received.\n\nThis upload and every later upload of the run were refused, and none of them is listed: after it, the run statement's lists of refused records and refused uploads may be incomplete, while its lists of records not checked (the server received each such record within its budget), stages never accepted, documents never accepted and unanswered results stay complete.",
+      "properties": {
+        "received_at": {
+          "description": "When the server received the upload, by the server's clock.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Received At",
+          "type": "string"
+        },
+        "received_digest": {
+          "description": "The digest of the bytes the server received.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Received Digest",
+          "type": "string"
+        },
+        "stage": {
+          "description": "The stage whose token the upload that went over the budget came with.",
+          "enum": [
+            "plan",
+            "pre_deploy",
+            "post_deploy",
+            "post_verify",
+            "runtime"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9_][a-z0-9_-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The unit the upload's token named; null when the token named none.",
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "stage",
+        "unit",
+        "received_at",
+        "received_digest"
+      ],
+      "title": "UploadBudgetExceeded",
+      "type": "object"
+    },
+    "Verifier": {
+      "additionalProperties": false,
+      "description": "The program that wrote the report, and its version as the program reports it.",
+      "properties": {
+        "name": {
+          "const": "iltero",
+          "description": "Always `iltero`, the name of the program that wrote the report.",
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the program that wrote the report, as the program reports it.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "title": "Verifier",
+      "type": "object"
+    },
+    "VulnerabilityDatabaseAgeLimit": {
+      "additionalProperties": false,
+      "description": "How many days old a database may be, and where the limit came from: the server's default, its build policy or the environment's policy (`server_default`, `build_policy` or `environment_policy`); `policy_version` is the id of the policy version that set it, named exactly when a policy set it.",
+      "properties": {
+        "days": {
+          "description": "The most days old a vulnerability database may be; at least 1 and at most 30.",
+          "maximum": 30,
+          "minimum": 1,
+          "title": "Days",
+          "type": "integer"
+        },
+        "policy_version": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The id of the policy version that set the limit; null when the server's default set it.",
+          "title": "Policy Version"
+        },
+        "source": {
+          "description": "Where the limit came from: `server_default`, `build_policy` or `environment_policy`.",
+          "enum": [
+            "server_default",
+            "build_policy",
+            "environment_policy"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "days",
+        "source",
+        "policy_version"
+      ],
+      "title": "VulnerabilityDatabaseAgeLimit",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the VerificationReport document.\n\nWhat one verifier found about one record: the trust level it assigns the record, the key that signed the run statement that level rests on (null when no statement verified), what reading that statement found (null when none was given), the digest of the trust data each stage names (null for a stage that loaded its project's own assertions), and the properties.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "Always `iltero.com/v1`, the version of the document format.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "kind": {
+      "const": "VerificationReport",
+      "description": "Always `VerificationReport`, which tells this document apart from the other kinds.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/ReportMetadata",
+      "description": "The program that wrote the report and when."
+    },
+    "properties": {
+      "$ref": "#/$defs/Properties",
+      "description": "The verifier's result for each property it reports on."
+    },
+    "record": {
+      "$ref": "#/$defs/ReportedRecord",
+      "description": "The record the report is about."
+    },
+    "run_statement": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RunStatementFindings"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "What the verifier found reading the run statement it was given; null when none was given."
+    },
+    "stage_trust_data_digests": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "description": "For each stage of the record, the digest of the trust data the stage names: the signing keys it checked its assertion bundle against; null for a stage that loaded its project's own assertions.",
+      "maxProperties": 5,
+      "propertyNames": {
+        "$ref": "#/$defs/Stage"
+      },
+      "title": "Stage Trust Data Digests",
+      "type": "object"
+    },
+    "trust_level": {
+      "$ref": "#/$defs/AssignedTrustLevel",
+      "description": "The trust level the verifier assigns the record, and the reason for it."
+    },
+    "trust_root": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StatementTrustRoot"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "The key that signed the run statement the trust level rests on; null when no run statement was verified."
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "record",
+    "trust_level",
+    "trust_root",
+    "run_statement",
+    "stage_trust_data_digests",
+    "properties"
+  ],
+  "title": "VerificationReport",
+  "type": "object"
+}

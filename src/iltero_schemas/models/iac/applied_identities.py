@@ -128,11 +128,20 @@ class AppliedIdentities(StrictModel):
     by run id, is named. Such a record does not show that the apply succeeded."""
 
     unit: UnitName
+    """The unit the document is about."""
     digest: Digest
+    """The digest of the applied identities document's canonical JSON."""
     bound_by_run: Uuid
+    """The id of the tracked run that applied the change the document was read after."""
     bound_at: Timestamp
+    """The time at which the server recorded the document."""
     withheld_addresses: Annotated[list[Address], Field(max_length=MAX_RESOURCES)]
+    """The addresses of the unit's resources the server withheld from the runtime check because another stack claims
+    them, sorted, each once."""
     later_apply_without_a_document: Uuid | None
+    """The id of the most recent run that deployed the unit after the run that bound the document, and whose document
+    the server did not accept; null when there is none. A run deployed the unit when the server accepted a record of
+    its post-deploy or post-verify stage for the unit before the runtime check opened."""
 
     @model_validator(mode="after")
     def _sorted_once(self) -> AppliedIdentities:

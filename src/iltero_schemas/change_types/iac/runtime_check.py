@@ -42,7 +42,7 @@ from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.change_type import IAC_CHANGE_TYPE, IAC_RUNTIME_CHECK_ACTIVITY
 from iltero_schemas.models.common.checked_content import CheckedDeployedResources, checked_deployed_resources
 from iltero_schemas.models.common.cloud_accounts import MAX_CLOUD_PROVIDERS, AccountsRead, check_one_entry_per_provider
-from iltero_schemas.models.common.coverage import Truncated
+from iltero_schemas.models.common.coverage_parts import Truncated
 from iltero_schemas.models.common.fields import (
     NANOSECONDS_PER_SECOND,
     RUNNER_CLOCK_ALLOWANCE_SECONDS,
@@ -111,20 +111,35 @@ class IacRuntimeCheck(StrictModel):
     run was served, as the run statement signs it, which the record keeps in its evidence register. ``resolutions``
     counts the resources of the reading that resolve to the record's unit and lists the files that hold them, sorted by
     identity, and ``unresolved_resources_digest`` names the run's document of the resources that resolve to no unit,
-    also kept in the register. A run the tool opened was served no applied identities document, so it lists none and
+    also kept in the register. A local run was served no applied identities document, so it lists none and
     every resource it read is unresolved. ``drift_check`` is the pipeline's claim of what two refresh-only readings of
     the unit's deployed resources found, compared with the unit's current state, or null when the pipeline supplied none
     (never "no drift").
     """
 
     activity: Literal["iac_runtime_check"]
+    """Always ``iac_runtime_check``, which tells this body apart from the bodies of the other activities."""
     read_at: Timestamp | None
+    """The time the kept scanner report gives for its findings; null exactly when the reading is empty because the
+    scanner wrote no report."""
     reading_covers: Annotated[list[AccountsRead], Field(max_length=MAX_CLOUD_PROVIDERS)]
+    """The accounts and regions that the findings of the mapped checks name, not what the scanner was asked to read; one
+    entry for each cloud provider, sorted."""
     applied_identities: AppliedIdentitiesList
+    """The entry of each applied identities document the run was served, as the run statement signs it; empty in a local
+    run."""
     resolutions: RuntimeCheckResolutions
+    """The count of the reading's resources that resolve to the record's unit, with the files that hold them, sorted
+    by identity."""
     unresolved_resources_digest: Digest
+    """The digest of the run's document that lists the resources of the reading that resolve to no unit, which every
+    record of the run keeps."""
     drift_check: RuntimeDriftCheck | None
+    """The pipeline's claim of what two refresh-only readings of the unit's deployed resources found, compared with
+    the unit's current state; null when the pipeline supplied none, which never means no drift."""
     evaluations: RuntimeCheckEvaluations
+    """What the record says of the runtime check's evaluations, which are kept in numbered files beside it: who ran
+    them, a row for each check, how many there are, the files, and those that failed or could not be decided."""
 
 
 def _body(car: CAR) -> IacRuntimeCheck:

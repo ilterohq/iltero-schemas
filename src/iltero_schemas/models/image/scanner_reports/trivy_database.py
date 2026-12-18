@@ -56,10 +56,13 @@ class TrivyDatabaseMetadata(StrictModel):
     """The schema version and build time of one Trivy database, as a stage keeps them."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format; always ``iltero.com/v1``."""
     kind: Literal["TrivyDatabaseMetadata"]
+    """Always ``TrivyDatabaseMetadata``, which names this kind of document."""
     schema_version: int = Field(ge=1, le=MAX_SCHEMA_VERSION)
-    # When the database was built (``UpdatedAt``), in UTC.
+    """The schema version of the Trivy database, from the metadata file's ``Version``; at least 1."""
     built: Timestamp
+    """When the database was built, in UTC, from the metadata file's ``UpdatedAt``."""
 
 
 def kept_trivy_database_metadata(data: bytes) -> dict[str, Any]:

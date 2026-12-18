@@ -81,22 +81,37 @@ __all__ = ["IAC_CHANGE", "IacChange", "PlanRecord", "not_supported_by"]
 
 
 class PlanRecord(StrictModel):
-    """The plan the stage evaluated, by its fingerprints and by what the IaC tool said about it."""
+    """The plan the stage evaluated, by its digests and by what the infrastructure as code (IaC) tool said about
+    it."""
 
     digest: PlanDigest
+    """The plan's digest under its tool's rule, which leaves out how the plan was rendered: in a tracked run, a
+    hash-based message authentication code (HMAC-SHA256) made with the run's digest key; in a local run, the SHA-256
+    digest of the redacted plan."""
     digest_version: Identifier
+    """The version of the tool's rule that made the plan digest: a version of the rule made with the run's digest key
+    for a digest made that way, of the rule over the redacted plan for any other."""
     artifact_digest: Digest | None
+    """The digest of the saved plan file as the pipeline gave it; null when no saved plan file was provided."""
     artifact_digest_source: ArtifactDigestSource
-    # The saved plan file's name without its directories; a path is never written.
+    """Where the saved plan file's digest comes from: ``saved_plan``, a saved plan file was given; ``not_provided``,
+    none was."""
     artifact_file_name: FileName | None
+    """The saved plan file's name without its directories, never a path; null when no saved plan file was given."""
     context_digest: Digest
-    # The IaC tool that wrote the plan, which is the tool the whole record is about.
+    """The digest of what the plan stage observed of the plan, after redaction, which the stage counted its resources
+    from."""
     tool: IacTool
+    """The infrastructure as code (IaC) tool that wrote the plan, which is the tool the whole record is about."""
     format_version: Identifier
-    # What the tool's plan says; the not-reported marker stands where it does not say.
+    """The version of the plan file format, as the plan names it."""
     tool_version: Identifier | NotReported
+    """The version of the tool that wrote the plan, or the not-reported marker when the plan does not say."""
     complete: bool | NotReported
+    """Whether the tool says the plan is complete, or the not-reported marker when the tool's plan format has no such
+    flag."""
     applyable: bool | NotReported
+    """Whether the tool says the plan can be applied, or the not-reported marker when the plan does not say."""
 
     @model_validator(mode="after")
     def _a_saved_plan_names_its_digest_and_file(self) -> PlanRecord:
@@ -114,18 +129,26 @@ class IacChange(StrictModel):
     """The plan of one unit and, once applied, its deployment, the identities it left and the drift check after it."""
 
     activity: Literal["iac_change"]
-    # The change digest (``canonical.change_digest``), which an approval binds to.
+    """Always ``iac_change``, which tells this body apart from the bodies of the other activities."""
     digest: Digest
+    """The change digest: the digest of the change type, the unit, the environment and the plan, which an approval binds
+    to."""
     plan: PlanRecord
-    # Null until the post-deploy stage has reported.
+    """The plan the plan stage evaluated, by its digests and what the infrastructure as code (IaC) tool said about
+    it."""
     deployment: Deployment | None
-    # Null until the post-deploy stage has read the unit's state, and null when the state after the apply was not read.
+    """What the pipeline reports it applied, held to the evaluated plan; set exactly when the post-deploy stage has
+    reported, null before."""
     identity: IdentityRecord | None
-    # Null until the post-verify stage has read the deployed resources back.
+    """The identities of the resources the apply left, read from the state file after the apply; set exactly when the
+    post-deploy stage has reported and the state after the apply was read, null otherwise."""
     drift_check: DriftCheck | None
-    # The re-plan check the apply job made (``models.iac.replan_check``): null until the pre-deploy stage has
-    # reported, and null when the run plans and applies in one job (``change_types.iac.replan``).
+    """What reading the deployed resources back after the deployment found; set exactly when the post-verify stage has
+    reported, null before."""
     replan_check: Replan | None
+    """The re-plan check the apply job made, a comparison of a new plan with the evaluated one or the ``not_compared``
+    marker; set once the pre-deploy stage has reported in a run that applies in a later job than it plans, null when the
+    run plans and applies in one job."""
 
     @model_validator(mode="after")
     def _deployed_from_the_plan(self) -> IacChange:

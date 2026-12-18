@@ -169,8 +169,8 @@ PUBLISHED = {
     "ScannerReport.scanner_digest",
     # The run details of an image build's vulnerability scan, the vulnerability database it matched against, and the
     # scanner pin it ran under.
-    "ScannerRunDetails[Literal['grype', 'trivy']].configuration_digest",
-    "ScannerRunDetails[Literal['grype', 'trivy']].scanner_digest",
+    "ImageScannerRunDetails.configuration_digest",
+    "ImageScannerRunDetails.scanner_digest",
     "VulnerabilityDatabase.digest",
     "VulnerabilityScans.scanner_pin_digest",
     "Scanners.scanner_pin_digest",

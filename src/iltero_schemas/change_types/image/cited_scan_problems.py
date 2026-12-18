@@ -35,8 +35,9 @@ from iltero_schemas.models.image.vulnerability_findings_input import accepted_im
 
 if TYPE_CHECKING:
     from iltero_schemas.change_types.image.deploy import ImageDeploy
-    from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.common.record_files import EvidenceRef
     from iltero_schemas.models.image.cited_scans import CitedFile, CitedScan
 
 __all__ = ["OTHER_DEPLOY_FINDINGS_PART", "cited_scan_problems", "cited_tool_scans"]

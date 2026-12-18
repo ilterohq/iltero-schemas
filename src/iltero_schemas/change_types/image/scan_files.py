@@ -42,8 +42,9 @@ from iltero_schemas.models.image.vulnerability_scans import (
 from iltero_schemas.redaction.common.policy import RedactionPolicy, policy_from_document
 
 if TYPE_CHECKING:
-    from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.common.record_files import EvidenceRef
 
 __all__ = [
     "NOT_GIVEN",

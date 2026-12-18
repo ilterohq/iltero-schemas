@@ -99,34 +99,44 @@ class ImagePlatform(StrictModel):
     architecture's variant when it names one (``linux``, ``arm64``, ``v8``)."""
 
     os: Text
+    """The operating system the image's configuration names, such as ``linux``."""
     architecture: Text
+    """The processor architecture the image's configuration names, such as ``arm64``."""
     variant: Text | None
+    """The architecture's variant, such as ``v8``; null when the configuration names none."""
 
 
 class KeptFinding(StrictModel):
     """One vulnerability a scanner found in one package, as a kept report holds it."""
 
-    # The scanner's id for the vulnerability, and the other ids it names for the same one (aliases), sorted, each once.
     vulnerability_id: Text
+    """The scanner's own id for the vulnerability."""
     related_ids: Annotated[list[Text], Field(max_length=MAX_RELATED_IDS)]
-    # The scanner's word for the kind of package (Trivy's result type, such as ``alpine`` or ``jar``; Grype's package
-    # type, such as ``apk`` or ``java-archive``), and the package's name.
+    """The other ids the scanner gives the same vulnerability (Grype's related vulnerabilities, Trivy's vendor ids);
+    sorted, each once, and empty when it names none."""
     package_type: Text
+    """The scanner's word for the kind of package: Trivy's result type, such as ``alpine`` or ``jar``, or Grype's
+    package type, such as ``apk`` or ``java-archive``."""
     package_name: Text
-    # The package URL without its qualifiers, which can name an internal registry; null when the scanner wrote none.
+    """The name of the package the vulnerability was found in."""
     package_url: LongText | None
+    """The package URL of the package without its qualifiers, which can name an internal registry, its subpath kept;
+    null when the scanner wrote none."""
     installed_version: TextOrEmpty
-    # The versions the scanner says fix it, sorted, each once; empty when it names none.
+    """The version of the package that is installed in the image; empty when the scanner wrote none."""
     fixed_versions: Annotated[list[Text], Field(max_length=MAX_FIXED_VERSIONS)]
-    # The scanner's own words for whether a fix exists and for the severity, either empty when the scanner wrote it so,
-    # and where the severity came from.
+    """The versions the scanner says fix the vulnerability; sorted, each once, and empty when it names none."""
     tool_status: TextOrEmpty
+    """The scanner's own word for whether a fix exists; empty when the scanner wrote none."""
     tool_severity: TextOrEmpty
+    """The severity as the scanner wrote it; empty when the scanner wrote none."""
     severity_source: Text | None
-    # Where in the image the scanner found the package, sorted, each once: Grype's location paths; for Trivy, the
-    # package's path, or the result's target for a language's package with no path of its own. Empty when the scanner
-    # names no place of its own, as for a package of the operating system in a Trivy report.
+    """Where the scanner says the severity came from (Grype's vulnerability namespace, Trivy's severity source); null
+    when it names no source."""
     locations: Annotated[list[LongText], Field(max_length=MAX_LOCATIONS)]
+    """Where in the image the scanner found the package, sorted, each once: Grype's location paths; for Trivy, the
+    package's path, or the result's target for a language's package with no path of its own. Empty when the scanner
+    names no place of its own, as for a package of the operating system in a Trivy report."""
 
     @model_validator(mode="after")
     def _sorted(self) -> KeptFinding:

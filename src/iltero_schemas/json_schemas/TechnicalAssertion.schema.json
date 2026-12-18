@@ -1,0 +1,370 @@
+{
+  "$defs": {
+    "Evidence": {
+      "additionalProperties": false,
+      "description": "The stages whose scanner results may observe an assertion that has no condition of its own.",
+      "properties": {
+        "stages": {
+          "description": "The stages whose scanner results may observe the assertion, `plan` or `runtime`, in lifecycle order, each once.",
+          "items": {
+            "$ref": "#/$defs/Stage"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Stages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stages"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "KindSelector": {
+      "additionalProperties": false,
+      "description": "Resources of one provider, by neutral kinds: names for what a resource is, whichever tool declared it, from the closed list the contract keeps for that provider.",
+      "properties": {
+        "kinds": {
+          "description": "The neutral resource kinds of the provider that the selector picks, such as s3_bucket, each named once.",
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "type": "string"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Kinds",
+          "type": "array"
+        },
+        "provider": {
+          "description": "The short name of the provider whose resources the selector picks, such as `aws`; one whose resource kinds the contract lists.",
+          "maxLength": 32,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "kinds"
+      ],
+      "title": "KindSelector",
+      "type": "object"
+    },
+    "Metadata": {
+      "additionalProperties": false,
+      "description": "The assertion's identity, and the text a person reads about it.",
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What is true of a subject that meets the assertion, in full, at most 1,000 characters; left out when there is none, never null. Required when `assert` is null, since it is then the only statement of what the scanner checks decide. The compiler ignores it, so it changes neither the parsed assertion nor its source digest.",
+          "title": "Description"
+        },
+        "id": {
+          "description": "The assertion's id: upper-case segments of letters, digits and underscores joined by dots, such as `ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED`; at most 72 characters.",
+          "maxLength": 72,
+          "pattern": "^[A-Z][A-Z0-9_]*(\\.[A-Z][A-Z0-9_]*)+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "remediation": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "What a person does to make a failing subject meet the assertion, at most 300 characters; left out when there is none, never null. The compiler ignores it, so it changes neither the parsed assertion nor its source digest.",
+          "title": "Remediation"
+        },
+        "title": {
+          "description": "A short title a person reads for the assertion, at most 200 characters.",
+          "maxLength": 200,
+          "title": "Title",
+          "type": "string"
+        },
+        "version": {
+          "description": "The assertion's version, three numbers separated by dots, such as `1.0.0`.",
+          "maxLength": 18,
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "title"
+      ],
+      "title": "Metadata",
+      "type": "object"
+    },
+    "ProcessTarget": {
+      "additionalProperties": false,
+      "description": "A process assertion's target: the change, the deployment, the assurance history or the built artifact.\n\nA change or deployment target may name `resources`, by kinds so it holds for every tool: it is then in scope only when the change touches a resource one of its selectors picks.",
+      "properties": {
+        "kind": {
+          "description": "What the assertion is about: `change`, the change; `deployment`, the deployment; `assurance`, the assurance history; `artifact`, the built artifact.",
+          "enum": [
+            "change",
+            "deployment",
+            "assurance",
+            "artifact"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "resources": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/KindSelector"
+              },
+              "maxItems": 16,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Selectors that limit a `change` or `deployment` target, in an assertion about an `iac_change` at the `pre_deploy` or `post_deploy` stage, to changes touching a resource they pick; null puts every change in scope.",
+          "title": "Resources"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "ProcessTarget",
+      "type": "object"
+    },
+    "ResourceTarget": {
+      "additionalProperties": false,
+      "description": "A state assertion's target: the resources its one tool selector picks, whose values are that tool's own.",
+      "properties": {
+        "kind": {
+          "const": "resource",
+          "description": "Always `resource`, which tells a state assertion's target, the resources it is about, apart from a process assertion's.",
+          "title": "Kind",
+          "type": "string"
+        },
+        "resources": {
+          "description": "The one tool selector that picks the resources the assertion is about.",
+          "items": {
+            "$ref": "#/$defs/ToolSelector"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "title": "Resources",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "resources"
+      ],
+      "title": "ResourceTarget",
+      "type": "object"
+    },
+    "Spec": {
+      "additionalProperties": false,
+      "description": "What is checked, when, and about what.\n\nAn assertion with a condition (`assert`) names the one stage it is evaluated at. One with `assert: null` is observed by scanners: it names, in `evidence`, the stages whose scanner results may observe it, and no `stage`. Only a resource can be observed that way.",
+      "properties": {
+        "assert": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The condition the assertion checks, written in the assertion language; always written, and null for an assertion observed only by scanners.",
+          "title": "Assert"
+        },
+        "change_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "iac_change",
+                "image_release"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The change type the assertion is about, `iac_change` or `image_release`, or null for an assertion about any change, which may declare any stage and target some change type allows.",
+          "title": "Change Type"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Evidence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The stages whose scanner results may observe the assertion; given exactly when `assert` is null."
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The one stage the assertion is evaluated at; left out exactly when `assert` is null."
+        },
+        "target": {
+          "description": "What the assertion is about: resources, for a state assertion, or a change, a deployment, the assurance history or a built artifact, for a process assertion.",
+          "discriminator": {
+            "mapping": {
+              "artifact": "#/$defs/ProcessTarget",
+              "assurance": "#/$defs/ProcessTarget",
+              "change": "#/$defs/ProcessTarget",
+              "deployment": "#/$defs/ProcessTarget",
+              "resource": "#/$defs/ResourceTarget"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ResourceTarget"
+            },
+            {
+              "$ref": "#/$defs/ProcessTarget"
+            }
+          ],
+          "title": "Target"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "A condition, written in the assertion language, that decides where the assertion applies; null or left out when it applies everywhere its target is in scope.",
+          "title": "When"
+        }
+      },
+      "required": [
+        "change_type",
+        "target",
+        "assert"
+      ],
+      "title": "Spec",
+      "type": "object"
+    },
+    "Stage": {
+      "description": "Where in the change lifecycle an assertion is evaluated.",
+      "enum": [
+        "plan",
+        "pre_deploy",
+        "post_deploy",
+        "post_verify",
+        "runtime"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "ToolSelector": {
+      "additionalProperties": false,
+      "description": "Resources of the named types, from one provider, as one infrastructure as code (IaC) tool names them.\n\nThe one place a target names a tool's own types: for an assertion that reads that tool's attributes. Each tool spells types its own way, so a type is checked against the rule of the tool named.",
+      "properties": {
+        "provider": {
+          "description": "The short name of the provider the resources belong to, such as `aws`.",
+          "maxLength": 32,
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "title": "Provider",
+          "type": "string"
+        },
+        "resource_types": {
+          "description": "The resource types the selector picks, spelled as the tool spells them, such as `aws_s3_bucket`, each named once.",
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Resource Types",
+          "type": "array"
+        },
+        "tool": {
+          "const": "terraform",
+          "description": "The infrastructure as code (IaC) tool whose own resource type names the selector uses, such as `terraform`.",
+          "title": "Tool",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool",
+        "provider",
+        "resource_types"
+      ],
+      "title": "ToolSelector",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the TechnicalAssertion document.\n\nThe document an author writes; `registry` fields are never accepted from an author.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "Always `iltero.com/v1`, the version of the document format.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "kind": {
+      "const": "TechnicalAssertion",
+      "description": "Always `TechnicalAssertion`, which tells this document apart from the contract's other documents.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "metadata": {
+      "$ref": "#/$defs/Metadata",
+      "description": "The assertion's identity and the text a person reads about it."
+    },
+    "spec": {
+      "$ref": "#/$defs/Spec",
+      "description": "What is checked, when and about what."
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "title": "TechnicalAssertion",
+  "type": "object"
+}

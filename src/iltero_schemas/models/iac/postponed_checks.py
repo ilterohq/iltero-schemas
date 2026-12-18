@@ -83,10 +83,15 @@ class PostponedCheck(StrictModel):
     """One plan-stage check postponed until after the deployment."""
 
     assertion: AssertionRef
+    """The assertion whose check is postponed, by its id, version and document digest."""
     subject_key: Digest
-    # The path the condition could not settle, as the condition names it (``resource.after.storage_encrypted``).
+    """The key of the subject the check is about: the digest of the subject's kind and its local identity."""
     path: Annotated[str, Field(pattern=r"^resource\.after\.[A-Za-z0-9_.-]+$", max_length=MAX_PATH_LENGTH)]
+    """The path of the value the assertion's condition could not settle at plan, as the condition names it, such as
+    ``resource.after.storage_encrypted``."""
     plan_digest: PlanDigest
+    """The digest of the plan the check was evaluated over at the plan stage; the post-verify evaluation that settles
+    the check names the same plan."""
 
     @property
     def key(self) -> CheckKey:

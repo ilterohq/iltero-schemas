@@ -9,7 +9,7 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.change_types.common.evidence import given_file_digest
-from iltero_schemas.models.common.car import EvidenceRef, EvidenceSource
+from iltero_schemas.models.common.record_files import EvidenceRef, EvidenceSource
 from tests.records import RECORD
 
 GIVEN = "sha256:" + "1" * 64

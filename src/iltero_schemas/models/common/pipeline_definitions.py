@@ -40,9 +40,14 @@ class PipelineDefinition(StrictModel):
     repository's root, the Git reference it was read at (null when the job pinned it to a commit), and its commit."""
 
     repository: Identifier
+    """The repository that holds the pipeline file, by the name the CI (continuous integration) system's identity
+    token gives it."""
     path: ProjectPath
+    """The path of the pipeline file from the repository's root."""
     ref: Identifier | None
+    """The Git reference, such as a branch or tag, the file was read at; null when the job pinned it to a commit."""
     commit: Commit
+    """The id of the commit the file was read at."""
 
 
 class AllowedPipelineDefinition(StrictModel):
@@ -50,9 +55,13 @@ class AllowedPipelineDefinition(StrictModel):
     reference or a commit."""
 
     repository: Identifier
+    """The repository that holds the allowed pipeline file, by the name the CI system's identity token gives it."""
     path: ProjectPath
+    """The path of the allowed pipeline file from the repository's root."""
     ref: Identifier | None
+    """The Git reference the file is allowed at; null when the entry names a commit instead."""
     commit: Commit | None
+    """The commit the file is allowed at; null when the entry names a Git reference instead."""
 
     @model_validator(mode="after")
     def _one_ref_or_commit(self) -> AllowedPipelineDefinition:

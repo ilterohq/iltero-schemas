@@ -56,6 +56,8 @@ write is reported.
 A changed runtime changes ``RUNTIME.digest``; review the diff of the vectors
 as carefully as the code.
 
+JSON Schema files: the schema of each document kind a model reads, under ``json_schemas`` (``schema_files``).
+
 Usage: python scripts/refresh_vectors.py [--check]
 """
 
@@ -111,6 +113,7 @@ from iltero_schemas.models.iac.runtime_resolution_files import RuntimeResolution
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.models.iac.scanner_check_mapping_descriptor import ScannerCheckMappingDescriptor
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
+from iltero_schemas.schema_files import SCHEMA_FOLDER, schema_files
 from iltero_schemas.statement import read_envelope, read_run_statement
 from iltero_schemas.vectors.policy_result_cases import (
     difference_cases,
@@ -440,7 +443,8 @@ def main(argv: list[str]) -> int:
     expected.update(vulnerability_exception_vectors())
     expected.update(policy_result_vectors())
     expected[ASSERTION_APPLICABILITY_VECTORS / "cases.json"] = _dump(assertion_applicability_cases())
-    unwritten = unwritten_digests(VECTORS, expected)
+    expected.update({SCHEMA_FOLDER / name: data for name, data in schema_files().items()})
+    unwritten = unwritten_digests(VECTORS, expected) + sorted(set(SCHEMA_FOLDER.glob("*")) - set(expected))
     for path in unwritten:
         print(f"not written by this script: {path.relative_to(ROOT)}", file=sys.stderr)
     stale = [path for path, data in expected.items() if not path.exists() or path.read_bytes() != data]

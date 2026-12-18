@@ -6,7 +6,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from iltero_schemas.models.common.car import EvidenceRef
+    from iltero_schemas.models.common.record_files import EvidenceRef
 
 __all__ = ["JSON_MEDIA_TYPE", "given_file_digest"]
 

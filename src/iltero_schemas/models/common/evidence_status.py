@@ -142,8 +142,13 @@ class GapReason(StrictModel):
     """
 
     reason: GapReasonValue
+    """Why the evidence has a gap, as one of a fixed list of reason codes, such as ``state_not_read`` or
+    ``plan_not_complete``."""
     stage: StageValue | None
+    """The stage the reason holds for: the stage it came from, or the stage that did not report. Null in a stage's own
+    status, and for a reason that holds for the record as a whole."""
     detail: Annotated[str, Field(min_length=1, max_length=DETAIL_MAX_LENGTH), AfterValidator(plain_text)]
+    """A short plain sentence saying what was found for the reason, such as how many checks were not evaluated."""
 
 
 def _gap_order(gap: GapReason) -> int:
@@ -162,7 +167,11 @@ class EvidenceStatus(StrictModel):
     its error count."""
 
     value: Literal["whole", "has_gaps"]
+    """Whether the evidence behind the verdict is ``whole`` or ``has_gaps``; it has gaps exactly when at least one
+    reason is listed."""
     reasons: Annotated[list[GapReason], Field(max_length=MAX_GAP_REASONS)]
+    """Every reason the evidence has gaps, in a fixed order of reasons with the leading one first, each once for each
+    stage it holds for; empty when the evidence is whole."""
 
     @model_validator(mode="after")
     def _one_meaning(self) -> EvidenceStatus:

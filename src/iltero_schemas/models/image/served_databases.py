@@ -73,12 +73,15 @@ ROLE_WORDS: Mapping[str, str] = MappingProxyType(
 
 class VulnerabilityDatabaseAgeLimit(StrictModel):
     """How many days old a database may be, and where the limit came from: the server's default, its build policy or
-    the environment's policy (``setting_sources.SettingSource``); ``policy_version`` is the id of the policy version
-    that set it, named exactly when a policy set it."""
+    the environment's policy (``server_default``, ``build_policy`` or ``environment_policy``); ``policy_version`` is the
+    id of the policy version that set it, named exactly when a policy set it."""
 
     days: Annotated[int, Field(ge=1, le=MAX_VULNERABILITY_DATABASE_AGE_LIMIT_DAYS)]
+    """The most days old a vulnerability database may be; at least 1 and at most 30."""
     source: SettingSource
+    """Where the limit came from: ``server_default``, ``build_policy`` or ``environment_policy``."""
     policy_version: Identifier | None
+    """The id of the policy version that set the limit; null when the server's default set it."""
 
     @model_validator(mode="after")
     def _names_its_policy(self) -> VulnerabilityDatabaseAgeLimit:
@@ -94,21 +97,26 @@ class ServedVulnerabilityDatabase(StrictModel):
     """One vulnerability database the server served a run's scans."""
 
     tool: ImageScannerTool
+    """The scanner that matches against this database."""
     database: DatabaseRole
-    # Who chose where the database is downloaded from: Iltero, or the organization, which may choose a mirror.
+    """The role of the database: ``vulnerability_database``, or Trivy's ``java_database``."""
     declared_by: DatabaseDeclaredBy
-    # Where the database is downloaded from.
+    """Who chose where the database is downloaded from: ``iltero``, or ``organization`` when the organization chose it,
+    such as a mirror."""
     registry: Address
-    # Where the server saw the publisher publish a database with this digest: one of the publisher's locations
-    # (``DATABASE_PUBLISHERS``). A ``registry`` other than that location's download base is a mirror the organization
-    # declared (``declared_by``).
+    """Where the database is downloaded from; it holds no user information, query string or fragment."""
     published_at: Address
-    # The SHA-256 and size of the database the Iltero CLI checks: for Trivy the database file itself, for Grype the
-    # archive it imports.
+    """Where the server saw the publisher publish a database with this digest: one of the locations the contract package
+    lists for the scanner and database role."""
     digest: Digest
+    """The SHA-256 digest of the database the Iltero CLI checks: for Trivy the database file itself, for Grype the
+    archive it imports."""
     size_bytes: Count
+    """The size in bytes of the database file or archive that the digest covers."""
     schema_version: Identifier
+    """The database's schema version as the scanner names it."""
     built: Timestamp
+    """When the database was built, in UTC."""
 
     @model_validator(mode="after")
     def _role_of_its_scanner(self) -> ServedVulnerabilityDatabase:

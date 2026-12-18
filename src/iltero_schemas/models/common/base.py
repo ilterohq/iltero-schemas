@@ -24,7 +24,9 @@ class StrictModel(BaseModel):
     """The base of every document model: unknown fields are refused, values are immutable and read without coercion."""
 
     # A refusal names the field and the rule, never the value it refused.
-    model_config = ConfigDict(extra="forbid", frozen=True, strict=True, hide_input_in_errors=True)
+    model_config = ConfigDict(
+        extra="forbid", frozen=True, strict=True, hide_input_in_errors=True, use_attribute_docstrings=True
+    )
 
 
 # The one coercion: an enum is read from its string value.

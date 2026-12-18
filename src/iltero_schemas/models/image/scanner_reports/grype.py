@@ -120,27 +120,37 @@ MAX_UNKNOWN_SETTINGS = 256
 
 
 class GrypeDistribution(StrictModel):
-    """The distribution Grype detected: its name and version, empty when it detected none, and the distributions it
-    says this one is like (``ID_LIKE``), null when it detected none."""
+    """The distribution Grype detected: its name and version, empty when it detected none, and the distributions it says
+    this one is like (its report's ``idLike`` list), null when Grype gave no such list."""
 
     name: TextOrEmpty
+    """The name of the distribution Grype detected; empty when it detected none."""
     version: TextOrEmpty
+    """The version of the distribution Grype detected; empty when it detected none."""
     id_like: Annotated[list[Text], Field(max_length=MAX_LIKE_DISTRIBUTIONS)] | None
+    """The names of the distributions Grype says this one is like, from its report's ``idLike`` list, sorted, each
+    once; null when Grype gave no such list."""
 
 
 class GrypeAlert(StrictModel):
     """One kind of alert Grype gave, with the distribution it names; a report lists each once, without its packages."""
 
     type: AlertKind
+    """The kind of alert: always ``distro-eol``, a warning that the distribution is past its end of life; a report with
+    another kind is refused."""
     name: TextOrEmpty
+    """The name of the distribution the alert is about."""
     version: TextOrEmpty
+    """The version of the distribution the alert is about."""
 
 
 class GrypeProvider(StrictModel):
     """One provider whose data the database holds, and when the database's build captured that data, in UTC."""
 
     name: Text
+    """The name of the provider whose vulnerability data the database holds."""
     captured: Timestamp
+    """When the database's build captured this provider's data, in UTC."""
 
 
 class GrypeDatabase(StrictModel):
@@ -151,10 +161,16 @@ class GrypeDatabase(StrictModel):
     names only one."""
 
     schema_version: Text
+    """The schema version of the vulnerability database, as Grype's status names it."""
     built: Timestamp
+    """When the database was built, in UTC."""
     valid: Literal[True]
+    """Always true: Grype found the database valid, and a report that names a database Grype did not find valid is
+    refused."""
     loaded_from: Text
+    """Where Grype says the database was loaded from, such as ``manual import`` for one imported from an archive."""
     providers: Annotated[list[GrypeProvider], Field(max_length=MAX_PROVIDERS)]
+    """The providers whose data the database holds, sorted by name, each once."""
 
     @model_validator(mode="after")
     def _sorted(self) -> GrypeDatabase:
@@ -167,34 +183,51 @@ class GrypeSuppressedFinding(StrictModel):
     """A finding an ignore rule hid, with the rules Grype says it matched, as Grype wrote them."""
 
     finding: KeptFinding
+    """The finding that an ignore rule hid."""
     applied_ignore_rules: Annotated[list[BoundedObject], Field(min_length=1, max_length=MAX_APPLIED_IGNORE_RULES)]
+    """The ignore rules Grype says matched the finding, as Grype wrote them; at least one."""
 
 
 class GrypeReport(StrictModel):
     """A Grype report of one platform image, as a stage keeps it."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format; always ``iltero.com/v1``."""
     kind: Literal["ImageScannerReport"]
+    """Always ``ImageScannerReport``, which names this kind of document."""
     tool: Literal["grype"]
+    """Always ``grype``, the scanner that wrote the report."""
     tool_version: Text
-    # When Grype says it wrote the report, in UTC.
+    """The version of Grype that wrote the report."""
     report_time: Timestamp
-    # The manifest Grype read, as Grype embedded it (base64 of its bytes), and its digest; the digest of the image's
-    # configuration the manifest names, and the platform the configuration names.
+    """When Grype says it wrote the report, in UTC."""
     manifest: Annotated[str, Field(min_length=1, max_length=MAX_EMBEDDED_MANIFEST_LENGTH)]
+    """The image manifest Grype read, as Grype embedded it (base64 of its bytes)."""
     manifest_digest: Digest
+    """The digest of the image manifest Grype read."""
     configuration_digest: Digest
+    """The digest of the image configuration that the manifest names."""
     platform: ImagePlatform
+    """The platform the image's configuration names."""
     distribution: GrypeDistribution
+    """The distribution Grype detected in the image."""
     alerts: Annotated[list[GrypeAlert], Field(max_length=MAX_ALERTS)]
+    """The distinct alerts Grype gave, without the packages they were about; each once, in the order of their canonical
+    JSON."""
     database: GrypeDatabase
-    # The settings Grype ran with that a kept report holds, in Grype's spelling, and the names of those it does not
-    # know, sorted (``grype_configuration``).
+    """The vulnerability database Grype matched against."""
     configuration: BoundedObject
+    """The values of the settings Grype ran with that can change what it matches, reports, hides or reads, such as
+    ``only-fixed``, ``ignore``, ``vex-documents`` and ``from``, in Grype's spelling, as the report's configuration
+    gives them. Settings that change none of these, such as how Grype prints or where it keeps its database, are
+    not kept."""
     unknown_configuration_keys: Annotated[list[Text], Field(max_length=MAX_UNKNOWN_SETTINGS)]
-    # Each in the order of its canonical JSON.
+    """The names of the settings in the report's configuration that the contract package does not know; sorted, each
+    once."""
     findings: Annotated[list[KeptFinding], Field(max_length=MAX_FINDINGS)]
+    """The vulnerabilities Grype found, each in one package, in the order of their canonical JSON."""
     suppressed_findings: Annotated[list[GrypeSuppressedFinding], Field(max_length=MAX_FINDINGS)]
+    """The findings an ignore rule hid, each with the rules that hid it, in the order of their canonical JSON."""
 
     @model_validator(mode="after")
     def _consistent(self) -> GrypeReport:

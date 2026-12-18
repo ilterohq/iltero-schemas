@@ -106,7 +106,10 @@ class RuntimeResolution(StrictModel):
     configuration it is the identifier of."""
 
     identity: ReadIdentity
+    """The cloud identity of the resource that was read: its provider, identifier scheme and value."""
     resolution: MatchedByIdentifier
+    """How the cloud identity matched the unit: the tool, unit and address of the configuration resource it is the
+    identifier of, the run that bound it, and when the server recorded the binding."""
 
 
 @dataclass(frozen=True)

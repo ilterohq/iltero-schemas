@@ -10,7 +10,8 @@ from importlib import resources
 
 from iltero_schemas.canonical import digest
 from iltero_schemas.display.complete import completeness_problems, result_in_words
-from iltero_schemas.models.common.display_words import DisplayWords, Text
+from iltero_schemas.models.common.display_text import Text
+from iltero_schemas.models.common.display_words import DisplayWords
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.models.common.verification_states import VerificationState
 

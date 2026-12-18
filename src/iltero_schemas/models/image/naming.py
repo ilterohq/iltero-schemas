@@ -239,11 +239,14 @@ def check_platform_name(name: str) -> str:
 
 
 class PlatformOfImage(StrictModel):
-    """The platform an image index names for one platform image: ``os/architecture``, with the variant after a third
-    ``/`` when the index names one (``linux/arm/v7``). Null when the index names no platform for it."""
+    """One platform image an image index lists: its digest, and the platform the index names for it, as
+    ``os/architecture`` with the variant after a third ``/`` when there is one (``linux/arm/v7``)."""
 
     digest: Digest
+    """The digest of one platform image the image index lists."""
     platform: Annotated[str, Field(min_length=1), AfterValidator(check_platform_name)] | None
+    """The platform the image index names for the platform image, as ``os/architecture`` with the variant after a third
+    slash when there is one, such as ``linux/arm/v7``; null when the index names no platform for it."""
 
 
 def check_platforms(platform_digests: list[str], platforms: list[PlatformOfImage]) -> None:
@@ -258,14 +261,17 @@ class ImageArtifact(StrictModel):
     commit the build tool's provenance names."""
 
     repository: ImageRepository
+    """The image repository the build pushed the image to, written in full: its registry host, ``docker.io`` for Docker
+    Hub, then its path, with Docker Hub's ``library/`` namespace for an official image, in lower case."""
     digest: Digest
-    # The digests of the images the index lists, one per platform, without the build's attestation manifests;
-    # empty for an image pushed as a single manifest.
+    """The digest of the image the build produced; for an image built for several platforms, the digest of its index."""
     platform_digests: Annotated[list[Digest], Field(max_length=MAX_PLATFORM_DIGESTS)]
-    # The commit the build tool's provenance names (``ImageBuild.build_commit``); the unknown marker when it names
-    # none. ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT compares it with the commit the server
-    # verified for the run.
+    """The digests of the images the index lists, one per platform, without the build's attestation manifests; sorted,
+    each once, and empty for an image pushed as a single manifest."""
     build_commit: Commit | NotReported
+    """The commit the build tool's provenance names; the not-reported marker when it names none. The check
+    ``ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT`` compares it with the commit the server verified
+    for the run."""
 
     @model_validator(mode="after")
     def _platforms(self) -> ImageArtifact:

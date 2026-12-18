@@ -21,10 +21,17 @@ class Retention(StrictModel):
     run ended."""
 
     floor_days: Annotated[int, Field(ge=1, le=INT_MAX)]
+    """The shortest number of days the run's records are kept, fixed when the run opened."""
     citation: Text
+    """The rule that sets the shortest keeping time, named in plain text."""
     extension_days: Annotated[int, Field(ge=0, le=INT_MAX)]
+    """The days the environment's policy adds when the run ends; 0 when it adds none."""
     extension_citation: Text | None
+    """The rule of the environment's policy that adds the extra days, named in plain text; null exactly when no days are
+    added."""
     ends_at: Timestamp
+    """The time the records may stop being kept: exactly the shortest keeping time plus the added days, in whole days,
+    after the run ended."""
 
     @model_validator(mode="after")
     def _extension_cited(self) -> Retention:

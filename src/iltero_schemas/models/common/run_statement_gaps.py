@@ -76,8 +76,12 @@ class UnansweredResult(StrictModel):
     included, answers it. The unit, the stage and the assertion."""
 
     unit: UnitName
+    """The unit whose record left a required assertion unanswered."""
     stage: RunStage
+    """The stage at which the required assertion was not answered."""
     assertion: AssertionId
+    """The id of the required assertion that the record that counts at the stage holds no evaluation of, for any
+    subject."""
 
 
 class StageNeverAccepted(StrictModel):
@@ -85,22 +89,30 @@ class StageNeverAccepted(StrictModel):
     holds no unit: each expected stage is then listed once, with no unit."""
 
     unit: UnitName | None
+    """The unit that accepted no record at the stage; null exactly when the run holds no unit."""
     stage: RunStage
+    """The expected stage for which the server accepted no record."""
 
 
 class RefusedRecord(StrictModel):
     """A record the server read and refused: its unit, the stage whose token it came with, the digest of its canonical
     JSON, a reason code, and the version of the contract the server had installed when it refused it.
 
-    The unit is the one the record's token named. When the token named none, as in an image build or deploy run
-    (``Activity.upload_tokens_name_a_unit``), it is the unit the record names for itself if the run's units hold it,
-    and null otherwise: a unit only a refused record names is never stated."""
+    The unit is the one the record's token named. When the token named none, as in an image build or deploy run, it is
+    the unit the record names for itself if the run's units hold it, and null otherwise: a unit only a refused record
+    names is never stated."""
 
     unit: UnitName | None
+    """The unit the refused record's token named, or, when the token named none, the unit the record names for itself
+    if it is one of the run's units; null otherwise."""
     stage: RunStage
+    """The stage whose token the refused record came with."""
     digest: Digest
+    """The digest of the refused record's canonical JSON."""
     reason: ReasonCode
+    """A short code naming why the server refused the record; never ``upload_budget_exceeded``."""
     contract_version: Identifier
+    """The version of the contract package the server had installed when it refused the record."""
 
 
 class RefusedUpload(StrictModel):
@@ -108,9 +120,13 @@ class RefusedUpload(StrictModel):
     none), the stage, the digest of the bytes received and a reason code."""
 
     unit: UnitName | None
+    """The unit the upload's token named; null when the token named none."""
     stage: RunStage
+    """The stage whose token the refused upload came with."""
     digest: Digest
+    """The digest of the bytes the server received."""
     reason: ReasonCode
+    """A short code naming why the server refused the upload; never ``upload_budget_exceeded``."""
 
 
 class RecordNotChecked(StrictModel):
@@ -121,32 +137,48 @@ class RecordNotChecked(StrictModel):
 
     ``check_did_not_finish``: the server's check of the record failed after its retries, was stopped, or passed its time
     limit. ``run_ended_before_check``: the run was closed or abandoned while the record was still waiting to be
-    checked. The unit follows the rule of ``RefusedRecord``: the one the record's token named, or, when the token named
+    checked. The unit follows the rule for a refused record: the one the record's token named, or, when the token named
     none, the unit the record names for itself if the run's units hold it, and null otherwise."""
 
     unit: UnitName | None
+    """The unit the record's token named, or, when the token named none, the unit the record names for itself if it
+    is one of the run's units; null otherwise."""
     stage: RunStage
+    """The stage whose token the record came with."""
     digest: Digest
+    """The digest of the record's canonical JSON."""
     reason: RecordNotCheckedReason
+    """Why the server could not check the record: ``check_did_not_finish``, its check failed after its retries, was
+    stopped or passed its time limit; ``run_ended_before_check``, the run ended while the record waited to be
+    checked."""
 
 
 class DocumentNeverAccepted(StrictModel):
-    """A document other than the record that a stage which accepted a record was to send beside it, and which the
-    server never accepted, as the server states it: the unit, the stage, the document's name, the ``ref_id`` of the
-    entry of the record's evidence register the record names it by (``Activity.named_documents``; null for a required
-    document, which the record names no entry for), why, and the digest of the bytes received when it was refused: of
-    the last copy refused, when it was refused more than once. A document refused and later accepted is not listed.
+    """A document other than the record that a stage which accepted a record was to send beside it, and which the server
+    never accepted, as the server states it: the unit, the stage, the document's name, the ``ref_id`` of the entry of
+    the record's evidence register the record names it by (null for a required document, which the record names no entry
+    for), why, and the digest of the bytes received when it was refused: of the last copy refused, when it was refused
+    more than once. A document refused and later accepted is not listed.
 
-    ``not_received``: the server kept no copy of it; once the run's upload budget was exceeded
-    (``Gaps.upload_budget_exceeded``), this includes a document refused for the budget. ``refused``: the server refused
-    it, and ``received_digest`` names what it received. The digest is set exactly when the reason is ``refused``."""
+    ``not_received``: the server kept no copy of it; once the run's upload budget was exceeded (the gaps'
+    ``upload_budget_exceeded``), this includes a document refused for the budget. ``refused``: the server refused it,
+    and ``received_digest`` names what it received. The digest is set exactly when the reason is ``refused``."""
 
     unit: UnitName
+    """The unit the document belongs to."""
     stage: RunStage
+    """The stage that was to send the document."""
     document: DocumentName
+    """The name of the document that was never accepted."""
     evidence_ref: Identifier | None
+    """The ``ref_id`` of the entry in the record's evidence register that names the document; null for a required
+    document, which the record names no entry for."""
     reason: DocumentNotAcceptedReason
+    """Why the document was never accepted: ``not_received``, the server kept no copy of it, which includes a document
+    refused after the run's upload budget was exceeded; ``refused``, the server refused the copy it received."""
     received_digest: Digest | None
+    """The digest of the bytes the server received and refused, of the last copy when it refused several; set exactly
+    when the reason is ``refused``."""
 
     @model_validator(mode="after")
     def _digest_of_a_refused_document(self) -> DocumentNeverAccepted:
@@ -162,15 +194,19 @@ class UploadBudgetExceeded(StrictModel):
     the rest: the stage and the unit its token named (null when the token named none), when the server received it, by
     the server's clock, and the digest of the bytes received.
 
-    This upload and every later upload of the run were refused, and none of them is listed: after it,
-    ``refused_records`` and ``refused_uploads`` may be incomplete, while ``records_not_checked`` (the server received
-    each such record within its budget), ``stages_never_accepted``, ``documents_never_accepted`` and
-    ``unanswered_results`` stay complete."""
+    This upload and every later upload of the run were refused, and none of them is listed: after it, the run
+    statement's lists of refused records and refused uploads may be incomplete, while its lists of records not checked
+    (the server received each such record within its budget), stages never accepted, documents never accepted and
+    unanswered results stay complete."""
 
     stage: RunStage
+    """The stage whose token the upload that went over the budget came with."""
     unit: UnitName | None
+    """The unit the upload's token named; null when the token named none."""
     received_at: Timestamp
+    """When the server received the upload, by the server's clock."""
     received_digest: Digest
+    """The digest of the bytes the server received."""
 
 
 # Why a statement is refused that lists the same bytes as not checked and as refused at one unit and stage.
@@ -203,20 +239,19 @@ class Gaps(StrictModel):
     record any stage accepted or of an upload that conflicted: the server takes an upload of a record it already
     accepted as that record again, never as a refusal.
 
-    ``records_not_checked`` lists the records the server received and could not check (``RecordNotChecked``). Such a
-    record is neither accepted nor refused: no entry names the digest of a record a stage accepted or of an upload that
-    conflicted, nor a digest that ``refused_records`` or ``refused_uploads`` names at the same unit and stage, and no
-    stage counts as accepted through it, so a stage whose only record was not checked is in ``stages_never_accepted``
-    and its documents are not in ``documents_never_accepted``. A record later accepted or found conflicting (the same
-    digest) leaves ``records_not_checked``, and so does one later refused at the same unit and stage (in a run whose
-    upload tokens name no unit, an entry that names no unit is at every unit of its stage:
-    ``check_not_checked_is_not_refused_without_units``). A different record accepted at the same stage leaves the entry
-    listed, as it does for a refused record; so do the same bytes refused at another unit or stage.
+    ``records_not_checked`` lists the records the server received and could not check. Such a record is neither accepted
+    nor refused: no entry names the digest of a record a stage accepted or of an upload that conflicted, nor a digest
+    that ``refused_records`` or ``refused_uploads`` names at the same unit and stage, and no stage counts as accepted
+    through it, so a stage whose only record was not checked is in ``stages_never_accepted`` and its documents are not
+    in ``documents_never_accepted``. A record later accepted or found conflicting (the same digest) leaves
+    ``records_not_checked``, and so does one later refused at the same unit and stage (in a run whose upload tokens name
+    no unit, an entry that names no unit is at every unit of its stage). A different record accepted at the same stage
+    leaves the entry listed, as it does for a refused record; so do the same bytes refused at another unit or stage.
 
-    ``refused_records``, ``refused_uploads`` and ``records_not_checked`` together list at most
-    ``MAX_UPLOADS_REFUSED_OR_NOT_CHECKED`` entries, since each is an upload the server took within its budget: a
+    ``refused_records``, ``refused_uploads`` and ``records_not_checked`` together list at most as many entries as
+    a run's units, stages and uploads per stage allow, since each is an upload the server took within its budget: a
     server's upload budget for one run, the most uploads it takes before it refuses the rest, must allow no more.
-    ``upload_budget_exceeded`` names the upload that exceeded that budget (``UploadBudgetExceeded``); when it is
+    ``upload_budget_exceeded`` names the upload that exceeded that budget; when it is
     null, the two lists of refusals name every record and upload the server refused.
     No refusal names the budget as its reason.
     """
@@ -224,12 +259,27 @@ class Gaps(StrictModel):
     unanswered_results: Annotated[
         list[UnansweredResult], Field(max_length=MAX_UNITS * len(RUN_STAGES) * MAX_BUNDLE_ASSERTIONS)
     ]
+    """The required assertions that the record that counts at a stage holds no evaluation of, at stages that accepted
+    a record; sorted by unit, then stage in lifecycle order, then assertion id, each once."""
     stages_never_accepted: Annotated[list[StageNeverAccepted], Field(max_length=MAX_UNITS * len(RUN_STAGES))]
+    """Each expected stage of each unit that accepted no record, and only those; for a run that holds no unit, each
+    expected stage once with no unit. Sorted by unit, then stage in lifecycle order, each once."""
     documents_never_accepted: Annotated[list[DocumentNeverAccepted], Field(max_length=MAX_UNITS * MAX_EVIDENCE_REFS)]
+    """The documents other than the record that a stage which accepted a record was to send, and that the server never
+    accepted; sorted by unit, then stage in lifecycle order, then document and evidence register entry, each once."""
     refused_records: Annotated[list[RefusedRecord], Field(max_length=MAX_UPLOADS_REFUSED_OR_NOT_CHECKED)]
+    """The records the server read and refused, sorted by unit (an entry with no unit first), then stage in lifecycle
+    order, then digest, each once; incomplete when an upload exceeded the run's upload budget."""
     refused_uploads: Annotated[list[RefusedUpload], Field(max_length=MAX_UPLOADS_REFUSED_OR_NOT_CHECKED)]
+    """The uploads the server refused before reading them as records, sorted by unit (an entry with no unit first),
+    then stage in lifecycle order, then digest, each once; incomplete when an upload exceeded the run's upload
+    budget."""
     records_not_checked: Annotated[list[RecordNotChecked], Field(max_length=MAX_UPLOADS_REFUSED_OR_NOT_CHECKED)]
+    """The records the server received and could not check, so it neither accepted nor refused them; sorted by unit
+    (an entry with no unit first), then stage in lifecycle order, then digest, each once."""
     upload_budget_exceeded: UploadBudgetExceeded | None
+    """The upload that went over the run's upload budget, after which the server refused every upload of the run
+    without listing it; null when none did."""
 
     @model_validator(mode="after")
     def _refused_and_not_checked_within_the_upload_budget(self) -> Gaps:

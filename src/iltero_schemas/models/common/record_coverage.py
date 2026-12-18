@@ -6,15 +6,8 @@ from collections.abc import Collection, Mapping, Sequence
 
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.coverage import (
-    MAX_SUBSTITUTED_INPUTS,
-    STATUSES,
-    AssertionsRequired,
-    Coverage,
-    StageOutcome,
-    SubstitutedInput,
-    Verdict,
-)
+from iltero_schemas.models.common.coverage import MAX_SUBSTITUTED_INPUTS, STATUSES, Coverage, StageOutcome, Verdict
+from iltero_schemas.models.common.coverage_parts import AssertionsRequired, SubstitutedInput
 from iltero_schemas.models.common.evidence_status import (
     OPEN_CHECKS_REASON,
     STAGE_NOT_REPORTED_REASON,

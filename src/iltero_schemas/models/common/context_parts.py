@@ -74,43 +74,57 @@ class Named(StrictModel):
     """Something known by its name."""
 
     name: Identifier
+    """The name the thing is known by."""
 
 
 class Identified(StrictModel):
     """Something known by its id."""
 
     id: Identifier
+    """The identifier the thing is known by."""
 
 
 class EvaluationRun(StrictModel):
-    """This evaluation run: its id, the activity and stage it belongs to, the runner's own clock, and the assertion."""
+    """An evaluation run: its id, the activity and stage it belongs to, its time by the clock of the machine the stage
+    ran on, and the assertion."""
 
     id: Identifier
+    """The id every evaluation of the stage run shares; the Iltero CLI writes the id of the run."""
     activity: ActivityName
+    """The name of the activity the evaluation belongs to, the kind of work recorded, such as ``iac_change``."""
     stage: StageValue
+    """The stage the evaluation belongs to, such as ``plan`` or ``post_deploy``."""
     timestamp: Timestamp
+    """The time of the stage run, by the clock of the machine the stage ran on; every evaluation of the stage shares
+    it."""
     assertion: AssertionKey
+    """The assertion the evaluation runs, by id and version."""
 
 
 class RunRef(StrictModel):
     """The run an input belongs to, by Iltero's run id."""
 
     id: Uuid
+    """The id of the run the input belongs to, a universally unique identifier (UUID)."""
 
 
 class Environment(StrictModel):
     """The environment the change is for: its name, whether the policy it runs under treats it as production, and the
-    pipeline definitions it allows a run's job to come from (``models.common.pipeline_definitions``; an empty list
-    allows none).
+    pipeline definitions it allows a run's job to come from (each a repository, a file's path, and a Git reference or a
+    commit; an empty list allows none).
 
-    ``production`` and ``allowed_pipeline_definitions`` come from the server's policy for the environment; a run the
-    server did not open cannot know them, so both hold the unknown marker and a condition that reads one is
-    ``unknown``, never false.
+    ``production`` and ``allowed_pipeline_definitions`` come from the server's policy for the environment; a local run
+    cannot know them, so both hold the unknown marker and a condition that reads one is ``unknown``, never false.
     """
 
     name: Identifier
+    """The name of the environment the change is for."""
     production: bool | NotSuppliedByTheServer
+    """Whether the server's policy treats the environment as production; the unknown marker in a local run, and a
+    condition that reads it is then ``unknown``."""
     allowed_pipeline_definitions: AllowedPipelineDefinitions | NotSuppliedByTheServer
+    """The pipeline definitions the environment allows a run's job to come from, where an empty list allows none; the
+    unknown marker in a local run."""
 
     @model_validator(mode="after")
     def _both_from_the_server(self) -> Environment:
@@ -128,45 +142,61 @@ class OrganizationScope(StrictModel):
     """Organizational scope; a part is null when the run has none, such as a run not opened under a workspace."""
 
     organization: Identified | None = None
+    """The organization the run belongs to, or null when the run has none."""
     workspace: Identified | None = None
+    """The workspace the run belongs to, or null when the run was not opened under a workspace."""
     environment: Environment | None = None
+    """The environment the change is for, or null when the run has none."""
 
 
 class CommitRef(StrictModel):
     """A reference to one commit by its hash."""
 
     sha: Commit
+    """The hash of the commit."""
 
 
 class GitRef(StrictModel):
     """A branch or a tag, by type and name."""
 
     type: Literal["branch", "tag"]
+    """Whether the reference is a ``branch`` or a ``tag``."""
     name: Identifier
+    """The name of the branch or tag."""
 
 
 class Source(StrictModel):
     """The code the change comes from.
 
-    The commit is always known. ``repository`` is null for a checkout with no remote, ``ref`` for a detached head,
-    and ``pull_request`` for a run outside a pull request; a run on a developer's machine is never one. A record of a
-    run the server opened always names its repository.
+    The commit is always known. ``repository`` is null for a checkout with no remote, ``ref`` for a detached head, and
+    ``pull_request`` for a run outside a pull request; a run on a developer's machine is never one. A record of a
+    tracked run always names its repository.
     """
 
     vcs: Literal["git"]
+    """Always ``git``, the version control system the code comes from."""
     commit: CommitRef
+    """The commit the change comes from, which is always known."""
     repository: Named | None = None
+    """The repository the code comes from, by name; null for a checkout with no remote."""
     ref: GitRef | None = None
+    """The branch or tag the code was checked out from, or null for a detached head (a checkout of a commit that is
+    on no branch)."""
     pull_request: Identified | None = None
+    """The pull request the run is for, or null for a run outside a pull request."""
 
 
 class Subject(StrictModel):
     """What the evaluation is about: its key, and every identity known for it."""
 
     kind: TargetKindValue
-    # The digest of its kind and its local identity (``models.common.subjects``).
+    """The kind of thing the evaluation is about: ``resource``, ``change``, ``deployment``, ``assurance`` or
+    ``artifact``."""
     key: Digest
+    """The subject's key: the digest of its kind and its local identity, such as a resource's address in its unit, so
+    one subject has one key in every record."""
     identities: Annotated[list[Identity], Field(min_length=1, max_length=MAX_SUBJECT_IDENTITIES)]
+    """Every identity known for the subject, at least one, including its local identity."""
 
 
 class KindNotMapped(StrictModel):
@@ -175,23 +205,34 @@ class KindNotMapped(StrictModel):
     model_config = ConfigDict(serialize_by_alias=True)
 
     unknown: Literal[True] = Field(alias="__unknown")
+    """Always true, written under the key ``__unknown``, which tells this marker apart from a value: it stands for
+    a resource kind the tool's adapter could not name."""
     reason: Literal["kind_unmapped"]
+    """Always ``kind_unmapped``: the tool's adapter could not map the resource type to a kind."""
 
 
 class ResourceIndexEntry(StrictModel):
     """One line of the plan's table of contents: which resource, of which type and kind, planned to do what.
 
-    ``provider`` is the provider's short name (``aws``). ``kind`` is the kind the plan's tool table gives the type
-    (``kinds.iac.tables``); the unknown marker when the table has none; null exactly for a provider with no kinds.
+    ``provider`` is the provider's short name (``aws``). ``kind`` is the kind the contract's table for the plan's tool
+    gives the type; the unknown marker when the table has none; null exactly for a provider with no kinds.
     """
 
     id: Address
+    """The resource's address in the configuration of the infrastructure as code (IaC) tool, such as
+    ``aws_s3_bucket.logs``."""
     provider: ProviderName
+    """The short name of the provider the resource comes from, such as ``aws``."""
     type: Identifier
+    """The resource type the tool gives the resource, such as ``aws_s3_bucket``."""
     kind: Identifier | KindNotMapped | None
+    """The neutral kind the contract's table for the plan's tool gives the resource type, such as ``s3_bucket``; the
+    unknown marker when the table has none; null for a provider that has no kinds."""
 
     action: Action
+    """What the plan does to the resource, such as ``create``, ``update`` or ``delete``."""
     module: Address | None
+    """The address of the module the resource sits in, such as ``module.network``; null when it is not in a module."""
 
 
 def check_kinds(tool: IacTool, entries: Sequence[ResourceIndexEntry | PlanResource]) -> None:
@@ -209,30 +250,47 @@ def check_kinds(tool: IacTool, entries: Sequence[ResourceIndexEntry | PlanResour
 
 
 class ProposedChange(StrictModel):
-    """The proposed change: the resources it touches, and its digest, ``canonical.change_digest`` of its unit's plan
-    in the input's environment."""
+    """The proposed change: the resources it touches, and its change digest, the digest of its change type, its unit,
+    the input's environment and its unit's plan, which an approval binds to."""
 
     resources: list[ResourceIndexEntry]
+    """The resources the proposed change touches, one entry for each."""
     digest: Digest
+    """The change digest: the digest of the change type, the unit, the environment and the plan, which an approval binds
+    to."""
 
 
 class Plan(StrictModel):
-    """The plan artifact: fingerprints, what the IaC tool said about it, and every resource it covers."""
+    """The plan artifact: its digests, what the infrastructure as code (IaC) tool said about it, and every resource it
+    covers."""
 
-    # The IaC tool that wrote the plan, and the version of its plan format and of the tool itself.
     tool: IacTool
+    """The infrastructure as code (IaC) tool that wrote the plan."""
     format_version: Identifier
-    # The marker when the plan does not say.
+    """The version of the plan format the tool wrote, as the plan names it."""
     tool_version: Identifier | NotReported
+    """The version of the tool that wrote the plan, or the not-reported marker when the plan does not say."""
     digest: PlanDigest
+    """The plan's digest under its tool's rule, which leaves out how the plan was rendered: in a tracked run, a
+    hash-based message authentication code (HMAC-SHA256) made with the run's digest key; in a local run, the SHA-256
+    digest of the redacted plan."""
     digest_version: Identifier
+    """The version of the tool's rule that made the plan digest: a version of the rule made with the run's digest key
+    for a digest made that way, of the rule over the redacted plan for any other."""
     artifact_digest: Digest | None
+    """The digest of the saved plan file; null when no saved plan was given."""
     artifact_digest_source: ArtifactDigestSource
+    """Where the saved plan file's digest comes from: ``saved_plan``, a saved plan file was given; ``not_provided``,
+    none was, and the digest is null."""
     source_commit: Commit
-    # The marker when the tool's plan format has no such flag.
+    """The commit the plan was made from, which is the source's commit."""
     complete: bool | NotReported
+    """Whether the tool says the plan is complete, or the not-reported marker when the tool's plan format has no such
+    flag."""
     applyable: bool | NotReported
+    """Whether the tool says the plan can be applied, or the not-reported marker when the plan does not say."""
     resources: list[ResourceIndexEntry]
+    """Every resource the plan covers, one entry for each."""
 
     @model_validator(mode="after")
     def _artifact_digest_has_its_source(self) -> Plan:
@@ -249,29 +307,50 @@ class RelatedResource(StrictModel):
     """Another resource that refers to this one, with its values as planned, or null when they were not carried."""
 
     address: MaybeRedactedAddress
+    """The address of the related resource, or the redacted marker when it was hidden."""
     type: MaybeRedacted
+    """The type of the related resource, or the redacted marker when it was hidden."""
     relation: Relation
+    """How the related resource refers to this one: ``attached_to``, ``member_of``, ``targets`` or ``configures``."""
     via: list[MaybeRedacted]
+    """Where the reference is written in the related resource: the attributes that hold it, or ``count``, ``for_each``,
+    ``depends_on``, ``provisioner`` or ``module``; the redacted marker for each one that was hidden."""
     resource: dict[str, Any] | None
-    # What only the plan's tool says about the match, keyed by ``tool`` (``models.iac.tools.variants``).
+    """The related resource's planned values, or null when its values were not carried; an evaluation that reads through
+    it is then ``unknown``."""
     tool_data: RelatedToolData
+    """What only the plan's tool says about how the reference was matched, such as to one instance or to every instance;
+    told apart by ``tool``."""
 
 
 class PlanResource(StrictModel):
     """One managed resource as the plan describes it, values before and after, with the resources that refer to it."""
 
     id: Address
+    """The resource's address in the configuration of the infrastructure as code (IaC) tool, such as
+    ``aws_s3_bucket.logs``."""
     provider: ProviderName
+    """The short name of the provider the resource comes from, such as ``aws``."""
     type: Identifier
+    """The resource type the tool gives the resource, such as ``aws_s3_bucket``."""
     kind: Identifier | KindNotMapped | None
+    """The neutral kind the contract's table for the plan's tool gives the resource type, such as ``s3_bucket``; the
+    unknown marker when the table has none; null for a provider that has no kinds."""
     name: MaybeRedacted
+    """The resource's name, or the redacted marker when it was hidden."""
     module: Address | None
+    """The address of the module the resource sits in, such as ``module.network``; null when it is not in a module."""
     action: Action
+    """What the plan does to the resource, such as ``create``, ``update`` or ``delete``."""
     before: Any
+    """The resource's values before the plan is applied."""
     after: Any
+    """The resource's values as the plan has them after it is applied."""
     related: list[RelatedResource]
-    # What only the tool that planned it says about the resource, keyed by ``tool`` (``models.iac.tools.variants``).
+    """The other resources that refer to this one, as the plan's tool adapter found them."""
     tool_data: ResourceToolData
+    """What only the tool that planned the resource says about it, such as why it is replaced; told apart by
+    ``tool``."""
 
     @model_validator(mode="after")
     def _kind_from_its_tools_table(self) -> PlanResource:

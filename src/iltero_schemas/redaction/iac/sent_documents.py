@@ -28,7 +28,8 @@ from iltero_schemas.redaction.iac.plan import PLAN_MARK_READERS
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.assertion import Stage
-    from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.car import CAR
+    from iltero_schemas.models.common.record_files import EvidenceRef
 
 __all__ = [
     "MARKS_NOT_READ",

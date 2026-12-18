@@ -69,79 +69,90 @@ class PropertyResult(StrictModel):
     sentence about what the verifier found (null when there is nothing to add)."""
 
     state: VerificationState
+    """What the verifier found for the property, such as ``verified`` or ``could_not_decide``."""
     reason: Identifier | None
+    """A short name for why the property is in its state, such as ``run_statement``; null when there is nothing to
+    name."""
     detail: Annotated[str, Field(min_length=1, max_length=RESULT_DETAIL_MAX_LENGTH), AfterValidator(plain_text)] | None
+    """A plain sentence about what the verifier found; null when there is nothing to add."""
 
 
 class Properties(StrictModel):
     """The twenty-one properties a verifier reports on. Each says what ``verified`` would mean; for the properties about
     the job that applies an infrastructure change that no verifier can verify, what its best result claims."""
 
-    # The record's structure is valid, the evidence it cites has not changed, and it is a record the server accepted.
     integrity: PropertyResult
-    # The repository and the commit are those of the CI jobs the server verified held the stages' tokens.
+    """Whether the record's structure is valid, the evidence it cites has not changed, and it is a record the server
+    accepted."""
     source_identity: PropertyResult
-    # Every approval is one the server served the stage.
+    """Whether the repository and the commit are those of the CI jobs the server verified held the stages' tokens."""
     approval_identity: PropertyResult
-    # The served bundle each stage names, as it kept it, is signed by an authorized key that was not revoked; that the
-    # stage ran it stays the record's word.
+    """Whether every approval is one the server served the stage."""
     bundle_signature: PropertyResult
-    # The server held the run to the bundle every stage names.
+    """Whether the served assertion bundle each stage names, as the stage kept it, is signed by an authorized key that
+    was not revoked; that the stage ran it stays the record's word."""
     bundle_used: PropertyResult
-    # Every required stage is present, and every required assertion has a result or is listed as not evaluated.
+    """Whether the server held the run to the assertion bundle every stage names."""
     stage_completeness: PropertyResult
-    # The plan the record says was evaluated is the plan it says was applied.
+    """Whether every required stage is present, and every required assertion has a result or is listed as not
+    evaluated."""
     plan_apply_match: PropertyResult
-    # A check after deployment ran.
+    """Whether the plan the record says was evaluated is the plan it says was applied."""
     check_after_deployment: PropertyResult
-    # No deployment of the project and environment is missing a record.
+    """Whether a check after the deployment ran."""
     deployment_coverage: PropertyResult
-    # Every exception relied on was served by the server and in force at the reference time of the stage that relied
-    # on it.
+    """Whether no deployment of the project and environment is missing a record."""
     exceptions: PropertyResult
-    # Every commit the change ships was reviewed.
+    """Whether every exception relied on was served by the server and in force at the reference time of the stage that
+    relied on it."""
     commit_review: PropertyResult
-    # Every stage took its reference time, which every expiry and ordering comparison uses, from the server, at the time
-    # it issued the stage its reply or its token.
+    """Whether every commit the change ships was reviewed."""
     reference_time: PropertyResult
-    # Every evaluation ran on the binary of the Open Policy Agent (OPA) release this contract pins, for its platform.
+    """Whether every stage took its reference time, which every expiry and ordering comparison uses, from the server,
+    at the time the server issued the stage its reply or its token."""
     evaluator_binary: PropertyResult
-    # Every scanner verdict comes from a report of the pinned scanner the server that opened the run required, run on
-    # the plan the record evaluated.
+    """Whether every evaluation ran on the binary of the Open Policy Agent (OPA) release the contract package pins, for
+    its platform."""
     scanner_reports: PropertyResult
-    # Every evaluation the Open Policy Agent (OPA) ran over an input was decided again by the server from the inputs the
-    # record keeps, with the same results.
+    """Whether every scanner result comes from a report of the pinned scanner the server required, run on the plan the
+    record evaluated."""
     policy_results: PropertyResult
-    # No more than the limit passed between the server receiving the plan-stage record that counts and issuing the apply
-    # job's details: all the server's own times and its limit.
+    """Whether every evaluation the Open Policy Agent (OPA) evaluator ran over an input was decided again by the server
+    from the inputs the record keeps, with the same results."""
     plan_age: PropertyResult
-    # The server received every approval of the apply job at or after plan_stage_record_accepted_at, when it received
-    # the plan-stage record that counts, and none before. An approval's time is when the server received it, not when
-    # the reviewer gave it.
+    """Whether no more than the server's limit passed between the server receiving the plan-stage record that counts
+    and issuing the apply job's details; the times and the limit are all the server's own."""
     apply_job_approval_order: PropertyResult
-    # The apply job reported, by its digest, the saved plan file the plan stage evaluated.
+    """Whether the server received every approval of the apply job at or after it received the plan-stage record that
+    counts (``plan_stage_record_accepted_at``), and none before. An approval's time is when the server received it, not
+    when the reviewer gave it."""
     received_plan_file: PropertyResult
-    # The plan the apply job reports it rendered from its saved plan file is the evaluated plan.
+    """Whether the apply job reported, by its digest, the saved plan file the plan stage evaluated."""
     rendered_plan: PropertyResult
-    # The plan the record names as evaluated is the plan the server pinned.
+    """Whether the plan the apply job reports it rendered from its saved plan file is the evaluated plan."""
     pinned_plan: PropertyResult
-    # The re-plan the pipeline reports from the apply job acts on the same resources, with the same actions, as the
-    # evaluated plan.
+    """Whether the plan the record names as evaluated is the plan the server pinned."""
     replan_resource_actions: PropertyResult
+    """Whether the re-plan the pipeline reports from the apply job acts on the same resources, with the same actions,
+    as the evaluated plan."""
 
 
 class Verifier(StrictModel):
     """The program that wrote the report, and its version as the program reports it."""
 
     name: Literal["iltero"]
+    """Always ``iltero``, the name of the program that wrote the report."""
     version: Identifier
+    """The version of the program that wrote the report, as the program reports it."""
 
 
 class ReportedRecord(StrictModel):
     """The record the report is about: its id, and the digest of its canonical JSON as the verifier read it."""
 
     uuid: Uuid
+    """The identifier of the record the report is about."""
     digest: Digest
+    """The digest of the record's canonical JSON as the verifier read it."""
 
 
 class ReportMetadata(StrictModel):
@@ -149,7 +160,9 @@ class ReportMetadata(StrictModel):
     still pending holds at that time."""
 
     verifier: Verifier
+    """The program that wrote the report."""
     verified_at: Timestamp
+    """The time at which the verifier made the report, by its own clock."""
 
 
 class VerificationReport(StrictModel):
@@ -159,14 +172,24 @@ class VerificationReport(StrictModel):
     assertions), and the properties."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """Always ``iltero.com/v1``, the version of the document format."""
     kind: Literal["VerificationReport"]
+    """Always ``VerificationReport``, which tells this document apart from the other kinds."""
     metadata: ReportMetadata
+    """The program that wrote the report and when."""
     record: ReportedRecord
+    """The record the report is about."""
     trust_level: AssignedTrustLevel
+    """The trust level the verifier assigns the record, and the reason for it."""
     trust_root: StatementTrustRoot | None
+    """The key that signed the run statement the trust level rests on; null when no run statement was verified."""
     run_statement: RunStatementFindings | None
+    """What the verifier found reading the run statement it was given; null when none was given."""
     stage_trust_data_digests: Annotated[dict[StageValue, Digest | None], Field(max_length=len(Stage))]
+    """For each stage of the record, the digest of the trust data the stage names: the signing keys it checked its
+    assertion bundle against; null for a stage that loaded its project's own assertions."""
     properties: Properties
+    """The verifier's result for each property it reports on."""
 
     @model_validator(mode="after")
     def _results(self) -> VerificationReport:

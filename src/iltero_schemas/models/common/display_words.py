@@ -304,8 +304,9 @@ class AuditPackageWords(StrictModel):
     ``record_that_differs_without_its_cited_files``: the same, for a record that also differs from its run statement
     (the differences are printed before it), with the same placeholders. ``signed_by``: who signed the package, with the
     placeholders of the file's top-level ``signed_by`` sentences, by the trust file that lists the key.
-    ``given_files_not_used``: the files given beside the package that no record in it cites, with the placeholder
-    ``files``. ``replaced_package``: for a package that replaces another, by the reason the server gave, with the
+    ``given_files_not_used``: the files given beside the package that nothing in it uses, with the placeholder
+    ``files``. ``given_files_not_used_count``: the same, as a count when a reader does not list them, with ``count``.
+    ``replaced_package``: for a package that replaces another, by the reason the server gave, with the
     placeholders ``replaced_digest`` and ``replaced_key_id``. ``no_run``: a package that holds no run.
     ``server_file``: printed after each file the server added. ``population_checked``: the months whose run list the
     package's runs were compared with, both ways, with the placeholder ``months``. ``population_not_checked``: for
@@ -330,8 +331,11 @@ class AuditPackageWords(StrictModel):
     """The sentence for a record that differs from its run statement and whose cited files are not all in the
     package, with the placeholders ``{unit}``, ``{files}`` and ``{record_verify_command}``."""
     given_files_not_used: Text
-    """The sentence naming the files given beside the package that no record in it cites, with the placeholder
+    """The sentence naming the files given beside the package that nothing in it uses, with the placeholder
     ``{files}``."""
+    given_files_not_used_count: Text
+    """The sentence giving how many files given beside the package no record in it cites, with the placeholder
+    ``{count}``."""
     signed_by: dict[str, Text]
     """The sentence saying who signed the package, by the trust file that lists the key: ``iltero``, the file
     the contract package ships; ``operator``, an operator's own file."""

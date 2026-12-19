@@ -15,8 +15,9 @@ from iltero_schemas.audit_package import (
 )
 from iltero_schemas.audit_package.period_report_gaps import NOT_ASSIGNED
 from iltero_schemas.run_list import PackagePopulation
+from iltero_schemas.vectors.audit_package_population_inputs import case_package_inputs
 from iltero_schemas.vectors.audit_package_run_inputs import RUN_FOLDER, package_listing
-from tests.common.population_inputs import inputs
+from tests.common.population_inputs import CASES, inputs
 
 TWO_UNITS = "a_run_of_two_units_one_without_an_accepted_record"
 SAMPLE = "the_sample_package_with_its_cited_files_given"
@@ -26,6 +27,8 @@ NOT_HELD_MONTH = "a_month_whose_run_list_is_not_held"
 DEPLOYED = "a_deployed_run"
 REFUSED = "a_run_statement_the_reader_refuses"
 UNREAD = "a_record_that_cannot_be_read"
+FIRST_RUN = "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+UNFINISHED = "a_record_whose_check_could_not_be_finished"
 FAILED = "a_record_that_fails_its_integrity_check"
 NO_STATEMENT_PARTLY_CHECKED = "a_run_with_no_run_statement_in_a_period_with_one_run_list_held"
 NO_STATEMENT_LISTED = "a_run_with_no_run_statement_that_the_run_list_says_none_was_issued_for"
@@ -182,6 +185,23 @@ def test_a_refused_run_statement_is_a_refused_row_and_its_records_are_not_checke
 def test_a_record_that_cannot_be_read_says_record_not_read() -> None:
     (row,) = _rows(UNREAD)
     assert row.record_check == "record_not_read" and row.record_id is None
+
+
+def test_a_record_whose_check_could_not_be_finished_says_check_did_not_finish_and_is_not_assigned() -> None:
+    (row,) = _rows(UNFINISHED)
+    assert (row.record_check, row.trust_level) == ("check_did_not_finish", "not_assigned")
+    assert row.record_id is not None and row.verdict is None
+
+
+def test_the_inputs_of_a_record_vectors_case_are_its_package_files_its_predicate_and_its_given_files() -> None:
+    case = next(case for case in CASES if case["name"] == "a_deployed_run")
+    files, predicate, given = case_package_inputs(case)
+    assert sorted(files) == [f"runs/{FIRST_RUN}/run-statement.json", f"runs/{FIRST_RUN}/units/root/car.json"]
+    assert (predicate.period_start, predicate.period_end) == tuple(case["source"]["period"])
+    assert given and all(key.startswith(f"{FIRST_RUN}/") for key in given)
+    archive = next(case for case in CASES if case["source"]["kind"] == "archive")
+    with pytest.raises(RuntimeError, match="only a case made of record vectors"):
+        case_package_inputs(archive)
 
 
 def test_a_held_run_with_no_statement_the_run_list_gives_a_reason_for_is_none_issued_with_that_reason() -> None:

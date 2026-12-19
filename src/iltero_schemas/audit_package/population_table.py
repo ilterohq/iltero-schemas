@@ -53,9 +53,9 @@ class PopulationRow:
     ``refused``, ``missing``, ``none_issued``, ``not_in_package``), the reason, and the statement's digest; the reasons
     its folder does not hold; the run's activity, environment, whether the environment is production, when it opened
     and ended, and how and why it ended; the unit; what became of the unit's record (``checked``, ``record_not_read``,
-    ``cited_files_not_held``, ``run_not_checked``, ``accepted_not_in_package``, ``no_record_accepted``), its digest and
-    id, and the stages at which the run statement accepted a record of the unit; the trust level the verifier gave it,
-    or ``not_assigned``, and the reason.
+    ``cited_files_not_held``, ``run_not_checked``, ``check_did_not_finish``, ``accepted_not_in_package``,
+    ``no_record_accepted``), its digest and id, and the stages at which the run statement accepted a record of the
+    unit; the trust level the verifier gave it, or ``not_assigned``, and the reason.
 
     The next fields are what the record says of itself: its verdict, the reason for it and its evidence status; what it
     says of its approvals, how many distinct approvals there are, how many were independent, the accounts of the

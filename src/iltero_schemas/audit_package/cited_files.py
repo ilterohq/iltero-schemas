@@ -12,10 +12,10 @@ every path it cites inside its own unit's folder.
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Final, Literal
+from typing import Any, Final, Literal
 
 from iltero_schemas.audit_package.archive import MAX_AUDIT_PACKAGE_ARCHIVE_BYTES
 from iltero_schemas.audit_package.layout import cited_file_store_key
@@ -23,20 +23,25 @@ from iltero_schemas.audit_package.reasons import CITED_FILE_DIFFERS, GIVEN_FILE_
 from iltero_schemas.audit_package.runs import PackagedRun
 from iltero_schemas.audit_package.verify import VerifiedAuditPackageStatement
 from iltero_schemas.canonical import digest as digest_of_bytes
+from iltero_schemas.models.common.audit_package import MAX_AUDIT_PACKAGE_FILES
 from iltero_schemas.models.common.car import CAR
-from iltero_schemas.statement.verify import Key
+from iltero_schemas.statement.verify import Key, VerifiedRunStatement
 
 __all__ = [
     "CitedFileNotHeld",
     "CitedFileProblem",
     "CitedFileSource",
     "CitedFiles",
+    "MAX_GIVEN_FILES",
     "MAX_GIVEN_FILES_BYTES",
     "NO_GIVEN_FILES",
     "cited_files",
     "given_files_not_cited",
+    "run_store_digests",
 ]
 
+# The most files given beside one package: as many as the package itself could hold.
+MAX_GIVEN_FILES: Final = MAX_AUDIT_PACKAGE_FILES
 # The most bytes of all the files given beside one package: what the package itself could hold. A reader reads each file
 # it is given to at most its size in the record's evidence register plus one byte. When two register entries share a
 # digest and name different sizes, the larger size applies. Each key is asked for once in one ``cited_files`` call, so
@@ -147,6 +152,33 @@ def cited_files(
 
 def given_files_not_cited(cited: Mapping[str, Collection[str]], given: Collection[str]) -> tuple[str, ...]:
     """The keys of ``given`` that no record of the package cites, sorted. ``cited`` gives, by run id, the digests of the
-    files the run's records cite. A file given and not cited is no problem: it is only not used."""
+    files the run's records cite. When the files given come from a store export, which also holds the run's stage
+    records, ``run_store_digests`` gives the digests of a run. For a run whose statement is missing or refused, pass
+    only the digests of the files the run's records cite. A file given and not cited is no problem: it is only not
+    used."""
     wanted = {cited_file_store_key(run_id, digest) for run_id, digests in cited.items() for digest in digests}
     return tuple(sorted(key for key in given if key not in wanted))
+
+
+def run_store_digests(cars: Iterable[CAR], statement: VerifiedRunStatement[Any]) -> frozenset[str]:
+    """The digests the store of one run is expected to hold: every file the records ``cars`` cite, and every record
+    digest the verified run statement ``statement`` names: the records accepted at any stage of any unit (the one that
+    counts and the earlier ones), the conflicting uploads, the refused records and uploads, the records not checked,
+    the digest received for a document never accepted, and the digest of the upload that exceeded the upload budget. It
+    is the run's value of the ``cited`` argument of ``given_files_not_cited``. It does not give the evidence files that
+    the earlier copies of a record cite: they are not known. For a run whose statement is missing or refused, pass only
+    the digests of the cited files."""
+    predicate = statement.statement.predicate
+    gaps = predicate.gaps
+    named: set[str] = set()
+    for unit in predicate.units:
+        for stage in unit.stages:
+            named.update(accepted.digest for accepted in stage.accepted_records)
+            named.update(stage.conflicting_uploads)
+    named.update(entry.digest for entry in gaps.refused_records)
+    named.update(entry.digest for entry in gaps.refused_uploads)
+    named.update(entry.digest for entry in gaps.records_not_checked)
+    named.update(entry.received_digest for entry in gaps.documents_never_accepted if entry.received_digest is not None)
+    if gaps.upload_budget_exceeded is not None:
+        named.add(gaps.upload_budget_exceeded.received_digest)
+    return frozenset(named | {ref.digest for car in cars for ref in car.evidence_refs})

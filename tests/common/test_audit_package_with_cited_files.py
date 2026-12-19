@@ -101,7 +101,11 @@ KEYS = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)["development"]
 def _result(name: str) -> dict[str, Any]:
     case = GIVEN_BY_NAME[name]
     return case_result(
-        {k: case[k] for k in ("archive", "given_from", "trust_set", "given", "given_changed")}, verify_es256
+        {
+            k: case[k]
+            for k in ("archive", "given_from", "trust_set", "given", "given_changed", "given_earlier_stage_record")
+        },
+        verify_es256,
     )
 
 
@@ -127,8 +131,15 @@ def test_a_record_with_a_cited_file_given_wrong_fails_its_integrity_check() -> N
     assert found["trust_level"] == {"level": "self_attested", "reason": "integrity_failed"}
 
 
+def test_an_earlier_stage_record_given_beside_the_cited_files_is_not_reported_as_not_cited() -> None:
+    found = _result("an_earlier_stage_record_given_beside_every_cited_file")
+    assert found["given_not_cited"] == [] and found["complete"]
+    assert found["trust_level"] == {"level": "policy_enforced", "reason": "run_statement"}
+
+
 @pytest.mark.parametrize("case", GIVEN_CASES, ids=lambda case: case["name"])
 def test_the_vectors_give_the_result_of_each_given_files_case(case: dict[str, Any]) -> None:
-    assert {k: case[k] for k in ("problems", "not_held", "sources", "complete", "run_problems", "trust_level")} == {
-        k: v for k, v in _result(case["name"]).items()
-    }
+    assert {
+        k: case[k]
+        for k in ("problems", "not_held", "sources", "complete", "given_not_cited", "run_problems", "trust_level")
+    } == {k: v for k, v in _result(case["name"]).items()}

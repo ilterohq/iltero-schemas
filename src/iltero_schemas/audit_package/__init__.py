@@ -19,6 +19,7 @@ from iltero_schemas.audit_package.archive import (
     read_audit_package,
 )
 from iltero_schemas.audit_package.cited_files import (
+    MAX_GIVEN_FILES,
     MAX_GIVEN_FILES_BYTES,
     NO_GIVEN_FILES,
     CitedFileNotHeld,
@@ -27,6 +28,7 @@ from iltero_schemas.audit_package.cited_files import (
     CitedFileSource,
     cited_files,
     given_files_not_cited,
+    run_store_digests,
 )
 from iltero_schemas.audit_package.csv_file import BYTE_ORDER_MARK, csv_file_bytes, population_csv
 from iltero_schemas.audit_package.envelope import (
@@ -129,6 +131,7 @@ __all__ = [
     "MAX_AUDIT_PACKAGE_PAYLOAD_BYTES",
     "MAX_AUDIT_PACKAGE_STATEMENT_BYTES",
     "MAX_AUDIT_PACKAGE_UNPACKED_BYTES",
+    "MAX_GIVEN_FILES",
     "MAX_GIVEN_FILES_BYTES",
     "NOT_AN_AUDIT_PACKAGE",
     "NOT_ASSIGNED",
@@ -205,6 +208,7 @@ __all__ = [
     "run_list_path",
     "run_problems",
     "run_statement_path",
+    "run_store_digests",
     "served_exceptions_used",
     "server_files",
     "statement_payload",

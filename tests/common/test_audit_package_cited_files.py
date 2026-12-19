@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -12,6 +13,8 @@ from iltero_schemas.audit_package import (
     CITED_FILE_PROBLEMS,
     GIVEN_FILE_DIFFERS,
     MAX_AUDIT_PACKAGE_ARCHIVE_BYTES,
+    MAX_AUDIT_PACKAGE_FILES,
+    MAX_GIVEN_FILES,
     MAX_GIVEN_FILES_BYTES,
     NO_GIVEN_FILES,
     CitedFiles,
@@ -19,8 +22,10 @@ from iltero_schemas.audit_package import (
     cited_file_store_key,
     cited_files,
     given_files_not_cited,
+    run_store_digests,
 )
 from iltero_schemas.canonical import digest
+from iltero_schemas.models.common.run_statement import RunStatement
 from iltero_schemas.vectors.audit_package_run_inputs import (
     CITING_RECORD,
     RUN_FOLDER,
@@ -29,6 +34,7 @@ from iltero_schemas.vectors.audit_package_run_inputs import (
     cited_files_of,
     package_listing,
     sample_record,
+    sample_run_statement,
 )
 from iltero_schemas.vectors.kept_files import kept_files_of
 from tests.conftest import VECTORS
@@ -205,6 +211,43 @@ def test_a_given_file_cited_by_no_record_is_listed_and_is_no_problem() -> None:
     assert given_files_not_cited({}, [cited_file_store_key("other", digest(b"a"))]) == ("other/" + digest(b"a")[7:],)
 
 
+def test_the_store_of_a_run_is_expected_to_hold_its_cited_files_and_every_record_its_statement_names() -> None:
+    statement = sample_run_statement()
+    named = {
+        accepted.digest
+        for unit in statement.statement.predicate.units
+        for stage in unit.stages
+        for accepted in stage.accepted_records
+    }
+    cited = {ref.digest for ref in sample_record().evidence_refs}
+    found = run_store_digests([sample_record()], statement)
+    assert len(named) == 4 and found == frozenset(named | cited)
+    assert run_store_digests([], statement) == frozenset(named)
+    stage_record = cited_file_store_key(RUN_ID, sorted(named)[0])
+    assert given_files_not_cited({RUN_ID: found}, [stage_record]) == ()
+
+
+def test_the_store_of_a_run_also_holds_a_second_accepted_record_a_conflicting_upload_and_a_refused_record() -> None:
+    verified = sample_run_statement()
+    document = verified.statement.model_dump(mode="json", by_alias=True)
+    stage = document["predicate"]["units"][0]["stages"][0]
+    second, conflicting, refused = (digest(name) for name in (b"second", b"conflicting", b"refused"))
+    stage["accepted_records"].append({**stage["accepted_records"][0], "digest": second, "counts": False})
+    stage["conflicting_uploads"] = [conflicting]
+    document["predicate"]["gaps"]["refused_records"] = [
+        {
+            "unit": document["predicate"]["units"][0]["unit"],
+            "stage": stage["stage"],
+            "digest": refused,
+            "reason": "record_not_accepted",
+            "contract_version": stage["accepted_records"][0]["contract_version"],
+        }
+    ]
+    changed = replace(verified, statement=RunStatement.model_validate(document))
+    assert {second, conflicting, refused} <= run_store_digests([], changed)
+    assert run_store_digests([], changed) > run_store_digests([], verified)
+
+
 def test_a_store_key_is_the_run_id_and_the_lowercase_hex_of_the_digest() -> None:
     assert cited_file_store_key("run", "sha256:" + "ab" * 32) == "run/" + "ab" * 32
 
@@ -218,6 +261,10 @@ def test_a_store_key_refuses_a_digest_that_is_not_sha256_and_lowercase_hex(bad: 
 def test_the_files_given_beside_a_package_are_at_most_what_the_package_could_hold() -> None:
     assert MAX_GIVEN_FILES_BYTES == MAX_AUDIT_PACKAGE_ARCHIVE_BYTES
     assert not NO_GIVEN_FILES
+
+
+def test_the_files_given_beside_a_package_are_at_most_as_many_as_the_package_could_hold() -> None:
+    assert MAX_GIVEN_FILES == MAX_AUDIT_PACKAGE_FILES
 
 
 @pytest.mark.parametrize("case", CASES["cited_files"], ids=lambda case: case["name"])

@@ -49,6 +49,7 @@ def _json(name: str) -> dict[str, Any]:
 
 REFUSED = "a_run_statement_the_reader_refuses"
 UNREAD = "a_record_that_cannot_be_read"
+UNFINISHED = "a_record_whose_check_could_not_be_finished"
 FAILED = "a_record_that_fails_its_integrity_check"
 NO_STATEMENT_PARTLY_CHECKED = "a_run_with_no_run_statement_in_a_period_with_one_run_list_held"
 NO_STATEMENT_LISTED = "a_run_with_no_run_statement_that_the_run_list_says_none_was_issued_for"
@@ -112,6 +113,12 @@ def test_a_record_not_read_is_not_counted_and_is_a_gap() -> None:
     assert facts.gaps["records_not_checked"] == (
         {"run_id": run.packaged.run_id, "unit": "root", "reason": "record_not_read", "files_not_held": 0},
     )
+
+
+def test_a_record_read_whose_check_could_not_be_finished_is_not_counted_and_is_a_gap() -> None:
+    (gap,) = _facts(UNFINISHED).gaps["records_not_checked"]
+    assert (gap["reason"], gap["files_not_held"]) == ("check_did_not_finish", 0)
+    assert _facts(UNFINISHED).counts == () and _facts(UNFINISHED).records_read == 1
 
 
 def test_a_record_whose_cited_files_are_not_held_is_a_gap_with_the_files_not_held() -> None:

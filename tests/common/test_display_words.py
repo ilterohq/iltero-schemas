@@ -187,6 +187,7 @@ def test_the_period_report_names_its_placeholders_and_does_not_show_what_it_cann
 def test_files_given_beside_a_package_that_no_record_cites_are_named_and_given_files_count_as_held() -> None:
     package = DISPLAY_WORDS.audit_package
     assert package.given_files_not_used.placeholders == ["files"]
+    assert package.given_files_not_used_count.placeholders == ["count"]
     assert "among the files given beside it" in package.record_with_its_cited_files.text
     for words in (package.record_without_its_cited_files, package.record_that_differs_without_its_cited_files):
         assert "not given beside it: {files}" in words.text and "give them beside the package" in words.text

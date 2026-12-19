@@ -33,7 +33,8 @@
           "record": "iac/tracked_run_runtime_check.json",
           "with_run_statement": true,
           "statement_changed_byte": false,
-          "record_set": {}
+          "record_set": {},
+          "check_did_not_finish": false
         }
       ]
     },
@@ -101,14 +102,16 @@
           "record": "iac/tracked_run_deployed.json",
           "with_run_statement": false,
           "statement_changed_byte": false,
-          "record_set": {}
+          "record_set": {},
+          "check_did_not_finish": false
         },
         {
           "run_id": "1c5e8a47-2d6f-4b90-8c13-7e4a5d9b0f21",
           "record": "iac/tracked_run_every_failure_excepted.json",
           "with_run_statement": false,
           "statement_changed_byte": false,
-          "record_set": {}
+          "record_set": {},
+          "check_did_not_finish": false
         }
       ]
     },
@@ -128,7 +131,8 @@
           "record": "iac/tracked_run_deployed.json",
           "with_run_statement": true,
           "statement_changed_byte": true,
-          "record_set": {}
+          "record_set": {},
+          "check_did_not_finish": false
         }
       ]
     },
@@ -150,7 +154,8 @@
           "statement_changed_byte": false,
           "record_set": {
             "/metadata/uuid": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
-          }
+          },
+          "check_did_not_finish": false
         }
       ]
     },
@@ -172,11 +177,33 @@
           "statement_changed_byte": false,
           "record_set": {
             "/verdict/value": "no_such_verdict"
-          }
+          },
+          "check_did_not_finish": false
         }
       ]
     },
     "file": "a_record_that_cannot_be_read.json"
+  },
+  {
+    "name": "a_record_whose_check_could_not_be_finished",
+    "source": {
+      "kind": "record_vectors",
+      "period": [
+        "2026-11-01T00:00:00Z",
+        "2026-12-01T00:00:00Z"
+      ],
+      "runs": [
+        {
+          "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+          "record": "iac/tracked_run_deployed.json",
+          "with_run_statement": true,
+          "statement_changed_byte": false,
+          "record_set": {},
+          "check_did_not_finish": true
+        }
+      ]
+    },
+    "file": "a_record_whose_check_could_not_be_finished.json"
   },
   {
     "name": "a_deployed_run",
@@ -192,7 +219,8 @@
           "record": "iac/tracked_run_deployed.json",
           "with_run_statement": true,
           "statement_changed_byte": false,
-          "record_set": {}
+          "record_set": {},
+          "check_did_not_finish": false
         }
       ]
     },

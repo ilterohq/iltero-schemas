@@ -3344,9 +3344,15 @@
       ]
     },
     "given_files_not_used": {
-      "text": "These files given beside the package are cited by no record in it and were not used: {files}.",
+      "text": "These files given beside the package are used by nothing in it: {files}.",
       "placeholders": [
         "files"
+      ]
+    },
+    "given_files_not_used_count": {
+      "text": "Files given beside the package that nothing in it uses: {count}.",
+      "placeholders": [
+        "count"
       ]
     }
   },

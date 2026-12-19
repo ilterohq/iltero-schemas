@@ -56,6 +56,7 @@ def _record(
     statement: bool,
     set_: dict[str, Any] | None = None,
     statement_changed: bool = False,
+    check_did_not_finish: bool = False,
 ) -> dict[str, Any]:
     return {
         "run_id": run_id,
@@ -63,6 +64,7 @@ def _record(
         "with_run_statement": statement,
         "statement_changed_byte": statement_changed,
         "record_set": set_ or {},
+        "check_did_not_finish": check_did_not_finish,
     }
 
 
@@ -123,6 +125,11 @@ def case_inputs() -> list[dict[str, Any]]:
             "a_record_that_cannot_be_read",
             ("2026-11-01T00:00:00Z", "2026-12-01T00:00:00Z"),
             _record(FIRST_RUN, DEPLOYED_RECORD, statement=True, set_={"/verdict/value": "no_such_verdict"}),
+        ),
+        _records(
+            "a_record_whose_check_could_not_be_finished",
+            ("2026-11-01T00:00:00Z", "2026-12-01T00:00:00Z"),
+            _record(FIRST_RUN, DEPLOYED_RECORD, statement=True, check_did_not_finish=True),
         ),
         _records(
             "a_deployed_run",

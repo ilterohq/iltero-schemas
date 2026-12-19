@@ -29,8 +29,9 @@ __all__ = [
 ]
 
 # Why a record has no verification report: it could not be read as a record; a file it cites is neither in the package
-# nor given beside it; or the run's own folder did not hold, so the reader checked none of its records.
-NotCheckedBecause = Literal["record_not_read", "cited_files_not_held", "run_not_checked"]
+# nor given beside it; the run's own folder did not hold, so the reader checked none of its records; or the reader read
+# the record but could not finish checking it.
+NotCheckedBecause = Literal["record_not_read", "cited_files_not_held", "run_not_checked", "check_did_not_finish"]
 
 
 @dataclass(frozen=True)

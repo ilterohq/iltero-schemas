@@ -19,6 +19,7 @@ def _case(
     *,
     given: Any,
     given_changed: tuple[str, ...] = (),
+    given_earlier_stage_record: bool = False,
     reasons: tuple[str, ...] = (),
     not_held: int = 0,
     run_problems: tuple[str, ...] = (),
@@ -30,6 +31,7 @@ def _case(
         "trust_set": "development",
         "given": given if given == "all" else list(given),
         "given_changed": list(given_changed),
+        "given_earlier_stage_record": given_earlier_stage_record,
         "expected": {
             "trust_level": None if trust is None else trust[0],
             "trust_reason": None if trust is None else trust[1],
@@ -54,6 +56,12 @@ def cases() -> list[dict[str, Any]]:
             reasons=("given_file_differs",),
         ),
         _case("one_cited_file_not_given", None, given=paths[1:], not_held=1),
+        _case(
+            "an_earlier_stage_record_given_beside_every_cited_file",
+            ("policy_enforced", "run_statement"),
+            given="all",
+            given_earlier_stage_record=True,
+        ),
     ]
     result = []
     for case in written:

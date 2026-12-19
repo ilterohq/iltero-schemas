@@ -11,9 +11,11 @@ A case names where its package comes from, in ``case["source"]`` under a ``kind`
 - ``record_vectors``: the records of ``vectors/records`` (``runs``), each in a run folder of its own named by
   ``run_id``, with its run statement of ``vectors/run_statements`` (``with_run_statement``; ``statement_changed_byte``
   changes its first byte, so a reader refuses it) and the records' cited files given beside the package;
-  ``record_set`` changes the record by JSON Pointer first, as the run statement cases do. The package that lists
+  ``record_set`` changes the record by JSON Pointer first, as the run statement cases do; ``check_did_not_finish``
+  gives each record of the run as one the reader read and could not finish checking. The package that lists
   them is built for the case, from the sample package's statement and the case's period (``period``), and it is
-  not signed.
+  not signed. ``case_package_inputs`` gives the files, the audit package statement predicate and the given files of
+  such a case, for a reader's tests that pack and sign a package of their own.
 
 ``case_inputs`` reads a case as a reader reads a package: it verifies each run statement, reads each record, checks the
 files each record cites and writes its verification report, and gives what it found as ``RunReading`` values with the
@@ -27,7 +29,7 @@ from __future__ import annotations
 import io
 import json
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from pydantic import ValidationError
@@ -83,6 +85,7 @@ __all__ = [
     "archive_files",
     "case_csv",
     "case_inputs",
+    "case_package_inputs",
     "case_period_report",
     "run_reading",
 ]
@@ -315,26 +318,10 @@ def _changed_record(entry: Mapping[str, Any]) -> bytes:
     return canonical_bytes(document)
 
 
-def _record_vectors_inputs(source: Mapping[str, Any], signature_check: SignatureCheck) -> PopulationInputs:
-    files: dict[str, bytes] = {}
-    given_source: dict[str, bytes] = {}
-    changed: set[str] = set()
-    for entry in source["runs"]:
-        data = _changed_record(entry)
-        unit = json.loads(data)["unit"]
-        files[record_path(entry["run_id"], unit)] = data
-        if entry["with_run_statement"]:
-            statement = (_RUN_STATEMENTS / entry["record"]).read_bytes()
-            files[run_statement_path(entry["run_id"])] = (
-                changed_byte(statement) if entry["statement_changed_byte"] else statement
-            )
-        if entry["record_set"]:
-            changed.add(entry["run_id"])
-        for path, kept in kept_files_of(entry["record"]).items():
-            given_source[f"runs/{entry['run_id']}/{path}"] = kept
-    predicate = sample_package_statement().statement.predicate.model_dump(mode="json")
-    start, end = source["period"]
-    predicate.update(period_start=start, period_end=end, issued_at=end)
+def _unsigned_package(
+    files: Mapping[str, bytes], predicate: AuditPackagePredicate
+) -> VerifiedAuditPackageStatement[SigningKey]:
+    """The package that lists ``files`` under ``predicate``, not signed."""
     listed = [
         PackageFile.model_validate(
             {
@@ -345,16 +332,67 @@ def _record_vectors_inputs(source: Mapping[str, Any], signature_check: Signature
         )
         for name, data in sorted(files.items())
     ]
-    payload = audit_package_payload(listed, AuditPackagePredicate.model_validate(predicate))
-    package = VerifiedAuditPackageStatement(
+    payload = audit_package_payload(listed, predicate)
+    return VerifiedAuditPackageStatement(
         payload.statement, payload.payload, payload.digest, sample_package_statement().key
     )
+
+
+def _record_vectors_package(
+    source: Mapping[str, Any],
+) -> tuple[dict[str, bytes], AuditPackagePredicate, dict[str, bytes], VerifiedAuditPackageStatement[SigningKey]]:
+    """What a ``record_vectors`` source is made of: the files of the package by path, the predicate of its audit package
+    statement, the files given beside it by their store key, and the package, built once and not signed."""
+    if source["kind"] != "record_vectors":
+        raise RuntimeError("only a case made of record vectors gives the inputs of a package")
+    files: dict[str, bytes] = {}
+    given_source: dict[str, bytes] = {}
+    for entry in source["runs"]:
+        data = _changed_record(entry)
+        unit = json.loads(data)["unit"]
+        files[record_path(entry["run_id"], unit)] = data
+        if entry["with_run_statement"]:
+            statement = (_RUN_STATEMENTS / entry["record"]).read_bytes()
+            files[run_statement_path(entry["run_id"])] = (
+                changed_byte(statement) if entry["statement_changed_byte"] else statement
+            )
+        for path, kept in kept_files_of(entry["record"]).items():
+            given_source[f"runs/{entry['run_id']}/{path}"] = kept
+    document = sample_package_statement().statement.predicate.model_dump(mode="json")
+    start, end = source["period"]
+    document.update(period_start=start, period_end=end, issued_at=end)
+    predicate = AuditPackagePredicate.model_validate(document)
+    package = _unsigned_package(files, predicate)
+    return files, predicate, _given_files(packaged_runs(package), files, given_source, "all"), package
+
+
+def case_package_inputs(case: Mapping[str, Any]) -> tuple[dict[str, bytes], AuditPackagePredicate, dict[str, bytes]]:
+    """What a ``record_vectors`` case is made of, for a reader's tests that pack and sign a package of their own: the
+    files of the package by path, the predicate of its audit package statement (the sample package's, with the case's
+    period), and the files given beside it by their store key. Raises ``RuntimeError`` for a case whose source is
+    another kind."""
+    files, predicate, given, _ = _record_vectors_package(case["source"])
+    return files, predicate, given
+
+
+def _record_vectors_inputs(source: Mapping[str, Any], signature_check: SignatureCheck) -> PopulationInputs:
+    files, _, given, package = _record_vectors_package(source)
+    changed = {entry["run_id"] for entry in source["runs"] if entry["record_set"]}
+    unfinished = {entry["run_id"] for entry in source["runs"] if entry["check_did_not_finish"]}
     packaged = packaged_runs(package)
-    given = _given_files(packaged, files, given_source, "all")
     runs = tuple(
         run_reading(each, package, RunFiles(files, given), each.run_id in changed, signature_check) for each in packaged
     )
+    runs = tuple(_unfinished(run) if run.packaged.run_id in unfinished else run for run in runs)
     return PopulationInputs(package, runs, package_population(package, packaged, _statements(runs), {}))
+
+
+def _unfinished(run: RunReading) -> RunReading:
+    """``run`` with each record it read as one whose check could not be finished: no report, the record kept."""
+    return replace(
+        run,
+        records=tuple(replace(each, report=None, not_checked_because="check_did_not_finish") for each in run.records),
+    )
 
 
 def case_inputs(case: Mapping[str, Any], signature_check: SignatureCheck) -> PopulationInputs:

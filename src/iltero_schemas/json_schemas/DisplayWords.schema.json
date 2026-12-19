@@ -40,7 +40,7 @@
     },
     "AuditPackageWords": {
       "additionalProperties": false,
-      "description": "The sentences a reader prints when it verifies an audit package: the runs the package holds and the files their records cite.\n\n`checks`: what verifying checks. `does_not_show`: what it does not show, one sentence each, printed after `checks`. `record_with_its_cited_files`: a record whose cited files are all in the package. `record_without_its_cited_files`: a record whose cited files are not, with the placeholders `unit`, `files` (each file as its path, digest and size, separated by commas) and `record_verify_command` (the command of the reader's own tool that verifies a record with its run statement: the contract names none). `record_that_differs_without_its_cited_files`: the same, for a record that also differs from its run statement (the differences are printed before it), with the same placeholders. `signed_by`: who signed the package, with the placeholders of the file's top-level `signed_by` sentences, by the trust file that lists the key. `given_files_not_used`: the files given beside the package that no record in it cites, with the placeholder `files`. `replaced_package`: for a package that replaces another, by the reason the server gave, with the placeholders `replaced_digest` and `replaced_key_id`. `no_run`: a package that holds no run. `server_file`: printed after each file the server added. `population_checked`: the months whose run list the package's runs were compared with, both ways, with the placeholder `months`. `population_not_checked`: for each month that was not, by why (`no_run_list_held` or `too_many_runs_to_list`), with `month`. `run_without_a_statement`: a run a run list lists as ended in the period with no run statement, with `run_id`, `ended_at` and `reason`, the sentence of `run_list.no_statement_reasons`. `runs_open_after_the_period`: how many runs of the period's last month were open when the period ended or ended after it, with `count` and `month`.",
+      "description": "The sentences a reader prints when it verifies an audit package: the runs the package holds and the files their records cite.\n\n`checks`: what verifying checks. `does_not_show`: what it does not show, one sentence each, printed after `checks`. `record_with_its_cited_files`: a record whose cited files are all in the package. `record_without_its_cited_files`: a record whose cited files are not, with the placeholders `unit`, `files` (each file as its path, digest and size, separated by commas) and `record_verify_command` (the command of the reader's own tool that verifies a record with its run statement: the contract names none). `record_that_differs_without_its_cited_files`: the same, for a record that also differs from its run statement (the differences are printed before it), with the same placeholders. `signed_by`: who signed the package, with the placeholders of the file's top-level `signed_by` sentences, by the trust file that lists the key. `given_files_not_used`: the files given beside the package that nothing in it uses, with the placeholder `files`. `given_files_not_used_count`: the same, as a count when a reader does not list them, with `count`. `replaced_package`: for a package that replaces another, by the reason the server gave, with the placeholders `replaced_digest` and `replaced_key_id`. `no_run`: a package that holds no run. `server_file`: printed after each file the server added. `population_checked`: the months whose run list the package's runs were compared with, both ways, with the placeholder `months`. `population_not_checked`: for each month that was not, by why (`no_run_list_held` or `too_many_runs_to_list`), with `month`. `run_without_a_statement`: a run a run list lists as ended in the period with no run statement, with `run_id`, `ended_at` and `reason`, the sentence of `run_list.no_statement_reasons`. `runs_open_after_the_period`: how many runs of the period's last month were open when the period ended or ended after it, with `count` and `month`.",
       "properties": {
         "checks": {
           "$ref": "#/$defs/Text",
@@ -56,7 +56,11 @@
         },
         "given_files_not_used": {
           "$ref": "#/$defs/Text",
-          "description": "The sentence naming the files given beside the package that no record in it cites, with the placeholder `{files}`."
+          "description": "The sentence naming the files given beside the package that nothing in it uses, with the placeholder `{files}`."
+        },
+        "given_files_not_used_count": {
+          "$ref": "#/$defs/Text",
+          "description": "The sentence giving how many files given beside the package no record in it cites, with the placeholder `{count}`."
         },
         "no_run": {
           "$ref": "#/$defs/Text",
@@ -122,6 +126,7 @@
         "record_without_its_cited_files",
         "record_that_differs_without_its_cited_files",
         "given_files_not_used",
+        "given_files_not_used_count",
         "signed_by",
         "replaced_package",
         "no_run",

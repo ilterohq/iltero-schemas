@@ -1,0 +1,378 @@
+[
+  {
+    "folder": "admission",
+    "holds": "Images with their attached build record, and whether a program must admit each one, and why."
+  },
+  {
+    "folder": "apply_job_timing",
+    "holds": "Apply job details and approvals, and the plan age and approval counts a program works out."
+  },
+  {
+    "folder": "assertion_applicability",
+    "holds": "Assertions and activities, and whether each activity evaluates each assertion."
+  },
+  {
+    "folder": "assertion_origins",
+    "holds": "Records with kept assertion bundles, and the stages whose bundle a key Iltero ships signed."
+  },
+  {
+    "folder": "assertions",
+    "holds": "Assertion documents that a program compiles and evaluates."
+  },
+  {
+    "folder": "assertions_invalid",
+    "holds": "Assertion documents a program must refuse, with the path and message of each refusal."
+  },
+  {
+    "folder": "attached_build_records",
+    "holds": "Image manifests holding a build record, and the record and run statement layers of each."
+  },
+  {
+    "folder": "attached_build_records_invalid",
+    "holds": "Image manifests that a program must refuse, with the refusal message."
+  },
+  {
+    "folder": "attestations",
+    "holds": "Build-provenance attestation files, and the image digests each names or why it is refused."
+  },
+  {
+    "folder": "audit_package_archives",
+    "holds": "Audit package archives, and what reading each gives or why it is refused."
+  },
+  {
+    "folder": "audit_package_reissues",
+    "holds": "Pairs of audit packages, and the differences found when one replaces the other."
+  },
+  {
+    "folder": "audit_package_runs",
+    "holds": "Audit package file lists, the runs a program finds in them, and the problems to report."
+  },
+  {
+    "folder": "audit_package_with_cited_files",
+    "holds": "A signed audit package statement that lists a record and the files it cites."
+  },
+  {
+    "folder": "audit_packages",
+    "holds": "A sample audit package with its signed statements, files and digests."
+  },
+  {
+    "folder": "audit_packages_invalid",
+    "holds": "Audit package statements a program must refuse, with the message."
+  },
+  {
+    "folder": "audit_packages_valid",
+    "holds": "Signed audit package statements that must verify under their trust sets."
+  },
+  {
+    "folder": "audit_packages_with_run_lists",
+    "holds": "Audit packages read with their run lists, and the problems or months to report."
+  },
+  {
+    "folder": "buildx",
+    "holds": "Docker Buildx metadata files, and the image digest and commit that reading each gives."
+  },
+  {
+    "folder": "canonical",
+    "holds": "Values with their canonical bytes and digests, and digest cases of plans, changes and files."
+  },
+  {
+    "folder": "compiler",
+    "holds": "Each assertion's abstract syntax tree (AST), digests and Rego, to reproduce byte for byte."
+  },
+  {
+    "folder": "contexts",
+    "holds": "Valid evaluation contexts, with the digest of each."
+  },
+  {
+    "folder": "contexts_invalid",
+    "holds": "Changes to a context that a program must refuse, with the message."
+  },
+  {
+    "folder": "display_words",
+    "holds": "Sentence entries and their values, with the exact text a program must show."
+  },
+  {
+    "folder": "evaluation",
+    "holds": "Compiled assertions with an input, and the result the pinned Open Policy Agent must give."
+  },
+  {
+    "folder": "evaluation_fields",
+    "holds": "Policy answers, and the evaluation fields a program must write for each."
+  },
+  {
+    "folder": "events",
+    "holds": "Valid evaluation events, with the digest of each."
+  },
+  {
+    "folder": "external_scans",
+    "holds": "Image scans, and the scan coverage, scan age and external image facts a program works out."
+  },
+  {
+    "folder": "identities",
+    "holds": "The resource identities document, with its digest."
+  },
+  {
+    "folder": "identities_invalid",
+    "holds": "Changes to the resource identities that a program must refuse, with the message."
+  },
+  {
+    "folder": "identities_valid",
+    "holds": "Changes to the resource identities that a program must accept."
+  },
+  {
+    "folder": "identity_resolution",
+    "holds": "Cloud identifiers, and the resource each resolves to from the applied resource identities."
+  },
+  {
+    "folder": "input_event_ties",
+    "holds": "Evaluation inputs and evaluations, and the problem found when they do not belong together."
+  },
+  {
+    "folder": "kept_assertion_applicability",
+    "holds": "Records with edited kept assertions, and the applicability problems to report."
+  },
+  {
+    "folder": "kept_attestations",
+    "holds": "Image build records with their kept attestation, and the problems to report."
+  },
+  {
+    "folder": "kept_build_metadata",
+    "holds": "Image build records with their kept metadata, and the problems to report."
+  },
+  {
+    "folder": "kept_bundles",
+    "holds": "Records with their kept assertion bundles and trust sets, and the problems to report."
+  },
+  {
+    "folder": "kept_files",
+    "holds": "The files each record and case keeps, by path: write them beside the record before reading."
+  },
+  {
+    "folder": "kept_identities",
+    "holds": "Records with their kept identities, and the problems to report."
+  },
+  {
+    "folder": "kept_inputs",
+    "holds": "Records with edited kept evaluation inputs, and the problems to report."
+  },
+  {
+    "folder": "kept_plans",
+    "holds": "Records with their kept plans, and the plan digest problems to report."
+  },
+  {
+    "folder": "kept_sent_documents",
+    "holds": "Records with an edited document their stage sent, and the problems to report."
+  },
+  {
+    "folder": "local_exceptions_invalid",
+    "holds": "Local exceptions that a program must refuse, with the message."
+  },
+  {
+    "folder": "numbered_files",
+    "holds": "Evaluations cut into numbered files, the lists of those files, and the problems to report."
+  },
+  {
+    "folder": "opa",
+    "holds": "The built-in functions of the pinned Open Policy Agent that a compiled policy must not call."
+  },
+  {
+    "folder": "opa_output",
+    "holds": "Printed Open Policy Agent output, and the answers a program must read from it."
+  },
+  {
+    "folder": "policy_result_differences",
+    "holds": "Records with policy results decided again, and the differences a program must find."
+  },
+  {
+    "folder": "raw_plans",
+    "holds": "Raw Terraform plans, and the record whose plan digest each must reproduce."
+  },
+  {
+    "folder": "raw_states",
+    "holds": "Raw Terraform states, and the record whose redacted state digest each must reproduce."
+  },
+  {
+    "folder": "records",
+    "holds": "Complete records, with the digest of each."
+  },
+  {
+    "folder": "records_integrity_failed",
+    "holds": "Changes to a record that its integrity checks must catch, with the problems."
+  },
+  {
+    "folder": "records_invalid",
+    "holds": "Changes to a record that a program must refuse, with the message."
+  },
+  {
+    "folder": "records_valid",
+    "holds": "Changes to a record that a program must accept."
+  },
+  {
+    "folder": "redaction",
+    "holds": "Documents with the redaction policy, and the redacted copy a program must make."
+  },
+  {
+    "folder": "redaction_problems",
+    "holds": "Redacted documents, and the values a program finds the policy would still hide."
+  },
+  {
+    "folder": "replan_recounts",
+    "holds": "Records with their kept plans, and the re-plan recount problems to report."
+  },
+  {
+    "folder": "reports",
+    "holds": "Verification reports, as the verifier writes them for a record, with their digests."
+  },
+  {
+    "folder": "reports_expected",
+    "holds": "The result each property of a record must have in a verification report."
+  },
+  {
+    "folder": "reports_invalid",
+    "holds": "Changes to a report that a program must refuse, with the message."
+  },
+  {
+    "folder": "run_digest_keys",
+    "holds": "The published test key the keyed digests of tracked-run vectors use; never a real run's key."
+  },
+  {
+    "folder": "run_list_chains",
+    "holds": "Chains of signed run lists with their run statements and records, and the problems to report."
+  },
+  {
+    "folder": "run_list_reissues",
+    "holds": "Pairs of run lists, and the differences found when one replaces the other."
+  },
+  {
+    "folder": "run_lists",
+    "holds": "Sample signed run lists, with their trust sets and the digest of each."
+  },
+  {
+    "folder": "run_lists_invalid",
+    "holds": "Run lists a program must refuse, with the message or the reason."
+  },
+  {
+    "folder": "run_lists_valid",
+    "holds": "Signed run lists that must verify, with their month, listing and run count."
+  },
+  {
+    "folder": "run_statement_reissues",
+    "holds": "Pairs of run statements, and the differences found when one replaces the other."
+  },
+  {
+    "folder": "run_statements",
+    "holds": "Signed run statements, with the digest of the payload of each."
+  },
+  {
+    "folder": "run_statements_invalid",
+    "holds": "Signed run statements that a program must refuse, with the reason."
+  },
+  {
+    "folder": "run_statements_valid",
+    "holds": "Signed run statements that must verify under their trust sets."
+  },
+  {
+    "folder": "runtime_evaluation_files",
+    "holds": "The first numbered file of evaluations in each runtime check record."
+  },
+  {
+    "folder": "runtime_evaluation_files_invalid",
+    "holds": "Changes to an evaluation file that a program must refuse, with the message."
+  },
+  {
+    "folder": "runtime_resolution_files",
+    "holds": "The first numbered file of resolutions in each runtime check record."
+  },
+  {
+    "folder": "runtime_resolution_files_invalid",
+    "holds": "Changes to a resolution file that a program must refuse, with the message."
+  },
+  {
+    "folder": "saved_plans",
+    "holds": "A saved Terraform plan file that a record names by its digest."
+  },
+  {
+    "folder": "scanner_check_mapping_descriptors",
+    "holds": "Signed descriptors of a scanner check mapping the server serves."
+  },
+  {
+    "folder": "scanner_check_mapping_descriptors_invalid",
+    "holds": "Descriptors that a program must refuse, with the message."
+  },
+  {
+    "folder": "scanner_check_mappings",
+    "holds": "Scanner check mappings, with the digest of each."
+  },
+  {
+    "folder": "scanner_check_mappings_invalid",
+    "holds": "Changes to a scanner check mapping that a program must refuse, with the message."
+  },
+  {
+    "folder": "scanner_check_mappings_project_invalid",
+    "holds": "Project scanner check mappings a program must refuse, with the message."
+  },
+  {
+    "folder": "scanner_check_mappings_served_invalid",
+    "holds": "Changes to a served scanner check mapping, and the problems to report."
+  },
+  {
+    "folder": "scanner_evidence",
+    "holds": "Records with their kept scanner reports, and edits to each with the problems to report."
+  },
+  {
+    "folder": "scanner_observations",
+    "holds": "Scanner observations read from reports, with the digest of each."
+  },
+  {
+    "folder": "scanner_reports",
+    "holds": "Scanner reports, and the kept copy and observations each gives, or why it is refused."
+  },
+  {
+    "folder": "scanner_run_fills",
+    "holds": "Scanner runs filled with their values: the arguments, environment, files and folder."
+  },
+  {
+    "folder": "scanner_verdicts",
+    "holds": "Scanner checks and observations, and the status and reason each gives a subject."
+  },
+  {
+    "folder": "sent_documents_invalid",
+    "holds": "Sent documents and size limits that a program must refuse, with the message."
+  },
+  {
+    "folder": "sent_documents_valid",
+    "holds": "Sent documents and size limits that a program must accept."
+  },
+  {
+    "folder": "served_exceptions",
+    "holds": "Valid served exceptions, with the digest of each."
+  },
+  {
+    "folder": "served_exceptions_invalid",
+    "holds": "Changes to served exceptions that a program must refuse, with the message."
+  },
+  {
+    "folder": "served_exceptions_kept",
+    "holds": "Records and their kept copies of served exceptions, and the problems to report."
+  },
+  {
+    "folder": "served_input_parts",
+    "holds": "Evaluation inputs, and the problems found where they differ from what the server served."
+  },
+  {
+    "folder": "signing_keys",
+    "holds": "Public development keys that the signed vectors verify under, and a sample operator trust file."
+  },
+  {
+    "folder": "subjects",
+    "holds": "Subjects with their identities, and the key, a digest, that a program must compute for each."
+  },
+  {
+    "folder": "vulnerability_exceptions",
+    "holds": "Vulnerability findings and exceptions, and the outcome a program gives each finding."
+  },
+  {
+    "folder": "vulnerability_findings",
+    "holds": "Image scans, and the vulnerability findings a program must build from them."
+  }
+]

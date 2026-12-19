@@ -57,6 +57,7 @@ A changed runtime changes ``RUNTIME.digest``; review the diff of the vectors
 as carefully as the code.
 
 JSON Schema files: the schema of each document kind a model reads, under ``json_schemas`` (``schema_files``).
+The table of vector folders in ``docs/03-conformance-vectors.md`` is written from ``vectors/folders.json``.
 
 Usage: python scripts/refresh_vectors.py [--check]
 """
@@ -115,6 +116,7 @@ from iltero_schemas.models.iac.scanner_check_mapping_descriptor import ScannerCh
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
 from iltero_schemas.schema_files import SCHEMA_FOLDER, schema_files
 from iltero_schemas.statement import read_envelope, read_run_statement
+from iltero_schemas.vectors.folder_table import with_folder_table
 from iltero_schemas.vectors.policy_result_cases import (
     difference_cases,
     evaluation_field_cases,
@@ -172,6 +174,7 @@ DISPLAY_WORDS_VECTORS = VECTORS / "display_words"
 VULNERABILITY_FINDINGS_VECTORS = VECTORS / "vulnerability_findings"
 VULNERABILITY_EXCEPTION_VECTORS = VECTORS / "vulnerability_exceptions"
 ASSERTION_APPLICABILITY_VECTORS = VECTORS / "assertion_applicability"
+CONFORMANCE_DOCUMENT = ROOT / "docs" / "03-conformance-vectors.md"
 # Each folder holds one kind of document, and one digests.json that lists them all.
 DOCUMENT_VECTORS: dict[Path, type[BaseModel]] = {
     VECTORS / "scanner_check_mappings": ScannerCheckMapping,
@@ -416,6 +419,12 @@ def runtime_resolution_file_vectors() -> dict[Path, bytes]:
     }
 
 
+def folder_table_document() -> dict[Path, bytes]:
+    """The conformance document with the table of vector folders written between its two markers."""
+    text = CONFORMANCE_DOCUMENT.read_text(encoding="utf-8")
+    return {CONFORMANCE_DOCUMENT: with_folder_table(text).encode()}
+
+
 def unwritten_digests(vectors: Path, written: Collection[Path]) -> list[Path]:
     """Every digests.json under ``vectors`` that is not in ``written``: nothing would check it."""
     return sorted(set(vectors.rglob("digests.json")) - set(written))
@@ -444,6 +453,7 @@ def main(argv: list[str]) -> int:
     expected.update(policy_result_vectors())
     expected[ASSERTION_APPLICABILITY_VECTORS / "cases.json"] = _dump(assertion_applicability_cases())
     expected.update({SCHEMA_FOLDER / name: data for name, data in schema_files().items()})
+    expected.update(folder_table_document())
     unwritten = unwritten_digests(VECTORS, expected) + sorted(set(SCHEMA_FOLDER.glob("*")) - set(expected))
     for path in unwritten:
         print(f"not written by this script: {path.relative_to(ROOT)}", file=sys.stderr)

@@ -7,17 +7,106 @@ contract. A program that fails one must fail its build.
 
 ## Folders
 
-| Folders | What they hold |
+The table lists every folder.
+
+<!-- folders:start -->
+| Folder | What it holds |
 | --- | --- |
-| `canonical/` | Sample values with their canonical bytes (RFC 8785) and digests. |
-| `assertions/`, `assertions_invalid/`, `compiler/`, `evaluation/` | Assertions, refused assertions, their compiled policies, and inputs with each policy's expected result. |
-| `contexts/`, `contexts_invalid/`, `events/` | Evaluation inputs and events. |
-| `records/`, `records_invalid/`, `records_valid/`, `records_integrity_failed/` | Complete records, and changed records that must be refused, accepted, or caught by an integrity check. |
-| `reports/`, `reports_expected/`, `reports_invalid/` | Verification reports, and the result each property must have. |
-| `run_statements/`, `audit_packages/`, `run_lists/` and their `_invalid/` folders | Signed statements, signed with development keys listed in `signing_keys/`. |
-| `scanner_reports/`, `scanner_observations/`, `scanner_check_mappings/`, `scanner_verdicts/` | Scanner reports in their kept form, and what each gives. |
-| `admission/`, `attached_build_records/` | Image admission decisions and the manifests they read. |
-| `opa/` | The OPA functions a compiled policy must not call. |
+| `admission/` | Images with their attached build record, and whether a program must admit each one, and why. |
+| `apply_job_timing/` | Apply job details and approvals, and the plan age and approval counts a program works out. |
+| `assertion_applicability/` | Assertions and activities, and whether each activity evaluates each assertion. |
+| `assertion_origins/` | Records with kept assertion bundles, and the stages whose bundle a key Iltero ships signed. |
+| `assertions/` | Assertion documents that a program compiles and evaluates. |
+| `assertions_invalid/` | Assertion documents a program must refuse, with the path and message of each refusal. |
+| `attached_build_records/` | Image manifests holding a build record, and the record and run statement layers of each. |
+| `attached_build_records_invalid/` | Image manifests that a program must refuse, with the refusal message. |
+| `attestations/` | Build-provenance attestation files, and the image digests each names or why it is refused. |
+| `audit_package_archives/` | Audit package archives, and what reading each gives or why it is refused. |
+| `audit_package_reissues/` | Pairs of audit packages, and the differences found when one replaces the other. |
+| `audit_package_runs/` | Audit package file lists, the runs a program finds in them, and the problems to report. |
+| `audit_package_with_cited_files/` | A signed audit package statement that lists a record and the files it cites. |
+| `audit_packages/` | A sample audit package with its signed statements, files and digests. |
+| `audit_packages_invalid/` | Audit package statements a program must refuse, with the message. |
+| `audit_packages_valid/` | Signed audit package statements that must verify under their trust sets. |
+| `audit_packages_with_run_lists/` | Audit packages read with their run lists, and the problems or months to report. |
+| `buildx/` | Docker Buildx metadata files, and the image digest and commit that reading each gives. |
+| `canonical/` | Values with their canonical bytes and digests, and digest cases of plans, changes and files. |
+| `compiler/` | Each assertion's abstract syntax tree (AST), digests and Rego, to reproduce byte for byte. |
+| `contexts/` | Valid evaluation contexts, with the digest of each. |
+| `contexts_invalid/` | Changes to a context that a program must refuse, with the message. |
+| `display_words/` | Sentence entries and their values, with the exact text a program must show. |
+| `evaluation/` | Compiled assertions with an input, and the result the pinned Open Policy Agent must give. |
+| `evaluation_fields/` | Policy answers, and the evaluation fields a program must write for each. |
+| `events/` | Valid evaluation events, with the digest of each. |
+| `external_scans/` | Image scans, and the scan coverage, scan age and external image facts a program works out. |
+| `identities/` | The resource identities document, with its digest. |
+| `identities_invalid/` | Changes to the resource identities that a program must refuse, with the message. |
+| `identities_valid/` | Changes to the resource identities that a program must accept. |
+| `identity_resolution/` | Cloud identifiers, and the resource each resolves to from the applied resource identities. |
+| `input_event_ties/` | Evaluation inputs and evaluations, and the problem found when they do not belong together. |
+| `kept_assertion_applicability/` | Records with edited kept assertions, and the applicability problems to report. |
+| `kept_attestations/` | Image build records with their kept attestation, and the problems to report. |
+| `kept_build_metadata/` | Image build records with their kept metadata, and the problems to report. |
+| `kept_bundles/` | Records with their kept assertion bundles and trust sets, and the problems to report. |
+| `kept_files/` | The files each record and case keeps, by path: write them beside the record before reading. |
+| `kept_identities/` | Records with their kept identities, and the problems to report. |
+| `kept_inputs/` | Records with edited kept evaluation inputs, and the problems to report. |
+| `kept_plans/` | Records with their kept plans, and the plan digest problems to report. |
+| `kept_sent_documents/` | Records with an edited document their stage sent, and the problems to report. |
+| `local_exceptions_invalid/` | Local exceptions that a program must refuse, with the message. |
+| `numbered_files/` | Evaluations cut into numbered files, the lists of those files, and the problems to report. |
+| `opa/` | The built-in functions of the pinned Open Policy Agent that a compiled policy must not call. |
+| `opa_output/` | Printed Open Policy Agent output, and the answers a program must read from it. |
+| `policy_result_differences/` | Records with policy results decided again, and the differences a program must find. |
+| `raw_plans/` | Raw Terraform plans, and the record whose plan digest each must reproduce. |
+| `raw_states/` | Raw Terraform states, and the record whose redacted state digest each must reproduce. |
+| `records/` | Complete records, with the digest of each. |
+| `records_integrity_failed/` | Changes to a record that its integrity checks must catch, with the problems. |
+| `records_invalid/` | Changes to a record that a program must refuse, with the message. |
+| `records_valid/` | Changes to a record that a program must accept. |
+| `redaction/` | Documents with the redaction policy, and the redacted copy a program must make. |
+| `redaction_problems/` | Redacted documents, and the values a program finds the policy would still hide. |
+| `replan_recounts/` | Records with their kept plans, and the re-plan recount problems to report. |
+| `reports/` | Verification reports, as the verifier writes them for a record, with their digests. |
+| `reports_expected/` | The result each property of a record must have in a verification report. |
+| `reports_invalid/` | Changes to a report that a program must refuse, with the message. |
+| `run_digest_keys/` | The published test key the keyed digests of tracked-run vectors use; never a real run's key. |
+| `run_list_chains/` | Chains of signed run lists with their run statements and records, and the problems to report. |
+| `run_list_reissues/` | Pairs of run lists, and the differences found when one replaces the other. |
+| `run_lists/` | Sample signed run lists, with their trust sets and the digest of each. |
+| `run_lists_invalid/` | Run lists a program must refuse, with the message or the reason. |
+| `run_lists_valid/` | Signed run lists that must verify, with their month, listing and run count. |
+| `run_statement_reissues/` | Pairs of run statements, and the differences found when one replaces the other. |
+| `run_statements/` | Signed run statements, with the digest of the payload of each. |
+| `run_statements_invalid/` | Signed run statements that a program must refuse, with the reason. |
+| `run_statements_valid/` | Signed run statements that must verify under their trust sets. |
+| `runtime_evaluation_files/` | The first numbered file of evaluations in each runtime check record. |
+| `runtime_evaluation_files_invalid/` | Changes to an evaluation file that a program must refuse, with the message. |
+| `runtime_resolution_files/` | The first numbered file of resolutions in each runtime check record. |
+| `runtime_resolution_files_invalid/` | Changes to a resolution file that a program must refuse, with the message. |
+| `saved_plans/` | A saved Terraform plan file that a record names by its digest. |
+| `scanner_check_mapping_descriptors/` | Signed descriptors of a scanner check mapping the server serves. |
+| `scanner_check_mapping_descriptors_invalid/` | Descriptors that a program must refuse, with the message. |
+| `scanner_check_mappings/` | Scanner check mappings, with the digest of each. |
+| `scanner_check_mappings_invalid/` | Changes to a scanner check mapping that a program must refuse, with the message. |
+| `scanner_check_mappings_project_invalid/` | Project scanner check mappings a program must refuse, with the message. |
+| `scanner_check_mappings_served_invalid/` | Changes to a served scanner check mapping, and the problems to report. |
+| `scanner_evidence/` | Records with their kept scanner reports, and edits to each with the problems to report. |
+| `scanner_observations/` | Scanner observations read from reports, with the digest of each. |
+| `scanner_reports/` | Scanner reports, and the kept copy and observations each gives, or why it is refused. |
+| `scanner_run_fills/` | Scanner runs filled with their values: the arguments, environment, files and folder. |
+| `scanner_verdicts/` | Scanner checks and observations, and the status and reason each gives a subject. |
+| `sent_documents_invalid/` | Sent documents and size limits that a program must refuse, with the message. |
+| `sent_documents_valid/` | Sent documents and size limits that a program must accept. |
+| `served_exceptions/` | Valid served exceptions, with the digest of each. |
+| `served_exceptions_invalid/` | Changes to served exceptions that a program must refuse, with the message. |
+| `served_exceptions_kept/` | Records and their kept copies of served exceptions, and the problems to report. |
+| `served_input_parts/` | Evaluation inputs, and the problems found where they differ from what the server served. |
+| `signing_keys/` | Public development keys that the signed vectors verify under, and a sample operator trust file. |
+| `subjects/` | Subjects with their identities, and the key, a digest, that a program must compute for each. |
+| `vulnerability_exceptions/` | Vulnerability findings and exceptions, and the outcome a program gives each finding. |
+| `vulnerability_findings/` | Image scans, and the vulnerability findings a program must build from them. |
+<!-- folders:end -->
 
 Each document folder has a `digests.json` that gives the digest of each file, keyed by its path in the folder.
 

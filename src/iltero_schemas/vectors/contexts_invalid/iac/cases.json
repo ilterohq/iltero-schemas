@@ -1071,7 +1071,8 @@
     "name": "input_with_an_approval_timed_after_the_apply_jobs_details_were_issued",
     "vector": "iac/pre_deploy_apply_in_a_later_job.json",
     "set": {
-      "/approvals/0/timestamp": "2026-09-16T18:30:00.000000001Z"
+      "/approvals/0/timestamp": "2026-09-16T18:30:00.000000001Z",
+      "/approvals/0/reviewer_configuration/read_at": "2026-09-16T18:30:00.000000001Z"
     },
     "remove": [],
     "message": "no approval is timed after the apply job's details were issued"
@@ -2944,6 +2945,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-16T18:25:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583232"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -2977,6 +2993,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-16T18:25:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583232"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -3010,6 +3041,10 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "no_reviewers_required",
+            "read_at": "2026-09-16T18:25:00Z"
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -3043,6 +3078,10 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "no_reviewers_required",
+            "read_at": "2026-09-16T18:25:00Z"
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -3076,6 +3115,10 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "no_reviewers_required",
+            "read_at": "2026-09-16T18:25:00Z"
+          },
           "bound_to": null
         }
       ]
@@ -3105,6 +3148,10 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "no_reviewers_required",
+            "read_at": "2026-09-16T18:25:00Z"
+          },
           "bound_to": null
         }
       ]
@@ -3134,6 +3181,10 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "no_reviewers_required",
+            "read_at": "2026-09-16T18:25:00Z"
+          },
           "bound_to": null
         }
       ]
@@ -3163,6 +3214,21 @@
           "independence": "could_not_tell",
           "policy_version": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
           "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-16T18:25:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583232"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -6036,5 +6102,290 @@
       "/commit_review/commits_not_reviewed_list_complete"
     ],
     "message": "a reviewed commit review names no writer of a pull request's commits that the git host does not link to a known, live account"
+  },
+  {
+    "name": "approval_listing_its_required_reviewers_out_of_order",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/approvals": [
+        {
+          "id": "apr_0001",
+          "actor": {
+            "provider": "github",
+            "id": "583232",
+            "account_kind": "user"
+          },
+          "roles": [],
+          "status": "approved",
+          "subject": {
+            "kind": "run",
+            "id": "5b0d7a2e-4f1c-4c8e-9a3d-2f6b1e8c7a90"
+          },
+          "method": "ci_deployment_review",
+          "independence": "independent",
+          "policy_version": null,
+          "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-16T18:25:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583299"
+                }
+              },
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583232"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
+          "bound_to": {
+            "ci_run_id": "9876543",
+            "ci_run_attempt": 1,
+            "ci_job_id": "28471930012"
+          }
+        }
+      ]
+    },
+    "remove": [],
+    "message": "the required reviewers are sorted by kind, provider and id, each once"
+  },
+  {
+    "name": "approval_requiring_more_approvals_than_the_accounts_it_names",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/approvals": [
+        {
+          "id": "apr_0001",
+          "actor": {
+            "provider": "github",
+            "id": "583232",
+            "account_kind": "user"
+          },
+          "roles": [],
+          "status": "approved",
+          "subject": {
+            "kind": "run",
+            "id": "5b0d7a2e-4f1c-4c8e-9a3d-2f6b1e8c7a90"
+          },
+          "method": "ci_deployment_review",
+          "independence": "independent",
+          "policy_version": null,
+          "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-16T18:25:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583232"
+                }
+              },
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583299"
+                }
+              }
+            ],
+            "approvals_required": 3,
+            "self_review_allowed": false
+          },
+          "bound_to": {
+            "ci_run_id": "9876543",
+            "ci_run_attempt": 1,
+            "ci_job_id": "28471930012"
+          }
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a configuration that names only accounts requires no more approvals than it names reviewers"
+  },
+  {
+    "name": "ci_deployment_review_naming_required_reviewers_of_another_namespace",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/approvals": [
+        {
+          "id": "apr_0001",
+          "actor": {
+            "provider": "github",
+            "id": "583232",
+            "account_kind": "user"
+          },
+          "roles": [],
+          "status": "approved",
+          "subject": {
+            "kind": "run",
+            "id": "5b0d7a2e-4f1c-4c8e-9a3d-2f6b1e8c7a90"
+          },
+          "method": "ci_deployment_review",
+          "independence": "independent",
+          "policy_version": null,
+          "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-16T18:25:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "iltero_user_id",
+                  "id": "0c4d9e2a-6b1f-4a37-8e50-7d3f2b9a1c64"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
+          "bound_to": {
+            "ci_run_id": "9876543",
+            "ci_run_attempt": 1,
+            "ci_job_id": "28471930012"
+          }
+        }
+      ]
+    },
+    "remove": [],
+    "message": "the required reviewers of a CI deployment review are accounts and groups of the namespace the approver's account is in"
+  },
+  {
+    "name": "approval_whose_required_reviewers_were_read_before_iltero_received_it",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/approvals": [
+        {
+          "id": "apr_0001",
+          "actor": {
+            "provider": "github",
+            "id": "583232",
+            "account_kind": "user"
+          },
+          "roles": [],
+          "status": "approved",
+          "subject": {
+            "kind": "run",
+            "id": "5b0d7a2e-4f1c-4c8e-9a3d-2f6b1e8c7a90"
+          },
+          "method": "ci_deployment_review",
+          "independence": "independent",
+          "policy_version": null,
+          "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-16T18:24:59Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583232"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
+          "bound_to": {
+            "ci_run_id": "9876543",
+            "ci_run_attempt": 1,
+            "ci_job_id": "28471930012"
+          }
+        }
+      ]
+    },
+    "remove": [],
+    "message": "the required reviewers are read at or after the time Iltero received the approval"
+  },
+  {
+    "name": "approval_whose_environment_requiring_no_reviewer_was_read_before_iltero_received_it",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/approvals": [
+        {
+          "id": "apr_0001",
+          "actor": {
+            "provider": "github",
+            "id": "583232",
+            "account_kind": "user"
+          },
+          "roles": [],
+          "status": "approved",
+          "subject": {
+            "kind": "run",
+            "id": "5b0d7a2e-4f1c-4c8e-9a3d-2f6b1e8c7a90"
+          },
+          "method": "ci_deployment_review",
+          "independence": "independent",
+          "policy_version": null,
+          "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "no_reviewers_required",
+            "read_at": "2026-09-16T18:24:59Z"
+          },
+          "bound_to": {
+            "ci_run_id": "9876543",
+            "ci_run_attempt": 1,
+            "ci_job_id": "28471930012"
+          }
+        }
+      ]
+    },
+    "remove": [],
+    "message": "the required reviewers are read at or after the time Iltero received the approval"
+  },
+  {
+    "name": "approval_made_in_iltero_naming_a_group_as_required_reviewer",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/approvals": [
+        {
+          "id": "apr_0001",
+          "actor": {
+            "provider": "iltero_user_id",
+            "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b",
+            "account_kind": "user"
+          },
+          "roles": [],
+          "status": "approved",
+          "subject": {
+            "kind": "run",
+            "id": "5b0d7a2e-4f1c-4c8e-9a3d-2f6b1e8c7a90"
+          },
+          "method": "iltero_review",
+          "independence": "independent",
+          "policy_version": null,
+          "timestamp": "2026-09-16T18:25:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-16T18:25:00Z",
+            "reviewers": [
+              {
+                "kind": "group",
+                "provider": "iltero_user_id",
+                "id": "release-managers"
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
+          "bound_to": null
+        }
+      ]
+    },
+    "remove": [],
+    "message": "the required reviewers of a review in Iltero are Iltero users, named by their Iltero user id"
   }
 ]

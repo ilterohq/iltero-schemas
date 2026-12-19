@@ -25,6 +25,7 @@ from iltero_schemas.audit_package.runs import PackagedRun, run_list_files
 from iltero_schemas.audit_package.verify import VerifiedAuditPackageStatement
 from iltero_schemas.models.common.fields import nanoseconds_between
 from iltero_schemas.models.common.run_list import (
+    ListedRun,
     RunListStatement,
     month_before,
     month_label,
@@ -74,7 +75,8 @@ class MonthNotChecked:
 @dataclass(frozen=True)
 class RunWithoutStatement:
     """A run a run list lists as ended in the package's period with no run statement: its id, when it ended, and the
-    reason the run list gives (``run_list.NoStatementReason``)."""
+    reason the run list gives (``run_list.NoStatementReason``). The package holds no folder for the run, or holds a
+    folder with no run statement file."""
 
     run_id: str
     ended_at: str
@@ -93,8 +95,12 @@ class RunsOpenAfterThePeriod:
 @dataclass(frozen=True)
 class PackagePopulation:
     """What comparing an audit package's runs with the run lists found: the problems and the notes; the months checked,
-    by the first instant of each; the months not checked; the runs listed as ended in the period with no run statement;
-    and the runs open after the period (None when the period's last month was not checked)."""
+    by the first instant of each; the months not checked; the runs listed as ended in the period with no run statement,
+    held in the package or not; the runs the checked months list as ended in the period, sorted by run id, held or not;
+    the runs the package holds that no checked month lists as ended (``packaged_runs_not_listed``: a run with a verified
+    run statement that is not listed, and, when every month of the period was checked, a run with no verified run
+    statement that is not listed); the runs listed and not held; and the runs open after the period (None when the
+    period's last month was not checked)."""
 
     problems: list[RunListProblem] = field(default_factory=list)
     notes: list[RunListProblem] = field(default_factory=list)
@@ -102,6 +108,9 @@ class PackagePopulation:
     months_not_checked: list[MonthNotChecked] = field(default_factory=list)
     runs_without_a_statement: list[RunWithoutStatement] = field(default_factory=list)
     runs_open_after_the_period: RunsOpenAfterThePeriod | None = None
+    listed_ended_runs: tuple[ListedRun, ...] = ()
+    packaged_runs_not_listed: tuple[str, ...] = ()
+    listed_runs_not_packaged: tuple[str, ...] = ()
 
 
 def _months_of(period_start: str, period_end: str) -> list[str]:
@@ -179,9 +188,10 @@ def _ended_in_the_period(package: VerifiedAuditPackageStatement[Key], ended_at: 
 def _runs_without_a_statement(
     held: Mapping[str, RunListStatement], package: VerifiedAuditPackageStatement[Key], runs: Sequence[PackagedRun]
 ) -> list[RunWithoutStatement]:
-    """The runs the checked months list as ended in the package's period with no run statement, by month and run id,
-    that the package holds no folder for."""
-    packaged = {each.run_id for each in runs}
+    """The runs the checked months list as ended in the package's period with no run statement, by month and run id: the
+    runs the package holds no folder for, and the runs whose folder holds no run statement file. A run whose folder
+    holds a run statement file is not one: the statement exists, even if the reader refused it."""
+    with_a_file = {each.run_id for each in runs if each.statement_path is not None}
     return [
         RunWithoutStatement(run.run_id, run.end.ended_at, run.end.no_statement_reason)
         for month in sorted(held)
@@ -189,8 +199,25 @@ def _runs_without_a_statement(
         if run.end is not None
         and run.end.no_statement_reason is not None
         and _ended_in_the_period(package, run.end.ended_at)
-        and run.run_id not in packaged
+        and run.run_id not in with_a_file
     ]
+
+
+def _listed_ended_runs(
+    held: Mapping[str, RunListStatement], package: VerifiedAuditPackageStatement[Key]
+) -> tuple[ListedRun, ...]:
+    """The runs the checked months list as ended in the package's period, sorted by run id."""
+    return tuple(
+        sorted(
+            (
+                run
+                for month in held
+                for run in held[month].predicate.runs
+                if run.end is not None and _ended_in_the_period(package, run.end.ended_at)
+            ),
+            key=lambda run: run.run_id,
+        )
+    )
 
 
 def _runs_open_after_the_period(
@@ -210,18 +237,14 @@ def _runs_open_after_the_period(
     return RunsOpenAfterThePeriod(month_label(last_month), count)
 
 
-def _unlisted_problems(
+def _listed_not_packaged(
     held: Mapping[str, RunListStatement], package: VerifiedAuditPackageStatement[Key], runs: Sequence[PackagedRun]
-) -> list[RunListProblem]:
+) -> list[tuple[str, ListedRun]]:
     """The runs a checked month lists as ended in the package's period with a run statement that the package holds no
-    folder for."""
+    folder for, each with the month that lists it."""
     packaged = {each.run_id for each in runs}
     return [
-        RunListProblem(
-            LISTED_RUN_NOT_PACKAGED,
-            f"run {run.run_id}, which the run list for {month_label(month)} lists as ended at "
-            f"{run.end.ended_at} with a run statement, is not in the package",
-        )
+        (month, run)
         for month in sorted(held)
         for run in held[month].predicate.runs
         if run.end is not None
@@ -233,20 +256,26 @@ def _unlisted_problems(
 
 def _packaged_not_listed(
     held: Mapping[str, RunListStatement], statements: Mapping[str, VerifiedRunStatement[StatementKey]]
-) -> list[RunListProblem]:
-    problems = []
+) -> list[tuple[str, str]]:
+    """The runs the package holds that a checked month does not list as ended, each as its id and when it ended."""
+    found = []
     for run_id, verified in sorted(statements.items()):
         ended_at = verified.statement.predicate.run.ended_at
         runs = listed_runs(held, month_of(ended_at))
         if runs is not None and (run_id not in runs or runs[run_id].end is None):
-            problems.append(
-                RunListProblem(
-                    PACKAGED_RUN_NOT_LISTED,
-                    f"run {run_id}, which ended at {ended_at}, is in the package, and the run list for "
-                    f"{month_label(month_of(ended_at))} does not list it with an end",
-                )
-            )
-    return problems
+            found.append((run_id, ended_at))
+    return found
+
+
+def _packaged_without_a_statement_not_listed(
+    runs: Sequence[PackagedRun],
+    statements: Mapping[str, VerifiedRunStatement[StatementKey]],
+    listed_ended: Sequence[ListedRun],
+) -> list[str]:
+    """The runs the package holds with no verified run statement that no checked month lists as ended in the period. It
+    is called only when every month of the period was checked; otherwise a month that was not checked may list them."""
+    listed = {run.run_id for run in listed_ended}
+    return [each.run_id for each in runs if each.run_id not in statements and each.run_id not in listed]
 
 
 def package_population(
@@ -297,14 +326,35 @@ def package_population(
     )
     checked = [month for month in months if listed_runs(held, month) is not None]
     checked_held = {month: held[month] for month in checked}
+    not_listed = _packaged_not_listed(checked_held, statements)
+    not_packaged = _listed_not_packaged(checked_held, package, runs)
+    listed_ended = _listed_ended_runs(checked_held, package)
+    unlisted = {run_id for run_id, _ in not_listed}
+    if len(checked) == len(months):
+        unlisted |= set(_packaged_without_a_statement_not_listed(runs, statements, listed_ended))
     problems = [
         *file_problems,
         *given_problems,
         *run_list_chain_problems(lists, compared_lists),
         *[problem for problem in found.problems if problem.reason != RUN_STATEMENT_NOT_LISTED],
         *_left_out(package, given, packaged, months),
-        *_packaged_not_listed(checked_held, statements),
-        *_unlisted_problems(checked_held, package, runs),
+        *[
+            RunListProblem(
+                PACKAGED_RUN_NOT_LISTED,
+                f"run {run_id}, which ended at {ended_at}, is in the package, and the run list for "
+                f"{month_label(month_of(ended_at))} does not list it with an end",
+            )
+            for run_id, ended_at in not_listed
+        ],
+        *[
+            RunListProblem(
+                LISTED_RUN_NOT_PACKAGED,
+                f"run {run.run_id}, which the run list for {month_label(month)} lists as ended at "
+                f"{run.end.ended_at} with a run statement, is not in the package",
+            )
+            for month, run in not_packaged
+            if run.end is not None
+        ],
     ]
     return PackagePopulation(
         problems=problems,
@@ -317,4 +367,7 @@ def package_population(
         ],
         runs_without_a_statement=_runs_without_a_statement(checked_held, package, runs),
         runs_open_after_the_period=_runs_open_after_the_period(checked_held, package, months[-1]),
+        listed_ended_runs=listed_ended,
+        packaged_runs_not_listed=tuple(sorted(unlisted)),
+        listed_runs_not_packaged=tuple(sorted(run.run_id for _, run in not_packaged)),
     )

@@ -90,6 +90,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-20T23:59:59.999999999Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-20T23:59:59.999999999Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583232"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -113,6 +128,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-21T00:00:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-21T00:00:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583232"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -136,6 +166,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-21T12:00:00.5Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-21T12:00:00.5Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583232"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -159,6 +204,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-21T12:00:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-21T12:00:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583232"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -182,6 +242,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-21T12:00:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-21T12:00:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "iltero_user_id",
+                  "id": "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": null
         }
       ],
@@ -212,6 +287,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-22T00:00:00.000Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-22T00:00:00.000Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583232"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -246,6 +336,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-21T12:00:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-21T12:00:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583232"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 2,
@@ -320,6 +425,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-21T12:00:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-21T12:00:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583231"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -353,6 +473,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-21T12:00:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-21T12:00:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583231"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -386,6 +521,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-21T12:00:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-21T12:00:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583231"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -409,6 +559,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-21T12:00:00Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-21T12:00:00Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583232"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
@@ -442,6 +607,21 @@
           "independence": "independent",
           "policy_version": null,
           "timestamp": "2026-09-20T23:59:59.999999999Z",
+          "reviewer_configuration": {
+            "outcome": "reviewers_required",
+            "read_at": "2026-09-20T23:59:59.999999999Z",
+            "reviewers": [
+              {
+                "kind": "account",
+                "account": {
+                  "provider": "github",
+                  "id": "583231"
+                }
+              }
+            ],
+            "approvals_required": 1,
+            "self_review_allowed": false
+          },
           "bound_to": {
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,

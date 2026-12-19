@@ -17,6 +17,7 @@ from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.display_text import ShortText, Text, Word
+from iltero_schemas.models.common.period_report_words import PeriodReportWords
 from iltero_schemas.models.common.verification_states import VerificationState
 
 __all__ = [
@@ -303,14 +304,16 @@ class AuditPackageWords(StrictModel):
     ``record_that_differs_without_its_cited_files``: the same, for a record that also differs from its run statement
     (the differences are printed before it), with the same placeholders. ``signed_by``: who signed the package, with the
     placeholders of the file's top-level ``signed_by`` sentences, by the trust file that lists the key.
-    ``replaced_package``: for a package that replaces another, by the reason the server gave, with the placeholders
-    ``replaced_digest`` and ``replaced_key_id``. ``no_run``: a package that holds no run. ``server_file``: printed after
-    each file the server added. ``population_checked``: the months whose run list the package's runs were compared with,
-    both ways, with the placeholder ``months``. ``population_not_checked``: for each month that was not, by why
-    (``no_run_list_held`` or ``too_many_runs_to_list``), with ``month``. ``run_without_a_statement``: a run a run list
-    lists as ended in the period with no run statement, with ``run_id``, ``ended_at`` and ``reason``, the sentence of
-    ``run_list.no_statement_reasons``. ``runs_open_after_the_period``: how many runs of the period's last month were
-    open when the period ended or ended after it, with ``count`` and ``month``.
+    ``given_files_not_used``: the files given beside the package that no record in it cites, with the placeholder
+    ``files``. ``replaced_package``: for a package that replaces another, by the reason the server gave, with the
+    placeholders ``replaced_digest`` and ``replaced_key_id``. ``no_run``: a package that holds no run.
+    ``server_file``: printed after each file the server added. ``population_checked``: the months whose run list the
+    package's runs were compared with, both ways, with the placeholder ``months``. ``population_not_checked``: for
+    each month that was not, by why (``no_run_list_held`` or ``too_many_runs_to_list``), with ``month``.
+    ``run_without_a_statement``: a run a run list lists as ended in the period with no run statement, with ``run_id``,
+    ``ended_at`` and ``reason``, the sentence of ``run_list.no_statement_reasons``. ``runs_open_after_the_period``:
+    how many runs of the period's last month were open when the period ended or ended after it, with ``count`` and
+    ``month``.
     """
 
     checks: Text
@@ -326,6 +329,9 @@ class AuditPackageWords(StrictModel):
     record_that_differs_without_its_cited_files: Text
     """The sentence for a record that differs from its run statement and whose cited files are not all in the
     package, with the placeholders ``{unit}``, ``{files}`` and ``{record_verify_command}``."""
+    given_files_not_used: Text
+    """The sentence naming the files given beside the package that no record in it cites, with the placeholder
+    ``{files}``."""
     signed_by: dict[str, Text]
     """The sentence saying who signed the package, by the trust file that lists the key: ``iltero``, the file
     the contract package ships; ``operator``, an operator's own file."""
@@ -429,6 +435,9 @@ class DisplayWords(StrictModel):
     """The words a display puts in a placeholder the record holds no value for."""
     verification_states: dict[str, Word]
     """The words for each verification state, by state, such as ``verified``."""
+    evidence_statuses: dict[str, Word]
+    """The words for whether the evidence behind a verdict is whole or has gaps, by status: ``whole`` and
+    ``has_gaps``."""
     verification_properties: dict[str, PropertyWords]
     """The words for each property a verifier checks, by property."""
     process_outcomes: dict[str, ProcessOutcomeWords]
@@ -438,3 +447,5 @@ class DisplayWords(StrictModel):
     """The sentences printed when verifying an audit package."""
     run_list: RunListWords
     """The sentences printed when verifying run lists."""
+    period_report: PeriodReportWords
+    """The sentences printed for a period report."""

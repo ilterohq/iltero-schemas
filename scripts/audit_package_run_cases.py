@@ -178,12 +178,22 @@ PACKAGED_RUN_CASES = [
 
 
 def _cited_case(
-    name: str, problems: list[str], *, left_out: Any = (), changed: dict[str, dict[str, Any]] | None = None
+    name: str,
+    problems: list[str],
+    *,
+    left_out: Any = (),
+    changed: dict[str, dict[str, Any]] | None = None,
+    given: Any = (),
+    given_changed: tuple[str, ...] = (),
+    given_a_file_nothing_cites: bool = False,
 ) -> dict[str, Any]:
     return {
         "name": name,
         "left_out": left_out if left_out == "all" else list(left_out),
         "changed": changed or {},
+        "given": given if given == "all" else list(given),
+        "given_changed": list(given_changed),
+        "given_a_file_nothing_cites": given_a_file_nothing_cites,
         "expected_problem_paths": problems,
     }
 
@@ -198,6 +208,27 @@ def cited_cases() -> list[dict[str, Any]]:
         _cited_case("one_cited_file_in_the_package_and_the_others_left_out", [], left_out=paths[1:]),
         _cited_case("a_cited_file_with_another_digest", [first], changed={first: {"digest": "sha256:" + "1" * 64}}),
         _cited_case("a_cited_file_with_another_size", [second], changed={second: {"size": 1}}),
+        _cited_case("every_cited_file_left_out_and_every_one_given", [], left_out="all", given="all"),
+        _cited_case(
+            "some_cited_files_in_the_package_and_the_others_given",
+            [],
+            left_out=paths[1:],
+            given=paths[1:],
+        ),
+        _cited_case(
+            "a_cited_file_given_with_other_bytes",
+            [first],
+            left_out="all",
+            given=paths[1:],
+            given_changed=(first,),
+        ),
+        _cited_case("a_cited_file_in_the_package_and_given_with_other_bytes", [], given=paths, given_changed=(first,)),
+        _cited_case(
+            "every_cited_file_left_out_and_a_file_nothing_cites_given",
+            [],
+            left_out="all",
+            given_a_file_nothing_cites=True,
+        ),
     ]
 
 

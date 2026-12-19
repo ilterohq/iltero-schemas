@@ -40,6 +40,14 @@
     "holds": "Audit package archives, and what reading each gives or why it is refused."
   },
   {
+    "folder": "audit_package_period_reports",
+    "holds": "The facts of a period report for an audit package: counts, gaps, exceptions."
+  },
+  {
+    "folder": "audit_package_population_tables",
+    "holds": "The runs and units an audit package and its run lists name, as CSV files."
+  },
+  {
     "folder": "audit_package_reissues",
     "holds": "Pairs of audit packages, and the differences found when one replaces the other."
   },
@@ -64,6 +72,10 @@
     "holds": "Signed audit package statements that must verify under their trust sets."
   },
   {
+    "folder": "audit_packages_with_given_files",
+    "holds": "Audit packages with their cited files given beside them, and each trust level."
+  },
+  {
     "folder": "audit_packages_with_run_lists",
     "holds": "Audit packages read with their run lists, and the problems or months to report."
   },
@@ -86,6 +98,10 @@
   {
     "folder": "contexts_invalid",
     "holds": "Changes to a context that a program must refuse, with the message."
+  },
+  {
+    "folder": "csv_files",
+    "holds": "Rows of cells and the CSV file they give, with quoting and formula guarding."
   },
   {
     "folder": "display_words",

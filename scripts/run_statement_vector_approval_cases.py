@@ -21,6 +21,8 @@ ILTERO_USER_ID = "3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b"
 ANOTHER_STARTER = "4410002"
 # The account that approved the deployed record's CI deployment review, which no statement names as a starter.
 APPROVER = "4420001"
+# When the server read the reviewers of the environment whose review the image deploy case turns into a CI review.
+REVIEW_READ_AT = "2026-09-22T13:05:30.000Z"
 # The CI job a review of the pre-deploy stage's deployment is bound to.
 CI_JOB = {"ci_run_id": "9876543", "ci_run_attempt": 1, "ci_job_id": "51234567890"}
 RUN_NAMED_BY_STAGE = "a run statement names who started the run exactly when it lists a stage"
@@ -74,6 +76,7 @@ def approval_cases(signed: Callable[..., dict[str, Any]]) -> ApprovalCases:
             f"{APPROVALS}/0/method": "ci_deployment_review",
             f"{APPROVALS}/0/roles": [],
             f"{APPROVALS}/0/bound_to": CI_JOB,
+            f"{APPROVALS}/0/reviewer_configuration": {"outcome": "no_reviewers_required", "read_at": REVIEW_READ_AT},
         },
     }
     permitted = {"record": DEPLOYED, "record_set": _review_by_the_starter("self_permitted_by_policy", "1")}

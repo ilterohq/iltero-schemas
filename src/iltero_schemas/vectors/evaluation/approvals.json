@@ -24,6 +24,26 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583299"
+                  }
+                },
+                {
+                  "kind": "group",
+                  "provider": "github",
+                  "id": "9301"
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
@@ -63,6 +83,21 @@
             "independence": "self_permitted_by_policy",
             "policy_version": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583232"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": true
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
@@ -104,6 +139,21 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": null
           }
         ]
@@ -154,6 +204,28 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583299"
+                  }
+                },
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583300"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
@@ -195,6 +267,10 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "no_reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z"
+            },
             "bound_to": null
           }
         ]
@@ -232,6 +308,21 @@
             "independence": "self_permitted_by_policy",
             "policy_version": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": true
+            },
             "bound_to": null
           }
         ]
@@ -267,6 +358,28 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "0c4d9e2a-6b1f-4a37-8e50-7d3f2b9a1c64"
+                  }
+                },
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "5e8a1f3b-2c7d-4b96-9a04-6f1d8c3e7b25"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": null
           }
         ]
@@ -320,6 +433,10 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "no_reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z"
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
@@ -387,6 +504,10 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "not_read",
+              "not_read_because": "permission_not_granted"
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
@@ -426,6 +547,10 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "not_read",
+              "not_read_because": "ci_system_gave_no_usable_answer"
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
@@ -467,6 +592,21 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": null
           }
         ]
@@ -502,6 +642,10 @@
             "independence": "could_not_tell",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "not_read",
+              "not_read_because": "repository_connection_ended"
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
@@ -543,6 +687,21 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": null
           }
         ]
@@ -580,6 +739,21 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": null
           }
         ]
@@ -617,6 +791,21 @@
             "independence": "could_not_tell",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": null
           }
         ]
@@ -654,6 +843,21 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": null
           }
         ]
@@ -689,6 +893,21 @@
             "independence": "self_permitted_by_policy",
             "policy_version": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583232"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": true
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
@@ -728,6 +947,21 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583232"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
@@ -767,6 +1001,21 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583232"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
@@ -808,6 +1057,21 @@
             "independence": "could_not_tell",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": null
           }
         ]
@@ -845,6 +1109,21 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": null
           }
         ]
@@ -882,6 +1161,21 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": null
           }
         ]

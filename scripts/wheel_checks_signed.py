@@ -11,6 +11,7 @@ from wheel_check_support import cases, read_vector, refused_with, require, verif
 
 from iltero_schemas.admission import admit_image
 from iltero_schemas.audit_package import (
+    NO_GIVEN_FILES,
     ArchiveIncompleteError,
     AuditPackageError,
     PackagedRun,
@@ -51,6 +52,8 @@ from iltero_schemas.statement import (
     verify_run_statement,
 )
 from iltero_schemas.statement import read_envelope as read_run_statement_envelope
+from iltero_schemas.vectors.audit_package_given_files import case_result as given_files_case_result
+from iltero_schemas.vectors.audit_package_population_inputs import case_csv, case_period_report
 from iltero_schemas.vectors.audit_package_run_inputs import (
     cited_files_of,
     package_statement_with_cited_files,
@@ -59,6 +62,7 @@ from iltero_schemas.vectors.audit_package_run_inputs import (
     sample_record,
     sample_run_statement,
 )
+from iltero_schemas.vectors.csv_files import case_bytes as csv_file_case_bytes
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.vector_admission import ADMISSION_CASES, case_inputs, expectations_of
 from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
@@ -209,6 +213,23 @@ def check_audit_package_populations() -> None:
         require(not_checked == case["months_not_checked"], path)
 
 
+def check_audit_package_tables() -> None:
+    """The population table and the period report facts of each case, built from the case's inputs and compared with
+    the file the case names, byte for byte."""
+    for folder, build in (
+        ("audit_package_population_tables", case_csv),
+        ("audit_package_period_reports", case_period_report),
+    ):
+        for path, case in cases(folder):
+            require(build(case, verify_es256) == (VECTORS / folder / case["file"]).read_bytes(), path)
+
+
+def check_csv_files() -> None:
+    """The bytes of the CSV file each case of ``csv_files`` names, written from its header and rows."""
+    for path, case in cases("csv_files"):
+        require(csv_file_case_bytes(case) == case["csv"].encode("utf-8"), path)
+
+
 def _archive_view(data: bytes, trust_set: str) -> dict[str, Any]:
     keys = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)[trust_set]
     try:
@@ -278,13 +299,17 @@ def check_audit_package_runs() -> None:
     for path, case in cases("audit_package_runs", key="run_problems"):
         require(case["problems"] == run_problems_of(case), path)
     for path, case in cases("audit_package_runs", key="cited_files"):
-        require({key: case[key] for key in ("problems", "not_packaged", "listing")} == cited_files_of(case), path)
+        require(
+            {key: case[key] for key in ("problems", "not_held", "sources", "complete", "given_not_cited", "listing")}
+            == cited_files_of(case),
+            path,
+        )
     path = "audit_package_with_cited_files/statement.json"
     statement = package_statement_with_cited_files()
     (packaged,) = packaged_runs(statement)
     record, run_statement = sample_record(), sample_run_statement()
-    found = cited_files(record, packaged, statement)
-    require(found.problems == () and found.not_packaged == (), path)
+    found = cited_files(record, packaged, statement, NO_GIVEN_FILES)
+    require(found.problems == () and found.not_held == (), path)
     require(server_files(statement) == [], path)
     keys = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)["development"]
     data = (VECTORS / "audit_package_with_cited_files" / "statement.json").read_bytes()
@@ -298,6 +323,9 @@ def check_audit_package_runs() -> None:
         packaged, run_statement, statement.statement.predicate, {"root": RecordRead.of(record, comparison)}
     )
     require(problems == [], path)
+    for path, case in cases("audit_packages_with_given_files"):
+        given_found = given_files_case_result(case, verify_es256)
+        require({key: case[key] for key in given_found} == given_found, path)
 
 
 def check_admission() -> None:

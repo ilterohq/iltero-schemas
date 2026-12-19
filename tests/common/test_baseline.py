@@ -859,6 +859,19 @@ def _with_registered_stage(value: Any, plan: dict[str, Any]) -> Any:
     return registered
 
 
+def _with_reviewer_configuration(value: Any) -> Any:
+    """``value`` with every approval in it carrying the reviewer configuration the baseline did not have: an
+    environment that required no reviewer, read when the approval was received."""
+    if isinstance(value, list):
+        return [_with_reviewer_configuration(item) for item in value]
+    if not isinstance(value, dict):
+        return value
+    moved = {key: _with_reviewer_configuration(item) for key, item in value.items()}
+    if {"actor", "method", "independence", "timestamp"} <= moved.keys():
+        moved["reviewer_configuration"] = {"outcome": "no_reviewers_required", "read_at": moved["timestamp"]}
+    return moved
+
+
 def _moved_pointer(pointer: str) -> str:
     """A baseline case's JSON Pointer, naming the field where it is now."""
     pointer = MOVED_POINTERS.get(pointer, pointer)
@@ -895,7 +908,7 @@ def _moved_case(case: dict[str, Any], folder: str) -> dict[str, Any]:
     if folder == "records":
         plan = _read(VECTORS / folder / _moved_vector(folder, case["vector"]))["stages"]["plan"]
         moved["set"] = {pointer: _with_registered_stage(value, plan) for pointer, value in moved["set"].items()}
-    moved["set"] = _case_verdicts(moved["set"])
+    moved["set"] = _case_verdicts({p: _with_reviewer_configuration(v) for p, v in moved["set"].items()})
     if isinstance(units := moved["set"].get(UNITS), list):
         # A unit a case lists by name alone now names the units it depends on: none.
         moved["set"][UNITS] = [

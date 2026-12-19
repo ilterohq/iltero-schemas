@@ -73,6 +73,7 @@ __all__ = [
     "FILE_NOT_LISTED",
     "FILE_SIZE_DIFFERS",
     "FIRST_FILE_NOT_THE_STATEMENT",
+    "GIVEN_FILE_DIFFERS",
     "HEADER_CHECKSUM_WRONG",
     "HEADER_NOT_USTAR",
     "HEADER_UNREADABLE",
@@ -225,7 +226,9 @@ RUN_PROBLEMS: Final = frozenset(
 
 # A file the package holds that a record cites is not the file the record names: its digest or its size differs.
 CITED_FILE_DIFFERS: Final = "cited_file_differs"
-CITED_FILE_PROBLEMS: Final = frozenset({CITED_FILE_DIFFERS})
+# A file given beside the package, because the package lacks it, is not the file the record names.
+GIVEN_FILE_DIFFERS: Final = "given_file_differs"
+CITED_FILE_PROBLEMS: Final = frozenset({CITED_FILE_DIFFERS, GIVEN_FILE_DIFFERS})
 
 
 class AuditPackageError(EnvelopeError):

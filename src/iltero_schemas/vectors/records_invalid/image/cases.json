@@ -1769,13 +1769,13 @@
       "/events/1/evaluation/policy_reason": "commit_review.outcome: not_supplied_by_the_server",
       "/events/1/evaluation/status": "unknown",
       "/events/1/evaluation/status_reason": "not_supplied_by_the_server",
-      "/evidence_refs/48/digest": "sha256:16a0e926ee132e75644aa887df3a065b2fce128f7e9c40b738bfb62dd025a3bc",
+      "/evidence_refs/48/digest": "sha256:866fbd85808c7209829e06b4a9da18800ffd97f90b7198ea0748f240afc90ea8",
       "/evidence_refs/48/size_bytes": 17600,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 3,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 3,
       "/stages/pre_deploy/coverage/status_counts/pass": 3,
       "/stages/pre_deploy/coverage/status_counts/unknown": 3,
-      "/stages/pre_deploy/events/digest": "sha256:16a0e926ee132e75644aa887df3a065b2fce128f7e9c40b738bfb62dd025a3bc"
+      "/stages/pre_deploy/events/digest": "sha256:866fbd85808c7209829e06b4a9da18800ffd97f90b7198ea0748f240afc90ea8"
     },
     "remove": [],
     "message": "the pre_deploy stage keeps the unknown marker when its ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED check could not read a commit review"
@@ -1785,9 +1785,9 @@
     "vector": "image/tracked_run_deploy_rolled_out.json",
     "set": {
       "/events/1/provenance/served_by": "none",
-      "/evidence_refs/48/digest": "sha256:1c9e91dc565b4d925092337864bb8144a3a4dad575e170467721e944462acf0c",
+      "/evidence_refs/48/digest": "sha256:6ed08140432fd43932176a0c1c3af242c2c51a9111c4d8fc2b3c68bd0c4289de",
       "/evidence_refs/48/size_bytes": 17471,
-      "/stages/pre_deploy/events/digest": "sha256:1c9e91dc565b4d925092337864bb8144a3a4dad575e170467721e944462acf0c"
+      "/stages/pre_deploy/events/digest": "sha256:6ed08140432fd43932176a0c1c3af242c2c51a9111c4d8fc2b3c68bd0c4289de"
     },
     "remove": [],
     "message": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED passes or fails only on values read from the server"
@@ -1819,7 +1819,7 @@
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 3,
       "/stages/pre_deploy/coverage/status_counts/pass": 3,
       "/stages/pre_deploy/events/count": 6,
-      "/stages/pre_deploy/events/digest": "sha256:8ff743b9c2a1e08a372f87c5057e02a478aec377728ee12014163de44137da2a",
+      "/stages/pre_deploy/events/digest": "sha256:6039ce743afca7f78021a197304db0501c6b38beb813235e632c83e6efc6b8a7",
       "/evidence_refs": [
         {
           "canonicalization": null,
@@ -2434,16 +2434,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:05396beb1a8c1234b3f4e0709d5b8a7062dba95ad7f8383e4781bd77f28b2b52",
+          "digest": "sha256:2f66c208f9bd9f5987984176b600667a3c4cc6c58e2e5f5d47af30d82cf61931",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-05396beb1a8c1234b3f4e0709d5b8a7062dba95ad7f8383e4781bd77f28b2b52",
+          "path": "units/root/pre_deploy/contexts/sha256-2f66c208f9bd9f5987984176b600667a3c4cc6c58e2e5f5d47af30d82cf61931",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-05396beb1a8c1234b3f4e0709d5b8a7062dba95ad7f8383e4781bd77f28b2b52",
-          "size_bytes": 5237,
+          "ref_id": "sha256-2f66c208f9bd9f5987984176b600667a3c4cc6c58e2e5f5d47af30d82cf61931",
+          "size_bytes": 5486,
           "source": null
         },
         {
@@ -2453,16 +2453,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:112f4b30b58f83bd717df71bad236715a8bfa43f88ae54d4c1dfdf156a6fcb85",
+          "digest": "sha256:53a82d60186c256f9cf5ee87ad9711145125e5c62692cc87dd01cc42904c6dca",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-112f4b30b58f83bd717df71bad236715a8bfa43f88ae54d4c1dfdf156a6fcb85",
+          "path": "units/root/pre_deploy/contexts/sha256-53a82d60186c256f9cf5ee87ad9711145125e5c62692cc87dd01cc42904c6dca",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-112f4b30b58f83bd717df71bad236715a8bfa43f88ae54d4c1dfdf156a6fcb85",
-          "size_bytes": 5227,
+          "ref_id": "sha256-53a82d60186c256f9cf5ee87ad9711145125e5c62692cc87dd01cc42904c6dca",
+          "size_bytes": 5496,
           "source": null
         },
         {
@@ -2472,16 +2472,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:12e13ffd387402c9ffe1b5a9a895a6de82d749a59958bfa7f8c52cf3a64abe4e",
+          "digest": "sha256:595240bfe7d55bcc96041708a33b0860feb5e852155d6c334bceb6c21981feff",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-12e13ffd387402c9ffe1b5a9a895a6de82d749a59958bfa7f8c52cf3a64abe4e",
+          "path": "units/root/pre_deploy/contexts/sha256-595240bfe7d55bcc96041708a33b0860feb5e852155d6c334bceb6c21981feff",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-12e13ffd387402c9ffe1b5a9a895a6de82d749a59958bfa7f8c52cf3a64abe4e",
-          "size_bytes": 5246,
+          "ref_id": "sha256-595240bfe7d55bcc96041708a33b0860feb5e852155d6c334bceb6c21981feff",
+          "size_bytes": 5505,
           "source": null
         },
         {
@@ -2491,16 +2491,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:3ac2b379ac813a798ae94cb76736d6958e742936cd364663408f34256a9a1faf",
+          "digest": "sha256:5a2f5e4ea72e815718aa38424312d6376c6856423599471c9da3817c85a692e8",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-3ac2b379ac813a798ae94cb76736d6958e742936cd364663408f34256a9a1faf",
+          "path": "units/root/pre_deploy/contexts/sha256-5a2f5e4ea72e815718aa38424312d6376c6856423599471c9da3817c85a692e8",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-3ac2b379ac813a798ae94cb76736d6958e742936cd364663408f34256a9a1faf",
-          "size_bytes": 5221,
+          "ref_id": "sha256-5a2f5e4ea72e815718aa38424312d6376c6856423599471c9da3817c85a692e8",
+          "size_bytes": 5480,
           "source": null
         },
         {
@@ -2510,16 +2510,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:8c71b3ddaa495f48223c7d39d87870e0cc6c5745b54929621e868a922e6e65b0",
+          "digest": "sha256:78ae3dc0c82cd94b79aec53738f80b1e847ad53dec30351741d1e73cc27420b0",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-8c71b3ddaa495f48223c7d39d87870e0cc6c5745b54929621e868a922e6e65b0",
+          "path": "units/root/pre_deploy/contexts/sha256-78ae3dc0c82cd94b79aec53738f80b1e847ad53dec30351741d1e73cc27420b0",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-8c71b3ddaa495f48223c7d39d87870e0cc6c5745b54929621e868a922e6e65b0",
-          "size_bytes": 5228,
+          "ref_id": "sha256-78ae3dc0c82cd94b79aec53738f80b1e847ad53dec30351741d1e73cc27420b0",
+          "size_bytes": 5487,
           "source": null
         },
         {
@@ -2529,16 +2529,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:b7df1a3a42889fe8d96c5aee39f6b4b54b0c578fc44a86a14e3176b8bb33fc77",
+          "digest": "sha256:a2123cb6f26cb1541e0990c881b3c590e2a1748bf1b7b653f8f3a970821d2f2c",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-b7df1a3a42889fe8d96c5aee39f6b4b54b0c578fc44a86a14e3176b8bb33fc77",
+          "path": "units/root/pre_deploy/contexts/sha256-a2123cb6f26cb1541e0990c881b3c590e2a1748bf1b7b653f8f3a970821d2f2c",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-b7df1a3a42889fe8d96c5aee39f6b4b54b0c578fc44a86a14e3176b8bb33fc77",
-          "size_bytes": 5243,
+          "ref_id": "sha256-a2123cb6f26cb1541e0990c881b3c590e2a1748bf1b7b653f8f3a970821d2f2c",
+          "size_bytes": 5502,
           "source": null
         },
         {
@@ -2548,7 +2548,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:8ff743b9c2a1e08a372f87c5057e02a478aec377728ee12014163de44137da2a",
+          "digest": "sha256:6039ce743afca7f78021a197304db0501c6b38beb813235e632c83e6efc6b8a7",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/events.json",
           "redaction_policy": null,
@@ -3715,7 +3715,7 @@
       "/events/0/evaluation/observations/when": null,
       "/events/0/provenance/assertion_source_digest": "sha256:bdc96950d9cea64db15da8738a8f88a804171e90f81dbd2d96eb437a8d69fbf7",
       "/events/0/provenance/compiled_digest": "sha256:17aa112f2a388220c558168f0bea6ef65e8d5664e71240ec2a5c19c5c203f9cb",
-      "/events/0/provenance/input_digest": "sha256:d6b709a68ff4c4338dcde39ae48ac6fd044de5b3bd3e05ecbb875652df0836d4",
+      "/events/0/provenance/input_digest": "sha256:e05362019623506b718e147e5566c67a9ff7748fc7ba53f99e5c81a416ebb729",
       "/events/1/assertion/digest": "sha256:98cc8f1b9e0f7d43e305f902ca62128c85dddecf25a99bb3df6fd151389d915d",
       "/events/1/assertion/id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
       "/events/1/evaluation/observations/predicates": [
@@ -3758,7 +3758,7 @@
       "/events/1/evaluation/observations/when": "true",
       "/events/1/provenance/assertion_source_digest": "sha256:4816e525fb8ba357b3528bd1cf7aafa1f3ccc4453749e63a6c8f69274bdb119e",
       "/events/1/provenance/compiled_digest": "sha256:1b936551b122ab027418aeadf79fe5473a12adaf16400ef40e04debdf7eedb3f",
-      "/events/1/provenance/input_digest": "sha256:3ac2b379ac813a798ae94cb76736d6958e742936cd364663408f34256a9a1faf"
+      "/events/1/provenance/input_digest": "sha256:5a2f5e4ea72e815718aa38424312d6376c6856423599471c9da3817c85a692e8"
     },
     "remove": [],
     "message": "the pre_deploy stage: the evaluations of a stage are in increasing order of assertion id, version, document digest, subject key and evaluator, with none repeated"

@@ -10,9 +10,29 @@
   "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
  },
  {
+  "string": "audit_package/layout.py: a cited file's digest is sha256: and 64 lowercase hex digits",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
   "string": "audit_package/payload.py: an audit package statement's payload",
   "kind": "argument of strict_json",
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "audit_package/period_report.py: a period report lists exactly the gaps of PERIOD_REPORT_GAPS, in order",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/readings.py: a record reading has a reason it was not checked exactly when it has no report",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/readings.py: the readings are of exactly the run folders the package holds, in the order of the package",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
  },
  {
   "string": "canonical/common/run_digest_key.py: a run digest key does not change",

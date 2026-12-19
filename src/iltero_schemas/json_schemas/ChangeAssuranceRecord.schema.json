@@ -301,6 +301,34 @@
       "title": "Account",
       "type": "object"
     },
+    "Actor": {
+      "additionalProperties": false,
+      "description": "A person or workload, named by the system that knows them.",
+      "properties": {
+        "id": {
+          "description": "The account's stable id in its namespace, a lowercase universally unique identifier (UUID) for an Iltero user; never a login, a name or an address.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "provider": {
+          "description": "The namespace the account's id lives in: `github`, GitHub's accounts, or `iltero_user_id`, the Iltero users of the organization.",
+          "enum": [
+            "github",
+            "iltero_user_id"
+          ],
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "id"
+      ],
+      "title": "Actor",
+      "type": "object"
+    },
     "AllowedPipelineDefinition": {
       "additionalProperties": false,
       "description": "A pipeline definition an environment allows: a repository, a path from its root, and exactly one of a Git reference or a commit.",
@@ -919,6 +947,29 @@
           "description": "The identifier of the policy version that permitted a self-approval; null exactly for any other approval.",
           "title": "Policy Version"
         },
+        "reviewer_configuration": {
+          "description": "The reviewers the environment required, as the server read them when it received the approval: from the CI system's environment settings for a CI deployment review, from Iltero's for a review in Iltero.",
+          "discriminator": {
+            "mapping": {
+              "no_reviewers_required": "#/$defs/NoReviewersRequired",
+              "not_read": "#/$defs/ReviewerConfigurationNotRead",
+              "reviewers_required": "#/$defs/ReviewersRequired"
+            },
+            "propertyName": "outcome"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ReviewersRequired"
+            },
+            {
+              "$ref": "#/$defs/NoReviewersRequired"
+            },
+            {
+              "$ref": "#/$defs/ReviewerConfigurationNotRead"
+            }
+          ],
+          "title": "Reviewer Configuration"
+        },
         "roles": {
           "description": "The roles of the approver; empty for an approval a CI deployment review gave, since none is verified.",
           "items": {
@@ -972,6 +1023,7 @@
         "independence",
         "policy_version",
         "timestamp",
+        "reviewer_configuration",
         "bound_to"
       ],
       "title": "Approval",
@@ -5834,6 +5886,30 @@
       "title": "NoReviewStartingPoint",
       "type": "object"
     },
+    "NoReviewersRequired": {
+      "additionalProperties": false,
+      "description": "The server read the environment and it requires no reviewer.",
+      "properties": {
+        "outcome": {
+          "const": "no_reviewers_required",
+          "description": "Always `no_reviewers_required`: the environment's setting names no reviewer.",
+          "title": "Outcome",
+          "type": "string"
+        },
+        "read_at": {
+          "description": "When the server read the setting, by its own clock.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Read At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "outcome",
+        "read_at"
+      ],
+      "title": "NoReviewersRequired",
+      "type": "object"
+    },
     "NotReadByTheStage": {
       "additionalProperties": false,
       "description": "What a stage keeps in place of a part of the server's reply that none of its evaluations read.\n\nThe server may have supplied the part; no result of the stage depended on it, so the stage keeps no copy. It is a stage record's marker, never an evaluation input's. It is always written under its marker name, `__unknown`.",
@@ -7712,6 +7788,154 @@
         "outcome"
       ],
       "title": "ReviewStartingPointNotInHistory",
+      "type": "object"
+    },
+    "ReviewerAccount": {
+      "additionalProperties": false,
+      "description": "A required reviewer that is one account.",
+      "properties": {
+        "account": {
+          "$ref": "#/$defs/Actor",
+          "description": "The account that may approve, by its namespace and its stable id in it."
+        },
+        "kind": {
+          "const": "account",
+          "description": "Always `account`, which tells a reviewer that is one account apart from a group.",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "account"
+      ],
+      "title": "ReviewerAccount",
+      "type": "object"
+    },
+    "ReviewerConfigurationNotRead": {
+      "additionalProperties": false,
+      "description": "The server could not read the environment's required reviewers.",
+      "properties": {
+        "not_read_because": {
+          "description": "Why the server could not read it: `ci_system_gave_no_usable_answer`, `repository_connection_ended` or `permission_not_granted`.",
+          "enum": [
+            "ci_system_gave_no_usable_answer",
+            "repository_connection_ended",
+            "permission_not_granted"
+          ],
+          "title": "Not Read Because",
+          "type": "string"
+        },
+        "outcome": {
+          "const": "not_read",
+          "description": "Always `not_read`: the server holds no reading of the setting.",
+          "title": "Outcome",
+          "type": "string"
+        }
+      },
+      "required": [
+        "outcome",
+        "not_read_because"
+      ],
+      "title": "ReviewerConfigurationNotRead",
+      "type": "object"
+    },
+    "ReviewerGroup": {
+      "additionalProperties": false,
+      "description": "A required reviewer that is a group of accounts, such as a team: any member may approve.",
+      "properties": {
+        "id": {
+          "description": "The group's stable id in its namespace, never its name.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "group",
+          "description": "Always `group`, which tells a group of accounts apart from one account.",
+          "title": "Kind",
+          "type": "string"
+        },
+        "provider": {
+          "description": "The namespace the group's id lives in, such as `github`.",
+          "enum": [
+            "github",
+            "iltero_user_id"
+          ],
+          "title": "Provider",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "provider",
+        "id"
+      ],
+      "title": "ReviewerGroup",
+      "type": "object"
+    },
+    "ReviewersRequired": {
+      "additionalProperties": false,
+      "description": "The environment required approval from the named reviewers.",
+      "properties": {
+        "approvals_required": {
+          "description": "How many of the reviewers must approve before the deployment may go on.",
+          "maximum": 64,
+          "minimum": 1,
+          "title": "Approvals Required",
+          "type": "integer"
+        },
+        "outcome": {
+          "const": "reviewers_required",
+          "description": "Always `reviewers_required`, which tells this apart from an environment that required no reviewer and from a setting the server could not read.",
+          "title": "Outcome",
+          "type": "string"
+        },
+        "read_at": {
+          "description": "When the server read the setting, by its own clock.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Read At",
+          "type": "string"
+        },
+        "reviewers": {
+          "description": "The accounts and groups whose approval the environment asked for, sorted by kind, provider and id, each once.",
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "account": "#/$defs/ReviewerAccount",
+                "group": "#/$defs/ReviewerGroup"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ReviewerAccount"
+              },
+              {
+                "$ref": "#/$defs/ReviewerGroup"
+              }
+            ]
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Reviewers",
+          "type": "array"
+        },
+        "self_review_allowed": {
+          "description": "Whether the person who started the deployment may approve it.",
+          "title": "Self Review Allowed",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "outcome",
+        "read_at",
+        "reviewers",
+        "approvals_required",
+        "self_review_allowed"
+      ],
+      "title": "ReviewersRequired",
       "type": "object"
     },
     "Run": {

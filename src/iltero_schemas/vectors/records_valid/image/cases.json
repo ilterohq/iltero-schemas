@@ -731,7 +731,7 @@
               "provider": "github_actions",
               "type": "workload"
             },
-            "input_digest": "sha256:3ac2b379ac813a798ae94cb76736d6958e742936cd364663408f34256a9a1faf",
+            "input_digest": "sha256:5a2f5e4ea72e815718aa38424312d6376c6856423599471c9da3817c85a692e8",
             "run": {
               "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
               "unit": "root"
@@ -829,7 +829,7 @@
               "provider": "github_actions",
               "type": "workload"
             },
-            "input_digest": "sha256:b7df1a3a42889fe8d96c5aee39f6b4b54b0c578fc44a86a14e3176b8bb33fc77",
+            "input_digest": "sha256:a2123cb6f26cb1541e0990c881b3c590e2a1748bf1b7b653f8f3a970821d2f2c",
             "run": {
               "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
               "unit": "root"
@@ -934,7 +934,7 @@
               "provider": "github_actions",
               "type": "workload"
             },
-            "input_digest": "sha256:8c71b3ddaa495f48223c7d39d87870e0cc6c5745b54929621e868a922e6e65b0",
+            "input_digest": "sha256:78ae3dc0c82cd94b79aec53738f80b1e847ad53dec30351741d1e73cc27420b0",
             "run": {
               "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
               "unit": "root"
@@ -1052,7 +1052,7 @@
               "provider": "github_actions",
               "type": "workload"
             },
-            "input_digest": "sha256:05396beb1a8c1234b3f4e0709d5b8a7062dba95ad7f8383e4781bd77f28b2b52",
+            "input_digest": "sha256:53a82d60186c256f9cf5ee87ad9711145125e5c62692cc87dd01cc42904c6dca",
             "run": {
               "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
               "unit": "root"
@@ -1153,7 +1153,7 @@
               "provider": "github_actions",
               "type": "workload"
             },
-            "input_digest": "sha256:112f4b30b58f83bd717df71bad236715a8bfa43f88ae54d4c1dfdf156a6fcb85",
+            "input_digest": "sha256:2f66c208f9bd9f5987984176b600667a3c4cc6c58e2e5f5d47af30d82cf61931",
             "run": {
               "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
               "unit": "root"
@@ -1254,7 +1254,7 @@
               "provider": "github_actions",
               "type": "workload"
             },
-            "input_digest": "sha256:12e13ffd387402c9ffe1b5a9a895a6de82d749a59958bfa7f8c52cf3a64abe4e",
+            "input_digest": "sha256:595240bfe7d55bcc96041708a33b0860feb5e852155d6c334bceb6c21981feff",
             "run": {
               "id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
               "unit": "root"
@@ -1546,7 +1546,7 @@
         "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT@1.0.0": 1
       },
       "/stages/pre_deploy/events/count": 6,
-      "/stages/pre_deploy/events/digest": "sha256:8ff743b9c2a1e08a372f87c5057e02a478aec377728ee12014163de44137da2a",
+      "/stages/pre_deploy/events/digest": "sha256:6039ce743afca7f78021a197304db0501c6b38beb813235e632c83e6efc6b8a7",
       "/evidence_refs": [
         {
           "canonicalization": null,
@@ -2161,16 +2161,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:05396beb1a8c1234b3f4e0709d5b8a7062dba95ad7f8383e4781bd77f28b2b52",
+          "digest": "sha256:2f66c208f9bd9f5987984176b600667a3c4cc6c58e2e5f5d47af30d82cf61931",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-05396beb1a8c1234b3f4e0709d5b8a7062dba95ad7f8383e4781bd77f28b2b52",
+          "path": "units/root/pre_deploy/contexts/sha256-2f66c208f9bd9f5987984176b600667a3c4cc6c58e2e5f5d47af30d82cf61931",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-05396beb1a8c1234b3f4e0709d5b8a7062dba95ad7f8383e4781bd77f28b2b52",
-          "size_bytes": 5237,
+          "ref_id": "sha256-2f66c208f9bd9f5987984176b600667a3c4cc6c58e2e5f5d47af30d82cf61931",
+          "size_bytes": 5486,
           "source": null
         },
         {
@@ -2180,16 +2180,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:112f4b30b58f83bd717df71bad236715a8bfa43f88ae54d4c1dfdf156a6fcb85",
+          "digest": "sha256:53a82d60186c256f9cf5ee87ad9711145125e5c62692cc87dd01cc42904c6dca",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-112f4b30b58f83bd717df71bad236715a8bfa43f88ae54d4c1dfdf156a6fcb85",
+          "path": "units/root/pre_deploy/contexts/sha256-53a82d60186c256f9cf5ee87ad9711145125e5c62692cc87dd01cc42904c6dca",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-112f4b30b58f83bd717df71bad236715a8bfa43f88ae54d4c1dfdf156a6fcb85",
-          "size_bytes": 5227,
+          "ref_id": "sha256-53a82d60186c256f9cf5ee87ad9711145125e5c62692cc87dd01cc42904c6dca",
+          "size_bytes": 5496,
           "source": null
         },
         {
@@ -2199,16 +2199,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:12e13ffd387402c9ffe1b5a9a895a6de82d749a59958bfa7f8c52cf3a64abe4e",
+          "digest": "sha256:595240bfe7d55bcc96041708a33b0860feb5e852155d6c334bceb6c21981feff",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-12e13ffd387402c9ffe1b5a9a895a6de82d749a59958bfa7f8c52cf3a64abe4e",
+          "path": "units/root/pre_deploy/contexts/sha256-595240bfe7d55bcc96041708a33b0860feb5e852155d6c334bceb6c21981feff",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-12e13ffd387402c9ffe1b5a9a895a6de82d749a59958bfa7f8c52cf3a64abe4e",
-          "size_bytes": 5246,
+          "ref_id": "sha256-595240bfe7d55bcc96041708a33b0860feb5e852155d6c334bceb6c21981feff",
+          "size_bytes": 5505,
           "source": null
         },
         {
@@ -2218,16 +2218,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:3ac2b379ac813a798ae94cb76736d6958e742936cd364663408f34256a9a1faf",
+          "digest": "sha256:5a2f5e4ea72e815718aa38424312d6376c6856423599471c9da3817c85a692e8",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-3ac2b379ac813a798ae94cb76736d6958e742936cd364663408f34256a9a1faf",
+          "path": "units/root/pre_deploy/contexts/sha256-5a2f5e4ea72e815718aa38424312d6376c6856423599471c9da3817c85a692e8",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-3ac2b379ac813a798ae94cb76736d6958e742936cd364663408f34256a9a1faf",
-          "size_bytes": 5221,
+          "ref_id": "sha256-5a2f5e4ea72e815718aa38424312d6376c6856423599471c9da3817c85a692e8",
+          "size_bytes": 5480,
           "source": null
         },
         {
@@ -2237,16 +2237,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:8c71b3ddaa495f48223c7d39d87870e0cc6c5745b54929621e868a922e6e65b0",
+          "digest": "sha256:78ae3dc0c82cd94b79aec53738f80b1e847ad53dec30351741d1e73cc27420b0",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-8c71b3ddaa495f48223c7d39d87870e0cc6c5745b54929621e868a922e6e65b0",
+          "path": "units/root/pre_deploy/contexts/sha256-78ae3dc0c82cd94b79aec53738f80b1e847ad53dec30351741d1e73cc27420b0",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-8c71b3ddaa495f48223c7d39d87870e0cc6c5745b54929621e868a922e6e65b0",
-          "size_bytes": 5228,
+          "ref_id": "sha256-78ae3dc0c82cd94b79aec53738f80b1e847ad53dec30351741d1e73cc27420b0",
+          "size_bytes": 5487,
           "source": null
         },
         {
@@ -2256,16 +2256,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:b7df1a3a42889fe8d96c5aee39f6b4b54b0c578fc44a86a14e3176b8bb33fc77",
+          "digest": "sha256:a2123cb6f26cb1541e0990c881b3c590e2a1748bf1b7b653f8f3a970821d2f2c",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-b7df1a3a42889fe8d96c5aee39f6b4b54b0c578fc44a86a14e3176b8bb33fc77",
+          "path": "units/root/pre_deploy/contexts/sha256-a2123cb6f26cb1541e0990c881b3c590e2a1748bf1b7b653f8f3a970821d2f2c",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-b7df1a3a42889fe8d96c5aee39f6b4b54b0c578fc44a86a14e3176b8bb33fc77",
-          "size_bytes": 5243,
+          "ref_id": "sha256-a2123cb6f26cb1541e0990c881b3c590e2a1748bf1b7b653f8f3a970821d2f2c",
+          "size_bytes": 5502,
           "source": null
         },
         {
@@ -2275,7 +2275,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:8ff743b9c2a1e08a372f87c5057e02a478aec377728ee12014163de44137da2a",
+          "digest": "sha256:6039ce743afca7f78021a197304db0501c6b38beb813235e632c83e6efc6b8a7",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/events.json",
           "redaction_policy": null,
@@ -2411,7 +2411,7 @@
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 4,
       "/coverage/status_counts/unknown": 3,
-      "/events/0/provenance/input_digest": "sha256:927646c16297053e57a0196d79871f936ed5b89d8a671181d9d87a2eb31a8b2a",
+      "/events/0/provenance/input_digest": "sha256:90d88d87ada2f1c0c93a130ac6cd93ccabf83ca665e8dc4a2254f6fe7c46b4e3",
       "/events/1/evaluation/observations/predicates/0/actual": null,
       "/events/1/evaluation/observations/predicates/0/status": "unknown",
       "/events/1/evaluation/observations/unknown": {
@@ -2421,28 +2421,28 @@
       "/events/1/evaluation/policy_reason": "commit_review.outcome: not_supplied_by_the_server",
       "/events/1/evaluation/status": "unknown",
       "/events/1/evaluation/status_reason": "not_supplied_by_the_server",
-      "/events/1/provenance/input_digest": "sha256:12afa27b0f2a23cba13ba94bd4cd936a5aa3cb63caad557bde7fb2af1c731f19",
-      "/events/2/provenance/input_digest": "sha256:7dc3b10cdaae0dc261564c5d5d17a37ca7cf1e0a0457d417e1f49017146a03a6",
+      "/events/1/provenance/input_digest": "sha256:004c15e1da3503ad4572947c06aeb03b699b0b920527a6d8645f583a0053add8",
+      "/events/2/provenance/input_digest": "sha256:a276d0d08637e32499bb885196f584801cc82a97a6ba4ce9e707803a8edba324",
       "/events/3/evaluation/observations/predicates/1/actual": null,
       "/events/3/evaluation/observations/predicates/1/status": "false",
       "/events/3/evaluation/policy_reason": "assert: false; change.build not_equal is false",
       "/events/3/evaluation/status": "fail",
-      "/events/3/provenance/input_digest": "sha256:50fb2cc65615df44ea0bb557125eb26a2579c9abcd905ba33598c9f6cb972da6",
-      "/events/4/provenance/input_digest": "sha256:2f08e8e518b228e9d8ff1cf40837ee8d3707f9d886891a75d4a5cdb16f40ada0",
+      "/events/3/provenance/input_digest": "sha256:4dda07e4ae2d166762f65ba8c65351767d0e25ac3caefea69beb4ff272ca3455",
+      "/events/4/provenance/input_digest": "sha256:8bf7f9ff7bb40a11e022c4368b9e561489f6aca3cc785e4eb416183e61a67979",
       "/events/5/evaluation/observations/predicates/0/actual": null,
       "/events/5/evaluation/observations/predicates/0/matched": null,
       "/events/5/evaluation/observations/unknown/path": "vulnerability_findings",
       "/events/5/evaluation/observations/unknown/reason": "no_build_accepted",
       "/events/5/evaluation/policy_reason": "vulnerability_findings: no_build_accepted",
       "/events/5/evaluation/status_reason": "no_build_accepted",
-      "/events/5/provenance/input_digest": "sha256:e08e16c8a4ec0bf4355c45928d5e41a4aa697f4096eee1c8a78c9692c2b9548a",
+      "/events/5/provenance/input_digest": "sha256:54f905910b9dfc36d2b92a191c38e08b37408129c8fc60b67122d7010596a5ba",
       "/events/6/evaluation/observations/predicates/0/actual": null,
       "/events/6/evaluation/observations/predicates/0/matched": null,
       "/events/6/evaluation/observations/unknown/path": "vulnerability_findings",
       "/events/6/evaluation/observations/unknown/reason": "no_build_accepted",
       "/events/6/evaluation/policy_reason": "vulnerability_findings: no_build_accepted",
       "/events/6/evaluation/status_reason": "no_build_accepted",
-      "/events/6/provenance/input_digest": "sha256:c3e471e6aea298d9b2e356bdc39dd94420e286cd3f3eaefae727d164ea4ebfe3",
+      "/events/6/provenance/input_digest": "sha256:7761fa706692c7054b3f20adecca8a95ba46702dd5e6f8f1c98a2264d4c711a1",
       "/stages/pre_deploy/commit_review": {
         "__unknown": true,
         "reason": "not_supplied_by_the_server"
@@ -2453,39 +2453,39 @@
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 2,
       "/stages/pre_deploy/coverage/status_counts/unknown": 3,
-      "/stages/pre_deploy/events/digest": "sha256:75337b2c66ca8c19556e98bfd499b1c2786b4e8814b04449b7ffc497342eaefb",
-      "/stages/pre_deploy/redaction/input/digest": "sha256:2023869b8f92d1db6f388fa6947f37ecc1b19cd17204764d73c33d0b5659277b",
+      "/stages/pre_deploy/events/digest": "sha256:8f3040834f7984947652bb0297f9c56b0c50674cefde8a3ec16887e3d3e09c93",
+      "/stages/pre_deploy/redaction/input/digest": "sha256:ea13639fb5564ff08d68ee70f86528d41c3f142105279b3386f7107a16fb651f",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/value": "not_met",
-      "/evidence_refs/41/digest": "sha256:12afa27b0f2a23cba13ba94bd4cd936a5aa3cb63caad557bde7fb2af1c731f19",
-      "/evidence_refs/41/path": "units/root/pre_deploy/contexts/sha256-12afa27b0f2a23cba13ba94bd4cd936a5aa3cb63caad557bde7fb2af1c731f19",
-      "/evidence_refs/41/ref_id": "sha256-12afa27b0f2a23cba13ba94bd4cd936a5aa3cb63caad557bde7fb2af1c731f19",
-      "/evidence_refs/41/size_bytes": 2671,
-      "/evidence_refs/42/digest": "sha256:2f08e8e518b228e9d8ff1cf40837ee8d3707f9d886891a75d4a5cdb16f40ada0",
-      "/evidence_refs/42/path": "units/root/pre_deploy/contexts/sha256-2f08e8e518b228e9d8ff1cf40837ee8d3707f9d886891a75d4a5cdb16f40ada0",
-      "/evidence_refs/42/ref_id": "sha256-2f08e8e518b228e9d8ff1cf40837ee8d3707f9d886891a75d4a5cdb16f40ada0",
-      "/evidence_refs/42/size_bytes": 2692,
-      "/evidence_refs/43/digest": "sha256:50fb2cc65615df44ea0bb557125eb26a2579c9abcd905ba33598c9f6cb972da6",
-      "/evidence_refs/43/path": "units/root/pre_deploy/contexts/sha256-50fb2cc65615df44ea0bb557125eb26a2579c9abcd905ba33598c9f6cb972da6",
-      "/evidence_refs/43/ref_id": "sha256-50fb2cc65615df44ea0bb557125eb26a2579c9abcd905ba33598c9f6cb972da6",
-      "/evidence_refs/43/size_bytes": 2683,
-      "/evidence_refs/44/digest": "sha256:7dc3b10cdaae0dc261564c5d5d17a37ca7cf1e0a0457d417e1f49017146a03a6",
-      "/evidence_refs/44/path": "units/root/pre_deploy/contexts/sha256-7dc3b10cdaae0dc261564c5d5d17a37ca7cf1e0a0457d417e1f49017146a03a6",
-      "/evidence_refs/44/ref_id": "sha256-7dc3b10cdaae0dc261564c5d5d17a37ca7cf1e0a0457d417e1f49017146a03a6",
-      "/evidence_refs/44/size_bytes": 2698,
-      "/evidence_refs/45/digest": "sha256:927646c16297053e57a0196d79871f936ed5b89d8a671181d9d87a2eb31a8b2a",
-      "/evidence_refs/45/path": "units/root/pre_deploy/contexts/sha256-927646c16297053e57a0196d79871f936ed5b89d8a671181d9d87a2eb31a8b2a",
-      "/evidence_refs/45/ref_id": "sha256-927646c16297053e57a0196d79871f936ed5b89d8a671181d9d87a2eb31a8b2a",
-      "/evidence_refs/45/size_bytes": 2676,
-      "/evidence_refs/46/digest": "sha256:c3e471e6aea298d9b2e356bdc39dd94420e286cd3f3eaefae727d164ea4ebfe3",
-      "/evidence_refs/46/path": "units/root/pre_deploy/contexts/sha256-c3e471e6aea298d9b2e356bdc39dd94420e286cd3f3eaefae727d164ea4ebfe3",
-      "/evidence_refs/46/ref_id": "sha256-c3e471e6aea298d9b2e356bdc39dd94420e286cd3f3eaefae727d164ea4ebfe3",
-      "/evidence_refs/46/size_bytes": 2701,
-      "/evidence_refs/47/digest": "sha256:e08e16c8a4ec0bf4355c45928d5e41a4aa697f4096eee1c8a78c9692c2b9548a",
-      "/evidence_refs/47/path": "units/root/pre_deploy/contexts/sha256-e08e16c8a4ec0bf4355c45928d5e41a4aa697f4096eee1c8a78c9692c2b9548a",
-      "/evidence_refs/47/ref_id": "sha256-e08e16c8a4ec0bf4355c45928d5e41a4aa697f4096eee1c8a78c9692c2b9548a",
-      "/evidence_refs/47/size_bytes": 2682,
-      "/evidence_refs/48/digest": "sha256:75337b2c66ca8c19556e98bfd499b1c2786b4e8814b04449b7ffc497342eaefb",
+      "/evidence_refs/41/digest": "sha256:004c15e1da3503ad4572947c06aeb03b699b0b920527a6d8645f583a0053add8",
+      "/evidence_refs/41/path": "units/root/pre_deploy/contexts/sha256-004c15e1da3503ad4572947c06aeb03b699b0b920527a6d8645f583a0053add8",
+      "/evidence_refs/41/ref_id": "sha256-004c15e1da3503ad4572947c06aeb03b699b0b920527a6d8645f583a0053add8",
+      "/evidence_refs/41/size_bytes": 2930,
+      "/evidence_refs/42/digest": "sha256:4dda07e4ae2d166762f65ba8c65351767d0e25ac3caefea69beb4ff272ca3455",
+      "/evidence_refs/42/path": "units/root/pre_deploy/contexts/sha256-4dda07e4ae2d166762f65ba8c65351767d0e25ac3caefea69beb4ff272ca3455",
+      "/evidence_refs/42/ref_id": "sha256-4dda07e4ae2d166762f65ba8c65351767d0e25ac3caefea69beb4ff272ca3455",
+      "/evidence_refs/42/size_bytes": 2942,
+      "/evidence_refs/43/digest": "sha256:54f905910b9dfc36d2b92a191c38e08b37408129c8fc60b67122d7010596a5ba",
+      "/evidence_refs/43/path": "units/root/pre_deploy/contexts/sha256-54f905910b9dfc36d2b92a191c38e08b37408129c8fc60b67122d7010596a5ba",
+      "/evidence_refs/43/ref_id": "sha256-54f905910b9dfc36d2b92a191c38e08b37408129c8fc60b67122d7010596a5ba",
+      "/evidence_refs/43/size_bytes": 2941,
+      "/evidence_refs/44/digest": "sha256:7761fa706692c7054b3f20adecca8a95ba46702dd5e6f8f1c98a2264d4c711a1",
+      "/evidence_refs/44/path": "units/root/pre_deploy/contexts/sha256-7761fa706692c7054b3f20adecca8a95ba46702dd5e6f8f1c98a2264d4c711a1",
+      "/evidence_refs/44/ref_id": "sha256-7761fa706692c7054b3f20adecca8a95ba46702dd5e6f8f1c98a2264d4c711a1",
+      "/evidence_refs/44/size_bytes": 2960,
+      "/evidence_refs/45/digest": "sha256:8bf7f9ff7bb40a11e022c4368b9e561489f6aca3cc785e4eb416183e61a67979",
+      "/evidence_refs/45/path": "units/root/pre_deploy/contexts/sha256-8bf7f9ff7bb40a11e022c4368b9e561489f6aca3cc785e4eb416183e61a67979",
+      "/evidence_refs/45/ref_id": "sha256-8bf7f9ff7bb40a11e022c4368b9e561489f6aca3cc785e4eb416183e61a67979",
+      "/evidence_refs/45/size_bytes": 2951,
+      "/evidence_refs/46/digest": "sha256:90d88d87ada2f1c0c93a130ac6cd93ccabf83ca665e8dc4a2254f6fe7c46b4e3",
+      "/evidence_refs/46/path": "units/root/pre_deploy/contexts/sha256-90d88d87ada2f1c0c93a130ac6cd93ccabf83ca665e8dc4a2254f6fe7c46b4e3",
+      "/evidence_refs/46/ref_id": "sha256-90d88d87ada2f1c0c93a130ac6cd93ccabf83ca665e8dc4a2254f6fe7c46b4e3",
+      "/evidence_refs/46/size_bytes": 2935,
+      "/evidence_refs/47/digest": "sha256:a276d0d08637e32499bb885196f584801cc82a97a6ba4ce9e707803a8edba324",
+      "/evidence_refs/47/path": "units/root/pre_deploy/contexts/sha256-a276d0d08637e32499bb885196f584801cc82a97a6ba4ce9e707803a8edba324",
+      "/evidence_refs/47/ref_id": "sha256-a276d0d08637e32499bb885196f584801cc82a97a6ba4ce9e707803a8edba324",
+      "/evidence_refs/47/size_bytes": 2957,
+      "/evidence_refs/48/digest": "sha256:8f3040834f7984947652bb0297f9c56b0c50674cefde8a3ec16887e3d3e09c93",
       "/evidence_refs/48/size_bytes": 17566
     },
     "remove": []

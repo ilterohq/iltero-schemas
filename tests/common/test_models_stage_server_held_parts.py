@@ -210,6 +210,7 @@ def _approval(subject: dict[str, str], approval_id: str = "apr_0001") -> dict[st
         "independence": "independent",
         "policy_version": None,
         "timestamp": "2026-09-22T13:05:30.000Z",
+        "reviewer_configuration": {"outcome": "no_reviewers_required", "read_at": "2026-09-22T13:05:30.000Z"},
         "bound_to": None,
     }
 

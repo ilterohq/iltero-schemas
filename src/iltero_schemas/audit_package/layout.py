@@ -15,6 +15,11 @@ version reads no such file.
 The files a record cites are at the paths the record names them by, counted from its run's folder
 ``runs/<run id>/``, not from the record's own folder.
 
+A reader may also be given the cited files beside the package. They are keyed as a store keeps them, flat for each
+run and named by the file's digest (``cited_file_store_key``)::
+
+    <run id>/<64 lowercase hex digits of the file's sha256>
+
 Under ``RUN_LISTS_FOLDER`` each month of the package's period that has a run list holds its envelope, named by its
 month::
 
@@ -25,6 +30,8 @@ added, whatever it holds.
 """
 
 from __future__ import annotations
+
+import re
 
 from iltero_schemas.models.common.archive_names import (
     RECORD_FILE_NAME,
@@ -44,10 +51,22 @@ __all__ = [
     "RUN_STATEMENT_TIMESTAMP_FILE_NAME",
     "STATEMENT_FILE_NAME",
     "UNITS_FOLDER",
+    "cited_file_store_key",
     "record_path",
     "run_list_path",
     "run_statement_path",
 ]
+
+_DIGEST = re.compile(r"sha256:([0-9a-f]{64})")
+
+
+def cited_file_store_key(run_id: str, digest: str) -> str:
+    """The key a cited file is given by beside a package: ``<run id>/<hex>``, where ``hex`` is ``digest`` without its
+    ``sha256:`` prefix. Raises ``RuntimeError`` for a digest that is not ``sha256:`` and 64 lowercase hex digits."""
+    found = _DIGEST.fullmatch(digest)
+    if found is None:
+        raise RuntimeError("a cited file's digest is sha256: and 64 lowercase hex digits")
+    return f"{run_id}/{found.group(1)}"
 
 
 def run_statement_path(run_id: str) -> str:

@@ -1,0 +1,201 @@
+[
+  {
+    "name": "the_sample_package_with_its_cited_files_given",
+    "source": {
+      "kind": "archive",
+      "archive": "a_package_with_its_files.tar.gz",
+      "given_from": "a_package_with_every_file_its_record_cites.tar.gz",
+      "given": "all"
+    },
+    "file": "the_sample_package_with_its_cited_files_given.csv"
+  },
+  {
+    "name": "the_sample_package_with_no_cited_file_given",
+    "source": {
+      "kind": "archive",
+      "archive": "a_package_with_its_files.tar.gz",
+      "given_from": "a_package_with_every_file_its_record_cites.tar.gz",
+      "given": []
+    },
+    "file": "the_sample_package_with_no_cited_file_given.csv"
+  },
+  {
+    "name": "a_run_of_two_units_one_without_an_accepted_record",
+    "source": {
+      "kind": "record_vectors",
+      "period": [
+        "2026-12-01T00:00:00Z",
+        "2027-01-01T00:00:00Z"
+      ],
+      "runs": [
+        {
+          "run_id": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
+          "record": "iac/tracked_run_runtime_check.json",
+          "with_run_statement": true,
+          "statement_changed_byte": false,
+          "record_set": {}
+        }
+      ]
+    },
+    "file": "a_run_of_two_units_one_without_an_accepted_record.csv"
+  },
+  {
+    "name": "runs_a_run_list_lists_with_no_run_statement_and_with_one_that_is_not_in_the_package",
+    "source": {
+      "kind": "run_lists_case",
+      "case": "package_without_a_run_the_run_list_lists_as_ended_with_a_statement"
+    },
+    "file": "runs_a_run_list_lists_with_no_run_statement_and_with_one_that_is_not_in_the_package.csv"
+  },
+  {
+    "name": "a_month_whose_run_list_is_not_held",
+    "source": {
+      "kind": "run_lists_case",
+      "case": "package_of_two_months_with_one_run_list"
+    },
+    "file": "a_month_whose_run_list_is_not_held.csv"
+  },
+  {
+    "name": "a_run_the_run_list_does_not_list",
+    "source": {
+      "kind": "run_lists_case",
+      "case": "package_with_a_run_the_run_list_does_not_list"
+    },
+    "file": "a_run_the_run_list_does_not_list.csv"
+  },
+  {
+    "name": "a_run_with_no_run_statement_in_a_period_with_one_run_list_held",
+    "source": {
+      "kind": "run_lists_case",
+      "case": "package_of_two_months_with_one_run_list_and_a_run_with_no_run_statement"
+    },
+    "file": "a_run_with_no_run_statement_in_a_period_with_one_run_list_held.csv"
+  },
+  {
+    "name": "a_run_with_no_run_statement_in_a_period_whose_run_lists_were_all_checked_that_no_run_list_lists",
+    "source": {
+      "kind": "run_lists_case",
+      "case": "package_of_one_month_with_a_run_folder_for_a_run_no_run_list_lists"
+    },
+    "file": "a_run_with_no_run_statement_in_a_period_whose_run_lists_were_all_checked_that_no_run_list_lists.csv"
+  },
+  {
+    "name": "a_run_with_no_run_statement_that_the_run_list_says_none_was_issued_for",
+    "source": {
+      "kind": "run_lists_case",
+      "case": "package_with_a_run_folder_for_a_run_the_run_list_lists_with_no_run_statement"
+    },
+    "file": "a_run_with_no_run_statement_that_the_run_list_says_none_was_issued_for.csv"
+  },
+  {
+    "name": "two_runs_with_no_run_statement",
+    "source": {
+      "kind": "record_vectors",
+      "period": [
+        "2026-09-01T00:00:00Z",
+        "2026-10-01T00:00:00Z"
+      ],
+      "runs": [
+        {
+          "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+          "record": "iac/tracked_run_deployed.json",
+          "with_run_statement": false,
+          "statement_changed_byte": false,
+          "record_set": {}
+        },
+        {
+          "run_id": "1c5e8a47-2d6f-4b90-8c13-7e4a5d9b0f21",
+          "record": "iac/tracked_run_every_failure_excepted.json",
+          "with_run_statement": false,
+          "statement_changed_byte": false,
+          "record_set": {}
+        }
+      ]
+    },
+    "file": "two_runs_with_no_run_statement.csv"
+  },
+  {
+    "name": "a_run_statement_the_reader_refuses",
+    "source": {
+      "kind": "record_vectors",
+      "period": [
+        "2026-11-01T00:00:00Z",
+        "2026-12-01T00:00:00Z"
+      ],
+      "runs": [
+        {
+          "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+          "record": "iac/tracked_run_deployed.json",
+          "with_run_statement": true,
+          "statement_changed_byte": true,
+          "record_set": {}
+        }
+      ]
+    },
+    "file": "a_run_statement_the_reader_refuses.csv"
+  },
+  {
+    "name": "a_record_that_fails_its_integrity_check",
+    "source": {
+      "kind": "record_vectors",
+      "period": [
+        "2026-11-01T00:00:00Z",
+        "2026-12-01T00:00:00Z"
+      ],
+      "runs": [
+        {
+          "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+          "record": "iac/tracked_run_deployed.json",
+          "with_run_statement": true,
+          "statement_changed_byte": false,
+          "record_set": {
+            "/metadata/uuid": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+          }
+        }
+      ]
+    },
+    "file": "a_record_that_fails_its_integrity_check.csv"
+  },
+  {
+    "name": "a_record_that_cannot_be_read",
+    "source": {
+      "kind": "record_vectors",
+      "period": [
+        "2026-11-01T00:00:00Z",
+        "2026-12-01T00:00:00Z"
+      ],
+      "runs": [
+        {
+          "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+          "record": "iac/tracked_run_deployed.json",
+          "with_run_statement": true,
+          "statement_changed_byte": false,
+          "record_set": {
+            "/verdict/value": "no_such_verdict"
+          }
+        }
+      ]
+    },
+    "file": "a_record_that_cannot_be_read.csv"
+  },
+  {
+    "name": "a_deployed_run",
+    "source": {
+      "kind": "record_vectors",
+      "period": [
+        "2026-11-01T00:00:00Z",
+        "2026-12-01T00:00:00Z"
+      ],
+      "runs": [
+        {
+          "run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43",
+          "record": "iac/tracked_run_deployed.json",
+          "with_run_statement": true,
+          "statement_changed_byte": false,
+          "record_set": {}
+        }
+      ]
+    },
+    "file": "a_deployed_run.csv"
+  }
+]

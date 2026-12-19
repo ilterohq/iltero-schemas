@@ -120,6 +120,16 @@ MISSING: list[tuple[str, Change, str]] = [
         "latest_attempt_not_read_because has no entry for ci_system_not_asked",
     ),
     (
+        "evidence_status",
+        lambda d: d["evidence_statuses"].pop("has_gaps"),
+        "evidence_statuses has no entry for has_gaps",
+    ),
+    (
+        "period_report_gap",
+        lambda d: d["period_report"]["gaps"].pop("months_not_checked"),
+        "period_report.gaps has no entry for months_not_checked",
+    ),
+    (
         "verification_state",
         lambda d: d["verification_states"].pop("claimed_by_record"),
         "verification_states has no entry for claimed_by_record",

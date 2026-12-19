@@ -22,7 +22,9 @@ from iltero_schemas.audit_package import (
     RecordNotRead,
     RecordRead,
     VerifiedAuditPackageStatement,
+    cited_file_store_key,
     cited_files,
+    given_files_not_cited,
     packaged_runs,
     read_audit_package_statement,
     read_envelope,
@@ -36,15 +38,20 @@ from iltero_schemas.models.common.run_statement import RecordListing, RunStateme
 from iltero_schemas.statement import RecordComparison, VerifiedRunStatement, read_run_statement
 from iltero_schemas.statement import read_envelope as read_run_statement_envelope
 from iltero_schemas.trust import SigningKey
+from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
 from iltero_schemas.vectors.vector_trust_sets import AUDIT_PACKAGE_TRUST_SETS, vector_trust_sets
 
 __all__ = [
+    "CITING_RECORD",
     "RUN_FOLDER",
     "RUN_ID",
     "SAMPLE",
+    "UNCITED_FILE",
+    "changed_byte",
     "cited_files_of",
+    "given_files_of",
     "package_listing",
     "package_statement_with_cited_files",
     "packaged_runs_of",
@@ -182,10 +189,36 @@ def run_problems_of(case: Mapping[str, Any]) -> list[dict[str, str]]:
     return [{"reason": p.reason, "problem": p.problem} for p in run_problems(packaged, statement, predicate, records)]
 
 
+# The record whose cited files the cited file cases give, and the bytes of a file nothing cites.
+CITING_RECORD = "iac/tracked_run_post_verify.json"
+UNCITED_FILE = b"a file no record cites"
+
+
+def changed_byte(data: bytes) -> bytes:
+    """``data`` with its first byte changed: the same size and another digest."""
+    return bytes([data[0] ^ 1]) + data[1:]
+
+
+def given_files_of(case: Mapping[str, Any]) -> dict[str, bytes]:
+    """The files a reader gives beside the package for ``case``: by store key, the bytes of each cited file named in
+    ``case["given"]`` (``"all"`` for every one) and, for each in ``case["given_changed"]``, the bytes with the first
+    byte changed, and a file nothing cites when ``case["given_a_file_nothing_cites"]`` is true."""
+    kept = kept_files_of(CITING_RECORD)
+    by_path = {ref.path: ref for ref in sample_record().evidence_refs}
+    named = list(by_path) if case["given"] == "all" else list(case["given"])
+    files = {cited_file_store_key(RUN_ID, by_path[path].digest): kept[path] for path in named}
+    for path in case["given_changed"]:
+        files[cited_file_store_key(RUN_ID, by_path[path].digest)] = changed_byte(kept[path])
+    if case["given_a_file_nothing_cites"]:
+        files[cited_file_store_key(RUN_ID, digest(UNCITED_FILE))] = UNCITED_FILE
+    return files
+
+
 def cited_files_of(case: Mapping[str, Any]) -> dict[str, Any]:
     """What ``cited_files`` gives for the sample record and a package that holds each file the record cites except
     those of ``case["left_out"]`` (``"all"`` for every one), with ``case["changed"]``'s digest or size (by path) in
-    place of the record's."""
+    place of the record's, and the files ``given_files_of(case)`` given beside it. ``given_not_cited`` lists the given
+    keys no record cites."""
     car = sample_record()
     left_out = {ref.path for ref in car.evidence_refs} if case["left_out"] == "all" else set(case["left_out"])
     changed: Mapping[str, Mapping[str, Any]] = case["changed"]
@@ -194,9 +227,15 @@ def cited_files_of(case: Mapping[str, Any]) -> dict[str, Any]:
         if ref.path not in left_out:
             fields = {"digest": ref.digest, "size": ref.size_bytes, **changed.get(ref.path, {})}
             held[f"{RUN_FOLDER}/{ref.path}"] = (fields["digest"], fields["size"])
-    found = cited_files(car, PackagedRun(RUN_ID, None, {}, ()), package_listing(held))
+    given = given_files_of(case)
+    found = cited_files(car, PackagedRun(RUN_ID, None, {}, ()), package_listing(held), given)
     return {
         "problems": [{"reason": p.reason, "problem": p.problem, "path": p.path} for p in found.problems],
-        "not_packaged": [{"path": f.path, "digest": f.digest, "size": f.size} for f in found.not_packaged],
+        "not_held": [{"path": f.path, "digest": f.digest, "size": f.size} for f in found.not_held],
+        "sources": dict(found.sources),
+        "complete": found.complete,
+        "given_not_cited": list(
+            given_files_not_cited({RUN_ID: {ref.digest for ref in car.evidence_refs}}, list(given))
+        ),
         "listing": found.listing,
     }

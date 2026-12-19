@@ -15,7 +15,8 @@ fields only.
   deployment review with the starters the run statement signs (``statement.approval_differences``), by account and not
   by person; whatever else it says stays the server's word. ``actor.id`` is the provider's stable account id, or for a
   review in Iltero the approver's Iltero user id, never a login, a name or an address; only Iltero can say which
-  person an Iltero user id stands for (``models.common.accounts``).
+  person an Iltero user id stands for (``models.common.accounts``). ``reviewer_configuration`` is the environment's
+  required reviewers as the server read them, which ``models.common.reviewer_configuration`` compares with the approver.
 - An **earlier evaluation** is the result of one evaluation of an earlier stage.
 - The **verified source** is the commit the server verified from the identity
   the continuous integration (CI) system gave the stage's own job, the job that
@@ -55,6 +56,7 @@ from iltero_schemas.models.common.fields import (
     plain_text,
 )
 from iltero_schemas.models.common.pipeline_definitions import AllowedPipelineDefinition, PipelineDefinition
+from iltero_schemas.models.common.reviewer_configuration import ReviewerConfiguration, check_reviewers_of_approval
 from iltero_schemas.models.iac.scanner_tools import IAC_SCANNER_TOOLS, IacScannerTool
 from iltero_schemas.models.image.attestation import ProvenancePredicateType
 from iltero_schemas.profiles import reads_checked_content
@@ -157,6 +159,9 @@ class Approval(StrictModel):
     """The identifier of the policy version that permitted a self-approval; null exactly for any other approval."""
     timestamp: Timestamp
     """When Iltero received the approval, by its own clock."""
+    reviewer_configuration: ReviewerConfiguration
+    """The reviewers the environment required, as the server read them when it received the approval: from the CI
+    system's environment settings for a CI deployment review, from Iltero's for a review in Iltero."""
     bound_to: CiJob | None
     """The CI job a CI system's deployment review approved; null exactly for a review in Iltero, which approves no one
     job."""
@@ -178,6 +183,7 @@ class Approval(StrictModel):
             raise ValueError(
                 "an approval made in Iltero names the approver by their Iltero user id in the organization"
             )
+        check_reviewers_of_approval(self.reviewer_configuration, self.actor.provider, self.timestamp)
         return self
 
 

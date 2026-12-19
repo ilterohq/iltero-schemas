@@ -56,7 +56,9 @@ def _details(**changes: Any) -> dict[str, Any]:
 
 def _approval(timestamp: str, **changes: Any) -> dict[str, Any]:
     case = next(c for c in TIMING["cases"] if c["approvals"] not in ([], UNKNOWN))
-    return {**case["approvals"][0], "timestamp": timestamp, **changes}
+    approval = case["approvals"][0]
+    configuration = {**approval["reviewer_configuration"], "read_at": timestamp}
+    return {**approval, "timestamp": timestamp, "reviewer_configuration": configuration, **changes}
 
 
 @pytest.mark.parametrize("case", TIMING["cases"], ids=[case["name"] for case in TIMING["cases"]])

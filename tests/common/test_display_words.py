@@ -9,6 +9,7 @@ from typing import get_args
 
 import pytest
 
+from iltero_schemas.audit_package.period_report_gaps import NOT_ASSIGNED, PERIOD_REPORT_GAPS
 from iltero_schemas.canonical import digest
 from iltero_schemas.display import (
     DISPLAY_WORDS,
@@ -21,6 +22,7 @@ from iltero_schemas.display import (
 from iltero_schemas.display.complete import completeness_problems
 from iltero_schemas.distribution import record_digest
 from iltero_schemas.models.common.assertion_origin import AssertionOrigin
+from iltero_schemas.models.common.evidence_status import EvidenceStatus
 from tests.conftest import ROOT
 
 WORDS_FILE = ROOT / "src" / "iltero_schemas" / "display" / "words.json"
@@ -151,3 +153,41 @@ def test_every_sentence_of_a_state_the_server_read_names_when_it_read_the_attemp
     assert render(states["failed"], {"read_at": "2026-11-26T08:00:00.000Z"}).startswith(
         "At 2026-11-26T08:00:00.000Z, the server read that the latest attempt"
     )
+
+
+def test_every_evidence_status_has_a_word() -> None:
+    statuses = set(get_args(EvidenceStatus.model_fields["value"].annotation))
+    assert statuses == {"whole", "has_gaps"}
+    assert set(DISPLAY_WORDS.evidence_statuses) == statuses
+
+
+def test_period_report_gaps_have_one_sentence_each() -> None:
+    gaps = DISPLAY_WORDS.period_report.gaps
+    assert list(gaps) == list(PERIOD_REPORT_GAPS)
+    assert len(PERIOD_REPORT_GAPS) == 10
+    assert all(sentence.placeholders == ["count"] for sentence in gaps.values())
+    assert render(gaps["months_not_checked"], {"count": "2"}).endswith(": 2.")
+
+
+def test_a_record_with_no_trust_level_reads_the_not_assigned_word() -> None:
+    assert NOT_ASSIGNED == "not_assigned"
+    assert DISPLAY_WORDS.period_report.not_assigned.word == "No trust level"
+    assert NOT_ASSIGNED not in DISPLAY_WORDS.trust_levels
+
+
+def test_the_period_report_names_its_placeholders_and_does_not_show_what_it_cannot() -> None:
+    report = DISPLAY_WORDS.period_report
+    assert report.heading.placeholders == ["period_end", "period_start", "server"]
+    assert report.summary.placeholders == ["records_in_package", "records_read", "runs"]
+    assert report.exceptions_used.placeholders == ["count"] == report.project_exceptions_files.placeholders
+    assert len(report.does_not_show) == 5
+    assert "never establishes compliance with a framework" in report.does_not_show[0].text
+
+
+def test_files_given_beside_a_package_that_no_record_cites_are_named_and_given_files_count_as_held() -> None:
+    package = DISPLAY_WORDS.audit_package
+    assert package.given_files_not_used.placeholders == ["files"]
+    assert "among the files given beside it" in package.record_with_its_cited_files.text
+    for words in (package.record_without_its_cited_files, package.record_that_differs_without_its_cited_files):
+        assert "not given beside it: {files}" in words.text and "give them beside the package" in words.text
+    assert "neither in the package nor given beside it" in package.does_not_show[2].text

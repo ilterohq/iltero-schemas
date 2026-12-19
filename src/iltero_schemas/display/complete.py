@@ -21,6 +21,7 @@ from __future__ import annotations
 from collections.abc import Collection, Iterable
 from typing import Any, Literal, get_args, get_origin
 
+from iltero_schemas.audit_package.period_report_gaps import PERIOD_REPORT_GAPS
 from iltero_schemas.models.common.assertion_origin import AssertionOrigin
 from iltero_schemas.models.common.audit_package import AuditPackageReissueReason
 from iltero_schemas.models.common.coverage import VERDICT_RANKING, VerdictValue
@@ -31,6 +32,7 @@ from iltero_schemas.models.common.display_words import (
     ProcessOutcome,
 )
 from iltero_schemas.models.common.event_reasons import STATUS_REASONS
+from iltero_schemas.models.common.evidence_status import EvidenceStatus
 from iltero_schemas.models.common.fields import Status
 from iltero_schemas.models.common.report_trust import TRUST_LEVEL_RESULTS, TrustLevel
 from iltero_schemas.models.common.run_end import AttemptState, NotReadBecause, RunEndingReason
@@ -55,6 +57,8 @@ from iltero_schemas.run_list.reasons import (
 from iltero_schemas.trust.operator import ListedIn
 
 __all__ = ["completeness_problems", "near_miss_reasons", "reported_results", "result_in_words"]
+
+_EVIDENCE_STATUS_VALUES = EvidenceStatus.model_fields["value"].annotation
 
 
 def _literal_values(annotation: Any) -> frozenset[str]:
@@ -155,6 +159,8 @@ def completeness_problems(words: DisplayWords) -> list[str]:
     return [
         *_difference("result_statuses", words.result_statuses, _literal_values(Status)),
         *_status_reason_problems(words),
+        *_difference("evidence_statuses", words.evidence_statuses, _literal_values(_EVIDENCE_STATUS_VALUES)),
+        *_difference("period_report.gaps", words.period_report.gaps, PERIOD_REPORT_GAPS),
         *_difference("verdicts", words.verdicts, _literal_values(VerdictValue)),
         *_difference("notes.no_exception_in_force", words.notes.no_exception_in_force, near_miss_reasons()),
         *_vulnerability_note_problems(words),

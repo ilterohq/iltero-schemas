@@ -176,3 +176,27 @@ def test_the_run_lists_compared_with_their_re_issues_are_given_to_the_chain_chec
         compared_lists=[compared(original)],
     )
     assert "reissued_run_list_differs" in [problem.reason for problem in population.problems]
+
+
+def test_listed_ended_runs_are_the_checked_months_runs_ended_in_the_period() -> None:
+    population = population_of(BY_NAME["package_of_one_month_with_its_run_list"])
+    assert [run.run_id for run in population.listed_ended_runs] == sorted(
+        run.run_id for run in population.listed_ended_runs
+    )
+    assert len(population.listed_ended_runs) == 5
+    assert all(run.end is not None for run in population.listed_ended_runs)
+    # The run that was still open after the period is not one of them.
+    assert population.runs_open_after_the_period is not None and population.runs_open_after_the_period.count == 1
+    assert {run.run_id for run in population.listed_ended_runs} >= {
+        run.run_id for run in population.runs_without_a_statement
+    }
+
+
+def test_listed_ended_runs_leave_out_the_runs_that_ended_outside_the_period() -> None:
+    population = population_of(BY_NAME["package_of_ten_days_inside_a_month"])
+    assert [run.run_id for run in population.listed_ended_runs] == sorted([STAGING_ID, BUILD_ID])
+
+
+def test_listed_ended_runs_are_empty_when_no_month_was_checked() -> None:
+    population = population_of(BY_NAME["package_with_a_refused_run_list_file"])
+    assert population.months_checked == [] and population.listed_ended_runs == ()

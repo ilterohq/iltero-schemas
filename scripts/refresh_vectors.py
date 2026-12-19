@@ -25,8 +25,11 @@ Audit package vectors: the digest of every file of the sample audit package and 
 statement read as an audit package statement first and checked to list exactly the files.
 Audit package statements the model refuses: each case of ``audit_package_invalid_cases.py``, with its message. Audit
 package archives: each archive of ``audit_package_archive_cases.py`` and what reading it gives. Audit package runs: each
-case of ``audit_package_run_cases.py`` and what the run and cited file checks give. Run list vectors: the digest of
-each run list under ``vectors/run_lists``, and each case of ``run_list_invalid_cases.py`` with its message.
+case of ``audit_package_run_cases.py`` and what the run and cited file checks give. Audit package population tables and
+period reports: the CSV file and the facts each case of ``audit_package_population_cases.py`` gives. CSV files: the
+file each case of ``csv_file_cases.py`` gives. Run list vectors:
+the digest of each run list under ``vectors/run_lists``, and each case of ``run_list_invalid_cases.py`` with its
+message.
 Attached build record vectors: the manifests of ``attached_build_records`` and the manifests the reader refuses, in
 ``attached_build_records_invalid``, with the message each gives (``attached_build_record_vectors.py``).
 Runtime evaluation file vectors: the sample file of each runtime check record, the files
@@ -73,9 +76,12 @@ from typing import Any
 from assertion_applicability_cases import cases as assertion_applicability_cases
 from attached_build_record_vectors import attached_build_record_vectors
 from audit_package_archive_cases import audit_package_archive_vectors
+from audit_package_given_files_cases import cases as audit_package_given_files_cases
 from audit_package_invalid_cases import cases as audit_package_invalid_cases
+from audit_package_population_cases import audit_package_population_vectors
 from audit_package_run_cases import cases as audit_package_run_cases
 from audit_package_vector_builders import check_cited_files_statement, digests_of
+from csv_file_cases import csv_file_cases
 from es256 import verify_es256
 from pydantic import BaseModel
 from redaction_vector_cases import redaction_vectors
@@ -116,6 +122,7 @@ from iltero_schemas.models.iac.scanner_check_mapping_descriptor import ScannerCh
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
 from iltero_schemas.schema_files import SCHEMA_FOLDER, schema_files
 from iltero_schemas.statement import read_envelope, read_run_statement
+from iltero_schemas.vectors.csv_files import CSV_FILE_VECTORS
 from iltero_schemas.vectors.folder_table import with_folder_table
 from iltero_schemas.vectors.policy_result_cases import (
     difference_cases,
@@ -169,6 +176,7 @@ AUDIT_PACKAGE_WITH_CITED_FILES_VECTORS = VECTORS / "audit_package_with_cited_fil
 AUDIT_PACKAGE_INVALID_VECTORS = VECTORS / "audit_packages_invalid"
 AUDIT_PACKAGE_ARCHIVE_VECTORS = VECTORS / "audit_package_archives"
 AUDIT_PACKAGE_RUN_VECTORS = VECTORS / "audit_package_runs"
+AUDIT_PACKAGE_GIVEN_FILES_VECTORS = VECTORS / "audit_packages_with_given_files"
 REPORT_VECTORS_FOLDER = VECTORS / "reports"
 DISPLAY_WORDS_VECTORS = VECTORS / "display_words"
 VULNERABILITY_FINDINGS_VECTORS = VECTORS / "vulnerability_findings"
@@ -191,8 +199,8 @@ DOCUMENT_VECTORS: dict[Path, type[BaseModel]] = {
 }
 
 
-def _dump(document: object) -> bytes:
-    return json.dumps(document, indent=2, ensure_ascii=False).encode("utf-8") + b"\n"
+def _dump(document: object, *, ascii_only: bool = False) -> bytes:
+    return json.dumps(document, indent=2, ensure_ascii=ascii_only).encode("utf-8") + b"\n"
 
 
 def plan_address_vectors() -> dict[str, Any]:
@@ -365,13 +373,21 @@ def audit_package_vectors() -> dict[Path, bytes]:
     ``audit_package_archives`` with what reading each gives."""
     digests = digests_of(AUDIT_PACKAGE_VECTORS)
     with_cited_files = check_cited_files_statement(AUDIT_PACKAGE_WITH_CITED_FILES_VECTORS, AUDIT_PACKAGE_VECTORS)
-    return {
-        AUDIT_PACKAGE_VECTORS / "digests.json": json.dumps(digests, indent=2).encode("utf-8") + b"\n",
-        AUDIT_PACKAGE_WITH_CITED_FILES_VECTORS / "digests.json": json.dumps(with_cited_files, indent=2).encode("utf-8")
-        + b"\n",
-        AUDIT_PACKAGE_INVALID_VECTORS / "cases.json": _dump(audit_package_invalid_cases(AUDIT_PACKAGE_VECTORS)),
-        AUDIT_PACKAGE_RUN_VECTORS / "cases.json": _dump(audit_package_run_cases()),
-    } | audit_package_archive_vectors(AUDIT_PACKAGE_VECTORS, AUDIT_PACKAGE_ARCHIVE_VECTORS)
+    return (
+        {
+            AUDIT_PACKAGE_VECTORS / "digests.json": json.dumps(digests, indent=2).encode("utf-8") + b"\n",
+            AUDIT_PACKAGE_WITH_CITED_FILES_VECTORS / "digests.json": json.dumps(with_cited_files, indent=2).encode(
+                "utf-8"
+            )
+            + b"\n",
+            AUDIT_PACKAGE_INVALID_VECTORS / "cases.json": _dump(audit_package_invalid_cases(AUDIT_PACKAGE_VECTORS)),
+            AUDIT_PACKAGE_RUN_VECTORS / "cases.json": _dump(audit_package_run_cases()),
+            AUDIT_PACKAGE_GIVEN_FILES_VECTORS / "cases.json": _dump(audit_package_given_files_cases()),
+            Path(str(CSV_FILE_VECTORS)) / "cases.json": _dump(csv_file_cases(), ascii_only=True),
+        }
+        | audit_package_archive_vectors(AUDIT_PACKAGE_VECTORS, AUDIT_PACKAGE_ARCHIVE_VECTORS)
+        | audit_package_population_vectors()
+    )
 
 
 def vulnerability_findings_vectors() -> dict[Path, bytes]:

@@ -1131,6 +1131,28 @@
       }
     }
   },
+  "evidence_statuses": {
+    "whole": {
+      "word": "Whole",
+      "plain": "[ok] Whole",
+      "tone": "positive",
+      "icon": "check",
+      "sentence": {
+        "text": "The record lists no gap in the evidence behind its verdict.",
+        "placeholders": []
+      }
+    },
+    "has_gaps": {
+      "word": "Has gaps",
+      "plain": "[!] Has gaps",
+      "tone": "caution",
+      "icon": "warning",
+      "sentence": {
+        "text": "The record lists gaps in the evidence behind its verdict; the reasons are beside it.",
+        "placeholders": []
+      }
+    }
+  },
   "verification_properties": {
     "integrity": {
       "label": "Record integrity",
@@ -3208,7 +3230,7 @@
         "placeholders": []
       },
       {
-        "text": "It says nothing about cited files left out of the package.",
+        "text": "It says nothing about cited files that are neither in the package nor given beside it.",
         "placeholders": []
       },
       {
@@ -3225,11 +3247,11 @@
       }
     ],
     "record_with_its_cited_files": {
-      "text": "Every file this record cites is in the audit package and is the file the record names.",
+      "text": "Every file this record cites is in the audit package or among the files given beside it, and is the file the record names.",
       "placeholders": []
     },
     "record_without_its_cited_files": {
-      "text": "This record is the one the run statement names for unit {unit}, and it differs from the statement in nothing that could be compared without its cited files; the comparisons that need those files were not made. It was given no trust level and no properties, because these files it cites are not in the package: {files}. The package does not say whether or where they are kept. To finish the check, get them and verify this record with its run statement using {record_verify_command}.",
+      "text": "This record is the one the run statement names for unit {unit}, and it differs from the statement in nothing that could be compared without its cited files; the other comparisons were not made. It was given no trust level and no properties, because these files it cites are not in the package and not given beside it: {files}. The package does not say whether or where they are kept. To finish the check, give them beside the package, or verify this record with its run statement using {record_verify_command}.",
       "placeholders": [
         "files",
         "record_verify_command",
@@ -3237,7 +3259,7 @@
       ]
     },
     "record_that_differs_without_its_cited_files": {
-      "text": "This record for unit {unit} differs from its run statement in the ways listed before this sentence, and the comparisons that need its cited files were not made. It was given no trust level and no properties, because these files it cites are not in the package: {files}. The package does not say whether or where they are kept. To finish the check, get them and verify this record with its run statement using {record_verify_command}.",
+      "text": "This record for unit {unit} differs from its run statement in the ways listed before this sentence, and the comparisons that need its cited files were not made. It was given no trust level and no properties, because these files it cites are not in the package and not given beside it: {files}. The package does not say whether or where they are kept. To finish the check, give them beside the package, or verify this record with its run statement using {record_verify_command}.",
       "placeholders": [
         "files",
         "record_verify_command",
@@ -3319,6 +3341,12 @@
       "placeholders": [
         "count",
         "month"
+      ]
+    },
+    "given_files_not_used": {
+      "text": "These files given beside the package are cited by no record in it and were not used: {files}.",
+      "placeholders": [
+        "files"
       ]
     }
   },
@@ -3602,5 +3630,133 @@
       "text": "This is the organization's first run list: no run list comes before it.",
       "placeholders": []
     }
+  },
+  "period_report": {
+    "heading": {
+      "text": "Period report for the server {server}, from {period_start} to {period_end}.",
+      "placeholders": [
+        "period_end",
+        "period_start",
+        "server"
+      ]
+    },
+    "summary": {
+      "text": "Runs in the package: {runs}. Records in the package: {records_in_package}, of which read: {records_read}.",
+      "placeholders": [
+        "records_in_package",
+        "records_read",
+        "runs"
+      ]
+    },
+    "not_assigned": {
+      "word": "No trust level",
+      "plain": "[-] No trust level",
+      "tone": "neutral",
+      "icon": "dash",
+      "sentence": {
+        "text": "No verification report gave this record a trust level.",
+        "placeholders": []
+      }
+    },
+    "gaps": {
+      "runs_listed_without_a_statement": {
+        "text": "Runs a run list says ended in the period but that have no run statement: {count}.",
+        "placeholders": [
+          "count"
+        ]
+      },
+      "runs_listed_not_in_package": {
+        "text": "Runs a run list says ended in the period but that are not in the package: {count}.",
+        "placeholders": [
+          "count"
+        ]
+      },
+      "runs_in_package_not_listed": {
+        "text": "Runs in the package that no run list lists as ended in the period: {count}.",
+        "placeholders": [
+          "count"
+        ]
+      },
+      "months_not_checked": {
+        "text": "Months whose run list the package's runs were not compared with: {count}.",
+        "placeholders": [
+          "count"
+        ]
+      },
+      "runs_open_after_the_period": {
+        "text": "Runs still open when the period ended, or that ended after it: {count}.",
+        "placeholders": [
+          "count"
+        ]
+      },
+      "runs_with_problems": {
+        "text": "Runs in the package whose checks found a problem: {count}.",
+        "placeholders": [
+          "count"
+        ]
+      },
+      "records_not_checked": {
+        "text": "Records in the package that were not checked: {count}.",
+        "placeholders": [
+          "count"
+        ]
+      },
+      "records_with_a_problem": {
+        "text": "Records in the package that failed a check or that the server could not check: {count}.",
+        "placeholders": [
+          "count"
+        ]
+      },
+      "units_without_an_accepted_record": {
+        "text": "Units with no record that a run statement accepted: {count}.",
+        "placeholders": [
+          "count"
+        ]
+      },
+      "run_list_problems": {
+        "text": "Problems found in the run lists that no other line counts: {count}.",
+        "placeholders": [
+          "count"
+        ]
+      }
+    },
+    "no_gaps": {
+      "text": "None of the gaps this report looks for was found.",
+      "placeholders": []
+    },
+    "exceptions_used": {
+      "text": "Exceptions the server served that records in the package used: {count}.",
+      "placeholders": [
+        "count"
+      ]
+    },
+    "project_exceptions_files": {
+      "text": "Project exceptions files that records in the package used: {count}.",
+      "placeholders": [
+        "count"
+      ]
+    },
+    "does_not_show": [
+      {
+        "text": "The report states what the package's documents say, as the server signed them when it packaged them. It is not an attestation and never establishes compliance with a framework.",
+        "placeholders": []
+      },
+      {
+        "text": "Changes made outside a tracked run, local runs included, are not in this report; look for them in other sources such as the cloud provider's audit log.",
+        "placeholders": []
+      },
+      {
+        "text": "The report does not name the cloud identity that applied a change.",
+        "placeholders": []
+      },
+      {
+        "text": "A deploy window runs from the pre-deploy check to the run's end, not over the apply itself.",
+        "placeholders": []
+      },
+      {
+        "text": "A self-attested or unchecked record is the record writer's word.",
+        "placeholders": []
+      }
+    ]
   }
 }

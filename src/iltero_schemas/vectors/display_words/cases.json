@@ -459,7 +459,7 @@
       "name": "audit_package_record_with_its_cited_files",
       "entry": "/audit_package/record_with_its_cited_files",
       "values": {},
-      "text": "Every file this record cites is in the audit package and is the file the record names."
+      "text": "Every file this record cites is in the audit package or among the files given beside it, and is the file the record names."
     },
     {
       "name": "audit_package_record_without_its_cited_files",
@@ -469,7 +469,7 @@
         "files": "units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12",
         "record_verify_command": "the verify command of your Iltero tool"
       },
-      "text": "This record is the one the run statement names for unit root, and it differs from the statement in nothing that could be compared without its cited files; the comparisons that need those files were not made. It was given no trust level and no properties, because these files it cites are not in the package: units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12. The package does not say whether or where they are kept. To finish the check, get them and verify this record with its run statement using the verify command of your Iltero tool."
+      "text": "This record is the one the run statement names for unit root, and it differs from the statement in nothing that could be compared without its cited files; the other comparisons were not made. It was given no trust level and no properties, because these files it cites are not in the package and not given beside it: units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12. The package does not say whether or where they are kept. To finish the check, give them beside the package, or verify this record with its run statement using the verify command of your Iltero tool."
     },
     {
       "name": "audit_package_record_without_its_cited_files_no_unit_refused",
@@ -488,7 +488,7 @@
         "files": "units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12",
         "record_verify_command": "the verify command of your Iltero tool"
       },
-      "text": "This record for unit root differs from its run statement in the ways listed before this sentence, and the comparisons that need its cited files were not made. It was given no trust level and no properties, because these files it cites are not in the package: units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12. The package does not say whether or where they are kept. To finish the check, get them and verify this record with its run statement using the verify command of your Iltero tool."
+      "text": "This record for unit root differs from its run statement in the ways listed before this sentence, and the comparisons that need its cited files were not made. It was given no trust level and no properties, because these files it cites are not in the package and not given beside it: units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12. The package does not say whether or where they are kept. To finish the check, give them beside the package, or verify this record with its run statement using the verify command of your Iltero tool."
     },
     {
       "name": "audit_package_record_that_differs_without_its_cited_files_no_unit_refused",

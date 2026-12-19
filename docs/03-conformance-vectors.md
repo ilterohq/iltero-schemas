@@ -22,18 +22,22 @@ The table lists every folder.
 | `attached_build_records_invalid/` | Image manifests that a program must refuse, with the refusal message. |
 | `attestations/` | Build-provenance attestation files, and the image digests each names or why it is refused. |
 | `audit_package_archives/` | Audit package archives, and what reading each gives or why it is refused. |
+| `audit_package_period_reports/` | The facts of a period report for an audit package: counts, gaps, exceptions. |
+| `audit_package_population_tables/` | The runs and units an audit package and its run lists name, as CSV files. |
 | `audit_package_reissues/` | Pairs of audit packages, and the differences found when one replaces the other. |
 | `audit_package_runs/` | Audit package file lists, the runs a program finds in them, and the problems to report. |
 | `audit_package_with_cited_files/` | A signed audit package statement that lists a record and the files it cites. |
 | `audit_packages/` | A sample audit package with its signed statements, files and digests. |
 | `audit_packages_invalid/` | Audit package statements a program must refuse, with the message. |
 | `audit_packages_valid/` | Signed audit package statements that must verify under their trust sets. |
+| `audit_packages_with_given_files/` | Audit packages with their cited files given beside them, and each trust level. |
 | `audit_packages_with_run_lists/` | Audit packages read with their run lists, and the problems or months to report. |
 | `buildx/` | Docker Buildx metadata files, and the image digest and commit that reading each gives. |
 | `canonical/` | Values with their canonical bytes and digests, and digest cases of plans, changes and files. |
 | `compiler/` | Each assertion's abstract syntax tree (AST), digests and Rego, to reproduce byte for byte. |
 | `contexts/` | Valid evaluation contexts, with the digest of each. |
 | `contexts_invalid/` | Changes to a context that a program must refuse, with the message. |
+| `csv_files/` | Rows of cells and the CSV file they give, with quoting and formula guarding. |
 | `display_words/` | Sentence entries and their values, with the exact text a program must show. |
 | `evaluation/` | Compiled assertions with an input, and the result the pinned Open Policy Agent must give. |
 | `evaluation_fields/` | Policy answers, and the evaluation fields a program must write for each. |

@@ -43,10 +43,12 @@ def test_a_document_the_stage_does_not_send_or_whose_bytes_are_not_its_entry_is_
     other = next(
         ref for ref in CAR_OF_NAME.evidence_refs if ref not in [e for _n, e in sent_documents(CAR_OF_NAME, Stage.PLAN)]
     )
-    with pytest.raises(SentDocumentError, match="not one the stage sends with its record"):
+    with pytest.raises(SentDocumentError, match="not one the stage sends with its record") as not_sent:
         sent_document_problems(CAR_OF_NAME, Stage.PLAN, other, KEPT[entry.path])
-    with pytest.raises(SentDocumentError, match="not the file its register entry names"):
+    assert not_sent.value.reason == "not_a_file_the_stage_sends"
+    with pytest.raises(SentDocumentError, match="not the file its register entry names") as not_named:
         sent_document_problems(CAR_OF_NAME, Stage.PLAN, entry, KEPT[entry.path] + b" ")
+    assert not_named.value.reason == "not_the_named_file"
 
 
 def _with_report(document: Any) -> tuple[CAR, Any]:

@@ -43,7 +43,9 @@ from wheel_checks_readers import (  # noqa: E402
     check_external_scans,
     check_identity_resolution,
     check_policy_results,
+    check_scan_documents_invalid,
     check_scanner_verdicts,
+    check_sent_document_splits,
     check_sent_documents,
     check_subject_keys,
 )
@@ -102,6 +104,8 @@ CHECKS: tuple[tuple[tuple[str, ...], Callable[[], None]], ...] = (
     (("kept_plans",), check_kept_plans),
     (("replan_recounts",), check_replan_recounts),
     (("kept_sent_documents",), check_kept_sent_documents),
+    (("scan_documents_invalid",), check_scan_documents_invalid),
+    (("sent_document_splits",), check_sent_document_splits),
     (("kept_build_metadata",), check_kept_build_metadata),
     (("kept_attestations",), check_kept_attestations),
     (("kept_files",), check_kept_files),

@@ -65,21 +65,25 @@ def read_kept_image_report(
 ) -> TrivyReport | GrypeReport:
     """The kept report in ``data``, sent as the register entry of ``size_bytes`` and ``named_digest``, read within
     ``KEPT_SCANNER_REPORT_LIMITS``. Raises ``ReportError`` for bytes that are not that entry or lie outside the
-    limits, for a document that is not a kept report of a scanner of a container image, and for a kept report in which
-    the record's redaction ``policy`` would hide a value or a key, or would in the manifest a Grype report holds."""
+    limits, for a document in which the record's redaction ``policy`` would hide a value or a key, or would in the
+    manifest a Grype report holds, and for a document that is not a kept report of a scanner of a container image."""
     try:
         document = read_sent_document(
             data, size_bytes=size_bytes, named_digest=named_digest, limits=KEPT_SCANNER_REPORT_LIMITS
         )
     except SentDocumentError as error:
-        raise ReportError(str(error)) from None
+        raise ReportError(str(error), error.reason) from None
+    # The policy is checked before the model reads the document, so a key it would hide is refused as that, not as a
+    # field the model does not have.
+    if redaction_problems(policy, document, marks=[], anchors=[()], names=()).count:
+        raise ReportError(
+            "the kept report holds a value or a key the record's redaction policy would hide", "holds_a_redacted_value"
+        )
     tool = document.get("tool") if isinstance(document, dict) else None
     reader = IMAGE_SCANNER_REPORT_READERS.get(tool) if isinstance(tool, str) else None
     if reader is None:
         raise ReportError("the document is not a kept report of a scanner of a container image")
     report = reader.read(document)
-    if redaction_problems(policy, document, marks=[], anchors=[()], names=()).count:
-        raise ReportError("the kept report holds a value or a key the record's redaction policy would hide")
     if isinstance(report, GrypeReport):
         try:
             platform_manifest_of(
@@ -88,5 +92,5 @@ def read_kept_image_report(
                 "the manifest the kept Grype report holds",
             )
         except PlatformManifestError as error:
-            raise ReportError(str(error)) from None
+            raise ReportError(str(error), error.reason) from None
     return report

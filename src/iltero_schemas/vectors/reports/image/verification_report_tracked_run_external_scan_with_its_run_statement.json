@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:52f4f21c3799e818f5ff316df3447602e75a7f90cae84525ef59687cbe931b1c",
+    "digest": "sha256:b62c305f1d61c5182b08faca7353ea2fefcacf30fe56602c64faa8e7a9ea87fb",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
@@ -273,6 +273,7 @@
           "published_at": "https://grype.anchore.io/databases/v6/latest.json",
           "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
           "size_bytes": 2097152,
+          "manifest_digest": null,
           "schema_version": "v6.1.10",
           "built": "2026-11-25T06:22:21Z"
         },
@@ -284,6 +285,7 @@
           "published_at": "docker.io/aquasec/trivy-db",
           "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "size_bytes": 1048576,
+          "manifest_digest": "sha256:a1aef27236264230c723d42427b7a39adc70525fe5d2e69aabe6349309b1fdb7",
           "schema_version": "2",
           "built": "2026-11-25T19:00:05.492170927Z"
         }

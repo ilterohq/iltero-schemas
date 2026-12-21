@@ -18,14 +18,23 @@ from pydantic import AfterValidator, Field, ValidationError, model_validator
 
 from iltero_schemas.canonical.common.encoding import CanonicalizationError, canonical_bytes
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
-from iltero_schemas.models.common.fields import IDENTIFIER_MAX_LENGTH, Identifier, plain_text
-from iltero_schemas.models.common.sent_documents import SentDocumentError, read_json_within
+from iltero_schemas.models.common.fields import IDENTIFIER_MAX_LENGTH, Identifier, ObjectOverItsLimitsError, plain_text
+from iltero_schemas.models.common.sent_documents import (
+    DEFAULT_REFUSAL_REASON,
+    ModelProblem,
+    SentDocumentError,
+    SentDocumentReason,
+    first_model_problem,
+    read_json_within,
+)
 from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH
 
 __all__ = [
+    "EMBEDDED_MANIFEST_FIELD",
     "ImagePlatform",
     "KIND",
     "KeptFinding",
+    "KeptPackageUrl",
     "LONG_TEXT_MAX_LENGTH",
     "LongText",
     "LongTextOrEmpty",
@@ -35,6 +44,7 @@ __all__ = [
     "MAX_RELATED_IDS",
     "PACKAGE_URL_SCHEME",
     "QUALIFIERS_MARK",
+    "REPORT",
     "ReportError",
     "SUBPATH_MARK",
     "Text",
@@ -80,8 +90,11 @@ PACKAGE_URL_SCHEME = "pkg:"
 _TIME = re.compile(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})")
 
 
-class ReportError(ValueError):
-    """A report this reader cannot read whole; the message names what is wrong, never a value it holds."""
+class ReportError(SentDocumentError):
+    """A report this reader cannot read whole; the message names what is wrong, never a value or a name it holds."""
+
+    def __init__(self, message: str, reason: SentDocumentReason = DEFAULT_REFUSAL_REASON) -> None:
+        super().__init__(message, reason)
 
 
 # A word or name a scanner wrote, such as a vulnerability id or a package name: never empty, with no control character.
@@ -90,6 +103,12 @@ Text = Identifier
 TextOrEmpty = Annotated[str, Field(max_length=IDENTIFIER_MAX_LENGTH), AfterValidator(plain_text)]
 # A package URL, or a path inside the image: longer than a word, with no control character.
 LongText = Annotated[str, Field(min_length=1, max_length=LONG_TEXT_MAX_LENGTH), AfterValidator(plain_text)]
+# A package URL as a scanner wrote it: a longer text that starts with ``pkg:``.
+KeptPackageUrl = Annotated[
+    str,
+    Field(min_length=1, max_length=LONG_TEXT_MAX_LENGTH, pattern=rf"^{PACKAGE_URL_SCHEME}[\s\S]*$"),
+    AfterValidator(plain_text),
+]
 # The same, where the scanner may write an empty string, such as the text of a statement nobody wrote.
 LongTextOrEmpty = Annotated[str, Field(max_length=LONG_TEXT_MAX_LENGTH), AfterValidator(plain_text)]
 
@@ -119,9 +138,9 @@ class KeptFinding(StrictModel):
     package type, such as ``apk`` or ``java-archive``."""
     package_name: Text
     """The name of the package the vulnerability was found in."""
-    package_url: LongText | None
+    package_url: KeptPackageUrl | None
     """The package URL of the package without its qualifiers, which can name an internal registry, its subpath kept;
-    null when the scanner wrote none."""
+    starts with ``pkg:``; null when the scanner wrote none."""
     installed_version: TextOrEmpty
     """The version of the package that is installed in the image; empty when the scanner wrote none."""
     fixed_versions: Annotated[list[Text], Field(max_length=MAX_FIXED_VERSIONS)]
@@ -151,11 +170,29 @@ def ordered(items: Sequence[StrictModel]) -> bool:
     return keys == sorted(keys)
 
 
+def _holds_text_without_utf_8_form(value: object) -> bool:
+    """Whether ``value``, parsed JSON, holds a string or a key that has no UTF-8 form, such as half of a surrogate
+    pair."""
+    if isinstance(value, str):
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError:
+            return True
+        return False
+    if isinstance(value, dict):
+        return any(_holds_text_without_utf_8_form(item) for pair in value.items() for item in pair)
+    if isinstance(value, list):
+        return any(_holds_text_without_utf_8_form(item) for item in value)
+    return False
+
+
 def in_order(entries: list[dict[str, Any]], tool: str) -> list[dict[str, Any]]:
     """``entries`` sorted by their canonical JSON."""
     try:
         return sorted(entries, key=canonical_bytes)
     except CanonicalizationError:
+        if _holds_text_without_utf_8_form(entries):
+            raise ReportError(f"the {tool} report holds text that has no UTF-8 form") from None
         raise ReportError(f"the {tool} report holds a number that has no canonical form") from None
 
 
@@ -166,7 +203,7 @@ def read_given(data: bytes, what: str, *, max_bytes: int, max_values: int) -> An
     try:
         return read_json_within(data, max_bytes=max_bytes, max_values=max_values)
     except SentDocumentError as error:
-        raise ReportError(f"{what} cannot be read: {error}") from None
+        raise ReportError(f"{what} cannot be read: {error}", error.reason) from None
 
 
 def require_field(document: object, key: str, what: str) -> object:
@@ -224,10 +261,11 @@ def utc_time(value: object, what: str) -> str:
         raise ReportError(f"{what} is not a time with its offset from UTC")
     whole, fraction, offset = match.groups()
     try:
-        moment = datetime.fromisoformat(whole + ("+00:00" if offset == "Z" else offset))
-    except ValueError:
+        moment = datetime.fromisoformat(whole + ("+00:00" if offset == "Z" else offset)).astimezone(UTC)
+    except (ValueError, OverflowError):
         raise ReportError(f"{what} is not a real date and time") from None
-    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S") + (fraction or "") + "Z"
+    # Not strftime, which writes a year before 1000 with fewer than four digits on some platforms.
+    return moment.replace(tzinfo=None).isoformat() + (fraction or "") + "Z"
 
 
 def without_qualifiers(value: object, what: str) -> str | None:
@@ -249,16 +287,21 @@ def sorted_unique_strings(values: object, what: str) -> list[str]:
 def check_findings_count(count: int, tool: str) -> None:
     """Refuse a report that lists more findings than ``MAX_FINDINGS``, found and suppressed together."""
     if count > MAX_FINDINGS:
-        raise ReportError(f"the {tool} report lists more than {MAX_FINDINGS} findings")
+        raise ReportError(f"the {tool} report lists more than {MAX_FINDINGS} findings", "over_its_limits")
 
 
+# The field of a kept Grype report that holds the manifest Grype embedded.
+EMBEDDED_MANIFEST_FIELD = "manifest"
+# What the file of a scanner's report is called.
+REPORT = "report"
 # The words a refusal uses for the kinds of problem the kept report's model finds.
 _PROBLEMS = {
+    "int_parsing": "is not a whole number",
+    "int_from_float": "is not a whole number",
     "string_too_long": "is longer than a kept report holds",
     "string_too_short": "is empty",
     "too_long": "lists more items than a kept report holds",
     "missing": "is missing",
-    "extra_forbidden": "is not a field of a kept report",
     "literal_error": "is not a value a kept report holds",
     "string_type": "is not a string",
     "bool_type": "is not true or false",
@@ -266,6 +309,10 @@ _PROBLEMS = {
     "list_type": "is not a list",
     "string_pattern_mismatch": "is not in the form a kept report holds",
 }
+
+
+# The words of a refusal for a kind of problem the table above does not name: the model's own words are never passed on.
+_OTHER_PROBLEM = "is not a value a kept report holds"
 
 
 def platform_of(configuration: Mapping[str, Any], what: str) -> dict[str, Any]:
@@ -277,20 +324,43 @@ def platform_of(configuration: Mapping[str, Any], what: str) -> dict[str, Any]:
     }
 
 
-def kept_form(model: type[StrictModel], what: str, kept: Mapping[str, Any]) -> dict[str, Any]:
-    """``kept`` validated by ``model`` and written as the model dumps it, or the file named ``what`` refused."""
+def _over_its_limits(found: ModelProblem) -> bool:
+    """Whether the problem is a limit of the document: a list longer than a kept report holds, an embedded manifest
+    longer than one may be, or a free-form object nested deeper or larger than it may be."""
+    return (
+        found.type == "too_long"
+        or (found.type == "string_too_long" and found.where == EMBEDDED_MANIFEST_FIELD)
+        or isinstance(found.error, ObjectOverItsLimitsError)
+    )
+
+
+def kept_form(model: type[StrictModel], what: str, kept: Mapping[str, Any], file: str = REPORT) -> dict[str, Any]:
+    """``kept`` validated by ``model`` and written as the model dumps it, or the file named ``what``, a ``file``,
+    refused."""
     try:
         return model.model_validate(kept).model_dump(mode="json", by_alias=True)
     except ValidationError as error:
-        raise refusal(what, error) from None
+        raise refusal(what, error, file) from None
 
 
-def refusal(what: str, error: ValidationError) -> ReportError:
-    """The refusal of the file named ``what`` whose kept form its model refuses: where, and what is wrong, never the
-    value."""
-    first = error.errors(include_input=False)[0]
-    where = ".".join(str(part) for part in first["loc"]) or "the report"
-    problem = _PROBLEMS.get(first["type"])
-    if problem is None:
-        problem = str(first["msg"]).removeprefix("Value error, ")
-    return ReportError(f"{what} cannot be kept: {where} {problem}")
+def refusal(what: str, error: ValidationError, file: str = REPORT) -> ReportError:
+    """The refusal of the file named ``what``, a ``file`` (a report, or a metadata file), whose kept form its model
+    refuses: where, and what is wrong, never the value."""
+    found = first_model_problem(error)
+    where = found.where or f"the {file}"
+    if found.type == "extra_forbidden":
+        problem = "holds a field that a kept report does not have"
+    elif found.type == "value_error":
+        problem = found.message
+    else:
+        problem = _PROBLEMS.get(found.type, _OTHER_PROBLEM)
+    # A check that raised an error with a reason, such as a manifest over its limits, keeps it; so does a list longer
+    # than a kept report holds.
+    if isinstance(found.error, SentDocumentError):
+        reason: SentDocumentReason = found.error.reason
+    elif _over_its_limits(found):
+        reason = "over_its_limits"
+    else:
+        reason = DEFAULT_REFUSAL_REASON
+    problem = problem.replace("a kept report", f"a kept {file}")
+    return ReportError(f"{what} cannot be kept: {where} {problem}", reason)

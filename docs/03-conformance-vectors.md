@@ -89,6 +89,7 @@ The table lists every folder.
 | `runtime_resolution_files/` | The first numbered file of resolutions in each runtime check record. |
 | `runtime_resolution_files_invalid/` | Changes to a resolution file that a program must refuse, with the message. |
 | `saved_plans/` | A saved Terraform plan file that a record names by its digest. |
+| `scan_documents_invalid/` | Image scan files and served databases a program must refuse, with the message. |
 | `scanner_check_mapping_descriptors/` | Signed descriptors of a scanner check mapping the server serves. |
 | `scanner_check_mapping_descriptors_invalid/` | Descriptors that a program must refuse, with the message. |
 | `scanner_check_mappings/` | Scanner check mappings, with the digest of each. |
@@ -100,6 +101,7 @@ The table lists every folder.
 | `scanner_reports/` | Scanner reports, and the kept copy and observations each gives, or why it is refused. |
 | `scanner_run_fills/` | Scanner runs filled with their values: the arguments, environment, files and folder. |
 | `scanner_verdicts/` | Scanner checks and observations, and the status and reason each gives a subject. |
+| `sent_document_splits/` | Stage files with sizes and limits, split into files within the limits and over one. |
 | `sent_documents_invalid/` | Sent documents and size limits that a program must refuse, with the message. |
 | `sent_documents_valid/` | Sent documents and size limits that a program must accept. |
 | `served_exceptions/` | Valid served exceptions, with the digest of each. |

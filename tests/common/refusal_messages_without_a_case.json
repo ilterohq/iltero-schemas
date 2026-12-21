@@ -3940,15 +3940,7 @@
   "folder": "scanner_evidence/iac"
  },
  {
-  "message": "models/iac/sent_document_limits.py: the … stage of an … record sends no scanner document",
-  "folder": "sent_documents_invalid"
- },
- {
   "message": "models/iac/stage_files.py: the … stage",
-  "folder": "sent_documents_invalid"
- },
- {
-  "message": "models/iac/stage_files.py: the … stage of an … record sends no scanner document",
   "folder": "sent_documents_invalid"
  },
  {
@@ -4212,10 +4204,6 @@
   "folder": "records_invalid/image"
  },
  {
-  "message": "models/image/naming.py: an image index lists at most … platform images",
-  "folder": "records_invalid/image"
- },
- {
   "message": "models/image/naming.py: an image index lists its manifests",
   "folder": "records_invalid/image"
  },
@@ -4236,10 +4224,6 @@
   "folder": "records_invalid/image"
  },
  {
-  "message": "models/image/naming.py: every attestation manifest of an image index names a platform image the index lists",
-  "folder": "records_invalid/image"
- },
- {
   "message": "models/image/naming.py: every manifest of an image index is named by its sha256 digest",
   "folder": "records_invalid/image"
  },
@@ -4253,10 +4237,6 @@
  },
  {
   "message": "models/image/package_counts.py: an operating-system component's properties are not a list",
-  "folder": "scanner_reports/image"
- },
- {
-  "message": "models/image/package_counts.py: package counts are listed by type, sorted, each once",
   "folder": "scanner_reports/image"
  },
  {
@@ -4312,10 +4292,6 @@
   "folder": "new: platform_manifests_invalid"
  },
  {
-  "message": "models/image/platform_manifest.py: a platform image's manifest holds a value or a key the record's redaction policy would hide",
-  "folder": "new: platform_manifests_invalid"
- },
- {
   "message": "models/image/platform_manifest.py: a platform image's manifest is an image index, not the manifest of one platform image",
   "folder": "new: platform_manifests_invalid"
  },
@@ -4325,10 +4301,6 @@
  },
  {
   "message": "models/image/platform_manifest.py: a platform image's manifest is not an image manifest of a type this reader reads",
-  "folder": "new: platform_manifests_invalid"
- },
- {
-  "message": "models/image/platform_manifest.py: a platform image's manifest lists at most … layers",
   "folder": "new: platform_manifests_invalid"
  },
  {
@@ -4381,10 +4353,6 @@
  },
  {
   "message": "models/image/platform_manifest.py: … config names a file of the image by its type, digest and size",
-  "folder": "new: platform_manifests_invalid"
- },
- {
-  "message": "models/image/platform_manifest.py: … holds a value or a key the record's redaction policy would hide",
   "folder": "new: platform_manifests_invalid"
  },
  {
@@ -4456,23 +4424,7 @@
   "folder": "new: platform_manifests_invalid"
  },
  {
-  "message": "models/image/report_matches_platform.py: an image index holds no …: it is plain JSON",
-  "folder": "records_invalid/image"
- },
- {
-  "message": "models/image/report_matches_platform.py: an image index is a JSON document in UTF-8, nested no deeper than a reader can follow",
-  "folder": "records_invalid/image"
- },
- {
-  "message": "models/image/report_matches_platform.py: an image index is a JSON document in UTF-8, with no byte order mark",
-  "folder": "records_invalid/image"
- },
- {
   "message": "models/image/report_matches_platform.py: an image index names a platform's variant as text",
-  "folder": "records_invalid/image"
- },
- {
-  "message": "models/image/report_matches_platform.py: an image index names each key once",
   "folder": "records_invalid/image"
  },
  {
@@ -4516,10 +4468,6 @@
   "folder": "scanner_reports/image"
  },
  {
-  "message": "models/image/scanner_reports/common.py: is not a field of a kept report",
-  "folder": "scanner_reports/image"
- },
- {
   "message": "models/image/scanner_reports/common.py: is not a list",
   "folder": "scanner_reports/image"
  },
@@ -4541,14 +4489,6 @@
  },
  {
   "message": "models/image/scanner_reports/common.py: is not true or false",
-  "folder": "scanner_reports/image"
- },
- {
-  "message": "models/image/scanner_reports/common.py: lists more items than a kept report holds",
-  "folder": "scanner_reports/image"
- },
- {
-  "message": "models/image/scanner_reports/common.py: the report",
   "folder": "scanner_reports/image"
  },
  {
@@ -4729,10 +4669,6 @@
  },
  {
   "message": "models/image/scanner_reports/grype.py: the grype report",
-  "folder": "scanner_reports/image"
- },
- {
-  "message": "models/image/scanner_reports/grype.py: the grype report cannot be kept: … …",
   "folder": "scanner_reports/image"
  },
  {
@@ -5120,10 +5056,6 @@
   "folder": "scanner_reports/image"
  },
  {
-  "message": "models/image/scanner_reports/readers.py: the kept report holds a value or a key the record's redaction policy would hide",
-  "folder": "scanner_reports/image"
- },
- {
   "message": "models/image/scanner_reports/readers.py: the kept report's manifest is not base64",
   "folder": "scanner_reports/image"
  },
@@ -5257,10 +5189,6 @@
  },
  {
   "message": "models/image/scanner_reports/trivy.py: the trivy report",
-  "folder": "scanner_reports/image"
- },
- {
-  "message": "models/image/scanner_reports/trivy.py: the trivy report cannot be kept: … …",
   "folder": "scanner_reports/image"
  },
  {
@@ -5796,15 +5724,7 @@
   "folder": "sent_documents_invalid"
  },
  {
-  "message": "redaction/iac/sent_documents.py: the document is not one the stage sends with its record",
-  "folder": "sent_documents_invalid"
- },
- {
   "message": "redaction/iac/sent_documents.py: the document nests deeper than a check of what its redaction policy would hide reads",
-  "folder": "sent_documents_invalid"
- },
- {
-  "message": "redaction/iac/sent_documents.py: the … stage of an … record sends no scanner document",
   "folder": "sent_documents_invalid"
  },
  {

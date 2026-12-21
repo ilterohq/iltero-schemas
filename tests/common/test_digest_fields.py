@@ -153,6 +153,7 @@ PUBLISHED = {
     "RunSettings.scanner_check_mapping_descriptor_digest",
     "RunSettings.scanner_pin_digest",
     "ServedVulnerabilityDatabase.digest",
+    "ServedVulnerabilityDatabase.manifest_digest",
     "Bundle.content_digest",
     "Bundle.tarball_digest",
     "EvaluationLimits.capabilities_digest",

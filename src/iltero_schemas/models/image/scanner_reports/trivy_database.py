@@ -79,7 +79,7 @@ def kept_trivy_database_metadata(data: bytes) -> dict[str, Any]:
         "schema_version": version,
         "built": utc_time(require_field(metadata, "UpdatedAt", _WHAT), f"{_WHAT} UpdatedAt"),
     }
-    return kept_form(TrivyDatabaseMetadata, _WHAT, kept)
+    return kept_form(TrivyDatabaseMetadata, _WHAT, kept, "metadata file")
 
 
 def read_trivy_database_metadata(data: bytes, *, size_bytes: int, named_digest: str) -> TrivyDatabaseMetadata:
@@ -91,6 +91,6 @@ def read_trivy_database_metadata(data: bytes, *, size_bytes: int, named_digest: 
         )
         return TrivyDatabaseMetadata.model_validate(document)
     except SentDocumentError as error:
-        raise ReportError(str(error)) from None
+        raise ReportError(str(error), error.reason) from None
     except ValidationError as error:
-        raise refusal(_WHAT, error) from None
+        raise refusal(_WHAT, error, "metadata file") from None

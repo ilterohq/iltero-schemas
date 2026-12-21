@@ -33,6 +33,30 @@ from iltero_schemas.vectors.vector_run_statements import (
 )
 
 OTHER_DIGEST = "sha256:" + "0" * 63 + "1"
+# A Grype and a Trivy database as a run's settings name them. The Trivy manifest digest is the one captured at
+# ``docker.io``, which the mirror holds too.
+GRYPE_LISTING = "https://grype.anchore.io/databases/v6/latest.json"
+GRYPE_DATABASE = {
+    "tool": "grype",
+    "database": "vulnerability_database",
+    "declared_by": "iltero",
+    "registry": GRYPE_LISTING,
+    "published_at": GRYPE_LISTING,
+    "digest": "sha256:" + "2" * 64,
+    "size_bytes": 1024,
+    "manifest_digest": None,
+    "schema_version": "v6.1.4",
+    "built": "2026-11-25T04:12:31Z",
+}
+TRIVY_DATABASE = {
+    **GRYPE_DATABASE,
+    "tool": "trivy",
+    "declared_by": "organization",
+    "registry": "mirror.gcr.io/aquasec/trivy-db",
+    "published_at": "docker.io/aquasec/trivy-db",
+    "manifest_digest": "sha256:a1aef27236264230c723d42427b7a39adc70525fe5d2e69aabe6349309b1fdb7",
+    "schema_version": "2",
+}
 DEPLOYED = "iac/tracked_run_deployed.json"
 IMAGE = "image/tracked_run_deploy_rolled_out.json"
 # A development key no trust set lists: what it signs verifies under no key.

@@ -9,6 +9,7 @@ import pytest
 
 from iltero_schemas.canonical.common.encoding import digest
 from iltero_schemas.models.image.platform_manifest import (
+    MAX_ANNOTATIONS,
     MAX_LAYERS,
     PlatformManifestError,
     platform_manifest_of,
@@ -66,3 +67,51 @@ def test_a_manifest_nested_deeper_than_its_limits_is_refused_unread() -> None:
         platform_manifest_of(deep, BUILT_IN_REDACTION_POLICY, "a manifest")
     with pytest.raises(PlatformManifestError, match="a staged layout's index cannot be read: the document nests"):
         staged_manifest_digest(deep)
+
+
+ODD_MEDIA_TYPES = [[], ["a"], [[]], {}, {"a": 1}, None, 1, True]
+
+
+@pytest.mark.parametrize("media_type", ODD_MEDIA_TYPES, ids=repr)
+def test_a_manifest_whose_type_is_not_text_is_refused_as_not_a_manifest_of_a_type_this_reader_reads(
+    media_type: object,
+) -> None:
+    document = json.loads(MANIFEST) | {"mediaType": media_type}
+    with pytest.raises(PlatformManifestError, match="is not an image manifest of a type this reader reads"):
+        platform_manifest_of(json.dumps(document).encode(), BUILT_IN_REDACTION_POLICY, "a manifest")
+
+
+@pytest.mark.parametrize("media_type", ODD_MEDIA_TYPES, ids=repr)
+def test_a_staged_index_whose_manifest_type_is_not_text_is_refused_as_not_the_manifest_of_one_platform_image(
+    media_type: object,
+) -> None:
+    index = {"manifests": [{"mediaType": media_type, "digest": "sha256:" + "1" * 64, "size": 1}]}
+    with pytest.raises(PlatformManifestError, match="lists the manifest of one platform image, not an index"):
+        staged_manifest_digest(json.dumps(index).encode())
+
+
+@pytest.mark.parametrize("where", ["manifest", "config", "layer"])
+def test_a_manifest_that_holds_too_many_annotations_names_the_part_of_the_manifest_that_does(where: str) -> None:
+    document = json.loads(MANIFEST)
+    crowded = {f"key_{number}": "x" for number in range(MAX_ANNOTATIONS + 1)}
+    if where == "manifest":
+        document["annotations"] = crowded
+    elif where == "config":
+        document["config"]["annotations"] = crowded
+    else:
+        document["layers"][0]["annotations"] = crowded
+    with pytest.raises(PlatformManifestError, match="holds more annotations than a manifest may") as refused:
+        platform_manifest_of(json.dumps(document).encode(), BUILT_IN_REDACTION_POLICY, "a manifest")
+    assert refused.value.reason == "over_its_limits"
+    assert str(refused.value).startswith(
+        {"manifest": "a manifest", "config": "a manifest config"}.get(where, "a manifest layer 0")
+    )
+
+
+@pytest.mark.parametrize("listed", [{}, {"mediaType": ["x"]}])
+def test_an_index_that_names_no_type_is_refused_as_an_index_and_not_as_an_unknown_type(
+    listed: dict[str, object],
+) -> None:
+    index = json.dumps({"schemaVersion": 2, "manifests": []} | listed).encode()
+    with pytest.raises(PlatformManifestError, match="lists manifests, as an image index does"):
+        platform_manifest_of(index, BUILT_IN_REDACTION_POLICY, "a manifest")

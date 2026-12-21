@@ -8,6 +8,7 @@ from collections.abc import Mapping
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
+from iltero_schemas.models.common.sent_documents import SentDocumentError
 from iltero_schemas.models.image.naming import (
     ATTESTATION_MEDIA_TYPES,
     MAX_INDEX_BYTES,
@@ -16,6 +17,7 @@ from iltero_schemas.models.image.naming import (
     ImageReference,
     ImageRepository,
     ImageTag,
+    check_platform_name,
     in_one_spelling,
     platform_digests_of,
     repository_of,
@@ -264,3 +266,24 @@ def test_a_repository_as_a_tool_was_given_it_is_written_in_its_one_spelling(give
 def test_a_name_that_is_no_repository_in_any_spelling_is_refused() -> None:
     with pytest.raises(ValueError, match="is lower case"):
         in_one_spelling("Acme/API")
+
+
+@pytest.mark.parametrize("described", [[ARM], {"digest": ARM}], ids=["a list", "an object"])
+def test_an_attestation_that_describes_no_digest_string_is_refused_in_the_sentence_of_an_attestation_naming_no_image(
+    described: object,
+) -> None:
+    with pytest.raises(ValueError, match="every attestation manifest of an image index names a platform image"):
+        platform_digests_of(_index({"digest": ARM}, _attestation(described)))  # type: ignore[arg-type]
+
+
+def test_an_index_over_the_most_platform_images_is_refused_as_over_its_limits() -> None:
+    platforms = [{"digest": f"sha256:{number:064x}"} for number in range(MAX_PLATFORM_DIGESTS + 1)]
+    with pytest.raises(SentDocumentError, match="lists at most 64 platform images") as refused:
+        platform_digests_of(_index(*platforms))
+    assert refused.value.reason == "over_its_limits"
+
+
+def test_a_platform_name_with_no_utf_8_form_is_refused() -> None:
+    with pytest.raises(ValueError, match="a platform name is text that has a UTF-8 form"):
+        check_platform_name("linux/\ud800")
+    assert check_platform_name("linux/\u00e9") == "linux/\u00e9"

@@ -5,25 +5,15 @@ reads them decide alike."""
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
 from types import MappingProxyType
 
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY, IAC_RUNTIME_CHECK_ACTIVITY, ActivityName
-from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.sent_documents import SentDocumentLimits
 from iltero_schemas.models.common.size_limits import MEBIBYTE
+from iltero_schemas.models.common.stage_sent_limits import StageSentLimits, stage_sent_limits
 
-__all__ = ["StageSentLimits", "sent_document_limits"]
-
-
-@dataclass(frozen=True)
-class StageSentLimits:
-    """What one stage may send with its record: the limits of each kind of document, and the bytes of all of them
-    together (the record itself keeps its own limit)."""
-
-    documents: Mapping[DocumentName, SentDocumentLimits]
-    max_stage_bytes: int
+__all__ = ["sent_document_limits"]
 
 
 # The plan stage of a change made with an IaC tool. A whole plan of a change of about nine hundred resources, at about
@@ -68,7 +58,4 @@ _LIMITS: Mapping[tuple[ActivityName, Stage], StageSentLimits] = MappingProxyType
 def sent_document_limits(activity: ActivityName, stage: Stage) -> StageSentLimits:
     """The limits of the documents ``stage`` of a record of ``activity`` sends with its record. ``ValueError`` for a
     stage that sends no scanner document."""
-    try:
-        return _LIMITS[(activity, stage)]
-    except KeyError:
-        raise ValueError(f"the {stage.value} stage of an {activity} record sends no scanner document") from None
+    return stage_sent_limits(_LIMITS, activity, stage)

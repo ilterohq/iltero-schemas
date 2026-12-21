@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 
 from iltero_schemas.canonical.common.encoding import CANONICALIZATION
 from iltero_schemas.models.common.document_names import DocumentName
+from iltero_schemas.models.common.stage_sent_limits import split_by_limits
 from iltero_schemas.models.iac.sent_document_limits import sent_document_limits
 from iltero_schemas.models.iac.tool_names import PLAN_COLLECTORS, IacTool
 
@@ -146,7 +147,7 @@ def check_stage_files(car: CAR, plan_tool: IacTool | None) -> None:
 def sent_documents_within_limits(car: CAR, stage: Stage) -> tuple[tuple[str, ...], tuple[str, ...]]:
     """The ``ref_id`` of each file ``stage`` sends with its record, in the order it sends them, split into those within
     the limits of its activity and stage (``sent_document_limits``) and those over one, decided from the sizes
-    the register names so the writer and every reader decide the same: a file larger than its own limit is over it, and
+    the register names so the writer and the server decide the same: a file larger than its own limit is over it, and
     so is a file that would take the files sent before it past the total. Values are counted only when a file is read
     (``read_sent_document``), so a writer reads each file it sends that way first. The stage's scanner verdicts rest on
     every file it names, so one over a limit leaves them resting on a file a reader was not sent. Call only on a record
@@ -156,13 +157,4 @@ def sent_documents_within_limits(car: CAR, stage: Stage) -> tuple[tuple[str, ...
         # A stage that sends no scanner document has no limits to choose, and nothing to be over them.
         return (), ()
     limits = sent_document_limits(car.change.activity, stage)
-    sent: list[str] = []
-    over: list[str] = []
-    total = 0
-    for name, ref in documents:
-        if ref.size_bytes > limits.documents[name].max_bytes or total + ref.size_bytes > limits.max_stage_bytes:
-            over.append(ref.ref_id)
-            continue
-        total += ref.size_bytes
-        sent.append(ref.ref_id)
-    return tuple(sent), tuple(over)
+    return split_by_limits(limits, [(name, ref.ref_id, ref.size_bytes) for name, ref in documents])

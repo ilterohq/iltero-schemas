@@ -170,7 +170,7 @@ class ScanReader:
             self.problems.append((where, NOT_GIVEN))
             return None
         try:
-            return read_package_counts(data, size_bytes=ref.size_bytes, named_digest=ref.digest)
+            return read_package_counts(data, size_bytes=ref.size_bytes, named_digest=ref.digest, policy=self.policy)
         except PackageCountsError as error:
             self.problems.append((where, str(error)))
             return None

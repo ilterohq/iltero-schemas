@@ -7,8 +7,8 @@ it found cannot be trusted to be complete or current ("cannot decide"). Rows 20 
 row; the first that matches gives the member's read. Grype's **package list** is the CycloneDX file (a standard list of
 a program's packages) of the same run, which a stage keeps as its package counts document (``package_counts``).
 
-1. Either scanner: no report: ``platform_image_not_scanned``; or a report was given that the reader refused:
-   ``scanner_report_refused``. Both "not read".
+1. Either scanner: no report, or one larger than a stage may send: ``platform_image_not_scanned``; or a report was
+   given that the reader refused: ``scanner_report_refused``. Both "not read".
 2. Either: the report is about another image (``report_matches_platform``), or Grype's package list is of another
    image than the platform image: ``scan_names_another_image``; its findings do not count.
 3. Trivy: no manifest was kept to match the report to the image: ``scanned_image_not_confirmed``; its findings do not

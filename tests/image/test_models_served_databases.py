@@ -18,6 +18,7 @@ from iltero_schemas.models.image.served_databases import (
 from iltero_schemas.models.image.vulnerability_scans import VulnerabilityDatabase
 from tests.image.cited_scan_records import scanned_deploy
 
+GRYPE_LISTING = "https://grype.anchore.io/databases/v6/latest.json"
 SETTINGS = "the run's settings"
 SERVED = ServedVulnerabilityDatabase(
     tool="trivy",
@@ -27,13 +28,14 @@ SERVED = ServedVulnerabilityDatabase(
     published_at="ghcr.io/aquasecurity/trivy-db",
     digest="sha256:" + "1" * 64,
     size_bytes=1024,
+    manifest_digest="sha256:a1aef27236264230c723d42427b7a39adc70525fe5d2e69aabe6349309b1fdb7",
     schema_version="2",
     built="2026-11-25T19:00:05.49217Z",
 )
 
 
 def _named(**changed: Any) -> VulnerabilityDatabase:
-    fields = SERVED.model_dump(exclude={"tool", "declared_by", "published_at"})
+    fields = SERVED.model_dump(exclude={"tool", "declared_by", "published_at", "manifest_digest"})
     return VulnerabilityDatabase.model_validate({**fields, "metadata_evidence_ref": None, **changed})
 
 
@@ -100,6 +102,27 @@ def test_the_databases_an_accepted_build_cites_are_signed_with_their_scanner() -
         ("grype", "vulnerability_database"),
         ("trivy", "vulnerability_database"),
     ]
+
+
+def test_a_trivy_database_names_its_manifest_and_a_grype_database_does_not() -> None:
+    assert SERVED.manifest_digest is not None
+    grype = {**SERVED.model_dump(), "tool": "grype", "registry": GRYPE_LISTING, "published_at": GRYPE_LISTING}
+    with pytest.raises(ValueError, match="names the digest of its manifest exactly when its scanner is Trivy"):
+        ServedVulnerabilityDatabase.model_validate(grype)
+    assert ServedVulnerabilityDatabase.model_validate({**grype, "manifest_digest": None}).manifest_digest is None
+    with pytest.raises(ValueError, match="names the digest of its manifest exactly when its scanner is Trivy"):
+        ServedVulnerabilityDatabase.model_validate({**SERVED.model_dump(), "manifest_digest": None})
+
+
+def test_a_served_database_must_say_whether_it_names_a_manifest() -> None:
+    fields = {key: value for key, value in SERVED.model_dump().items() if key != "manifest_digest"}
+    with pytest.raises(ValueError, match="manifest_digest"):
+        ServedVulnerabilityDatabase.model_validate(fields)
+
+
+def test_the_manifest_digest_is_no_part_of_how_a_record_differs_from_what_was_served() -> None:
+    other = ServedVulnerabilityDatabase.model_validate({**SERVED.model_dump(), "manifest_digest": "sha256:" + "5" * 64})
+    assert served_database_difference("trivy", _named(), [("trivy", other)], SETTINGS) is None
 
 
 def test_grype_is_served_no_java_database() -> None:

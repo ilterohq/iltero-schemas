@@ -623,6 +623,7 @@ GRYPE_DATABASE = {
     "published_at": "https://grype.anchore.io/databases/v6/latest.json",
     "digest": "sha256:" + "2" * 64,
     "size_bytes": 1024,
+    "manifest_digest": None,
     "schema_version": "v6.1.4",
     "built": "2026-11-25T04:12:31Z",
 }
@@ -632,6 +633,7 @@ TRIVY_DATABASE = {
     "declared_by": "organization",
     "registry": "mirror.gcr.io/aquasec/trivy-db",
     "published_at": "ghcr.io/aquasecurity/trivy-db",
+    "manifest_digest": "sha256:a1aef27236264230c723d42427b7a39adc70525fe5d2e69aabe6349309b1fdb7",
 }
 
 

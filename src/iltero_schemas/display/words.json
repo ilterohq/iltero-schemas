@@ -260,7 +260,7 @@
       "platform_image_not_scanned": {
         "group": "not_supplied",
         "sentence": {
-          "text": "No scanner report of one of the image's platform images was read: none was given, or the scan did not succeed. Scan each platform image by its digest and give the stage its report.",
+          "text": "No scanner report of one of the image's platform images was read: none was given, the report was larger than a stage may send, or the scan did not succeed. Scan each platform image by its digest and give the stage its report.",
           "placeholders": []
         }
       },

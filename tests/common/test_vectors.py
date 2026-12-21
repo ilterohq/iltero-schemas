@@ -408,6 +408,8 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "scanner_check_mappings_invalid",
         "scanner_check_mappings_project_invalid",
         "scanner_check_mappings_served_invalid",
+        "scan_documents_invalid",
+        "sent_document_splits",
         "sent_documents_invalid",
         "sent_documents_valid",
         "scanner_check_mapping_descriptors",

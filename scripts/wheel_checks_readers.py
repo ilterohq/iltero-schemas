@@ -32,9 +32,10 @@ from iltero_schemas.models.common.input_event_ties import input_event_problem
 from iltero_schemas.models.common.kept_bundles import stages_with_bundles_signed_by_iltero
 from iltero_schemas.models.common.kept_input_reader import read_kept_input
 from iltero_schemas.models.common.policy_result_differences import ServerOutcome, policy_result_differences
-from iltero_schemas.models.common.sent_documents import SentDocumentLimits, read_sent_document
+from iltero_schemas.models.common.sent_documents import SentDocumentError, SentDocumentLimits, read_sent_document
 from iltero_schemas.models.common.served_input_parts import served_input_part_problems
 from iltero_schemas.models.common.server_held_parts import Approval
+from iltero_schemas.models.common.stage_sent_limits import StageSentLimits, split_by_limits
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.iac.applied_identities import AppliedIdentities
@@ -63,6 +64,7 @@ from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.policy_result_cases import repeat_event
+from iltero_schemas.vectors.scan_document_cases import REFUSAL_KEYS, refusal_of
 
 # The documentation account AWS reserves and the stand-in identifiers of the resource identity vectors, built from
 # parts so that no line holds a cloud identifier.
@@ -290,11 +292,35 @@ def _read_sent(case: dict[str, Any]) -> Any:
     )
 
 
+def _reason_of_refusal(case: dict[str, Any]) -> str | None:
+    try:
+        _read_sent(case)
+    except SentDocumentError as refused:
+        return refused.reason
+    return None
+
+
 def check_sent_documents() -> None:
     for path, case in cases("sent_documents_invalid"):
         refused_with(path, case["message"], _read_sent, case)
+        require(_reason_of_refusal(case) == case["reason"], path)
     for path, case in cases("sent_documents_valid"):
         require(_read_sent(case) == json.loads(case["text"]), path)
+
+
+def check_sent_document_splits() -> None:
+    for path, case in cases("sent_document_splits"):
+        limits = StageSentLimits(
+            documents={name: SentDocumentLimits(**each) for name, each in case["limits"]["documents"].items()},
+            max_stage_bytes=case["limits"]["max_stage_bytes"],
+        )
+        files = [(each["kind"], each["key"], each["size_bytes"]) for each in case["files"]]
+        require(split_by_limits(limits, files) == (tuple(case["within"]), tuple(case["over"])), path)
+
+
+def check_scan_documents_invalid() -> None:
+    for path, case in cases("scan_documents_invalid", change_types=("image",)):
+        require(refusal_of(case) == {key: case[key] for key in REFUSAL_KEYS if key in case}, path)
 
 
 def _vector_identity(identity: dict[str, Any]) -> Identity:

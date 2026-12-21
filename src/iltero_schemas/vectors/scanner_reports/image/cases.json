@@ -1619,5 +1619,143 @@
     "kept": null,
     "expected": null,
     "refused": "the trivy database metadata cannot be read: the document is not strict JSON with one value and nothing after it"
+  },
+  {
+    "name": "year_1_time_with_an_offset_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/CreatedAt": "0001-01-01T00:00:00+01:00"
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the report's CreatedAt is not a real date and time"
+  },
+  {
+    "name": "result_class_as_a_list_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/alpine310_trivy.json",
+    "report": null,
+    "set": {
+      "/Results/0/Class": []
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "result 0 is not of the operating system's packages or a language's"
+  },
+  {
+    "name": "text_with_no_utf_8_form_trivy",
+    "document": "scanner_report",
+    "tool": "trivy",
+    "given": "given/trivy_with_text_that_has_no_utf_8_form.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the trivy report holds text that has no UTF-8 form"
+  },
+  {
+    "name": "alert_kind_as_a_list_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/alertsByPackage": [
+        {
+          "package": {},
+          "alerts": [
+            {
+              "type": [],
+              "message": "",
+              "metadata": {
+                "name": "debian",
+                "version": "12"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the grype report holds a kind of alert this reader does not know"
+  },
+  {
+    "name": "source_as_a_list_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/osrelease_only_grype.json",
+    "report": null,
+    "set": {
+      "/descriptor/configuration/from": [
+        []
+      ]
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the grype report is not of an image read from an image layout, an archive of one or a registry: Grype makes its own manifest for an image a container engine holds; pass --from oci-dir"
+  },
+  {
+    "name": "media_type_as_a_list_manifest",
+    "document": "platform_manifest",
+    "tool": null,
+    "given": "given/osrelease_only_manifest.json",
+    "report": null,
+    "set": {
+      "/mediaType": []
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "a platform image's manifest is not an image manifest of a type this reader reads"
+  },
+  {
+    "name": "media_type_as_an_object_staged_index",
+    "document": "staged_layout_index",
+    "tool": null,
+    "given": "given/two_platforms_index.json",
+    "report": null,
+    "set": {
+      "/manifests": [
+        {
+          "mediaType": {},
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "size": 1
+        }
+      ]
+    },
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "a staged layout's index lists the manifest of one platform image, not an index"
+  },
+  {
+    "name": "text_with_no_utf_8_form_grype",
+    "document": "scanner_report",
+    "tool": "grype",
+    "given": "given/grype_with_text_that_has_no_utf_8_form.json",
+    "report": null,
+    "set": {},
+    "remove": [],
+    "repeated": false,
+    "kept": null,
+    "expected": null,
+    "refused": "the grype report holds text that has no UTF-8 form"
   }
 ]

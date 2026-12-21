@@ -393,8 +393,8 @@ def check_attestation_outcome(car: CAR, outcome: AttestationOutcome) -> None:
 
 
 def _named_documents(car: CAR) -> Mapping[Stage, Mapping[DocumentName, tuple[str, ...]]]:
-    """The raw index the build names, which its plan stage must keep: the one file a reader checks the record against
-    when it receives it (``platform_digests_of``); and, in a tracked run, the files of its vulnerability scans
+    """The raw index the build names, which its plan stage must keep: the one file a reader checks the record's platform
+    images against (``read_image_index``); and, in a tracked run, the files of its vulnerability scans
     (``named_scan_documents``)."""
     build = _body(car)
     index = {IMAGE_INDEX: (build.index_evidence_ref,)} if build.index_evidence_ref else {}

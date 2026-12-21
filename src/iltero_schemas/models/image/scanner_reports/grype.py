@@ -232,14 +232,13 @@ class GrypeReport(StrictModel):
     @model_validator(mode="after")
     def _consistent(self) -> GrypeReport:
         check_kept_configuration(self.configuration)
-        try:
-            check_source(self.configuration.get("from"))
-        except ReportError as error:
-            raise ValueError(str(error)) from None
+        check_source(self.configuration.get("from"))
         if not sorted_unique(self.unknown_configuration_keys):
             raise ValueError("a kept report names the settings it does not know sorted, each once")
         if len(self.findings) + len(self.suppressed_findings) > MAX_FINDINGS:
-            raise ValueError(f"a kept report lists at most {MAX_FINDINGS} findings, found and suppressed together")
+            raise ReportError(
+                f"a kept report lists at most {MAX_FINDINGS} findings, found and suppressed together", "over_its_limits"
+            )
         if not (ordered(self.alerts) and ordered(self.findings) and ordered(self.suppressed_findings)):
             raise ValueError("a kept report lists its alerts and findings in the order of their canonical JSON")
         if len({(alert.type, alert.name, alert.version) for alert in self.alerts}) != len(self.alerts):
@@ -266,7 +265,7 @@ def _finding(match: object, keys: frozenset[str], what: str) -> dict[str, Any]:
         raise ReportError(f"{what} names a kind of package this reader does not know")
     locations = require_list_or_empty(optional_field(package, "locations", f"{what} artifact"), f"{what} locations")
     if len(locations) > MAX_LOCATIONS:
-        raise ReportError(f"{what} names more than {MAX_LOCATIONS} places it found the package at")
+        raise ReportError(f"{what} names more than {MAX_LOCATIONS} places it found the package at", "over_its_limits")
     paths = [
         require_field(require_object(location, f"{what} location"), "path", f"{what} location")
         for location in locations
@@ -338,7 +337,7 @@ def _alerts(report: Mapping[str, Any]) -> list[dict[str, Any]]:
             require_field(entry, "alerts", f"alert entry {number}"), f"alert entry {number} alerts"
         ):
             kind = require_field(alert, "type", f"an alert of entry {number}")
-            if kind not in ALERT_KINDS:
+            if not isinstance(kind, str) or kind not in ALERT_KINDS:
                 raise ReportError("the grype report holds a kind of alert this reader does not know")
             metadata = require_object(
                 require_field(alert, "metadata", f"an alert of entry {number}"), f"an alert of entry {number}"

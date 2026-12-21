@@ -5,13 +5,18 @@ settings name it (``RunSettings.vulnerability_databases``), the age limit the se
 The server names each database by the scanner that matches against it and its role, and by its identity: where it was
 downloaded from (``registry``), the SHA-256 and size of the file or archive the Iltero CLI checks
 (``VulnerabilityDatabase``), its schema version and when it was built. A record's database is the one served when all
-five are the same, the build time as the same instant. The registry address is signed and kept, so it names no user
-information, query string or fragment. The server also names who chose the database's location (``declared_by``: Iltero,
-or the organization, which may choose a mirror) and where it saw the publisher publish a database with that digest
-(``published_at``), one of the publisher's own locations (``scanners.image.database_publishers``): a database downloaded
-from anywhere but that location's download base came from a mirror the organization declared. No organization builds a
-database. Neither publisher signs its databases, so these are the server's statements of what it observed; they do not
-show that the publisher made the database.
+five are the same, the build time as the same instant. For a Trivy database the server also gives the digest of the
+manifest it saw at the location ``published_at`` names, which the Iltero CLI downloads the database by
+(``manifest_digest``); a Grype database is an archive downloaded by its address and has none. A record does not name the
+manifest and nothing compares its digest with one: a record's database is compared by its file's digest and size
+(``served_database_difference``). A mirror must hold the same manifest, byte for byte; another of the publisher's
+locations can hold the same database file under another manifest. The registry address is signed and kept, so it names
+no user information, query string or fragment. The server also names who chose the database's location
+(``declared_by``: Iltero, or the organization, which may choose a mirror) and where it saw the publisher publish a
+database with that digest (``published_at``), one of the publisher's own locations
+(``scanners.image.database_publishers``): a database downloaded from anywhere but that location's download base came
+from a mirror the organization declared. No organization builds a database. Neither publisher signs its databases, so
+these are the server's statements of what it observed; they do not show that the publisher made the database.
 
 An image deploy downloads no database: the databases it is compared with are those of the cited scans of its accepted
 build or of the scan run its acceptance of an external image names, which a run statement signs in the unit
@@ -113,6 +118,12 @@ class ServedVulnerabilityDatabase(StrictModel):
     archive it imports."""
     size_bytes: Count
     """The size in bytes of the database file or archive that the digest covers."""
+    manifest_digest: Digest | None
+    """The SHA-256 digest of the manifest the server saw at the location ``published_at`` names, which it gives the
+    Iltero CLI to download a Trivy database by; null for Grype, whose archive is downloaded by its address. A record
+    does not name the manifest and nothing compares it with one: a record's database is compared by its file's digest
+    and size. A mirror must hold the same manifest, byte for byte; another of the publisher's locations can hold the
+    same database file under another manifest."""
     schema_version: Identifier
     """The database's schema version as the scanner names it."""
     built: Timestamp
@@ -122,6 +133,11 @@ class ServedVulnerabilityDatabase(StrictModel):
     def _role_of_its_scanner(self) -> ServedVulnerabilityDatabase:
         if self.database not in DATABASES_OF[self.tool]:
             raise ValueError("a served database is one its scanner matches against: Grype has no Java database")
+        if (self.manifest_digest is not None) != (self.tool == TRIVY):
+            raise ValueError(
+                "a served database names the digest of its manifest exactly when its scanner is Trivy: Trivy downloads "
+                "a database by its manifest, Grype an archive by its address"
+            )
         if set(self.registry) & REFUSED_IN_A_REGISTRY:
             raise ValueError(REGISTRY_REFUSAL)
         location = publisher_location(self.tool, self.database, self.published_at)

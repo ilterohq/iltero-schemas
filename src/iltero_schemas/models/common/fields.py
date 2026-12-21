@@ -72,6 +72,7 @@ __all__ = [
     "NoToken",
     "OPENED_BY_THE_SERVER",
     "OUTSIDE_THE_ACTIVITY",
+    "ObjectOverItsLimitsError",
     "OutsideTheActivity",
     "PATH_COMPONENT_PATTERN",
     "PLAN_DIGEST_PATTERN",
@@ -441,9 +442,13 @@ def _clean(value: Any) -> bool:
     return True
 
 
+class ObjectOverItsLimitsError(ValueError):
+    """An object of no fixed shape nests deeper or is larger than ``BoundedObject`` allows."""
+
+
 def _bounded(value: dict[str, Any]) -> dict[str, Any]:
     if nesting_depth(value) > OBSERVATIONS_MAX_DEPTH:
-        raise ValueError(f"must not nest deeper than {OBSERVATIONS_MAX_DEPTH}")
+        raise ObjectOverItsLimitsError(f"must not nest deeper than {OBSERVATIONS_MAX_DEPTH}")
     if not _clean(value):
         raise ValueError("must not contain control characters")
     try:
@@ -451,7 +456,7 @@ def _bounded(value: dict[str, Any]) -> dict[str, Any]:
     except CanonicalizationError as exc:
         raise ValueError(f"has no canonical form ({type(exc).__name__})") from None
     if size > OBSERVATIONS_MAX_BYTES:
-        raise ValueError(f"must be at most {OBSERVATIONS_MAX_BYTES} bytes in canonical form")
+        raise ObjectOverItsLimitsError(f"must be at most {OBSERVATIONS_MAX_BYTES} bytes in canonical form")
     return value
 
 

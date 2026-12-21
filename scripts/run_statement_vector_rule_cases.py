@@ -9,7 +9,10 @@ from typing import Any
 
 from run_statement_vector_builders import (
     DEPLOYED,
+    GRYPE_DATABASE,
+    GRYPE_LISTING,
     OTHER_DIGEST,
+    TRIVY_DATABASE,
     Case,
     Edit,
     accepted_record,
@@ -41,31 +44,11 @@ ANOTHER_TIME = "2026-09-16T18:29:00Z"
 LATER_TIME = "2026-11-25T06:50:00Z"
 EXCLUDED = "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC"
 EXTENSION_DAYS = 30
-# A database age limit, and a Grype and a Trivy database as a run's settings name them.
+# A database age limit.
 AGE_LIMIT_DAYS = 7
 IMAGE_DEPLOY = "image/tracked_run_deploy_rolled_out.json"
-GRYPE_LISTING = "https://grype.anchore.io/databases/v6/latest.json"
 DEFAULT_LIMIT = {"days": AGE_LIMIT_DAYS, "source": "server_default", "policy_version": None}
 ENVIRONMENT_LIMIT = {"days": AGE_LIMIT_DAYS, "source": "environment_policy", "policy_version": "policy-v3"}
-GRYPE_DATABASE = {
-    "tool": "grype",
-    "database": "vulnerability_database",
-    "declared_by": "iltero",
-    "registry": GRYPE_LISTING,
-    "published_at": GRYPE_LISTING,
-    "digest": "sha256:" + "2" * 64,
-    "size_bytes": 1024,
-    "schema_version": "v6.1.4",
-    "built": "2026-11-25T04:12:31Z",
-}
-TRIVY_DATABASE = {
-    **GRYPE_DATABASE,
-    "tool": "trivy",
-    "declared_by": "organization",
-    "registry": "mirror.gcr.io/aquasec/trivy-db",
-    "published_at": "ghcr.io/aquasecurity/trivy-db",
-    "schema_version": "2",
-}
 EXTENSION_CITATION = "The longer retention the environment's policy sets for a production change"
 
 
@@ -388,6 +371,20 @@ def image_rule_cases(signed: Callable[..., dict[str, Any]]) -> tuple[list[Case],
             "statement_naming_a_java_database_of_grype",
             sets({**served, "/settings/vulnerability_databases": [{**GRYPE_DATABASE, "database": "java_database"}]}),
             "a served database is one its scanner matches against: Grype has no Java database",
+        ),
+        not_a_statement(
+            "statement_naming_a_manifest_digest_for_a_grype_database",
+            sets(
+                {**served, "/settings/vulnerability_databases": [{**GRYPE_DATABASE, "manifest_digest": OTHER_DIGEST}]}
+            ),
+            "a served database names the digest of its manifest exactly when its scanner is Trivy: Trivy downloads a "
+            "database by its manifest, Grype an archive by its address",
+        ),
+        not_a_statement(
+            "statement_naming_no_manifest_digest_for_a_trivy_database",
+            sets({**served, "/settings/vulnerability_databases": [{**TRIVY_DATABASE, "manifest_digest": None}]}),
+            "a served database names the digest of its manifest exactly when its scanner is Trivy: Trivy downloads a "
+            "database by its manifest, Grype an archive by its address",
         ),
         not_a_statement(
             "statement_naming_vulnerability_databases_out_of_order",

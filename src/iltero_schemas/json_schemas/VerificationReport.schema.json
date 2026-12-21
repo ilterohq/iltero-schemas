@@ -1167,6 +1167,19 @@
           "title": "Digest",
           "type": "string"
         },
+        "manifest_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The SHA-256 digest of the manifest the server saw at the location `published_at` names, which it gives the Iltero CLI to download a Trivy database by; null for Grype, whose archive is downloaded by its address. A record does not name the manifest and nothing compares it with one: a record's database is compared by its file's digest and size. A mirror must hold the same manifest, byte for byte; another of the publisher's locations can hold the same database file under another manifest.",
+          "title": "Manifest Digest"
+        },
         "published_at": {
           "description": "Where the server saw the publisher publish a database with this digest: one of the locations the contract package lists for the scanner and database role.",
           "maxLength": 2048,
@@ -1213,6 +1226,7 @@
         "published_at",
         "digest",
         "size_bytes",
+        "manifest_digest",
         "schema_version",
         "built"
       ],

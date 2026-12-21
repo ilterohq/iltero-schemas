@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any
 from iltero_schemas.change_types.iac.change import IacChange
 from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.models.common.sent_documents import SentDocumentError, read_sent_document
+from iltero_schemas.models.common.sent_documents import kind_of_sent_document, read_sent_document
 from iltero_schemas.models.iac.sent_document_limits import sent_document_limits
 from iltero_schemas.models.iac.stage_files import sent_documents
 from iltero_schemas.models.iac.tool_names import IacTool
@@ -89,9 +89,7 @@ def sent_document_problems(car: CAR, stage: Stage, entry: EvidenceRef, data: byt
     bytes are not that entry or lie outside its limits (``read_sent_document``), and ``RedactionError`` for a document
     nested deeper than a check reads, or a plan with a resource that names no sensitive values. Call only on a record
     whose structure holds (``check_structure``)."""
-    name = next((name for name, sent in sent_documents(car, stage) if sent == entry), None)
-    if name is None:
-        raise SentDocumentError("the document is not one the stage sends with its record")
+    name = kind_of_sent_document(sent_documents(car, stage), entry)
     limits = sent_document_limits(car.change.activity, stage).documents[name]
     document = read_sent_document(data, size_bytes=entry.size_bytes, named_digest=entry.digest, limits=limits)
     try:

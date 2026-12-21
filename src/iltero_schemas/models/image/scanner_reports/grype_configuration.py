@@ -107,7 +107,11 @@ KEY_SEPARATOR = "."
 
 def check_source(sources: object) -> None:
     """Refuse a report unless the echo's ``from`` names exactly one source whose manifest is the image's own."""
-    if not isinstance(sources, list) or len(sources) != 1 or sources[0] not in SOURCES_WITH_THE_IMAGES_OWN_MANIFEST:
+    if not isinstance(sources, list) or len(sources) != 1:
+        refused = True
+    else:
+        refused = not isinstance(sources[0], str) or sources[0] not in SOURCES_WITH_THE_IMAGES_OWN_MANIFEST
+    if refused:
         raise ReportError(
             "the grype report is not of an image read from an image layout, an archive of one or a registry: "
             "Grype makes its own manifest for an image a container engine holds; pass --from oci-dir"

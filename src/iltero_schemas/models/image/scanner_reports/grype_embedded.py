@@ -11,7 +11,6 @@ configuration, which can hold the build's environment.
 from __future__ import annotations
 
 import base64
-import binascii
 from collections.abc import Mapping
 from typing import Any
 
@@ -51,7 +50,7 @@ def decoded(value: str, what: str) -> bytes:
     ``ValueError`` otherwise, so one manifest is never kept in two spellings."""
     try:
         data = base64.b64decode(value, validate=True)
-    except binascii.Error:
+    except ValueError:
         raise ValueError(f"{what} is not base64") from None
     if base64.b64encode(data).decode("ascii") != value:
         raise ValueError(f"{what} is not base64 in its one spelling")
@@ -59,15 +58,10 @@ def decoded(value: str, what: str) -> bytes:
 
 
 def manifest_configuration(manifest: bytes) -> str:
-    """The configuration digest ``manifest`` names. Raises ``ValueError`` for bytes that are not a platform manifest.
-    Whether the record's redaction policy would hide anything in it is checked where the record's policy is known
-    (``readers.read_kept_image_report``)."""
-    try:
-        return platform_manifest_of(
-            manifest, BUILT_IN_REDACTION_POLICY, "the manifest Grype embeds"
-        ).configuration_digest
-    except PlatformManifestError as error:
-        raise ValueError(str(error)) from None
+    """The configuration digest ``manifest`` names. Raises ``PlatformManifestError`` for bytes that are not a platform
+    manifest, or one the built-in redaction policy would hide anything in. Whether the record's own policy would is
+    checked where it is known (``readers.read_kept_image_report``)."""
+    return platform_manifest_of(manifest, BUILT_IN_REDACTION_POLICY, "the manifest Grype embeds").configuration_digest
 
 
 def _embedded(target: Mapping[str, Any], key: str, what: str) -> bytes:
@@ -93,10 +87,10 @@ def embedded_image(target: Mapping[str, Any]) -> dict[str, Any]:
         read = read_json_within(
             configuration, max_bytes=MAX_EMBEDDED_CONFIGURATION_BYTES, max_values=MAX_EMBEDDED_CONFIGURATION_VALUES
         )
-    except PlatformManifestError as error:
-        raise ReportError(str(error)) from None
+    except PlatformManifestError as error:  # before ``SentDocumentError``, which it is one of: its sentence stays whole
+        raise ReportError(str(error), error.reason) from None
     except SentDocumentError as error:
-        raise ReportError(f"the configuration Grype embeds cannot be read: {error}") from None
+        raise ReportError(f"the configuration Grype embeds cannot be read: {error}", error.reason) from None
     if named.configuration_digest != configuration_digest:
         raise ReportError("the manifest Grype embeds names another configuration than the report's imageID")
     configuration_read = require_object(read, "the configuration Grype embeds")

@@ -308,6 +308,10 @@
     "holds": "A saved Terraform plan file that a record names by its digest."
   },
   {
+    "folder": "scan_documents_invalid",
+    "holds": "Image scan files and served databases a program must refuse, with the message."
+  },
+  {
     "folder": "scanner_check_mapping_descriptors",
     "holds": "Signed descriptors of a scanner check mapping the server serves."
   },
@@ -350,6 +354,10 @@
   {
     "folder": "scanner_verdicts",
     "holds": "Scanner checks and observations, and the status and reason each gives a subject."
+  },
+  {
+    "folder": "sent_document_splits",
+    "holds": "Stage files with sizes and limits, split into files within the limits and over one."
   },
   {
     "folder": "sent_documents_invalid",

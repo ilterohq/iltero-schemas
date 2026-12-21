@@ -268,13 +268,14 @@
             {
               "maxLength": 2048,
               "minLength": 1,
+              "pattern": "^pkg:[\\s\\S]*$",
               "type": "string"
             },
             {
               "type": "null"
             }
           ],
-          "description": "The package URL of the package without its qualifiers, which can name an internal registry, its subpath kept; null when the scanner wrote none.",
+          "description": "The package URL of the package without its qualifiers, which can name an internal registry, its subpath kept; starts with `pkg:`; null when the scanner wrote none.",
           "title": "Package Url"
         },
         "related_ids": {

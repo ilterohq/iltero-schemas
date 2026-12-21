@@ -105,8 +105,9 @@ def cited_tool_scans(
 
 def cited_scan_problems(car: CAR, deploy: ImageDeploy, files: KeptFiles) -> Problems:
     """Every way the scans ``deploy``'s accepted build or scan run cites, the body of ``car``, do not follow from the
-    ``files`` its pre-deploy stage kept, as (where, what) pairs (see the module docstring). Call only on a record whose
-    structure holds (``check_structure``)."""
+    ``files`` its pre-deploy stage kept, as (where, what) pairs (see the module docstring). The evaluation inputs are
+    not among the files a stage sends, and an input that is not given is not listed, so an empty result does not show
+    that the evaluations read these findings. Call only on a record whose structure holds (``check_structure``)."""
     accepted = accepted_image_scans(deploy)
     settings = deploy.vulnerability_scan_settings
     if accepted is None or accepted.vulnerability_scans is None or settings is None:

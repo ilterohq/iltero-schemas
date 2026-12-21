@@ -31,6 +31,6 @@
   "image/tracked_run_deploy_accepted_by_its_digest_with_an_excepted_finding.json": "sha256:1a5628eb4e5b1129067be39f856dded9fe78fd32882d3009aa6c6af782a2d324",
   "image/tracked_run_deploy_approved_and_closed.json": "sha256:cc36fc975ea18cbfe933e8bd86d976d915e452fa909a436d4f19e8e88697ef94",
   "image/tracked_run_deploy_rolled_out.json": "sha256:2e7882d2aae566e230a909ceb9e7e78ff73a767c52f5b669e58b22991b14c958",
-  "image/tracked_run_external_scan.json": "sha256:52f4f21c3799e818f5ff316df3447602e75a7f90cae84525ef59687cbe931b1c",
-  "image/tracked_run_external_scan_with_a_high_finding.json": "sha256:2c14e5671ab70faeae42a7d6f99d7bbb075402fe24fdb406e206052162f7fa02"
+  "image/tracked_run_external_scan.json": "sha256:b62c305f1d61c5182b08faca7353ea2fefcacf30fe56602c64faa8e7a9ea87fb",
+  "image/tracked_run_external_scan_with_a_high_finding.json": "sha256:201e791636fd25de569b093705adee5658ca02fde9e9363e109bcf83803cf7b4"
 }

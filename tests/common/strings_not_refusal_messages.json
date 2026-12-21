@@ -520,11 +520,6 @@
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
  },
  {
-  "string": "models/image/report_matches_platform.py: an image index",
-  "kind": "argument of strict_json",
-  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
- },
- {
   "string": "models/image/scanner_reports/common.py: is empty",
   "kind": "a fragment",
   "reason": "A fragment of a message built elsewhere, not a whole message."
@@ -536,6 +531,21 @@
  },
  {
   "string": "models/image/scanner_reports/common.py: … has no …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/image/scanner_reports/common.py: a kept report",
+  "kind": "argument of replace",
+  "reason": "The words of a refusal that name a kept report, replaced by the name of the file when it is not a report; read on its own it is no message."
+ },
+ {
+  "string": "models/image/scanner_reports/common.py: a kept …",
+  "kind": "argument of replace",
+  "reason": "The words of a refusal that name a kept report, replaced by the name of the file when it is not a report; read on its own it is no message."
+ },
+ {
+  "string": "models/image/scanner_reports/common.py: the …",
   "kind": "a fragment",
   "reason": "A fragment of a message built elsewhere, not a whole message."
  },

@@ -173,7 +173,9 @@ class TrivyReport(StrictModel):
     @model_validator(mode="after")
     def _consistent(self) -> TrivyReport:
         if len(self.findings) + len(self.suppressed_findings) > MAX_FINDINGS:
-            raise ValueError(f"a kept report lists at most {MAX_FINDINGS} findings, found and suppressed together")
+            raise ReportError(
+                f"a kept report lists at most {MAX_FINDINGS} findings, found and suppressed together", "over_its_limits"
+            )
         if not (ordered(self.results) and ordered(self.findings) and ordered(self.suppressed_findings)):
             raise ValueError("a kept report lists its results and findings in the order of their canonical JSON")
         return self
@@ -272,7 +274,7 @@ def kept_trivy_image_report(data: bytes) -> dict[str, Any]:
         result = require_object(entry, what)
         closed_keys(result, _RESULT_KEYS, what)
         result_class = require_field(result, "Class", what)
-        if result_class not in RESULT_CLASSES:
+        if not isinstance(result_class, str) or result_class not in RESULT_CLASSES:
             raise ReportError(f"{what} is not of the operating system's packages or a language's")
         package_type = require_string(require_field(result, "Type", what), f"{what} Type")
         target = (

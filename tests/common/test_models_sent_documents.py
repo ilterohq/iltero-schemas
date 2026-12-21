@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import time
 import tracemalloc
-from typing import Any
+from collections.abc import Callable
+from functools import partial
+from typing import Any, get_args
 
 import pytest
 
@@ -15,6 +17,7 @@ from iltero_schemas.models.common.sent_documents import (
     RECORD_LIMITS,
     SentDocumentError,
     SentDocumentLimits,
+    SentDocumentReason,
     read_given_sent_document,
     read_json_within,
     read_sent_document,
@@ -45,11 +48,50 @@ def test_a_document_that_is_not_its_entry_or_outside_its_limits_is_refused_in_a_
     with pytest.raises(SentDocumentError) as refused:
         _read(case)
     assert str(refused.value) == case["message"]
+    assert refused.value.reason == case["reason"]
 
 
 @pytest.mark.parametrize("case", VALID, ids=[case["name"] for case in VALID])
 def test_a_document_that_is_its_entry_and_within_its_limits_is_read(case: dict[str, Any]) -> None:
     assert _read(case) == json.loads(case["text"])
+
+
+def test_the_reasons_a_document_is_refused_are_a_closed_list_each_case_gives_one_of() -> None:
+    assert {case["reason"] for case in INVALID} == {
+        "over_its_limits",
+        "not_the_named_file",
+        "not_a_document_of_its_kind",
+    }
+    assert set(get_args(SentDocumentReason)) == {
+        "over_its_limits",
+        "not_the_named_file",
+        "not_a_document_of_its_kind",
+        "holds_a_redacted_value",
+        "not_a_file_the_stage_sends",
+    }
+
+
+@pytest.mark.parametrize("data", [b"not json", b'{"a": 1} {"a": 1}'])
+def test_a_document_read_but_never_sent_that_is_not_one_json_value_is_not_a_document_of_its_kind(data: bytes) -> None:
+    with pytest.raises(SentDocumentError) as refused:
+        read_json_within(data, max_bytes=1024, max_values=10)
+    assert refused.value.reason == "not_a_document_of_its_kind"
+
+
+def test_a_document_read_but_never_sent_over_its_limits_is_refused_as_such() -> None:
+    for data in (b" " * 11, b"[0,0,0,0]"):
+        with pytest.raises(SentDocumentError) as refused:
+            read_json_within(data, max_bytes=10, max_values=3)
+        assert refused.value.reason == "over_its_limits"
+
+
+def test_a_document_sent_as_given_that_is_not_strict_json_is_not_a_document_of_its_kind() -> None:
+    data = b"not json"
+    with pytest.raises(SentDocumentError) as refused:
+        read_given_sent_document(
+            data, size_bytes=len(data), named_digest=digest(data), limits=SentDocumentLimits(max_bytes=64, max_values=4)
+        )
+    assert refused.value.reason == "not_a_document_of_its_kind"
 
 
 def test_the_depth_limit_is_the_contracts() -> None:
@@ -69,15 +111,36 @@ def test_a_record_sent_as_its_canonical_bytes_is_read_within_the_record_limits()
 def test_a_string_that_never_closes_is_refused_in_time_linear_in_its_length() -> None:
     data = b'"' + b'\\"' * 2_000_000
     started = time.perf_counter()
-    with pytest.raises(SentDocumentError, match="nests deeper or holds more values"):
+    with pytest.raises(SentDocumentError, match="a string that never closes, so it is not JSON") as refused:
         read_sent_document(
             data,
             size_bytes=len(data),
             named_digest=digest(data),
             limits=SentDocumentLimits(max_bytes=len(data), max_values=10),
         )
+    assert refused.value.reason == "not_a_document_of_its_kind"
     # A scan that started a match at every quote would take hours on this input.
     assert time.perf_counter() - started < 5
+
+
+def test_a_string_that_never_closes_is_not_json_for_every_reader_and_told_apart_from_a_document_over_its_limits() -> (
+    None
+):
+    data = b'{"a": "never closed'
+    limits = SentDocumentLimits(max_bytes=1024, max_values=10)
+    readers: list[Callable[[], object]] = [
+        partial(read_sent_document, data, size_bytes=len(data), named_digest=digest(data), limits=limits),
+        partial(read_given_sent_document, data, size_bytes=len(data), named_digest=digest(data), limits=limits),
+        partial(read_json_within, data, max_bytes=1024, max_values=10),
+    ]
+    for read in readers:
+        with pytest.raises(SentDocumentError, match="never closes") as refused:
+            read()
+        assert refused.value.reason == "not_a_document_of_its_kind"
+    crowded = b"[" + b",".join([b"0"] * 10) + b"]"
+    with pytest.raises(SentDocumentError, match="holds more values") as over:
+        read_json_within(crowded, max_bytes=1024, max_values=10)
+    assert over.value.reason == "over_its_limits"
 
 
 def test_the_shape_check_reads_a_string_of_escapes_in_memory_that_does_not_grow_with_it() -> None:

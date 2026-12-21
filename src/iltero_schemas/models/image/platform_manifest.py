@@ -19,7 +19,13 @@ from typing import Any
 from iltero_schemas.canonical.common.encoding import digest
 from iltero_schemas.models.common.assertion import CONTROL_CHARACTERS
 from iltero_schemas.models.common.fields import DIGEST_PATTERN
-from iltero_schemas.models.common.sent_documents import SentDocumentError, read_given_sent_document, read_json_within
+from iltero_schemas.models.common.sent_documents import (
+    DEFAULT_REFUSAL_REASON,
+    SentDocumentError,
+    SentDocumentReason,
+    read_given_sent_document,
+    read_json_within,
+)
 from iltero_schemas.models.image.naming import INDEX_MEDIA_TYPES
 from iltero_schemas.models.image.sent_document_limits import PLATFORM_MANIFEST_LIMITS
 from iltero_schemas.redaction.common.policy import RedactionPolicy
@@ -49,8 +55,11 @@ MAX_ANNOTATIONS = 256
 SCHEMA_VERSION = 2
 
 
-class PlatformManifestError(ValueError):
+class PlatformManifestError(SentDocumentError):
     """Bytes that are not one image's manifest, or a manifest the record's redaction policy would hide anything in."""
+
+    def __init__(self, message: str, reason: SentDocumentReason = DEFAULT_REFUSAL_REASON) -> None:
+        super().__init__(message, reason)
 
 
 # The keys every descriptor of a manifest (its reference to one file of the image) holds. A manifest may hold other
@@ -65,11 +74,14 @@ def _text(value: object) -> bool:
 
 
 def _annotations(value: object) -> bool:
-    return (
-        isinstance(value, dict)
-        and len(value) <= MAX_ANNOTATIONS
-        and all(_text(key) and _text(text) for key, text in value.items())
-    )
+    return isinstance(value, dict) and all(_text(key) and _text(text) for key, text in value.items())
+
+
+def _check_annotation_count(value: object, what: str) -> None:
+    """Refuse ``value``, the annotations of the part of a manifest named ``what``, when it holds more than
+    ``MAX_ANNOTATIONS``."""
+    if isinstance(value, dict) and len(value) > MAX_ANNOTATIONS:
+        raise PlatformManifestError(f"{what} holds more annotations than a manifest may", "over_its_limits")
 
 
 def _descriptor(value: object, what: str) -> str:
@@ -82,6 +94,8 @@ def _descriptor(value: object, what: str) -> str:
         raise PlatformManifestError(f"{what} names a file of the image by its type and its size in bytes")
     if not isinstance(value["digest"], str) or not _DIGEST.fullmatch(value["digest"]):
         raise PlatformManifestError(f"{what} names a file of the image by its sha256 digest")
+    if "annotations" in value:
+        _check_annotation_count(value["annotations"], what)
     if "annotations" in value and not _annotations(value["annotations"]):
         raise PlatformManifestError(f"{what} annotates a file with plain text only")
     return str(value["digest"])
@@ -106,7 +120,7 @@ def _read(data: bytes, what: str) -> dict[str, Any]:
             data, max_bytes=PLATFORM_MANIFEST_LIMITS.max_bytes, max_values=PLATFORM_MANIFEST_LIMITS.max_values
         )
     except SentDocumentError as error:
-        raise PlatformManifestError(f"{what} cannot be read: {error}") from None
+        raise PlatformManifestError(f"{what} cannot be read: {error}", error.reason) from None
     if not isinstance(document, dict):
         raise PlatformManifestError(f"{what} is not a JSON object")
     return document
@@ -118,26 +132,33 @@ def platform_manifest_of(data: bytes, policy: RedactionPolicy, what: str) -> Pla
     manifest ``policy`` would hide a value or a key in."""
     document = _read(data, what)
     media_type = document.get("mediaType")
-    if media_type in INDEX_MEDIA_TYPES:
+    if isinstance(media_type, str) and media_type in INDEX_MEDIA_TYPES:
         raise PlatformManifestError(f"{what} is an image index, not the manifest of one platform image")
     if "manifests" in document:
         raise PlatformManifestError(f"{what} lists manifests, as an image index does, not the manifest of one image")
-    if media_type not in MANIFEST_MEDIA_TYPES:
+    if not isinstance(media_type, str) or media_type not in MANIFEST_MEDIA_TYPES:
         raise PlatformManifestError(f"{what} is not an image manifest of a type this reader reads")
     if document.get("schemaVersion") != SCHEMA_VERSION:
         raise PlatformManifestError(f"{what} is an image manifest of schema version {SCHEMA_VERSION}")
+    if "annotations" in document:
+        _check_annotation_count(document["annotations"], what)
     if "annotations" in document and not _annotations(document["annotations"]):
         raise PlatformManifestError(f"{what} annotates the image with plain text only")
     if "subject" in document:
         _descriptor(document["subject"], f"{what} subject")
     layers = document.get("layers")
     if not isinstance(layers, list) or len(layers) > MAX_LAYERS:
-        raise PlatformManifestError(f"{what} lists at most {MAX_LAYERS} layers")
+        raise PlatformManifestError(
+            f"{what} lists at most {MAX_LAYERS} layers",
+            DEFAULT_REFUSAL_REASON if not isinstance(layers, list) else "over_its_limits",
+        )
     for number, layer in enumerate(layers):
         _descriptor(layer, f"{what} layer {number}")
     configuration_digest = _descriptor(document.get("config"), f"{what} config")
     if redaction_problems(policy, document, marks=[], anchors=[()], names=()).count:
-        raise PlatformManifestError(f"{what} holds a value or a key the record's redaction policy would hide")
+        raise PlatformManifestError(
+            f"{what} holds a value or a key the record's redaction policy would hide", "holds_a_redacted_value"
+        )
     return PlatformManifest(digest(data), media_type, configuration_digest, len(layers))
 
 
@@ -152,7 +173,7 @@ def read_platform_manifest(
             data, size_bytes=size_bytes, named_digest=named_digest, limits=PLATFORM_MANIFEST_LIMITS
         )
     except SentDocumentError as error:
-        raise PlatformManifestError(str(error)) from None
+        raise PlatformManifestError(str(error), error.reason) from None
     return platform_manifest_of(data, policy, "a platform image's manifest")
 
 
@@ -164,7 +185,8 @@ def staged_manifest_digest(index: bytes) -> str:
     manifests = _read(index, "a staged layout's index").get("manifests")
     if not isinstance(manifests, list) or len(manifests) != 1 or not isinstance(manifests[0], dict):
         raise PlatformManifestError("a staged layout's index lists exactly one manifest")
-    if manifests[0].get("mediaType") not in MANIFEST_MEDIA_TYPES:
+    listed_type = manifests[0].get("mediaType")
+    if not isinstance(listed_type, str) or listed_type not in MANIFEST_MEDIA_TYPES:
         raise PlatformManifestError("a staged layout's index lists the manifest of one platform image, not an index")
     found = manifests[0].get("digest")
     if not isinstance(found, str) or not _DIGEST.fullmatch(found):

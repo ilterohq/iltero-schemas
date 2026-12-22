@@ -51,7 +51,10 @@ def test_every_line_ends_in_crlf_and_the_file_starts_with_a_byte_order_mark() ->
 def test_the_byte_order_mark_comes_once_before_the_header_row_and_nowhere_else() -> None:
     for case in CASES:
         data = (POPULATION_TABLE_VECTORS / case["file"]).read_bytes()
-        assert data.startswith(BYTE_ORDER_MARK + b"run_id,") and data.count(BYTE_ORDER_MARK) == 1
+        assert (
+            data.startswith(BYTE_ORDER_MARK + b"package_id,package_statement_digest,run_id,")
+            and data.count(BYTE_ORDER_MARK) == 1
+        )
 
 
 def test_a_list_cell_is_canonical_json_sorted_and_unique() -> None:

@@ -1023,5 +1023,20 @@
   "string": "change_types/image/evaluation_input_scans.py: the age limit the server holds for the vulnerability databases of a run is at least one day",
   "kind": "argument of RuntimeError",
   "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/readings.py: no record of a run whose statement or folder is not relied on has a report",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/readings.py: a run reading has one record reading for each unit folder of the run, sorted by unit",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/readings.py: a run reading has a verified run statement or the reason it was refused, never both",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
  }
 ]

@@ -293,7 +293,8 @@ def package_population(
     A run list given of another organization or server than the package is a problem and is not used.
 
     ``runs`` are the package's run folders (``audit_package.packaged_runs``); ``statements`` are the run statements the
-    reader verified, by the run id of the folder that holds each one; ``packaged_lists`` is what the reader read of each
+    reader verified, by the run id of the folder that holds each one (a statement of a run other than the one its folder
+    is named by is not used: it says nothing of the folder's run); ``packaged_lists`` is what the reader read of each
     file under ``run-lists/``, by its path: the verified run list, or the ``RunListError`` that refused it. It raises
     ``ValueError`` when ``packaged_lists`` are not exactly the files under ``run-lists/``.
 
@@ -304,6 +305,7 @@ def package_population(
     month does not list as ended; and a run a checked month lists as ended in the period with a run statement that the
     package does not hold.
     """
+    statements = {run_id: each for run_id, each in statements.items() if each.statement.predicate.run.id == run_id}
     file_problems, packaged = _file_problems(package, packaged_lists)
     predicate = package.statement.predicate
     given_problems = [

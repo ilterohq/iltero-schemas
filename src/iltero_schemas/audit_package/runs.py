@@ -11,13 +11,16 @@ for them, so a reader checks only their digest and size, which the archive read 
 ``run_problems`` checks one run's folder once its run statement is verified and each of its records is read. It finds
 the ways the folder is not the run the package says it holds, the run statement's organization and server among them.
 A problem does not stop the check of the others. A reader reports each problem and relies on nothing in the run's
-folder it found one in.
+folder it found one in: it reads each record and compares it with the run statement, finds the run's problems, and only
+then checks the records, none of which it checks when the run has a problem. Any problem counts. A reader that could not
+finish checking a run gives ``RUN_CHECK_DID_NOT_FINISH`` itself; ``run_problems`` never returns it.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Final
 
 from iltero_schemas.audit_package.layout import (
     RECORD_FILE_NAME,
@@ -32,6 +35,7 @@ from iltero_schemas.audit_package.reasons import (
     FILE_CITED_BY_NO_RECORD,
     RECORD_NOT_LISTED_AS_ACCEPTED,
     RECORD_NOT_READ,
+    RUN_CHECK_DID_NOT_FINISH,
     RUN_ENDED_OUTSIDE_THE_PERIOD,
     RUN_FOLDER_NOT_NAMED_BY_THE_RUN,
     RUN_OF_ANOTHER_ORGANIZATION,
@@ -50,6 +54,7 @@ from iltero_schemas.statement.verify import Key, VerifiedRunStatement
 __all__ = [
     "PackagedRun",
     "RECORD_PARTS",
+    "RUN_CHECK_DID_NOT_FINISH_PROBLEM",
     "RecordNotRead",
     "RecordRead",
     "RunProblem",
@@ -102,7 +107,9 @@ class RecordRead:
 
 @dataclass(frozen=True)
 class RecordNotRead:
-    """The mark of a record of a unit folder that could not be read as a record."""
+    """The mark of a record of a unit folder that could not be read as a record even with its integrity checks skipped.
+    A record that fails its own integrity checks is read again with them skipped and given as a ``RecordRead``; the
+    files it cites are never opened."""
 
 
 @dataclass(frozen=True)
@@ -111,6 +118,12 @@ class RunProblem:
 
     reason: str
     problem: str
+
+
+# The problem a reader gives a run whose records it could not finish checking; ``run_problems`` never returns it.
+RUN_CHECK_DID_NOT_FINISH_PROBLEM: Final = RunProblem(
+    RUN_CHECK_DID_NOT_FINISH, "the reader could not finish checking the run's records"
+)
 
 
 def server_files(verified: VerifiedAuditPackageStatement[Key]) -> list[PackageFile]:
@@ -190,10 +203,11 @@ def run_problems(
     reports the refusal's reason for the run and checks the folder no further, since nothing in it is the run's.
 
     ``records`` gives, for each unit folder, what the reader read of its record: ``RecordRead``, the record's unit and
-    its comparison with the statement, or ``RecordNotRead``. Its keys are exactly those of ``packaged.record_files``;
-    ``ValueError`` otherwise. Whether the run statement lists a record as accepted for its unit is what the comparison
-    found (``RecordComparison.listed_as``, accepted when it is one of ``ACCEPTED_LISTINGS``), so the rule is the
-    comparison's alone.
+    its comparison with the statement (also for a record that fails its own integrity checks, which the reader reads
+    again with them skipped), or ``RecordNotRead``, for bytes that do not read as a record even then. Its keys are
+    exactly those of ``packaged.record_files``; ``ValueError`` otherwise. Whether the run statement lists a record as
+    accepted for its unit is what the comparison found (``RecordComparison.listed_as``, accepted when it is one of
+    ``ACCEPTED_LISTINGS``), so the rule is the comparison's alone.
 
     The record the package must hold for a unit is the one the run statement names as the unit's subject: the record
     that counts at the latest stage of the unit that accepted one. A unit that accepted none has none. It is checked

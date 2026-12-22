@@ -7,11 +7,12 @@ from dataclasses import replace
 
 import pytest
 
+from iltero_schemas.audit_package import RunProblem
 from iltero_schemas.models.common.report_trust import WITH_A_PROBLEM_REASONS
 from tests.common.population_inputs import inputs
 
 CHECKED = "a_deployed_run"
-FAILED = "a_record_that_fails_its_integrity_check"
+FAILED = "a_record_that_fails_its_integrity_check_with_its_cited_files_held"
 UNREAD = "a_record_that_cannot_be_read"
 
 
@@ -43,3 +44,35 @@ def test_the_reasons_of_a_record_that_has_a_problem_are_the_verifiers_reasons_wi
         "not_checked_by_the_server",
         "integrity_failed",
     }
+
+
+def test_a_run_with_a_problem_or_without_a_verified_statement_has_no_record_with_a_report() -> None:
+    run = inputs(CHECKED).runs[0]
+    assert run.relied_on
+    with pytest.raises(
+        RuntimeError, match="no record of a run whose statement or folder is not relied on has a report"
+    ):
+        replace(run, problems=(RunProblem("file_cited_by_no_record", "a file no record cites"),))
+    with pytest.raises(
+        RuntimeError, match="no record of a run whose statement or folder is not relied on has a report"
+    ):
+        replace(run, statement=None)
+
+
+def test_a_run_with_a_problem_may_have_records_without_a_report() -> None:
+    run = inputs("a_run_of_another_server").runs[0]
+    assert not run.relied_on and all(record.report is None for record in run.records)
+
+
+def test_a_run_reading_has_one_record_reading_for_each_unit_folder_of_the_run() -> None:
+    run = inputs(CHECKED).runs[0]
+    with pytest.raises(RuntimeError, match="one record reading for each unit folder of the run"):
+        replace(run, records=())
+    with pytest.raises(RuntimeError, match="one record reading for each unit folder of the run"):
+        replace(run, records=(replace(run.records[0], unit="another-unit"),))
+
+
+def test_a_run_reading_never_has_both_a_verified_statement_and_the_reason_it_was_refused() -> None:
+    run = inputs(CHECKED).runs[0]
+    with pytest.raises(RuntimeError, match="never both"):
+        replace(run, statement_refusal="not_json")

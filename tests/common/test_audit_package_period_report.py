@@ -50,7 +50,24 @@ def _json(name: str) -> dict[str, Any]:
 REFUSED = "a_run_statement_the_reader_refuses"
 UNREAD = "a_record_that_cannot_be_read"
 UNFINISHED = "a_record_whose_check_could_not_be_finished"
-FAILED = "a_record_that_fails_its_integrity_check"
+FAILED = "a_record_that_fails_its_integrity_check_with_its_cited_files_held"
+FAILED_NO_FILES = "a_record_that_fails_its_integrity_check_with_its_cited_files_not_held"
+FAILED_IN_A_BAD_RUN = "a_record_that_fails_its_integrity_check_in_a_run_with_another_problem"
+GOOD_BESIDE_BAD = "a_run_that_holds_beside_a_run_that_does_not"
+COPIED_UNIT = "a_unit_folder_holding_a_copy_of_another_units_record"
+NOT_CHECKED_FILES_NOT_HELD = "a_run_that_does_not_hold_with_its_cited_files_not_held"
+UNFINISHED_CASE = "a_record_whose_check_could_not_be_finished"
+FIRST_RUN = "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
+SECOND_RUN = "1c5e8a47-2d6f-4b90-8c13-7e4a5d9b0f21"
+RUNS_WITH_A_PROBLEM = (
+    ("a_run_of_another_organization", "run_of_another_organization"),
+    ("a_run_of_another_server", "run_of_another_server"),
+    ("a_run_that_ended_outside_the_period", "run_ended_outside_the_period"),
+    ("a_run_folder_not_named_by_its_run", "run_folder_not_named_by_the_run"),
+    ("an_accepted_record_the_package_does_not_hold", "accepted_record_not_packaged"),
+    ("a_file_in_the_run_folder_that_no_record_cites", "file_cited_by_no_record"),
+    ("a_record_whose_check_could_not_be_finished", "run_check_did_not_finish"),
+)
 NO_STATEMENT_PARTLY_CHECKED = "a_run_with_no_run_statement_in_a_period_with_one_run_list_held"
 NO_STATEMENT_LISTED = "a_run_with_no_run_statement_that_the_run_list_says_none_was_issued_for"
 FULLY_CHECKED_UNLISTED = (
@@ -200,19 +217,23 @@ def test_a_run_with_no_statement_in_a_fully_checked_period_that_no_run_list_list
 
 
 def test_counts_list_only_combinations_that_occur_sorted() -> None:
-    counts = _facts(NO_STATEMENT).counts
+    counts = _facts("two_runs_that_hold").counts
     assert [(each.verdict, each.evidence_status, each.trust_level, each.records) for each in counts] == [
-        ("met", "has_gaps", "self_attested", 1),
-        ("not_met", "whole", "self_attested", 1),
+        ("met", "has_gaps", "policy_enforced", 1),
+        ("not_met", "has_gaps", "policy_enforced", 1),
     ]
-    assert {each.trust_level_reason for each in counts} == {"no_statement_given"}
+    assert {each.trust_level_reason for each in counts} == {"run_statement"}
+
+
+def test_a_run_with_no_run_statement_counts_no_record() -> None:
+    assert _facts(NO_STATEMENT).counts == () and len(_facts(NO_STATEMENT).gaps["records_not_checked"]) == 2
 
 
 def test_each_served_exception_lists_the_records_that_used_it() -> None:
-    served = _json(NO_STATEMENT)["exceptions_used"]["served"]
+    served = _json("a_run_that_used_served_exceptions")["exceptions_used"]["served"]
     assert [each["exception_id"] for each in served] == ["exc_0000", "exc_0004"]
     assert all(each["excepted_failures"] == 1 and len(each["records"]) == 1 for each in served)
-    assert served[0]["records"] == [{"run_id": "1c5e8a47-2d6f-4b90-8c13-7e4a5d9b0f21", "unit": "root"}]
+    assert served[0]["records"] == [{"run_id": FIRST_RUN, "unit": "root"}]
 
 
 def test_runs_without_a_statement_come_from_the_population() -> None:
@@ -237,8 +258,9 @@ def test_a_listed_run_not_in_the_package_is_a_gap() -> None:
 
 
 def test_a_run_the_package_holds_that_no_run_list_lists_is_a_gap() -> None:
+    # The run has a problem, so its statement is not relied on and gives no end time.
     assert _facts(NOT_LISTED).gaps["runs_in_package_not_listed"] == (
-        {"run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43", "ended_at": "2026-10-29T02:35:00.000Z"},
+        {"run_id": "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43", "ended_at": None},
     )
 
 
@@ -316,3 +338,64 @@ def test_the_facts_json_is_canonical() -> None:
 @pytest.mark.parametrize("case", CASES, ids=lambda case: case["name"])
 def test_period_report_facts_reproduce_every_vector_byte_for_byte(case: dict[str, Any]) -> None:
     assert case_period_report(case, verify_es256) == (PERIOD_REPORT_VECTORS / case["file"]).read_bytes()
+
+
+@pytest.mark.parametrize(("name", "reason"), RUNS_WITH_A_PROBLEM)
+def test_a_record_in_a_run_with_a_problem_is_not_counted_and_the_run_is_listed_with_its_problem(
+    name: str, reason: str
+) -> None:
+    facts = _facts(name)
+    assert facts.counts == () and facts.served_exceptions == () and facts.project_exceptions_files == ()
+    assert reason in facts.gaps["runs_with_problems"][0]["reasons"]
+    assert facts.gaps["records_with_a_problem"] == ()
+
+
+def test_a_record_copied_into_another_units_folder_is_not_counted_twice() -> None:
+    facts = _facts(COPIED_UNIT)
+    assert facts.counts == () and len(facts.gaps["records_not_checked"]) == 2
+
+
+def test_a_run_that_holds_is_counted_beside_a_run_that_does_not() -> None:
+    facts = _facts(GOOD_BESIDE_BAD)
+    assert facts.counts == (RecordCount("met", "has_gaps", "policy_enforced", "run_statement", 1),)
+    (gap,) = facts.gaps["runs_with_problems"]
+    assert gap["run_id"] == SECOND_RUN
+
+
+def test_a_record_that_fails_its_own_integrity_check_is_a_record_with_a_problem_whether_or_not_its_files_are_held() -> (
+    None
+):
+    for name in (FAILED, FAILED_NO_FILES):
+        facts = _facts(name)
+        assert facts.counts == () and facts.gaps["records_not_checked"] == ()
+        (gap,) = facts.gaps["records_with_a_problem"]
+        assert gap["reason"] == "integrity_failed"
+
+
+def test_a_record_that_fails_its_own_integrity_check_in_a_run_with_a_problem_is_not_checked() -> None:
+    facts = _facts(FAILED_IN_A_BAD_RUN)
+    assert facts.gaps["records_with_a_problem"] == ()
+    (gap,) = facts.gaps["records_not_checked"]
+    assert gap["reason"] == "run_not_checked"
+
+
+def test_a_run_that_does_not_hold_gives_the_report_no_fact_from_its_statement() -> None:
+    facts = _facts("a_run_the_run_list_does_not_list")
+    (gap,) = facts.gaps["runs_in_package_not_listed"]
+    assert gap["ended_at"] is None and facts.gaps["units_without_an_accepted_record"] == ()
+
+
+def test_a_record_of_a_run_that_does_not_hold_keeps_run_not_checked_when_its_files_are_not_held_too() -> None:
+    (gap,) = _facts(NOT_CHECKED_FILES_NOT_HELD).gaps["records_not_checked"]
+    assert gap["reason"] == "run_not_checked" and gap["files_not_held"] > 0
+
+
+def test_the_problem_the_unfinished_case_names_is_the_problem_of_its_run() -> None:
+    case = next(case for case in CASES if case["name"] == UNFINISHED_CASE)
+    named = case["expected"]["problems"]
+    given = [
+        {"run_id": run.packaged.run_id, "reason": problem.reason, "problem": problem.problem}
+        for run in inputs(UNFINISHED_CASE).runs
+        for problem in run.problems
+    ]
+    assert named == given

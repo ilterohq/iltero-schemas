@@ -82,6 +82,7 @@ from iltero_schemas.audit_package.reasons import (
     GIVEN_FILE_DIFFERS,
     NOT_AN_AUDIT_PACKAGE,
     REISSUE_DIFFERENCES,
+    RUN_CHECK_DID_NOT_FINISH,
     RUN_PROBLEMS,
     AuditPackageError,
 )
@@ -101,6 +102,7 @@ from iltero_schemas.audit_package.record_facts import (
 )
 from iltero_schemas.audit_package.reissue import AuditPackageReissueDifference, audit_package_reissue_differences
 from iltero_schemas.audit_package.runs import (
+    RUN_CHECK_DID_NOT_FINISH_PROBLEM,
     PackagedRun,
     RecordNotRead,
     RecordRead,
@@ -143,6 +145,8 @@ __all__ = [
     "REISSUE_DIFFERENCES",
     "RUNS_FOLDER",
     "RUN_LISTS_FOLDER",
+    "RUN_CHECK_DID_NOT_FINISH",
+    "RUN_CHECK_DID_NOT_FINISH_PROBLEM",
     "RUN_PROBLEMS",
     "RUN_STATEMENT_FILE_NAME",
     "RUN_STATEMENT_TIMESTAMP_FILE_NAME",

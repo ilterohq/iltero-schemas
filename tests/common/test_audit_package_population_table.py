@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import Iterator, Mapping
 from dataclasses import fields, replace
 
 import pytest
@@ -14,10 +16,13 @@ from iltero_schemas.audit_package import (
     population_rows,
 )
 from iltero_schemas.audit_package.period_report_gaps import NOT_ASSIGNED
-from iltero_schemas.run_list import PackagePopulation
-from iltero_schemas.vectors.audit_package_population_inputs import case_package_inputs
+from iltero_schemas.run_list import PackagePopulation, package_population, verify_run_list
+from iltero_schemas.vectors.audit_package_population_inputs import RunFiles, case_package_inputs, run_reading
 from iltero_schemas.vectors.audit_package_run_inputs import RUN_FOLDER, package_listing
+from iltero_schemas.vectors.vector_trust_sets import RUN_LIST_TRUST_SETS, vector_trust_sets
 from tests.common.population_inputs import CASES, inputs
+from tests.conftest import VECTORS
+from tests.server_runs import verify_es256
 
 TWO_UNITS = "a_run_of_two_units_one_without_an_accepted_record"
 SAMPLE = "the_sample_package_with_its_cited_files_given"
@@ -29,13 +34,18 @@ REFUSED = "a_run_statement_the_reader_refuses"
 UNREAD = "a_record_that_cannot_be_read"
 FIRST_RUN = "0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43"
 UNFINISHED = "a_record_whose_check_could_not_be_finished"
-FAILED = "a_record_that_fails_its_integrity_check"
+FAILED = "a_record_that_fails_its_integrity_check_with_its_cited_files_held"
+FAILED_NO_FILES = "a_record_that_fails_its_integrity_check_with_its_cited_files_not_held"
+FAILED_IN_A_BAD_RUN = "a_record_that_fails_its_integrity_check_in_a_run_with_another_problem"
+GOOD_BESIDE_BAD = "a_run_that_holds_beside_a_run_that_does_not"
+COPIED_UNIT = "a_unit_folder_holding_a_copy_of_another_units_record"
+NOT_CHECKED_FILES_NOT_HELD = "a_run_that_does_not_hold_with_its_cited_files_not_held"
 NO_STATEMENT_PARTLY_CHECKED = "a_run_with_no_run_statement_in_a_period_with_one_run_list_held"
 NO_STATEMENT_LISTED = "a_run_with_no_run_statement_that_the_run_list_says_none_was_issued_for"
 NO_STATEMENT = "two_runs_with_no_run_statement"
 EXPECTED_COLUMNS = (
-    "run_id,held_in_package,run_list_listing,run_statement,run_statement_reason,run_statement_digest,run_problems,"
-    "activity,environment,production,opened_at,ended_at,ending,ending_reason,unit,record_check,record_digest,"
+    "package_id,package_statement_digest,run_id,held_in_package,run_list_listing,run_statement,"
+    "run_statement_reason,run_statement_digest,run_problems,activity,environment,production,opened_at,ended_at,ending,ending_reason,unit,record_check,record_digest,"
     "record_id,accepted_stages,trust_level,trust_level_reason,verdict,verdict_reason,evidence_status,approvals_kept,"
     "approvals,independent_approvals,independent_approver_accounts,approvers,approval_identity,commit_review,"
     "commit_review_check,served_exceptions_used,project_exceptions_files,deploy_ci_system,deploy_ci_instance,"
@@ -52,7 +62,7 @@ def _rows(name: str) -> tuple[PopulationRow, ...]:
 def test_the_columns_are_the_row_fields_in_order() -> None:
     assert POPULATION_COLUMNS == tuple(field.name for field in fields(PopulationRow))
     assert list(POPULATION_COLUMNS) == EXPECTED_COLUMNS
-    assert len(POPULATION_COLUMNS) == 45
+    assert len(POPULATION_COLUMNS) == 47
 
 
 def test_a_run_with_two_units_gives_one_row_per_unit_with_the_run_columns_repeated() -> None:
@@ -173,6 +183,7 @@ def test_a_record_that_failed_a_check_leaves_what_it_says_of_itself_empty_and_na
         "self_attested",
         "integrity_failed",
     )
+    assert row.approval_identity is not None and row.commit_review_check is not None
     assert (row.verdict, row.evidence_status, row.approvals_kept, row.independent_approver_accounts) == (None,) * 4
     assert row.record_id is not None  # the record's own word for its id, kept as an identifier
 
@@ -254,3 +265,176 @@ def test_a_held_run_with_no_statement_in_a_fully_checked_period_that_no_run_list
     row = next(row for row in _rows(name) if row.run_id == "7f2a9c14-3b5d-4e86-a1c7-9d0e2b4f6a83")
     assert (row.run_statement, row.run_list_listing) == ("missing", "not_listed")
     assert inputs(name).population.months_not_checked == []
+
+
+def test_every_row_names_its_package_by_its_id_and_the_digest_of_its_statement() -> None:
+    for name in (SAMPLE, RUN_LISTS, NOT_HELD_MONTH, TWO_UNITS, NO_STATEMENT):
+        found = inputs(name)
+        predicate = found.package.statement.predicate
+        rows = _rows(name)
+        assert {(row.package_id, row.package_statement_digest) for row in rows} == {
+            (predicate.package_id, found.package.digest)
+        }
+
+
+def test_the_package_columns_come_first() -> None:
+    assert POPULATION_COLUMNS[:2] == ("package_id", "package_statement_digest")
+
+
+@pytest.mark.parametrize(
+    ("name", "reason", "record_check"),
+    [
+        ("a_run_of_another_organization", "run_of_another_organization", "run_not_checked"),
+        ("a_run_of_another_server", "run_of_another_server", "run_not_checked"),
+        ("a_run_that_ended_outside_the_period", "run_ended_outside_the_period", "run_not_checked"),
+        ("a_run_folder_not_named_by_its_run", "run_folder_not_named_by_the_run", "run_not_checked"),
+        ("an_accepted_record_the_package_does_not_hold", "accepted_record_not_packaged", "run_not_checked"),
+        ("a_file_in_the_run_folder_that_no_record_cites", "file_cited_by_no_record", "run_not_checked"),
+        (UNFINISHED, "run_check_did_not_finish", "check_did_not_finish"),
+    ],
+)
+def test_a_record_in_a_run_with_a_problem_has_no_trust_level_and_says_nothing_of_itself(
+    name: str, reason: str, record_check: str
+) -> None:
+    (row,) = _rows(name)
+    assert reason in (row.run_problems or ())
+    assert row.record_check == record_check
+    assert (row.trust_level, row.verdict, row.approval_identity, row.commit_review_check) == (
+        NOT_ASSIGNED,
+        None,
+        None,
+        None,
+    )
+
+
+def test_a_unit_folder_that_holds_another_units_record_leaves_both_records_of_the_run_unchecked() -> None:
+    rows = _rows(COPIED_UNIT)
+    assert [row.record_check for row in rows] == ["run_not_checked", "run_not_checked"]
+    assert all("unit_folder_not_named_by_its_unit" in (row.run_problems or ()) for row in rows)
+
+
+def test_a_run_that_holds_is_still_checked_beside_a_run_that_does_not() -> None:
+    good, bad = _rows(GOOD_BESIDE_BAD)
+    assert (good.record_check, good.trust_level) == ("checked", "policy_enforced")
+    assert (bad.record_check, bad.trust_level) == ("run_not_checked", NOT_ASSIGNED)
+
+
+def test_a_record_that_fails_its_own_integrity_check_is_checked_and_failed_whether_or_not_its_files_are_held() -> None:
+    for name in (FAILED, FAILED_NO_FILES):
+        (row,) = _rows(name)
+        assert (row.record_check, row.trust_level, row.trust_level_reason) == (
+            "checked",
+            "self_attested",
+            "integrity_failed",
+        )
+        assert row.verdict is None
+    (reading,) = inputs(FAILED_NO_FILES).runs[0].records
+    assert reading.files_not_held == 0
+
+
+def test_a_record_that_fails_its_own_integrity_check_in_a_run_with_a_problem_is_not_checked() -> None:
+    (row,) = _rows(FAILED_IN_A_BAD_RUN)
+    assert (row.record_check, row.trust_level, row.trust_level_reason) == ("run_not_checked", NOT_ASSIGNED, None)
+
+
+def test_a_record_not_read_beats_a_run_not_checked_and_a_run_not_checked_beats_files_not_held() -> None:
+    (unread,) = _rows("a_record_that_cannot_be_read")
+    assert unread.record_check == "record_not_read" and "accepted_record_not_packaged" in (unread.run_problems or ())
+    (not_checked,) = _rows(NOT_CHECKED_FILES_NOT_HELD)
+    assert not_checked.record_check == "run_not_checked"
+    (reading,) = inputs(NOT_CHECKED_FILES_NOT_HELD).runs[0].records
+    assert reading.files_not_held > 0
+
+
+def test_a_run_that_does_not_hold_has_run_columns_from_the_run_list_when_it_lists_the_run_and_none_otherwise() -> None:
+    listed = next(row for row in _rows(NOT_HELD_MONTH) if row.held_in_package)
+    assert listed.run_problems and (listed.activity, listed.environment) == ("iac_change", "production")
+    assert (listed.accepted_stages, listed.deploy_commit) == (None, None)
+    assert listed.run_statement == "verified" and listed.run_statement_digest is not None
+    for name in ("a_run_of_another_server", "a_run_folder_not_named_by_its_run", "a_run_that_ended_outside_the_period"):
+        (row,) = _rows(name)
+        columns = [getattr(row, field) for field in ("activity", "environment", "ended_at", "accepted_stages")]
+        assert columns == [None] * 4 and row.deploy_commit is None and row.run_statement_digest is not None
+
+
+class _GivenFilesAsked(Mapping[str, bytes]):
+    """The files given beside a package, which remembers each file it is asked for."""
+
+    def __init__(self, given: Mapping[str, bytes]) -> None:
+        self._given = given
+        self.asked: list[str] = []
+
+    def __getitem__(self, key: str) -> bytes:
+        self.asked.append(key)
+        return self._given[key]
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._given)
+
+    def __len__(self) -> int:
+        return len(self._given)
+
+
+def _files_asked_for(name: str) -> list[str]:
+    case = next(case for case in CASES if case["name"] == name)
+    files, _, given = case_package_inputs(case)
+    asked = _GivenFilesAsked(given)
+    found = inputs(name)
+    run_reading(found.runs[0].packaged, found.package, RunFiles(files, asked), False, verify_es256)
+    return asked.asked
+
+
+@pytest.mark.parametrize("name", [FAILED, FAILED_NO_FILES, FAILED_IN_A_BAD_RUN])
+def test_no_cited_file_is_opened_for_a_record_that_fails_its_own_integrity_check(name: str) -> None:
+    assert _files_asked_for(name) == []
+
+
+def test_the_cited_files_of_a_record_that_holds_its_integrity_checks_are_opened() -> None:
+    assert _files_asked_for(DEPLOYED) != []
+
+
+MISNAMED_WITH_ANOTHER_UNIT = "a_run_folder_not_named_by_its_run_whose_statement_names_a_unit_it_lacks"
+
+
+def test_a_folder_named_by_another_run_gets_rows_only_for_the_unit_folders_the_package_holds() -> None:
+    assert [(row.unit, row.record_check) for row in _rows(MISNAMED_WITH_ANOTHER_UNIT)] == [
+        ("database", "run_not_checked")
+    ]
+
+
+def test_a_folder_named_by_its_run_keeps_the_rows_of_the_units_its_statement_names_when_the_run_does_not_hold() -> None:
+    rows = _rows("a_run_with_no_run_statement_in_a_period_with_one_run_list_held")
+    own = next(row for row in rows if row.record_check == "accepted_not_in_package")
+    assert "accepted_record_not_packaged" in (own.run_problems or ()) and own.record_digest is not None
+    assert own.trust_level is None and own.accepted_stages is None
+
+
+def _population_with_the_statement_in_a_folder_of(folder: str) -> PackagePopulation:
+    """The comparison of a run-list case's package with its run lists, with the run's statement held by the folder
+    ``folder`` of the same package instead of the folder named by the run."""
+    found = inputs(NOT_HELD_MONTH)
+    case = next(
+        each
+        for each in json.loads((VECTORS / "audit_packages_with_run_lists" / "cases.json").read_text(encoding="utf-8"))
+        if each["name"] == "package_of_two_months_with_one_run_list"
+    )
+    keys = vector_trust_sets(RUN_LIST_TRUST_SETS)["development"]
+    lists = {
+        path: verify_run_list(json.dumps(document).encode("utf-8"), keys, verify_es256)
+        for path, document in case["files"].items()
+        if path.startswith("run-lists/")
+    }
+    (run,) = found.runs
+    assert run.statement is not None
+    return package_population(found.package, [replace(run.packaged, run_id=folder)], {folder: run.statement}, lists, ())
+
+
+def test_a_statement_in_a_folder_named_by_another_run_says_nothing_of_the_folders_run_in_the_comparison() -> None:
+    named_by_its_run = _population_with_the_statement_in_a_folder_of(FIRST_RUN)
+    misnamed = _population_with_the_statement_in_a_folder_of("1c5e8a47-2d6f-4b90-8c13-7e4a5d9b0f21")
+    assert named_by_its_run.listed_runs_not_packaged == ()
+    assert "1c5e8a47-2d6f-4b90-8c13-7e4a5d9b0f21" not in misnamed.packaged_runs_not_listed
+    assert [run.run_id for run in misnamed.listed_ended_runs] == [
+        run.run_id for run in named_by_its_run.listed_ended_runs
+    ]
+    assert FIRST_RUN in misnamed.listed_runs_not_packaged

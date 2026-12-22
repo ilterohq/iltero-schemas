@@ -3217,7 +3217,7 @@
   },
   "audit_package": {
     "checks": {
-      "text": "Verifying an audit package checks that its list of files is signed by a key trusted for audit packages, that the archive holds exactly the listed files with their digests and sizes, and, for each run, that its run statement verifies, the run ended inside the package's period, its run statement names the package's server and organization, and each unit folder holds the record the statement names for that unit. A run or record is shown to hold only where its own lines report no problem.",
+      "text": "Verifying an audit package checks that its list of files is signed by a key trusted for audit packages, that the archive holds exactly the listed files with their digests and sizes, and, for each run, that its run statement verifies, the run ended inside the package's period, its run statement names the package's server and organization, and each unit folder holds the record the statement names for that unit. A run or record holds only where its own lines report no problem and, for a record, its run holds.",
       "placeholders": []
     },
     "does_not_show": [
@@ -3696,7 +3696,7 @@
         ]
       },
       "runs_with_problems": {
-        "text": "Runs in the package whose checks found a problem: {count}.",
+        "text": "Runs in the package whose checks found a problem or could not be finished: {count}.",
         "placeholders": [
           "count"
         ]
@@ -3731,13 +3731,13 @@
       "placeholders": []
     },
     "exceptions_used": {
-      "text": "Exceptions the server served that records in the package used: {count}.",
+      "text": "Exceptions the server served that the counted records used: {count}.",
       "placeholders": [
         "count"
       ]
     },
     "project_exceptions_files": {
-      "text": "Project exceptions files that records in the package used: {count}.",
+      "text": "Project exceptions files that the counted records used: {count}.",
       "placeholders": [
         "count"
       ]
@@ -3761,6 +3761,10 @@
       },
       {
         "text": "A self-attested or unchecked record is the record writer's word.",
+        "placeholders": []
+      },
+      {
+        "text": "Records that are not counted, listed under records not checked or records with a problem, may have used exceptions this report does not list.",
         "placeholders": []
       }
     ]

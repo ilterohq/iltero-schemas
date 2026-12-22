@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 
 from iltero_schemas.audit_package import (
+    RUN_CHECK_DID_NOT_FINISH,
     RUN_PROBLEMS,
     RUN_STATEMENT_TIMESTAMP_FILE_NAME,
     PackagedRun,
@@ -213,9 +214,14 @@ def test_a_run_is_checked_only_with_a_record_read_for_each_unit_folder_and_no_ot
         run_problems(packaged, None, sample_package_statement().statement.predicate, {"root": RecordNotRead()})
 
 
-def test_every_run_problem_code_has_a_vector() -> None:
+def test_every_run_problem_code_but_the_one_a_reader_gives_itself_has_a_vector() -> None:
     reasons = {problem["reason"] for case in CASES["run_problems"] for problem in case["problems"]}
-    assert reasons == RUN_PROBLEMS
+    assert reasons | {RUN_CHECK_DID_NOT_FINISH} == RUN_PROBLEMS
+
+
+def test_run_problems_never_gives_the_problem_a_reader_gives_itself() -> None:
+    for changes in ({}, {"run_folder": "another-run"}, {"package": {"period_start": ENDED_AT}}):
+        assert RUN_CHECK_DID_NOT_FINISH not in _reasons(**changes)
 
 
 @pytest.mark.parametrize("case", CASES["packaged_runs"], ids=lambda case: case["name"])

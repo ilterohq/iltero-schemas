@@ -89,6 +89,7 @@ __all__ = [
     "RECORD_NOT_READ",
     "REISSUE_DIFFERENCES",
     "REPLACED_KEY_RETIRED_BEFORE_THE_PERIOD_ENDED",
+    "RUN_CHECK_DID_NOT_FINISH",
     "RUN_ENDED_OUTSIDE_THE_PERIOD",
     "RUN_FOLDER_NOT_NAMED_BY_THE_RUN",
     "RUN_OF_ANOTHER_ORGANIZATION",
@@ -209,6 +210,9 @@ ACCEPTED_RECORD_NOT_PACKAGED: Final = "accepted_record_not_packaged"
 RECORD_NOT_LISTED_AS_ACCEPTED: Final = "record_not_listed_as_accepted"
 RECORD_NOT_READ: Final = "record_not_read"
 FILE_CITED_BY_NO_RECORD: Final = "file_cited_by_no_record"
+# The reader could not finish checking the run's records. A reader gives this reason itself: ``runs.run_problems`` never
+# returns it.
+RUN_CHECK_DID_NOT_FINISH: Final = "run_check_did_not_finish"
 RUN_PROBLEMS: Final = frozenset(
     {
         RUN_STATEMENT_MISSING,
@@ -221,6 +225,7 @@ RUN_PROBLEMS: Final = frozenset(
         RECORD_NOT_LISTED_AS_ACCEPTED,
         RECORD_NOT_READ,
         FILE_CITED_BY_NO_RECORD,
+        RUN_CHECK_DID_NOT_FINISH,
     }
 )
 

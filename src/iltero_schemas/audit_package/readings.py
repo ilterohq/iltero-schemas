@@ -2,6 +2,10 @@
 
 A reader reads the package's run statements and records, checks each, and gives what it found here. The table and the
 report only arrange these findings: they verify nothing again, and they never read a file.
+
+A reader works in this order for each run folder: it verifies the run statement, reads each record and compares it with
+the run statement, finds the run's problems (``runs.run_problems``), and only then checks the records. A run is relied
+on only when its run statement was verified and its folder has no problem; a record of any other run has no report.
 """
 
 from __future__ import annotations
@@ -28,9 +32,12 @@ __all__ = [
     "require_readings_of",
 ]
 
-# Why a record has no verification report: it could not be read as a record; a file it cites is neither in the package
-# nor given beside it; the run's own folder did not hold, so the reader checked none of its records; or the reader read
-# the record but could not finish checking it.
+# Why a record has no verification report: it could not be read as a record; the reader read the record but could not
+# finish checking it; the run's own folder did not hold, so the reader checked none of its records; or a file it cites
+# is neither in the package nor given beside it. When more than one applies, the first of these in this order is given:
+# ``record_not_read``, ``check_did_not_finish``, ``run_not_checked``, ``cited_files_not_held``. So
+# ``cited_files_not_held`` is given only in a run that is relied on. A record reads ``check_did_not_finish`` exactly
+# when its run has the problem ``run_check_did_not_finish`` and the record could be read.
 NotCheckedBecause = Literal["record_not_read", "cited_files_not_held", "run_not_checked", "check_did_not_finish"]
 
 
@@ -42,7 +49,9 @@ class RecordReading:
     file. ``car`` is the record, or None when it could not be read. ``report`` is the verification report the reader
     wrote for the record, or None when the reader did not check it; ``not_checked_because`` says why, and is set
     exactly when ``report`` is None. ``files_not_held`` is how many files the record cites that are neither in the
-    package nor given beside it; zero when the reader found them all, or could not read the record.
+    package nor given beside it; zero when the reader found them all, could not read the record, or did not open its
+    cited files because the record failed its own integrity check (the reader never opens the cited files of such a
+    record).
     """
 
     unit: str
@@ -86,6 +95,10 @@ class RunReading:
     ``statement.NOT_A_RUN_STATEMENT`` or ``statement.RUN_STATEMENT_DOES_NOT_HOLD``), set only when it did.
     ``problems`` are the ways the folder does not hold (``runs.run_problems``). ``records`` has one reading for each
     unit folder, sorted by unit, and exactly the units of ``packaged.record_files``.
+
+    A run is relied on (``relied_on``) only when ``statement`` is set and ``problems`` is empty, any problem counting.
+    A reading raises ``RuntimeError`` when a record of a run that is not relied on has a report, when its records are
+    not exactly one for each unit folder of the run, or when both ``statement`` and ``statement_refusal`` are set.
     """
 
     packaged: PackagedRun
@@ -93,6 +106,25 @@ class RunReading:
     statement_refusal: str | None
     problems: tuple[RunProblem, ...]
     records: tuple[RecordReading, ...]
+
+    def __post_init__(self) -> None:
+        if not self.relied_on and any(record.report is not None for record in self.records):
+            raise RuntimeError("no record of a run whose statement or folder is not relied on has a report")
+        if [record.unit for record in self.records] != sorted(self.packaged.record_files):
+            raise RuntimeError("a run reading has one record reading for each unit folder of the run, sorted by unit")
+        if self.statement is not None and self.statement_refusal is not None:
+            raise RuntimeError("a run reading has a verified run statement or the reason it was refused, never both")
+
+    @property
+    def statement_is_its_own(self) -> bool:
+        """Whether the run's folder is named by the run of its verified statement: only then is the statement the
+        statement of the run the folder is for, so what it says of the run's units may be shown for the folder."""
+        return self.statement is not None and self.statement.statement.predicate.run.id == self.packaged.run_id
+
+    @property
+    def relied_on(self) -> bool:
+        """Whether the reader verified the run's statement and found no problem in the run's folder."""
+        return self.statement is not None and not self.problems
 
 
 def require_readings_of(package: VerifiedAuditPackageStatement[Any], runs: Sequence[RunReading]) -> None:

@@ -170,7 +170,9 @@ class ReportRef(StrictModel):
     """The digest of the image the report is about: the image's own digest, or one of its platform digests."""
     counts: TestCounts
     """The test counts as the pipeline gave them: the pipeline's own word, read from the report named by
-    ``evidence_ref``. Anyone holding that file can count again."""
+    ``evidence_ref``. Anyone holding that file can count again. The counts are of the report's ``<testcase>`` elements:
+    the totals a ``<testsuite>`` states are ignored, a test case nested inside another is ignored, and each test case
+    ends one way only, checked in the order error, then failure, then skipped."""
 
 
 class ImageBuild(StrictModel):

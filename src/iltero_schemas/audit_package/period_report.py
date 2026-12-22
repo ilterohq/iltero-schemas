@@ -5,8 +5,10 @@ The facts are output. A reader gives what it found (``readings``) and the run li
 (``run_list.PackagePopulation``), and nothing is verified again here. The report states what the package's signed
 documents say: it is not an attestation, and it never establishes compliance with a framework. What a record says of
 itself (its verdict, evidence status and exceptions) is counted only for a record the reader checked and that had no
-problem (``RecordReading.has_a_problem``); every other record is listed in a gap. The sentences a display shows
-beside the facts are display words (``display_words.period_report``), which the facts name by key and never copy.
+problem (``RecordReading.has_a_problem``) in a run that is relied on (``RunReading.relied_on``); every other record is
+listed in a gap. Facts a run's statement gives (when the run ended, its units) are used only for a run that is relied
+on. The sentences a display shows beside the facts are display words (``display_words.period_report``), which the facts
+name by key and never copy.
 """
 
 from __future__ import annotations
@@ -162,7 +164,11 @@ def _run_problem_reasons(run: RunReading, without_a_statement: Mapping[str, str]
 
 def _gaps(runs: Sequence[RunReading], population: PackagePopulation) -> dict[str, tuple[Mapping[str, Any], ...]]:
     listed_ended_at = {run.run_id: run.end.ended_at for run in population.listed_ended_runs if run.end is not None}
-    ended = {run.packaged.run_id: run.statement.statement.predicate.run for run in runs if run.statement is not None}
+    ended = {
+        run.packaged.run_id: run.statement.statement.predicate.run
+        for run in runs
+        if run.statement is not None and run.relied_on
+    }
     explained = {LISTED_RUN_NOT_PACKAGED, PACKAGED_RUN_NOT_LISTED}
     without_a_statement = no_statement_reasons(population)
     with_problems = [
@@ -207,7 +213,7 @@ def _gaps(runs: Sequence[RunReading], population: PackagePopulation) -> dict[str
         "units_without_an_accepted_record": [
             {"run_id": run.packaged.run_id, "unit": unit}
             for run in runs
-            if run.statement is not None
+            if run.statement is not None and run.relied_on
             for unit in run.statement.statement.predicate.run.units
             if unit not in {subject.name for subject in run.statement.statement.subject}
         ],

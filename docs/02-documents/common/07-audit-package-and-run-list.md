@@ -89,30 +89,50 @@ A run list's payload, decoded and trimmed from
 
 ## Population table
 
-The population table is a CSV (comma-separated values) file with one row for each run and unit that an audit package
-and its run lists name. Its 45 columns hold codes, never display words, so a spreadsheet can filter them. The file starts
-with a UTF-8 byte order mark, ends every line with a carriage return and line feed, and quotes a field that holds a
-comma, a semicolon, a double quote or a line break, as RFC 4180 describes. A list cell is canonical JSON, such as `[]`.
-What a record says of itself fills its row only when the record was checked, did not fail a check, and was one the
-server could check; `record_id` is the record's own word for its id, kept as an identifier. On a self-attested or
-unchecked record, an approver's authority code comes from the record writer's copy of the reviewers the environment
-required. The table has a row for every run the package holds. Only the runs a run list names are taken from checked
-months, and the other months are named as not checked. The table travels with the period report, which carries the
-package id and the disclaimers.
+The population table is a CSV (comma-separated values) file. It has one row for each run and unit that an audit package
+and its run lists name. Its 47 columns hold codes, never display words, so you can filter them in a spreadsheet. The
+file starts with a UTF-8 byte order mark, ends every line with a carriage return and line feed, and quotes a field that
+holds a comma, a semicolon, a double quote or a line break, as RFC 4180 describes. A list cell is canonical JSON, such
+as `[]`.
+
+The first two columns, `package_id` and `package_statement_digest`, name the package and are the same on every row. A
+package issued again keeps its id, so only the statement digest tells the two issues apart.
+
+A run holds when its run statement verifies and its folder has no problem. Only the records of a run that holds are
+checked. In the rows of a run that does not hold:
+
+- The run's own columns, such as `activity`, `environment` and `ended_at`, come from the run list when a run list
+  names the run. Otherwise they are empty.
+- `accepted_stages` and the deploy columns are empty.
+- No record is checked, and `record_check` says why. The exception is a unit the run statement names that the package
+  holds no record for: its `record_check` is `accepted_not_in_package` or `no_record_accepted`, which is what the run
+  statement says, not why a record was not checked.
+- The run statement gives rows for its units only when the run's folder is named by the run of that statement. If the
+  folder is named by another run, you get rows only for the unit folders the package holds.
+
+What a record says of itself, such as its verdict, evidence status and approvals, fills its row only when the record
+was checked and has no problem. A record has a problem when it fails a check, its run statement does not hold for it,
+or Iltero Platform refused it or could not check it. `record_id` is filled for every record that could be read: it is
+the record's own word for its id, kept as an identifier. On a self-attested record, an approver's authority code comes
+from the record writer's copy of the reviewers the environment required.
+
+The table has a row for every run the package holds. It also has a row for every run a checked run list names as ended
+in the period that the package holds no folder for. A month whose run list was not checked is named as not checked.
+The table travels with the period report, which carries the package id and the disclaimers.
 
 The header and the one row of
 `src/iltero_schemas/vectors/audit_package_population_tables/the_sample_package_with_its_cited_files_given.csv`,
-trimmed: each `…` stands for the columns left out.
+trimmed: each `…` stands for the columns left out, or for the rest of a value.
 
 ```text
-run_id,held_in_package,run_list_listing,run_statement,…,unit,record_check,…,trust_level,trust_level_reason,…
-0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43,true,month_not_checked,verified,…,root,checked,…,policy_enforced,run_statement,…
+package_id,package_statement_digest,run_id,held_in_package,…,unit,record_check,…,trust_level,trust_level_reason,…
+6e0a1f52-…,sha256:f6d9cdd2…,0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43,true,…,root,checked,…,policy_enforced,run_statement,…
 ```
 
 The facts of a period report (the package's totals, the records counted, every gap found, and the exceptions used) are
 canonical JSON (RFC 8785, one fixed byte form for each JSON value). The counts are by verdict, evidence status, trust
-level and its reason, and cover only records that were checked and did not fail a check. Every other record and run is
-named in a gap.
+level and its reason. They cover only records that were checked and have no problem, in runs that hold. Every other
+record and run is named in a gap.
 
 ## Models and checks
 

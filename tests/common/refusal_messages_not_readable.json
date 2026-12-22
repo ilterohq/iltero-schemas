@@ -502,5 +502,12 @@
   "source": "StatementFinding(reason=note.reason, sentence=note.problem)",
   "count": 1,
   "reason": "The call in _findings builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "vectors/audit_package_population_inputs.py",
+  "function": "run_reading",
+  "source": "RUN_CHECK_DID_NOT_FINISH_PROBLEM",
+  "count": 1,
+  "reason": "The text is the sentence of RUN_CHECK_DID_NOT_FINISH_PROBLEM in audit_package/runs.py, which run_reading gives; the unfinished case of the population vectors holds it in full."
  }
 ]

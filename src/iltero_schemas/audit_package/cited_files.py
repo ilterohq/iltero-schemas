@@ -7,7 +7,8 @@ A reader may be given the files beside the package, keyed as a store keeps them 
 ``<run id>/<hex digest>``). ``cited_files`` gives the files the package holds or the reader was given that are not the
 files the record names, the files neither holds, and where each file it could check came from.
 A record is read with its integrity checks on (``CAR.model_validate`` without ``SKIP_INTEGRITY_CHECKS``), which keeps
-every path it cites inside its own unit's folder.
+every path it cites inside its own unit's folder. A record that fails them is read again with them skipped and its cited
+files are never opened: ``cited_files`` is called only on a record that holds its integrity checks.
 """
 
 from __future__ import annotations

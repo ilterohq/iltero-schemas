@@ -79,7 +79,10 @@ def test_a_property_the_words_do_not_give_is_refused() -> None:
 def test_the_audit_package_words_say_what_verifying_checks_and_what_it_does_not_show() -> None:
     words = DISPLAY_WORDS.audit_package
     assert "signed by a key trusted for audit packages" in words.checks.text
-    assert "A run or record is shown to hold only where its own lines report no problem." in words.checks.text
+    assert (
+        "A run or record holds only where its own lines report no problem and, for a record, its run holds."
+        in words.checks.text
+    )
     assert "its run statement names the package's server and organization" in words.checks.text
     assert any("is the server's word" in sentence.text for sentence in words.does_not_show)
     assert not any("name none" in sentence.text for sentence in words.does_not_show)
@@ -180,7 +183,7 @@ def test_the_period_report_names_its_placeholders_and_does_not_show_what_it_cann
     assert report.heading.placeholders == ["period_end", "period_start", "server"]
     assert report.summary.placeholders == ["records_in_package", "records_read", "runs"]
     assert report.exceptions_used.placeholders == ["count"] == report.project_exceptions_files.placeholders
-    assert len(report.does_not_show) == 5
+    assert len(report.does_not_show) == 6
     assert "never establishes compliance with a framework" in report.does_not_show[0].text
 
 

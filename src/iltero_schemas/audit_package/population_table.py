@@ -48,26 +48,34 @@ class PopulationRow:
     """One row of the population table. A field that is None is an empty cell: it does not apply to the row, or the
     package does not say. A list field that is empty says the list was kept and holds nothing.
 
-    The fields, in column order: the run's id; whether the package holds its folder; how the run lists list it
-    (``listed_with_an_end``, ``not_listed``, ``month_not_checked``); what became of its run statement (``verified``,
-    ``refused``, ``missing``, ``none_issued``, ``not_in_package``), the reason, and the statement's digest; the reasons
-    its folder does not hold; the run's activity, environment, whether the environment is production, when it opened
-    and ended, and how and why it ended; the unit; what became of the unit's record (``checked``, ``record_not_read``,
-    ``cited_files_not_held``, ``run_not_checked``, ``check_did_not_finish``, ``accepted_not_in_package``,
-    ``no_record_accepted``), its digest and id, and the stages at which the run statement accepted a record of the
-    unit; the trust level the verifier gave it, or ``not_assigned``, and the reason.
+    The fields, in column order: the package's id and the digest of its statement, the same on every row (a package
+    issued again keeps its id, so the id alone does not name it); the run's id; whether the package holds its folder;
+    how the run lists list it (``listed_with_an_end``, ``not_listed``, ``month_not_checked``); what became of its run
+    statement (``verified``, ``refused``, ``missing``, ``none_issued``, ``not_in_package``), the reason, and the
+    statement's digest; the reasons its folder does not hold; the run's activity, environment, whether the environment
+    is production, when it opened and ended, and how and why it ended; the unit; what became of the unit's record
+    (``checked``, ``record_not_read``, ``cited_files_not_held``, ``run_not_checked``, ``check_did_not_finish``,
+    ``accepted_not_in_package``, ``no_record_accepted``), its digest and id, and the stages at which the run statement
+    accepted a record of the unit; the trust level the verifier gave it, or ``not_assigned``, and the reason. A record
+    has a trust level only when the run it is in is relied on (``RunReading.relied_on``).
+
+    A run that is not relied on has a row for each unit folder the package holds. When its folder is named by the run
+    of its verified statement (``RunReading.statement_is_its_own``) it also has a row for each unit the statement names,
+    with ``accepted_not_in_package`` or ``no_record_accepted`` as that statement's fact, not the reason the record was
+    not checked. When its folder is named by another run, nothing of the statement gives a row.
 
     The next fields are what the record says of itself: its verdict, the reason for it and its evidence status; what it
     says of its approvals, how many distinct approvals there are, how many were independent, the accounts of the
-    independent approvers, the approvers, and the verifier's result for the approvers' identity; the outcome of the
-    commit review and the verifier's result for it; the served exceptions that covered a failed result; and the
-    digests of the project's exceptions files (empty when no stage ran scanners). They are filled only for a record the
-    reader read, checked and that had no problem; for any other record they are empty, and ``record_check`` and
-    ``trust_level`` say why. ``record_id`` is the record's own word for its id, kept as an identifier, so it is filled
-    for every record the reader could read, whatever the check gave. ``independent_approvals`` counts approvals, not
-    people; ``independent_approver_accounts`` counts each account once. An item of ``approvers`` is
-    ``<provider>:<id> <independence> <authority>`` for one approval; an id may hold spaces, so a reader splits an item
-    from the right, twice.
+    independent approvers, the approvers; the outcome of the commit review; the served exceptions that covered a failed
+    result; and the digests of the project's exceptions files (empty when no stage ran scanners). They are filled only
+    for a record the reader read and checked, and that had no problem; for any other record they are empty, and
+    ``record_check`` and ``trust_level`` say why. The verifier's results for the approvers' identity
+    (``approval_identity``) and for the commit review (``commit_review_check``) are not what the record says: they are
+    filled for every record that was checked, also one that had a problem. ``record_id`` is the record's own word for
+    its id, kept as an identifier, so it is filled for every record the reader could read, whatever the check gave.
+    ``independent_approvals`` counts approvals, not people; ``independent_approver_accounts`` counts each account once.
+    An item of ``approvers`` is ``<provider>:<id> <independence> <authority>`` for one approval; an id may hold spaces,
+    so a reader splits an item from the right, twice.
 
     The last fields say where the change could have been deployed from: the CI system, its instance, the repository and
     its id, the commit, the CI run, its attempt, the job, who started the attempt, and the window in which the change
@@ -75,6 +83,8 @@ class PopulationRow:
     is wide: the run statement signs no narrower time.
     """
 
+    package_id: str
+    package_statement_digest: str
     run_id: str
     held_in_package: bool
     run_list_listing: str
@@ -244,7 +254,7 @@ def _unit_columns(reading: RunReading, unit: str) -> dict[str, Any]:
     held = {each.unit: each for each in reading.records}.get(unit)
     if held is not None:
         return _record_columns(held)
-    if reading.statement is None or unit == "":
+    if reading.statement is None or not reading.statement_is_its_own or unit == "":
         return {}
     for subject in reading.statement.statement.subject:
         if subject.name == unit:
@@ -253,9 +263,14 @@ def _unit_columns(reading: RunReading, unit: str) -> dict[str, Any]:
 
 
 def _packaged_rows(
-    reading: RunReading, listed: Mapping[str, ListedRun], population: PackagePopulation, reasons: Mapping[str, str]
+    reading: RunReading,
+    listed: Mapping[str, ListedRun],
+    population: PackagePopulation,
+    reasons: Mapping[str, str],
+    package_columns: Mapping[str, str],
 ) -> list[PopulationRow]:
     statement = None if reading.statement is None else reading.statement.statement
+    relied_on = statement if reading.relied_on else None
     run_id = reading.packaged.run_id
     if statement is not None:
         status = "verified"
@@ -266,6 +281,7 @@ def _packaged_rows(
     else:
         status = "missing"
     run_columns: dict[str, Any] = {
+        **package_columns,
         "run_id": run_id,
         "held_in_package": True,
         "run_list_listing": _listing(run_id, listed, population),
@@ -274,26 +290,28 @@ def _packaged_rows(
         "run_statement_digest": None if reading.statement is None else reading.statement.digest,
         "run_problems": tuple(sorted({problem.reason for problem in reading.problems})),
     }
-    if statement is not None:
-        run_columns |= _run_columns_of_statement(statement)
+    if relied_on is not None:
+        run_columns |= _run_columns_of_statement(relied_on)
     elif run_id in listed:
         run_columns |= _run_columns_of_listed(listed[run_id])
-    units = {*reading.packaged.record_files, *([] if statement is None else statement.predicate.run.units)}
+    statement_units = statement.predicate.run.units if statement is not None and reading.statement_is_its_own else []
+    units = {*reading.packaged.record_files, *statement_units}
     return [
         _row(
             **run_columns,
             unit=unit,
             **_unit_columns(reading, unit),
-            accepted_stages=None if statement is None else accepted_stages(statement, unit),
-            **_deploy_columns(statement, unit),
+            accepted_stages=None if relied_on is None else accepted_stages(relied_on, unit),
+            **_deploy_columns(relied_on, unit),
         )
         for unit in sorted(units) or [""]
     ]
 
 
-def _listed_row(run: ListedRun) -> PopulationRow:
+def _listed_row(run: ListedRun, package_columns: Mapping[str, str]) -> PopulationRow:
     reason = None if run.end is None else run.end.no_statement_reason
     return _row(
+        **package_columns,
         run_id=run.run_id,
         held_in_package=False,
         run_list_listing="listed_with_an_end",
@@ -316,7 +334,8 @@ def population_rows(
     require_readings_of(package, runs)
     listed = {run.run_id: run for run in population.listed_ended_runs}
     reasons = no_statement_reasons(population)
-    rows = [row for reading in runs for row in _packaged_rows(reading, listed, population, reasons)]
+    package_columns = {"package_id": package.statement.predicate.package_id, "package_statement_digest": package.digest}
+    rows = [row for reading in runs for row in _packaged_rows(reading, listed, population, reasons, package_columns)]
     held = {reading.packaged.run_id for reading in runs}
-    rows += [_listed_row(run) for run in population.listed_ended_runs if run.run_id not in held]
+    rows += [_listed_row(run, package_columns) for run in population.listed_ended_runs if run.run_id not in held]
     return tuple(sorted(rows, key=lambda row: (row.run_id, row.unit)))

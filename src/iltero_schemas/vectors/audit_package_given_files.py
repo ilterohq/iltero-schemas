@@ -42,7 +42,7 @@ def case_result(case: Mapping[str, Any], signature_check: SignatureCheck) -> dic
     """What reading the package ``case["archive"]`` with the files given beside it gives: the problems of the cited
     files, those not held, where each held file came from, the files given that nothing in the run's store cites, the
     problems of the run as a reader reads it, and the trust level of the record with its run statement, or None when
-    a cited file is neither held nor given and the record is therefore not checked."""
+    a cited file is neither held nor given or the run has a problem, and the record is therefore not checked."""
     package, files = archive_files(case["archive"], case["trust_set"], signature_check)
     _, source = archive_files(case["given_from"], case["trust_set"], signature_check)
     (packaged,) = packaged_runs(package)
@@ -74,7 +74,8 @@ def case_result(case: Mapping[str, Any], signature_check: SignatureCheck) -> dic
         "given_not_cited": list(given_files_not_cited({RUN_ID: run_store_digests([car], statement)}, list(given))),
         "run_problems": sorted({problem.reason for problem in reading.problems}),
     }
-    # A cited file that is neither in the package nor given leaves the record unchecked: no report, no trust level.
+    # A cited file that is neither in the package nor given, or a problem of the run, leaves the record unchecked: no
+    # report, no trust level.
     if record.report is None:
         return result | {"trust_level": None}
     level = record.report.trust_level

@@ -183,6 +183,11 @@
           "title": "Digest",
           "type": "string"
         },
+        "listed_by_the_run_statement": {
+          "description": "True when a run statement that verified lists this record as one the server accepted (by the digest of the record it was packaged from, for a packaged record); false when it does not, and for every record when no statement verified.",
+          "title": "Listed By The Run Statement",
+          "type": "boolean"
+        },
         "under_verification": {
           "description": "True for the record this report is about, false for a record the verifier was given beside it.",
           "title": "Under Verification",
@@ -191,7 +196,8 @@
       },
       "required": [
         "digest",
-        "under_verification"
+        "under_verification",
+        "listed_by_the_run_statement"
       ],
       "title": "ComparedRecord",
       "type": "object"

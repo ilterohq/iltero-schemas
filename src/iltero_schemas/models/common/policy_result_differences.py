@@ -8,10 +8,10 @@ it, the policy's own reason and its observations. The observations are compared 
 
 A failure of the evaluator process (a timeout, running out of memory, a crash) depends on the machine. A record's
 evaluation that is an error for one of those is matched by a server answer only when the server's process ran beyond
-the limits the record names (``ServerOutcome.beyond_runner_limits``) and still finished: the evaluation could have
-failed for the program that ran it. Within those limits a server answer differs, and the record is refused, so the
-pipeline runs again. A pass, fail or unknown the record states is never matched by an answer that differs, whatever the
-limits.
+the limits the record names (``ServerOutcome.beyond_runner_limits``), finished, and answered ``pass`` or
+``not_applicable``: the evaluation could have failed for the program that ran it. An answer of ``fail`` or ``unknown``
+differs, whatever the limits, and the record is refused, so the pipeline runs again. Within the limits any server answer
+differs. A pass, fail or unknown the record states is never matched by an answer that differs, whatever the limits.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
 
 __all__ = [
+    "ANSWERS_THAT_MATCH_A_PROCESS_FAILURE",
     "DifferingField",
     "FIELDS",
     "PROCESS_FAILURE_REASONS",
@@ -42,6 +43,8 @@ __all__ = [
 
 # The errors a record states for a process that failed, which depend on the machine it ran on.
 PROCESS_FAILURE_REASONS = frozenset({"evaluator_timeout", "evaluator_memory_limit", "evaluator_crash"})
+# The server answers a record's process failure may match when the server ran beyond the record's limits.
+ANSWERS_THAT_MATCH_A_PROCESS_FAILURE = frozenset({"pass", "not_applicable"})
 DifferingField = Literal["status", "status_reason", "policy_reason", "observations"]
 FIELDS: tuple[DifferingField, ...] = get_args(DifferingField)
 
@@ -108,6 +111,7 @@ def policy_result_differences(car: CAR, outcomes: Sequence[ServerOutcome]) -> li
             and stated.status_reason in PROCESS_FAILURE_REASONS
             and isinstance(server.outcome, PolicyAnswer)
             and server.beyond_runner_limits
+            and server.outcome.status in ANSWERS_THAT_MATCH_A_PROCESS_FAILURE
         ):
             continue
         found += [

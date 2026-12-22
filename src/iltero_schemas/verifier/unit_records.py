@@ -282,6 +282,12 @@ def _counting(statement: RunClosePredicate | None, car: CAR) -> dict[Stage, str]
     }
 
 
+def _accepted(statement: RunClosePredicate | None, car: CAR) -> set[str]:
+    """The digests of the records the run statement lists as accepted at any stage of ``car``'s unit."""
+    units = [] if statement is None else [unit for unit in statement.units if unit.unit == car.unit]
+    return {accepted.digest for unit in units for stage in unit.stages for accepted in stage.accepted_records}
+
+
 def unit_records_finding(
     car: CAR,
     others: Sequence[CAR],
@@ -317,8 +323,14 @@ def unit_records_finding(
     named = None if unpackaged_paths is None else unpackaged_record_digest(car, unpackaged_paths)
     listed = [named if digest == mine and named is not None else digest for digest in digests]
     found = unit_records_problems(cars, _counting(statement, car), listed)
+    accepted = _accepted(statement, car)
     return UnitRecordsFinding(
-        compared=[ComparedRecord(digest=digest, under_verification=digest == mine) for digest in digests],
+        compared=[
+            ComparedRecord(
+                digest=digest, under_verification=digest == mine, listed_by_the_run_statement=each in accepted
+            )
+            for digest, each in zip(digests, listed, strict=True)
+        ],
         disagreements=[
             UnitRecordDisagreement(
                 reason=each.problem,

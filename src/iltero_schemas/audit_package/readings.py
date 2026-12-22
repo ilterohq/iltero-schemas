@@ -69,7 +69,8 @@ class RecordReading:
     def has_a_problem(self) -> str | None:
         """The trust level reason of the record when the reader checked it and the record failed a check or the server
         could not check it (``WITH_A_PROBLEM_REASONS``: its files do not hold together with its integrity, the server
-        refused it or could not check it, or its run statement does not hold for it), otherwise None. A record whose
+        refused it or could not check it, its run statement does not hold for it, or the records of its unit
+        disagree), otherwise None. A record whose
         runtime files were not given (``runtime_files_not_given``) has no problem here: it is counted, and the trust
         level reason in its count key shows why it holds less."""
         if self.report is None or self.report.trust_level.reason not in WITH_A_PROBLEM_REASONS:

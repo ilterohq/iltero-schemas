@@ -201,11 +201,13 @@
     "compared": [
       {
         "digest": "sha256:8f185ce0c80bc78d8ea3589a14ee664486068962382ece0a04cedb33812a5a93",
-        "under_verification": false
+        "under_verification": false,
+        "listed_by_the_run_statement": false
       },
       {
         "digest": "sha256:d55f603066ac97927ed8e2c7bbfbfb8fb4f3a09448b8ce49527fffb9d1fa6c33",
-        "under_verification": true
+        "under_verification": true,
+        "listed_by_the_run_statement": true
       }
     ],
     "disagreements": [

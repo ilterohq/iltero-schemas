@@ -52,10 +52,10 @@ Trimmed from
 | Field | Meaning |
 | --- | --- |
 | `record` | The record checked, by its universally unique identifier (UUID) and its digest. |
-| `trust_level` | `self_attested` when nothing signed backs the record; `policy_enforced` when a run statement signed by a trusted key lists the record as accepted and the record differs from it in nothing. |
+| `trust_level` | `self_attested` when nothing signed backs the record; `policy_enforced` when a run statement signed by a trusted key lists the record as accepted, the record differs from it in nothing, and the record disagrees with no other record of its unit and run that the statement lists. |
 | `trust_root` | The key that signed the run statement, and the trust file that lists it. |
 | `run_statement` | What reading the run statement found, or `null` when none was given. |
-| `unit_records` | What comparing the record with the other records of its unit and run found: the compared records by digest, and each place where a stage, a part of the change, the evidence register or a fixed part reads differently from the reference record of its stage; evidence entries count once for each record and reason, with the number affected and the first path. `null` when no other record of the unit and run was given. |
+| `unit_records` | What comparing the record with the other records of its unit and run found: the compared records by digest, and each place where a stage, a part of the change, the evidence register or a fixed part reads differently from the reference record of its stage; evidence entries count once for each record and reason, with the number affected and the first path. A disagreement the record is one side of makes it `self_attested` with the reason `records_of_the_unit_disagree`, unless its integrity failed or the run statement refuses it, did not check it, or does not hold for it; when a run statement verified, only a disagreement with a record the statement lists counts, and any other stays a finding. `null` when no other record of the unit and run was given. |
 | `properties` | One result per property: a `state` (such as `verified`, `failed`, `claimed_by_record` or `not_assessed`), a `reason` and a `detail`. |
 
 `deployment_coverage` is always `not_assessed`: one record cannot show a deployment that left no record.

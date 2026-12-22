@@ -456,19 +456,21 @@ def test_an_evaluation_run_under_no_memory_limit_does_not_state_that_it_ran_out_
         CAR.model_validate(document, context=_READER)
 
 
-def test_an_enforced_memory_limit_may_be_lower_than_the_contracts_but_not_higher_or_none() -> None:
+def test_an_enforced_memory_limit_is_between_the_minimum_and_the_contracts_and_names_a_kind() -> None:
     enforced = {"memory_limit.enforced": True, "memory_limit.kind": "rlimit_data"}
-    CAR.model_validate(
-        _tracked_run_with_limits(**enforced, **{"memory_limit.bytes": 256 * 1024 * 1024}), context=_READER
-    )
-    CAR.model_validate(
-        _tracked_run_with_limits(**enforced, **{"memory_limit.bytes": 512 * 1024 * 1024}), context=_READER
-    )
-    for bytes_named in (0, 512 * 1024 * 1024 + 1):
-        with pytest.raises(ValidationError, match="evaluates under the contract's evaluation limits"):
-            CAR.model_validate(
-                _tracked_run_with_limits(**enforced, **{"memory_limit.bytes": bytes_named}), context=_READER
-            )
+    for bytes_named in (128 * 1024 * 1024, 256 * 1024 * 1024, 512 * 1024 * 1024):
+        CAR.model_validate(_tracked_run_with_limits(**enforced, **{"memory_limit.bytes": bytes_named}), context=_READER)
+    with pytest.raises(ValidationError, match="evaluates under the contract's evaluation limits"):
+        CAR.model_validate(
+            _tracked_run_with_limits(**enforced, **{"memory_limit.bytes": 512 * 1024 * 1024 + 1}), context=_READER
+        )
+
+
+@pytest.mark.parametrize("bytes_named", [0, 1, 64 * 1024 * 1024, 128 * 1024 * 1024 - 1])
+def test_a_server_run_names_no_enforced_memory_limit_below_the_least_a_program_may_ask_for(bytes_named: int) -> None:
+    enforced = {"memory_limit.enforced": True, "memory_limit.kind": "rlimit_data", "memory_limit.bytes": bytes_named}
+    with pytest.raises(ValidationError, match="names an enforced memory limit of at least 128 MiB"):
+        CAR.model_validate(_tracked_run_with_limits(**enforced), context=_READER)
 
 
 TRACKED_SCANNED = "iac/tracked_run_scanned_with_the_served_mapping.json"

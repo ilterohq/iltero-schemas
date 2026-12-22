@@ -13,7 +13,7 @@ from tests.refusal_folders import folder_of
 from tests.refusal_resolver import Template, fixed_words, holds
 
 # What a case expects, by field: the text of a refusal, or the list of problems an integrity check finds.
-EXPECTED_FIELDS = {"message", "sentence", "problem", "problems", "detail"}
+EXPECTED_FIELDS = {"message", "sentence", "problem", "problems", "detail", "query"}
 # The fields of a case that hold what the case expects of a reader beside these.
 EXPECTED_CONTAINERS = ("expected", "refused")
 # The vector folders whose documents are themselves the expected output of a check.

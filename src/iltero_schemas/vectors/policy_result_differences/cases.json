@@ -4767,6 +4767,1074 @@
       "differences": []
     },
     {
+      "name": "a_runner_timeout_does_not_match_a_server_unknown_beyond_the_runners_limits",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "beyond_runner_limits": true,
+          "answer_set": {
+            "status": "unknown",
+            "policy_reason": "assert: unknown",
+            "observations": {}
+          }
+        }
+      ],
+      "decided_again": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
+      ],
+      "outcomes": [
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "approvals: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": true,
+                  "clause": "when",
+                  "expected": true,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "organization_scope.environment.production",
+                  "status": "true"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": null,
+                  "index": 1,
+                  "matched": null,
+                  "op": "exists",
+                  "path": "approvals",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": null,
+                  "index": 2,
+                  "matched": null,
+                  "op": "exists",
+                  "path": "approvals",
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "approvals",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": "true"
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "commit_review.outcome: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": "reviewed",
+                  "index": 0,
+                  "op": "equal",
+                  "path": "commit_review.outcome",
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "commit_review.outcome",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "apply_job_details.flow: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "when",
+                  "expected": "plan_and_apply_in_one_job",
+                  "index": 0,
+                  "op": "not_equal",
+                  "path": "apply_job_details.flow",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "when",
+                  "expected": true,
+                  "index": 1,
+                  "op": "equal",
+                  "path": "apply_job_details.approval_requirement.required",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": 0,
+                  "index": 2,
+                  "op": "equal",
+                  "path": "apply_job_timing.approvals_given_before_plan_stage_record_accepted",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": 1,
+                  "index": 3,
+                  "op": "greater_than_or_equal",
+                  "path": "apply_job_timing.approvals_given_after_plan_stage_record_accepted",
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "apply_job_details.flow",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": "unknown"
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "not_applicable",
+            "policy_reason": "when: false",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": {
+                    "count": 1,
+                    "type": "array"
+                  },
+                  "clause": "when",
+                  "expected": null,
+                  "index": 0,
+                  "matched": 0,
+                  "op": "exists",
+                  "path": "change.resources",
+                  "status": "false"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": null,
+                  "index": 1,
+                  "matched": null,
+                  "op": "exists",
+                  "path": "approvals",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": null,
+                  "index": 2,
+                  "matched": null,
+                  "op": "exists",
+                  "path": "approvals",
+                  "status": "unknown"
+                }
+              ],
+              "unknown": null,
+              "when": "false"
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "assert: unknown",
+            "observations": {}
+          },
+          "beyond_runner_limits": true
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "apply_job_details.flow: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "when",
+                  "expected": "plan_and_apply_in_one_job",
+                  "index": 0,
+                  "op": "not_equal",
+                  "path": "apply_job_details.flow",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.artifact_digest"
+                  },
+                  "index": 1,
+                  "op": "equal",
+                  "path": "apply_job_details.received_plan_file_digest",
+                  "resolved": null,
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "apply_job_details.flow",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": "unknown"
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "apply_job_details.flow: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "when",
+                  "expected": "plan_and_apply_in_one_job",
+                  "index": 0,
+                  "op": "not_equal",
+                  "path": "apply_job_details.flow",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.digest"
+                  },
+                  "index": 1,
+                  "op": "equal",
+                  "path": "apply_job_details.rendered_plan.digest",
+                  "resolved": "hmac-sha256:7d4be5becb78b465e3f0ee31e193a8550f71c9642539294eb87d9fae759d43c3",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.digest_version"
+                  },
+                  "index": 2,
+                  "op": "equal",
+                  "path": "apply_job_details.rendered_plan.digest_version",
+                  "resolved": "1",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.tool"
+                  },
+                  "index": 3,
+                  "op": "equal",
+                  "path": "apply_job_details.rendered_plan.tool",
+                  "resolved": "terraform",
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "apply_job_details.flow",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": "unknown"
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "apply_job_details.flow: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "when",
+                  "expected": "plan_and_apply_in_one_job",
+                  "index": 0,
+                  "op": "not_equal",
+                  "path": "apply_job_details.flow",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": 0,
+                  "index": 1,
+                  "op": "equal",
+                  "path": "replan_check.differences_count",
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "apply_job_details.flow",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": "unknown"
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "apply_job_timing.plan_age_seconds: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "apply_job_details.plan_age_limit.seconds"
+                  },
+                  "index": 0,
+                  "op": "less_than_or_equal",
+                  "path": "apply_job_timing.plan_age_seconds",
+                  "resolved": null,
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "apply_job_timing.plan_age_seconds",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "deployment",
+              "key": "sha256:715b868fc180dcacd304ac378f1e1f69749ba9bff3f7be63f7d4ca98ff293ce9"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": "hmac-sha256:7d4be5becb78b465e3f0ee31e193a8550f71c9642539294eb87d9fae759d43c3",
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.digest"
+                  },
+                  "index": 0,
+                  "op": "equal",
+                  "path": "deployment.plan.digest",
+                  "resolved": "hmac-sha256:7d4be5becb78b465e3f0ee31e193a8550f71c9642539294eb87d9fae759d43c3",
+                  "status": "true"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.artifact_digest"
+                  },
+                  "index": 1,
+                  "op": "equal",
+                  "path": "deployment.plan.artifact_digest",
+                  "resolved": null,
+                  "status": "true"
+                },
+                {
+                  "actual": "not_provided",
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.artifact_digest_source"
+                  },
+                  "index": 2,
+                  "op": "equal",
+                  "path": "deployment.plan.artifact_digest_source",
+                  "resolved": "not_provided",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "deployment",
+              "key": "sha256:715b868fc180dcacd304ac378f1e1f69749ba9bff3f7be63f7d4ca98ff293ce9"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": 0,
+                  "clause": "assert",
+                  "expected": 0,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "drift_check.differences_count",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        }
+      ],
+      "differences": [
+        {
+          "event_index": 5,
+          "field": "status_reason"
+        }
+      ]
+    },
+    {
+      "name": "a_runner_timeout_does_not_match_a_server_fail_beyond_the_runners_limits",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "beyond_runner_limits": true,
+          "answer_set": {
+            "status": "fail",
+            "policy_reason": "assert: false",
+            "observations": {}
+          }
+        }
+      ],
+      "decided_again": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "groups": [
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ],
+        [
+          4
+        ],
+        [
+          5
+        ],
+        [
+          6
+        ],
+        [
+          7
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ],
+        [
+          10
+        ],
+        [
+          11
+        ]
+      ],
+      "outcomes": [
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "approvals: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": true,
+                  "clause": "when",
+                  "expected": true,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "organization_scope.environment.production",
+                  "status": "true"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": null,
+                  "index": 1,
+                  "matched": null,
+                  "op": "exists",
+                  "path": "approvals",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": null,
+                  "index": 2,
+                  "matched": null,
+                  "op": "exists",
+                  "path": "approvals",
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "approvals",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": "true"
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "commit_review.outcome: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": "reviewed",
+                  "index": 0,
+                  "op": "equal",
+                  "path": "commit_review.outcome",
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "commit_review.outcome",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "apply_job_details.flow: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "when",
+                  "expected": "plan_and_apply_in_one_job",
+                  "index": 0,
+                  "op": "not_equal",
+                  "path": "apply_job_details.flow",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "when",
+                  "expected": true,
+                  "index": 1,
+                  "op": "equal",
+                  "path": "apply_job_details.approval_requirement.required",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": 0,
+                  "index": 2,
+                  "op": "equal",
+                  "path": "apply_job_timing.approvals_given_before_plan_stage_record_accepted",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": 1,
+                  "index": 3,
+                  "op": "greater_than_or_equal",
+                  "path": "apply_job_timing.approvals_given_after_plan_stage_record_accepted",
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "apply_job_details.flow",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": "unknown"
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "not_applicable",
+            "policy_reason": "when: false",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": {
+                    "count": 1,
+                    "type": "array"
+                  },
+                  "clause": "when",
+                  "expected": null,
+                  "index": 0,
+                  "matched": 0,
+                  "op": "exists",
+                  "path": "change.resources",
+                  "status": "false"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": null,
+                  "index": 1,
+                  "matched": null,
+                  "op": "exists",
+                  "path": "approvals",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": null,
+                  "index": 2,
+                  "matched": null,
+                  "op": "exists",
+                  "path": "approvals",
+                  "status": "unknown"
+                }
+              ],
+              "unknown": null,
+              "when": "false"
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "fail",
+            "policy_reason": "assert: false",
+            "observations": {}
+          },
+          "beyond_runner_limits": true
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "apply_job_details.flow: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "when",
+                  "expected": "plan_and_apply_in_one_job",
+                  "index": 0,
+                  "op": "not_equal",
+                  "path": "apply_job_details.flow",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.artifact_digest"
+                  },
+                  "index": 1,
+                  "op": "equal",
+                  "path": "apply_job_details.received_plan_file_digest",
+                  "resolved": null,
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "apply_job_details.flow",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": "unknown"
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "apply_job_details.flow: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "when",
+                  "expected": "plan_and_apply_in_one_job",
+                  "index": 0,
+                  "op": "not_equal",
+                  "path": "apply_job_details.flow",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.digest"
+                  },
+                  "index": 1,
+                  "op": "equal",
+                  "path": "apply_job_details.rendered_plan.digest",
+                  "resolved": "hmac-sha256:7d4be5becb78b465e3f0ee31e193a8550f71c9642539294eb87d9fae759d43c3",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.digest_version"
+                  },
+                  "index": 2,
+                  "op": "equal",
+                  "path": "apply_job_details.rendered_plan.digest_version",
+                  "resolved": "1",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.tool"
+                  },
+                  "index": 3,
+                  "op": "equal",
+                  "path": "apply_job_details.rendered_plan.tool",
+                  "resolved": "terraform",
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "apply_job_details.flow",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": "unknown"
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "apply_job_details.flow: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "when",
+                  "expected": "plan_and_apply_in_one_job",
+                  "index": 0,
+                  "op": "not_equal",
+                  "path": "apply_job_details.flow",
+                  "status": "unknown"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": 0,
+                  "index": 1,
+                  "op": "equal",
+                  "path": "replan_check.differences_count",
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "apply_job_details.flow",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": "unknown"
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "change",
+              "key": "sha256:194bff519ea09f4f8836189539170bd5d77ac84784ed99c68fc41b1a8e54b3d5"
+            },
+            "status": "unknown",
+            "policy_reason": "apply_job_timing.plan_age_seconds: not_supplied_by_the_server",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "apply_job_details.plan_age_limit.seconds"
+                  },
+                  "index": 0,
+                  "op": "less_than_or_equal",
+                  "path": "apply_job_timing.plan_age_seconds",
+                  "resolved": null,
+                  "status": "unknown"
+                }
+              ],
+              "unknown": {
+                "path": "apply_job_timing.plan_age_seconds",
+                "reason": "not_supplied_by_the_server"
+              },
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "deployment",
+              "key": "sha256:715b868fc180dcacd304ac378f1e1f69749ba9bff3f7be63f7d4ca98ff293ce9"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": "hmac-sha256:7d4be5becb78b465e3f0ee31e193a8550f71c9642539294eb87d9fae759d43c3",
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.digest"
+                  },
+                  "index": 0,
+                  "op": "equal",
+                  "path": "deployment.plan.digest",
+                  "resolved": "hmac-sha256:7d4be5becb78b465e3f0ee31e193a8550f71c9642539294eb87d9fae759d43c3",
+                  "status": "true"
+                },
+                {
+                  "actual": null,
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.artifact_digest"
+                  },
+                  "index": 1,
+                  "op": "equal",
+                  "path": "deployment.plan.artifact_digest",
+                  "resolved": null,
+                  "status": "true"
+                },
+                {
+                  "actual": "not_provided",
+                  "clause": "assert",
+                  "expected": {
+                    "ref": "plan.artifact_digest_source"
+                  },
+                  "index": 2,
+                  "op": "equal",
+                  "path": "deployment.plan.artifact_digest_source",
+                  "resolved": "not_provided",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        },
+        {
+          "answer": {
+            "subject": {
+              "kind": "deployment",
+              "key": "sha256:715b868fc180dcacd304ac378f1e1f69749ba9bff3f7be63f7d4ca98ff293ce9"
+            },
+            "status": "pass",
+            "policy_reason": "assert: true",
+            "observations": {
+              "predicates": [
+                {
+                  "actual": 0,
+                  "clause": "assert",
+                  "expected": 0,
+                  "index": 0,
+                  "op": "equal",
+                  "path": "drift_check.differences_count",
+                  "status": "true"
+                }
+              ],
+              "unknown": null,
+              "when": null
+            }
+          },
+          "beyond_runner_limits": false
+        }
+      ],
+      "differences": [
+        {
+          "event_index": 5,
+          "field": "status"
+        },
+        {
+          "event_index": 5,
+          "field": "status_reason"
+        },
+        {
+          "event_index": 5,
+          "field": "policy_reason"
+        },
+        {
+          "event_index": 5,
+          "field": "observations"
+        }
+      ]
+    },
+    {
       "name": "a_runner_timeout_matches_the_servers_own_timeout",
       "vector": "iac/tracked_run_post_verify.json",
       "record_set": {

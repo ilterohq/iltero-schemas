@@ -37,7 +37,8 @@ __all__ = [
 EVALUATOR_TIMEOUT_SECONDS: Final = 60.0
 EVALUATOR_MEMORY_BYTES: Final = 512 * 1024 * 1024
 # What a program may ask of the evaluator: the evaluator needs about 100 MiB to start, and its timeout is a whole number
-# of milliseconds. The longest timeout is ``models.common.event.MAX_TIMEOUT_SECONDS``.
+# of milliseconds. The longest timeout is ``models.common.event.MAX_TIMEOUT_SECONDS``. The minimum memory also bounds an
+# enforced memory limit a record of a run the server opened names (``models.common.provenance``).
 EVALUATOR_TIMEOUT_MIN_SECONDS: Final = 0.001
 EVALUATOR_MEMORY_MIN_BYTES: Final = 128 * 1024 * 1024
 # How many inputs one evaluator process is given. A failure of the process is the answer to every input it was given,

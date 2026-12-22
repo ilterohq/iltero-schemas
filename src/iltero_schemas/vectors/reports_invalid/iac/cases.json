@@ -1039,6 +1039,24 @@
       "/trust_level/reason": "run_opened_locally"
     },
     "remove": [],
-    "message": "a record's integrity could not be decided for want of its files only when"
+    "message": "a record's integrity could not be decided for want of its files only when its trust level reason is runtime_files_not_given, records_of_the_unit_disagree, or the run statement's own: refused_by_server, not_checked_by_the_server or run_statement_does_not_hold"
+  },
+  {
+    "name": "records_of_the_unit_disagree_reason_beside_records_that_agree",
+    "vector": "iac/verification_report_local_run_runtime_check.json",
+    "set": {
+      "/trust_level/reason": "records_of_the_unit_disagree"
+    },
+    "remove": [],
+    "message": "a record whose trust level reason is records_of_the_unit_disagree has records of its unit that disagree"
+  },
+  {
+    "name": "records_of_a_unit_that_disagree_beside_a_trust_level_reason_of_a_local_run",
+    "vector": "iac/verification_report_local_run_runtime_check_without_its_evaluation_files_with_a_record_that_differs.json",
+    "set": {
+      "/trust_level/reason": "run_opened_locally"
+    },
+    "remove": [],
+    "message": "records of a unit that disagree give a trust level whose reason says so"
   }
 ]

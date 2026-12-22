@@ -27,7 +27,9 @@ from iltero_schemas.vectors.vector_run_statement_cases import case_record
 # A record of a runtime check, which holds no evaluation of the policy engine to decide again.
 RUNTIME_CHECK = "iac/tracked_run_runtime_check.json"
 PAYLOAD_NOT_A_RUN_STATEMENT = "payload_not_a_run_statement"
-NOT_A_VALUE = "Input should be 'same_results', 'no_result_to_decide_again' or 'server_could_not_evaluate'"
+NOT_A_VALUE = (
+    "Input should be 'same_results', 'no_result_to_decide_again', 'server_could_not_evaluate' or 'not_decided_again'"
+)
 
 
 @dataclass(frozen=True)
@@ -127,6 +129,20 @@ def policy_results_cases(signed: Callable[..., dict[str, Any]]) -> PolicyCases:
             "statement_saying_a_record_holds_nothing_to_decide_again_that_holds_something",
             deployed,
             signed(_says("no_result_to_decide_again")),
+            "development",
+            differs(),
+        ),
+        (
+            "statement_saying_the_server_did_not_decide_again",
+            deployed,
+            signed(_says("not_decided_again")),
+            "development",
+            differs(),
+        ),
+        (
+            "statement_saying_the_server_did_not_decide_again_a_record_that_holds_none",
+            runtime_check,
+            signed(_says("not_decided_again"), runtime_check),
             "development",
             differs(),
         ),

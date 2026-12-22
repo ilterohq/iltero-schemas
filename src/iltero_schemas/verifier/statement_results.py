@@ -277,6 +277,12 @@ def policy_results_held(car: CAR, statement: RunStatement, record_digest: str) -
         return result("verified", "decided_again_by_the_server", _decided_again_detail(car))
     if entry == "server_could_not_evaluate":
         return result("claimed_by_record", "server_could_not_evaluate")
+    if entry == "not_decided_again":
+        return result(
+            "claimed_by_record",
+            "decided_by_the_pipeline",
+            "the run statement says the server did not decide this record's policy results again",
+        )
     detail = f"the run statement says the record holds no evaluation to decide again, and it holds {held}"
     return result("claimed_by_record", "entry_does_not_match_the_record", detail)
 

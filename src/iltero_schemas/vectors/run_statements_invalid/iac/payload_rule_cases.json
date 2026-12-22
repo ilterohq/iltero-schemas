@@ -1323,7 +1323,7 @@
     },
     "trust_set": "development",
     "refused": "payload_not_a_run_statement",
-    "payload_rule": "Input should be 'same_results', 'no_result_to_decide_again' or 'server_could_not_evaluate'"
+    "payload_rule": "Input should be 'same_results', 'no_result_to_decide_again', 'server_could_not_evaluate' or 'not_decided_again'"
   },
   {
     "name": "statement_with_a_stage_naming_no_run_starter",

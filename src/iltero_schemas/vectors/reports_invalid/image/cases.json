@@ -17,5 +17,14 @@
     },
     "remove": [],
     "message": "approval_identity is one of the results a verifier gives that property"
+  },
+  {
+    "name": "records_of_the_unit_disagree_beside_a_run_statement_listing_the_record_as_refused",
+    "vector": "image/verification_report_tracked_run_deploy_disagreeing_with_a_record_its_run_statement_lists.json",
+    "set": {
+      "/run_statement/listed_as": "refused"
+    },
+    "remove": [],
+    "message": "a record whose trust level reason is records_of_the_unit_disagree was given no run statement, or one that verified, lists the record as accepted and has no problem"
   }
 ]

@@ -59,6 +59,7 @@ __all__ = [
     "NO_STATEMENT_REASONS",
     "OperatorName",
     "PartNotCompared",
+    "RECORDS_OF_THE_UNIT_DISAGREE",
     "ReportedReplacement",
     "ReportedRunEnd",
     "RunStatementFindings",
@@ -74,6 +75,7 @@ __all__ = [
 ]
 
 TrustLevel = Literal["policy_enforced", "self_attested"]
+RECORDS_OF_THE_UNIT_DISAGREE = "records_of_the_unit_disagree"
 # The trust level a verifier assigns a record, each with its reason. run_statement: a run statement that verified lists
 # the record as one the server accepted (the record that counts, or an earlier copy, for the stages it holds), and the
 # record differs from it in nothing. run_opened_locally: the tool opened the run, so no server signs for it.
@@ -88,6 +90,14 @@ TrustLevel = Literal["policy_enforced", "self_attested"]
 # given, accepts the record, so the record is not verified. When the files not given are the only problem and the
 # statement does not accept the record, the reason is the statement's own (refused_by_server,
 # not_checked_by_the_server or run_statement_does_not_hold).
+# records_of_the_unit_disagree: the record disagrees with another record of its unit and run the verifier was given
+# (``unit_records`` lists where; ``UnitRecordsFinding.fails_the_record`` decides). When a run statement verified, only a
+# disagreement with a record the statement lists as accepted counts; with none, any disagreement the record is part of
+# counts. Any other disagreement stays a finding of the report. A reason that already
+# says the record itself does not hold wins: integrity_failed, then the run statement's own refused_by_server,
+# not_checked_by_the_server and run_statement_does_not_hold. Otherwise this reason replaces run_statement,
+# run_opened_locally, no_statement_given and runtime_files_not_given: a disagreement that was found is a problem the
+# report states, which a file not given only leaves undecided.
 TRUST_LEVEL_RESULTS: frozenset[tuple[TrustLevel, str]] = frozenset(
     {
         ("policy_enforced", "run_statement"),
@@ -98,6 +108,7 @@ TRUST_LEVEL_RESULTS: frozenset[tuple[TrustLevel, str]] = frozenset(
         ("self_attested", "run_statement_does_not_hold"),
         ("self_attested", "integrity_failed"),
         ("self_attested", "runtime_files_not_given"),
+        ("self_attested", RECORDS_OF_THE_UNIT_DISAGREE),
     }
 )
 # Long enough for a sentence about what a comparison found.
@@ -320,7 +331,13 @@ class RunStatementFindings(StrictModel):
 # The trust level reasons of a record read with no run statement, and those a statement with a problem may give.
 NO_STATEMENT_REASONS = frozenset({"run_opened_locally", "no_statement_given"})
 WITH_A_PROBLEM_REASONS = frozenset(
-    {"run_statement_does_not_hold", "refused_by_server", "not_checked_by_the_server", "integrity_failed"}
+    {
+        "run_statement_does_not_hold",
+        "refused_by_server",
+        "not_checked_by_the_server",
+        "integrity_failed",
+        RECORDS_OF_THE_UNIT_DISAGREE,
+    }
 )
 
 
@@ -329,14 +346,18 @@ def trust_level_problem(
     root: StatementTrustRoot | None,
     found: RunStatementFindings | None,
     results: Mapping[str, Result],
+    unit_disagrees: bool,
 ) -> str | None:
-    """Why the trust level, the trust root, the run statement's findings and the property ``results`` of one report
-    disagree, or None when they agree."""
+    """Why the trust level, the trust root, the run statement's findings, the property ``results`` and whether the
+    records of the unit disagree (``unit_records`` lists a disagreement) of one report conflict, or None when they
+    agree."""
     integrity = results["integrity"]
     reason = level.reason
     verified = found is not None and found.digest is not None
     problems = found is not None and bool(found.problems)
     policy_enforced = level.level == "policy_enforced"
+    disagree = reason == RECORDS_OF_THE_UNIT_DISAGREE
+    accepted_without_problem = verified and found is not None and found.listed_as in ACCEPTED_LISTINGS and not problems
     signed = [
         name for name, result in results.items() if result[0] == "verified" and result != BUNDLE_SIGNATURE_CHECKED
     ]
@@ -347,8 +368,21 @@ def trust_level_problem(
             f"a record whose trust level reason is {reason} was given no run statement",
         ),
         (
-            not problems or reason in WITH_A_PROBLEM_REASONS,
+            not problems or reason in WITH_A_PROBLEM_REASONS - {RECORDS_OF_THE_UNIT_DISAGREE},
             "a run statement with a problem gives a trust level whose reason says so",
+        ),
+        (
+            not unit_disagrees or reason in WITH_A_PROBLEM_REASONS,
+            "records of a unit that disagree give a trust level whose reason says so",
+        ),
+        (
+            not disagree or unit_disagrees,
+            "a record whose trust level reason is records_of_the_unit_disagree has records of its unit that disagree",
+        ),
+        (
+            not disagree or found is None or accepted_without_problem,
+            "a record whose trust level reason is records_of_the_unit_disagree was given no run statement, or one that "
+            "verified, lists the record as accepted and has no problem",
         ),
         (
             reason != "run_statement_does_not_hold" or problems,
@@ -372,19 +406,23 @@ def trust_level_problem(
             "a record's integrity failed on its files exactly when its trust level reason is integrity_failed",
         ),
         (
-            reason != "runtime_files_not_given"
-            or found is None
-            or (verified and found.listed_as in ACCEPTED_LISTINGS and not problems),
+            reason != "runtime_files_not_given" or found is None or accepted_without_problem,
             "a record whose trust level reason is runtime_files_not_given was given no run statement, or one that "
             "verified, lists the record as accepted and has no problem",
         ),
         (
             (reason == "runtime_files_not_given")
             or integrity != RUNTIME_FILES_NOT_GIVEN
-            or reason in ("refused_by_server", "not_checked_by_the_server", "run_statement_does_not_hold"),
+            or reason
+            in (
+                "refused_by_server",
+                "not_checked_by_the_server",
+                "run_statement_does_not_hold",
+                RECORDS_OF_THE_UNIT_DISAGREE,
+            ),
             "a record's integrity could not be decided for want of its files only when its trust level reason is "
-            "runtime_files_not_given, or the run statement's own: refused_by_server, not_checked_by_the_server or "
-            "run_statement_does_not_hold",
+            "runtime_files_not_given, records_of_the_unit_disagree, or the run statement's own: refused_by_server, "
+            "not_checked_by_the_server or run_statement_does_not_hold",
         ),
         (
             reason != "runtime_files_not_given" or integrity == RUNTIME_FILES_NOT_GIVEN,

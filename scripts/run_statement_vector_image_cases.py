@@ -14,8 +14,29 @@ from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.unknown_markers import UnknownReason
 from iltero_schemas.vectors.kept_files import kept_files_by_digest, kept_files_of_case
 from iltero_schemas.vectors.record_cases import case_document, valid_case
+from iltero_schemas.vectors.unit_record_cases import written_record
+from iltero_schemas.vectors.vector_accepted_records import stand_in_record
 from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.vectors.vector_run_statements import vector_run_statement_predicate
+from iltero_schemas.verifier.unit_records import record_digest_of
+
+# The earlier record, written after the pre-deploy stage, that the statement of the unit records vectors lists and the
+# deploy record disagrees with: it names another project directory.
+EARLIER_RECORD_THAT_DIFFERS = {
+    "vector": IMAGE,
+    "last_stage": "pre_deploy",
+    "set": {"/subject/project_directory": "another/directory"},
+}
+
+
+def _lists_the_earlier_record_that_differs(predicate: dict[str, Any], _subjects: list[dict[str, Any]]) -> None:
+    """The statement lists ``EARLIER_RECORD_THAT_DIFFERS`` as a record it accepted at the pre-deploy stage."""
+    listed = stand_in_record(
+        record_digest_of(written_record(EARLIER_RECORD_THAT_DIFFERS)),
+        counts=False,
+        decided_again="no_result_to_decide_again",
+    )
+    predicate["units"][0]["stages"][0]["accepted_records"].append(listed)
 
 
 def image_valid_cases(signer: Signer) -> list[Case]:
@@ -37,6 +58,13 @@ def image_valid_cases(signer: Signer) -> list[Case]:
             image,
             signer.envelope(payload_of(image)),
             "development_key_retired",
+            differs(),
+        ),
+        (
+            "statement_listing_an_earlier_record_the_deploy_record_disagrees_with",
+            image,
+            signer.envelope(payload_of(image, _lists_the_earlier_record_that_differs)),
+            "development",
             differs(),
         ),
         (

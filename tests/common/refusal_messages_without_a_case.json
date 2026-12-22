@@ -1996,10 +1996,6 @@
   "folder": "reports_invalid/iac"
  },
  {
-  "message": "models/common/report_trust.py: a record's integrity could not be decided for want of its files only when its trust level reason is runtime_files_not_given, or the run statement's own: refused_by_server, not_checked_by_the_server or run_statement_does_not_hold",
-  "folder": "reports_invalid/iac"
- },
- {
   "message": "models/common/report_trust.py: a record's integrity failed on its files exactly when its trust level reason is integrity_failed",
   "folder": "reports_invalid/iac"
  },

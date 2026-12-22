@@ -919,6 +919,10 @@
         "runtime_files_not_given": {
           "text": "A runtime check's file the record lists is not given, so the record is not verified, even when a run statement accepts it; a file not given may be one that would have shown a problem.",
           "placeholders": []
+        },
+        "records_of_the_unit_disagree": {
+          "text": "Another record of this unit and run that was given holds part of this record differently; the disagreements listed say where. The record is treated as having a problem, even when a run statement accepts it, and this does not say which record is right.",
+          "placeholders": []
         }
       }
     }
@@ -2560,7 +2564,7 @@
           "state": "claimed_by_record",
           "reason": "decided_by_the_pipeline",
           "sentence": {
-            "text": "The record holds evaluations of the policy engine, and only the pipeline says they gave the results the record states: no run statement says the server decided them again.",
+            "text": "The record holds evaluations of the policy engine, and only the pipeline says they gave the results the record states: no run statement relied on for this record says the server decided them again.",
             "placeholders": []
           }
         },

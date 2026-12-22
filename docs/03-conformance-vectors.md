@@ -60,7 +60,7 @@ The table lists every folder.
 | `kept_sent_documents/` | Records with an edited document their stage sent, and the problems to report. |
 | `local_exceptions_invalid/` | Local exceptions that a program must refuse, with the message. |
 | `numbered_files/` | Evaluations cut into numbered files, the lists of those files, and the problems to report. |
-| `opa/` | The built-in functions of the pinned Open Policy Agent that a compiled policy must not call. |
+| `opa/` | The built-in functions a compiled policy must not call, and how the pinned Open Policy Agent is called. |
 | `opa_output/` | Printed Open Policy Agent output, and the answers a program must read from it. |
 | `policy_result_differences/` | Records with policy results decided again, and the differences a program must find. |
 | `raw_plans/` | Raw Terraform plans, and the record whose plan digest each must reproduce. |

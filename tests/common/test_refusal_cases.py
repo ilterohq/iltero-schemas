@@ -23,7 +23,7 @@ from tests.refusal_vector_texts import CROSS_FOLDER_WORDS, held_in_full, vector_
 LISTS = Path(__file__).parent
 # How many messages the list of messages without a case holds. It only goes down: a message that gets a case is
 # deleted from the list, from its frozen copy, and this number goes down in the same change.
-FROZEN_ENTRIES = 1673
+FROZEN_ENTRIES = 1672
 # How many messages the list of not reachable messages holds. A new entry is a reviewed change to this number.
 FROZEN_NOT_REACHABLE_ENTRIES = 211
 NEW_FOLDER = "new: "

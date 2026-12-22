@@ -140,6 +140,48 @@
       ]
     },
     {
+      "name": "a_runner_timeout_does_not_match_a_server_unknown_beyond_the_runners_limits",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "beyond_runner_limits": true,
+          "answer_set": {
+            "status": "unknown",
+            "policy_reason": "assert: unknown",
+            "observations": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "a_runner_timeout_does_not_match_a_server_fail_beyond_the_runners_limits",
+      "vector": "iac/tracked_run_post_verify.json",
+      "record_set": {
+        "/events/5/evaluation/status": "error",
+        "/events/5/evaluation/status_reason": "evaluator_timeout",
+        "/events/5/evaluation/policy_reason": null,
+        "/events/5/evaluation/observations": null
+      },
+      "changes": [
+        {
+          "position": 4,
+          "beyond_runner_limits": true,
+          "answer_set": {
+            "status": "fail",
+            "policy_reason": "assert: false",
+            "observations": {}
+          }
+        }
+      ]
+    },
+    {
       "name": "a_runner_timeout_matches_the_servers_own_timeout",
       "vector": "iac/tracked_run_post_verify.json",
       "record_set": {

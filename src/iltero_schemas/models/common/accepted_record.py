@@ -16,7 +16,11 @@ __all__ = ["AcceptedRecord", "PolicyResultsDecidedAgain"]
 # record, whose parts only the pipeline vouches for are named in the report).
 # ``no_result_to_decide_again``: the record holds no such evaluation. ``server_could_not_evaluate``: a fault of the
 # server that does not depend on the record left an evaluation undecided, and it found no difference in the others.
-PolicyResultsDecidedAgain = Literal["same_results", "no_result_to_decide_again", "server_could_not_evaluate"]
+# ``not_decided_again``: the server did not decide the record's policy results again; only the pipeline vouches for
+# them.
+PolicyResultsDecidedAgain = Literal[
+    "same_results", "no_result_to_decide_again", "server_could_not_evaluate", "not_decided_again"
+]
 
 
 class AcceptedRecord(StrictModel):
@@ -33,4 +37,5 @@ class AcceptedRecord(StrictModel):
     policy_results_decided_again: PolicyResultsDecidedAgain
     """What the server found when it decided the record's policy results again: ``same_results``;
     ``no_result_to_decide_again``, the record holds no result it decides again; or ``server_could_not_evaluate``, a
-    server fault left a result undecided and the others did not differ."""
+    server fault left a result undecided and the others did not differ; or ``not_decided_again``, the server did not
+    decide the record's policy results again."""

@@ -1,0 +1,264 @@
+[
+  {
+    "name": "the_query_of_an_assertion",
+    "kind": "query",
+    "assertion_id": "ILT.COMMON.RUN.UNIT.CHECK",
+    "expected": {
+      "query": "[[i, r] | some i, c in input.contexts; r := data.iltero.assertions[\"ILT.COMMON.RUN.UNIT.CHECK\"].evaluate with input as c]"
+    }
+  },
+  {
+    "name": "the_timeout_in_whole_milliseconds",
+    "kind": "timeout_argument",
+    "timeout_seconds": 2.5,
+    "expected": {
+      "argument": "2500ms"
+    }
+  },
+  {
+    "name": "the_command_line_of_one_group",
+    "kind": "command_line",
+    "call": {
+      "binary": "/bin/opa",
+      "capabilities_file": "caps.json",
+      "module_file": "a.rego",
+      "input_file": "a.input.json",
+      "timeout_seconds": 60.0,
+      "query": "[[i, r] | some i, c in input.contexts; r := data.iltero.assertions[\"ILT.COMMON.RUN.UNIT.CHECK\"].evaluate with input as c]"
+    },
+    "expected": {
+      "arguments": [
+        "/bin/opa",
+        "eval",
+        "--capabilities",
+        "caps.json",
+        "--data",
+        "a.rego",
+        "--input",
+        "a.input.json",
+        "--format",
+        "json",
+        "--strict-builtin-errors",
+        "--fail",
+        "--timeout",
+        "60000ms",
+        "[[i, r] | some i, c in input.contexts; r := data.iltero.assertions[\"ILT.COMMON.RUN.UNIT.CHECK\"].evaluate with input as c]"
+      ]
+    }
+  },
+  {
+    "name": "the_input_bytes_of_a_group_with_a_non_ascii_character",
+    "kind": "input_bytes",
+    "contexts": [
+      {
+        "name": "Zoë",
+        "count": 1
+      },
+      {
+        "b": [
+          1,
+          2.5,
+          "é"
+        ]
+      }
+    ],
+    "expected": {
+      "bytes": "{\"contexts\": [{\"name\": \"Zo\\u00eb\", \"count\": 1}, {\"b\": [1, 2.5, \"\\u00e9\"]}]}"
+    }
+  },
+  {
+    "name": "a_timeout_below_what_a_program_may_ask_for",
+    "kind": "timeout_argument_refused",
+    "timeout_seconds": 0.0,
+    "expected": {
+      "message": "an evaluator timeout is a number of seconds from 0.001 to 3600.0"
+    }
+  },
+  {
+    "name": "a_process_that_finished_well",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": 0,
+      "ending_signal": null,
+      "standard_error": "",
+      "standard_output": "",
+      "timed_out": false,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": false
+    },
+    "expected": null
+  },
+  {
+    "name": "a_process_that_printed_past_its_cap_and_timed_out",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": 2,
+      "ending_signal": null,
+      "standard_error": "",
+      "standard_output": "",
+      "timed_out": true,
+      "printed_past_the_cap": true,
+      "output_cap_bytes": 7,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": false
+    },
+    "expected": {
+      "reason": "output_overflow",
+      "detail": "printed more than 7 bytes"
+    }
+  },
+  {
+    "name": "a_process_that_timed_out",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": 2,
+      "ending_signal": null,
+      "standard_error": "",
+      "standard_output": "",
+      "timed_out": true,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 2.5,
+      "memory_limit_applied": false
+    },
+    "expected": {
+      "reason": "evaluator_timeout",
+      "detail": "no answer within 2.5s"
+    }
+  },
+  {
+    "name": "a_process_that_ran_out_of_memory_under_a_limit",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": 2,
+      "ending_signal": null,
+      "standard_error": "fatal error: runtime: out of memory",
+      "standard_output": "",
+      "timed_out": false,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": true
+    },
+    "expected": {
+      "reason": "evaluator_memory_limit",
+      "detail": "the evaluator ran out of memory under the limit"
+    }
+  },
+  {
+    "name": "a_process_that_ran_out_of_memory_with_no_limit",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": 2,
+      "ending_signal": null,
+      "standard_error": "fatal error: runtime: out of memory",
+      "standard_output": "",
+      "timed_out": false,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": false
+    },
+    "expected": {
+      "reason": "evaluator_crash",
+      "detail": "the evaluator failed (exit code 2): fatal error: runtime: out of memory"
+    }
+  },
+  {
+    "name": "a_process_that_reported_the_evaluators_timeout",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": 2,
+      "ending_signal": null,
+      "standard_error": "",
+      "standard_output": "{\"errors\": [{\"code\": \"eval_cancel_error\", \"message\": \"caller cancelled query execution\"}]}",
+      "timed_out": false,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": false
+    },
+    "expected": {
+      "reason": "evaluator_timeout",
+      "detail": "the evaluator reported a timeout"
+    }
+  },
+  {
+    "name": "a_process_whose_builtin_failed",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": 2,
+      "ending_signal": null,
+      "standard_error": "",
+      "standard_output": "{\"errors\": [{\"code\": \"eval_builtin_error\", \"message\": \"http.send: the secret value\"}]}",
+      "timed_out": false,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": false
+    },
+    "expected": {
+      "reason": "evaluator_crash",
+      "detail": "the evaluator failed (exit code 2): eval_builtin_error: http.send"
+    }
+  },
+  {
+    "name": "a_process_ended_by_a_signal",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": -9,
+      "ending_signal": 9,
+      "standard_error": "first line\nsecond",
+      "standard_output": "",
+      "timed_out": false,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": false
+    },
+    "expected": {
+      "reason": "evaluator_crash",
+      "detail": "the evaluator failed (signal 9): first line"
+    }
+  },
+  {
+    "name": "a_process_that_printed_nothing",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": 2,
+      "ending_signal": null,
+      "standard_error": "",
+      "standard_output": "",
+      "timed_out": false,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": false
+    },
+    "expected": {
+      "reason": "evaluator_crash",
+      "detail": "the evaluator failed (exit code 2): no output"
+    }
+  },
+  {
+    "name": "a_process_with_a_structured_error_holding_a_control_character",
+    "kind": "process_failure",
+    "process": {
+      "exit_code": 2,
+      "ending_signal": null,
+      "standard_error": "",
+      "standard_output": "{\"errors\": [{\"code\": \"rego_type_error\", \"message\": \"bad\\u0001 thing\"}]}",
+      "timed_out": false,
+      "printed_past_the_cap": false,
+      "output_cap_bytes": 1000,
+      "timeout_seconds": 60.0,
+      "memory_limit_applied": false
+    },
+    "expected": {
+      "reason": "evaluator_crash",
+      "detail": "the evaluator failed (exit code 2): rego_type_error: bad? thing"
+    }
+  }
+]

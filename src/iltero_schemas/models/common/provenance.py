@@ -33,6 +33,7 @@ from iltero_schemas.opa.limits import (
     ANSWER_BUDGET_BYTES,
     EVALUATIONS_PER_PROCESS,
     EVALUATOR_MEMORY_BYTES,
+    EVALUATOR_MEMORY_MIN_BYTES,
     EVALUATOR_TIMEOUT_SECONDS,
     NO_MEMORY_LIMIT_KIND,
 )
@@ -47,6 +48,7 @@ __all__ = [
     "OPA_EVALUATION_NAMES_ITS_INPUT",
     "OPA_EVALUATION_STATES_WHAT_THE_ENGINE_GIVES",
     "SERVER_RUN_EVALUATION_LIMITS",
+    "SERVER_RUN_MEMORY_LIMIT_BELOW_THE_MINIMUM",
     "SERVER_RUN_SOURCE_REPOSITORY",
     "SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE",
     "check_provenance",
@@ -63,13 +65,19 @@ SERVER_RUN_SOURCE_REPOSITORY = "a record of a run the server opened names the re
 
 # Why a record of a run the server opened is refused when an evaluation names other limits than the contract's.
 SERVER_RUN_EVALUATION_LIMITS = "a record of a run the server opened evaluates under the contract's evaluation limits"
+# Why a record of a run the server opened is refused when an evaluation names an enforced memory limit below the least a
+# program may ask for.
+SERVER_RUN_MEMORY_LIMIT_BELOW_THE_MINIMUM = (
+    "a record of a run the server opened names an enforced memory limit of at least "
+    f"{EVALUATOR_MEMORY_MIN_BYTES // (1024 * 1024)} MiB"
+)
 
 
 def _check_evaluation_limits(car: CAR) -> None:
     """Raise ``ValueError`` unless every OPA evaluation names the contract's limits (``opa.limits``): its timeout, its
     answer budget and its inputs for each process exactly. Its memory limit is of kind ``none`` exactly when it is not
-    enforced, and then names ``EVALUATOR_MEMORY_BYTES``; an enforced one names at most that, and more than none, since
-    a process's own limit may be lower."""
+    enforced, and then names ``EVALUATOR_MEMORY_BYTES``; an enforced one names a kind and at most that, since a host may
+    cap memory lower, but never less than ``EVALUATOR_MEMORY_MIN_BYTES``, the least a program may ask for."""
     for event in car.events_if_listed:
         evaluator = event.provenance.evaluator
         if not isinstance(evaluator, OpaEvaluator):
@@ -80,11 +88,13 @@ def _check_evaluation_limits(car: CAR) -> None:
         bytes_named = memory.bytes
         if memory.enforced:
             memory_holds = memory.kind != NO_MEMORY_LIMIT_KIND and bytes_named is not None
-            memory_holds = memory_holds and 0 < (bytes_named or 0) <= EVALUATOR_MEMORY_BYTES
+            memory_holds = memory_holds and (bytes_named or 0) <= EVALUATOR_MEMORY_BYTES
         else:
             memory_holds = memory.kind == NO_MEMORY_LIMIT_KIND and bytes_named == EVALUATOR_MEMORY_BYTES
         if named != held or not memory_holds:
             raise ValueError(SERVER_RUN_EVALUATION_LIMITS)
+        if memory.enforced and (bytes_named or 0) < EVALUATOR_MEMORY_MIN_BYTES:
+            raise ValueError(SERVER_RUN_MEMORY_LIMIT_BELOW_THE_MINIMUM)
 
 
 # Why a record of a run the server opened is refused when an evaluation the policy engine ran names no input, states a

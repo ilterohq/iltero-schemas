@@ -19880,6 +19880,17 @@
     "message": "evaluates under the contract's evaluation limits"
   },
   {
+    "name": "record_of_a_run_the_server_opened_whose_enforced_memory_limit_is_below_the_minimum",
+    "vector": "iac/tracked_run_deployed.json",
+    "set": {
+      "/events/1/provenance/evaluator/limits/memory_limit/bytes": 67108864,
+      "/events/1/provenance/evaluator/limits/memory_limit/enforced": true,
+      "/events/1/provenance/evaluator/limits/memory_limit/kind": "rlimit_data"
+    },
+    "remove": [],
+    "message": "a record of a run the server opened names an enforced memory limit of at least 128 MiB"
+  },
+  {
     "name": "record_of_a_run_the_server_opened_whose_error_names_no_input",
     "vector": "iac/tracked_run_deployed.json",
     "set": {

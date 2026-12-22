@@ -232,7 +232,14 @@ class _Listed:
 
     def __init__(self, unit: str, stage: str, digest: str) -> None:
         self.units = [
-            type("Unit", (), {"unit": unit, "stages": [type("Stage", (), {"stage": stage, "counting_record": digest})]})
+            type(
+                "Unit",
+                (),
+                {
+                    "unit": unit,
+                    "stages": [type("Stage", (), {"stage": stage, "counting_record": digest, "accepted_records": []})],
+                },
+            )
         ]
 
 

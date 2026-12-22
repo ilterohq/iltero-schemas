@@ -215,7 +215,14 @@ class VerificationReport(StrictModel):
             for name, result in results.items():
                 if result not in PROPERTY_RESULTS[name]:
                     raise ValueError(f"{name} is one of the results a verifier gives that property")
-        problem = trust_level_problem(self.trust_level, self.trust_root, self.run_statement, results)
+        verified = self.run_statement is not None and self.run_statement.digest is not None
+        problem = trust_level_problem(
+            self.trust_level,
+            self.trust_root,
+            self.run_statement,
+            results,
+            self.unit_records is not None and self.unit_records.fails_the_record(verified),
+        )
         if problem is not None:
             raise ValueError(problem)
         return self

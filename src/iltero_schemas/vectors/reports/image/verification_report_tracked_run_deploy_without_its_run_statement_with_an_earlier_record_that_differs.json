@@ -1,0 +1,159 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
+    "digest": "sha256:d55f603066ac97927ed8e2c7bbfbfb8fb4f3a09448b8ce49527fffb9d1fa6c33"
+  },
+  "trust_level": {
+    "level": "self_attested",
+    "reason": "records_of_the_unit_disagree"
+  },
+  "trust_root": null,
+  "run_statement": null,
+  "stage_trust_data_digests": {
+    "post_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "post_verify": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "pre_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "properties": {
+    "integrity": {
+      "state": "claimed_by_record",
+      "reason": "file_digests",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "not_assessed",
+      "reason": "ci_job_held_by_server",
+      "detail": null
+    },
+    "approval_identity": {
+      "state": "claimed_by_record",
+      "reason": "approvals_listed",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "verified",
+      "reason": "bundle_signature_checked",
+      "detail": "the pre_deploy, post_deploy and post_verify stages' bundles are signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+    },
+    "bundle_used": {
+      "state": "claimed_by_record",
+      "reason": "server_bundle_named",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "claimed_by_record",
+      "reason": "expected_stages",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "claimed_by_record",
+      "reason": "reported_by_pipeline",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "claimed_by_record",
+      "reason": "served_exceptions_not_relied_on",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "claimed_by_record",
+      "reason": "reviewed",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "not_performed",
+      "reason": "runner_clock",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "claimed_by_record",
+      "reason": "pinned_binary_named",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "not_assessed",
+      "reason": "no_scanner_report",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "claimed_by_record",
+      "reason": "decided_by_the_pipeline",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    }
+  },
+  "unit_records": {
+    "compared": [
+      {
+        "digest": "sha256:ca5fdc6169b4bb5cd34c8277d124e102e9847b65dab29a60cb0de3870d101ccf",
+        "under_verification": false,
+        "listed_by_the_run_statement": false
+      },
+      {
+        "digest": "sha256:d55f603066ac97927ed8e2c7bbfbfb8fb4f3a09448b8ce49527fffb9d1fa6c33",
+        "under_verification": true,
+        "listed_by_the_run_statement": false
+      }
+    ],
+    "disagreements": [
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:d55f603066ac97927ed8e2c7bbfbfb8fb4f3a09448b8ce49527fffb9d1fa6c33",
+        "reference": "sha256:ca5fdc6169b4bb5cd34c8277d124e102e9847b65dab29a60cb0de3870d101ccf",
+        "affected": 1,
+        "reference_counts": false,
+        "sentence": "Records sha256:d55f603066ac97927ed8e2c7bbfbfb8fb4f3a09448b8ce49527fffb9d1fa6c33 and sha256:ca5fdc6169b4bb5cd34c8277d124e102e9847b65dab29a60cb0de3870d101ccf hold the pre_deploy stage differently."
+      }
+    ]
+  }
+}

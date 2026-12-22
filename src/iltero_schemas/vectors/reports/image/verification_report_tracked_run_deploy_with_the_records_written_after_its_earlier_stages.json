@@ -201,15 +201,18 @@
     "compared": [
       {
         "digest": "sha256:2799f0a406051ca606bcbf76e17f656c4b444c2c93bd7e451031b2e48a26902b",
-        "under_verification": false
+        "under_verification": false,
+        "listed_by_the_run_statement": false
       },
       {
         "digest": "sha256:81dd8f24473575e23746301b259a217342cfd5c501a109941a38c6d250959d0c",
-        "under_verification": false
+        "under_verification": false,
+        "listed_by_the_run_statement": false
       },
       {
         "digest": "sha256:d55f603066ac97927ed8e2c7bbfbfb8fb4f3a09448b8ce49527fffb9d1fa6c33",
-        "under_verification": true
+        "under_verification": true,
+        "listed_by_the_run_statement": true
       }
     ],
     "disagreements": []

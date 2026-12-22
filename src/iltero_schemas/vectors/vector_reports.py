@@ -68,6 +68,8 @@ RUN_STATEMENT_CASE_FILES = (
 )
 # The not-reviewed commit's record: a run the server opened whose pre-deploy stage kept a commit not reviewed.
 NOT_REVIEWED_CASE = "iac_record_of_a_run_the_server_opened_keeping_its_commit_review_without_a_commit_review_check"
+# What an other record of a unit sets to disagree with the record under verification.
+_OTHER_DIR = {"/subject/project_directory": "another/directory"}
 # The record of a runtime check whose unit has an applied identities document older than the unit's latest apply.
 _OLDER = "applied_identities_older_than_the_latest_apply"
 # Each report of ``vectors/reports``, by its path from that folder, and its source.
@@ -137,6 +139,14 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
     "iac/verification_report_run_statement_saying_the_record_holds_nothing_to_decide_again.json": {
         "record": {
             "run_statement_case": "iac/statement_saying_a_record_holds_nothing_to_decide_again_that_holds_something"
+        }
+    },
+    "iac/verification_report_run_statement_saying_the_server_did_not_decide_again.json": {
+        "record": {"run_statement_case": "iac/statement_saying_the_server_did_not_decide_again"}
+    },
+    "iac/verification_report_runtime_check_statement_not_deciding_again_a_record_that_holds_none.json": {
+        "record": {
+            "run_statement_case": "iac/statement_saying_the_server_did_not_decide_again_a_record_that_holds_none"
         }
     },
     "iac/verification_report_runtime_check_statement_saying_the_server_decided_again_a_record_that_holds_none.json": {
@@ -218,6 +228,16 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
         "record": {"vector": "iac/local_run_runtime_check.json"},
         "run_statement": {"vector": "iac/tracked_run_runtime_check.json"},
         "without_evaluation_files": True,
+    },
+    "iac/verification_report_local_run_runtime_check_without_its_evaluation_files_with_a_record_that_differs.json": {
+        "record": {"vector": "iac/local_run_runtime_check.json"},
+        "without_evaluation_files": True,
+        "other_records": [{"vector": "iac/local_run_runtime_check.json", "last_stage": "plan", "set": _OTHER_DIR}],
+    },
+    "iac/verification_report_run_statement_that_does_not_hold_with_a_record_that_differs.json": {
+        "record": {"vector": "iac/local_run_runtime_check.json"},
+        "run_statement": {"vector": "iac/tracked_run_runtime_check.json"},
+        "other_records": [{"vector": "iac/local_run_runtime_check.json", "last_stage": "plan", "set": _OTHER_DIR}],
     },
     "iac/verification_report_tracked_run_runtime_check_without_its_resolution_files_with_its_run_statement.json": {
         "record": {"vector": "iac/tracked_run_runtime_check.json"},
@@ -337,6 +357,28 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
             },
         ],
     },
+    "image/verification_report_local_run_deploy_with_an_earlier_record_whose_project_directory_differs.json": {
+        "record": {"vector": "image/local_run_deploy_rolled_out.json"},
+        "other_records": [
+            {"vector": "image/local_run_deploy_rolled_out.json", "last_stage": "pre_deploy", "set": _OTHER_DIR}
+        ],
+    },
+    "image/verification_report_tracked_run_deploy_without_its_run_statement_with_an_earlier_record_that_differs.json": {
+        "record": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "other_records": [
+            {
+                "vector": "image/tracked_run_deploy_rolled_out.json",
+                "last_stage": "pre_deploy",
+                "set": {"/stages/pre_deploy/observed_at": "2027-01-01T00:00:00.000Z"},
+            },
+        ],
+    },
+    "image/verification_report_tracked_run_deploy_disagreeing_with_a_record_its_run_statement_lists.json": {
+        "record": {"run_statement_case": "image/statement_listing_an_earlier_record_the_deploy_record_disagrees_with"},
+        "other_records": [
+            {"vector": "image/tracked_run_deploy_rolled_out.json", "last_stage": "pre_deploy", "set": _OTHER_DIR}
+        ],
+    },
     "image/verification_report_tracked_run_deploy_accepted_by_its_digest_with_its_run_statement.json": {
         "record": {"vector": "image/tracked_run_deploy_accepted_by_its_digest.json"},
         "run_statement": {"vector": "image/tracked_run_deploy_accepted_by_its_digest.json"},
@@ -407,7 +449,8 @@ def report_source(change_type: str, source: Mapping[str, Any]) -> ReportSource:
     """What the report of ``source``, a source of ``change_type`` the module describes, is written from."""
     named = source["record"]
     if "run_statement_case" in named:
-        return _statement_case_source(named["run_statement_case"])
+        from_case = _statement_case_source(named["run_statement_case"])
+        return replace(from_case, other_records=tuple(written_record(spec) for spec in source.get("other_records", ())))
     if "case" in named:
         case = valid_case(change_type, named["case"])
         document = case_document(case)

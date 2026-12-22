@@ -61,6 +61,7 @@ RULES = [  # (module prefix, folder), the longest prefix wins
     ("models/image/external", "external_scans"),
     ("models/image/", "records_invalid/image"),
     ("models/providers/", "identities_invalid"),
+    ("opa/call.py", "opa"),
     ("opa/output.py", "opa_output"),
     ("redaction/iac/sent_documents", "sent_documents_invalid"),
     ("redaction/", "redaction"),

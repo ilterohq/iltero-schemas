@@ -1,0 +1,159 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "7495a112-6c90-5364-8c9d-72cdba46c365",
+    "digest": "sha256:8fbd6c4673a862c03c9fc929f6ca232a31754b9ca5ace99e387d2df41c5855de"
+  },
+  "trust_level": {
+    "level": "self_attested",
+    "reason": "records_of_the_unit_disagree"
+  },
+  "trust_root": null,
+  "run_statement": null,
+  "stage_trust_data_digests": {
+    "post_deploy": null,
+    "post_verify": null,
+    "pre_deploy": null
+  },
+  "properties": {
+    "integrity": {
+      "state": "claimed_by_record",
+      "reason": "file_digests",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "approval_identity": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "not_performed",
+      "reason": "local_assertions",
+      "detail": null
+    },
+    "bundle_used": {
+      "state": "not_performed",
+      "reason": "local_assertions",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "claimed_by_record",
+      "reason": "expected_stages",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "claimed_by_record",
+      "reason": "reported_by_pipeline",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "not_performed",
+      "reason": "runner_clock",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "claimed_by_record",
+      "reason": "pinned_binary_named",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    }
+  },
+  "unit_records": {
+    "compared": [
+      {
+        "digest": "sha256:ccff1d00e212473f9b407cd1a0a4f2c3dd625d79691dc5c8ef147e6c92cd6573",
+        "under_verification": false,
+        "listed_by_the_run_statement": false
+      },
+      {
+        "digest": "sha256:8fbd6c4673a862c03c9fc929f6ca232a31754b9ca5ace99e387d2df41c5855de",
+        "under_verification": true,
+        "listed_by_the_run_statement": false
+      }
+    ],
+    "disagreements": [
+      {
+        "reason": "fixed_part_differs",
+        "stage": "pre_deploy",
+        "part": "subject",
+        "record": "sha256:8fbd6c4673a862c03c9fc929f6ca232a31754b9ca5ace99e387d2df41c5855de",
+        "reference": "sha256:ccff1d00e212473f9b407cd1a0a4f2c3dd625d79691dc5c8ef147e6c92cd6573",
+        "affected": 1,
+        "reference_counts": false,
+        "sentence": "Records sha256:8fbd6c4673a862c03c9fc929f6ca232a31754b9ca5ace99e387d2df41c5855de and sha256:ccff1d00e212473f9b407cd1a0a4f2c3dd625d79691dc5c8ef147e6c92cd6573 hold the subject part differently, though it does not change between the records of a unit."
+      }
+    ]
+  }
+}

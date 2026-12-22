@@ -690,11 +690,11 @@ def test_a_refused_record_without_its_evaluation_files_takes_the_refusal_as_its_
         "iac", {"record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"}}, verify_es256
     )
     assert refused.run_statement is not None
-    level = _trust_level(report_source("iac", LOCAL_RUNTIME_CHECK).record, False, True, refused.run_statement)
+    level = _trust_level(report_source("iac", LOCAL_RUNTIME_CHECK).record, False, True, refused.run_statement, None)
     assert (level.level, level.reason) == ("self_attested", "refused_by_server")
     accepting = vector_report("iac", {**TRACKED_RUNTIME_CHECK, "without_evaluation_files": True}, verify_es256)
     assert accepting.run_statement is not None
-    level = _trust_level(report_source("iac", LOCAL_RUNTIME_CHECK).record, False, True, accepting.run_statement)
+    level = _trust_level(report_source("iac", LOCAL_RUNTIME_CHECK).record, False, True, accepting.run_statement, None)
     assert (level.level, level.reason) == ("self_attested", "runtime_files_not_given")
 
 

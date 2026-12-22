@@ -1038,5 +1038,15 @@
   "string": "audit_package/readings.py: a run reading has a verified run statement or the reason it was refused, never both",
   "kind": "argument of RuntimeError",
   "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "opa/call.py: out of memory|cannot allocate memory",
+  "kind": "argument of compile",
+  "reason": "A pattern the package matches text with, not a message."
+ },
+ {
+  "string": "opa/call.py: signal …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
  }
 ]

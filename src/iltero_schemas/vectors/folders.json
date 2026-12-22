@@ -193,7 +193,7 @@
   },
   {
     "folder": "opa",
-    "holds": "The built-in functions of the pinned Open Policy Agent that a compiled policy must not call."
+    "holds": "The built-in functions a compiled policy must not call, and how the pinned Open Policy Agent is called."
   },
   {
     "folder": "opa_output",

@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 from typing import Any, cast
 
 import pytest
@@ -150,10 +151,14 @@ def _error_record(reason: str) -> CAR:
     return _record(document)
 
 
-def _runner_failed_and_server_answered(reason: str, *, beyond: bool) -> list[PolicyResultDifference]:
+def _runner_failed_and_server_answered(
+    reason: str, *, beyond: bool, status: str = "pass"
+) -> list[PolicyResultDifference]:
     car = _error_record(reason)
     given = _server_outcomes(_record(POST_VERIFY))[0].outcome
-    return _differences(car, lambda outcomes: outcomes.__setitem__(0, ServerOutcome(given, beyond)))
+    assert isinstance(given, PolicyAnswer)
+    answered = ServerOutcome(replace(given, status=cast(PolicyStatus, status)), beyond)
+    return _differences(car, lambda outcomes: outcomes.__setitem__(0, answered))
 
 
 def test_a_runner_crash_differs_from_a_server_answer_within_the_runners_limits() -> None:
@@ -168,6 +173,12 @@ def test_a_runner_timeout_differs_from_a_server_answer_within_the_runners_limits
 def test_a_runner_timeout_matches_a_server_answer_beyond_the_runners_limits() -> None:
     assert _runner_failed_and_server_answered("evaluator_timeout", beyond=True) == []
     assert _runner_failed_and_server_answered("evaluator_memory_limit", beyond=True) == []
+    assert _runner_failed_and_server_answered("evaluator_timeout", beyond=True, status="not_applicable") == []
+
+
+@pytest.mark.parametrize("status", ["fail", "unknown"])
+def test_a_runner_timeout_differs_from_a_server_fail_or_unknown_even_beyond_the_runners_limits(status: str) -> None:
+    assert _runner_failed_and_server_answered("evaluator_timeout", beyond=True, status=status) != []
 
 
 def test_a_runner_error_that_does_not_depend_on_the_machine_is_never_matched_by_an_answer() -> None:

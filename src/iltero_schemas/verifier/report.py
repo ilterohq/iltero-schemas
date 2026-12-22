@@ -15,7 +15,8 @@ It works out, in this order:
    only problems found are runtime files the record lists that are not given (``only_runtime_files_not_given``),
    integrity is not decided, for want of the files, and no other property is decided either; the detail of integrity
    names the first file not given. The trust level reason is then the run statement's own when it refuses the record or
-   does not hold, and ``runtime_files_not_given`` otherwise;
+   does not hold, ``records_of_the_unit_disagree`` when it disagrees with another record of its unit in a way that
+   fails it (``UnitRecordsFinding.fails_the_record``), and ``runtime_files_not_given`` otherwise;
 2. the run statement: verified against the trust set (``statement.verify_run_statement``), then compared with the
    record (``statement.compare_record``). Bytes that are not a run statement are refused with ``RunStatementError``;
    a statement that does not verify, or does not hold for the record, is a problem the report lists;
@@ -44,6 +45,7 @@ from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.fields import RUN_STAGES
 from iltero_schemas.models.common.kept_bundles import key_id_of
 from iltero_schemas.models.common.report_trust import (
+    RECORDS_OF_THE_UNIT_DISAGREE,
     AssignedTrustLevel,
     PartNotCompared,
     ReportedReplacement,
@@ -52,6 +54,7 @@ from iltero_schemas.models.common.report_trust import (
     StatementFinding,
     StatementTrustRoot,
 )
+from iltero_schemas.models.common.report_unit_records import UnitRecordsFinding
 from iltero_schemas.models.common.run_statement import ACCEPTED_LISTINGS
 from iltero_schemas.models.common.verification import KIND, Properties, PropertyResult, VerificationReport
 from iltero_schemas.models.common.verification_states import (
@@ -176,27 +179,39 @@ def _findings(
 
 
 def _trust_level(
-    car: CAR, integrity_holds: bool, files_not_given: bool, findings: RunStatementFindings | None
+    car: CAR,
+    integrity_holds: bool,
+    files_not_given: bool,
+    findings: RunStatementFindings | None,
+    unit_records: UnitRecordsFinding | None,
 ) -> AssignedTrustLevel:
-    """The trust level of the record, by the first reason that holds. A record whose only problem is runtime files
-    not given is never verified: its reason is the run statement's when the statement does not accept the record, and
-    ``runtime_files_not_given`` otherwise."""
+    """The trust level of the record, by the first reason that holds. A reason that says the record itself does not
+    hold wins: integrity_failed, then the run statement's own. After those, records of the unit that disagree give
+    ``records_of_the_unit_disagree`` (``UnitRecordsFinding.fails_the_record``), before ``runtime_files_not_given``,
+    which only leaves the record undecided. A record whose only problem is runtime files not given is never verified:
+    its reason is the run statement's when the statement does not accept the record, and ``runtime_files_not_given``
+    otherwise."""
+    verified = findings is not None and findings.digest is not None
+    disagree = unit_records is not None and unit_records.fails_the_record(verified)
     if not integrity_holds and not files_not_given:
         reason = "integrity_failed"
     elif findings is None:
-        reason = (
-            "runtime_files_not_given"
-            if files_not_given
-            else "no_statement_given"
-            if car.run.opened_by == "server"
-            else "run_opened_locally"
-        )
+        if disagree:
+            reason = RECORDS_OF_THE_UNIT_DISAGREE
+        elif files_not_given:
+            reason = "runtime_files_not_given"
+        elif car.run.opened_by == "server":
+            reason = "no_statement_given"
+        else:
+            reason = "run_opened_locally"
     elif findings.listed_as == "refused":
         reason = "refused_by_server"
     elif findings.listed_as == "not_checked":
         reason = "not_checked_by_the_server"
     elif findings.problems or findings.listed_as not in ACCEPTED_LISTINGS:
         reason = "run_statement_does_not_hold"
+    elif disagree:
+        reason = RECORDS_OF_THE_UNIT_DISAGREE
     elif files_not_given:
         reason = "runtime_files_not_given"
     else:
@@ -308,7 +323,8 @@ def verification_report(
 
     ``other_records`` are the other records the verifier was given, of any unit or run, empty when none: those of
     ``car``'s unit and run are compared with it (``verifier.unit_records_finding``), and ``unit_records`` of the report
-    says what that found, or is null when none was given.
+    says what that found, or is null when none was given. Give each other record as it was written, never in its
+    packaged form: a run statement names a record by that digest.
 
     ``files`` are the files its stages kept (``KeptFiles``). ``reader_checks_hold`` says the reader's own checks of the
     record, which need the files it cites and this function cannot make, found nothing; it never covers the problems
@@ -340,7 +356,10 @@ def verification_report(
         if not_given is None
         else f"The first file not given is the one at {not_given[0]}, which the record names by {not_given[1].digest}."
     )
-    level = _trust_level(car, integrity_holds, files_not_given, findings)
+    unit_records = unit_records_finding(
+        car, other_records, None if verified is None else verified.statement.predicate, unpackaged_paths
+    )
+    level = _trust_level(car, integrity_holds, files_not_given, findings, unit_records)
     if findings is not None and verified is not None and level.level == "policy_enforced":
         findings = findings.model_copy(update={"settings": verified.statement.predicate.settings})
     # A packaged record is finished, and so is the record a statement that holds names as its unit's subject: the run
@@ -402,9 +421,7 @@ def verification_report(
                 for stage, each in car.stages.items()
             },
             "properties": properties,
-            "unit_records": unit_records_finding(
-                car, other_records, None if verified is None else verified.statement.predicate, unpackaged_paths
-            ),
+            "unit_records": unit_records,
         }
     )
     resolutions_read = kept.runtime.resolutions_read if integrity_holds and kept.runtime is not None else None

@@ -49,6 +49,10 @@ class ComparedRecord(StrictModel):
     """The record's digest, the one a verification report names its record by."""
     under_verification: bool
     """True for the record this report is about, false for a record the verifier was given beside it."""
+    listed_by_the_run_statement: bool
+    """True when a run statement that verified lists this record as one the server accepted (by the digest of the
+    record it was packaged from, for a packaged record); false when it does not, and for every record when no
+    statement verified."""
 
 
 class UnitRecordDisagreement(StrictModel):
@@ -96,3 +100,18 @@ class UnitRecordsFinding(StrictModel):
         list[UnitRecordDisagreement], Field(max_length=(MAX_UNIT_RECORDS + 1) * _MAX_DISAGREEMENTS_PER_RECORD)
     ]
     """Each place where the records disagree, in the order of the compared records; empty when they agree."""
+
+    def fails_the_record(self, statement_verified: bool) -> bool:
+        """Whether a disagreement fails the record under verification. With a run statement that verified
+        (``statement_verified``), only a disagreement between that record and another record the statement lists
+        counts: the record under verification is one side of it, the record or the reference. With no statement that
+        verified, any disagreement the record is one side of counts. Every other disagreement stays a finding."""
+        mine = next(each.digest for each in self.compared if each.under_verification)
+        listed = {each.digest for each in self.compared if each.listed_by_the_run_statement}
+        for each in self.disagreements:
+            if mine not in (each.record, each.reference):
+                continue
+            other = each.reference if each.record == mine else each.record
+            if not statement_verified or other in listed:
+                return True
+        return False

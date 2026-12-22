@@ -221,9 +221,13 @@ EVALUATOR_BINARY_RESULTS: frozenset[tuple[VerificationState, str | None]] = froz
 # The results a verifier gives the policy results (``models.common.evaluation_batches``): the evaluations of the
 # record that the Open Policy Agent (OPA) ran over an input, whatever their status. decided_again_by_the_server: a run
 # statement that holds for the record says the server decided each of them again from the inputs the record keeps and
-# got the same results. decided_by_the_pipeline: the record holds some, and no run statement that holds says the server
-# decided them again. server_could_not_evaluate: the statement says a fault of the server left one undecided and it
-# found no difference. entry_does_not_match_the_record: the statement says the record holds none, and it holds some.
+# got the same results. decided_by_the_pipeline: the record holds some, and no run statement relied on for this record
+# says the server decided them again (a statement that says ``not_decided_again`` for a record that holds some reads
+# this way too, and so does a statement that holds for a record whose unit's records disagree: it is not relied on for
+# that record). For a record that holds none, any entry but ``no_result_to_decide_again`` reads
+# no_result_to_decide_again, with a detail. server_could_not_evaluate: the statement says a fault of the server left one
+# undecided and it found no difference. entry_does_not_match_the_record: the statement says the record holds none, and
+# it holds some.
 # no_result_to_decide_again: the record holds none (or the statement says same_results for a record that holds none:
 # the detail names the mismatch). run_opened_locally: the tool opened the run, so no server decided anything again.
 # Each refusal of ``statement.reasons.POLICY_RESULTS_REFUSALS`` is a result of the record the statement lists as

@@ -6915,7 +6915,7 @@
           "type": "array"
         },
         "source": {
-          "description": "Where the group of required scanners came from: `project_file`, the project's configuration file; `command_line`, an option of the command that ran the stage, which names exactly one scanner; `server`, the settings the server served.",
+          "description": "Where the group of required scanners came from: `project_file`, the project's configuration file (a group of one scanner that the command line also named is recorded here, once); `command_line`, an option of the command that ran the stage, which names exactly one scanner; `server`, the settings the server served.",
           "enum": [
             "project_file",
             "command_line",
@@ -7597,8 +7597,12 @@
     },
     "ReportRef": {
       "additionalProperties": false,
-      "description": "One test report the build was given: its file, its format, and the image the pipeline says it is about.",
+      "description": "One test report the build was given: its file, format, the image it is about and the counts the pipeline read.",
       "properties": {
+        "counts": {
+          "$ref": "#/$defs/TestCounts",
+          "description": "The test counts as the pipeline gave them: the pipeline's own word, read from the report named by `evidence_ref`. Anyone holding that file can count again."
+        },
         "evidence_ref": {
           "description": "The name, in the record's evidence register, of the test report file.",
           "maxLength": 256,
@@ -7622,7 +7626,8 @@
       "required": [
         "evidence_ref",
         "format",
-        "image_digest"
+        "image_digest",
+        "counts"
       ],
       "title": "ReportRef",
       "type": "object"
@@ -9126,7 +9131,7 @@
           "title": "Scanner Pin Digest"
         },
         "scanner_requirements": {
-          "description": "The groups of scanners the run requires, one scanner of each group, as the record states them; sorted by their members, each scanner in one group at most. A member that gave no report gives each subject its checks are mapped to an evaluation that is `not_evaluated` with `scanner_not_run`. When every member that evaluated an assertion and subject left a gap, the group is a gap no other evaluator's pass fills.",
+          "description": "The groups of scanners the run requires, one scanner of each group, as the record states them; sorted by their members, each group once; a scanner may be in several groups, and each group is judged on its own. A member that gave no report gives each subject its checks are mapped to an evaluation that is `not_evaluated` with `scanner_not_run`. When every member that evaluated an assertion and subject left a gap, the group is a gap no other evaluator's pass fills.",
           "items": {
             "$ref": "#/$defs/RecordedScannerRequirement"
           },
@@ -10247,6 +10252,48 @@
       "title": "TerraformLogLines",
       "type": "object"
     },
+    "TestCounts": {
+      "additionalProperties": false,
+      "description": "How many test cases the report lists, and how they ended.",
+      "properties": {
+        "errors": {
+          "description": "How many of the listed test cases ended in an error.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Errors",
+          "type": "integer"
+        },
+        "failures": {
+          "description": "How many of the listed test cases failed.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Failures",
+          "type": "integer"
+        },
+        "skipped": {
+          "description": "How many of the listed test cases were skipped.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Skipped",
+          "type": "integer"
+        },
+        "tests": {
+          "description": "How many test cases the report lists.",
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Tests",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "tests",
+        "failures",
+        "errors",
+        "skipped"
+      ],
+      "title": "TestCounts",
+      "type": "object"
+    },
     "TooManyCommits": {
       "additionalProperties": false,
       "description": "More commits on the line than the server checks: the commits counted are more than 100.",
@@ -10759,7 +10806,7 @@
       "description": "What the environment's policy holds an image deploy's vulnerability checks to, as the record states it: the groups of scanners each platform image's scans must meet, and how many days old a database may be at the deploy. A reader compares them with the run statement's settings.",
       "properties": {
         "scanner_requirements": {
-          "description": "The groups of scanners each platform image's scans must meet, one scanner of each group; sorted, each scanner in one group at most.",
+          "description": "The groups of scanners each platform image's scans must meet, one scanner of each group; sorted by their members, each group once; a scanner may be in several groups.",
           "items": {
             "$ref": "#/$defs/ScannerRequirement"
           },
@@ -10800,7 +10847,7 @@
           "title": "Scanner Pin Digest"
         },
         "scanner_requirements": {
-          "description": "The groups of scanners the stage requires, one scanner of each group; sorted, each scanner in one group at most.",
+          "description": "The groups of scanners the stage requires, one scanner of each group; sorted by their members, each group once; a scanner may be in several groups, and each group is judged on its own.",
           "items": {
             "$ref": "#/$defs/RecordedScannerRequirement"
           },

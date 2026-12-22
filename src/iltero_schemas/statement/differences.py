@@ -122,6 +122,7 @@ from iltero_schemas.statement.scan_settings import (
 )
 from iltero_schemas.statement.scan_target_differences import scan_target_differences
 from iltero_schemas.statement.served_exception_differences import served_exception_differences
+from iltero_schemas.statement.served_input_parts import INPUT_SERVED_PARTS, served_input_part_digests
 from iltero_schemas.statement.verified_sources import verified_source_differences
 from iltero_schemas.statement.verify import Key, VerifiedRunStatement
 from iltero_schemas.trust import SigningKey
@@ -193,28 +194,40 @@ def kept_served_parts(stage: StageRecord) -> ServedPartDigests:
         apply_job_details=apply_job_details_digest(stage.apply_job_details)
         if isinstance(stage.apply_job_details, ApplyJobDetails)
         else None,
+        evaluations=None,
+        attestation_outcome=None,
     )
 
 
+def _served_part_differs(name: str, part: str) -> ServedPartDiffers:
+    what = f"the {name} stage's copy of its {part.replace('_', ' ')} is not the one the run statement signs"
+    return ServedPartDiffers(SERVED_PART_DIFFERS, what, name, part)
+
+
 def _served_parts(
-    name: str, stage: StageRecord, signed: StageStatement, not_compared: list[NotCompared]
+    car: CAR, stage: StageRecord, signed: StageStatement, files: KeptFiles, not_compared: list[NotCompared]
 ) -> list[StatementDifference]:
+    """How the parts served ``stage`` differ from ``signed``'s digests: the parts the record keeps, then the inputs'."""
+    name = stage.stage.value
     kept, served = kept_served_parts(stage), signed.served_parts
     found: list[StatementDifference] = []
     for part in ServedPartDigests.model_fields:
+        if part in INPUT_SERVED_PARTS:
+            continue
         copy, signed_digest = getattr(kept, part), getattr(served, part)
         if copy is None:
             if signed_digest is not None:
                 not_compared.append(NotCompared(name, part))
         elif copy != signed_digest:
-            found.append(
-                ServedPartDiffers(
-                    SERVED_PART_DIFFERS,
-                    f"the {name} stage's copy of its {part.replace('_', ' ')} is not the one the run statement signs",
-                    name,
-                    part,
-                )
-            )
+            found.append(_served_part_differs(name, part))
+    carried = served_input_part_digests(car, signed, files.inputs)
+    for part in INPUT_SERVED_PARTS:
+        signed_digest = getattr(served, part)
+        digests = carried.digests[part]
+        if (digests and digests != {signed_digest}) or (carried.marked[part] and signed_digest is not None):
+            found.append(_served_part_differs(name, part))
+        elif signed_digest is not None and (carried.unread or not digests):
+            not_compared.append(NotCompared(name, part))
     return found
 
 
@@ -358,7 +371,7 @@ def _stage_differences(
 ) -> list[StatementDifference]:
     """How one stage of ``car`` differs from what the statement signs of it, in the order the module describes."""
     name = stage.stage.value
-    found = _served_parts(name, stage, signed, not_compared) + _ci_job(name, car, signed)
+    found = _served_parts(car, stage, signed, run.files, not_compared) + _ci_job(name, car, signed)
     source_differences, inputs_unread = verified_source_differences(car, signed, run.files.inputs)
     found += [StatementDifference(code, sentence) for code, sentence in source_differences]
     if inputs_unread:

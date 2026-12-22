@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:85a8b8cb04837daa56d66c73a5431e80fbab2f2e036a80188a1b3699e70559fb",
+    "digest": "sha256:82e88de8f3eb9ce20d70ed9d5419db039354448ba2df46bad2a44cc0d20d5dfb",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
@@ -169,7 +169,7 @@
     "policy_results": {
       "state": "verified",
       "reason": "decided_again_by_the_server",
-      "detail": "the server decided again 9 of 9 evaluations from the inputs the record kept and got the same results; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports); which assertions and subjects were evaluated is the pipeline's word"
+      "detail": "the server decided again 9 of 9 evaluations from inputs it worked out from the record and from what it served and got the same results; the pipeline's word: evaluation timestamp, source ref, source pull request, subject, reference time of post-deploy and post-verify, change image, deployment, drift check, vulnerability findings, and which assertions were evaluated; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports)"
     },
     "plan_age": {
       "state": "not_assessed",
@@ -201,5 +201,6 @@
       "reason": "not_in_activity",
       "detail": null
     }
-  }
+  },
+  "unit_records": null
 }

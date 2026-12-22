@@ -23,7 +23,11 @@ from pydantic import Field, model_validator
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.fields import Commit, Count, Digest, Identifier, Uuid
 from iltero_schemas.models.common.git import GitRepository
-from iltero_schemas.models.common.scanners import MAX_SCANNER_REQUIREMENTS, ScannerRequirement
+from iltero_schemas.models.common.scanners import (
+    MAX_SCANNER_REQUIREMENTS,
+    ScannerRequirement,
+    check_requirement_groups,
+)
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.image.cited_scans import PlatformImageScans, check_scanned_platform_images
 from iltero_schemas.models.image.container_reads import (
@@ -47,10 +51,7 @@ from iltero_schemas.models.image.naming import (
     check_platforms,
     repository_of,
 )
-from iltero_schemas.models.image.vulnerability_scans import (
-    MAX_VULNERABILITY_DATABASE_AGE_LIMIT_DAYS,
-    check_requirement_groups,
-)
+from iltero_schemas.models.image.vulnerability_scans import MAX_VULNERABILITY_DATABASE_AGE_LIMIT_DAYS
 
 __all__ = [
     "Accepted",
@@ -232,8 +233,8 @@ class VulnerabilityScanSettings(StrictModel):
     reader compares them with the run statement's settings."""
 
     scanner_requirements: Annotated[list[ScannerRequirement], Field(max_length=MAX_SCANNER_REQUIREMENTS)]
-    """The groups of scanners each platform image's scans must meet, one scanner of each group; sorted, each scanner in
-    one group at most."""
+    """The groups of scanners each platform image's scans must meet, one scanner of each group; sorted by their
+    members, each group once; a scanner may be in several groups."""
     vulnerability_database_age_limit_days: Annotated[int, Field(ge=1, le=MAX_VULNERABILITY_DATABASE_AGE_LIMIT_DAYS)]
     """The most days old a vulnerability database may be at the deploy; at least 1 and at most 30."""
 

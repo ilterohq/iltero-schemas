@@ -692,10 +692,6 @@
   "folder": "records_integrity_failed/image"
  },
  {
-  "message": "change_types/image/scanner_reports_results.py: no server served the vulnerability databases the scans matched against either, so which databases they were and when they were built are the record's word too",
-  "folder": "records_integrity_failed/image"
- },
- {
   "message": "change_types/image/scanner_reports_results.py: the vulnerability findings do not follow from the kept scan files: …",
   "folder": "records_integrity_failed/image"
  },
@@ -760,7 +756,7 @@
   "folder": "records_integrity_failed/image"
  },
  {
-  "message": "change_types/image/vulnerability_scan_checks.py: in a tracked run, no scan's report is about another image, no ignore rule, ignore file or VEX document of the project's own hides a finding, and no scanner ran with settings other than the Iltero CLI's",
+  "message": "change_types/image/vulnerability_scan_checks.py: in a tracked run, no scan's report is about another image or about one it kept no manifest to confirm, no ignore rule, ignore file or VEX document of the project's own hides a finding, and no scanner ran with settings other than the Iltero CLI's",
   "folder": "records_integrity_failed/image"
  },
  {
@@ -1984,10 +1980,6 @@
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/common/report_results.py: the run's settings say such exceptions are recorded, and the copy the run statement signs says the server could not tell whether the person who approved an exception the record relies on started the run; whether an exception was revoked after the server served it stays the server's to confirm",
-  "folder": "records_invalid/iac"
- },
- {
   "message": "models/common/report_results.py: the … stage names the scanner pin …, which neither this release of the contract nor an earlier one shipped, and no verified run statement holds…",
   "folder": "records_invalid/iac"
  },
@@ -2708,10 +2700,6 @@
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/iac/apply_job_results.py: approvals received at or after …: …",
-  "folder": "records_invalid/iac"
- },
- {
   "message": "models/iac/apply_job_results.py: approvals received before …: …",
   "folder": "records_invalid/iac"
  },
@@ -2732,19 +2720,11 @@
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/iac/apply_job_results.py: the plan-stage record was received at …",
-  "folder": "records_invalid/iac"
- },
- {
   "message": "models/iac/apply_job_results.py: the pre-deploy stage that keeps the apply job's details keeps the approvals they are counted from",
   "folder": "records_invalid/iac"
  },
  {
   "message": "models/iac/apply_job_results.py: … resources differ",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/iac/apply_job_results.py: … seconds passed between the server receiving the plan-stage record and issuing the details; the limit is … seconds",
   "folder": "records_invalid/iac"
  },
  {
@@ -6660,10 +6640,6 @@
   "folder": "reports_invalid/iac"
  },
  {
-  "message": "verifier/report.py: The first file not given is the one at …, which the record names by ….",
-  "folder": "reports_invalid/iac"
- },
- {
   "message": "verifier/report.py: the operator trust file of …",
   "folder": "reports_invalid/iac"
  },
@@ -6680,15 +6656,7 @@
   "folder": "reports_invalid/iac"
  },
  {
-  "message": "verifier/report.py: … signed by key …, which … lists for the server …",
-  "folder": "reports_invalid/iac"
- },
- {
   "message": "verifier/statement_results.py:  (and … more difference…)",
-  "folder": "reports_invalid/iac"
- },
- {
-  "message": "verifier/statement_results.py: records the server read and refused",
   "folder": "reports_invalid/iac"
  },
  {
@@ -6704,27 +6672,7 @@
   "folder": "reports_invalid/iac"
  },
  {
-  "message": "verifier/statement_results.py: the run statement lists this record among the …, at the … stage, for …",
-  "folder": "reports_invalid/iac"
- },
- {
-  "message": "verifier/statement_results.py: the run statement names a later record, …, that holds the later stages",
-  "folder": "reports_invalid/iac"
- },
- {
-  "message": "verifier/statement_results.py: the run statement says the record holds no evaluation to decide again, and it holds …",
-  "folder": "reports_invalid/iac"
- },
- {
-  "message": "verifier/statement_results.py: the run statement says …, and the record holds no evaluation to decide again",
-  "folder": "reports_invalid/iac"
- },
- {
   "message": "verifier/statement_results.py: the run … at …: …",
-  "folder": "reports_invalid/iac"
- },
- {
-  "message": "verifier/statement_results.py: the server decided again … of … evaluations from the inputs the record kept and got the same results; not decided again: … the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and … from a scanner, including scanners not run (see scanner_reports); which assertions and subjects were evaluated is the pipeline's word",
   "folder": "reports_invalid/iac"
  },
  {
@@ -6741,10 +6689,6 @@
  },
  {
   "message": "verifier/statement_results.py: … never answered",
-  "folder": "reports_invalid/iac"
- },
- {
-  "message": "verifier/statement_results.py: … the CI system's identity token named for each job: …",
   "folder": "reports_invalid/iac"
  }
 ]

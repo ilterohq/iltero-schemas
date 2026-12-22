@@ -30,7 +30,7 @@ It works out, in this order:
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -79,6 +79,7 @@ from iltero_schemas.verifier.statement_results import (
     policy_results_refusal,
     refusal_detail,
 )
+from iltero_schemas.verifier.unit_records import unit_records_finding
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
@@ -292,6 +293,7 @@ def verification_report(
     car: CAR,
     files: KeptFiles,
     *,
+    other_records: Sequence[CAR],
     reader_checks_hold: bool,
     unpackaged_paths: Mapping[str, str] | None,
     statement: bytes | None,
@@ -303,6 +305,10 @@ def verification_report(
 ) -> VerificationReportWithProblems:
     """The verification report of ``car``, written by version ``verifier_version`` of the verifier at ``verified_at``,
     by its own clock. It comes with the problems ``kept_file_problems`` found in the record.
+
+    ``other_records`` are the other records the verifier was given, of any unit or run, empty when none: those of
+    ``car``'s unit and run are compared with it (``verifier.unit_records_finding``), and ``unit_records`` of the report
+    says what that found, or is null when none was given.
 
     ``files`` are the files its stages kept (``KeptFiles``). ``reader_checks_hold`` says the reader's own checks of the
     record, which need the files it cites and this function cannot make, found nothing; it never covers the problems
@@ -396,6 +402,9 @@ def verification_report(
                 for stage, each in car.stages.items()
             },
             "properties": properties,
+            "unit_records": unit_records_finding(
+                car, other_records, None if verified is None else verified.statement.predicate, unpackaged_paths
+            ),
         }
     )
     resolutions_read = kept.runtime.resolutions_read if integrity_holds and kept.runtime is not None else None

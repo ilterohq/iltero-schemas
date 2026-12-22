@@ -455,6 +455,30 @@ def test_a_run_statements_settings_name_only_scanners_of_its_activity() -> None:
     )
 
 
+def test_a_run_statements_settings_name_each_group_of_scanners_once_sorted() -> None:
+    _refused(
+        lambda _s, p: p["settings"].update(scanner_requirements=[{"any_of": ["trivy"]}, {"any_of": ["checkov"]}]),
+        "the scanner requirements are sorted by their members",
+    )
+    _refused(
+        lambda _s, p: p["settings"].update(scanner_requirements=[{"any_of": ["checkov"]}, {"any_of": ["checkov"]}]),
+        "the scanner requirements name each group once",
+    )
+
+
+def test_a_run_statements_settings_may_name_a_scanner_in_several_groups() -> None:
+    statement = _read(
+        lambda _s, p: p["settings"].update(
+            scanner_requirements=[{"any_of": ["checkov"]}, {"any_of": ["checkov", "trivy"]}, {"any_of": ["trivy"]}]
+        )
+    )
+    assert [group.any_of for group in statement.predicate.settings.scanner_requirements] == [
+        ["checkov"],
+        ["checkov", "trivy"],
+        ["trivy"],
+    ]
+
+
 def _admitting_by_a_protected_tag(entry_ref: str) -> Edit:
     """Every stage's CI job names no admission by a protected tag, but the first stage's, which names the entry of the
     run's repository and file at ``entry_ref``."""

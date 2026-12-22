@@ -72,7 +72,7 @@ from iltero_schemas.models.common.run_statement_gaps import (
 from iltero_schemas.models.common.run_statement_server_parts import ServedPartDigests, ServerReply, VerifiedCiJob
 from iltero_schemas.models.common.run_statement_subjects import ExcludedAssertion, StatementSubject
 from iltero_schemas.models.common.runtime_settings import check_runtime_statement
-from iltero_schemas.models.common.scanners import MAX_SCANNER_REQUIREMENTS, ScannerRequirement
+from iltero_schemas.models.common.scanners import MAX_SCANNER_REQUIREMENTS, ScannerRequirement, check_requirement_groups
 from iltero_schemas.models.common.units_file import MAX_UNITS
 from iltero_schemas.models.iac.applied_identities import AppliedIdentitiesList, check_applied_identities
 from iltero_schemas.models.image.deploy import DeployedImageRef
@@ -189,7 +189,7 @@ class RunSettings(StrictModel):
     expected_stages: Annotated[list[RunStage], Field(min_length=1, max_length=len(RUN_STAGES))]
     """The stages the run expects, in lifecycle order, each once."""
     scanner_requirements: Annotated[list[ScannerRequirement], Field(max_length=MAX_SCANNER_REQUIREMENTS)]
-    """The groups of scanners the run requires, where each group needs at least one of its scanners."""
+    """The groups of scanners the run requires, each needing one of its scanners; sorted by their members, each once."""
     vulnerability_databases: Annotated[
         list[ServedVulnerabilityDatabase], Field(max_length=MAX_SERVED_VULNERABILITY_DATABASES)
     ]
@@ -247,6 +247,7 @@ class RunSettings(StrictModel):
             raise ValueError("a run's settings name the required assertions of every expected stage, and of no other")
         if not sorted_unique(self.checks_enforced_in_advisory_mode):
             raise ValueError("a run's settings name each check enforced in advisory mode once, sorted by id")
+        check_requirement_groups(self.scanner_requirements)
         check_served_databases(self.vulnerability_databases)
         check_one_entry_per_provider(self.expected_cloud_accounts, "the expected cloud accounts")
         check_applied_identities(self.applied_identities)

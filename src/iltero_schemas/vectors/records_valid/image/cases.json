@@ -5,8 +5,8 @@
     "set": {
       "/change/index_evidence_ref": null,
       "/change/platform_digests": [],
-      "/coverage/subjects_in_scope/source_digest": "sha256:efa563304fb6fbe1af60eedd75fc65f4f65d68c127a0b42954fed49a7874ae8b",
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:efa563304fb6fbe1af60eedd75fc65f4f65d68c127a0b42954fed49a7874ae8b",
+      "/coverage/subjects_in_scope/source_digest": "sha256:0c67b49199368eabba04da77c4f21694d7741c68563b82c0927ce63ab6deb9ea",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:0c67b49199368eabba04da77c4f21694d7741c68563b82c0927ce63ab6deb9ea",
       "/events/0/provenance/input_digest": "sha256:fed6867cbaa902f6aab96f0ccb8fed1f069dfd9020b2f5ddf8643d749b7549ac",
       "/events/1/provenance/input_digest": "sha256:5df0ee6a38685a70f244be0a2565277db9c8289f4cfc6603f63f7d39bfb0f36b",
       "/stages/plan/events/digest": "sha256:0e89ff3aaea70401dffbbcbc213acd9adb1d36d42713bb41799f8589f4ac8c80",
@@ -33,11 +33,11 @@
     "set": {
       "/change/build_commit": null,
       "/change/image/tag_resolution": null,
-      "/coverage/subjects_in_scope/source_digest": "sha256:f4ecb0d69bdccd171d717bd0cd0eb6bc56d9a420fec34103b72d47791c40d72c",
+      "/coverage/subjects_in_scope/source_digest": "sha256:58d683f48f6848afba18239f836ea547ce3168f67b3526b626bc3aada9e0331b",
       "/events/1/evaluation/status_reason": "not_reported_by_tool",
       "/evidence_refs/10/digest": "sha256:dbab7c8157e3617f200ca497463bbeec43e242c4413044a02eff09704247976a",
       "/evidence_refs/10/size_bytes": 4493,
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:f4ecb0d69bdccd171d717bd0cd0eb6bc56d9a420fec34103b72d47791c40d72c",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:58d683f48f6848afba18239f836ea547ce3168f67b3526b626bc3aada9e0331b",
       "/stages/plan/events/digest": "sha256:dbab7c8157e3617f200ca497463bbeec43e242c4413044a02eff09704247976a"
     },
     "remove": []
@@ -224,9 +224,9 @@
     "vector": "image/local_run_build_with_a_build_commit.json",
     "set": {
       "/change/build_commit": null,
-      "/coverage/subjects_in_scope/source_digest": "sha256:9da955a318f934012c75336777c65f2ea46c6b2c7ed9f3e0de8a7a1154c81f59",
+      "/coverage/subjects_in_scope/source_digest": "sha256:7554d54919f7baeb441414f2039458d1843c595bab80f56ee1581947407e26ef",
       "/events/1/evaluation/status_reason": "not_reported_by_tool",
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:9da955a318f934012c75336777c65f2ea46c6b2c7ed9f3e0de8a7a1154c81f59",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:7554d54919f7baeb441414f2039458d1843c595bab80f56ee1581947407e26ef",
       "/stages/plan/events/digest": "sha256:f46b22ef1f765d57883e1f8b22bc57287e76f997bdae28ccee7216e19e8112f1",
       "/events/0/provenance/input_digest": "sha256:7efce5864e0ce4f1760b95216cba98261c7277be25b198b92836bab8dfe3f042",
       "/events/1/evaluation/observations/unknown/path": "artifact.build_commit",
@@ -2797,10 +2797,10 @@
     "vector": "image/tracked_run_build.json",
     "set": {
       "/change/attestation": null,
-      "/coverage/subjects_in_scope/source_digest": "sha256:1db4aca3785fe7036b5e629ec72702d2055419266eb88a0fc996679aac536a34",
+      "/coverage/subjects_in_scope/source_digest": "sha256:14ddbeacd1315248c790a07ab60f8f5b4b8dc108e62f74ba152dbf3bd4e2f78c",
       "/events/0/provenance/input_digest": "sha256:e573fb2ce612bd54dc9c175bf3e5cff9da40e875b359ff538392aae39e36a2d4",
       "/events/1/provenance/input_digest": "sha256:42b9632533e4ca5b3ed0a148c0c28a06618aada9ac5b98d60b93fd58c08548ae",
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:1db4aca3785fe7036b5e629ec72702d2055419266eb88a0fc996679aac536a34",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:14ddbeacd1315248c790a07ab60f8f5b4b8dc108e62f74ba152dbf3bd4e2f78c",
       "/stages/plan/events/digest": "sha256:6f0a276f7821b4f369041b0bbc7fbf647965e3defcdf6c01353686243aad2e5b",
       "/evidence_refs": [
         {
@@ -3077,7 +3077,7 @@
       "/coverage/evaluator_status_counts/opa/unknown": 1,
       "/coverage/status_counts/pass": 1,
       "/coverage/status_counts/unknown": 1,
-      "/coverage/subjects_in_scope/source_digest": "sha256:d1269bb1e66532bfe6e979c5b75b65ac24684bf8ec8f1014e86414a355ab7c50",
+      "/coverage/subjects_in_scope/source_digest": "sha256:8afa5adba9de9b17112cad1d637720e268cf462567c8cd4a8e9566ad1d14cbb5",
       "/events/0/provenance/input_digest": "sha256:056998e9bf1a1548f20d5b49af3049dfa5611ecd59be42c9de7ff0cbd899009c",
       "/events/1/evaluation/observations/predicates/0/actual": null,
       "/events/1/evaluation/observations/predicates/0/status": "unknown",
@@ -3093,7 +3093,7 @@
       "/stages/plan/coverage/evaluator_status_counts/opa/unknown": 1,
       "/stages/plan/coverage/status_counts/pass": 1,
       "/stages/plan/coverage/status_counts/unknown": 1,
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:d1269bb1e66532bfe6e979c5b75b65ac24684bf8ec8f1014e86414a355ab7c50",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:8afa5adba9de9b17112cad1d637720e268cf462567c8cd4a8e9566ad1d14cbb5",
       "/stages/plan/events/digest": "sha256:27f9cf9b5645aebddd4e475fac89eb11bc29b9c82b39fd77c9122ac26cada1ff",
       "/stages/plan/verdict/value": "undecided",
       "/verdict/value": "undecided",
@@ -3152,8 +3152,8 @@
           }
         ]
       },
-      "/coverage/subjects_in_scope/source_digest": "sha256:d70428b497e4ec403b422d1c6345ebc1b84522ee2ce42126002275e8e4052a8c",
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:d70428b497e4ec403b422d1c6345ebc1b84522ee2ce42126002275e8e4052a8c"
+      "/coverage/subjects_in_scope/source_digest": "sha256:5e047a93b5b702cbbe9471de2c61a0bc67b12d00e5e466824ae6df76d088360c",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:5e047a93b5b702cbbe9471de2c61a0bc67b12d00e5e466824ae6df76d088360c"
     },
     "remove": []
   },
@@ -3223,10 +3223,10 @@
           }
         ]
       },
-      "/coverage/subjects_in_scope/source_digest": "sha256:14db298bd4a8582fe1bdf4a2ae36c4cdf9d6de4b3177c029351acd57f0edc52a",
+      "/coverage/subjects_in_scope/source_digest": "sha256:59eeda82f5c294d27008e9477a790d71c8c542f553ae28ee9c99722fb2da6a48",
       "/events/0/provenance/input_digest": "sha256:e7343dd3df5bf5b3910bf3e0b400466afe45d77eaf4d95b413d6a8b2e6663f9e",
       "/events/1/provenance/input_digest": "sha256:5502b31a7793c9f201145b0bafd9611e68db3569f76e21243ed0dcc5ffe73923",
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:14db298bd4a8582fe1bdf4a2ae36c4cdf9d6de4b3177c029351acd57f0edc52a",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:59eeda82f5c294d27008e9477a790d71c8c542f553ae28ee9c99722fb2da6a48",
       "/stages/plan/events/digest": "sha256:6eeb8b4b749b2d6d0346a7d2b1e67c5b2c211367969561a0efb2dd5763029f84",
       "/evidence_refs/8/digest": "sha256:5502b31a7793c9f201145b0bafd9611e68db3569f76e21243ed0dcc5ffe73923",
       "/evidence_refs/8/path": "units/api/plan/contexts/sha256-5502b31a7793c9f201145b0bafd9611e68db3569f76e21243ed0dcc5ffe73923",
@@ -3264,6 +3264,36 @@
     "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json",
     "set": {
       "/change/accepted_external_image/scan": null
+    },
+    "remove": []
+  },
+  {
+    "name": "image_build_whose_scanner_is_in_several_scanner_requirements",
+    "vector": "image/local_run_build_scanned.json",
+    "set": {
+      "/change/vulnerability_scans/scanner_requirements": [
+        {
+          "any_of": [
+            "grype"
+          ],
+          "source": "project_file"
+        },
+        {
+          "any_of": [
+            "grype",
+            "trivy"
+          ],
+          "source": "project_file"
+        },
+        {
+          "any_of": [
+            "trivy"
+          ],
+          "source": "project_file"
+        }
+      ],
+      "/coverage/subjects_in_scope/source_digest": "sha256:7356ab3b6f3237db055fcf27b28343ea60291d1165ad43e91b3db895206e8051",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:7356ab3b6f3237db055fcf27b28343ea60291d1165ad43e91b3db895206e8051"
     },
     "remove": []
   }

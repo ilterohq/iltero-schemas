@@ -75,6 +75,7 @@ from wheel_checks_signed import (  # noqa: E402
     check_run_statement_reissues,
     check_run_statements,
 )
+from wheel_checks_unit_records import check_evaluation_inputs, check_unit_records  # noqa: E402
 
 import iltero_schemas  # noqa: E402
 from iltero_schemas.vectors.paths import VECTORS  # noqa: E402
@@ -107,6 +108,8 @@ CHECKS: tuple[tuple[tuple[str, ...], Callable[[], None]], ...] = (
     (("scan_documents_invalid",), check_scan_documents_invalid),
     (("sent_document_splits",), check_sent_document_splits),
     (("kept_build_metadata",), check_kept_build_metadata),
+    (("evaluation_inputs",), check_evaluation_inputs),
+    (("unit_records",), check_unit_records),
     (("kept_attestations",), check_kept_attestations),
     (("kept_files",), check_kept_files),
     (("served_exceptions_kept",), check_served_exceptions_kept),

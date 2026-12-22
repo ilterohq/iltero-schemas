@@ -41,6 +41,7 @@ The table lists every folder.
 | `display_words/` | Sentence entries and their values, with the exact text a program must show. |
 | `evaluation/` | Compiled assertions with an input, and the result the pinned Open Policy Agent must give. |
 | `evaluation_fields/` | Policy answers, and the evaluation fields a program must write for each. |
+| `evaluation_inputs/` | The inputs of an image stage worked out from its record, or the reason they cannot be. |
 | `events/` | Valid evaluation events, with the digest of each. |
 | `external_scans/` | Image scans, and the scan coverage, scan age and external image facts a program works out. |
 | `identities/` | The resource identities document, with its digest. |
@@ -110,6 +111,7 @@ The table lists every folder.
 | `served_input_parts/` | Evaluation inputs, and the problems found where they differ from what the server served. |
 | `signing_keys/` | Public development keys that the signed vectors verify under, and a sample operator trust file. |
 | `subjects/` | Subjects with their identities, and the key, a digest, that a program must compute for each. |
+| `unit_records/` | Records of one unit cut after each stage, and where they disagree. |
 | `vulnerability_exceptions/` | Vulnerability findings and exceptions, and the outcome a program gives each finding. |
 | `vulnerability_findings/` | Image scans, and the vulnerability findings a program must build from them. |
 <!-- folders:end -->

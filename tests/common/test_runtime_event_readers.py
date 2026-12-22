@@ -44,9 +44,12 @@ READERS_OF_EVENTS: dict[str, tuple[str, tuple[str, ...]]] = {
     "change_types/iac/replan.py": (NOT_A_RUNTIME_CHECK, ()),
     "change_types/image/build.py": (NOT_A_RUNTIME_CHECK, ()),
     "change_types/image/deploy.py": (NOT_A_RUNTIME_CHECK, ()),
+    "change_types/image/evaluation_input.py": (NOT_A_RUNTIME_CHECK, ()),
     "change_types/image/excepted_findings.py": (NOT_A_RUNTIME_CHECK, ()),
     "change_types/image/scan.py": (NOT_A_RUNTIME_CHECK, ()),
     "change_types/image/scan_files.py": (NOT_A_RUNTIME_CHECK, ()),
+    "change_types/image/stage_rules.py": (NOT_A_RUNTIME_CHECK, ()),
+    "vectors/evaluation_input_cases.py": (NOT_A_RUNTIME_CHECK, ()),
     "change_types/image/vulnerability_scan_checks.py": (NOT_A_RUNTIME_CHECK, ()),
     "models/common/evaluation_batches.py": (
         f"{ROWS}: the counts of evaluations by scanner and by no evaluator are the rows' outcomes",
@@ -111,6 +114,11 @@ READERS_OF_EVENTS: dict[str, tuple[str, tuple[str, ...]]] = {
     "models/iac/stage_assertions.py": (
         f"{ROWS}: the targets of the rules a stage evaluated are those of its rows' assertions",
         ("test_the_targets_of_a_runtime_stage_are_those_of_its_rows",),
+    ),
+    "statement/served_input_parts.py": (
+        "none needed: a runtime check's evaluations name no evaluation input that carries earlier evaluations or an "
+        "attestation outcome",
+        ("test_the_register_names_each_file_the_body_lists_at_its_path",),
     ),
     "statement/verified_sources.py": (
         "none needed: a runtime check's evaluations name no evaluation input that carries a verified source",

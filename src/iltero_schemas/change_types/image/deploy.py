@@ -41,7 +41,9 @@ from iltero_schemas.change_types.image.build import ImageRef
 from iltero_schemas.change_types.image.cited_scan_checks import check_cited_scans, recorded_cited_scanner_runs
 from iltero_schemas.change_types.image.cited_scan_problems import cited_scan_problems
 from iltero_schemas.change_types.image.excepted_findings import findings_failures_covered
+from iltero_schemas.change_types.image.pipelines_word import pipelines_word_in_words
 from iltero_schemas.change_types.image.scanner_reports_results import deploy_scanner_reports_results
+from iltero_schemas.change_types.image.stage_rules import check_image_stage
 from iltero_schemas.change_types.image.stated_scan_settings import deploy_stated_scan_settings
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.base import StrictModel
@@ -218,6 +220,7 @@ def _check_accepted_build_checks(car: CAR) -> None:
 
 def _check_record(car: CAR) -> None:
     deploy = _body(car)
+    check_image_stage(car, (Stage.PRE_DEPLOY,))
     if not _opened_by_server(car) and (deploy.build is not None or deploy.accepted_external_image is not None):
         raise ValueError(
             "a run the tool opened names no build and no accepted external image: only the server accepts one for the "
@@ -371,6 +374,7 @@ IMAGE_DEPLOY = Activity(
     project_exception_results=no_project_exception_results,
     served_exception_scope_kind="vulnerability_findings",
     server_reference_times=MappingProxyType({Stage.PRE_DEPLOY: "reply_issued_at"}),
+    inputs_the_pipeline_vouches_for=lambda stages: pipelines_word_in_words(IMAGE_DEPLOY_ACTIVITY, stages),
     upload_tokens_name_a_unit=False,
     carried_out_matches_checked=(REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID, Stage.POST_DEPLOY),
     always_evaluated=MappingProxyType(

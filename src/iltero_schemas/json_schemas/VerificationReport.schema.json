@@ -173,6 +173,29 @@
       "title": "AwsAccounts",
       "type": "object"
     },
+    "ComparedRecord": {
+      "additionalProperties": false,
+      "description": "One record the verifier compared.",
+      "properties": {
+        "digest": {
+          "description": "The record's digest, the one a verification report names its record by.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "under_verification": {
+          "description": "True for the record this report is about, false for a record the verifier was given beside it.",
+          "title": "Under Verification",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "digest",
+        "under_verification"
+      ],
+      "title": "ComparedRecord",
+      "type": "object"
+    },
     "DeployedImageRef": {
       "additionalProperties": false,
       "description": "An image by its repository and digest.",
@@ -331,12 +354,14 @@
       "description": "A part the run statement signs for a stage that the verifier could not compare: the record keeps no copy of it (it keeps a marker or nothing), or, for `ci_job_of_the_evaluation_inputs`, a kept evaluation input of the stage is not given or cannot be read. The stage, and the part's name: the name the run statement gives the served part, or `ci_job_of_the_evaluation_inputs`.",
       "properties": {
         "part": {
-          "description": "The part the run statement signs that could not be compared with the record: `approvals`, `commit_review`, `served_exceptions`, `apply_job_details`, or `ci_job_of_the_evaluation_inputs`, the CI job the stage's evaluation inputs name.",
+          "description": "The part the run statement signs that could not be compared with the record: `approvals`, `commit_review`, `served_exceptions`, `apply_job_details`, `evaluations`, `attestation_outcome`, or `ci_job_of_the_evaluation_inputs`, the CI job the stage's evaluation inputs name.",
           "enum": [
             "approvals",
             "commit_review",
             "served_exceptions",
             "apply_job_details",
+            "evaluations",
+            "attestation_outcome",
             "ci_job_of_the_evaluation_inputs"
           ],
           "title": "Part",
@@ -420,7 +445,7 @@
         },
         "policy_results": {
           "$ref": "#/$defs/PropertyResult",
-          "description": "Whether every evaluation the Open Policy Agent (OPA) evaluator ran over an input was decided again by the server from the inputs the record keeps, with the same results."
+          "description": "Whether every evaluation the Open Policy Agent (OPA) evaluator ran over an input was decided again by the server from the inputs it held for them (an image stage's are worked out from the record and the parts the server served), with the same results."
         },
         "received_plan_file": {
           "$ref": "#/$defs/PropertyResult",
@@ -931,7 +956,7 @@
           "title": "Scanner Pin Digest"
         },
         "scanner_requirements": {
-          "description": "The groups of scanners the run requires, where each group needs at least one of its scanners.",
+          "description": "The groups of scanners the run requires, each needing one of its scanners; sorted by their members, each once.",
           "items": {
             "$ref": "#/$defs/ScannerRequirement"
           },
@@ -998,7 +1023,7 @@
     },
     "RunStatementFindings": {
       "additionalProperties": false,
-      "description": "What the verifier found reading the run statement it was given with the record.\n\n`digest` is the statement's digest (the SHA-256 digest of its payload), `listed_as` how it lists the record and `run` how the run ended; all three are null when the statement did not verify, and `run` is null too for the statement of another run, whose ending is not that of the record's run. `problems` are why it does not verify (one reason the statement is refused, such as `signature_invalid`) or every way it does not hold for the record (every difference the comparison of the statement with the record finds but a refusal), `notes` what the comparison says that is not a problem, and `not_compared` the parts the statement signs that the record keeps no copy of, by stage in the order of the lifecycle, then part in the order `approvals`, `commit_review`, `served_exceptions`, `apply_job_details`, `ci_job_of_the_evaluation_inputs`, each once; empty when the statement did not verify. `replaces` is what a re-issued statement that verified replaces, and null for any other statement; a re-issue neither raises nor lowers the record's trust level. `settings` are what the server held the run to, as the statement signs them, only when the statement holds for the record (the trust level is `policy_enforced`); null otherwise, so a reader never takes a setting from a statement that does not hold for the record.",
+      "description": "What the verifier found reading the run statement it was given with the record.\n\n`digest` is the statement's digest (the SHA-256 digest of its payload), `listed_as` how it lists the record and `run` how the run ended; all three are null when the statement did not verify, and `run` is null too for the statement of another run, whose ending is not that of the record's run. `problems` are why it does not verify (one reason the statement is refused, such as `signature_invalid`) or every way it does not hold for the record (every difference the comparison of the statement with the record finds but a refusal), `notes` what the comparison says that is not a problem, and `not_compared` the parts the statement signs that the record keeps no copy of, by stage in the order of the lifecycle, then part in the order `approvals`, `commit_review`, `served_exceptions`, `apply_job_details`, `evaluations`, `attestation_outcome`, `ci_job_of_the_evaluation_inputs`, each once; empty when the statement did not verify. `replaces` is what a re-issued statement that verified replaces, and null for any other statement; a re-issue neither raises nor lowers the record's trust level. `settings` are what the server held the run to, as the statement signs them, only when the statement holds for the record (the trust level is `policy_enforced`); null otherwise, so a reader never takes a setting from a statement that does not hold for the record.",
       "properties": {
         "digest": {
           "anyOf": [
@@ -1039,7 +1064,7 @@
           "items": {
             "$ref": "#/$defs/PartNotCompared"
           },
-          "maxItems": 25,
+          "maxItems": 35,
           "title": "Not Compared",
           "type": "array"
         },
@@ -1319,6 +1344,119 @@
       "title": "StatementTrustRoot",
       "type": "object"
     },
+    "UnitRecordDisagreement": {
+      "additionalProperties": false,
+      "description": "One place where a record of the unit says otherwise than the reference record of the same stage.",
+      "properties": {
+        "affected": {
+          "description": "How many entries of the evidence register the disagreement covers, counted against the one reference record named here only (another reference of the same record may add more): the first one is named in `part`. One for every other reason.",
+          "minimum": 1,
+          "title": "Affected",
+          "type": "integer"
+        },
+        "part": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The part of the change that is stated differently, the path of the evidence entry that is missing or differs, or the name of the fixed part that differs; null when a whole stage is held differently.",
+          "title": "Part"
+        },
+        "reason": {
+          "$ref": "#/$defs/UnitRecordsProblem",
+          "description": "`carried_stage_differs`, the record holds the stage differently from the reference record of that stage; `change_part_differs`, it states a part of the change differently from the reference record of the stage owning the part; `evidence_entry_missing`, it lacks an entry of the evidence register that the reference record keeps; `evidence_entry_differs`, it keeps that entry with other content; `fixed_part_differs`, it holds a part that never changes between the records of a unit differently from the reference record of its first stage."
+        },
+        "record": {
+          "description": "The digest of the record that says otherwise.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Record",
+          "type": "string"
+        },
+        "reference": {
+          "description": "The digest of the reference record of the stage, the one it is compared with.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Reference",
+          "type": "string"
+        },
+        "reference_counts": {
+          "description": "True when the run statement lists the reference record as the one that counts at the stage. False when the reference is only the first of the compared records that holds the stage, in the order their digests give among those that hold as many stages, which does not show that it counts. Also False when `record` is the counted record, held to keep the entries of an earlier record: the reference named there is the earlier record, which is not the counted one.",
+          "title": "Reference Counts",
+          "type": "boolean"
+        },
+        "sentence": {
+          "description": "The disagreement in a plain sentence, naming both records.",
+          "maxLength": 1024,
+          "minLength": 1,
+          "title": "Sentence",
+          "type": "string"
+        },
+        "stage": {
+          "$ref": "#/$defs/Stage",
+          "description": "The stage that is held differently, the stage that owns the part of the change that is stated differently, the first stage the reference record counts at for an evidence entry, or the first stage of the record for a fixed part."
+        }
+      },
+      "required": [
+        "reason",
+        "stage",
+        "part",
+        "record",
+        "reference",
+        "affected",
+        "reference_counts",
+        "sentence"
+      ],
+      "title": "UnitRecordDisagreement",
+      "type": "object"
+    },
+    "UnitRecordsFinding": {
+      "additionalProperties": false,
+      "description": "What comparing the records of the unit and run of the record gave. It is null in the report when the verifier was given no other record of that unit and run.",
+      "properties": {
+        "compared": {
+          "description": "The compared records by digest, the ones with fewer stages first and the rest in the order of their digests; exactly one is the record under verification.",
+          "items": {
+            "$ref": "#/$defs/ComparedRecord"
+          },
+          "maxItems": 17,
+          "minItems": 2,
+          "title": "Compared",
+          "type": "array"
+        },
+        "disagreements": {
+          "description": "Each place where the records disagree, in the order of the compared records; empty when they agree.",
+          "items": {
+            "$ref": "#/$defs/UnitRecordDisagreement"
+          },
+          "maxItems": 544,
+          "title": "Disagreements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "compared",
+        "disagreements"
+      ],
+      "title": "UnitRecordsFinding",
+      "type": "object"
+    },
+    "UnitRecordsProblem": {
+      "description": "How a record of a unit disagrees with the reference record of a stage.",
+      "enum": [
+        "carried_stage_differs",
+        "change_part_differs",
+        "evidence_entry_missing",
+        "evidence_entry_differs",
+        "fixed_part_differs"
+      ],
+      "title": "UnitRecordsProblem",
+      "type": "string"
+    },
     "UploadBudgetExceeded": {
       "additionalProperties": false,
       "description": "The upload that exceeded the run's upload budget, the most uploads the server takes for one run before it refuses the rest: the stage and the unit its token named (null when the token named none), when the server received it, by the server's clock, and the digest of the bytes received.\n\nThis upload and every later upload of the run were refused, and none of them is listed: after it, the run statement's lists of refused records and refused uploads may be incomplete, while its lists of records not checked (the server received each such record within its budget), stages never accepted, documents never accepted and unanswered results stay complete.",
@@ -1513,6 +1651,17 @@
         }
       ],
       "description": "The key that signed the run statement the trust level rests on; null when no run statement was verified."
+    },
+    "unit_records": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/UnitRecordsFinding"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "What comparing the record with the other records of its unit and run gave; null when no other record was given."
     }
   },
   "required": [
@@ -1524,7 +1673,8 @@
     "trust_root",
     "run_statement",
     "stage_trust_data_digests",
-    "properties"
+    "properties",
+    "unit_records"
   ],
   "title": "VerificationReport",
   "type": "object"

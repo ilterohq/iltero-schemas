@@ -85,6 +85,7 @@ def test_a_report_names_the_twenty_one_properties_and_no_overall_verdict() -> No
         "run_statement",
         "stage_trust_data_digests",
         "properties",
+        "unit_records",
     }
 
 

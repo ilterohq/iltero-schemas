@@ -223,7 +223,13 @@ class ReportedReplacement(StrictModel):
 # The parts a record may not be compared on, by stage: the parts a run statement signs for a stage, by their names in
 # ``ServedPartDigests``, in its order, then the CI job the stage's evaluation inputs name.
 ComparedPartName = Literal[
-    "approvals", "commit_review", "served_exceptions", "apply_job_details", "ci_job_of_the_evaluation_inputs"
+    "approvals",
+    "commit_review",
+    "served_exceptions",
+    "apply_job_details",
+    "evaluations",
+    "attestation_outcome",
+    "ci_job_of_the_evaluation_inputs",
 ]
 COMPARED_PART_NAMES: tuple[str, ...] = (*ServedPartDigests.model_fields, CI_JOB_OF_THE_EVALUATION_INPUTS)
 
@@ -238,8 +244,8 @@ class PartNotCompared(StrictModel):
     """The stage of the run the part belongs to."""
     part: ComparedPartName
     """The part the run statement signs that could not be compared with the record: ``approvals``,
-    ``commit_review``, ``served_exceptions``, ``apply_job_details``, or ``ci_job_of_the_evaluation_inputs``, the CI
-    job the stage's evaluation inputs name."""
+    ``commit_review``, ``served_exceptions``, ``apply_job_details``, ``evaluations``, ``attestation_outcome``, or
+    ``ci_job_of_the_evaluation_inputs``, the CI job the stage's evaluation inputs name."""
 
 
 class RunStatementFindings(StrictModel):
@@ -252,7 +258,8 @@ class RunStatementFindings(StrictModel):
     difference the comparison of the statement with the record finds but a refusal), ``notes`` what the comparison says
     that is not a problem, and ``not_compared`` the parts the statement signs that the record keeps no copy of, by stage
     in the order of the lifecycle, then part in the order ``approvals``, ``commit_review``, ``served_exceptions``,
-    ``apply_job_details``, ``ci_job_of_the_evaluation_inputs``, each once; empty when the statement did not verify.
+    ``apply_job_details``, ``evaluations``, ``attestation_outcome``, ``ci_job_of_the_evaluation_inputs``, each once;
+    empty when the statement did not verify.
     ``replaces`` is what a re-issued statement that verified replaces, and null for any other statement; a re-issue
     neither raises nor lowers the record's trust level. ``settings`` are what the server held the run to, as the
     statement signs them, only when the statement holds for the record (the trust level is ``policy_enforced``); null

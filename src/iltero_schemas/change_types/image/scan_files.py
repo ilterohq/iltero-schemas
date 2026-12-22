@@ -138,10 +138,19 @@ class ScanReader:
         self.files = files
         self.tracked = car.run.opened_by == OPENED_BY_THE_SERVER
         self.problems = problems
+        self._read: dict[tuple[str, str], bytes | None] = {}
+
+    def _given(self, field: str, ref: EvidenceRef) -> bytes | None:
+        """The bytes the kept files ``field`` hold of ``ref``; each file is read from them once, however many scans
+        name it."""
+        key = (field, ref.digest)
+        if key not in self._read:
+            self._read[key] = _kept_bytes(getattr(self.files, field), ref)
+        return self._read[key]
 
     def report(self, ref: EvidenceRef, where: str) -> TrivyReport | GrypeReport | None:
         """The kept report of ``ref``, read; None, noting why, when it is not given or does not read."""
-        data = _kept_bytes(self.files.reports, ref)
+        data = self._given("reports", ref)
         if data is None:
             self.problems.append((where, NOT_GIVEN))
             return None
@@ -153,7 +162,7 @@ class ScanReader:
 
     def manifest(self, ref: EvidenceRef, where: str) -> PlatformManifest | None:
         """The platform image's manifest of ``ref``, read; None, noting why, when it is not given or does not read."""
-        data = _kept_bytes(self.files.platform_manifests, ref)
+        data = self._given("platform_manifests", ref)
         if data is None:
             self.problems.append((where, NOT_GIVEN))
             return None
@@ -165,7 +174,7 @@ class ScanReader:
 
     def counts(self, ref: EvidenceRef, where: str) -> PackageCounts | None:
         """The package counts document of ``ref``, read; None, noting why, when it is not given or does not read."""
-        data = _kept_bytes(self.files.package_counts, ref)
+        data = self._given("package_counts", ref)
         if data is None:
             self.problems.append((where, NOT_GIVEN))
             return None
@@ -187,7 +196,7 @@ class ScanReader:
                 stated = (report.database.schema_version, report.database.built)
             elif database.metadata_evidence_ref is not None:
                 ref = self.refs[database.metadata_evidence_ref]
-                data = _kept_bytes(self.files.vulnerability_database_metadata, ref)
+                data = self._given("vulnerability_database_metadata", ref)
                 if data is None:
                     self.problems.append((f"{at}.metadata_evidence_ref", NOT_GIVEN))
                     held = False

@@ -29,6 +29,7 @@ from iltero_schemas.models.common.scanners import (
     MAX_SCANNER_REQUIREMENTS,
     RecordedScannerRequirement,
     check_requirement_declared_in,
+    check_requirement_groups,
 )
 from iltero_schemas.models.iac.local_exceptions import LocalExceptionsUsed
 from iltero_schemas.models.iac.scanner_check_mapping import InputKind, MappingOrigin
@@ -156,9 +157,10 @@ class Scanners(StrictModel):
     or only the one the server served."""
     scanner_requirements: Annotated[list[RecordedScannerRequirement], Field(max_length=MAX_SCANNER_REQUIREMENTS)]
     """The groups of scanners the run requires, one scanner of each group, as the record states them; sorted by their
-    members, each scanner in one group at most. A member that gave no report gives each subject its checks are mapped
-    to an evaluation that is ``not_evaluated`` with ``scanner_not_run``. When every member that evaluated an
-    assertion and subject left a gap, the group is a gap no other evaluator's pass fills."""
+    members, each group once; a scanner may be in several groups, and each group is judged on its own. A member that
+    gave no report gives each subject its checks are mapped to an evaluation that is ``not_evaluated`` with
+    ``scanner_not_run``. When every member that evaluated an assertion and subject left a gap, the group is a gap no
+    other evaluator's pass fills."""
     scanner_requirements_declared_in: DeclaredIn | None
     """The project file the stage read its scanner requirements from, by path and digest, even one that declares
     none; null when the stage read none. The contract package does not check the groups against the file."""
@@ -188,12 +190,7 @@ class Scanners(StrictModel):
         check_requirement_declared_in(
             self.scanner_requirements, self.scanner_requirements_declared_in, "a stage's scanners"
         )
-        groups = [requirement.any_of for requirement in self.scanner_requirements]
-        if groups != sorted(groups):
-            raise ValueError("the scanner requirements are sorted by their members")
-        members = [tool for group in groups for tool in group]
-        if len(set(members)) != len(members):
-            raise ValueError("a scanner is a member of one scanner requirement at most")
+        check_requirement_groups(self.scanner_requirements)
         if (self.scanner_pin_digest is None) == any(report.scanner_digest is not None for report in self.reports):
             raise ValueError(
                 "a stage's scanners name the scanner pin they ran under exactly when the Iltero CLI ran one of the "

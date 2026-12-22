@@ -227,9 +227,21 @@ def _stage_completeness(car: CAR, statement: RunStatement) -> PropertyResult:
 
 
 def _decided_again_detail(car: CAR) -> str:
-    """The sentence of a ``verified`` ``policy_results``: how many evaluations the server decided again, and what it did
-    not, counted from the record's evaluations."""
+    """The sentence of a ``verified`` ``policy_results``: how many evaluations the server decided again, from which
+    inputs, and what it did not, counted from the record's evaluations. The inputs of an infrastructure record are the
+    ones the record kept; those of an image record are worked out from the record and what the server served, and the
+    sentence names the parts that stay the pipeline's word."""
     total, again, scanners, other = evaluation_counts(car)
+    vouches = ACTIVITIES[car.change.activity].inputs_the_pipeline_vouches_for
+    if vouches is not None:
+        pipeline = vouches([Stage(each) for each in car.stages])
+        return (
+            f"the server decided again {again} of {total} evaluations from inputs it worked out from the record and "
+            f"from what it served and got the same results; the pipeline's word: {pipeline}, and which assertions "
+            f"were evaluated; not decided again: {other} the policy engine did not run over an input (no subject in "
+            f"scope, or no evaluator ran: the pipeline's word) and {scanners} from a scanner, including scanners not "
+            "run (see scanner_reports)"
+        )
     return (
         f"the server decided again {again} of {total} evaluations from the inputs the record kept and got the same "
         f"results; not decided again: {other} the policy engine did not run over an input (no subject in scope, or no "

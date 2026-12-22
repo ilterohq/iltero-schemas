@@ -49,8 +49,8 @@ class ServerReply(StrictModel):
 
 
 class ServedPartDigests(StrictModel):
-    """The digest of each part the server served a stage that a record keeps a copy of, in the canonical form the record
-    keeps it; null for a part the server did not serve the stage.
+    """The digest of each part the server served a stage that a record, or the evaluation inputs it keeps, hold a copy
+    of, in the canonical form they keep it; null for a part the server did not serve the stage.
 
     An empty list of served exceptions is served: at the stage its activity applies served exceptions at,
     ``served_exceptions`` is the digest of the whole served exceptions document, and null at every other stage."""
@@ -67,3 +67,12 @@ class ServedPartDigests(StrictModel):
     apply_job_details: Digest | None
     """The digest of the canonical JSON of the apply job's details the server served the stage: the details of the CI
     job that applies the change; null when the server served the stage no such details."""
+    evaluations: Digest | None
+    """The digest of the canonical JSON of the list of earlier evaluations the server served the stage, as the stage's
+    evaluation inputs carry it; null when the server served the stage no evaluations, or could not supply them. An
+    empty list the server served is signed as the digest of the canonical JSON ``[]``, never as null. A record keeps
+    no copy of it: a verifier compares it with the evaluation inputs the record keeps."""
+    attestation_outcome: Digest | None
+    """The digest of the canonical JSON of the server's answer about the build's attestation, as the stage's evaluation
+    inputs carry it; null when the server served the stage no answer. A record keeps no copy of it: a verifier compares
+    it with the evaluation inputs the record keeps."""

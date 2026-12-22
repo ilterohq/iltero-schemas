@@ -14,7 +14,7 @@ rules themselves.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal
@@ -233,6 +233,9 @@ class Activity:
     # Whether every upload token the server issues a run of the activity names a unit. When it does, a record the server
     # refused is stated under that unit; when it does not, under the record's own unit only if the run holds it.
     upload_tokens_name_a_unit: bool
+    # What the pipeline alone vouches for in the evaluation inputs of the given stages, in words, for the sentence of a
+    # verified ``policy_results``; None for an activity whose inputs a record keeps itself.
+    inputs_the_pipeline_vouches_for: Callable[[Iterable[Stage]], str] | None
 
     @property
     def built_in_ids(self) -> frozenset[str]:

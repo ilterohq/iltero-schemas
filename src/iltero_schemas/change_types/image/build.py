@@ -17,7 +17,7 @@ in ``vulnerability_scans`` (``models.image.vulnerability_scans``).
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Annotated, Literal
 
@@ -31,8 +31,10 @@ from iltero_schemas.change_types.common.activity import (
     no_project_exception_results,
 )
 from iltero_schemas.change_types.common.evidence import JSON_MEDIA_TYPE, given_file_digest
+from iltero_schemas.change_types.image.pipelines_word import pipelines_word_in_words
 from iltero_schemas.change_types.image.scan_files import check_raw_index
 from iltero_schemas.change_types.image.scanner_reports_results import build_scanner_reports_results
+from iltero_schemas.change_types.image.stage_rules import check_image_stage
 from iltero_schemas.change_types.image.stated_scan_settings import (
     build_stated_scan_settings,
     scanned_requirement_places,
@@ -50,10 +52,15 @@ from iltero_schemas.models.common.change_type import IMAGE_BUILD_ACTIVITY, IMAGE
 from iltero_schemas.models.common.checked_content import CheckedImage, checked_image
 from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.fields import Commit, Digest, Identifier
-from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
 from iltero_schemas.models.common.scanners import RequirementPlace
 from iltero_schemas.models.common.server_held_parts import AttestationNotSent, AttestationOutcome
-from iltero_schemas.models.image.build_reports import MAX_REPORTS, REPORT_MEDIA_TYPES_OF, ReportFormat, TestReport
+from iltero_schemas.models.image.build_reports import (
+    MAX_REPORTS,
+    REPORT_MEDIA_TYPES_OF,
+    ReportFormat,
+    TestCounts,
+    TestReport,
+)
 from iltero_schemas.models.image.buildx import build_metadata_of
 from iltero_schemas.models.image.naming import (
     ATTESTATION_MEDIA_TYPES,
@@ -86,7 +93,7 @@ __all__ = [
     "TagResolution",
     "check_attestation_outcome",
     "check_build_metadata",
-    "reports_named_by_the_build",
+    "reports_of_the_build",
 ]
 
 
@@ -153,7 +160,7 @@ class BuildCommit(StrictModel):
 
 
 class ReportRef(StrictModel):
-    """One test report the build was given: its file, its format, and the image the pipeline says it is about."""
+    """One test report the build was given: its file, format, the image it is about and the counts the pipeline read."""
 
     evidence_ref: Identifier
     """The name, in the record's evidence register, of the test report file."""
@@ -161,6 +168,9 @@ class ReportRef(StrictModel):
     """The format of the test report file: ``junit``."""
     image_digest: Digest
     """The digest of the image the report is about: the image's own digest, or one of its platform digests."""
+    counts: TestCounts
+    """The test counts as the pipeline gave them: the pipeline's own word, read from the report named by
+    ``evidence_ref``. Anyone holding that file can count again."""
 
 
 class ImageBuild(StrictModel):
@@ -283,17 +293,19 @@ def _check_reports(build: ImageBuild, refs: Mapping[str, EvidenceRef]) -> None:
         read.add(source)
 
 
-def reports_named_by_the_build(car: CAR, build: ImageBuild, reports: Sequence[TestReport]) -> bool:
-    """Whether every one of ``reports``, as an evaluation input carries them, is a report ``build`` names: the same
-    file as the pipeline gave it (``file_digest``, the ``source.digest`` of the report's entry), of the same format,
-    about the same image."""
+def reports_of_the_build(car: CAR, build: ImageBuild) -> list[TestReport]:
+    """The test reports of ``build`` as its evaluation inputs carry them, in the record's order: the file as the
+    pipeline gave it (as kept, when redacted in a run the tool opened), its format, image and counts."""
     refs = {ref.ref_id: ref for ref in car.evidence_refs}
-    named: set[tuple[str | None, str, str]] = set()
-    for report in build.reports:
-        ref = refs.get(report.evidence_ref)
-        if ref is not None and ref.source is not None:
-            named.add((ref.source.digest, report.format, report.image_digest))
-    return all((report.file_digest, report.format, report.image_digest) in named for report in reports)
+    return [
+        TestReport(
+            format=report.format,
+            file_digest=given_file_digest(refs[report.evidence_ref], "a report") or refs[report.evidence_ref].digest,
+            image_digest=report.image_digest,
+            counts=report.counts,
+        )
+        for report in build.reports
+    ]
 
 
 def _check_served_by(car: CAR, build: ImageBuild) -> None:
@@ -404,6 +416,7 @@ def _named_documents(car: CAR) -> Mapping[Stage, Mapping[DocumentName, tuple[str
 def _check_record(car: CAR) -> None:
     """A build is of no environment, and its plan stage counts the one image it built."""
     build = _body(car)
+    check_image_stage(car, (Stage.PLAN,))
     if car.subject.environment is not None:
         raise ValueError("a build belongs to no environment")
     _check_evidence(car, build)
@@ -412,10 +425,6 @@ def _check_record(car: CAR) -> None:
     if scope.source_digest != digest_of(build.model_dump(mode="json", by_alias=True)):
         raise ValueError("the plan stage counts the one image the build describes, by its digest")
     check_vulnerability_scans(car, build, IMAGE_BUILD)
-
-
-def _recorded_scanner_runs(car: CAR) -> tuple[RecordedScannerRun, ...]:
-    return recorded_image_scanner_runs(_body(car))
 
 
 def _kept_scanner_report_problems(car: CAR, files: KeptFiles) -> list[tuple[str, str]]:
@@ -465,7 +474,7 @@ IMAGE_BUILD = Activity(
     reads_a_state_after_the_apply=False,
     scanner_tools=frozenset(IMAGE_SCANNER_TOOLS),
     scanner_runs=IMAGE_SCANNER_RUNS,
-    recorded_scanner_runs=_recorded_scanner_runs,
+    recorded_scanner_runs=lambda car: recorded_image_scanner_runs(_body(car)),
     stages_that_keep_scanner_reports=frozenset({Stage.PLAN}),
     kept_scanner_report_problems=_kept_scanner_report_problems,
     scanner_reports_results=_scanner_reports_results,
@@ -482,5 +491,6 @@ IMAGE_BUILD = Activity(
     project_exception_results=no_project_exception_results,
     served_exception_scope_kind=None,
     server_reference_times=MappingProxyType({Stage.PLAN: "token_issued_at"}),
+    inputs_the_pipeline_vouches_for=lambda stages: pipelines_word_in_words(IMAGE_BUILD_ACTIVITY, stages),
     upload_tokens_name_a_unit=False,
 )

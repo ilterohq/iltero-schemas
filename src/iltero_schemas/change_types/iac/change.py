@@ -436,5 +436,6 @@ IAC_CHANGE = Activity(
     served_exception_scope_kind="resources",
     # The plan stage takes the time the server issued its token; the pre-deploy stage the time it issued its reply.
     server_reference_times=MappingProxyType({Stage.PLAN: "token_issued_at", Stage.PRE_DEPLOY: "reply_issued_at"}),
+    inputs_the_pipeline_vouches_for=None,
     upload_tokens_name_a_unit=True,
 )

@@ -120,6 +120,11 @@
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
  },
  {
+  "string": "change_types/image/evaluation_input.py: the parts the server served belong to another run, unit or stage than the record's",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
   "string": "change_types/image/scan.py: an external_image_scan rule was called on a record of …",
   "kind": "argument of TypeError",
   "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
@@ -128,6 +133,11 @@
   "string": "change_types/image/scan_files.py: a platform image's manifest",
   "kind": "argument of given_file_digest",
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "change_types/image/scanner_reports_results.py:  and of the required group of ",
+  "kind": "Attribute",
+  "reason": "Part of a sentence, put into the sentence a refusal gives; the sentence is the message."
  },
  {
   "string": "change_types/image/vulnerability_scan_checks.py: a Trivy database's kept metadata",
@@ -520,21 +530,6 @@
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
  },
  {
-  "string": "models/image/scanner_reports/common.py: is empty",
-  "kind": "a fragment",
-  "reason": "A fragment of a message built elsewhere, not a whole message."
- },
- {
-  "string": "models/image/scanner_reports/common.py: … has no os",
-  "kind": "a fragment",
-  "reason": "A fragment of a message built elsewhere, not a whole message."
- },
- {
-  "string": "models/image/scanner_reports/common.py: … has no …",
-  "kind": "a fragment",
-  "reason": "A fragment of a message built elsewhere, not a whole message."
- },
- {
   "string": "models/image/scanner_reports/common.py: a kept report",
   "kind": "argument of replace",
   "reason": "The words of a refusal that name a kept report, replaced by the name of the file when it is not a report; read on its own it is no message."
@@ -545,7 +540,22 @@
   "reason": "The words of a refusal that name a kept report, replaced by the name of the file when it is not a report; read on its own it is no message."
  },
  {
+  "string": "models/image/scanner_reports/common.py: is empty",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
   "string": "models/image/scanner_reports/common.py: the …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/image/scanner_reports/common.py: … has no os",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/image/scanner_reports/common.py: … has no …",
   "kind": "a fragment",
   "reason": "A fragment of a message built elsewhere, not a whole message."
  },
@@ -988,5 +998,30 @@
   "string": "verifier/statement_results.py: …/… at …",
   "kind": "a fragment",
   "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "verifier/unit_records.py: a verifier compares at most … other records of a unit and run, and was given …",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/image/evaluation_input.py: a run the server opened is worked out only with the assertions of the bundle it served",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/image/evaluation_input.py: the splice point of an evaluation input is not found exactly once in its serialised form",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/image/evaluation_input_scans.py: a run the server opened is worked out only with the scan settings the server holds for it when its stage cites vulnerability scans",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/image/evaluation_input_scans.py: the age limit the server holds for the vulnerability databases of a run is at least one day",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
  }
 ]

@@ -304,12 +304,12 @@ def test_a_scanner_block_keeps_a_report_or_names_a_scanner_requirement() -> None
     ("groups", "message"),
     [
         ([{"any_of": ["trivy"]}, {"any_of": ["checkov"]}], "the scanner requirements are sorted by their members"),
-        ([{"any_of": ["checkov"]}, {"any_of": ["checkov", "trivy"]}], "a member of one scanner requirement at most"),
+        ([{"any_of": ["checkov"]}, {"any_of": ["checkov"]}], "name each group once"),
         ([{"any_of": ["trivy", "checkov"]}], "names its scanners sorted, each once"),
         ([{"any_of": ["checkov", "checkov"]}], "names its scanners sorted, each once"),
         ([{"any_of": []}], "at least 1 item"),
     ],
-    ids=["groups unsorted", "a scanner in two groups", "members unsorted", "member repeated", "empty group"],
+    ids=["groups unsorted", "a group twice", "members unsorted", "member repeated", "empty group"],
 )
 def test_the_scanner_requirements_are_canonical(groups: list[dict[str, list[str]]], message: str) -> None:
     recorded = [{**group, "source": "project_file"} for group in groups]

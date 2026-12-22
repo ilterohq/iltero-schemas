@@ -65,13 +65,14 @@ def _findings_detail(problems: list[tuple[str, str]]) -> str:
 
 
 def _unmet_requirement(requirements: Sequence[ScannerRequirement], read: dict[str, set[str]]) -> str | None:
-    """The detail of the first platform image, of ``read``, the scanners that read each, by digest, that a group of
-    ``requirements`` has no member that read; None when every group read every platform image."""
+    """The detail of the first platform image, of ``read``, the scanners that read each, by digest, that some group of
+    ``requirements`` has no member that read, naming every group that has none; None when every group read every
+    platform image."""
     for platform_digest, scanners in read.items():
-        for requirement in requirements:
-            if not set(requirement.any_of) & scanners:
-                group = ", ".join(requirement.any_of)
-                return f"no scanner of the required group of {group} read the platform image {platform_digest}"
+        unmet = [", ".join(group.any_of) for group in requirements if not set(group.any_of) & scanners]
+        if unmet:
+            groups = " and of the required group of ".join(unmet)
+            return f"no scanner of the required group of {groups} read the platform image {platform_digest}"
     return None
 
 

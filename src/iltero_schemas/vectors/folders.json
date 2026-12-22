@@ -116,6 +116,10 @@
     "holds": "Policy answers, and the evaluation fields a program must write for each."
   },
   {
+    "folder": "evaluation_inputs",
+    "holds": "The inputs of an image stage worked out from its record, or the reason they cannot be."
+  },
+  {
     "folder": "events",
     "holds": "Valid evaluation events, with the digest of each."
   },
@@ -390,6 +394,10 @@
   {
     "folder": "subjects",
     "holds": "Subjects with their identities, and the key, a digest, that a program must compute for each."
+  },
+  {
+    "folder": "unit_records",
+    "holds": "Records of one unit cut after each stage, and where they disagree."
   },
   {
     "folder": "vulnerability_exceptions",

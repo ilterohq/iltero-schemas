@@ -27,8 +27,10 @@ from iltero_schemas.change_types.common.activity import (
     event_decided_at_its_own_stage,
     no_project_exception_results,
 )
+from iltero_schemas.change_types.image.pipelines_word import pipelines_word_in_words
 from iltero_schemas.change_types.image.scan_files import check_raw_index
 from iltero_schemas.change_types.image.scanner_reports_results import build_scanner_reports_results
+from iltero_schemas.change_types.image.stage_rules import check_image_stage
 from iltero_schemas.change_types.image.stated_scan_settings import (
     build_stated_scan_settings,
     scanned_requirement_places,
@@ -141,6 +143,7 @@ def _named_documents(car: CAR) -> Mapping[Stage, Mapping[DocumentName, tuple[str
 def _check_record(car: CAR) -> None:
     """A scan is of no environment, and its plan stage counts the one image it scanned."""
     scan = _body(car)
+    check_image_stage(car, (Stage.PLAN,))
     if car.subject.environment is not None:
         raise ValueError("a scan of an external image belongs to no environment")
     _check_index(car, scan)
@@ -219,5 +222,6 @@ EXTERNAL_IMAGE_SCAN = Activity(
     project_exception_results=no_project_exception_results,
     served_exception_scope_kind=None,
     server_reference_times=MappingProxyType({Stage.PLAN: "token_issued_at"}),
+    inputs_the_pipeline_vouches_for=lambda stages: pipelines_word_in_words(EXTERNAL_IMAGE_SCAN_ACTIVITY, stages),
     upload_tokens_name_a_unit=False,
 )

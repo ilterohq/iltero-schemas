@@ -4,12 +4,12 @@
     "archive": "a_package_with_its_files.tar.gz",
     "trust_set": "development",
     "statement": "valid",
-    "statement_digest": "sha256:94d61041f9f3f9e54e389a35591b2335362c8216fbee5d06ce98e730a85b1c08",
+    "statement_digest": "sha256:f6d9cdd23da835dbf716b7ac74e50748c592d91ab17c221a70147304c65f1f64",
     "key_id": "dev-audit-packages",
     "files": [
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 10954
+        "size": 11198
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
@@ -30,12 +30,12 @@
     "archive": "a_package_made_again_with_its_files.tar.gz",
     "trust_set": "development",
     "statement": "reissued_rebuilt",
-    "statement_digest": "sha256:4437561fbcbbced662c9ef9d327c8443f450dab7e627669dadec6b9f63b21f08",
+    "statement_digest": "sha256:4859d9fca7c4a7a7d4d9dd7b69d2f7cc1bc043e92e822b23b9efb2c820294c61",
     "key_id": "dev-audit-packages",
     "files": [
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 10954
+        "size": 11198
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
@@ -56,12 +56,12 @@
     "archive": "a_package_issued_again_for_a_revoked_key_with_its_files.tar.gz",
     "trust_set": "audit_package_key_revoked",
     "statement": "reissued_signing_key_revoked",
-    "statement_digest": "sha256:39ab0498cb591b8485190bb4e3f7156de402d3e53438bd4eba50e31c08128d0e",
+    "statement_digest": "sha256:18be44240d90471b6d2745b80c1383cc318ab68b03aa1cf2c37e42f97e3110ae",
     "key_id": "dev-audit-packages-successor",
     "files": [
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 10954
+        "size": 11198
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
@@ -82,7 +82,7 @@
     "archive": "the_files_in_reverse_order.tar.gz",
     "trust_set": "development",
     "statement": "valid",
-    "statement_digest": "sha256:94d61041f9f3f9e54e389a35591b2335362c8216fbee5d06ce98e730a85b1c08",
+    "statement_digest": "sha256:f6d9cdd23da835dbf716b7ac74e50748c592d91ab17c221a70147304c65f1f64",
     "key_id": "dev-audit-packages",
     "files": [
       {
@@ -99,7 +99,7 @@
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 10954
+        "size": 11198
       }
     ]
   },
@@ -108,12 +108,12 @@
     "archive": "a_path_split_into_prefix_and_name.tar.gz",
     "trust_set": "development",
     "statement": "valid",
-    "statement_digest": "sha256:94d61041f9f3f9e54e389a35591b2335362c8216fbee5d06ce98e730a85b1c08",
+    "statement_digest": "sha256:f6d9cdd23da835dbf716b7ac74e50748c592d91ab17c221a70147304c65f1f64",
     "key_id": "dev-audit-packages",
     "files": [
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 10954
+        "size": 11198
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
@@ -134,12 +134,12 @@
     "archive": "plain_files_typed_with_a_nul_byte.tar.gz",
     "trust_set": "development",
     "statement": "valid",
-    "statement_digest": "sha256:94d61041f9f3f9e54e389a35591b2335362c8216fbee5d06ce98e730a85b1c08",
+    "statement_digest": "sha256:f6d9cdd23da835dbf716b7ac74e50748c592d91ab17c221a70147304c65f1f64",
     "key_id": "dev-audit-packages",
     "files": [
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 10954
+        "size": 11198
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
@@ -161,12 +161,12 @@
     "trust_set": "development",
     "statement": "statement",
     "statement_folder": "audit_package_with_cited_files",
-    "statement_digest": "sha256:1c9de174ad9ff403a0658704264fd24307121869e8b9990fef9193094038c323",
+    "statement_digest": "sha256:5246c109022dedfae25b6ba42c6b267048bc5ca8fa9c0066e220be9f7792f4b9",
     "key_id": "dev-audit-packages",
     "files": [
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 10954
+        "size": 11198
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.tsr",

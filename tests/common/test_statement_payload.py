@@ -69,10 +69,17 @@ def test_the_served_parts_a_stage_keeps_are_digested_as_the_record_keeps_them() 
         commit_review=digest_of(document["pre_deploy"]["commit_review"]),
         served_exceptions=None,
         apply_job_details=digest_of(document["pre_deploy"]["apply_job_details"]),
+        evaluations=None,
+        attestation_outcome=None,
     )
     served = document["plan"]["served_exceptions"]["digest"]
     assert kept_served_parts(plan) == ServedPartDigests(
-        approvals=None, commit_review=None, served_exceptions=served, apply_job_details=None
+        approvals=None,
+        commit_review=None,
+        served_exceptions=served,
+        apply_job_details=None,
+        evaluations=None,
+        attestation_outcome=None,
     )
 
 

@@ -8467,5 +8467,31 @@
       "/stages/plan/scanners/scanner_pin_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
     },
     "remove": []
+  },
+  {
+    "name": "iac_record_whose_scanner_is_in_two_scanner_requirements",
+    "vector": "iac/local_run_scanner_required.json",
+    "set": {
+      "/stages/plan/scanners/scanner_requirements": [
+        {
+          "any_of": [
+            "checkov",
+            "trivy"
+          ],
+          "source": "project_file"
+        },
+        {
+          "any_of": [
+            "trivy"
+          ],
+          "source": "project_file"
+        }
+      ],
+      "/stages/plan/scanners/scanner_requirements_declared_in": {
+        "path": ".iltero/config.yml",
+        "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+    },
+    "remove": []
   }
 ]

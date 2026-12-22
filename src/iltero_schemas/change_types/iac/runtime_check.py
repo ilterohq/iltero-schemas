@@ -382,5 +382,6 @@ IAC_RUNTIME_CHECK = Activity(
     project_exception_results=no_project_exception_results,
     served_exception_scope_kind=None,
     server_reference_times=MappingProxyType({Stage.RUNTIME: "token_issued_at"}),
+    inputs_the_pipeline_vouches_for=None,
     upload_tokens_name_a_unit=True,
 )

@@ -1,0 +1,503 @@
+[
+  {
+    "name": "image_records_that_agree",
+    "records": [
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "pre_deploy",
+        "set": {}
+      },
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "post_verify",
+        "set": {}
+      }
+    ],
+    "problems": [],
+    "reference_counts": []
+  },
+  {
+    "name": "image_records_written_after_each_stage_that_agree",
+    "records": [
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "pre_deploy",
+        "set": {}
+      },
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "post_deploy",
+        "set": {}
+      },
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "post_verify",
+        "set": {}
+      }
+    ],
+    "problems": [],
+    "reference_counts": []
+  },
+  {
+    "name": "iac_records_that_agree",
+    "records": [
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "plan",
+        "set": {}
+      },
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "post_deploy",
+        "set": {}
+      }
+    ],
+    "problems": [],
+    "reference_counts": []
+  },
+  {
+    "name": "image_record_whose_carried_stage_differs",
+    "records": [
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "pre_deploy",
+        "set": {}
+      },
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "post_verify",
+        "set": {
+          "/stages/pre_deploy/observed_at": "2027-01-01T00:00:00.000Z"
+        }
+      }
+    ],
+    "problems": [
+      [
+        "records.1.stages.pre_deploy",
+        "carried_stage_differs"
+      ]
+    ],
+    "reference_counts": [
+      false
+    ]
+  },
+  {
+    "name": "iac_record_whose_carried_stage_differs",
+    "records": [
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "plan",
+        "set": {}
+      },
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "post_deploy",
+        "set": {
+          "/stages/plan/enforcement_mode": "advisory"
+        }
+      }
+    ],
+    "problems": [
+      [
+        "records.1.stages.plan",
+        "carried_stage_differs"
+      ]
+    ],
+    "reference_counts": [
+      false
+    ]
+  },
+  {
+    "name": "image_record_whose_change_digest_differs",
+    "records": [
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "pre_deploy",
+        "set": {}
+      },
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "post_verify",
+        "set": {
+          "/change/digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        }
+      }
+    ],
+    "problems": [
+      [
+        "records.1.change.digest",
+        "change_part_differs"
+      ]
+    ],
+    "reference_counts": [
+      false
+    ]
+  },
+  {
+    "name": "iac_record_whose_plan_differs",
+    "records": [
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "plan",
+        "set": {}
+      },
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "post_deploy",
+        "set": {
+          "/change/plan/complete": false
+        }
+      }
+    ],
+    "problems": [
+      [
+        "records.1.change.plan",
+        "change_part_differs"
+      ]
+    ],
+    "reference_counts": [
+      false
+    ]
+  },
+  {
+    "name": "iac_record_whose_replan_check_differs",
+    "records": [
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "pre_deploy",
+        "set": {}
+      },
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "post_deploy",
+        "set": {
+          "/change/replan_check/replanned_at": "2026-11-25T06:41:28Z"
+        }
+      }
+    ],
+    "problems": [
+      [
+        "records.1.change.replan_check",
+        "change_part_differs"
+      ]
+    ],
+    "reference_counts": [
+      false
+    ]
+  },
+  {
+    "name": "iac_record_whose_identity_differs",
+    "records": [
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "post_deploy",
+        "set": {}
+      },
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "post_deploy",
+        "set": {
+          "/change/identity/resolvers/0/version": "0.3.0"
+        }
+      }
+    ],
+    "problems": [
+      [
+        "records.1.change.identity",
+        "change_part_differs"
+      ]
+    ],
+    "reference_counts": [
+      false
+    ]
+  },
+  {
+    "name": "image_record_whose_evidence_entry_differs",
+    "records": [
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "pre_deploy",
+        "set": {}
+      },
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "post_verify",
+        "set": {
+          "/evidence_refs/0/collector/version": "9.9.9"
+        }
+      }
+    ],
+    "problems": [
+      [
+        "records.1.evidence_refs.units/root/post_deploy/assertions/ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0.ast.json",
+        "evidence_entry_differs"
+      ]
+    ],
+    "reference_counts": [
+      false
+    ]
+  },
+  {
+    "name": "image_record_whose_evidence_source_differs",
+    "records": [
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "pre_deploy",
+        "set": {}
+      },
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "post_verify",
+        "set": {
+          "/evidence_refs/14/source/name": "another-name.json"
+        }
+      }
+    ],
+    "problems": [
+      [
+        "records.1.evidence_refs.units/root/post_verify/pod-owners.json",
+        "evidence_entry_differs"
+      ]
+    ],
+    "reference_counts": [
+      false
+    ]
+  },
+  {
+    "name": "image_record_that_drops_an_evidence_entry",
+    "records": [
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "pre_deploy",
+        "set": {}
+      },
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "post_verify",
+        "set": {},
+        "remove": [
+          "/evidence_refs/0"
+        ]
+      }
+    ],
+    "problems": [
+      [
+        "records.1.evidence_refs.units/root/post_deploy/assertions/ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0.ast.json",
+        "evidence_entry_missing"
+      ]
+    ],
+    "reference_counts": [
+      false
+    ]
+  },
+  {
+    "name": "image_record_that_adds_an_evidence_entry",
+    "records": [
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "pre_deploy",
+        "set": {}
+      },
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "post_verify",
+        "set": {
+          "/evidence_refs/-": {
+            "canonicalization": null,
+            "collected_at": "2026-11-10T09:03:00.000Z",
+            "collector": {
+              "tool": "iltero",
+              "version": "0.1.0"
+            },
+            "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+            "media_type": "application/json",
+            "path": "zzz/added.json",
+            "redaction_policy": null,
+            "ref_id": "added.json",
+            "size_bytes": 2,
+            "source": null
+          }
+        }
+      }
+    ],
+    "problems": [],
+    "reference_counts": []
+  },
+  {
+    "name": "iac_record_whose_project_directory_differs",
+    "records": [
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "plan",
+        "set": {}
+      },
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "post_deploy",
+        "set": {
+          "/subject/project_directory": "another/directory"
+        }
+      }
+    ],
+    "problems": [
+      [
+        "records.1.subject",
+        "fixed_part_differs"
+      ]
+    ],
+    "reference_counts": [
+      false
+    ]
+  },
+  {
+    "name": "iac_record_whose_out_of_scope_and_expected_stages_differ",
+    "records": [
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "plan",
+        "set": {}
+      },
+      {
+        "vector": "iac/tracked_run_deployed.json",
+        "last_stage": "post_deploy",
+        "set": {
+          "/expected_stages": [
+            "plan",
+            "pre_deploy",
+            "post_deploy"
+          ],
+          "/all_expected_stages_reported": true,
+          "/out_of_scope": [
+            {
+              "declared_in": {
+                "path": "iltero.yaml",
+                "digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777"
+              },
+              "reason": "project_config",
+              "stage": "post_verify"
+            }
+          ]
+        }
+      }
+    ],
+    "problems": [
+      [
+        "records.1.expected_stages",
+        "fixed_part_differs"
+      ],
+      [
+        "records.1.out_of_scope",
+        "fixed_part_differs"
+      ]
+    ],
+    "reference_counts": [
+      false,
+      false
+    ]
+  },
+  {
+    "name": "image_record_that_differs_from_the_counting_record_of_an_earlier_stage",
+    "records": [
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "pre_deploy",
+        "set": {
+          "/stages/pre_deploy/observed_at": "2027-01-01T00:00:00.000Z"
+        }
+      },
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "pre_deploy",
+        "set": {}
+      }
+    ],
+    "counting": {
+      "pre_deploy": 1
+    },
+    "problems": [
+      [
+        "records.0.stages.pre_deploy",
+        "carried_stage_differs"
+      ]
+    ],
+    "reference_counts": [
+      true
+    ]
+  },
+  {
+    "name": "image_record_that_the_run_statement_counts_lacks_an_evidence_entry_of_an_earlier_record",
+    "records": [
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "pre_deploy",
+        "set": {
+          "/evidence_refs/-": {
+            "canonicalization": null,
+            "collected_at": "2026-11-10T09:03:00.000Z",
+            "collector": {
+              "tool": "iltero",
+              "version": "0.1.0"
+            },
+            "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+            "media_type": "application/json",
+            "path": "zzz/added.json",
+            "redaction_policy": null,
+            "ref_id": "added.json",
+            "size_bytes": 2,
+            "source": null
+          }
+        }
+      },
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "post_verify",
+        "set": {}
+      }
+    ],
+    "counting": {
+      "pre_deploy": 1
+    },
+    "problems": [
+      [
+        "records.1.evidence_refs.zzz/added.json",
+        "evidence_entry_missing"
+      ]
+    ],
+    "reference_counts": [
+      false
+    ]
+  },
+  {
+    "name": "image_record_that_is_not_counted_lacks_no_evidence_entry_of_a_later_record",
+    "records": [
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "pre_deploy",
+        "set": {}
+      },
+      {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "post_verify",
+        "set": {
+          "/evidence_refs/-": {
+            "canonicalization": null,
+            "collected_at": "2026-11-10T09:03:00.000Z",
+            "collector": {
+              "tool": "iltero",
+              "version": "0.1.0"
+            },
+            "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+            "media_type": "application/json",
+            "path": "zzz/added.json",
+            "redaction_policy": null,
+            "ref_id": "added.json",
+            "size_bytes": 2,
+            "source": null
+          }
+        }
+      }
+    ],
+    "problems": [],
+    "reference_counts": []
+  }
+]

@@ -217,6 +217,7 @@ def _opened_by_server(record: dict[str, Any]) -> dict[str, Any]:
     """``record`` as a record of a run the server opened, whose evaluations read the server's reply."""
     record["run"]["opened_by"] = "server"
     record["subject"]["source"]["repository"] = dict(SERVED_REPOSITORY)
+    record["stages"]["plan"]["reference_time"]["source"] = "server"
     for coverage in (record["coverage"], record["stages"]["plan"]["coverage"]):
         coverage["assertions_required"]["origin"] = "server_pinned"
     for event in record["events"]:

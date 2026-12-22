@@ -55,6 +55,7 @@ Trimmed from
 | `trust_level` | `self_attested` when nothing signed backs the record; `policy_enforced` when a run statement signed by a trusted key lists the record as accepted and the record differs from it in nothing. |
 | `trust_root` | The key that signed the run statement, and the trust file that lists it. |
 | `run_statement` | What reading the run statement found, or `null` when none was given. |
+| `unit_records` | What comparing the record with the other records of its unit and run found: the compared records by digest, and each place where a stage, a part of the change, the evidence register or a fixed part reads differently from the reference record of its stage; evidence entries count once for each record and reason, with the number affected and the first path. `null` when no other record of the unit and run was given. |
 | `properties` | One result per property: a `state` (such as `verified`, `failed`, `claimed_by_record` or `not_assessed`), a `reason` and a `detail`. |
 
 `deployment_coverage` is always `not_assessed`: one record cannot show a deployment that left no record.
@@ -62,9 +63,9 @@ Trimmed from
 ## Model and checks
 
 - Model: `iltero_schemas.models.common.verification.VerificationReport`. Write one with
-  `iltero_schemas.verifier.verification_report`, which opens no file and reads no clock. It returns a
-  `VerificationReportWithProblems`: the report, and the problems found when the record was checked against its kept
-  files.
+  `iltero_schemas.verifier.verification_report` (give it the other records you hold of the unit, or none), which
+  opens no file and reads no clock. It returns a `VerificationReportWithProblems`: the report, and the problems found
+  when the record was checked against its kept files.
 - Vectors: `reports/`, `reports_expected/` (the result each property must have) and `reports_invalid/`.
 
 Details: [docs.iltero.com](https://docs.iltero.com).

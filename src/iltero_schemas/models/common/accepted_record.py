@@ -10,8 +10,10 @@ from iltero_schemas.models.common.fields import Digest, Identifier
 __all__ = ["AcceptedRecord", "PolicyResultsDecidedAgain"]
 
 # What the server says of the policy results of a record it accepted. ``same_results``: it decided again every
-# evaluation of every stage the record holds that ``evaluation_batches.is_decided_again`` selects, over the inputs the
-# record keeps after it checked each part it served against the one the input carries, and got the same results.
+# evaluation of every stage the record holds that ``evaluation_batches.is_decided_again`` selects, and got the same
+# results: over the inputs the record keeps, after it checked each part it served against the one the input carries
+# (an infrastructure record), or over the inputs it worked out again from the record and the parts it served (an image
+# record, whose parts only the pipeline vouches for are named in the report).
 # ``no_result_to_decide_again``: the record holds no such evaluation. ``server_could_not_evaluate``: a fault of the
 # server that does not depend on the record left an evaluation undecided, and it found no difference in the others.
 PolicyResultsDecidedAgain = Literal["same_results", "no_result_to_decide_again", "server_could_not_evaluate"]

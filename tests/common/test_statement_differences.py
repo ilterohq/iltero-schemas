@@ -3,6 +3,7 @@ in the order the function documents, the notes, and the served parts not compare
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from typing import Any
 
@@ -12,12 +13,14 @@ from iltero_schemas.canonical import canonical_bytes, digest, digest_of
 from iltero_schemas.change_types import ACTIVITIES
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.run_statement import CI_JOB_OF_THE_EVALUATION_INPUTS
+from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.run_statement import CI_JOB_OF_THE_EVALUATION_INPUTS, RunStatement
 from iltero_schemas.models.common.run_statement_server_parts import ServedPartDigests
 from iltero_schemas.statement import (
     ServedPartDiffers,
     kept_served_parts,
 )
+from iltero_schemas.statement.served_input_parts import served_input_part_digests
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.vector_accepted_records import CONTRACT_VERSION
 from iltero_schemas.vectors.vector_run_statements import (
@@ -33,6 +36,7 @@ from tests.statements import (
     differences_of,
     record_of,
     sets_in_predicate,
+    statement_document,
     statement_files,
     statement_parts,
 )
@@ -684,3 +688,59 @@ def test_a_stage_that_did_not_load_the_servers_bundle_is_not_compared_for_the_as
     assert car.stages[Stage.PLAN].excluded_assertions
     found = differences_of(sets_in_predicate(["settings", "excluded_assertions"], []), scan, car)
     assert "assertions_outside_the_activity_differ" not in found
+
+
+def _inputs_with_earlier_evaluations_as(value: Any) -> tuple[CAR, KeptFiles]:
+    """The image deploy record and its kept files with each pre-deploy input holding ``value`` as its earlier
+    evaluations, each evaluation naming the changed input."""
+    car, _ = record_of(IMAGE_DEPLOY)
+    files = statement_files(IMAGE_DEPLOY)
+    inputs = dict(files.inputs)
+    renamed: dict[str, str] = {}
+    for named in {e.provenance.input_digest for e in car.listed_events if e.evaluation.stage == Stage.PRE_DEPLOY}:
+        if named is None or named not in inputs:
+            continue
+        context = json.loads(inputs[named])
+        if context.get("evaluations") is None:
+            continue
+        context["evaluations"] = value
+        data = canonical_bytes(context)
+        inputs[digest(data)] = data
+        renamed[named] = digest(data)
+    events = [
+        e.model_copy(
+            update={"provenance": e.provenance.model_copy(update={"input_digest": renamed[e.provenance.input_digest]})}
+        )
+        if e.provenance.input_digest in renamed
+        else e
+        for e in car.listed_events
+    ]
+    assert renamed
+    return car.model_copy(update={"events": events}), dataclasses.replace(files, inputs=inputs)
+
+
+def _pre_deploy_statement() -> Any:
+    subjects, predicate = statement_parts(IMAGE_DEPLOY)
+    statement = RunStatement.model_validate(statement_document(subjects, predicate))
+    return next(each for each in statement.predicate.units[0].stages if each.stage == "pre_deploy")
+
+
+def test_a_kept_input_holding_the_marker_for_a_part_the_statement_signs_a_digest_of_is_marked() -> None:
+    car, files = _inputs_with_earlier_evaluations_as({"__unknown": True, "reason": "not_supplied_by_the_server"})
+    signed = _pre_deploy_statement()
+    assert signed.served_parts.evaluations is not None
+    found = served_input_part_digests(car, signed, files.inputs)
+    assert (found.marked["evaluations"], found.digests["evaluations"], found.unread) == (True, set(), False)
+
+
+def test_an_empty_list_of_earlier_evaluations_is_a_value_with_the_digest_of_an_empty_list() -> None:
+    car, files = _inputs_with_earlier_evaluations_as([])
+    found = served_input_part_digests(car, _pre_deploy_statement(), files.inputs)
+    assert (found.marked["evaluations"], found.digests["evaluations"]) == (False, {digest_of([])})
+
+
+def test_an_input_that_cannot_be_read_is_reported_as_not_compared_not_dropped() -> None:
+    car, _ = record_of(IMAGE_DEPLOY)
+    files = statement_files(IMAGE_DEPLOY, inputs={})
+    found = compare_with_statement(lambda _s, _p: None, IMAGE_DEPLOY, car, files=files)
+    assert ("pre_deploy", "evaluations") in {(each.stage, each.part) for each in found.not_compared}

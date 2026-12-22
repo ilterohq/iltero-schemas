@@ -85,6 +85,24 @@ def test_a_group_no_member_of_which_read_a_platform_image_is_not_met_and_names_t
     assert held[UNMET] == f"no scanner of the required group of grype read the platform image {PLATFORM}"
 
 
+def test_the_detail_names_every_group_no_member_of_which_read_the_platform_image() -> None:
+    block = _read(True, groups=[["grype"], ["grype", "trivy"], ["trivy"]])
+    for scan in block["scans"]:
+        scan.update(scan_read=False, reasons=["no_packages_read"])
+    held = _build(scanned_build(tracked=True, scans=block, outcomes=False))
+    assert held[UNMET] == (
+        "no scanner of the required group of grype and of the required group of grype, trivy and of the required "
+        f"group of trivy read the platform image {PLATFORM}"
+    )
+
+
+def test_overlapping_groups_each_need_one_member_that_read_the_platform_image() -> None:
+    block = _read(True, groups=[["grype"], ["grype", "trivy"]])
+    block["scans"][0].update(scan_read=False, reasons=["no_packages_read"])
+    held = _build(scanned_build(tracked=True, scans=block, outcomes=False))
+    assert held[UNMET] == f"no scanner of the required group of grype read the platform image {PLATFORM}"
+
+
 def test_a_group_one_member_of_which_read_the_platform_image_is_met() -> None:
     block = _read(True)
     block["scans"][0].update(scan_read=False, reasons=["no_packages_read"])

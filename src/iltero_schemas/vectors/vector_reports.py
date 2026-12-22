@@ -10,9 +10,10 @@ statement of ``vectors/run_statements`` of that record, or ``"operator_trust_fil
 sample operator's trust file ``signing_keys/operator.json``, whose trust set is then the keys of
 ``signing_keys/development.json`` and that file. A source that names ``"without_evaluation_files": true`` is read
 without the files of the evaluations of its runtime check, which were not given; ``"without_resolution_files": true``
-does the same for the files of its resolutions. Every report is written at ``REPORT_VERIFIED_AT`` by version
-``REPORT_VERIFIER_VERSION`` of the verifier. The reader's trust set is the vectors' development keys
-(``run_statement_vector_keys``, or the trust set a case names), and the trust data it holds is that of
+does the same for the files of its resolutions. A source that names ``"other_records"`` gives the report the other
+records of its unit, each a ``unit_record_cases.written_record`` spec. Every report is written at
+``REPORT_VERIFIED_AT`` by version ``REPORT_VERIFIER_VERSION`` of the verifier. The reader's trust set is the vectors'
+development keys (``run_statement_vector_keys``, or the trust set a case names), and the trust data it holds is that of
 ``signing_keys/development.json`` alone, the trust data the vector records name: the run statement keys are kept in a
 file of their own so that signing the statements again never changes the records.
 """
@@ -36,6 +37,7 @@ from iltero_schemas.vectors.kept_files import kept_files_of, kept_files_of_case
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.record_cases import case_document, valid_case
+from iltero_schemas.vectors.unit_record_cases import written_record
 from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
 from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys
 from iltero_schemas.vectors.vector_signing_keys import VECTOR_SIGNING_KEYS_FILE
@@ -237,6 +239,104 @@ REPORT_VECTORS: Mapping[str, Mapping[str, Any]] = {
         "record": {"vector": "image/tracked_run_deploy_rolled_out.json"},
         "run_statement": {"vector": "image/tracked_run_deploy_rolled_out.json"},
     },
+    "image/verification_report_tracked_run_deploy_with_the_records_written_after_its_earlier_stages.json": {
+        "record": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "run_statement": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "other_records": [
+            {"vector": "image/tracked_run_deploy_rolled_out.json", "last_stage": "pre_deploy", "set": {}},
+            {"vector": "image/tracked_run_deploy_rolled_out.json", "last_stage": "post_deploy", "set": {}},
+        ],
+    },
+    "image/verification_report_tracked_run_deploy_with_its_earlier_records_given_the_other_way_round.json": {
+        "record": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "run_statement": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "other_records": [
+            {"vector": "image/tracked_run_deploy_rolled_out.json", "last_stage": "post_deploy", "set": {}},
+            {"vector": "image/tracked_run_deploy_rolled_out.json", "last_stage": "pre_deploy", "set": {}},
+        ],
+    },
+    "image/verification_report_tracked_run_deploy_with_an_earlier_record_that_holds_a_stage_differently.json": {
+        "record": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "run_statement": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "other_records": [
+            {
+                "vector": "image/tracked_run_deploy_rolled_out.json",
+                "last_stage": "pre_deploy",
+                "set": {"/stages/pre_deploy/observed_at": "2027-01-01T00:00:00.000Z"},
+            },
+        ],
+    },
+    "image/verification_report_tracked_run_deploy_with_another_record_of_its_last_stage_that_differs.json": {
+        "record": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "run_statement": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "other_records": [
+            {
+                "vector": "image/tracked_run_deploy_rolled_out.json",
+                "last_stage": "post_verify",
+                "set": {
+                    "/stages/post_verify/observed_at": "2026-11-10T09:05:31.000Z",
+                    "/stages/post_verify/reference_time/value": "2026-11-10T09:05:31.000Z",
+                },
+            },
+        ],
+    },
+    "image/verification_report_tracked_run_deploy_with_an_earlier_record_whose_evidence_entry_differs.json": {
+        "record": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "run_statement": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "other_records": [
+            {
+                "vector": "image/tracked_run_deploy_rolled_out.json",
+                "last_stage": "pre_deploy",
+                "set": {"/evidence_refs/0/collector/version": "9.9.9"},
+            },
+        ],
+    },
+    "image/verification_report_tracked_run_deploy_with_an_earlier_record_that_keeps_an_evidence_entry_it_lacks.json": {
+        "record": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "run_statement": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "other_records": [
+            {
+                "vector": "image/tracked_run_deploy_rolled_out.json",
+                "last_stage": "pre_deploy",
+                "set": {
+                    "/evidence_refs/-": {
+                        "canonicalization": None,
+                        "collected_at": "2026-11-10T09:03:00.000Z",
+                        "collector": {"tool": "iltero", "version": "0.1.0"},
+                        "digest": "sha256:" + "5" * 64,
+                        "media_type": "application/json",
+                        "path": "zzz/added.json",
+                        "redaction_policy": None,
+                        "ref_id": "added.json",
+                        "size_bytes": 2,
+                        "source": None,
+                    }
+                },
+            },
+        ],
+    },
+    "image/verification_report_tracked_run_deploy_with_an_earlier_record_whose_project_directory_differs.json": {
+        "record": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "run_statement": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "other_records": [
+            {
+                "vector": "image/tracked_run_deploy_rolled_out.json",
+                "last_stage": "pre_deploy",
+                "set": {"/subject/project_directory": "another/directory"},
+            },
+        ],
+    },
+    "image/verification_report_tracked_run_deploy_with_an_earlier_record_that_names_another_change_part.json": {
+        "record": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "run_statement": {"vector": "image/tracked_run_deploy_rolled_out.json"},
+        "other_records": [
+            {
+                "vector": "image/tracked_run_deploy_rolled_out.json",
+                "last_stage": "post_deploy",
+                "set": {"/change/digest": "sha256:" + "1" * 64},
+            },
+        ],
+    },
     "image/verification_report_tracked_run_deploy_accepted_by_its_digest_with_its_run_statement.json": {
         "record": {"vector": "image/tracked_run_deploy_accepted_by_its_digest.json"},
         "run_statement": {"vector": "image/tracked_run_deploy_accepted_by_its_digest.json"},
@@ -267,6 +367,7 @@ class ReportSource:
     statement: bytes | None
     iltero: TrustFile
     operator: OperatorSigningKeys | None
+    other_records: tuple[CAR, ...]
 
 
 def vector_reader_trust_file(keys: Mapping[str, SigningKey]) -> TrustFile:
@@ -297,7 +398,9 @@ def _statement_case_source(path: str) -> ReportSource:
     files = case_kept_files(case)
     envelope = json.dumps(case["envelope"]).encode("utf-8")
     trust = vector_trust_sets(RUN_STATEMENT_TRUST_SETS)[case["trust_set"]]
-    return ReportSource(record, files, case.get("unpackaged_paths"), envelope, vector_reader_trust_file(trust), None)
+    return ReportSource(
+        record, files, case.get("unpackaged_paths"), envelope, vector_reader_trust_file(trust), None, ()
+    )
 
 
 def report_source(change_type: str, source: Mapping[str, Any]) -> ReportSource:
@@ -319,11 +422,14 @@ def report_source(change_type: str, source: Mapping[str, Any]) -> ReportSource:
     given = source.get("run_statement")
     statement = None if given is None else (VECTORS / "run_statements" / given["vector"]).read_bytes()
     record = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    others = tuple(written_record(spec) for spec in source.get("other_records", ()))
     if source.get("operator_trust_file"):
         operator = parse_operator_signing_keys((VECTORS / "signing_keys" / "operator.json").read_bytes())
         development = read_trust_file(VECTOR_SIGNING_KEYS_FILE.read_bytes(), development=True)
-        return ReportSource(record, files, None, statement, development, operator)
-    return ReportSource(record, files, None, statement, vector_reader_trust_file(run_statement_vector_keys()), None)
+        return ReportSource(record, files, None, statement, development, operator, others)
+    return ReportSource(
+        record, files, None, statement, vector_reader_trust_file(run_statement_vector_keys()), None, others
+    )
 
 
 def vector_report(change_type: str, source: Mapping[str, Any], signature_check: SignatureCheck) -> VerificationReport:
@@ -338,6 +444,7 @@ def vector_report(change_type: str, source: Mapping[str, Any], signature_check: 
         statement=given.statement,
         iltero=given.iltero,
         operator=given.operator,
+        other_records=given.other_records,
         signature_check=signature_check,
         verifier_version=REPORT_VERIFIER_VERSION,
         verified_at=REPORT_VERIFIED_AT,

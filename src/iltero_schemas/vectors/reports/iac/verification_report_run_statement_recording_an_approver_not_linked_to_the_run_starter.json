@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:aed2743d6e37601918dcd788581c5347125befff71c7391cd8d6f254bef01bee",
+    "digest": "sha256:86a241a2b7d3fffe4e297381f6ebf8b2d18063e600e90cd99b86b299e9a9fa71",
     "listed_as": "subject",
     "run": {
       "ending": "abandoned",
@@ -204,5 +204,6 @@
       "reason": "pre_deploy_pending",
       "detail": null
     }
-  }
+  },
+  "unit_records": null
 }

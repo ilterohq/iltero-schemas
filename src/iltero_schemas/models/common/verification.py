@@ -33,6 +33,7 @@ from iltero_schemas.models.common.report_trust import (
     StatementTrustRoot,
     trust_level_problem,
 )
+from iltero_schemas.models.common.report_unit_records import UnitRecordsFinding
 from iltero_schemas.models.common.verification_results import PROPERTY_RESULTS
 from iltero_schemas.models.common.verification_states import BUNDLE_SIGNATURE_CHECKED as BUNDLE_SIGNATURE_CHECKED
 from iltero_schemas.models.common.verification_states import COULD_NOT_DECIDE as COULD_NOT_DECIDE
@@ -118,7 +119,8 @@ class Properties(StrictModel):
     record evaluated."""
     policy_results: PropertyResult
     """Whether every evaluation the Open Policy Agent (OPA) evaluator ran over an input was decided again by the server
-    from the inputs the record keeps, with the same results."""
+    from the inputs it held for them (an image stage's are worked out from the record and the parts the server served),
+    with the same results."""
     plan_age: PropertyResult
     """Whether no more than the server's limit passed between the server receiving the plan-stage record that counts
     and issuing the apply job's details; the times and the limit are all the server's own."""
@@ -190,6 +192,9 @@ class VerificationReport(StrictModel):
     assertion bundle against; null for a stage that loaded its project's own assertions."""
     properties: Properties
     """The verifier's result for each property it reports on."""
+    unit_records: UnitRecordsFinding | None
+    """What comparing the record with the other records of its unit and run gave; null when no other record was
+    given."""
 
     @model_validator(mode="after")
     def _results(self) -> VerificationReport:

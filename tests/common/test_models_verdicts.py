@@ -101,6 +101,25 @@ def test_two_scanner_requirements_gaps_are_named_together() -> None:
     )
 
 
+def test_each_of_several_overlapping_scanner_requirements_is_judged_on_its_own() -> None:
+    gap = Evaluated("checkov", "not_evaluated", "scanner_not_run")
+    trivy_passed, opa_passed = Evaluated("trivy", "pass", None), Evaluated("opa", "pass", None)
+    either: ScannerRequirements = (frozenset({"checkov", "trivy"}),)
+    both: ScannerRequirements = (frozenset({"checkov"}), frozenset({"checkov", "trivy"}))
+    assert combined_verdict([gap, trivy_passed], scanner_requirements=either) == CombinedVerdict("pass", ("trivy",))
+    assert combined_verdict([gap, trivy_passed, opa_passed], scanner_requirements=both) == CombinedVerdict(
+        "not_evaluated", ("checkov",)
+    )
+
+
+def test_a_scanner_in_two_scanner_requirements_is_named_once_in_the_gap() -> None:
+    gaps = [Evaluated(tool, "not_evaluated", "scanner_not_run") for tool in ("checkov", "trivy")]
+    overlapping: ScannerRequirements = (frozenset({"checkov"}), frozenset({"checkov", "trivy"}))
+    assert combined_verdict([Evaluated("opa", "pass", None), *gaps], scanner_requirements=overlapping) == (
+        CombinedVerdict("not_evaluated", ("checkov", "trivy"))
+    )
+
+
 def test_a_member_of_a_scanner_requirement_whose_version_is_not_allowed_is_a_gap_no_pass_fills() -> None:
     refused = Evaluated("checkov", "not_evaluated", "scanner_version_not_allowed")
     passed, failed = Evaluated("opa", "pass", None), Evaluated("opa", "fail", None)

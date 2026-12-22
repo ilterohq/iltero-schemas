@@ -11479,7 +11479,7 @@
     "message": "a verdict names its reason exactly when it is incomplete, or not_met with every failure excepted"
   },
   {
-    "name": "iac_record_naming_a_scanner_in_two_scanner_requirements",
+    "name": "iac_record_naming_the_same_scanner_requirement_twice",
     "vector": "iac/local_run_scanner_required.json",
     "set": {
       "/stages/plan/scanners/scanner_requirements": [
@@ -11491,8 +11491,7 @@
         },
         {
           "any_of": [
-            "checkov",
-            "trivy"
+            "checkov"
           ],
           "source": "project_file"
         }
@@ -11503,7 +11502,7 @@
       }
     },
     "remove": [],
-    "message": "a scanner is a member of one scanner requirement at most"
+    "message": "the scanner requirements name each group once"
   },
   {
     "name": "iac_record_whose_scanner_requirements_are_out_of_order",

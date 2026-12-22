@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Final, Literal
 
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Timestamp
+from iltero_schemas.models.common.scanners import ILTERO_CLI, RanBy
 
 __all__ = ["REFERENCE_TIME_FROM_THE_SERVER", "ReferenceTime", "ReferenceTimeSource", "taken_after_the_scans"]
 
@@ -26,7 +28,9 @@ class ReferenceTime(StrictModel):
     the runner's own clock."""
 
 
-def taken_after_the_scans(reference: ReferenceTime) -> bool:
+def taken_after_the_scans(reference: ReferenceTime, ran_by: Iterable[RanBy]) -> bool:
     """Whether ``reference``, the reference time of a stage that holds vulnerability scans, was taken after the scans
-    ran. A time from the server is not: it is when the server issued the stage's token, before the scans run."""
-    return reference.source != REFERENCE_TIME_FROM_THE_SERVER
+    ran, given who ran each scan that kept a report (``ran_by``). A time from the server is when it issued the stage's
+    token, which is before the scans only when the Iltero CLI ran every one of them after the token; a report the
+    pipeline gave may have been written before it, so it is never counted as taken before them."""
+    return reference.source != REFERENCE_TIME_FROM_THE_SERVER or any(who != ILTERO_CLI for who in ran_by)

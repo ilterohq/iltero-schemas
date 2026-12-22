@@ -46,7 +46,7 @@ Trimmed from `src/iltero_schemas/vectors/records/image/tracked_run_build.json`. 
 | `image` | The image's repository and digest. |
 | `platform_digests` | The digest of each platform's image, such as one for `linux/amd64` and one for `linux/arm64`. |
 | `build_commit` | The commit the build tool's provenance names, and the file it was read from. |
-| `reports` | The JUnit test reports the build was given. The image each report is about is the pipeline's word. |
+| `reports` | The JUnit test reports the build was given, each with the counts the pipeline read from it. The image each report is about, and the counts, are the pipeline's word. |
 | `attestation` | The build's signed provenance, and whether it was sent to Iltero Platform to check. |
 | `vulnerability_scans` | The Trivy or Grype scans of each platform image, or `null` when none was read. |
 

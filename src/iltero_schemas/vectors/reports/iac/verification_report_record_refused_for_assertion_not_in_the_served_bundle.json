@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:137269281c25cf54863d51e4c7722d074f881ef5d25f0bf8b713ad0dafa22dbc",
+    "digest": "sha256:efb4c86d72a5128b39db7db20c5ade5088f019c2b23767703de29c3947ba925b",
     "listed_as": "refused",
     "run": {
       "ending": "abandoned",
@@ -160,5 +160,6 @@
       "reason": "same_resource_actions",
       "detail": null
     }
-  }
+  },
+  "unit_records": null
 }

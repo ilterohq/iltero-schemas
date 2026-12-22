@@ -30,7 +30,14 @@ def test_a_server_reply_holds_no_other_field() -> None:
 
 def test_a_served_part_the_server_did_not_serve_is_null() -> None:
     parts = ServedPartDigests.model_validate(
-        {"approvals": None, "commit_review": None, "served_exceptions": DIGEST, "apply_job_details": None}
+        {
+            "approvals": None,
+            "commit_review": None,
+            "served_exceptions": DIGEST,
+            "apply_job_details": None,
+            "evaluations": None,
+            "attestation_outcome": None,
+        }
     )
     assert parts.served_exceptions == DIGEST
 

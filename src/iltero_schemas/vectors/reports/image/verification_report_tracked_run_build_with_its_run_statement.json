@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:15878663c14207b50b6e391d28b4211d504b1a400ee76bbe5ecd4a5b4dc9f6e3"
+    "digest": "sha256:cf4b70a38aa0b61413330fafccf55d080330564eb6eabaceaaf68c5e997b08c3"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:3f7ae1ee6123c8f11f2dad65a64de5894cf081d71b3023624a9a9b43c4d49a1e",
+    "digest": "sha256:d0a4d084cbeffa717cb541548e41c3e8221aeea533c2b1b033e2e1e5aa484b6c",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
@@ -130,8 +130,8 @@
       "detail": null
     },
     "reference_time": {
-      "state": "not_performed",
-      "reason": "runner_clock",
+      "state": "verified",
+      "reason": "run_statement",
       "detail": null
     },
     "evaluator_binary": {
@@ -147,7 +147,7 @@
     "policy_results": {
       "state": "verified",
       "reason": "decided_again_by_the_server",
-      "detail": "the server decided again 2 of 2 evaluations from the inputs the record kept and got the same results; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports); which assertions and subjects were evaluated is the pipeline's word"
+      "detail": "the server decided again 2 of 2 evaluations from inputs it worked out from the record and from what it served and got the same results; the pipeline's word: evaluation timestamp, source ref, source pull request, subject, artifact repository, artifact digest, artifact build commit, vulnerability findings, test counts, and which assertions were evaluated; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports)"
     },
     "plan_age": {
       "state": "not_assessed",
@@ -179,5 +179,6 @@
       "reason": "not_in_activity",
       "detail": null
     }
-  }
+  },
+  "unit_records": null
 }

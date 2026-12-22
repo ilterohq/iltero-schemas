@@ -26,19 +26,81 @@
     "problems": [
       [
         "events.0.provenance.input_digest",
-        "names an evaluation input that names a test report the record's build does not name"
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
       ],
       [
         "events.1.provenance.input_digest",
-        "names an evaluation input that names a test report the record's build does not name"
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
       ],
       [
         "events.2.provenance.input_digest",
-        "names an evaluation input that names a test report the record's build does not name"
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
       ],
       [
         "events.3.provenance.input_digest",
-        "names an evaluation input that names a test report the record's build does not name"
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
+      ]
+    ]
+  },
+  {
+    "name": "build_input_naming_other_counts_than_the_record_states",
+    "vector": "image/local_run_build.json",
+    "record_set": {},
+    "input": {
+      "stage": "plan",
+      "carrying": "tests"
+    },
+    "set": {
+      "/tests/0/counts/failures": 1
+    },
+    "kept_as": "canonical",
+    "problems": [
+      [
+        "events.0.provenance.input_digest",
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
+      ],
+      [
+        "events.1.provenance.input_digest",
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
+      ],
+      [
+        "events.2.provenance.input_digest",
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
+      ],
+      [
+        "events.3.provenance.input_digest",
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
+      ]
+    ]
+  },
+  {
+    "name": "build_input_naming_no_test_report_the_build_names",
+    "vector": "image/local_run_build.json",
+    "record_set": {},
+    "input": {
+      "stage": "plan",
+      "carrying": "tests"
+    },
+    "set": {
+      "/tests": []
+    },
+    "kept_as": "canonical",
+    "problems": [
+      [
+        "events.0.provenance.input_digest",
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
+      ],
+      [
+        "events.1.provenance.input_digest",
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
+      ],
+      [
+        "events.2.provenance.input_digest",
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
+      ],
+      [
+        "events.3.provenance.input_digest",
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
       ]
     ]
   },
@@ -140,6 +202,52 @@
       [
         "events.6.provenance.input_digest",
         "names an evaluation input whose commit review is not the one its stage kept"
+      ]
+    ]
+  },
+  {
+    "name": "build_input_naming_its_two_test_reports_in_the_other_order",
+    "vector": "image/tracked_run_build_with_two_test_reports.json",
+    "record_set": {},
+    "input": {
+      "stage": "plan",
+      "carrying": "tests"
+    },
+    "set": {
+      "/tests": [
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 2
+          },
+          "file_digest": "sha256:4db3491b61baf1f30c4719688c6a5043300abb6f717e17e5e038a8345f332d6e",
+          "format": "junit",
+          "image_digest": "sha256:ce6e14d85925a3af1a69a1ad71b2add0e89c28c79aacc70e7d4a966e31e0bd6e"
+        },
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 3
+          },
+          "file_digest": "sha256:2c2aa46e8b5635fba5eab76e7746cb4b6dc8ca02767c38da3780bc2c0d922da1",
+          "format": "junit",
+          "image_digest": "sha256:ce6e14d85925a3af1a69a1ad71b2add0e89c28c79aacc70e7d4a966e31e0bd6e"
+        }
+      ]
+    },
+    "kept_as": "canonical",
+    "problems": [
+      [
+        "events.0.provenance.input_digest",
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
+      ],
+      [
+        "events.1.provenance.input_digest",
+        "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
       ]
     ]
   }

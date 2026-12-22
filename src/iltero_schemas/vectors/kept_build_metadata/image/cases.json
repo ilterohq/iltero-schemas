@@ -11,8 +11,8 @@
     "vector": "image/tracked_run_build.json",
     "set": {
       "/change/build_commit/commit": "dddddddddddddddddddddddddddddddddddddddd",
-      "/coverage/subjects_in_scope/source_digest": "sha256:f239632bd4fcf210f41869f3f88f60d3cb7be35c60b6c778d658022d61e86516",
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:f239632bd4fcf210f41869f3f88f60d3cb7be35c60b6c778d658022d61e86516"
+      "/coverage/subjects_in_scope/source_digest": "sha256:728c65ef6bbb079764058ec2a4ffd25bb994e2967af721eeae86a5e2b06c263b",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:728c65ef6bbb079764058ec2a4ffd25bb994e2967af721eeae86a5e2b06c263b"
     },
     "metadata": "kept",
     "problems": [
@@ -46,8 +46,8 @@
     "vector": "image/tracked_run_build.json",
     "set": {
       "/change/build_commit": null,
-      "/coverage/subjects_in_scope/source_digest": "sha256:d1269bb1e66532bfe6e979c5b75b65ac24684bf8ec8f1014e86414a355ab7c50",
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:d1269bb1e66532bfe6e979c5b75b65ac24684bf8ec8f1014e86414a355ab7c50",
+      "/coverage/subjects_in_scope/source_digest": "sha256:8afa5adba9de9b17112cad1d637720e268cf462567c8cd4a8e9566ad1d14cbb5",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:8afa5adba9de9b17112cad1d637720e268cf462567c8cd4a8e9566ad1d14cbb5",
       "/events/1/evaluation": {
         "activity": "image_build",
         "observations": {

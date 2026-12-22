@@ -60,6 +60,8 @@ from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.profiles.stage import SERVER_HELD_PARTS
 from iltero_schemas.scanners.common.pin_digest import SCANNER_PIN_DIGEST
 from iltero_schemas.statement.differences import kept_served_parts
+from iltero_schemas.statement.payload import served_part_digest
+from iltero_schemas.statement.served_input_parts import INPUT_SERVED_PARTS
 from iltero_schemas.trust import SigningKey, parse_signing_keys
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.vector_sample_runs import (
@@ -276,7 +278,10 @@ def _stage(car: CAR, record_digest: str, name: str, kept: Mapping[str, bytes], *
         if from_server or served
         else None,
         "token_issued_at": issued_at,
-        "served_parts": kept_served_parts(stage).model_dump(mode="json"),
+        "served_parts": {
+            **kept_served_parts(stage).model_dump(mode="json"),
+            **{part: served_part_digest(served[part]) for part in INPUT_SERVED_PARTS if part in served},
+        },
         "accepted_records": [
             {
                 "digest": record_digest if latest else _earlier_record_digest(car, name),

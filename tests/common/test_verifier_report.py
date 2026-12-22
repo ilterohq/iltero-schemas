@@ -69,6 +69,7 @@ def _verified(given: ReportSource, **changes: Any) -> VerificationReportWithProb
         "statement": given.statement,
         "iltero": given.iltero,
         "operator": given.operator,
+        "other_records": given.other_records,
         "signature_check": verify_es256,
         "verifier_version": REPORT_VERIFIER_VERSION,
         "verified_at": REPORT_VERIFIED_AT,

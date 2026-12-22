@@ -353,12 +353,24 @@
         {
           "evidence_ref": "plan/reports/sha256-4db3491b61baf1f30c4719688c6a5043300abb6f717e17e5e038a8345f332d6e.xml",
           "format": "junit",
-          "image_digest": "sha256:6478fc1f518b0440598919a02f9f9aa093ea340511f1326095f70b904d030f8d"
+          "image_digest": "sha256:6478fc1f518b0440598919a02f9f9aa093ea340511f1326095f70b904d030f8d",
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 2
+          }
         },
         {
           "evidence_ref": "plan/reports/zz-missing.xml",
           "format": "junit",
-          "image_digest": "sha256:6478fc1f518b0440598919a02f9f9aa093ea340511f1326095f70b904d030f8d"
+          "image_digest": "sha256:6478fc1f518b0440598919a02f9f9aa093ea340511f1326095f70b904d030f8d",
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 2
+          }
         }
       ]
     },
@@ -373,12 +385,24 @@
         {
           "evidence_ref": "plan/reports/junit.xml",
           "format": "junit",
-          "image_digest": "sha256:6478fc1f518b0440598919a02f9f9aa093ea340511f1326095f70b904d030f8d"
+          "image_digest": "sha256:6478fc1f518b0440598919a02f9f9aa093ea340511f1326095f70b904d030f8d",
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 2
+          }
         },
         {
           "evidence_ref": "plan/reports/integration-junit.xml",
           "format": "junit",
-          "image_digest": "sha256:6478fc1f518b0440598919a02f9f9aa093ea340511f1326095f70b904d030f8d"
+          "image_digest": "sha256:6478fc1f518b0440598919a02f9f9aa093ea340511f1326095f70b904d030f8d",
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 2
+          }
         }
       ]
     },
@@ -2797,8 +2821,8 @@
           }
         ]
       },
-      "/coverage/subjects_in_scope/source_digest": "sha256:d5c179b1696fc17bb36b04b49e8ee1aa27e63fbf88bffe0063800bcb1b939977",
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:d5c179b1696fc17bb36b04b49e8ee1aa27e63fbf88bffe0063800bcb1b939977",
+      "/coverage/subjects_in_scope/source_digest": "sha256:7b7653dde5e3aa82f03a5806ff5c42594b5828d4b12228485b45b962cdddc68d",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:7b7653dde5e3aa82f03a5806ff5c42594b5828d4b12228485b45b962cdddc68d",
       "/evidence_refs/14/ref_id": "plan/scans/grype.json",
       "/evidence_refs/14/digest": "sha256:ddf4df18fdaee90a1b8ca3591c0beacae7b7ff6cb795b97cf3e71b8647c7424e",
       "/evidence_refs/14/size_bytes": 5097,
@@ -3483,8 +3507,8 @@
           "source": "server"
         }
       ],
-      "/coverage/subjects_in_scope/source_digest": "sha256:03a24da790b25d8dc8dd29f1aa4acf7e29f77fa2a3ccf519f69c00ea19e39da1",
-      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:03a24da790b25d8dc8dd29f1aa4acf7e29f77fa2a3ccf519f69c00ea19e39da1"
+      "/coverage/subjects_in_scope/source_digest": "sha256:c71f8ae6fbdc00406e4028b2bcdc094085d3df30c064876a37ebb1bf943dd05e",
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:c71f8ae6fbdc00406e4028b2bcdc094085d3df30c064876a37ebb1bf943dd05e"
     },
     "remove": [],
     "message": "a record of a run the tool opened has no scanner requirement from the server"
@@ -3762,5 +3786,52 @@
     },
     "remove": [],
     "message": "the pre_deploy stage: the evaluations of a stage are in increasing order of assertion id, version, document digest, subject key and evaluator, with none repeated"
+  },
+  {
+    "name": "image_build_naming_the_same_scanner_requirement_twice",
+    "vector": "image/local_run_build_scanned.json",
+    "set": {
+      "/change/vulnerability_scans/scanner_requirements": [
+        {
+          "any_of": [
+            "grype"
+          ],
+          "source": "project_file"
+        },
+        {
+          "any_of": [
+            "grype"
+          ],
+          "source": "project_file"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "the scanner requirements name each group once"
+  },
+  {
+    "name": "image_build_of_a_run_the_server_opened_with_the_runner_clock_for_its_plan_stage",
+    "vector": "image/tracked_run_build.json",
+    "set": {
+      "/stages/plan/reference_time/source": "runner_clock"
+    },
+    "remove": [],
+    "message": "the plan stage of an image_build record takes its reference time from the server: its activity binds a signed server time to it"
+  },
+  {
+    "name": "image_build_with_an_evaluation_that_says_no_subject_was_in_scope",
+    "vector": "image/local_run_build.json",
+    "set": {
+      "/events/0/evaluation/status": "not_applicable",
+      "/events/0/evaluation/status_reason": "no_subject_in_scope",
+      "/events/0/subject": {
+        "identities": [],
+        "key": null,
+        "kind": "artifact"
+      },
+      "/events/0/provenance/input_digest": null
+    },
+    "remove": [],
+    "message": "an image stage has its one subject, so none of its evaluations says no subject was in scope"
   }
 ]

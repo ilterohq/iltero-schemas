@@ -23,7 +23,7 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:dff012ac650b98afd6f1d5abfbd781f813366f888d168c2b5b888d5aaeb4c8b7",
+    "digest": "sha256:14545b1293ed84b63536af7505ca16d42f9b9a0841e1f0f2339e63b53c856e17",
     "listed_as": "subject",
     "run": {
       "ending": "closed",
@@ -413,5 +413,6 @@
       "reason": "not_in_activity",
       "detail": null
     }
-  }
+  },
+  "unit_records": null
 }

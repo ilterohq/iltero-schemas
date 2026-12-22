@@ -433,6 +433,8 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "kept_assertion_applicability",
         "kept_attestations",
         "kept_build_metadata",
+        "evaluation_inputs",
+        "unit_records",
         "kept_bundles",
         "kept_identities",
         "kept_inputs",

@@ -13,7 +13,7 @@ from iltero_schemas.change_types.iac.change import IacChange
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_OF, CHECKED_CONTENT_KIND_OF
-from iltero_schemas.models.common.scanners import SCANNER_TOOLS, ScannerRequirement
+from iltero_schemas.models.common.scanners import MAX_SCANNER_REQUIREMENTS, SCANNER_TOOLS, ScannerRequirement
 from iltero_schemas.scanners.iac.runs import IAC_SCANNER_RUNS
 from iltero_schemas.scanners.image.runs import IMAGE_SCANNER_RUNS
 from tests.conftest import VECTORS
@@ -69,6 +69,14 @@ def test_a_group_of_scanners_names_only_scanners_its_activity_may_name() -> None
     check_scanner_requirements(activity, [ScannerRequirement(any_of=["grype", "trivy"])], "a build")
     with pytest.raises(ValueError, match="the scanner requirements of a build may name only scanners of its activity"):
         check_scanner_requirements(activity, [ScannerRequirement(any_of=["checkov"])], "a build")
+
+
+@pytest.mark.parametrize("activity", sorted(ACTIVITIES))
+def test_every_distinct_group_of_an_activitys_scanners_fits_in_the_most_groups_a_record_names(
+    activity: ActivityName,
+) -> None:
+    """A scanner may be in several groups and each group is named once, so n scanners allow 2**n - 1 groups."""
+    assert 2 ** len(ACTIVITIES[activity].scanner_tools) - 1 <= MAX_SCANNER_REQUIREMENTS
 
 
 # The record body of each activity, by the activity it names.

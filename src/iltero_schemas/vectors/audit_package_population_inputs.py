@@ -196,6 +196,7 @@ def _record_reading(
         statement=statement_bytes,
         iltero=vector_reader_trust_file(keys),
         operator=None,
+        other_records=(),
         signature_check=signature_check,
         verifier_version=REPORT_VERIFIER_VERSION,
         verified_at=REPORT_VERIFIED_AT,

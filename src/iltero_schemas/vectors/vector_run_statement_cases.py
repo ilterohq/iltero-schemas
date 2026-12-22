@@ -15,14 +15,15 @@ from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_run_statements import PACKAGED_RECORD, RECORDS
 
-__all__ = ["case_kept_files", "case_record"]
+__all__ = ["case_kept_by_digest", "case_kept_files", "case_record"]
 
 
 def _case_record_and_files(case: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, bytes]]:
     """The document of the record ``case["record"]`` names, with each JSON Pointer of ``case["record_set"]`` and, in the
     copy of the exceptions the server served that the record kept, of ``case["served_exceptions_set"]`` (when given)
-    set, and the files the changed record kept, by path. Only the first stage that names served exceptions changes its
-    copy; ``ValueError`` when no stage names any."""
+    set, and the files the changed record kept, by path; and, when ``case["kept_input_set"]`` is given, the evaluation
+    inputs of its stage changed (see ``_change_kept_inputs``). Only the first stage that names served exceptions
+    changes its copy; ``ValueError`` when no stage names any."""
     document = json.loads((RECORDS / case["record"]).read_bytes())
     for pointer, value in case.get("record_set", {}).items():
         set_pointer(document, pointer, value)
@@ -44,23 +45,50 @@ def _case_record_and_files(case: Mapping[str, Any]) -> tuple[dict[str, Any], dic
                 ref.update(digest=digest(data), size_bytes=len(data))
         used["digest"] = digest(data)
         files[used["copy_path"]] = data
+    if "kept_input_set" in case:
+        _change_kept_inputs(document, files, case["kept_input_set"])
     return document, files
+
+
+def _change_kept_inputs(document: dict[str, Any], files: dict[str, bytes], change: Mapping[str, Any]) -> None:
+    """Change the evaluation inputs the record's evaluations of the stage ``change["stage"]`` name, in place. With
+    ``set``, each JSON Pointer of it is set in the input, which is kept under its new digest (the register and the
+    evaluations name it); with ``unreadable``, the file is replaced by bytes that are not the input, so its digest is
+    no longer the one the register names."""
+    changed: dict[str, str] = {}
+    for event in document["events"]:
+        named = event["provenance"].get("input_digest")
+        if event["evaluation"]["stage"] != change["stage"] or named is None:
+            continue
+        ref = next(each for each in document["evidence_refs"] if each["digest"] == named)
+        if change.get("unreadable"):
+            files[ref["path"]] = b"not an evaluation input"
+            continue
+        if named not in changed:
+            context = json.loads(files[ref["path"]])
+            for pointer, value in change["set"].items():
+                set_pointer(context, pointer, value)
+            data = canonical_bytes(context)
+            files[ref["path"]] = data
+            ref.update(digest=digest(data), size_bytes=len(data))
+            changed[named] = ref["digest"]
+        event["provenance"]["input_digest"] = changed[named]
 
 
 def case_record(case: Mapping[str, Any]) -> CAR:
     """The record ``case["record"]`` names, with each JSON Pointer of ``case["record_set"]`` (when given) set first, and
-    its served exceptions changed by ``case["served_exceptions_set"]`` (which the record's own checks accept); a record
-    changed by ``record_set`` is read without its integrity checks, which compare values the change does not touch, and
-    so is the packaged record, which cites the package's
-    paths."""
+    its served exceptions changed by ``case["served_exceptions_set"]`` (which the record's own checks accept), and the
+    evaluation inputs of one stage changed by ``case["kept_input_set"]``; a record changed by ``record_set`` or
+    ``kept_input_set`` is read without its integrity checks, which compare values the change does not touch, and so is
+    the packaged record, which cites the package's paths."""
     document, _files = _case_record_and_files(case)
-    changed = "record_set" in case
+    changed = "record_set" in case or "kept_input_set" in case
     return CAR.model_validate(
         document, context={SKIP_INTEGRITY_CHECKS: True} if changed or case["record"] == PACKAGED_RECORD else None
     )
 
 
-def _case_inputs(case: Mapping[str, Any]) -> dict[str, bytes]:
+def case_kept_by_digest(case: Mapping[str, Any]) -> dict[str, bytes]:
     """The files the record ``case["record"]`` names kept, as the case changes them, by the digest its register names
     each by: what a statement is made from."""
     document, files = _case_record_and_files(case)

@@ -1,6 +1,6 @@
 {
   "apiVersion": "iltero.com/v1",
-  "checks_digest": "sha256:a63e0ec74f4fc50eb3af408fc906e9c5a9efef3ce23479bedc8cb33012285bf6",
+  "checks_digest": "sha256:e255e5402b3e21894d2764ced615c9d5a17fc4182de14697618d61b48dae17d9",
   "evaluations": [
     {
       "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",

@@ -170,7 +170,7 @@ def test_every_key_of_a_scope_starts_with_its_kind_one_the_contract_knows() -> N
 
 def test_an_exception_about_resources_names_an_assertion_of_a_change_made_with_an_iac_tool() -> None:
     for other in (
-        "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+        "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
         "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
     ):
         scope = {**EXCEPTION["scope"], "assertion": {"id": other}}

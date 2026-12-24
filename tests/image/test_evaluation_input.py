@@ -322,7 +322,7 @@ def test_the_shared_parts_of_a_stage_are_serialised_once_for_many_evaluations(mo
         plan[number % len(plan)].model_copy(
             update={
                 "assertion": plan[number % len(plan)].assertion.model_copy(
-                    update={"id": f"ILT.IMAGE.ARTIFACT.CHECKS.CHECK_{number}"}
+                    update={"id": f"ILT.IMAGE.ARTIFACT.TESTS.CHECK_{number}"}
                 )
             }
         )

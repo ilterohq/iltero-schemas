@@ -2,12 +2,20 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from collections.abc import Iterable
+from typing import Final, Literal
 
 from iltero_schemas.models.common.base import StrictModel
+from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY, ActivityName
 from iltero_schemas.models.common.fields import Digest, Identifier
 
-__all__ = ["AcceptedRecord", "PolicyResultsDecidedAgain"]
+__all__ = [
+    "AcceptedRecord",
+    "NOT_COUNTED_FOR_THIS_ACTIVITY",
+    "PolicyResultsDecidedAgain",
+    "ScannerResultsCounted",
+    "check_scanner_results_counted",
+]
 
 # What the server says of the policy results of a record it accepted. ``same_results``: it decided again every
 # evaluation of every stage the record holds that ``evaluation_batches.is_decided_again`` selects, and got the same
@@ -18,15 +26,30 @@ __all__ = ["AcceptedRecord", "PolicyResultsDecidedAgain"]
 # server that does not depend on the record left an evaluation undecided, and it found no difference in the others.
 # ``not_decided_again``: the server did not decide the record's policy results again; only the pipeline vouches for
 # them.
+# A record has one value over all its stages. When its stages would give different values, the weakest claim is
+# stated: ``not_decided_again`` before ``server_could_not_evaluate``, and that before ``same_results``.
+# ``server_could_not_evaluate`` ranks below ``same_results`` because an evaluation was left undecided, and above
+# ``not_decided_again`` because it still says the other evaluations were decided again and did not differ.
+# ``no_result_to_decide_again`` is stated only when no stage holds a result to decide again.
 PolicyResultsDecidedAgain = Literal[
     "same_results", "no_result_to_decide_again", "server_could_not_evaluate", "not_decided_again"
 ]
 
+# What the server says of the scanner results of a record it accepted: the results the record states that a scanner's
+# report decided. ``counted``: the server counted them from the kept files the record cites, and they are the record's.
+# ``no_scanner_results``: the record holds no result a scanner decided, so there was nothing to count.
+# ``not_counted_for_this_activity``: the record is not of an ``iac_change`` run, and the server re-checks the kept files
+# of those records only, so the scanner results are the pipeline's word. The server counts the results of a run that
+# opened with its storage not attested or with no storage connected too: it counts them from the bytes the pipeline
+# sends. A record the server refused because it could not count them is not an accepted record, so it carries no value.
+ScannerResultsCounted = Literal["counted", "no_scanner_results", "not_counted_for_this_activity"]
+NOT_COUNTED_FOR_THIS_ACTIVITY: Final = "not_counted_for_this_activity"
+
 
 class AcceptedRecord(StrictModel):
     """A record the server accepted at a stage: its digest, whether it is the one that counts, the version of the
-    contract the server had installed when it accepted it, whose rules the record passed, and whether it decided the
-    record's policy results again."""
+    contract the server had installed when it accepted it, whose rules the record passed, whether it decided the
+    record's policy results again, and whether it counted the record's scanner results."""
 
     digest: Digest
     """The digest of the record the server accepted."""
@@ -38,4 +61,22 @@ class AcceptedRecord(StrictModel):
     """What the server found when it decided the record's policy results again: ``same_results``;
     ``no_result_to_decide_again``, the record holds no result it decides again; or ``server_could_not_evaluate``, a
     server fault left a result undecided and the others did not differ; or ``not_decided_again``, the server did not
-    decide the record's policy results again."""
+    decide the record's policy results again. One value covers every stage of the record; when the stages would give
+    different values, the weakest is stated (see the comment on ``PolicyResultsDecidedAgain``)."""
+    scanner_results_counted: ScannerResultsCounted
+    """What the server found when it counted the record's scanner results: ``counted``, ``no_scanner_results``, or
+    ``not_counted_for_this_activity`` for a record of any run but an ``iac_change`` run, whose kept files the server
+    does not re-check. A run that opened with its storage not attested or with no storage connected has its scanner
+    results counted from the bytes the pipeline sends."""
+
+
+def check_scanner_results_counted(activity: ActivityName, accepted: Iterable[AcceptedRecord]) -> None:
+    """Raise ``ValueError`` unless each of ``accepted``, the records a run of ``activity`` accepted, says the server
+    counted its scanner results (``counted`` or ``no_scanner_results``) exactly when the run is an ``iac_change``
+    run."""
+    is_counted = activity == IAC_CHANGE_ACTIVITY
+    if any((record.scanner_results_counted != NOT_COUNTED_FOR_THIS_ACTIVITY) != is_counted for record in accepted):
+        raise ValueError(
+            f"a record of an {activity} run says the server counted its scanner results exactly when the run is an "
+            "iac_change run: the server re-checks the kept files of those records only"
+        )

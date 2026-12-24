@@ -2,14 +2,15 @@
 listed, with every gap named.
 
 The facts are output. A reader gives what it found (``readings``) and the run lists' comparison with the package
-(``run_list.PackagePopulation``), and nothing is verified again here. The report states what the package's signed
-documents say: it is not an attestation, and it never establishes compliance with a framework. What a record says of
-itself (its verdict, evidence status and exceptions) is counted only for a record the reader checked and that had no
-problem (``RecordReading.has_a_problem``) in a run that is relied on (``RunReading.relied_on``); every other record is
-listed in a gap. Facts a run's statement gives (when the run ended, its units) are used only for a run that is relied
-on. The sentences a display shows beside the facts are display words (``display_words.period_report``), which the facts
-name by key and never copy.
-"""
+(``run_list.PackagePopulation``), and nothing is verified again here. The report states what the package's documents
+say, a signed package's as the server signed them: it is not an attestation, and it never establishes compliance with a
+framework. For an unsigned package (``package.signed`` is false) the list of files, the period and the issue time are
+the holder's word, and the report says so first (``UNSIGNED_PERIOD_REPORT_DISCLAIMERS``). What a record says of itself
+(its verdict, evidence status and exceptions) is counted only for a record the reader checked and that had no problem
+(``RecordReading.has_a_problem``) in a run that is relied on (``RunReading.relied_on``); every other record is listed in
+a gap. Facts a run's statement gives (when the run ended, its units) are used only for a run that is relied on. The
+sentences a display shows beside the facts are display words (``display_words.period_report``), which the facts name by
+key and never copy."""
 
 from __future__ import annotations
 
@@ -19,13 +20,13 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Final
 
 from iltero_schemas.audit_package.period_report_gaps import PERIOD_REPORT_GAPS
+from iltero_schemas.audit_package.read_package import ReadAuditPackage
 from iltero_schemas.audit_package.readings import RunReading, no_statement_reasons, require_readings_of
 from iltero_schemas.audit_package.reasons import RUN_STATEMENT_MISSING
 from iltero_schemas.audit_package.record_facts import project_exceptions_files, served_exceptions_used
-from iltero_schemas.audit_package.verify import VerifiedAuditPackageStatement
 from iltero_schemas.canonical import canonical_bytes
 from iltero_schemas.models.common.run_list import month_label
-from iltero_schemas.run_list.reasons import LISTED_RUN_NOT_PACKAGED, PACKAGED_RUN_NOT_LISTED
+from iltero_schemas.run_list.reasons import LISTED_RUN_NOT_PACKAGED, PACKAGED_RUN_NOT_LISTED, TOO_MANY_RUNS_TO_LIST
 
 if TYPE_CHECKING:
     from iltero_schemas.run_list.population import PackagePopulation
@@ -35,6 +36,8 @@ __all__ = [
     "PeriodReportFacts",
     "RecordCount",
     "RecordRef",
+    "UNSIGNED_NOTHING_SIGNED_PERIOD_REPORT_DISCLAIMERS",
+    "UNSIGNED_PERIOD_REPORT_DISCLAIMERS",
     "period_report_facts",
     "period_report_facts_json",
 ]
@@ -43,6 +46,24 @@ __all__ = [
 # leaves out, what an audit package leaves out, and what a period report leaves out.
 PERIOD_REPORT_DISCLAIMERS: Final = (
     "always_shown.compliance",
+    "audit_package.does_not_show",
+    "period_report.does_not_show",
+)
+# The same for an unsigned audit package: what an unsigned package leaves out comes first, right after the sentence
+# about compliance. Neither ``audit_package.checks`` nor ``audit_package.signed_by`` is ever shown for it, since no
+# signature was checked.
+UNSIGNED_PERIOD_REPORT_DISCLAIMERS: Final = (
+    "always_shown.compliance",
+    "unsigned_audit_package.does_not_show",
+    "audit_package.does_not_show",
+    "period_report.does_not_show",
+)
+# The same when no run statement in the package verified and no run list verified: the sentence that says so follows
+# what an unsigned package leaves out, so a display that shows only the disclaimers still shows it.
+UNSIGNED_NOTHING_SIGNED_PERIOD_REPORT_DISCLAIMERS: Final = (
+    "always_shown.compliance",
+    "unsigned_audit_package.does_not_show",
+    "period_report.nothing_signed",
     "audit_package.does_not_show",
     "period_report.does_not_show",
 )
@@ -72,7 +93,11 @@ class RecordCount:
 class PeriodReportFacts:
     """What a period report states.
 
-    ``package`` names the package. ``runs_in_package`` is how many run folders it holds; ``records_in_package`` how many
+    ``package`` names the package: its id, server, organization, period, issue time, the digest of its statement and
+    whether it is signed (``signed``, a flag). ``nothing_signed`` is true for an unsigned package when no run
+    statement of the package verified and no run list verified for any month of the period, so the report rests on
+    nothing the server signed.
+    ``runs_in_package`` is how many run folders it holds; ``records_in_package`` how many
     unit folders hold a record file, whether or not the record could be read; ``records_read`` how many of those the
     reader read as a record; ``runs_listed_ended_in_the_period`` how many runs the checked months' run lists list as
     ended in the period; ``months_checked`` the checked months as ``YYYY-MM``. ``counts`` has one entry for each
@@ -83,7 +108,8 @@ class PeriodReportFacts:
     leaves out.
     """
 
-    package: Mapping[str, str]
+    package: Mapping[str, str | bool]
+    nothing_signed: bool
     runs_in_package: int
     records_in_package: int
     records_read: int
@@ -230,14 +256,20 @@ def _gaps(runs: Sequence[RunReading], population: PackagePopulation) -> dict[str
 
 
 def period_report_facts(
-    package: VerifiedAuditPackageStatement[Any], runs: Sequence[RunReading], population: PackagePopulation
+    package: ReadAuditPackage, runs: Sequence[RunReading], population: PackagePopulation
 ) -> PeriodReportFacts:
-    """The facts of the period report of the verified audit package ``package``, from what the reader found in its run
+    """The facts of the period report of the audit package ``package``, from what the reader found in its run
     folders (``runs``) and what comparing the package with its run lists found (``population``; every month counts as
     not checked when the reader holds no run list). It raises ``RuntimeError`` when ``runs`` are not the package's run
     folders, run for run."""
     require_readings_of(package, runs)
     predicate = package.statement.predicate
+    nothing_signed = (
+        not package.signed
+        and all(run.statement is None for run in runs)
+        and not population.months_checked
+        and all(each.reason != TOO_MANY_RUNS_TO_LIST for each in population.months_not_checked)
+    )
     counts = _counts(runs)
     served, project_files = _uses(runs)
     gaps = _gaps(runs, population)
@@ -252,7 +284,9 @@ def period_report_facts(
             "period_end": predicate.period_end,
             "issued_at": predicate.issued_at,
             "statement_digest": package.digest,
+            "signed": package.signed,
         },
+        nothing_signed=nothing_signed,
         runs_in_package=len(runs),
         records_in_package=sum(len(run.records) for run in runs),
         records_read=sum(1 for run in runs for record in run.records if record.car is not None),
@@ -262,8 +296,14 @@ def period_report_facts(
         served_exceptions=served,
         project_exceptions_files=project_files,
         gaps=gaps,
-        disclaimers=PERIOD_REPORT_DISCLAIMERS,
+        disclaimers=_disclaimers(package.signed, nothing_signed),
     )
+
+
+def _disclaimers(signed: bool, nothing_signed: bool) -> tuple[str, ...]:
+    if signed:
+        return PERIOD_REPORT_DISCLAIMERS
+    return UNSIGNED_NOTHING_SIGNED_PERIOD_REPORT_DISCLAIMERS if nothing_signed else UNSIGNED_PERIOD_REPORT_DISCLAIMERS
 
 
 def _refs(refs: Sequence[RecordRef]) -> list[dict[str, str]]:
@@ -275,6 +315,7 @@ def period_report_facts_json(facts: PeriodReportFacts) -> bytes:
     return canonical_bytes(
         {
             "package": dict(facts.package),
+            "nothing_signed": facts.nothing_signed,
             "totals": {
                 "runs_in_package": facts.runs_in_package,
                 "records_in_package": facts.records_in_package,

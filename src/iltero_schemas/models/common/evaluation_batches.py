@@ -17,8 +17,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from iltero_schemas.models.common.accepted_record import PolicyResultsDecidedAgain
+from iltero_schemas.models.common.accepted_record import (
+    NOT_COUNTED_FOR_THIS_ACTIVITY,
+    PolicyResultsDecidedAgain,
+    ScannerResultsCounted,
+)
 from iltero_schemas.models.common.assertion import Stage
+from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY
 from iltero_schemas.models.common.event import AssuranceEvent, OpaEvaluator
 from iltero_schemas.models.common.event_reasons import NO_EVALUATOR_REASONS
 from iltero_schemas.models.common.fields import RUN_STAGES
@@ -36,6 +41,7 @@ __all__ = [
     "evaluation_counts",
     "is_decided_again",
     "policy_results_when_decided_again",
+    "scanner_results_when_counted",
 ]
 
 
@@ -116,3 +122,13 @@ def policy_results_when_decided_again(car: CAR) -> PolicyResultsDecidedAgain:
     """What a server that decided again every evaluation it selects, and got the same results, states for ``car``:
     ``same_results``, or ``no_result_to_decide_again`` for a record that holds no such evaluation."""
     return "same_results" if evaluation_counts(car)[1] else "no_result_to_decide_again"
+
+
+def scanner_results_when_counted(car: CAR) -> ScannerResultsCounted:
+    """What a server that counted the scanner results of ``car``, and found them the record's, states: ``counted`` for
+    a record of an ``iac_change`` run that holds a result a scanner decided, ``no_scanner_results`` for one that holds
+    none, and ``not_counted_for_this_activity`` for a record of any other run."""
+    if car.change.activity != IAC_CHANGE_ACTIVITY:
+        return NOT_COUNTED_FOR_THIS_ACTIVITY
+    counted = any(isinstance(event.provenance.evaluator, ScannerEvaluator) for event in car.events_if_listed)
+    return "counted" if counted else "no_scanner_results"

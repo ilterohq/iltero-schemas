@@ -25,7 +25,7 @@ documents tie each of its results to an assertion. A scanner's verdict stays the
         "assertion": {
           "id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
           "version": "1.0.0",
-          "digest": "sha256:c600e013d2528c0b425972fd06db795814320709fe18cec25949e12b712c4a69"
+          "digest": "sha256:0d606cff0a0c30c22be353b3d1ffaee72d03b0b290aad1669f68b8b2eb7320d4"
         },
         "scanner_checks": [
           {

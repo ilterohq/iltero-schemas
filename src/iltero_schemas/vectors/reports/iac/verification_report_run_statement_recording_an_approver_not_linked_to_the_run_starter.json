@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:8ccc43387236a2fef65e68b2b53eba02c776a97f224a68a35754b99b376102db"
+    "digest": "sha256:7923ab775b8ed2e3e7f76a5e771cb1666a6d0038694e38906d2804acb00778d5"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,8 +23,9 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:86a241a2b7d3fffe4e297381f6ebf8b2d18063e600e90cd99b86b299e9a9fa71",
+    "digest": "sha256:3de9e50423677d01e625c9d1eaed8e9eebae97976f5527033bae6505ca8de006",
     "listed_as": "subject",
+    "scanner_results_counted": "no_scanner_results",
     "run": {
       "ending": "abandoned",
       "ending_reason": "idle",
@@ -41,16 +42,27 @@
       "documents_never_accepted": 0,
       "records_not_checked": 0,
       "upload_budget_exceeded": null,
-      "exceptions_approved_by_the_run_starter": "recorded"
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "kept_file_storage": {
+        "state": "attested",
+        "problem": null,
+        "latest_check_id": "storage-attestation-7",
+        "latest_check_at": "2026-01-02T03:04:05.000Z"
+      },
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      }
     },
     "replaces": null,
     "settings": {
-      "bundle_content_digest": "sha256:c0c21c0395d7183e40bbd05d97f2c035d83bba1304757fb52dcaf791e47ac833",
-      "bundle_tarball_digest": "sha256:460cabce1fd1c66d7307f0ca31c92e7d18711b5acf21beb31b9f3ac049588ca7",
+      "bundle_content_digest": "sha256:f3607e0da511d663d94cc2201944f99e63730f13f84d508ba97dc98cbff88e1a",
+      "bundle_tarball_digest": "sha256:96e47f1c827c439e1bfa8bb1d039cb8ad5453f0aa93f2949ea8050788980c489",
       "scanner_check_mapping_descriptor_digest": null,
       "scanner_pin_digest": null,
       "required_assertion_digests": {
-        "plan": "sha256:950e1fa79387ccead37add192743cd75e1e98e76a25e1d119f857c4b2ab4af29",
+        "plan": "sha256:6e29c4166058ebf7287a368dadd273d33d90fd9e4edcc5642e4e738d48eb70ac",
         "post_deploy": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "post_verify": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
         "pre_deploy": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
@@ -67,11 +79,11 @@
       "vulnerability_database_age_limit": null,
       "enforcement_mode": "enforcing",
       "checks_enforced_in_advisory_mode": [
-        "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
-        "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
-        "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
-        "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
-        "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+        "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
+        "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
+        "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
+        "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
+        "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
         "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT"
       ],
       "allowed_pipeline_definitions": [
@@ -83,6 +95,12 @@
         }
       ],
       "exceptions_approved_by_the_run_starter": "recorded",
+      "change_author_approvals": "not_counted",
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      },
       "scanned_image": null,
       "expected_cloud_accounts": [],
       "applied_identities": [],

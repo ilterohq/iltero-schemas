@@ -10,7 +10,7 @@
   "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
  },
  {
-  "string": "audit_package/layout.py: a cited file's digest is sha256: and 64 lowercase hex digits",
+  "string": "audit_package/layout.py: a stored file's digest is sha256: and 64 lowercase hex digits",
   "kind": "argument of RuntimeError",
   "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
  },
@@ -200,7 +200,7 @@
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
  },
  {
-  "string": "models/common/run_statement.py: the expected cloud accounts",
+  "string": "models/common/run_settings.py: the expected cloud accounts",
   "kind": "argument of check_one_entry_per_provider",
   "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
  },
@@ -1048,5 +1048,70 @@
   "string": "opa/call.py: signal …",
   "kind": "a fragment",
   "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "verifier/unit_records.py: a file given for a record the run statement does not list as accepted for the unit",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "verifier/unit_records.py: a record left unread is not one the run statement lists as accepted for the unit",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "verifier/unit_records.py: the record under verification is not compared with itself, given a wrong file or left unread",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "verifier/unit_records.py: files given wrongly and records left unread are named only when every accepted record is required",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "verifier/unit_records.py: a record given a wrong file is not also compared",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "verifier/unit_records.py: a record left unread is not also compared",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "verifier/unit_records.py: a record left unread is not also given a wrong file",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/layout.py: an accepted record's digest is sha256: and 64 lowercase hex digits",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/runs.py: the package lists the file … but the reader does not hold it",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/unit_records_given.py: the package lists the file … but the reader does not hold it",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/read_package.py: an audit package is read from a verified signed statement or an unsigned statement",
+  "kind": "argument of TypeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/read_package.py: an unsigned audit package has no verified statement",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/unsigned.py: an unsigned audit package statement's payload",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
  }
 ]

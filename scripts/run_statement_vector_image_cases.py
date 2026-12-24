@@ -11,17 +11,19 @@ from run_statement_vector_builders import IMAGE, OTHER_DIGEST, Case, Signer, dif
 from run_statement_vector_refusal_cases import IMAGE_BUILD
 
 from iltero_schemas.canonical.common.encoding import digest_of
+from iltero_schemas.models.common.report_unit_records import MAX_UNIT_RECORDS
+from iltero_schemas.models.common.run_statement_gaps import MAX_UPLOADS_PER_STAGE
 from iltero_schemas.models.common.unknown_markers import UnknownReason
 from iltero_schemas.vectors.kept_files import kept_files_by_digest, kept_files_of_case
 from iltero_schemas.vectors.record_cases import case_document, valid_case
-from iltero_schemas.vectors.unit_record_cases import written_record
+from iltero_schemas.vectors.unit_record_cases import earlier_record_variant, written_record
 from iltero_schemas.vectors.vector_accepted_records import stand_in_record
 from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.vectors.vector_run_statements import vector_run_statement_predicate
 from iltero_schemas.verifier.unit_records import record_digest_of
 
-# The earlier record, written after the pre-deploy stage, that the statement of the unit records vectors lists and the
-# deploy record disagrees with: it names another project directory.
+# The earlier record, written after the pre-deploy stage, that the statement of the unit records vectors lists as the
+# one that counts at that stage and the deploy record disagrees with: it names another project directory.
 EARLIER_RECORD_THAT_DIFFERS = {
     "vector": IMAGE,
     "last_stage": "pre_deploy",
@@ -29,14 +31,52 @@ EARLIER_RECORD_THAT_DIFFERS = {
 }
 
 
-def _lists_the_earlier_record_that_differs(predicate: dict[str, Any], _subjects: list[dict[str, Any]]) -> None:
-    """The statement lists ``EARLIER_RECORD_THAT_DIFFERS`` as a record it accepted at the pre-deploy stage."""
-    listed = stand_in_record(
+def _counts_the_earlier_record_that_differs(predicate: dict[str, Any], _subjects: list[dict[str, Any]]) -> None:
+    """The statement lists ``EARLIER_RECORD_THAT_DIFFERS`` as the record that counts at the pre-deploy stage, and the
+    record that counted there before as one a later attempt replaced; the deploy record counts at its later stages."""
+    stage = predicate["units"][0]["stages"][0]
+    for accepted in stage["accepted_records"]:
+        accepted["counts"] = False
+    counting = stand_in_record(
         record_digest_of(written_record(EARLIER_RECORD_THAT_DIFFERS)),
-        counts=False,
+        counts=True,
         decided_again="no_result_to_decide_again",
+        scanner_results="not_counted_for_this_activity",
     )
-    predicate["units"][0]["stages"][0]["accepted_records"].append(listed)
+    stage["accepted_records"].append(counting)
+
+
+def _lists_the_earlier_records_the_deploy_record_follows(
+    predicate: dict[str, Any], _subjects: list[dict[str, Any]]
+) -> None:
+    """The statement lists, for each stage before the last, the record of the deploy cut after that stage
+    (``written_record`` with no change), which the unit records vectors give as the other records of the unit, in place
+    of the stand-in the other statements of the deploy list."""
+    for stage in predicate["units"][0]["stages"][:-1]:
+        (accepted,) = stage["accepted_records"]
+        accepted["digest"] = record_digest_of(
+            written_record({"vector": IMAGE, "last_stage": stage["stage"], "set": {}})
+        )
+
+
+def _lists_more_accepted_records_than_a_verifier_reads(
+    predicate: dict[str, Any], subjects: list[dict[str, Any]]
+) -> None:
+    """As the statement that lists the earlier records the deploy record follows, and also ``MAX_UNIT_RECORDS`` + 1
+    other records a later attempt replaced (``earlier_record_variant`` 1 to ``MAX_UNIT_RECORDS`` + 1), which with the
+    other earlier records are more than a verifier reads. A stage accepts at most ``MAX_UPLOADS_PER_STAGE`` records,
+    so they are listed at its first two stages."""
+    _lists_the_earlier_records_the_deploy_record_follows(predicate, subjects)
+    stages = predicate["units"][0]["stages"]
+    for number in range(1, MAX_UNIT_RECORDS + 2):
+        stages[0 if number <= MAX_UPLOADS_PER_STAGE // 2 else 1]["accepted_records"].append(
+            stand_in_record(
+                record_digest_of(written_record(earlier_record_variant(number))),
+                counts=False,
+                decided_again="no_result_to_decide_again",
+                scanner_results="not_counted_for_this_activity",
+            )
+        )
 
 
 def image_valid_cases(signer: Signer) -> list[Case]:
@@ -61,9 +101,23 @@ def image_valid_cases(signer: Signer) -> list[Case]:
             differs(),
         ),
         (
-            "statement_listing_an_earlier_record_the_deploy_record_disagrees_with",
+            "statement_counting_an_earlier_record_the_deploy_record_disagrees_with",
             image,
-            signer.envelope(payload_of(image, _lists_the_earlier_record_that_differs)),
+            signer.envelope(payload_of(image, _counts_the_earlier_record_that_differs)),
+            "development",
+            differs(),
+        ),
+        (
+            "statement_listing_the_earlier_records_the_deploy_record_follows",
+            image,
+            signer.envelope(payload_of(image, _lists_the_earlier_records_the_deploy_record_follows)),
+            "development",
+            differs(),
+        ),
+        (
+            "statement_listing_more_accepted_records_than_a_verifier_reads",
+            image,
+            signer.envelope(payload_of(image, _lists_more_accepted_records_than_a_verifier_reads)),
             "development",
             differs(),
         ),

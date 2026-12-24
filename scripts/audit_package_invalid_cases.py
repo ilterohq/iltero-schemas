@@ -15,8 +15,10 @@ from typing import Any
 from pydantic import ValidationError
 
 from iltero_schemas.models.common.audit_package import (
+    MAX_AUDIT_PACKAGE_PERIOD_MONTHS,
     MAX_AUDIT_PACKAGE_UNPACKED_BYTES,
     STATEMENT_FILE_NAME,
+    UNSIGNED_STATEMENT_FILE_NAME,
     AuditPackageStatement,
 )
 
@@ -69,6 +71,13 @@ TABLE: list[tuple[str, Edit, str]] = [
         "an audit package's period ends after it starts",
     ),
     (
+        "period_of_more_calendar_months_than_a_package_covers",
+        _predicate(
+            period_start="2016-01-01T00:00:00Z", period_end="2026-02-01T00:00:00Z", issued_at="2026-02-01T00:00:00Z"
+        ),
+        f"an audit package's period touches at most {MAX_AUDIT_PACKAGE_PERIOD_MONTHS} calendar months",
+    ),
+    (
         "issued_before_the_period_ends",
         _predicate(issued_at="2026-10-31T00:00:00Z"),
         "an audit package is issued after its period ends",
@@ -92,6 +101,7 @@ TABLE: list[tuple[str, Edit, str]] = [
     ("paths_differing_only_by_letter_case", _files("a/B", "a/b"), "two listed paths differ only by letter case"),
     ("path_that_is_the_folder_of_another", _files("a", "a/b"), "a listed path is the folder of another listed path"),
     ("path_naming_the_statement", _files(STATEMENT_FILE_NAME), OWN_STATEMENT),
+    ("path_naming_the_unsigned_statement", _files(UNSIGNED_STATEMENT_FILE_NAME), OWN_STATEMENT),
     ("path_naming_the_statement_in_another_letter_case", _files("Audit-Package-Statement.json"), OWN_STATEMENT),
     ("path_inside_a_folder_named_like_the_statement", _files(f"{STATEMENT_FILE_NAME}/a"), OWN_STATEMENT),
     (

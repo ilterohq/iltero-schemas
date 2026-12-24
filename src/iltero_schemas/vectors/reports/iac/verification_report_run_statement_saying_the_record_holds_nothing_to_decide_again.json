@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:d14ff66a69d07ca0cadd158370dc5b0f7a3aa5979318384a2cdcaf2dcb7d8e6e"
+    "digest": "sha256:d5039bbd7ec203553edf4e428695310395d777091e971ce09bbc861b2c9d0225"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,8 +23,9 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:55b52d9e6e505337f3fd2aad5e8e81b1307514db3f8ede2654712ffe2e14e328",
+    "digest": "sha256:f796641fba40f9d58f39aeffdc911e82bca23ff9269620617dd9aeca4173925a",
     "listed_as": "subject",
+    "scanner_results_counted": "no_scanner_results",
     "run": {
       "ending": "abandoned",
       "ending_reason": "idle",
@@ -41,19 +42,30 @@
       "documents_never_accepted": 0,
       "records_not_checked": 0,
       "upload_budget_exceeded": null,
-      "exceptions_approved_by_the_run_starter": "recorded"
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "kept_file_storage": {
+        "state": "attested",
+        "problem": null,
+        "latest_check_id": "storage-attestation-7",
+        "latest_check_at": "2026-01-02T03:04:05.000Z"
+      },
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      }
     },
     "replaces": null,
     "settings": {
-      "bundle_content_digest": "sha256:ec9cd86ee19f2905d3b49ed6ded15e16c5e168cc11a4799482f59b863a3b0931",
-      "bundle_tarball_digest": "sha256:2e6d48ca2c210ca63087ed3bd3ee18fdb76324035d5d49aead0867c90d042b5c",
+      "bundle_content_digest": "sha256:22b631dcc4388c387f6ea7f64899b1539a6c9bc3f6a92e809b88c592b966483f",
+      "bundle_tarball_digest": "sha256:07710e77e3a9eb3b0654482044ce976c4a71db99009bc12f45187080d01a9753",
       "scanner_check_mapping_descriptor_digest": null,
       "scanner_pin_digest": null,
       "required_assertion_digests": {
-        "plan": "sha256:6e23b25036ed08f2cd8eb58f2a70698142908440c7798147c1a35a74f2306486",
-        "post_deploy": "sha256:02818adfb1827b474084f9af2d86e6b57aa1a8dcc927a3c8079d379ed3ce473a",
-        "post_verify": "sha256:d8f2bbf5328c37434ea11992c551344c09c410d5c345116bd878bbae7bff9062",
-        "pre_deploy": "sha256:99908a9132e6f9a83b49468827efe6bcda3b4cca48afbe7a916d5dfd4654b4b6"
+        "plan": "sha256:7e560751650e5787149466f6dbaba62a453325abbc0b7bc853c3093707864e4e",
+        "post_deploy": "sha256:1aa210081e0cf458a37744e71eace3c697b01d1c79de8298d34d5af6d95653e3",
+        "post_verify": "sha256:36ac85a1f8fc800e3d7c3a61ea27fde72fdcc315a3a4cd9252cd85921b6804ca",
+        "pre_deploy": "sha256:47518013744bb192c80fa09396a8814b7525ce1700971574d2e613c0c35553ae"
       },
       "excluded_assertions": [],
       "expected_stages": [
@@ -67,11 +79,11 @@
       "vulnerability_database_age_limit": null,
       "enforcement_mode": "enforcing",
       "checks_enforced_in_advisory_mode": [
-        "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
-        "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
-        "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
-        "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
-        "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+        "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
+        "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
+        "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
+        "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
+        "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
         "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT"
       ],
       "allowed_pipeline_definitions": [
@@ -83,6 +95,12 @@
         }
       ],
       "exceptions_approved_by_the_run_starter": "recorded",
+      "change_author_approvals": "not_counted",
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      },
       "scanned_image": null,
       "expected_cloud_accounts": [],
       "applied_identities": [],

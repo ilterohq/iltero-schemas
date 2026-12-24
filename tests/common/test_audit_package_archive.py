@@ -50,7 +50,7 @@ FILES = {
 }
 STATEMENT = (SAMPLE / "statements" / "valid.json").read_bytes()
 KEYS = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)["development"]
-FIRST, SECOND = sorted(FILES)[:2]
+FIRST, SECOND = sorted(path for path in FILES if "/other-records/" not in path)[:2]
 SERVER_FILE = "server-file-1.json"
 CASES = json.loads((VECTORS / "audit_package_archives" / "cases.json").read_text(encoding="utf-8"))
 
@@ -81,7 +81,7 @@ def _refusal(data: bytes) -> AuditPackageError:
 
 def test_a_valid_archive_gives_the_statement_and_every_listed_file_with_its_bytes() -> None:
     opened = read_audit_package(io.BytesIO(gzipped(_whole())), KEYS, verify_es256)
-    assert opened.verified_statement == verify_audit_package_statement(STATEMENT, KEYS, verify_es256)
+    assert opened.package.verified == verify_audit_package_statement(STATEMENT, KEYS, verify_es256)
     assert not opened.complete
     assert {file.path: b"".join(file.chunks) for file in opened.files()} == FILES
     assert opened.complete
@@ -430,7 +430,13 @@ def test_the_longest_gzip_stream_of_a_valid_archive_fits_the_compressed_cap() ->
 def test_every_reason_the_archive_gives_is_in_the_archive_refusals() -> None:
     given = {case["refused"]["reason"] for case in CASES if "refused" in case}
     assert given <= ARCHIVE_REFUSALS
-    assert ARCHIVE_REFUSALS - given == {"archive_unpacks_too_large", "archive_too_large"}
+    # The unsigned archive vectors give the two refusals of an archive of the other kind.
+    assert ARCHIVE_REFUSALS - given == {
+        "archive_unpacks_too_large",
+        "archive_too_large",
+        "package_is_signed",
+        "package_not_signed",
+    }
 
 
 def _view(data: bytes, trust_set: str) -> dict[str, Any]:
@@ -443,7 +449,7 @@ def _view(data: bytes, trust_set: str) -> dict[str, Any]:
         return {"refused": {"reason": error.reason, "message": str(error)}, "missing": {"files": files_missing}}
     except AuditPackageError as error:
         return {"refused": {"reason": error.reason, "message": str(error)}}
-    verified = opened.verified_statement
+    verified = opened.package.verified
     return {"statement_digest": verified.digest, "key_id": verified.key.key_id, "files": files}
 
 
@@ -468,8 +474,8 @@ def test_each_valid_vector_names_the_statement_it_holds() -> None:
 
 def test_the_archive_of_the_package_with_every_cited_file_holds_each_file_its_statement_lists() -> None:
     (case,) = [case for case in CASES if case["name"] == "a_package_with_every_file_its_record_cites"]
-    assert case["files"][0]["path"] == "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json"
-    assert len(case["files"]) == 68 and "refused" not in case
+    assert "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json" in [file["path"] for file in case["files"]]
+    assert len(case["files"]) == 71 and "refused" not in case
 
 
 def test_the_vector_archives_are_each_one_gzip_stream_with_no_time_and_no_name() -> None:

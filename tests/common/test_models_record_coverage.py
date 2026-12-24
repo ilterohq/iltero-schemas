@@ -42,7 +42,7 @@ def test_two_stages_add_up_and_keep_the_plans_resources_in_scope() -> None:
     assert coverage.assertions_required.value == PLAN.coverage.assertions_required.value + 1
     assert coverage.subjects_in_scope == PLAN.coverage.subjects_in_scope
     assert coverage.subjects_evaluated == PLAN.coverage.subjects_evaluated
-    assert "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0" in coverage.subjects_per_assertion
+    assert "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0" in coverage.subjects_per_assertion
     assert CountGap.model_validate({"kind": "timeout", "count": 1, "stage": "post_deploy"}) in coverage.gaps
 
 

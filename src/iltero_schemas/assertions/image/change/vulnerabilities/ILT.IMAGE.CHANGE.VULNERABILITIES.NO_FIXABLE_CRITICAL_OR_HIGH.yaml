@@ -1,0 +1,37 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH
+  version: "1.0.0"
+  title: >-
+    Recorded scans of the image to deploy show no fixable critical or high vulnerabilities, except ones the vendor
+    marks not affected
+  description: >-
+    This fails when a scan of any platform version of the image to deploy lists a critical or high finding that has a
+    fix available and that the package's vendor does not mark as not affected, as the scanner reports it. When a
+    platform version has no scan Iltero read, the check is unknown, not passed. It reads the scans named by the
+    recorded build, or by the external image the environment allows, not a new scan at deploy, so it does not show
+    vulnerabilities found after those scans.
+  remediation: >-
+    Deploy an image whose packages carry the available fixes for its critical and high vulnerabilities, or ask for a
+    vulnerability exception that covers the finding.
+spec:
+  change_type: image_release
+  stage: pre_deploy
+  target:
+    kind: change
+  assert:
+    not:
+      exists:
+        in: vulnerability_findings
+        where:
+          exists:
+            in: item.findings
+            where:
+              all:
+                - path: item.severity
+                  in: [critical, high]
+                - path: item.fix_state
+                  equal: fix_available
+                - path: item.vendor_says_not_affected
+                  equal: false

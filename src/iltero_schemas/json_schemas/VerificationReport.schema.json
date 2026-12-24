@@ -177,6 +177,11 @@
       "additionalProperties": false,
       "description": "One record the verifier compared.",
       "properties": {
+        "counts_at_a_stage": {
+          "description": "True when a run statement that verified lists this record as the one that counts at a stage of its unit; false for a record it lists only as accepted and later replaced, for one it does not list, and for every record when no statement verified. A record that counts is always listed.",
+          "title": "Counts At A Stage",
+          "type": "boolean"
+        },
         "digest": {
           "description": "The record's digest, the one a verification report names its record by.",
           "pattern": "^sha256:[0-9a-f]{64}$",
@@ -184,7 +189,7 @@
           "type": "string"
         },
         "listed_by_the_run_statement": {
-          "description": "True when a run statement that verified lists this record as one the server accepted (by the digest of the record it was packaged from, for a packaged record); false when it does not, and for every record when no statement verified.",
+          "description": "True when a run statement that verified lists this record as one the server accepted at a stage of its unit (by the digest of the record it was packaged from, for a packaged record), whether it counts there or a later attempt of the pipeline replaced it; false when it does not, and for every record when no statement verified.",
           "title": "Listed By The Run Statement",
           "type": "boolean"
         },
@@ -197,7 +202,8 @@
       "required": [
         "digest",
         "under_verification",
-        "listed_by_the_run_statement"
+        "listed_by_the_run_statement",
+        "counts_at_a_stage"
       ],
       "title": "ComparedRecord",
       "type": "object"
@@ -281,6 +287,123 @@
         "ends_at"
       ],
       "title": "ExcludedAssertion",
+      "type": "object"
+    },
+    "KeptFileStorage": {
+      "additionalProperties": false,
+      "description": "The state of the storage of the run's kept files when the run opened, as the server froze it; the problem when it was not attested; and the server's latest check of it, with when the server made it.",
+      "properties": {
+        "latest_check_at": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "When the server made that check, by the server's clock; null exactly when `latest_check_id` is, and never later than the time the run opened.",
+          "title": "Latest Check At"
+        },
+        "latest_check_id": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The id of the server's latest check of the storage. Null when no storage is connected or the server never checked the one that is. A storage switched off names it when the server had checked it, and leaves it null when it had not. In every other state it is named.",
+          "title": "Latest Check Id"
+        },
+        "problem": {
+          "anyOf": [
+            {
+              "enum": [
+                "storage_switched_off",
+                "never_attested",
+                "last_attestation_failed",
+                "last_attestation_too_old",
+                "checked_with_older_checks",
+                "lock_period_too_short"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Why the storage is not attested; set exactly when the state is `not_attested`.",
+          "title": "Problem"
+        },
+        "state": {
+          "description": "`attested`, `not_attested` or `no_storage`.",
+          "enum": [
+            "attested",
+            "not_attested",
+            "no_storage"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "problem",
+        "latest_check_id",
+        "latest_check_at"
+      ],
+      "title": "KeptFileStorage",
+      "type": "object"
+    },
+    "KeptFileStorageSetting": {
+      "additionalProperties": false,
+      "description": "What the server does when a run's kept file storage is not attested or no storage is connected, and where that choice came from: the server's default, its build policy or the environment's policy (`server_default`, `build_policy` or `environment_policy`). A run in no environment, which includes an image build and a scan of an external image, takes it from the build policy or from the server's default. `policy_version` is the id of the policy version that set it, named exactly when a policy set it.",
+      "properties": {
+        "policy_version": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The id of the policy version that set the choice; null when the server's default set it.",
+          "title": "Policy Version"
+        },
+        "source": {
+          "description": "Where the choice came from: `server_default`, `build_policy` or `environment_policy`.",
+          "enum": [
+            "server_default",
+            "build_policy",
+            "environment_policy"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "value": {
+          "description": "`run_refused`, the server refuses to open a run whose storage is not attested or when no storage is connected; `run_opened`, it opens the run, and nothing shows that the storage for the run's kept files keeps files where they cannot be deleted before the retention period ends. An iac_change run's scanner results are counted from the bytes the pipeline sends either way.",
+          "enum": [
+            "run_refused",
+            "run_opened"
+          ],
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "source",
+        "policy_version"
+      ],
+      "title": "KeptFileStorageSetting",
       "type": "object"
     },
     "LatestAttemptAsRead": {
@@ -648,7 +771,7 @@
     },
     "ReportedRunEnd": {
       "additionalProperties": false,
-      "description": "How the run ended, as its statement says: closed or abandoned, why, when by the server's clock, how many units the run was held to (0 for a run that held none, which accepted no record), how many results it required that no accepted record answered, how many expected stages accepted no record, how many documents its stages were to send beside their records the server never accepted, how many records it received and could not check, and the upload that exceeded the run's upload budget (its stage, unit, when the server received it and the digest of the bytes received; null when no upload did). The server refused that upload and every later upload of the run, and listed none of them. `latest_attempt_as_read` is the server's reading of the CI run's latest attempt, copied from the statement; null for a run that ended without one. `exceptions_approved_by_the_run_starter` is the run's setting for an exception approved by the person who started the run, as the settings the run statement signs give it; null for a run whose activity applies no served exception.",
+      "description": "How the run ended, as its statement says: closed or abandoned, why, when by the server's clock, how many units the run was held to (0 for a run that held none, which accepted no record), how many results it required that no accepted record answered, how many expected stages accepted no record, how many documents its stages were to send beside their records the server never accepted, how many records it received and could not check, and the upload that exceeded the run's upload budget (its stage, unit, when the server received it and the digest of the bytes received; null when no upload did). The server refused that upload and every later upload of the run, and listed none of them. `latest_attempt_as_read` is the server's reading of the CI run's latest attempt, copied from the statement; null for a run that ended without one. `exceptions_approved_by_the_run_starter` is the run's setting for an exception approved by the person who started the run, as the settings the run statement signs give it; null for a run whose activity applies no served exception. `kept_file_storage` is the state of the storage of the run's kept files when the run opened, with its problem when it was not attested and the server's latest check of it, as the statement signs it. `when_kept_file_storage_is_not_attested` is the run's setting for a storage that is not attested or when no storage is connected, with where it came from.",
       "properties": {
         "documents_never_accepted": {
           "description": "How many documents the stages were to send beside their records that the server never accepted.",
@@ -701,6 +824,10 @@
           "description": "What the run's settings say the server does with a served exception approved by the person who started the run: `recorded` or `refused`; null for a run whose activity applies no served exception.",
           "title": "Exceptions Approved By The Run Starter"
         },
+        "kept_file_storage": {
+          "$ref": "#/$defs/KeptFileStorage",
+          "description": "The state of the storage of the run's kept files when the run opened: `attested`, `not_attested` with its problem, or `no_storage`. When it is not `attested`, nothing shows that the storage for the run's kept files keeps files where they cannot be deleted before the retention period ends; a copy of a kept file can still be checked against the digest its record names."
+        },
         "latest_attempt_as_read": {
           "anyOf": [
             {
@@ -746,6 +873,10 @@
             }
           ],
           "description": "The upload that went over the run's upload budget: its stage, its unit, when the server received it and the digest of the bytes received; null when no upload did. The server refused it and every later upload of the run."
+        },
+        "when_kept_file_storage_is_not_attested": {
+          "$ref": "#/$defs/KeptFileStorageSetting",
+          "description": "What the run's settings say to do when the storage is not attested or no storage is connected, and where that came from; a run that opened under `run_refused` has an attested storage."
         }
       },
       "required": [
@@ -759,14 +890,16 @@
         "documents_never_accepted",
         "records_not_checked",
         "upload_budget_exceeded",
-        "exceptions_approved_by_the_run_starter"
+        "exceptions_approved_by_the_run_starter",
+        "kept_file_storage",
+        "when_kept_file_storage_is_not_attested"
       ],
       "title": "ReportedRunEnd",
       "type": "object"
     },
     "RunSettings": {
       "additionalProperties": false,
-      "description": "What the server held the run to.\n\nThe settings name the assertion bundle the server served, by the digest of its content and of its tarball. They name the scanner check mapping it served, by the digest of its descriptor, and the scanner pin, by its digest. They give, for each expected stage, the digest of the set of assertions the stage was required to evaluate. They list the assertions the server excluded, the stages the run expects, the groups of scanners it requires, and the vulnerability databases it served the run's scans with the age limit they are measured with. They give the enforcement mode of the stages before the deployment; every stage after the deployment enforces. They list the pipeline definitions the environment allowed when the run opened, sorted, each once. They say what the server does with an exception approved by the person who started the run, and name the image a scan run was opened to scan. They end with the digest of the environment's policy and the digest of the organization's list of machine users as it stood when the run opened (`machine_users_digest`). The policy and the list stay with the server, so a reader cannot recompute either digest.\n\nSome values may be null or empty:\n\n- the scanner check mapping's digest and the scanner pin's digest are null when the server served none, whether or not the run requires a scanner;\n- `vulnerability_databases` is empty when the server served none;\n- `vulnerability_database_age_limit` is null for a run that reads no vulnerability scan;\n- `allowed_pipeline_definitions` is an empty list, which allows none, when the environment allows none, and is always empty for an image build or an external image scan, which are of no environment;\n- `exceptions_approved_by_the_run_starter` is null exactly when the run's activity applies no served exception, as for an image build;\n- `scanned_image` is null exactly when the run is not an external image scan;\n- `current_units_record_digest` is null when no units file decided the current units, and for any run other than a runtime check.\n\n`required_assertion_digests` names every expected stage and no other, a stage the server required no assertion of by the digest of the empty set.\n\nWhat the settings name of vulnerability databases depends on the run's activity. An image build, which is of no environment, names the databases the server served its plan stage together with the age limit, set by the server's default or its build policy, and then the scanner pin the build ran its scans under. An image deploy downloads no database: it names the age limit, set by the server's default or the environment's policy, which its pre-deploy stage measures the accepted build's databases against, and its scanner groups are the environment's; the databases and the scanner pin are those of the accepted build's scans, which the statement signs in the unit's `accepted_build`. A change made with an infrastructure as code (IaC) tool names no database, and names the scanner pin whenever the Iltero CLI ran one of its scanners.",
+      "description": "What the server held the run to.\n\nThe settings name the assertion bundle the server served, by the digest of its content and of its tarball. They name the scanner check mapping it served, by the digest of its descriptor, and the scanner pin, by its digest. They give, for each expected stage, the digest of the set of assertions the stage was required to evaluate. They list the assertions the server excluded, the stages the run expects, the groups of scanners it requires, and the vulnerability databases it served the run's scans with the age limit they are measured with. They give the enforcement mode of the stages before the deployment; every stage after the deployment enforces. They list the pipeline definitions the environment allowed when the run opened, sorted, each once. They say what the server does with an exception approved by the person who started the run and with an approval by an author of the change, and name the image a scan run was opened to scan. They say what the server does when the storage of the run's kept files is not attested or no storage is connected. They end with the digest of the environment's policy and the digest of the organization's list of machine users as it stood when the run opened (`machine_users_digest`). The policy and the list stay with the server, so a reader cannot recompute either digest.\n\nSome values may be null or empty:\n\n- the scanner check mapping's digest and the scanner pin's digest are null when the server served none, whether or not the run requires a scanner;\n- `vulnerability_databases` is empty when the server served none;\n- `vulnerability_database_age_limit` is null for a run that reads no vulnerability scan;\n- `allowed_pipeline_definitions` is an empty list, which allows none, when the environment allows none, and is always empty for an image build or an external image scan, which are of no environment;\n- `exceptions_approved_by_the_run_starter` is null exactly when the run's activity applies no served exception, as for an image build, and `change_author_approvals` when it has no pre-deploy approval;\n- `scanned_image` is null exactly when the run is not an external image scan;\n- `current_units_record_digest` is null when no units file decided the current units, and for any run other than a runtime check.\n\n`required_assertion_digests` names every expected stage and no other, a stage the server required no assertion of by the digest of the empty set.\n\nWhat the settings name of vulnerability databases depends on the run's activity. An image build, which is of no environment, names the databases the server served its plan stage together with the age limit, set by the server's default or its build policy, and then the scanner pin the build ran its scans under. An image deploy downloads no database: it names the age limit, set by the server's default or the environment's policy, which its pre-deploy stage measures the accepted build's databases against, and its scanner groups are the environment's; the databases and the scanner pin are those of the accepted build's scans, which the statement signs in the unit's `accepted_build`. A change made with an infrastructure as code (IaC) tool names no database, and names the scanner pin whenever the Iltero CLI ran one of its scanners.",
       "properties": {
         "allowed_pipeline_definitions": {
           "description": "The pipeline definitions the environment allowed when the run opened, sorted, each once; an empty list allows none, and the list is always empty for a run for no environment.",
@@ -797,6 +930,22 @@
           "pattern": "^sha256:[0-9a-f]{64}$",
           "title": "Bundle Tarball Digest",
           "type": "string"
+        },
+        "change_author_approvals": {
+          "anyOf": [
+            {
+              "enum": [
+                "not_counted",
+                "counted_by_policy"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the server does with an approval by an author of the change, as the environment's policy stood when the run opened (`ChangeAuthorApprovals`). Null exactly when the run's activity has no pre-deploy approval.",
+          "title": "Change Author Approvals"
         },
         "checks_enforced_in_advisory_mode": {
           "description": "The ids of the checks that stop the pipeline even in advisory mode, sorted, each once: every check the run's activity always enforces, and any other the server enforces for the run; never one the run excludes.",
@@ -999,6 +1148,10 @@
           "maxItems": 3,
           "title": "Vulnerability Databases",
           "type": "array"
+        },
+        "when_kept_file_storage_is_not_attested": {
+          "$ref": "#/$defs/KeptFileStorageSetting",
+          "description": "What the server does when the storage of the run's kept files is not attested or no storage is connected, and where that choice came from (`KeptFileStorageSetting`). A run it refuses never opens, so the statement of a run that opened and holds `run_refused` states an attested storage."
         }
       },
       "required": [
@@ -1016,6 +1169,8 @@
         "checks_enforced_in_advisory_mode",
         "allowed_pipeline_definitions",
         "exceptions_approved_by_the_run_starter",
+        "change_author_approvals",
+        "when_kept_file_storage_is_not_attested",
         "scanned_image",
         "expected_cloud_accounts",
         "applied_identities",
@@ -1112,6 +1267,23 @@
           ],
           "description": "How the run ended, as the statement says; null when the statement did not verify or is the statement of another run."
         },
+        "scanner_results_counted": {
+          "anyOf": [
+            {
+              "enum": [
+                "counted",
+                "no_scanner_results",
+                "not_counted_for_this_activity"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "What the statement says of the server's counting of the record's scanner results (`counted`, `no_scanner_results` or `not_counted_for_this_activity`), copied from the statement's entry for the record; null when the statement did not verify or has no entry for the record.",
+          "title": "Scanner Results Counted"
+        },
         "settings": {
           "anyOf": [
             {
@@ -1127,6 +1299,7 @@
       "required": [
         "digest",
         "listed_as",
+        "scanner_results_counted",
         "run",
         "replaces",
         "settings",
@@ -1420,17 +1593,87 @@
       "title": "UnitRecordDisagreement",
       "type": "object"
     },
+    "UnitRecordRef": {
+      "additionalProperties": false,
+      "description": "A record the run statement lists as accepted for the unit, by the first stage that lists it and its digest.",
+      "properties": {
+        "digest": {
+          "description": "The record's digest, the one the run statement lists it by.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "stage": {
+          "$ref": "#/$defs/Stage",
+          "description": "The first stage, in the order of the lifecycle, at which the run statement lists the record as accepted."
+        }
+      },
+      "required": [
+        "stage",
+        "digest"
+      ],
+      "title": "UnitRecordRef",
+      "type": "object"
+    },
     "UnitRecordsFinding": {
       "additionalProperties": false,
-      "description": "What comparing the records of the unit and run of the record gave. It is null in the report when the verifier was given no other record of that unit and run.",
+      "description": "What comparing the records of the unit and run of the record gave. It is null in the report when the verifier was given no other record of that unit and run and was not required to compare every accepted record.",
       "properties": {
+        "accepted_records_not_given": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/UnitRecordRef"
+              },
+              "maxItems": 320,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The records the run statement lists as accepted for the unit, counting or replaced, other than the record under verification, that the verifier was not given: by stage in the order of the lifecycle, then by digest. An empty list means the verifier was required to compare every accepted record and was given every one. It is null when the verifier was not required to, or when no run statement verified, so the records accepted are not known; then the comparison may be incomplete, and null never says that nothing is missing.",
+          "title": "Accepted Records Not Given"
+        },
+        "accepted_records_not_read": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/UnitRecordRef"
+              },
+              "maxItems": 320,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The records the run statement lists as accepted for the unit that the verifier left unread, though they may have been given, because it compares at most `MAX_UNIT_RECORDS` other records of a unit and run: the records that count at a stage are read first. In the same order. Such a record was not compared. It is null exactly when `accepted_records_not_given` is.",
+          "title": "Accepted Records Not Read"
+        },
+        "accepted_records_with_a_wrong_file": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/UnitRecordRef"
+              },
+              "maxItems": 320,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The records the run statement lists as accepted for the unit for which the verifier was given a file that is not that record, in the same order. Such a record was not compared. It is null exactly when `accepted_records_not_given` is.",
+          "title": "Accepted Records With A Wrong File"
+        },
         "compared": {
-          "description": "The compared records by digest, the ones with fewer stages first and the rest in the order of their digests; exactly one is the record under verification.",
+          "description": "The compared records by digest, the ones with fewer stages first and the rest in the order of their digests; exactly one is the record under verification. It is the only one when the verifier was given no other record of the unit and run.",
           "items": {
             "$ref": "#/$defs/ComparedRecord"
           },
-          "maxItems": 17,
-          "minItems": 2,
+          "maxItems": 65,
+          "minItems": 1,
           "title": "Compared",
           "type": "array"
         },
@@ -1439,14 +1682,17 @@
           "items": {
             "$ref": "#/$defs/UnitRecordDisagreement"
           },
-          "maxItems": 544,
+          "maxItems": 2080,
           "title": "Disagreements",
           "type": "array"
         }
       },
       "required": [
         "compared",
-        "disagreements"
+        "disagreements",
+        "accepted_records_not_given",
+        "accepted_records_with_a_wrong_file",
+        "accepted_records_not_read"
       ],
       "title": "UnitRecordsFinding",
       "type": "object"
@@ -1667,7 +1913,7 @@
           "type": "null"
         }
       ],
-      "description": "What comparing the record with the other records of its unit and run gave; null when no other record was given."
+      "description": "What comparing the record with the other records of its unit and run gave; null when no other record was given and the verifier was not required to compare every record the run statement accepted for the unit."
     }
   },
   "required": [

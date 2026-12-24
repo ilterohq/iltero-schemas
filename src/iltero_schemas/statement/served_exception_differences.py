@@ -19,7 +19,7 @@ from iltero_schemas.statement.reasons import EXCEPTION_THE_SETTINGS_REFUSE_SERVE
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import StageRecord
     from iltero_schemas.models.common.kept_files import KeptFiles
-    from iltero_schemas.models.common.run_statement import RunSettings
+    from iltero_schemas.models.common.run_settings import RunSettings
 
 __all__ = ["APPROVERS_THE_SETTINGS_REFUSE", "served_exception_differences"]
 

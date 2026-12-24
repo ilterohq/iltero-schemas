@@ -19,7 +19,7 @@ from iltero_schemas.models.image.deploy import AcceptedBuild
 from iltero_schemas.models.image.external_images import AcceptedExternalImage
 
 if TYPE_CHECKING:
-    from iltero_schemas.models.common.run_statement import RunSettings
+    from iltero_schemas.models.common.run_settings import RunSettings
 
 __all__ = ["UnitAcceptances", "check_unit_acceptances"]
 

@@ -24,6 +24,36 @@ from __future__ import annotations
 
 from typing import Final
 
+# The reasons a record is refused for its scanner results are defined with the models that check them for the activity.
+from iltero_schemas.models.common.scanner_results_refusals import (
+    KEPT_FILE_DIFFERS_FROM_THE_RECORD as KEPT_FILE_DIFFERS_FROM_THE_RECORD,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    KEPT_FILE_HOLDS_A_HIDDEN_VALUE as KEPT_FILE_HOLDS_A_HIDDEN_VALUE,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    KEPT_FILE_MISSING_OR_UNREADABLE as KEPT_FILE_MISSING_OR_UNREADABLE,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    NO_KEPT_FILES_FOR_SCANNER_RESULTS as NO_KEPT_FILES_FOR_SCANNER_RESULTS,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    SCANNER_RESULTS_DIFFER_FROM_THE_SERVER as SCANNER_RESULTS_DIFFER_FROM_THE_SERVER,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    SCANNER_RESULTS_REFUSAL_ORDER as SCANNER_RESULTS_REFUSAL_ORDER,
+)
+from iltero_schemas.models.common.scanner_results_refusals import SCANNER_RESULTS_REFUSALS as SCANNER_RESULTS_REFUSALS
+from iltero_schemas.models.common.scanner_results_refusals import (
+    SERVED_EXCEPTIONS_DIFFER_FROM_THE_SERVER as SERVED_EXCEPTIONS_DIFFER_FROM_THE_SERVER,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    SERVER_COULD_NOT_CHECK_KEPT_FILES as SERVER_COULD_NOT_CHECK_KEPT_FILES,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    first_scanner_results_refusal as first_scanner_results_refusal,
+)
+
 # The envelope's refusals keep their codes; they are defined with the envelope and re-exported here.
 from iltero_schemas.signing.envelope import ANOTHER_PAYLOAD_TYPE as ANOTHER_PAYLOAD_TYPE
 from iltero_schemas.signing.envelope import NOT_AN_ENVELOPE as NOT_AN_ENVELOPE
@@ -56,6 +86,7 @@ __all__ = [
     "ANOTHER_UNRESOLVED_RESOURCES",
     "ASSERTIONS_OUTSIDE_THE_ACTIVITY_DIFFER",
     "ASSERTION_NOT_IN_THE_SERVED_BUNDLE",
+    "AUTHOR_APPROVAL_THE_SETTINGS_REFUSE",
     "BUNDLE_DIFFERS",
     "BUNDLE_OF_ANOTHER_SERVER",
     "CHECKS_ENFORCED_IN_ADVISORY_MODE_DIFFER",
@@ -70,13 +101,18 @@ __all__ = [
     "EXTERNAL_IMAGE_SCANNED",
     "INDEPENDENT_APPROVAL_BY_THE_RUN_OR_ATTEMPT_STARTER",
     "ISSUED_BEFORE_THE_RUN_ENDED",
+    "KEPT_FILE_DIFFERS_FROM_THE_RECORD",
+    "KEPT_FILE_HOLDS_A_HIDDEN_VALUE",
+    "KEPT_FILE_MISSING_OR_UNREADABLE",
     "KEY_NOT_TRUSTED",
     "KEY_NOT_VALID_AT_THE_REISSUE",
     "KEY_NOT_VALID_AT_THE_RUN_END",
     "KEY_OF_ANOTHER_PURPOSE",
     "KEY_OF_ANOTHER_SERVER",
     "KEY_REVOKED",
+    "NOT_AN_AUTHOR_APPROVAL_BY_AN_AUTHOR",
     "NOT_A_RUN_STATEMENT",
+    "NO_KEPT_FILES_FOR_SCANNER_RESULTS",
     "PAYLOAD_NOT_A_RUN_STATEMENT",
     "POLICY_EVALUATION_EXCEEDED_THE_SERVER_BUDGET",
     "POLICY_RESULTS_DIFFER_FROM_THE_SERVER",
@@ -111,12 +147,18 @@ __all__ = [
     "SCANNER_REPORT_WRITTEN_AFTER_RUN_ENDED",
     "SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED",
     "SCANNER_REQUIREMENTS_DIFFER",
+    "SCANNER_RESULTS_DIFFER_FROM_THE_SERVER",
+    "SCANNER_RESULTS_REFUSALS",
+    "SCANNER_RESULTS_REFUSAL_ORDER",
+    "SERVED_EXCEPTIONS_DIFFER_FROM_THE_SERVER",
     "SERVED_PART_DIFFERS",
+    "SERVER_COULD_NOT_CHECK_KEPT_FILES",
     "STAGE_NOT_LISTED",
     "SUBJECTS_DIFFER",
     "VERIFIED_SOURCE_DIFFERS",
     "VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS",
     "VULNERABILITY_DATABASE_DIFFERS",
+    "first_scanner_results_refusal",
 ]
 
 PAYLOAD_NOT_A_RUN_STATEMENT: Final = "payload_not_a_run_statement"
@@ -234,6 +276,12 @@ EXCEPTION_THE_SETTINGS_REFUSE_SERVED: Final = "exception_the_settings_refuse_ser
 # run statement names as the run's starter, or as the starter of the attempt the approval is for
 # (``approval_differences``).
 INDEPENDENT_APPROVAL_BY_THE_RUN_OR_ATTEMPT_STARTER: Final = "independent_approval_by_the_run_or_attempt_starter"
+# A stage's kept approvals include one that says its approver is not an author of the change, whose account is the
+# account of a writer in an author role that the stage's commit review lists (``approval_differences``).
+NOT_AN_AUTHOR_APPROVAL_BY_AN_AUTHOR: Final = "not_an_author_approval_by_an_author"
+# The run's settings do not count an approval by an author of the change, and a stage's kept approvals include one the
+# policy permitted.
+AUTHOR_APPROVAL_THE_SETTINGS_REFUSE: Final = "author_approval_the_settings_refuse"
 # Why a server refuses a record whose policy results it decided again (``AcceptedRecord.policy_results_decided_again``),
 # as it states in ``gaps.refused_records``: the results it got differ from the record's; an evaluation input is missing
 # or does not hold (it is not the evaluation's, the record's environment and change, or the server's own reply); the
@@ -290,6 +338,8 @@ RECORD_DIFFERENCES: Final = frozenset(
         SCANNER_PIN_DIFFERS,
         EXCEPTION_THE_SETTINGS_REFUSE_SERVED,
         INDEPENDENT_APPROVAL_BY_THE_RUN_OR_ATTEMPT_STARTER,
+        NOT_AN_AUTHOR_APPROVAL_BY_AN_AUTHOR,
+        AUTHOR_APPROVAL_THE_SETTINGS_REFUSE,
         ANOTHER_APPLIED_IDENTITIES,
         ANOTHER_CLOUD_ACCOUNT,
         ANOTHER_UNRESOLVED_RESOURCES,

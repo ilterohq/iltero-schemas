@@ -9,8 +9,8 @@
     "verified_at": "2026-09-22T13:10:00.000Z"
   },
   "record": {
-    "uuid": "7495a112-6c90-5364-8c9d-72cdba46c365",
-    "digest": "sha256:8fbd6c4673a862c03c9fc929f6ca232a31754b9ca5ace99e387d2df41c5855de"
+    "uuid": "1cfd69c2-1d1a-5a07-95e6-a3c56ee37a0c",
+    "digest": "sha256:e4af250f0e5304d199e68b94470a2e013f413e2b5ceee28460c9c9b2f375777d"
   },
   "trust_level": {
     "level": "self_attested",
@@ -133,14 +133,16 @@
   "unit_records": {
     "compared": [
       {
-        "digest": "sha256:ccff1d00e212473f9b407cd1a0a4f2c3dd625d79691dc5c8ef147e6c92cd6573",
+        "digest": "sha256:47b4522389ad85fe5b4ac82d26669ef49a88c995c2defa3c6ad4267eab59958a",
         "under_verification": false,
-        "listed_by_the_run_statement": false
+        "listed_by_the_run_statement": false,
+        "counts_at_a_stage": false
       },
       {
-        "digest": "sha256:8fbd6c4673a862c03c9fc929f6ca232a31754b9ca5ace99e387d2df41c5855de",
+        "digest": "sha256:e4af250f0e5304d199e68b94470a2e013f413e2b5ceee28460c9c9b2f375777d",
         "under_verification": true,
-        "listed_by_the_run_statement": false
+        "listed_by_the_run_statement": false,
+        "counts_at_a_stage": false
       }
     ],
     "disagreements": [
@@ -148,12 +150,15 @@
         "reason": "fixed_part_differs",
         "stage": "pre_deploy",
         "part": "subject",
-        "record": "sha256:8fbd6c4673a862c03c9fc929f6ca232a31754b9ca5ace99e387d2df41c5855de",
-        "reference": "sha256:ccff1d00e212473f9b407cd1a0a4f2c3dd625d79691dc5c8ef147e6c92cd6573",
+        "record": "sha256:e4af250f0e5304d199e68b94470a2e013f413e2b5ceee28460c9c9b2f375777d",
+        "reference": "sha256:47b4522389ad85fe5b4ac82d26669ef49a88c995c2defa3c6ad4267eab59958a",
         "affected": 1,
         "reference_counts": false,
-        "sentence": "Records sha256:8fbd6c4673a862c03c9fc929f6ca232a31754b9ca5ace99e387d2df41c5855de and sha256:ccff1d00e212473f9b407cd1a0a4f2c3dd625d79691dc5c8ef147e6c92cd6573 hold the subject part differently, though it does not change between the records of a unit."
+        "sentence": "Records sha256:e4af250f0e5304d199e68b94470a2e013f413e2b5ceee28460c9c9b2f375777d and sha256:47b4522389ad85fe5b4ac82d26669ef49a88c995c2defa3c6ad4267eab59958a hold the subject part differently, though it does not change between the records of a unit."
       }
-    ]
+    ],
+    "accepted_records_not_given": null,
+    "accepted_records_with_a_wrong_file": null,
+    "accepted_records_not_read": null
   }
 }

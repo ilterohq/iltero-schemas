@@ -2964,7 +2964,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -3012,7 +3013,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -3049,7 +3051,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -3086,7 +3089,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -3119,7 +3123,8 @@
             "outcome": "no_reviewers_required",
             "read_at": "2026-09-16T18:25:00Z"
           },
-          "bound_to": null
+          "bound_to": null,
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -3152,7 +3157,8 @@
             "outcome": "no_reviewers_required",
             "read_at": "2026-09-16T18:25:00Z"
           },
-          "bound_to": null
+          "bound_to": null,
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -3185,7 +3191,8 @@
             "outcome": "no_reviewers_required",
             "read_at": "2026-09-16T18:25:00Z"
           },
-          "bound_to": null
+          "bound_to": null,
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -3233,7 +3240,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "could_not_tell"
         }
       ]
     },
@@ -6151,7 +6159,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -6206,7 +6215,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -6254,7 +6264,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -6302,7 +6313,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -6339,7 +6351,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -6381,11 +6394,127 @@
             "approvals_required": 1,
             "self_review_allowed": false
           },
-          "bound_to": null
+          "bound_to": null,
+          "authorship": "not_an_author"
         }
       ]
     },
     "remove": [],
     "message": "the required reviewers of a review in Iltero are Iltero users, named by their Iltero user id"
+  },
+  {
+    "name": "approval_saying_not_an_author_beside_writers_the_server_did_not_read",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/commit_review/written_by": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
+      },
+      "/commit_review/commits_not_reviewed_list_complete": true
+    },
+    "remove": [],
+    "message": "an approval says its approver is not an author of the change, but the commit review's writers are the unknown marker, so the server did not read every author"
+  },
+  {
+    "name": "approval_saying_not_an_author_beside_a_commit_review_the_server_did_not_supply",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/commit_review": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
+      }
+    },
+    "remove": [],
+    "message": "an approval says its approver is not an author of the change, but the commit review is the unknown marker, so the server did not read every author"
+  },
+  {
+    "name": "approval_saying_not_an_author_beside_a_commit_review_that_counted_too_many_commits",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/commit_review": {
+        "outcome": "too_many_commits",
+        "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+        "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+        "decided_at": "2026-09-16T18:29:30Z",
+        "repository": {
+          "host": "github",
+          "instance": "github.com",
+          "repository_id": "712400318"
+        },
+        "head_commit": "c84e7a1000000000000000000000000000000000",
+        "review_starting_point": {
+          "commit": "0b5f2d9000000000000000000000000000000000",
+          "set_by": {
+            "provider": "iltero_user_id",
+            "id": "6d0e9b52-7a41-4c3f-9e85-2b1f0c7a4d93"
+          },
+          "set_at": "2026-09-01T08:00:00Z",
+          "reason": "Branch protection required reviews from this commit on."
+        },
+        "commits_counted": 101,
+        "counted_since": {
+          "commit": "0b5f2d9000000000000000000000000000000000",
+          "earlier_reading": null
+        },
+        "written_by": {
+          "__unknown": true,
+          "reason": "not_supplied_by_the_server"
+        }
+      }
+    },
+    "remove": [],
+    "message": "an approval says its approver is not an author of the change, but the commit review's outcome is too_many_commits, so the server did not read every author"
+  },
+  {
+    "name": "approval_saying_not_an_author_beside_an_author_the_git_host_did_not_link_to_an_account",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/commit_review/written_by": [
+        {
+          "role": "commit_author",
+          "outcome": "named",
+          "account": {
+            "provider": "github",
+            "id": "9100001",
+            "account_kind": "user"
+          }
+        },
+        {
+          "role": "commit_author",
+          "outcome": "no_account"
+        },
+        {
+          "role": "commit_committer",
+          "outcome": "named",
+          "account": {
+            "provider": "github",
+            "id": "9100001",
+            "account_kind": "user"
+          }
+        }
+      ]
+    },
+    "remove": [],
+    "message": "an approval says its approver is not an author of the change, but the commit review names an author or committer of the change's commits, or the author of its pull request, whom the git host did not link to an account, so the server did not read every author"
+  },
+  {
+    "name": "approval_saying_not_an_author_where_the_head_commit_is_the_review_starting_point",
+    "vector": "iac/pre_deploy_apply_in_a_later_job.json",
+    "set": {
+      "/commit_review/outcome": "reviewed",
+      "/commit_review/head_commit": "0b5f2d9000000000000000000000000000000000",
+      "/commit_review/commits_counted": 0,
+      "/commit_review/written_by": [],
+      "/source/commit/sha": "0b5f2d9000000000000000000000000000000000",
+      "/plan/source_commit": "0b5f2d9000000000000000000000000000000000",
+      "/verified_source/commit": "0b5f2d9000000000000000000000000000000000",
+      "/verified_source/pipeline_definition/commit": "0b5f2d9000000000000000000000000000000000",
+      "/verified_source/job_definition/commit": "0b5f2d9000000000000000000000000000000000"
+    },
+    "remove": [
+      "/commit_review/commits_not_reviewed",
+      "/commit_review/commits_not_reviewed_list_complete"
+    ],
+    "message": "an approval says its approver is not an author of the change, but the commit review's head commit is its review starting point and it counted no commit, so the server did not read every author"
   }
 ]

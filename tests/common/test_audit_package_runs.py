@@ -14,6 +14,7 @@ from iltero_schemas.audit_package import (
     RUN_STATEMENT_TIMESTAMP_FILE_NAME,
     PackagedRun,
     RecordNotRead,
+    other_record_path,
     packaged_runs,
     run_list_files,
     run_problems,
@@ -49,6 +50,7 @@ def _reasons(**changes: Any) -> list[str]:
         "listed_records": {"root": sample_record_digest()},
         "records": {"root": {"unit": "root", "listed_as": "subject", "cited_paths": []}},
         "other_files": [],
+        "other_records": {},
     } | changes
     return [problem["reason"] for problem in run_problems_of(case)]
 
@@ -68,6 +70,37 @@ def test_a_run_folder_is_sorted_into_its_statement_its_unit_records_and_its_othe
     )
     assert run.other_file_paths == (f"{RUN_FOLDER}/units/a/x.json", f"{RUN_FOLDER}/y")
     assert run.record_files["a"].prefixed_digest == EMPTY[0]
+
+
+def test_the_other_accepted_records_of_a_unit_are_sorted_by_unit_and_path_and_named_by_a_digest() -> None:
+    first, second = "a" * 64, "b" * 64
+    listing = _listing(
+        f"{RUN_FOLDER}/run-statement.json",
+        f"{RUN_FOLDER}/other-records/x/{second}.json",
+        f"{RUN_FOLDER}/other-records/x/{first}.json",
+        f"{RUN_FOLDER}/other-records/y/{first}.json",
+    )
+    (run,) = packaged_runs(listing)
+    assert {unit: [file.name for file in files] for unit, files in run.other_record_files.items()} == {
+        "x": [f"{RUN_FOLDER}/other-records/x/{first}.json", f"{RUN_FOLDER}/other-records/x/{second}.json"],
+        "y": [f"{RUN_FOLDER}/other-records/y/{first}.json"],
+    }
+    assert run.other_file_paths == ()
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "other-records/x/" + "A" * 64 + ".json",
+        "other-records/x/" + "a" * 63 + ".json",
+        "other-records/x/" + "a" * 64 + ".txt",
+        "other-records/" + "a" * 64 + ".json",
+        "other-records/x/y/" + "a" * 64 + ".json",
+    ],
+)
+def test_a_file_in_the_other_records_folder_that_no_digest_names_is_a_file_a_record_should_cite(path: str) -> None:
+    (run,) = packaged_runs(_listing(f"{RUN_FOLDER}/{path}"))
+    assert run.other_record_files == {} and run.other_file_paths == (f"{RUN_FOLDER}/{path}",)
 
 
 def test_a_run_folder_without_a_run_statement_has_none() -> None:
@@ -127,6 +160,7 @@ def test_the_sentence_of_a_run_outside_the_period_names_when_it_ended_and_the_pe
             "listed_records": {"root": sample_record_digest()},
             "records": {"root": {"unit": "root", "listed_as": "subject", "cited_paths": []}},
             "other_files": [],
+            "other_records": {},
         }
     )
     period = sample_package_statement().statement.predicate
@@ -203,15 +237,18 @@ def test_a_file_in_the_run_folder_that_no_record_cites_is_a_problem_naming_its_p
             "listed_records": {"root": sample_record_digest()},
             "records": {"root": {"unit": "root", "listed_as": "subject", "cited_paths": []}},
             "other_files": ["a/b"],
+            "other_records": {},
         }
     )
     assert found["reason"] == "file_cited_by_no_record" and f"{RUN_FOLDER}/a/b" in found["problem"]
 
 
 def test_a_run_is_checked_only_with_a_record_read_for_each_unit_folder_and_no_other() -> None:
-    packaged = PackagedRun(RUN_ID, None, {}, ())
+    packaged = PackagedRun(RUN_ID, None, {}, {}, ())
     with pytest.raises(ValueError, match="exactly for the unit folders the run holds"):
-        run_problems(packaged, None, sample_package_statement().statement.predicate, {"root": RecordNotRead()})
+        run_problems(
+            packaged, None, sample_package_statement().statement.predicate, {"root": RecordNotRead()}, files={}
+        )
 
 
 def test_every_run_problem_code_but_the_one_a_reader_gives_itself_has_a_vector() -> None:
@@ -268,3 +305,89 @@ def test_a_timestamp_file_elsewhere_is_still_cited_by_no_record() -> None:
         assert run.other_file_paths == (path,)
     assert _reasons(other_files=[f"sub/{name}"]) == ["file_cited_by_no_record"]
     assert [file.name for file in server_files(_listing(name, f"x/{name}"))] == [name, f"x/{name}"]
+
+
+def _earlier() -> str:
+    stage = sample_run_statement().statement.predicate.units[0].stages[0]
+    return str(stage.accepted_records[0].digest)
+
+
+def test_an_other_record_the_run_statement_accepts_for_its_unit_is_no_problem() -> None:
+    assert _reasons(other_records={"root": [(_earlier(), _earlier(), "the_record")]}) == []
+
+
+def test_an_other_record_listed_with_another_digest_than_its_name_is_refused() -> None:
+    other = "sha256:" + "0" * 64
+    assert _reasons(other_records={"root": [(_earlier(), other, "the_record")]}) == [
+        "other_record_not_named_by_its_digest"
+    ]
+
+
+def test_an_other_record_the_run_statement_does_not_list_as_accepted_is_refused() -> None:
+    other = "sha256:" + "0" * 64
+    assert _reasons(other_records={"root": [(other, other, "not_a_record")]}) == ["other_record_not_listed_as_accepted"]
+
+
+def test_an_other_record_of_a_unit_the_run_statement_does_not_list_is_refused() -> None:
+    assert _reasons(other_records={"ghost": [(_earlier(), _earlier(), "the_record")]}) == [
+        "other_record_not_listed_as_accepted"
+    ]
+
+
+def test_an_other_record_that_is_not_the_record_its_name_gives_is_refused_with_the_path_of_its_file() -> None:
+    case = {
+        "run_folder": RUN_ID,
+        "has_run_statement": True,
+        "package": {},
+        "listed_records": {"root": sample_record_digest()},
+        "records": {"root": {"unit": "root", "listed_as": "subject", "cited_paths": []}},
+        "other_files": [],
+        "other_records": {"root": [(_earlier(), _earlier(), "not_a_record")]},
+    }
+    (found,) = run_problems_of(case)
+    assert found["reason"] == "other_record_wrong_file_in_the_package"
+    assert found["problem"] == (
+        f"the record file {other_record_path(RUN_ID, 'root', _earlier())} is not the record its name gives, because "
+        "it cannot be read as a record"
+    )
+
+
+def test_a_copy_of_the_unit_subject_in_the_other_records_folder_is_refused() -> None:
+    counting = sample_record_digest()
+    assert _reasons(other_records={"root": [(counting, counting, "the_record")]}) == [
+        "other_record_is_the_unit_subject"
+    ]
+
+
+def test_a_file_that_is_not_an_accepted_record_is_not_read_so_it_is_refused_once() -> None:
+    other = "sha256:" + "0" * 64
+    assert _reasons(other_records={"root": [(other, other, "not_a_record")]}) == ["other_record_not_listed_as_accepted"]
+
+
+def test_a_file_the_package_lists_that_the_reader_does_not_hold_is_refused_not_skipped() -> None:
+    path = f"{RUN_FOLDER}/other-records/root/{_earlier().removeprefix('sha256:')}.json"
+    listing = package_listing({path: (_earlier(), 0)})
+    (run,) = packaged_runs(listing)
+    with pytest.raises(RuntimeError, match="the package lists the file .* but the reader does not hold it"):
+        run_problems(
+            run,
+            sample_run_statement(),
+            sample_package_statement().statement.predicate,
+            {},
+            files={},
+        )
+
+
+def test_the_sentence_of_an_other_record_listed_with_another_digest_names_the_file_and_both_digests() -> None:
+    other = "sha256:" + "0" * 64
+    case = {
+        "run_folder": RUN_ID,
+        "has_run_statement": True,
+        "package": {},
+        "listed_records": {"root": sample_record_digest()},
+        "records": {"root": {"unit": "root", "listed_as": "subject", "cited_paths": []}},
+        "other_files": [],
+        "other_records": {"root": [(_earlier(), other, "the_record")]},
+    }
+    (found,) = run_problems_of(case)
+    assert _earlier().removeprefix("sha256:") in found["problem"] and other in found["problem"]

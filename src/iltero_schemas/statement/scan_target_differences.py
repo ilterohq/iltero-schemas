@@ -15,7 +15,7 @@ from iltero_schemas.statement.reasons import ANOTHER_SCANNED_IMAGE
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
-    from iltero_schemas.models.common.run_statement import RunSettings
+    from iltero_schemas.models.common.run_settings import RunSettings
 
 __all__ = ["Finding", "scan_target_differences"]
 

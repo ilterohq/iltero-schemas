@@ -43,7 +43,7 @@
     "name": "file_the_plan_stage_does_not_send",
     "check": "stage_file_not_sent",
     "record": "image/tracked_run_build.json",
-    "ref_id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN@1.0.0.yaml",
+    "ref_id": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN@1.0.0.yaml",
     "data": "{}",
     "message": "the document is not one the stage sends with its record",
     "reason": "not_a_file_the_stage_sends"

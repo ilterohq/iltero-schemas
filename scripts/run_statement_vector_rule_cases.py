@@ -37,7 +37,7 @@ SCANNED = "iac/tracked_run_scanned_with_the_served_mapping.json"
 # statement cannot check it against a record it does not hold.
 REDACTED_PLAN_REF = "plan/redacted-plan.json"
 # The assertion the post-verify stage of POST_VERIFY evaluates: listed as unanswered, it answers itself.
-ANSWERED = "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY"
+ANSWERED = "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT"
 PRE_DEPLOY = "/units/0/stages/1"
 ANOTHER_TIME = "2026-09-16T18:29:00Z"
 # A time after every stage's token of the deployed record's statement was issued: replies the server issued later.

@@ -18,7 +18,7 @@ from iltero_schemas.models.iac.apply_job_results import (
 from tests.records import valid_case_record
 
 BEFORE = "apply_job_approved_before_the_plan_stage_record_was_accepted_fails_its_order_check"
-REPLAN_FAILS = "replan_acting_otherwise_than_the_evaluated_plan_fails_its_replan_check"
+REPLAN_FAILS = "replan_acting_otherwise_than_the_checked_plan_fails_its_replan_check"
 
 
 def _car(name: str) -> CAR:

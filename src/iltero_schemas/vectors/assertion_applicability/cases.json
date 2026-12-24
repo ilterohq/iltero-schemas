@@ -3,6 +3,66 @@
   "cases": [
     {
       "activity": "iac_change",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
+      "applies": true,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": true,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
       "assertion": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
       "applies": true,
       "applies_at": {
@@ -63,7 +123,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -75,7 +135,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -87,7 +147,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -99,7 +159,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -111,7 +171,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -183,7 +243,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -195,7 +255,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -207,7 +267,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -219,11 +279,11 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
-      "applies": true,
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+      "applies": false,
       "applies_at": {
         "plan": false,
-        "pre_deploy": true,
+        "pre_deploy": false,
         "post_deploy": false,
         "post_verify": false,
         "runtime": false
@@ -231,7 +291,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -243,7 +303,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -255,7 +315,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -267,7 +327,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -279,7 +339,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -291,7 +351,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -303,7 +363,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -315,7 +375,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -327,7 +387,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -339,7 +399,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -351,7 +411,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -363,7 +423,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -375,7 +435,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -387,7 +447,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -399,7 +459,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -411,7 +471,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -423,7 +483,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -435,7 +495,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -447,7 +507,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -459,7 +519,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -471,7 +531,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -483,7 +543,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -495,7 +555,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -507,7 +567,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -519,7 +579,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -531,67 +591,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "iac_change",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
-      "applies": true,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": true,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "image_build",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "image_deploy",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "external_image_scan",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -663,7 +663,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -675,7 +675,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -687,7 +687,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -699,7 +699,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -711,7 +711,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -723,7 +723,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -735,7 +735,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -747,7 +747,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -759,7 +759,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -771,7 +771,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+      "assertion": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -783,7 +783,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -795,7 +795,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -807,7 +807,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -819,7 +819,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -831,7 +831,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -843,7 +843,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -855,7 +855,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -867,7 +867,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -879,7 +879,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -891,7 +891,67 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_change",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
+      "applies": true,
+      "applies_at": {
+        "plan": true,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "iac_runtime_check",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_build",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "image_deploy",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
+      "applies": false,
+      "applies_at": {
+        "plan": false,
+        "pre_deploy": false,
+        "post_deploy": false,
+        "post_verify": false,
+        "runtime": false
+      }
+    },
+    {
+      "activity": "external_image_scan",
+      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -963,7 +1023,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -975,7 +1035,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -987,7 +1047,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -999,7 +1059,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1011,7 +1071,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1023,7 +1083,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
+      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_FULL_ADMIN_POLICY",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -1035,7 +1095,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
+      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_FULL_ADMIN_POLICY",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1047,7 +1107,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
+      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_FULL_ADMIN_POLICY",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1059,7 +1119,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
+      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_FULL_ADMIN_POLICY",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1071,7 +1131,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET",
+      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_FULL_ADMIN_POLICY",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1083,7 +1143,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUPS_KEPT_7_DAYS",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -1095,7 +1155,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUPS_KEPT_7_DAYS",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1107,7 +1167,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUPS_KEPT_7_DAYS",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1119,7 +1179,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUPS_KEPT_7_DAYS",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1131,67 +1191,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "iac_change",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
-      "applies": true,
-      "applies_at": {
-        "plan": true,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "image_build",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "image_deploy",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
-      "applies": false,
-      "applies_at": {
-        "plan": false,
-        "pre_deploy": false,
-        "post_deploy": false,
-        "post_verify": false,
-        "runtime": false
-      }
-    },
-    {
-      "activity": "external_image_scan",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.BACKUPS_KEPT_7_DAYS",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1263,7 +1263,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -1275,7 +1275,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1287,7 +1287,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1299,7 +1299,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1311,7 +1311,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+      "assertion": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1383,7 +1383,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IAC.RESOURCE.AWS.S3.ENCRYPTED_WITH_KMS_KEY",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -1395,7 +1395,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IAC.RESOURCE.AWS.S3.ENCRYPTED_WITH_KMS_KEY",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1407,7 +1407,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IAC.RESOURCE.AWS.S3.ENCRYPTED_WITH_KMS_KEY",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1419,7 +1419,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IAC.RESOURCE.AWS.S3.ENCRYPTED_WITH_KMS_KEY",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1431,7 +1431,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IAC.RESOURCE.AWS.S3.ENCRYPTED_WITH_KMS_KEY",
+      "assertion": "ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1503,7 +1503,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1515,7 +1515,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1527,7 +1527,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -1539,7 +1539,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1551,7 +1551,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1563,7 +1563,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN",
+      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1575,7 +1575,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN",
+      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1587,7 +1587,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN",
+      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -1599,7 +1599,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN",
+      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1611,7 +1611,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN",
+      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1623,7 +1623,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+      "assertion": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1635,7 +1635,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+      "assertion": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1647,7 +1647,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+      "assertion": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -1659,7 +1659,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+      "assertion": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1671,7 +1671,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+      "assertion": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1683,7 +1683,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.ALL_PLATFORMS_SCANNED_AT_BUILD",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1695,7 +1695,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.ALL_PLATFORMS_SCANNED_AT_BUILD",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1707,7 +1707,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.ALL_PLATFORMS_SCANNED_AT_BUILD",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -1719,7 +1719,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.ALL_PLATFORMS_SCANNED_AT_BUILD",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1731,7 +1731,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.ALL_PLATFORMS_SCANNED_AT_BUILD",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -1743,7 +1743,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1755,7 +1755,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1767,7 +1767,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -1779,7 +1779,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1791,7 +1791,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "assertion": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD",
       "applies": true,
       "applies_at": {
         "plan": true,
@@ -1803,7 +1803,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1815,7 +1815,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1827,7 +1827,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1839,7 +1839,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -1851,7 +1851,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1863,7 +1863,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1875,7 +1875,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1887,7 +1887,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1899,7 +1899,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -1911,7 +1911,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+      "assertion": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1923,7 +1923,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1935,7 +1935,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1947,7 +1947,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1959,7 +1959,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -1971,7 +1971,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1983,7 +1983,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -1995,7 +1995,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -2007,7 +2007,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -2019,7 +2019,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -2031,7 +2031,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+      "assertion": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -2043,7 +2043,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -2055,7 +2055,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -2067,7 +2067,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -2079,7 +2079,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -2091,7 +2091,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -2103,7 +2103,7 @@
     },
     {
       "activity": "iac_change",
-      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -2115,7 +2115,7 @@
     },
     {
       "activity": "iac_runtime_check",
-      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -2127,7 +2127,7 @@
     },
     {
       "activity": "image_build",
-      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,
@@ -2139,7 +2139,7 @@
     },
     {
       "activity": "image_deploy",
-      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES",
       "applies": true,
       "applies_at": {
         "plan": false,
@@ -2151,7 +2151,7 @@
     },
     {
       "activity": "external_image_scan",
-      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE",
+      "assertion": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES",
       "applies": false,
       "applies_at": {
         "plan": false,

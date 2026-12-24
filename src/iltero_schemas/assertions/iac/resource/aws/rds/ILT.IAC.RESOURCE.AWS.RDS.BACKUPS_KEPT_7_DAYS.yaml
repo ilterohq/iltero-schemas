@@ -1,0 +1,22 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.RESOURCE.AWS.RDS.BACKUPS_KEPT_7_DAYS
+  version: "1.0.0"
+  title: An RDS instance keeps automated backups for at least seven days
+  description: >-
+    An RDS instance the change defines passes this assertion when backup_retention_period is 7 or more. It does not
+    show that backups succeed or can be restored, and it does not cover Aurora clusters or their instances.
+  remediation: Set backup_retention_period to 7 or more.
+spec:
+  change_type: iac_change
+  stage: plan
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: aws
+        resource_types: [aws_db_instance]
+  assert:
+    path: resource.after.backup_retention_period
+    greater_than_or_equal: 7

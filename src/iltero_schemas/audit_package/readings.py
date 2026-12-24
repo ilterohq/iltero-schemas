@@ -14,8 +14,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
+from iltero_schemas.audit_package.read_package import ReadAuditPackage
 from iltero_schemas.audit_package.runs import PackagedRun, RunProblem, packaged_runs
-from iltero_schemas.audit_package.verify import VerifiedAuditPackageStatement
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.report_trust import WITH_A_PROBLEM_REASONS
 from iltero_schemas.models.common.verification import VerificationReport
@@ -70,9 +70,10 @@ class RecordReading:
         """The trust level reason of the record when the reader checked it and the record failed a check or the server
         could not check it (``WITH_A_PROBLEM_REASONS``: its files do not hold together with its integrity, the server
         refused it or could not check it, its run statement does not hold for it, or the records of its unit
-        disagree), otherwise None. A record whose
-        runtime files were not given (``runtime_files_not_given``) has no problem here: it is counted, and the trust
-        level reason in its count key shows why it holds less."""
+        disagree, or a file given for another record the run statement accepts for its unit is not that record,
+        ``other_record_wrong_file``), otherwise None. A record whose runtime files were not given
+        (``runtime_files_not_given``) or that is missing an accepted record of its unit (``other_records_not_given``)
+        has no problem here: it is counted, and the trust level reason in its count key shows why it holds less."""
         if self.report is None or self.report.trust_level.reason not in WITH_A_PROBLEM_REASONS:
             return None
         return self.report.trust_level.reason
@@ -128,7 +129,7 @@ class RunReading:
         return self.statement is not None and not self.problems
 
 
-def require_readings_of(package: VerifiedAuditPackageStatement[Any], runs: Sequence[RunReading]) -> None:
+def require_readings_of(package: ReadAuditPackage, runs: Sequence[RunReading]) -> None:
     """Raise ``RuntimeError`` unless ``runs`` are the readings of exactly the run folders ``package`` holds, in the
     order of ``packaged_runs``."""
     if [reading.packaged for reading in runs] != packaged_runs(package):

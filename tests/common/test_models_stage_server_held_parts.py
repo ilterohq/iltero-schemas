@@ -208,6 +208,7 @@ def _approval(subject: dict[str, str], approval_id: str = "apr_0001") -> dict[st
         "subject": subject,
         "method": "iltero_review",
         "independence": "independent",
+        "authorship": "could_not_tell",
         "policy_version": None,
         "timestamp": "2026-09-22T13:05:30.000Z",
         "reviewer_configuration": {"outcome": "no_reviewers_required", "read_at": "2026-09-22T13:05:30.000Z"},
@@ -298,3 +299,42 @@ def test_only_a_stage_whose_input_carries_approvals_keeps_them_or_the_unknown_ma
         ValidationError, match="the pre_deploy stage keeps approvals, or the unknown marker, exactly where"
     ):
         CAR.model_validate(document, context=_READER)
+
+
+def _of_change(**changes: Any) -> dict[str, Any]:
+    subject = {"kind": "change", "digest": THROUGH_PRE_DEPLOY["change"]["digest"]}
+    return {**_approval(subject), "authorship": "not_an_author", **changes}
+
+
+def test_an_approval_saying_not_an_author_is_kept_beside_a_review_that_lists_its_writers() -> None:
+    document = _keeping(_failed_review(), READING)
+    document["stages"]["pre_deploy"]["approvals"] = [_of_change()]
+    CAR.model_validate(document, context=_READER)
+
+
+@pytest.mark.parametrize(
+    ("kept", "reason"),
+    [
+        (NO_STARTING_POINT, "the commit review's outcome is no_review_starting_point"),
+        ({**READING, "written_by": UNKNOWN}, "the commit review's writers are the unknown marker"),
+    ],
+    ids=["outcome that read no authors", "writers are the marker"],
+)
+def test_an_approval_saying_not_an_author_is_refused_where_the_server_did_not_read_every_author(
+    kept: dict[str, Any], reason: str
+) -> None:
+    document = _keeping(_failed_review(), kept)
+    document["stages"]["pre_deploy"]["approvals"] = [_of_change()]
+    with pytest.raises(ValidationError, match=f"says its approver is not an author of the change, but {reason}"):
+        CAR.model_validate(document, context=_READER)
+    document["stages"]["pre_deploy"]["approvals"] = [_of_change(authorship="could_not_tell")]
+    CAR.model_validate(document, context=_READER)
+
+
+def test_an_approval_saying_not_an_author_is_refused_beside_the_unknown_marker_for_the_commit_review() -> None:
+    document = served(THROUGH_PRE_DEPLOY)
+    document["stages"]["pre_deploy"]["approvals"] = [_of_change()]
+    with pytest.raises(ValidationError, match="but the commit review is the unknown marker"):
+        CAR.model_validate(document, context=_READER)
+    document["stages"]["pre_deploy"]["approvals"] = [_of_change(authorship="could_not_tell")]
+    CAR.model_validate(document, context=_READER)

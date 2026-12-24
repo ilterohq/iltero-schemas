@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import dataclasses
 import json
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
-from iltero_schemas.assertions import APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID
+from iltero_schemas.assertions import APPLIED_PLAN_MATCHES_ID
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.models.common import pinned_scanner
 from iltero_schemas.models.common.assertion import Stage
@@ -29,7 +29,8 @@ from iltero_schemas.models.common.report_results import (
     exception_results,
     scanner_reports_result,
 )
-from iltero_schemas.models.common.run_statement import ExceptionsApprovedByTheRunStarter, RunStatement
+from iltero_schemas.models.common.run_settings_values import ExceptionsApprovedByTheRunStarter
+from iltero_schemas.models.common.run_statement import RunStatement
 from iltero_schemas.models.common.verification import PropertyResult
 from iltero_schemas.models.common.verification_results import PRE_DEPLOY_RESULT_ORDER
 from iltero_schemas.models.iac.report_results import plan_apply_match_result
@@ -39,7 +40,12 @@ from iltero_schemas.statement.differences import RecordComparison
 from iltero_schemas.vectors.kept_files import kept_files_by_digest, kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
-from iltero_schemas.verifier.statement_results import held_by_run_statement, pins_held_by_statement, scanner_pin_held
+from iltero_schemas.verifier.statement_results import (
+    held_by_run_statement,
+    pins_held_by_statement,
+    scanner_pin_held,
+    scanner_results_entry_held,
+)
 from tests.common.scanner_reports import record_results_of, scanner_report_problems_of, scanner_reports_result_of
 from tests.conftest import VECTORS, documents
 from tests.iac.test_models_scanner_results import EVIDENCE, KEPT, SCANNED, _record, _tracked_scanned, kept_files
@@ -436,7 +442,7 @@ def _deployed(status: str) -> CAR:
     car = CAR.model_validate(json.loads((VECTORS / "records" / "iac" / "tracked_run_deployed.json").read_bytes()))
     events = [
         event.model_copy(update={"evaluation": event.evaluation.model_copy(update={"status": status})})
-        if event.assertion.id == APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID
+        if event.assertion.id == APPLIED_PLAN_MATCHES_ID
         else event
         for event in car.events_if_listed
     ]
@@ -492,3 +498,17 @@ def test_the_result_for_an_approver_the_server_could_not_link_comes_before_the_e
     assert PRE_DEPLOY_RESULT_ORDER.index(NOT_LINKED) < PRE_DEPLOY_RESULT_ORDER.index(
         ("claimed_by_record", "served_exception_relied_on")
     )
+
+
+def test_a_difference_in_the_counting_does_not_hide_a_scanner_pin_the_statement_holds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    record, _ = _under_another_scanner_pin()
+    car = _car(record)
+    found = scanner_pin_held(_result("claimed_by_record", "ran_under_another_scanner_pin"), car)
+    monkeypatch.setattr(
+        "iltero_schemas.verifier.statement_results.scanner_results_stated", lambda *_: "no_scanner_results"
+    )
+    held = scanner_results_entry_held(found, car, cast(Any, None), "digest", pin_held=True)
+    assert (held.state, held.reason) == ("claimed_by_record", "ran_by_iltero_cli")
+    assert held.detail is not None and "the run statement says no_scanner_results" in held.detail

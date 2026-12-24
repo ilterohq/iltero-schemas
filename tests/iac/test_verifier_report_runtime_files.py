@@ -37,8 +37,8 @@ from tests.iac.runtime_records import (
 )
 from tests.server_runs import verify_es256
 
-LOCAL = {"record": {"vector": "iac/local_run_runtime_check.json"}}
-TRACKED = {"record": {"vector": "iac/tracked_run_runtime_check.json"}}
+LOCAL = {"every_accepted_record_required": False, "record": {"vector": "iac/local_run_runtime_check.json"}}
+TRACKED = {"every_accepted_record_required": False, "record": {"vector": "iac/tracked_run_runtime_check.json"}}
 ONE_PER_FILE = replace(RESOLUTION_FILES, limits=replace(RESOLUTION_FILES.limits, entries_per_file=1))
 
 
@@ -52,6 +52,9 @@ def _verified(given: ReportSource) -> VerificationReportWithProblems:
         iltero=given.iltero,
         operator=given.operator,
         other_records=(),
+        every_accepted_record_required=False,
+        records_given_with_a_wrong_file=(),
+        records_not_read=(),
         signature_check=verify_es256,
         verifier_version=REPORT_VERIFIER_VERSION,
         verified_at=REPORT_VERIFIED_AT,
@@ -146,7 +149,12 @@ def test_the_report_carries_the_resolutions_its_single_pass_read_for_a_runtime_c
     held = _verified(report_source("iac", TRACKED))
     assert held.resolutions_read is not None and held.resolutions_read.files_read == "complete"
     assert held.resolutions_read.resolutions
-    assert _verified(report_source("iac", {"record": {"vector": "iac/local_run.json"}})).resolutions_read is None
+    assert (
+        _verified(
+            report_source("iac", {"every_accepted_record_required": False, "record": {"vector": "iac/local_run.json"}})
+        ).resolutions_read
+        is None
+    )
 
 
 def test_an_evaluation_sent_again_beyond_a_file_not_given_fails_the_integrity_and_is_not_a_file_not_given() -> None:

@@ -3,8 +3,18 @@ kind: TechnicalAssertion
 metadata:
   id: ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED
   version: "1.0.0"
-  title: "Production change approved by a person who did not start the run: its digest by a security reviewer, or its run"
-  remediation: Have a person who did not start the run approve the change's digest in the security role, or approve the run; an app's or a listed machine user's approval, a self-approval, or one whose approver Iltero could not tell from the run's starter does not count.
+  title: A production change is approved by a person who did not write it or start the run
+  description: >-
+    In an environment marked production, this passes when a person who did not start the run and is not an author of
+    the change approved it: either the change itself, with that person in the security role, or the run. An approval
+    by an app or a listed machine user does not count, nor does one from an approver Iltero could not tell apart from
+    the person who started the run or the authors. A machine user the organization has not listed counts as a person.
+    Authors are the commit authors the git host lists; Iltero does not verify them. It does not show that the approver
+    read the change.
+  remediation: >-
+    Have a person who did not write the change or start the run approve the change in the security role, or approve
+    the run. Approvals from an app, a listed machine user, an author, the person who started the run, or an approver
+    Iltero cannot tell apart from them do not count.
 spec:
   change_type: null
   stage: pre_deploy
@@ -30,6 +40,8 @@ spec:
                 contains: security
               - path: item.independence
                 equal: independent
+              - path: item.authorship
+                equal: not_an_author
               - path: item.actor.account_kind
                 equal: user
       - exists:
@@ -45,5 +57,7 @@ spec:
                   path: run.id
               - path: item.independence
                 equal: independent
+              - path: item.authorship
+                equal: not_an_author
               - path: item.actor.account_kind
                 equal: user

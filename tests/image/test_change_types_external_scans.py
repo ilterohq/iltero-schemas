@@ -69,13 +69,13 @@ def test_the_cited_scans_of_a_deploy_of_an_accepted_external_image_hold_and_thei
 
 def test_the_vulnerability_checks_of_a_deploy_read_the_findings_of_the_scan_its_acceptance_names() -> None:
     statuses = _statuses(SCANNED)
-    assert statuses["NO_CRITICAL_OR_HIGH"] == ("pass", None)
-    assert statuses["NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE"] == ("pass", None)
+    assert statuses["NO_CRITICAL_OR_HIGH_AT_DEPLOY"] == ("pass", None)
+    assert statuses["NO_FIXABLE_CRITICAL_OR_HIGH"] == ("pass", None)
 
 
 def test_a_deploy_of_an_accepted_external_image_that_names_no_scan_reads_each_platform_image_as_not_scanned() -> None:
     statuses = _statuses(UNSCANNED)
-    assert statuses["NO_CRITICAL_OR_HIGH"] == ("unknown", "platform_image_not_scanned")
+    assert statuses["NO_CRITICAL_OR_HIGH_AT_DEPLOY"] == ("unknown", "platform_image_not_scanned")
     car = case_record({"record": UNSCANNED})
     assert cited_scan_problems(car, _deploy(car), case_kept_files({"record": UNSCANNED})) == []
 
@@ -98,8 +98,8 @@ def test_the_age_of_a_database_is_measured_at_the_deploys_reference_time() -> No
     }
     assert reasons == set()
     statuses = _statuses(TOO_OLD)
-    assert statuses["NO_CRITICAL_OR_HIGH"] == ("unknown", "vulnerability_database_older_than_limit")
-    assert statuses["NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE"] == ("unknown", "vulnerability_database_older_than_limit")
+    assert statuses["NO_CRITICAL_OR_HIGH_AT_DEPLOY"] == ("unknown", "vulnerability_database_older_than_limit")
+    assert statuses["NO_FIXABLE_CRITICAL_OR_HIGH"] == ("unknown", "vulnerability_database_older_than_limit")
     assert cited_scan_problems(car, _deploy(car), case_kept_files({"record": TOO_OLD})) == []
 
 

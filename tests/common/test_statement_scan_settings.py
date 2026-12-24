@@ -293,10 +293,14 @@ def test_a_statement_naming_no_accepted_build_differs_from_a_deploy_naming_one_b
     assert differences_of(sets_in_predicate(["units", 0, "accepted_build"], None), IMAGE_DEPLOY) == ["another_build"]
 
 
-def test_a_statement_naming_an_accepted_build_differs_from_a_deploy_naming_none_by_its_build_only() -> None:
+def test_a_statement_naming_an_accepted_build_differs_from_a_deploy_naming_none_by_its_build_and_its_approvals() -> (
+    None
+):
+    # The deploy naming no accepted build keeps the unknown marker for its commit review, so its approval says the
+    # server could not tell whether its approver is an author, which the deploy the statement signs does not.
     no_build = valid_case("image", "image_deploy_of_a_run_the_server_opened_with_no_accepted_build")
     car = CAR.model_validate(case_document(no_build), context={SKIP_INTEGRITY_CHECKS: True})
-    assert differences_of(_listing(car), IMAGE_DEPLOY, car) == ["another_build"]
+    assert differences_of(_listing(car), IMAGE_DEPLOY, car) == ["served_part_differs", "another_build"]
 
 
 def test_where_a_scanner_group_came_from_does_not_change_the_comparison_with_the_run_statement() -> None:

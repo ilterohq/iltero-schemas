@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: VEC.IAC.RESOURCE.VEC.THING.GUARD_UNKNOWN
   version: "1.0.0"
-  title: A guard that cannot be resolved
+  title: A condition on where the assertion applies, whose value is unknown
 spec:
   change_type: iac_change
   stage: plan

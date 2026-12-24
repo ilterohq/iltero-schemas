@@ -46,7 +46,9 @@ def test_every_record_vector_but_the_hand_made_ones_is_written_as_canonical_json
 
 @pytest.mark.parametrize("name", RECORDS)
 def test_every_record_vector_is_reported_on_and_holds_unless_it_is_hand_made(name: str) -> None:
-    report = vector_report(name.split("/")[0], {"record": {"vector": name}}, verify_es256)
+    report = vector_report(
+        name.split("/")[0], {"every_accepted_record_required": False, "record": {"vector": name}}, verify_es256
+    )
     expected = "failed" if name in HAND_MADE_RECORDS else "claimed_by_record"
     assert report.properties.integrity.state == expected
 
@@ -54,7 +56,9 @@ def test_every_record_vector_is_reported_on_and_holds_unless_it_is_hand_made(nam
 @pytest.mark.parametrize(("change_type", "case"), VALID_CASES, ids=[case["name"] for _, case in VALID_CASES])
 def test_every_valid_case_is_reported_on_and_holds(change_type: str, case: dict[str, Any]) -> None:
     # Each valid case keeps the files it changes, so a reader's integrity check of it holds.
-    report = vector_report(change_type, {"record": {"case": case["name"]}}, verify_es256)
+    report = vector_report(
+        change_type, {"every_accepted_record_required": False, "record": {"case": case["name"]}}, verify_es256
+    )
     assert report.properties.integrity.state == "claimed_by_record"
 
 

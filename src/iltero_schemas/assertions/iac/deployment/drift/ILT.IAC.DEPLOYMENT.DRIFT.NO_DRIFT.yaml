@@ -1,0 +1,20 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT
+  version: "1.0.0"
+  title: The latest drift check found no managed resource changed or deleted since the apply
+  description: >-
+    After the apply, the pipeline runs a drift check: it reads every managed resource, the resources the IaC tool's
+    state holds, back from the cloud, without changing anything. This passes when the latest drift check finds no
+    resource changed or deleted since the apply. It reports what that pipeline saw: it does not show resources outside
+    the state or attributes the IaC tool does not read back.
+  remediation: Find what changed each differing resource since the apply, then apply the reviewed configuration again.
+spec:
+  change_type: iac_change
+  stage: post_verify
+  target:
+    kind: deployment
+  assert:
+    path: drift_check.differences_count
+    equal: 0

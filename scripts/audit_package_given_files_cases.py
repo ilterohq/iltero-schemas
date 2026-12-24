@@ -9,7 +9,12 @@ from typing import Any
 
 from es256 import verify_es256
 
-from iltero_schemas.vectors.audit_package_given_files import PACKAGE_ARCHIVE, SOURCE_ARCHIVE, case_result
+from iltero_schemas.vectors.audit_package_given_files import (
+    EARLIER_STAGE_RECORDS,
+    PACKAGE_ARCHIVE,
+    SOURCE_ARCHIVE,
+    case_result,
+)
 from iltero_schemas.vectors.audit_package_run_inputs import sample_record
 
 
@@ -19,7 +24,8 @@ def _case(
     *,
     given: Any,
     given_changed: tuple[str, ...] = (),
-    given_earlier_stage_record: bool = False,
+    earlier_stage_record: str = "not_given",
+    other_records: str = "held",
     reasons: tuple[str, ...] = (),
     not_held: int = 0,
     run_problems: tuple[str, ...] = (),
@@ -31,7 +37,8 @@ def _case(
         "trust_set": "development",
         "given": given if given == "all" else list(given),
         "given_changed": list(given_changed),
-        "given_earlier_stage_record": given_earlier_stage_record,
+        "earlier_stage_record": earlier_stage_record,
+        "other_records": other_records,
         "expected": {
             "trust_level": None if trust is None else trust[0],
             "trust_reason": None if trust is None else trust[1],
@@ -56,11 +63,32 @@ def cases() -> list[dict[str, Any]]:
             reasons=("given_file_differs",),
         ),
         _case("one_cited_file_not_given", None, given=paths[1:], not_held=1),
+        *(
+            _case(
+                f"an_earlier_stage_record_given_as_{mode}_beside_a_package_that_holds_it",
+                ("policy_enforced", "run_statement"),
+                given="all",
+                earlier_stage_record=mode,
+            )
+            for mode in EARLIER_STAGE_RECORDS
+            if mode != "not_given"
+        ),
         _case(
-            "an_earlier_stage_record_given_beside_every_cited_file",
-            ("policy_enforced", "run_statement"),
+            "a_package_without_its_other_records_and_none_given",
+            ("self_attested", "other_records_not_given"),
             given="all",
-            given_earlier_stage_record=True,
+            other_records="left_out",
+        ),
+        *(
+            _case(
+                f"an_earlier_stage_record_given_as_{mode}_beside_a_package_without_it",
+                ("self_attested", "other_record_wrong_file"),
+                given="all",
+                earlier_stage_record=mode,
+                other_records="left_out",
+            )
+            for mode in EARLIER_STAGE_RECORDS
+            if mode != "not_given"
         ),
     ]
     result = []

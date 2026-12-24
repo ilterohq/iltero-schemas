@@ -343,7 +343,7 @@ def test_a_long_list_of_hidden_values_is_answered_in_time_that_grows_with_its_le
     assert result["reason"] == "resource.after.list: redacted"
 
 
-_SSH = "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET"
+_SSH = "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP"
 
 
 @pytest.mark.parametrize(

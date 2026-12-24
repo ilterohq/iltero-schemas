@@ -33,8 +33,8 @@ def test_a_group_of_only_a_tool_that_reports_only_failures_cannot_be_met_where_s
             "they fail",
         )
         for assertion in (
-            "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
-            "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+            "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
+            "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
             "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
         )
     ]

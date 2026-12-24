@@ -44,6 +44,7 @@ def test_the_reasons_of_a_record_that_has_a_problem_are_the_verifiers_reasons_wi
         "not_checked_by_the_server",
         "integrity_failed",
         "records_of_the_unit_disagree",
+        "other_record_wrong_file",
     }
 
 

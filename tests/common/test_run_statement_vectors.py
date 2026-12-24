@@ -23,6 +23,7 @@ from iltero_schemas.statement import (
     verify_run_statement,
 )
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
+from iltero_schemas.vectors.run_statement_case_files import RUN_STATEMENT_CASE_FILES, run_statement_case_paths
 from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
 from iltero_schemas.vectors.vector_run_statements import (
     PACKAGED_RECORD,
@@ -32,19 +33,15 @@ from iltero_schemas.vectors.vector_run_statements import (
 )
 from iltero_schemas.vectors.vector_sample_runs import RUNS_CLOSED_BEFORE_EVERY_EXPECTED_STAGE_REPORTED
 from iltero_schemas.vectors.vector_trust_sets import RUN_STATEMENT_TRUST_SETS, vector_trust_sets
-from tests.conftest import CHANGE_TYPES, VECTORS
+from tests.conftest import VECTORS
 from tests.server_runs import verify_es256
 
 TRUST_SETS = vector_trust_sets(RUN_STATEMENT_TRUST_SETS)
-CASE_FILES = {
-    "run_statements_invalid": ("cases.json", "payload_rule_cases.json"),
-    "run_statements_valid": ("cases.json",),
-}
+# The size the public-surface gate allows a tracked file; a case file stays well under it, so the next case fits.
+MAX_FILE_BYTES = 1_000_000
 CASES = [
     (folder, case)
-    for folder, files in CASE_FILES.items()
-    for change_type in CHANGE_TYPES
-    for file in files
+    for folder, change_type, file in run_statement_case_paths()
     for case in json.loads((VECTORS / folder / change_type / file).read_text(encoding="utf-8"))
 ]
 IDS = [f"{folder}:{case['record'].split('/')[0]}:{case['name']}" for folder, case in CASES]
@@ -269,15 +266,30 @@ def test_the_served_parts_of_a_stage_are_refused_when_two_of_its_inputs_disagree
 
 
 def test_each_case_folder_names_each_case_once() -> None:
-    for folder in ("run_statements_invalid", "run_statements_valid"):
-        for change_type in ("iac", "image"):
-            names = [case["name"] for file in CASE_FILES[folder] for case in _read_cases(folder, change_type, file)]
+    for folder, by_change_type in RUN_STATEMENT_CASE_FILES.items():
+        for change_type, files in by_change_type.items():
+            names = [case["name"] for file in files for case in _read_cases(folder, change_type, file)]
             assert len(names) == len(set(names)), f"{folder}/{change_type}"
 
 
-def test_a_case_the_model_refuses_is_kept_in_the_payload_rule_file_and_no_other_is() -> None:
-    for change_type in ("iac", "image"):
-        in_rules = _read_cases("run_statements_invalid", change_type, "payload_rule_cases.json")
-        others = _read_cases("run_statements_invalid", change_type, "cases.json")
-        assert in_rules and all(case["refused"] == "payload_not_a_run_statement" for case in in_rules)
-        assert all(case.get("refused") != "payload_not_a_run_statement" for case in others)
+def test_every_json_file_of_a_case_folder_is_one_the_vectors_read_and_each_one_read_is_there() -> None:
+    for folder, by_change_type in RUN_STATEMENT_CASE_FILES.items():
+        for change_type, files in by_change_type.items():
+            held = {path.name for path in (VECTORS / folder / change_type).glob("*.json")}
+            assert held == set(files), f"{folder}/{change_type}"
+
+
+def test_no_case_file_is_empty() -> None:
+    assert [
+        (folder, change_type, file)
+        for folder, change_type, file in run_statement_case_paths()
+        if not _read_cases(folder, change_type, file)
+    ] == []
+
+
+def test_a_case_file_of_the_vectors_stays_under_the_size_the_public_surface_gate_allows() -> None:
+    sizes = {
+        (folder, change_type, file): (VECTORS / folder / change_type / file).stat().st_size
+        for folder, change_type, file in run_statement_case_paths()
+    }
+    assert [key for key, size in sizes.items() if size > MAX_FILE_BYTES] == []

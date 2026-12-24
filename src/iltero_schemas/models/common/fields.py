@@ -90,6 +90,9 @@ __all__ = [
     "RunOpenedBy",
     "RunStage",
     "SAME_DIRECTORY",
+    "STORE_KEY_DIGEST_HEX_LENGTH",
+    "STORE_KEY_MAX_BYTES",
+    "STORE_PREFIX_MAX_BYTES",
     "StateDigest",
     "Status",
     "TIMESTAMP_PATTERN",
@@ -254,10 +257,21 @@ def _file_name(value: str) -> str:
 # under it, so the names of a record that passes fit an audit package; the zeros stand for the run id.
 LONGEST_RUN_FOLDER_PATH = f"{RUNS_FOLDER}/{'0' * RUN_ID_LENGTH}/"
 
+# An object store key is at most 1,024 bytes (Amazon S3, Google Cloud Storage and Azure Blob Storage). The store
+# prefix is at most 512 bytes, its trailing "/" included. A file kept for a run is keyed
+# ``<prefix><run id>/<hex>/<path>``.
+STORE_KEY_MAX_BYTES = 1024
+STORE_PREFIX_MAX_BYTES = 512
+# The 64 lowercase hex digits of a sha256 digest.
+STORE_KEY_DIGEST_HEX_LENGTH = 64
+
 
 def _member_path(value: str) -> str:
     """A path inside the record's directory: relative, of plain names, bounded, none a name Windows reserves for a
-    device or ending in a dot, and one that fits a ustar name once placed in an audit package."""
+    device or ending in a dot, and one that fits a ustar name once placed in an audit package.
+
+    The ustar rule keeps a path to at most 214 bytes, so a store key made of a 512-byte prefix, the longest run id, the
+    digest's hex and the path stays within ``STORE_KEY_MAX_BYTES``."""
     parts = value.split("/")
     if len(parts) > MAX_PATH_COMPONENTS:
         raise ValueError(f"must be at most {MAX_PATH_COMPONENTS} components deep")

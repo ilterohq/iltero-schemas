@@ -164,7 +164,7 @@ DOCUMENT_FILES = sorted(
 CONTEXT_SCENARIO = (
     "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
     "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
-    "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
+    "ILT.IAC.RESOURCE.AWS.RDS.BACKUPS_KEPT_7_DAYS",
 )
 
 
@@ -386,6 +386,8 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "external_scans",
         "scanner_run_fills",
         "audit_package_archives",
+        "unsigned_audit_package_archives",
+        "unsigned_audit_package_statements",
         "audit_package_period_reports",
         "audit_package_population_tables",
         "audit_package_reissues",
@@ -714,9 +716,9 @@ def test_plan_binding_decides_on_the_post_deploy_vector(
         "--capabilities",
         str(capabilities),
         "--data",
-        str(COMPILER / "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN.rego"),
+        str(COMPILER / "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES.rego"),
         "--stdin-input",
-        f"data.{package_of('ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN')}.evaluate",
+        f"data.{package_of('ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES')}.evaluate",
         stdin=json.dumps(context),
     )
     assert evaluated.returncode == 0, evaluated.stderr
@@ -753,12 +755,12 @@ def test_a_value_the_apply_log_lost_is_unknown_to_a_check_that_reads_it_and_noth
     path.write_bytes(module.source)
     reads = evaluate_with_opa(opa, capabilities, path, module.package, context)
     assert reads["status"] == "unknown" and "deployment_log_incomplete" in json.dumps(reads)
-    entry = COMPILER / "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN.rego"
+    entry = COMPILER / "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES.rego"
     ignores = evaluate_with_opa(
         opa,
         capabilities,
         entry,
-        package_of("ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN"),
+        package_of("ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES"),
         context,
     )
     assert ignores["status"] == "pass"

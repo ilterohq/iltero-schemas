@@ -10,7 +10,12 @@ from typing import Any
 from vector_keys import VectorKey
 
 from iltero_schemas.canonical import canonical_bytes, digest_of
-from iltero_schemas.models.common.evaluation_batches import policy_results_when_decided_again
+from iltero_schemas.models.common.accepted_record import NOT_COUNTED_FOR_THIS_ACTIVITY, ScannerResultsCounted
+from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY
+from iltero_schemas.models.common.evaluation_batches import (
+    policy_results_when_decided_again,
+    scanner_results_when_counted,
+)
 from iltero_schemas.models.common.in_toto import STATEMENT_TYPE
 from iltero_schemas.models.common.run_end import ENDING_OF_REASON, AttemptState, NotReadBecause, RunEndingReason
 from iltero_schemas.models.common.run_statement import RUN_STATEMENT_PREDICATE_TYPE, RunClosePredicate
@@ -23,6 +28,7 @@ from iltero_schemas.statement import (
 )
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.plans import set_pointer
+from iltero_schemas.vectors.run_statement_case_files import RUN_STATEMENT_CASE_FILES
 from iltero_schemas.vectors.vector_accepted_records import stand_in_record
 from iltero_schemas.vectors.vector_run_statement_cases import case_kept_by_digest, case_record
 from iltero_schemas.vectors.vector_run_statements import (
@@ -86,11 +92,16 @@ class Signer:
 
 
 def accepted_record(case: Mapping[str, Any], *, counts: bool) -> dict[str, Any]:
-    """The entry of the record the case ``case`` names, as the server that decided its policy results again, and got the
-    same ones, states it."""
+    """The entry of the record the case ``case`` names, as the server that decided its policy results again and counted
+    its scanner results, and got the same ones, states it."""
     car = case_record(case)
     digest = digest_of(car.model_dump(mode="json", by_alias=True))
-    return stand_in_record(digest, counts=counts, decided_again=policy_results_when_decided_again(car))
+    return stand_in_record(
+        digest,
+        counts=counts,
+        decided_again=policy_results_when_decided_again(car),
+        scanner_results=scanner_results_when_counted(car),
+    )
 
 
 def sets(pointers: Mapping[str, Any]) -> Edit:
@@ -197,11 +208,23 @@ def no_record_accepted(predicate: dict[str, Any], subjects: list[dict[str, Any]]
     ]
 
 
+def scanner_results_of_a_record_with_none(predicate: dict[str, Any]) -> ScannerResultsCounted:
+    """What a statement of the run in ``predicate`` says of the scanner results of a record that holds none."""
+    return (
+        "no_scanner_results" if predicate["run"]["activity"] == IAC_CHANGE_ACTIVITY else NOT_COUNTED_FOR_THIS_ACTIVITY
+    )
+
+
 def final_is(digest: str, *, also: list[dict[str, Any]] | None = None) -> Edit:
     """The unit's latest stage counts ``digest``, beside the records of ``also``, and its subject names it."""
 
     def edit(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
-        counting = stand_in_record(digest, counts=True, decided_again="no_result_to_decide_again")
+        counting = stand_in_record(
+            digest,
+            counts=True,
+            decided_again="no_result_to_decide_again",
+            scanner_results=scanner_results_of_a_record_with_none(predicate),
+        )
         predicate["units"][0]["stages"][-1]["accepted_records"] = [*(also or []), counting]
         subjects[0]["digest"]["sha256"] = digest.removeprefix("sha256:")
 
@@ -233,13 +256,11 @@ def packaged_case(signer: Signer) -> dict[str, Any]:
     }
 
 
-def invalid_files(change_type: str, written: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
-    """The invalid cases of ``change_type`` by file, from the folder: those the verifier refuses in ``cases.json`` and
-    those whose payload the model refuses in ``payload_rule_cases.json``, to keep each file under the size the gate
-    allows."""
-    folder = f"run_statements_invalid/{change_type}"
-    by_model = [case for case in written if case.get("refused") == "payload_not_a_run_statement"]
-    return {
-        f"{folder}/cases": [case for case in written if case not in by_model],
-        f"{folder}/payload_rule_cases": by_model,
-    }
+def invalid_files(change_type: str, groups: Mapping[str, list[dict[str, Any]]]) -> dict[str, list[dict[str, Any]]]:
+    """The invalid cases of ``change_type`` by file, from the folder: ``groups`` gives the cases the case builders of
+    each file wrote, by the file's name without its extension. Every file ``RUN_STATEMENT_CASE_FILES`` names for the
+    change type has a group, and no group names another file, so no file is left unwritten or unread."""
+    listed = RUN_STATEMENT_CASE_FILES["run_statements_invalid"][change_type]
+    if set(groups) != {file.removesuffix(".json") for file in listed}:
+        raise ValueError(f"the invalid {change_type} cases name files other than the ones the vectors read")
+    return {f"run_statements_invalid/{change_type}/{name}": cases for name, cases in groups.items()}

@@ -442,7 +442,7 @@
       "properties": {
         "assertion": {
           "$ref": "#/$defs/AssertionRef",
-          "description": "The image deploy check whose result the exception waives: `ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH` or `ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE`."
+          "description": "The image deploy check whose result the exception waives: `ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY` or `ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH`."
         },
         "environment": {
           "description": "The environment the exception applies in.",

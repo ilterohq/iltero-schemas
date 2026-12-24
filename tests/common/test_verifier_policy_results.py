@@ -19,7 +19,7 @@ from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.verifier.statement_results import policy_results_held
 from tests.server_runs import verify_es256
 
-DEPLOYED = {"record": {"vector": "iac/tracked_run_deployed.json"}}
+DEPLOYED = {"every_accepted_record_required": False, "record": {"vector": "iac/tracked_run_deployed.json"}}
 WITH_ITS_STATEMENT = {**DEPLOYED, "run_statement": {"vector": "iac/tracked_run_deployed.json"}}
 RUNTIME_CHECK = {"vector": "iac/tracked_run_runtime_check.json"}
 ENDED_BADLY = "iac/statement_deciding_again_a_record_with_an_error"
@@ -30,7 +30,7 @@ def _policy_results(source: dict[str, Any]) -> PropertyResult:
 
 
 def _of_case(name: str) -> PropertyResult:
-    return _policy_results({"record": {"run_statement_case": name}})
+    return _policy_results({"every_accepted_record_required": False, "record": {"run_statement_case": name}})
 
 
 def _statement_of(name: str) -> RunStatement:
@@ -48,6 +48,7 @@ def test_the_verified_detail_counts_what_was_and_was_not_decided_again() -> None
     scanned = vector_report(
         "iac",
         {
+            "every_accepted_record_required": False,
             "record": {"vector": "iac/tracked_run_scanned_with_the_served_mapping.json"},
             "run_statement": {"vector": "iac/tracked_run_scanned_with_the_served_mapping.json"},
         },
@@ -99,9 +100,16 @@ def test_a_statement_saying_the_record_holds_nothing_to_decide_again_is_not_the_
 
 
 def test_a_record_that_holds_no_evaluation_to_decide_again_has_no_result_to_decide_again() -> None:
-    held = _policy_results({"record": RUNTIME_CHECK, "run_statement": RUNTIME_CHECK})
+    held = _policy_results(
+        {"every_accepted_record_required": False, "record": RUNTIME_CHECK, "run_statement": RUNTIME_CHECK}
+    )
     assert (held.state, held.reason, held.detail) == ("not_assessed", "no_result_to_decide_again", None)
-    assert evaluation_counts(case_record({"record": "iac/tracked_run_runtime_check.json"}))[1] == 0
+    assert (
+        evaluation_counts(
+            case_record({"every_accepted_record_required": False, "record": "iac/tracked_run_runtime_check.json"})
+        )[1]
+        == 0
+    )
 
 
 def test_a_statement_saying_the_server_decided_again_a_record_that_holds_none_names_the_mismatch() -> None:
@@ -111,7 +119,7 @@ def test_a_statement_saying_the_server_decided_again_a_record_that_holds_none_na
 
 
 def test_a_run_the_tool_opened_has_no_server_to_decide_anything_again() -> None:
-    held = _policy_results({"record": {"vector": "iac/local_run.json"}})
+    held = _policy_results({"every_accepted_record_required": False, "record": {"vector": "iac/local_run.json"}})
     assert (held.state, held.reason) == ("not_performed", "run_opened_locally")
 
 
@@ -129,7 +137,12 @@ def test_a_record_the_statement_lists_as_refused_fails_with_the_reason_it_was_re
 
 def test_policy_results_fail_only_with_a_matching_refusal() -> None:
     refused = vector_report(
-        "iac", {"record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"}}, verify_es256
+        "iac",
+        {
+            "every_accepted_record_required": False,
+            "record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"},
+        },
+        verify_es256,
     )
     assert refused.trust_level.reason == "refused_by_server"
     assert (refused.properties.policy_results.state, refused.properties.policy_results.reason) == (
@@ -139,7 +152,10 @@ def test_policy_results_fail_only_with_a_matching_refusal() -> None:
     for reason in POLICY_RESULTS_REFUSALS:
         report = vector_report(
             "iac",
-            {"record": {"run_statement_case": f"iac/statement_listing_the_record_as_refused_for_{reason}"}},
+            {
+                "every_accepted_record_required": False,
+                "record": {"run_statement_case": f"iac/statement_listing_the_record_as_refused_for_{reason}"},
+            },
             verify_es256,
         )
         assert isinstance(report, VerificationReport) and report.trust_level.reason == "refused_by_server"

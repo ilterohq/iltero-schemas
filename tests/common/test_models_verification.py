@@ -24,6 +24,7 @@ from iltero_schemas.models.common.verification import (
     VerificationState,
 )
 from iltero_schemas.models.common.verification_results import COMMIT_REVIEW_RESULTS, PROPERTY_RESULTS
+from iltero_schemas.statement.reasons import SCANNER_RESULTS_REFUSALS
 from tests.conftest import VECTORS
 from tests.records import valid_case_record
 
@@ -261,9 +262,10 @@ RESULTS = [
 def _report_for(name: str, state: str, reason: str | None) -> dict[str, Any]:
     """A report vector a result fits in: a refused record's for a refusal, a policy_enforced record's for a result
     verified by its run statement, else one with no run statement."""
-    if (name, state, reason) == ("integrity", "failed", "refused_by_server") or (name, state) == (
-        "policy_results",
-        "failed",
+    if (
+        (name, state, reason) == ("integrity", "failed", "refused_by_server")
+        or (name, state) == ("policy_results", "failed")
+        or (name, state, reason) in {("scanner_reports", "failed", each) for each in SCANNER_RESULTS_REFUSALS}
     ):
         return copy.deepcopy(REFUSED_REPORT)
     if state == "verified" and (state, reason) != BUNDLE_SIGNATURE_CHECKED:

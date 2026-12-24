@@ -48,7 +48,8 @@
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -102,7 +103,8 @@
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "could_not_tell"
           }
         ]
       },
@@ -154,7 +156,8 @@
               "approvals_required": 1,
               "self_review_allowed": false
             },
-            "bound_to": null
+            "bound_to": null,
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -230,7 +233,8 @@
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -271,7 +275,8 @@
               "outcome": "no_reviewers_required",
               "read_at": "2026-09-22T13:05:30.000Z"
             },
-            "bound_to": null
+            "bound_to": null,
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -323,7 +328,8 @@
               "approvals_required": 1,
               "self_review_allowed": true
             },
-            "bound_to": null
+            "bound_to": null,
+            "authorship": "could_not_tell"
           }
         ]
       },
@@ -380,7 +386,8 @@
               "approvals_required": 1,
               "self_review_allowed": false
             },
-            "bound_to": null
+            "bound_to": null,
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -412,8 +419,8 @@
       }
     },
     {
-      "name": "sensitive_change_run_approved",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_run_approved",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [
           {
@@ -441,7 +448,8 @@
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -455,8 +463,8 @@
       }
     },
     {
-      "name": "no_sensitive_resource_changed",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "no_access_resource_changed",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [],
         "change": {
@@ -512,7 +520,8 @@
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -555,7 +564,8 @@
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -607,7 +617,8 @@
               "approvals_required": 1,
               "self_review_allowed": false
             },
-            "bound_to": null
+            "bound_to": null,
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -650,7 +661,8 @@
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "could_not_tell"
           }
         ]
       },
@@ -702,7 +714,8 @@
               "approvals_required": 1,
               "self_review_allowed": false
             },
-            "bound_to": null
+            "bound_to": null,
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -754,7 +767,8 @@
               "approvals_required": 1,
               "self_review_allowed": false
             },
-            "bound_to": null
+            "bound_to": null,
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -806,7 +820,8 @@
               "approvals_required": 1,
               "self_review_allowed": false
             },
-            "bound_to": null
+            "bound_to": null,
+            "authorship": "could_not_tell"
           }
         ]
       },
@@ -820,8 +835,181 @@
       }
     },
     {
-      "name": "sensitive_change_approved_by_its_digest",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "production_run_approved_by_an_author_the_policy_permits_does_not_count",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
+      "set": {
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "independent",
+            "policy_version": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583299"
+                  }
+                },
+                {
+                  "kind": "group",
+                  "provider": "github",
+                  "id": "9301"
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            },
+            "authorship": "author_permitted_by_policy"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "production_run_approved_when_iltero_could_not_tell_the_authors",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
+      "set": {
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "independent",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583299"
+                  }
+                },
+                {
+                  "kind": "group",
+                  "provider": "github",
+                  "id": "9301"
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            },
+            "authorship": "could_not_tell"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "production_change_approved_by_its_digest_by_an_author_the_policy_permits_does_not_count",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
+      "set": {
+        "approvals": [
+          {
+            "id": "apr_0002",
+            "actor": {
+              "provider": "iltero_user_id",
+              "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46",
+              "account_kind": "user"
+            },
+            "roles": [
+              "security"
+            ],
+            "status": "approved",
+            "subject": {
+              "kind": "change",
+              "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+            },
+            "method": "iltero_review",
+            "independence": "independent",
+            "policy_version": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
+            "bound_to": null,
+            "authorship": "author_permitted_by_policy"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "production_change_approved_by_its_digest_when_iltero_could_not_tell_the_authors",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
       "set": {
         "approvals": [
           {
@@ -858,7 +1046,61 @@
               "approvals_required": 1,
               "self_review_allowed": false
             },
-            "bound_to": null
+            "bound_to": null,
+            "authorship": "could_not_tell"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "access_change_approved_by_its_digest",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+      "set": {
+        "approvals": [
+          {
+            "id": "apr_0002",
+            "actor": {
+              "provider": "iltero_user_id",
+              "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46",
+              "account_kind": "user"
+            },
+            "roles": [
+              "security"
+            ],
+            "status": "approved",
+            "subject": {
+              "kind": "change",
+              "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+            },
+            "method": "iltero_review",
+            "independence": "independent",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
+            "bound_to": null,
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -872,8 +1114,8 @@
       }
     },
     {
-      "name": "sensitive_change_run_self_approval_does_not_count",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_run_self_approval_does_not_count",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [
           {
@@ -912,7 +1154,8 @@
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "could_not_tell"
           }
         ]
       },
@@ -926,8 +1169,8 @@
       }
     },
     {
-      "name": "sensitive_change_run_approved_by_an_app",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_run_approved_by_an_app",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [
           {
@@ -966,7 +1209,8 @@
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -980,8 +1224,8 @@
       }
     },
     {
-      "name": "sensitive_change_run_approved_by_a_listed_machine_user",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_run_approved_by_a_listed_machine_user",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [
           {
@@ -1020,7 +1264,8 @@
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -1034,8 +1279,8 @@
       }
     },
     {
-      "name": "sensitive_change_approved_when_iltero_could_not_tell_the_approver_from_the_starter",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_approved_when_iltero_could_not_tell_the_approver_from_the_starter",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [
           {
@@ -1072,7 +1317,8 @@
               "approvals_required": 1,
               "self_review_allowed": false
             },
-            "bound_to": null
+            "bound_to": null,
+            "authorship": "could_not_tell"
           }
         ]
       },
@@ -1086,8 +1332,202 @@
       }
     },
     {
-      "name": "sensitive_change_approved_by_an_app_by_its_digest",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_run_approved_by_an_author_the_policy_permits_does_not_count",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+      "set": {
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "independent",
+            "policy_version": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "no_reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z"
+            },
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            },
+            "authorship": "author_permitted_by_policy"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "access_change_run_approved_when_iltero_could_not_tell_the_authors",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+      "set": {
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "independent",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "no_reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z"
+            },
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            },
+            "authorship": "could_not_tell"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "access_change_approved_by_its_digest_by_an_author_the_policy_permits_does_not_count",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+      "set": {
+        "approvals": [
+          {
+            "id": "apr_0002",
+            "actor": {
+              "provider": "iltero_user_id",
+              "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46",
+              "account_kind": "user"
+            },
+            "roles": [
+              "security"
+            ],
+            "status": "approved",
+            "subject": {
+              "kind": "change",
+              "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+            },
+            "method": "iltero_review",
+            "independence": "independent",
+            "policy_version": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
+            "bound_to": null,
+            "authorship": "author_permitted_by_policy"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "access_change_approved_by_its_digest_when_iltero_could_not_tell_the_authors",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
+      "set": {
+        "approvals": [
+          {
+            "id": "apr_0002",
+            "actor": {
+              "provider": "iltero_user_id",
+              "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46",
+              "account_kind": "user"
+            },
+            "roles": [
+              "security"
+            ],
+            "status": "approved",
+            "subject": {
+              "kind": "change",
+              "digest": "sha256:cfa15a426afa996613ae2b73c61290d25f4e7c689ecc31b9c19a1915f1754038"
+            },
+            "method": "iltero_review",
+            "independence": "independent",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
+            "bound_to": null,
+            "authorship": "could_not_tell"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; approvals exists is false",
+        "branches": [
+          "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "access_change_approved_by_an_app_by_its_digest",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [
           {
@@ -1124,7 +1564,8 @@
               "approvals_required": 1,
               "self_review_allowed": false
             },
-            "bound_to": null
+            "bound_to": null,
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -1138,8 +1579,8 @@
       }
     },
     {
-      "name": "sensitive_change_approved_by_a_listed_machine_user_by_its_digest",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_approved_by_a_listed_machine_user_by_its_digest",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [
           {
@@ -1176,7 +1617,8 @@
               "approvals_required": 1,
               "self_review_allowed": false
             },
-            "bound_to": null
+            "bound_to": null,
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -1190,8 +1632,8 @@
       }
     },
     {
-      "name": "sensitive_change_is_in_scope_for_iam_user_console_password",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_is_in_scope_for_iam_user_console_password",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [],
         "change": {
@@ -1218,8 +1660,8 @@
       }
     },
     {
-      "name": "sensitive_change_is_in_scope_for_identity_center_group_membership",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_is_in_scope_for_identity_center_group_membership",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [],
         "change": {
@@ -1246,8 +1688,8 @@
       }
     },
     {
-      "name": "sensitive_change_is_in_scope_for_identity_center_permission_set",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_is_in_scope_for_identity_center_permission_set",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [],
         "change": {
@@ -1274,8 +1716,8 @@
       }
     },
     {
-      "name": "sensitive_change_is_in_scope_for_identity_center_account_assignment",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_is_in_scope_for_identity_center_account_assignment",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [],
         "change": {
@@ -1302,8 +1744,8 @@
       }
     },
     {
-      "name": "sensitive_change_is_in_scope_for_identity_center_policy_attachment",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_is_in_scope_for_identity_center_policy_attachment",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [],
         "change": {
@@ -1330,8 +1772,8 @@
       }
     },
     {
-      "name": "sensitive_change_is_in_scope_for_identity_center_inline_policy",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_is_in_scope_for_identity_center_inline_policy",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [],
         "change": {
@@ -1358,8 +1800,8 @@
       }
     },
     {
-      "name": "sensitive_change_is_in_scope_for_identity_center_permissions_boundary",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "access_change_is_in_scope_for_identity_center_permissions_boundary",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [],
         "change": {
@@ -1386,8 +1828,8 @@
       }
     },
     {
-      "name": "a_database_cluster_alone_is_not_a_sensitive_change",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "a_database_cluster_alone_is_not_an_access_change",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [],
         "change": {
@@ -1414,8 +1856,8 @@
       }
     },
     {
-      "name": "a_type_with_no_kind_leaves_the_sensitive_change_unknown",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED",
+      "name": "a_type_with_no_kind_leaves_the_access_change_unknown",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED",
       "set": {
         "approvals": [],
         "change": {
@@ -1440,6 +1882,327 @@
         "reason": "item.kind: kind_unmapped",
         "branches": [
           "false",
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "bot_commit_run_approved_by_a_person_who_is_not_an_author",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero_user_id",
+              "id": "6d0e9b52-7a41-4c3f-9e85-2b1f0c7a4d93"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "7a3c11e000000000000000000000000000000000",
+              "reason": "no_pull_request"
+            },
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100002",
+                "account_kind": "app"
+              }
+            }
+          ]
+        },
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "independent",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583299"
+                  }
+                },
+                {
+                  "kind": "group",
+                  "provider": "github",
+                  "id": "9301"
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            },
+            "authorship": "not_an_author"
+          }
+        ]
+      },
+      "expected": {
+        "status": "pass",
+        "reason": "assert: true",
+        "branches": [
+          "true"
+        ]
+      }
+    },
+    {
+      "name": "bot_commit_run_approved_by_an_author_the_policy_permits_does_not_count",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero_user_id",
+              "id": "6d0e9b52-7a41-4c3f-9e85-2b1f0c7a4d93"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "7a3c11e000000000000000000000000000000000",
+              "reason": "no_pull_request"
+            },
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100002",
+                "account_kind": "app"
+              }
+            }
+          ]
+        },
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "independent",
+            "policy_version": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583299"
+                  }
+                },
+                {
+                  "kind": "group",
+                  "provider": "github",
+                  "id": "9301"
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            },
+            "authorship": "author_permitted_by_policy"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; commit_review.outcome equal is false",
+        "branches": [
+          "false"
+        ]
+      }
+    },
+    {
+      "name": "bot_commit_run_approved_when_iltero_could_not_tell_the_authors",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
+      "set": {
+        "commit_review": {
+          "outcome": "not_reviewed",
+          "host_reading_id": "4b1d2c3e-5f60-4718-8a9b-0c1d2e3f4a5b",
+          "host_reading_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "decided_at": "2026-09-16T18:29:30Z",
+          "repository": {
+            "host": "github",
+            "instance": "github.com",
+            "repository_id": "712400318"
+          },
+          "head_commit": "c84e7a1000000000000000000000000000000000",
+          "review_starting_point": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "set_by": {
+              "provider": "iltero_user_id",
+              "id": "6d0e9b52-7a41-4c3f-9e85-2b1f0c7a4d93"
+            },
+            "set_at": "2026-09-01T08:00:00Z",
+            "reason": "Branch protection required reviews from this commit on."
+          },
+          "commits_counted": 3,
+          "counted_since": {
+            "commit": "0b5f2d9000000000000000000000000000000000",
+            "earlier_reading": null
+          },
+          "commits_not_reviewed": [
+            {
+              "commit": "7a3c11e000000000000000000000000000000000",
+              "reason": "no_pull_request"
+            },
+            {
+              "commit": "c84e7a1000000000000000000000000000000000",
+              "reason": "no_qualifying_approval"
+            }
+          ],
+          "commits_not_reviewed_list_complete": true,
+          "written_by": [
+            {
+              "role": "commit_author",
+              "outcome": "named",
+              "account": {
+                "provider": "github",
+                "id": "9100002",
+                "account_kind": "app"
+              }
+            }
+          ]
+        },
+        "approvals": [
+          {
+            "id": "apr_0001",
+            "actor": {
+              "provider": "github",
+              "id": "583232",
+              "account_kind": "user"
+            },
+            "roles": [],
+            "status": "approved",
+            "subject": {
+              "kind": "run",
+              "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+            },
+            "method": "ci_deployment_review",
+            "independence": "independent",
+            "policy_version": null,
+            "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583299"
+                  }
+                },
+                {
+                  "kind": "group",
+                  "provider": "github",
+                  "id": "9301"
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
+            "bound_to": {
+              "ci_run_id": "11223344",
+              "ci_run_attempt": 1,
+              "ci_job_id": "31400000001"
+            },
+            "authorship": "could_not_tell"
+          }
+        ]
+      },
+      "expected": {
+        "status": "fail",
+        "reason": "assert: false; commit_review.outcome equal is false",
+        "branches": [
           "false"
         ]
       }

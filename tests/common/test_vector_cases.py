@@ -19,6 +19,7 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.assertions import SHIPPED_DOCUMENTS
+from iltero_schemas.ast import parse, to_json
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.bundle.build import member
 from iltero_schemas.canonical import canonical_bytes
@@ -275,6 +276,58 @@ def test_every_evaluation_in_a_record_vector_names_the_shipped_assertion_as_it_i
             # A scanner's result was not compiled here, so its event names no module.
             compiled = None if provenance["scanner_checks"] is not None else shipped[named["id"]][3]
             assert provenance["compiled_digest"] == compiled, named["id"]
+
+
+# Project assertions that only share a starter's name with the ACME prefix: they are different documents.
+NOT_RENAMED_COPIES = {
+    # Its own condition and wording, not the shipped starter's.
+    "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+}
+
+
+def test_a_record_vector_names_a_projects_renamed_copy_of_a_shipped_assertion_as_the_shipped_one_renamed() -> None:
+    """A project may keep a shipped assertion under its own ACME prefix. The files a record cites for the copy, and the
+    events that name it, are those of the shipped document with the id renamed, so a change to the shipped document
+    reaches the record."""
+    copies = {}
+    for assertion_id, path in SHIPPED_DOCUMENTS.items():
+        copy_id = "ACME." + assertion_id.partition(".")[2]
+        if assertion_id.startswith("ILT.") and copy_id not in NOT_RENAMED_COPIES:
+            text = path.read_text(encoding="utf-8").replace(assertion_id, copy_id)
+            copies[copy_id] = (text, member(text))
+    checked = 0
+    for path in RECORD_FILES:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        for ref in record["evidence_refs"]:
+            copy_id, _, name = ref["ref_id"].rpartition("/")[2].partition("@")
+            if copy_id not in copies:
+                continue
+            text, copy = copies[copy_id]
+            bodies = {
+                ".yaml": text.encode("utf-8"),
+                ".rego": copy.module,
+                ".ast.json": json.dumps(to_json(parse(text)), indent=2, sort_keys=True).encode() + b"\n",
+            }
+            suffix = next((s for s in bodies if name.endswith(s)), None)
+            if suffix is None:
+                continue
+            body = bodies[suffix]
+            assert (ref["digest"], ref["size_bytes"]) == (f"sha256:{hashlib.sha256(body).hexdigest()}", len(body)), ref
+            checked += 1
+        for event in _events(record):
+            if event["assertion"]["id"] in copies:
+                copy = copies[event["assertion"]["id"]][1]
+                named = (
+                    event["assertion"]["version"],
+                    event["assertion"]["digest"],
+                    event["provenance"]["assertion_source_digest"],
+                    event["provenance"]["compiled_digest"],
+                )
+                # A scanner's result was not compiled here, so its event names no module.
+                compiled = None if event["provenance"]["scanner_checks"] is not None else copy.compiled_digest
+                assert named == (copy.version, copy.digest, copy.source_digest, compiled), event["assertion"]
+                checked += 1
+    assert checked > 0
 
 
 def test_a_record_vector_lists_the_shipped_assertion_files() -> None:

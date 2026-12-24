@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from iltero_schemas.assertions.paths import COMMITS_REVIEWED_ID
 from iltero_schemas.change_types.image.deploy import ImageDeploy
+from iltero_schemas.models.common.approval_authorship import check_authorship_against_commit_review
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY, IMAGE_DEPLOY_ACTIVITY
 from iltero_schemas.models.common.fields import parse_timestamp
@@ -61,6 +62,7 @@ def check_approvals(car: CAR, stage: Stage, record: StageRecord) -> None:
         raise ValueError(f"the {stage.value} stage lists each approval once")
     if any(a.subject.kind == "run" and a.subject.id != car.run.id for a in approvals):
         raise ValueError(f"the {stage.value} stage lists only approvals of a change or of this record's run")
+    check_authorship_against_commit_review(approvals, record.commit_review)
 
 
 # The commit review outcome a record of each change type never keeps: the other type's commit that is not verified.

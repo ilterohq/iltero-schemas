@@ -25,6 +25,7 @@ from iltero_schemas.audit_package import (
     audit_package_payload,
     audit_package_reissue_differences,
     envelope,
+    other_record_path,
     read_audit_package_statement,
     read_envelope,
     record_path,
@@ -32,6 +33,8 @@ from iltero_schemas.audit_package import (
 )
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.models.common.audit_package import AuditPackagePredicate, PackageFile
+from iltero_schemas.models.common.car import CAR
+from iltero_schemas.vectors.earlier_records import earlier_records_by_digest
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.vectors.vector_run_statements import (
@@ -63,12 +66,23 @@ OTHER_DIGEST = "sha256:" + "0" * 63 + "1"
 
 def package_content(run_statement: Mapping[str, Any]) -> dict[str, bytes]:
     """The files of the package, by their path in the archive, other than its statement: the statement of the run of
-    ``RUN_RECORD`` (``run_statement``, its envelope) and the record, each as canonical JSON, and the server's files."""
+    ``RUN_RECORD`` (``run_statement``, its envelope), the record, every other record the statement accepts for its unit
+    (the record of each earlier stage, each named by its digest), each as canonical JSON, and the server's files."""
     car = case_record({"record": RUN_RECORD})
     return {
         run_statement_path(car.run.id): canonical_bytes(run_statement),
         record_path(car.run.id, car.unit): canonical_bytes(car.model_dump(mode="json", by_alias=True)),
+        **other_record_files(car),
         **SERVER_FILES,
+    }
+
+
+def other_record_files(car: CAR) -> dict[str, bytes]:
+    """The files of the other accepted records of ``car``'s unit, by path: the record of each stage before ``car``'s
+    latest, in a run folder under ``other-records/<unit>/``, each named by its digest."""
+    return {
+        other_record_path(car.run.id, car.unit, record_digest): data
+        for record_digest, data in earlier_records_by_digest(car).items()
     }
 
 

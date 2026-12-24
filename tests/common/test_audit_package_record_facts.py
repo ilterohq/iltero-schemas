@@ -8,6 +8,7 @@ from typing import Any
 from iltero_schemas.audit_package import (
     APPROVALS_KEPT_CODES,
     accepted_stages,
+    approvals_by_neither_a_starter_nor_an_author_count,
     approvals_kept,
     approvers,
     commit_review_outcome,
@@ -20,6 +21,7 @@ from iltero_schemas.audit_package import (
 )
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.common.server_held_parts import Approval
 from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
 from iltero_schemas.statement import read_envelope, read_run_statement
 from tests.conftest import VECTORS
@@ -65,11 +67,49 @@ def test_every_code_approvals_kept_gives_is_listed() -> None:
     assert {approvals_kept(_record(name)) for name in names} <= set(APPROVALS_KEPT_CODES)
 
 
-def test_each_approver_is_written_with_its_account_independence_and_authority_sorted() -> None:
+def test_each_approver_is_written_with_its_account_independence_authorship_and_authority_sorted() -> None:
     assert approvers(_record("iac/tracked_run_deployed.json")) == (
-        "github:4420001 independent named_reviewer",
-        "iltero_user_id:3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b independent named_reviewer",
+        "github:4420001 independent not_an_author named_reviewer",
+        "iltero_user_id:3f2a1b4c-5d6e-4f70-8a9b-1c2d3e4f5a6b independent not_an_author named_reviewer",
     )
+
+
+def _with_approvals(independence_and_authorship: list[tuple[str, str]]) -> CAR:
+    """The deployed record whose first approvals are rebuilt, validated, with each given independence and authorship."""
+    car = _record("iac/tracked_run_deployed.json")
+    kept = car.stages[Stage.PRE_DEPLOY].listed_approvals
+    rebuilt = []
+    for approval, (independence, authorship) in zip(kept, independence_and_authorship, strict=False):
+        permitted = independence == "self_permitted_by_policy" or authorship == "author_permitted_by_policy"
+        rebuilt.append(
+            Approval.model_validate(
+                {
+                    **approval.model_dump(mode="json"),
+                    "independence": independence,
+                    "authorship": authorship,
+                    "policy_version": "policy-v1" if permitted else None,
+                }
+            )
+        )
+    return _with(car, Stage.PRE_DEPLOY, approvals=rebuilt)
+
+
+def test_an_approval_by_an_author_or_one_whose_authorship_the_server_could_not_tell_shows_its_authorship() -> None:
+    changed = _with_approvals([("independent", "author_permitted_by_policy"), ("independent", "could_not_tell")])
+    assert sorted(item.split(" ")[-2] for item in approvers(changed)) == [
+        "author_permitted_by_policy",
+        "could_not_tell",
+    ]
+    assert independent_approval_count(changed) == 2
+    assert len(independent_approver_accounts(changed)) == 2
+
+
+def test_the_approvals_by_neither_a_starter_nor_an_author_must_pass_both_tests_in_one_approval() -> None:
+    split = _with_approvals([("independent", "could_not_tell"), ("self_permitted_by_policy", "not_an_author")])
+    assert approvals_by_neither_a_starter_nor_an_author_count(split) == 0
+    one = _with_approvals([("independent", "not_an_author"), ("independent", "could_not_tell")])
+    assert approvals_by_neither_a_starter_nor_an_author_count(one) == 1
+    assert approvals_by_neither_a_starter_nor_an_author_count(_record("iac/tracked_run_deployed.json")) == 2
 
 
 def test_an_approval_kept_at_two_stages_is_one_approver() -> None:

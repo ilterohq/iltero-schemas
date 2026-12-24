@@ -151,10 +151,11 @@ def _first_error(standard_output: bytes) -> tuple[str, str]:
 def _describe(code: str, message: str, standard_error: bytes) -> str:
     """A short, value-free description: the code and, for a builtin error, only the builtin's name."""
     if code == _BUILTIN_ERROR:
-        return f"{code}: {message.split(':', 1)[0]}"
-    if not message:
-        lines = standard_error.decode("utf-8", "replace").strip().splitlines()
-        message = lines[0] if lines else "no output"
-    described = f"{code}: {message}" if code else message
+        described = f"{code}: {message.split(':', 1)[0]}"
+    else:
+        if not message:
+            lines = standard_error.decode("utf-8", "replace").strip().splitlines()
+            message = lines[0] if lines else "no output"
+        described = f"{code}: {message}" if code else message
     cleaned = _CONTROL_CHARACTERS.sub("?", described)
     return cleaned[:_DESCRIPTION_CAP] + _TRUNCATED_MARK if len(cleaned) > _DESCRIPTION_CAP else cleaned

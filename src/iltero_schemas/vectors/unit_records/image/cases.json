@@ -229,7 +229,7 @@
     ],
     "problems": [
       [
-        "records.1.evidence_refs.units/root/post_deploy/assertions/ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0.ast.json",
+        "records.1.evidence_refs.units/root/post_deploy/assertions/ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES@1.0.0.ast.json",
         "evidence_entry_differs"
       ]
     ],
@@ -282,7 +282,7 @@
     ],
     "problems": [
       [
-        "records.1.evidence_refs.units/root/post_deploy/assertions/ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0.ast.json",
+        "records.1.evidence_refs.units/root/post_deploy/assertions/ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES@1.0.0.ast.json",
         "evidence_entry_missing"
       ]
     ],

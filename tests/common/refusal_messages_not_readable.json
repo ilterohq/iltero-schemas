@@ -509,5 +509,12 @@
   "source": "RUN_CHECK_DID_NOT_FINISH_PROBLEM",
   "count": 1,
   "reason": "The text is the sentence of RUN_CHECK_DID_NOT_FINISH_PROBLEM in audit_package/runs.py, which run_reading gives; the unfinished case of the population vectors holds it in full."
+ },
+ {
+  "file": "audit_package/archive.py",
+  "function": "_read_statement",
+  "source": "AuditPackageError(*other_refusal)",
+  "count": 1,
+  "reason": "The text is one of the two fixed refusal messages that _read_statement is given by its callers, each of which is read where it is written."
  }
 ]

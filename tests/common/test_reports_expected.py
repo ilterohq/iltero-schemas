@@ -241,7 +241,7 @@ def _the_apply_job_detail_holds(car: CAR, reason: str | None) -> None:
             details.rendered_plan, plan.digest, plan.digest_version, plan.tool
         ),
         "plan_differs_from_pinned_plan": details.pinned_plan_digest != plan.digest,
-        "evaluated_plan_is_pinned_plan": details.pinned_plan_digest == plan.digest,
+        "checked_plan_is_run_plan": details.pinned_plan_digest == plan.digest,
         "replan_not_compared": not isinstance(replan, ReplanCheck),
         "resource_actions_differ": isinstance(replan, ReplanCheck) and replan.differences_count > 0,
         "same_resource_actions": isinstance(replan, ReplanCheck) and replan.differences_count == 0,
@@ -259,7 +259,10 @@ def test_the_expected_apply_job_result_is_the_one_the_contract_gives(case: dict[
 
 
 def _source(case: dict[str, Any]) -> dict[str, Any]:
-    return {key: case[key] for key in ("record", "run_statement", "operator_trust_file") if key in case}
+    return {
+        "every_accepted_record_required": False,
+        **{key: case[key] for key in ("record", "run_statement", "operator_trust_file") if key in case},
+    }
 
 
 @pytest.mark.parametrize(

@@ -1,0 +1,21 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT
+  version: "1.0.0"
+  title: The image's unsigned build provenance names the commit this run is for
+  description: >-
+    Build provenance is a statement of how, where and from what source the image was built. This passes when the
+    commit the build tool's provenance names equals the commit this run is for, which Iltero confirmed from the CI
+    system's identity. The build tool's provenance is not signed, so it does not show who wrote it:
+    ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN checks a signed statement.
+  remediation: Build the image with Buildx provenance, from the commit the run was opened for.
+spec:
+  change_type: image_release
+  stage: plan
+  target:
+    kind: artifact
+  assert:
+    path: artifact.build_commit
+    equal:
+      path: verified_source.commit

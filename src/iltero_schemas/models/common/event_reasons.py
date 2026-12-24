@@ -7,8 +7,8 @@ from types import MappingProxyType
 from typing import Final
 
 from iltero_schemas.assertions.paths import (
-    RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-    REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID,
+    RENDERED_PLAN_MATCHES_ID,
+    REPLAN_MATCHES_ID,
 )
 from iltero_schemas.compiler.limits import REASON_MAX_BYTES
 from iltero_schemas.models.common.fields import Status
@@ -52,8 +52,8 @@ REPLAN_NOT_COMPARED: Final = "replan_not_compared"
 # The reasons only one check gives, by reason: the runner sets each from what the check reads.
 REASONS_OF_ONE_CHECK: Mapping[str, str] = MappingProxyType(
     {
-        RENDERED_PLAN_NOT_SENT: RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-        REPLAN_NOT_COMPARED: REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID,
+        RENDERED_PLAN_NOT_SENT: RENDERED_PLAN_MATCHES_ID,
+        REPLAN_NOT_COMPARED: REPLAN_MATCHES_ID,
     }
 )
 # Why a status is what it is; the runner sets it, a policy never does.

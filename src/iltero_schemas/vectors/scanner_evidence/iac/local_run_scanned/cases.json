@@ -17,8 +17,8 @@
       "/events": [
         {
           "assertion": {
-            "digest": "sha256:ec6df87595883ffe18ae330382951dcb2c13d8df456106d455a2ad02c49f2b14",
-            "id": "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
+            "digest": "sha256:0f38cfa9ac8318a26b24fda4ce745309bb7a4355bc2a476af01bede2cd5c8573",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.BACKUPS_KEPT_7_DAYS",
             "version": "1.0.0"
           },
           "evaluation": {
@@ -47,12 +47,12 @@
           "observed_at": "2026-09-22T13:00:13.568Z",
           "provenance": {
             "assertion_source": "contract_starter",
-            "assertion_source_digest": "sha256:f8348f5fc3e49c609ec75513e6b90d059276465c22ed5ba14f39afaae3b7031c",
+            "assertion_source_digest": "sha256:1e9d8d85a9dc53ea7b0d4686ae79063d24b8e6a669015115957e4d2fbcfeb9f7",
             "bundle": {
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:401c4ac36e7bb87713ed07da9fa801c50069151b269deb17f4db9c09b2be3bac"
+              "tarball_digest": "sha256:e1ce8bea4a634d084119579bffe2f60667e0c3c3c3346ab989c3ef7ac5740e2c"
             },
             "checked_content": {
               "digest": "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157",
@@ -60,7 +60,7 @@
               "kind": "plan",
               "tool": "terraform"
             },
-            "compiled_digest": "sha256:9dc352fcffb9e2fda130808c66a64409819f76b01f3e4f6640953224f27057a1",
+            "compiled_digest": "sha256:c22dca47eb72fdeb5e7dc5a1e131cd6da21e92426861797852531f33fbe220e3",
             "compiler": {
               "contract_digest": null,
               "contract_version": "0.1.0",
@@ -89,13 +89,13 @@
               "provider": "local",
               "type": "human"
             },
-            "served_by": null,
-            "input_digest": "sha256:182344a12c1230c06cf86330b1dcf52f7e33ee198fd4beaaf34ab12cf8531b74",
+            "input_digest": "sha256:d15bc1f34ee9e81ddb9c607c694fc8b20d314f9aa74efae00cd8868d59166824",
             "run": {
               "id": "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4",
               "unit": "root"
             },
             "scanner_checks": null,
+            "served_by": null,
             "source_commit": "c84e7a1000000000000000000000000000000000"
           },
           "subject": {
@@ -114,7 +114,7 @@
         },
         {
           "assertion": {
-            "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e",
+            "digest": "sha256:0b56c6e51a80bb3e0bf7456743ed99ea69cfe5089cb68bedf1d384551bd78ee2",
             "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
             "version": "1.0.0"
           },
@@ -160,15 +160,15 @@
               "provider": "local",
               "type": "human"
             },
-            "served_by": null,
             "input_digest": "sha256:537aff4b21bee6e55a92e6ddffb7b7281d6c1fb6645e6474d2ad4aa0bdb0db53",
             "run": {
               "id": "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4",
               "unit": "root"
             },
             "scanner_checks": {
-              "digest": "sha256:ae42e8f9a86ba93a7002aafaa1c29d439c0716012181f60e4eecf7c04b196aac"
+              "digest": "sha256:a57a1ea2e60b3069f10ad6dc9f159d21e20e4737d92e34bacdfb0073829bddca"
             },
+            "served_by": null,
             "source_commit": "c84e7a1000000000000000000000000000000000"
           },
           "subject": {
@@ -187,7 +187,7 @@
         },
         {
           "assertion": {
-            "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e",
+            "digest": "sha256:0b56c6e51a80bb3e0bf7456743ed99ea69cfe5089cb68bedf1d384551bd78ee2",
             "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
             "version": "1.0.0"
           },
@@ -222,7 +222,7 @@
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:401c4ac36e7bb87713ed07da9fa801c50069151b269deb17f4db9c09b2be3bac"
+              "tarball_digest": "sha256:e1ce8bea4a634d084119579bffe2f60667e0c3c3c3346ab989c3ef7ac5740e2c"
             },
             "checked_content": {
               "digest": "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157",
@@ -259,13 +259,13 @@
               "provider": "local",
               "type": "human"
             },
-            "served_by": null,
             "input_digest": "sha256:3eccaf3d675311c52ce69c35e57d9bcdceea8b2f92a57e2972eed47f5dbbd7f1",
             "run": {
               "id": "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4",
               "unit": "root"
             },
             "scanner_checks": null,
+            "served_by": null,
             "source_commit": "c84e7a1000000000000000000000000000000000"
           },
           "subject": {
@@ -284,7 +284,7 @@
         },
         {
           "assertion": {
-            "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e",
+            "digest": "sha256:0b56c6e51a80bb3e0bf7456743ed99ea69cfe5089cb68bedf1d384551bd78ee2",
             "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
             "version": "1.0.0"
           },
@@ -330,15 +330,15 @@
               "provider": "local",
               "type": "human"
             },
-            "served_by": null,
             "input_digest": "sha256:822a333698c1314770058cfd3f7ae6432b3ee2fe6781361cd83148fdfff3fd62",
             "run": {
               "id": "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4",
               "unit": "root"
             },
             "scanner_checks": {
-              "digest": "sha256:b939196bff6c1e05eed3169b43afcf5a4c40cd624965566248756943986e0fab"
+              "digest": "sha256:cf78e570a9b6dd1b178c0055410eea70f31c0d6d3b55f48776f0478965892331"
             },
+            "served_by": null,
             "source_commit": "c84e7a1000000000000000000000000000000000"
           },
           "subject": {
@@ -357,8 +357,8 @@
         },
         {
           "assertion": {
-            "digest": "sha256:b1e56effe69a6d208a046913031105c3f9cecb110970c160b8addde03bd04767",
-            "id": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE",
+            "digest": "sha256:8581f40b862cbd186d2ab0ec56d963ad41d675cc2d2a9ab67917e14632849eb2",
+            "id": "ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS",
             "version": "1.0.0"
           },
           "evaluation": {
@@ -375,40 +375,13 @@
                   "status": "unknown"
                 },
                 {
-                  "actual": true,
-                  "clause": "assert",
-                  "expected": true,
-                  "index": 1,
-                  "op": "equal",
-                  "path": "resource.after.storage_encrypted",
-                  "status": "true"
-                },
-                {
-                  "actual": false,
-                  "clause": "assert",
-                  "expected": false,
-                  "index": 2,
-                  "op": "equal",
-                  "path": "resource.after.publicly_accessible",
-                  "status": "true"
-                },
-                {
-                  "actual": 3,
-                  "clause": "assert",
-                  "expected": 7,
-                  "index": 3,
-                  "op": "greater_than_or_equal",
-                  "path": "resource.after.backup_retention_period",
-                  "status": "false"
-                },
-                {
                   "actual": "db.t3.micro",
                   "clause": "assert",
                   "expected": [
                     "db.t3.micro",
                     "db.t3.small"
                   ],
-                  "index": 4,
+                  "index": 1,
                   "op": "not_in",
                   "path": "resource.after.instance_class",
                   "status": "false"
@@ -429,12 +402,12 @@
           "observed_at": "2026-09-22T13:00:13.568Z",
           "provenance": {
             "assertion_source": "contract_starter",
-            "assertion_source_digest": "sha256:2a2ef911b1530e49f3062ae77ff50f1fa314b77bb7a205474b75d9b81cfd8287",
+            "assertion_source_digest": "sha256:951cc1333767a1dd646dc138b95562e6c61b8c2442826353b3b4b8843a4607aa",
             "bundle": {
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:401c4ac36e7bb87713ed07da9fa801c50069151b269deb17f4db9c09b2be3bac"
+              "tarball_digest": "sha256:e1ce8bea4a634d084119579bffe2f60667e0c3c3c3346ab989c3ef7ac5740e2c"
             },
             "checked_content": {
               "digest": "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157",
@@ -442,7 +415,7 @@
               "kind": "plan",
               "tool": "terraform"
             },
-            "compiled_digest": "sha256:3ceba909917a100476370a89ff11091e54a27b85dce2c50c6367733342fe654c",
+            "compiled_digest": "sha256:6a04614af9aa35f3010cc3863f5edb319f45c82aedd6ca39328c63784f72d845",
             "compiler": {
               "contract_digest": null,
               "contract_version": "0.1.0",
@@ -471,13 +444,13 @@
               "provider": "local",
               "type": "human"
             },
-            "served_by": null,
-            "input_digest": "sha256:5dda17757a71b71607ca2c67e857798e20c010bf9cd6b2096830883084bf7920",
+            "input_digest": "sha256:72bd6ccaca2229a15fbb68a136346e5b987008e2cdeea33b8556766684abf5c7",
             "run": {
               "id": "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4",
               "unit": "root"
             },
             "scanner_checks": null,
+            "served_by": null,
             "source_commit": "c84e7a1000000000000000000000000000000000"
           },
           "subject": {
@@ -496,7 +469,7 @@
         },
         {
           "assertion": {
-            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
+            "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2",
             "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
             "version": "1.0.0"
           },
@@ -542,15 +515,15 @@
               "provider": "local",
               "type": "human"
             },
-            "served_by": null,
             "input_digest": "sha256:537aff4b21bee6e55a92e6ddffb7b7281d6c1fb6645e6474d2ad4aa0bdb0db53",
             "run": {
               "id": "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4",
               "unit": "root"
             },
             "scanner_checks": {
-              "digest": "sha256:3d3ec66357f18ff50ad18fe2684a7e0a2091eea7e851b5e4ff4082ce1d26d7d2"
+              "digest": "sha256:077e327b8376f17ee699272b08cfbd25f401da5273e95de00c42a8dd62be63e2"
             },
+            "served_by": null,
             "source_commit": "c84e7a1000000000000000000000000000000000"
           },
           "subject": {
@@ -569,7 +542,7 @@
         },
         {
           "assertion": {
-            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
+            "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2",
             "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
             "version": "1.0.0"
           },
@@ -604,7 +577,7 @@
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:401c4ac36e7bb87713ed07da9fa801c50069151b269deb17f4db9c09b2be3bac"
+              "tarball_digest": "sha256:e1ce8bea4a634d084119579bffe2f60667e0c3c3c3346ab989c3ef7ac5740e2c"
             },
             "checked_content": {
               "digest": "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157",
@@ -666,7 +639,7 @@
         },
         {
           "assertion": {
-            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
+            "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2",
             "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
             "version": "1.0.0"
           },
@@ -712,15 +685,15 @@
               "provider": "local",
               "type": "human"
             },
-            "served_by": null,
             "input_digest": "sha256:822a333698c1314770058cfd3f7ae6432b3ee2fe6781361cd83148fdfff3fd62",
             "run": {
               "id": "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4",
               "unit": "root"
             },
             "scanner_checks": {
-              "digest": "sha256:da0b8b6f9a339682320f71a69f7eb8fc6168f1f7169ddc37b9853959ab060a93"
+              "digest": "sha256:dae8b8e42034edf00aba8c4c1768f971d37b2939cdb0491c11bd101487a2bed0"
             },
+            "served_by": null,
             "source_commit": "c84e7a1000000000000000000000000000000000"
           },
           "subject": {
@@ -739,7 +712,7 @@
         },
         {
           "assertion": {
-            "digest": "sha256:662db1ad89b2b03393462c174da22739ed5e8a0226f13e40cbc23282d0fd0c57",
+            "digest": "sha256:2eff64352e14441e156c92638b54a17d99e04bce12dd64e36b1d88d2b31f982e",
             "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
             "version": "1.0.0"
           },
@@ -778,7 +751,7 @@
               "content_digest": null,
               "key_id": null,
               "kind": "local_bundle",
-              "tarball_digest": "sha256:401c4ac36e7bb87713ed07da9fa801c50069151b269deb17f4db9c09b2be3bac"
+              "tarball_digest": "sha256:e1ce8bea4a634d084119579bffe2f60667e0c3c3c3346ab989c3ef7ac5740e2c"
             },
             "checked_content": {
               "digest": "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157",
@@ -815,13 +788,13 @@
               "provider": "local",
               "type": "human"
             },
-            "served_by": null,
             "input_digest": "sha256:6f45115a9515e0d6e476933f8eee776ba338eb3c5dc4e4acb9d7f51d3fe12b55",
             "run": {
               "id": "4ead5138-3abd-5d8d-b5b3-9f07ad2840e4",
               "unit": "root"
             },
             "scanner_checks": null,
+            "served_by": null,
             "source_commit": "c84e7a1000000000000000000000000000000000"
           },
           "subject": {
@@ -851,7 +824,7 @@
   {
     "name": "evaluator_of_another_assertion",
     "set_record": {
-      "/events/1/provenance/scanner_checks/digest": "sha256:3d3ec66357f18ff50ad18fe2684a7e0a2091eea7e851b5e4ff4082ce1d26d7d2"
+      "/events/1/provenance/scanner_checks/digest": "sha256:077e327b8376f17ee699272b08cfbd25f401da5273e95de00c42a8dd62be63e2"
     },
     "problems": [
       [
@@ -1034,7 +1007,7 @@
     "drop_file": [
       [
         "assertions",
-        "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb"
+        "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2"
       ]
     ],
     "problems": [

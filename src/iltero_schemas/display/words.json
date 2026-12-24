@@ -281,7 +281,7 @@
       "replan_not_compared": {
         "group": "not_supplied",
         "sentence": {
-          "text": "The job that applies the change did not compare a new plan with the evaluated plan.",
+          "text": "The job that applies the change did not compare a new plan with the checked plan.",
           "placeholders": []
         }
       },
@@ -877,6 +877,38 @@
           "schema_version"
         ]
       }
+    },
+    "kept_file_storage_not_attested": {
+      "no_storage": {
+        "text": "The organization had connected no storage for this run's kept files, so Iltero cannot show they are kept where they cannot be deleted before the retention period ends. A copy you obtain can still be checked against the digest its record names.",
+        "placeholders": []
+      },
+      "not_attested": {
+        "storage_switched_off": {
+          "text": "Iltero cannot show that the storage for this run's kept files keeps files where they cannot be deleted before the retention period ends, because the organization had turned the storage off. A copy you obtain can still be checked against the digest its record names.",
+          "placeholders": []
+        },
+        "never_attested": {
+          "text": "Iltero cannot show that the storage for this run's kept files keeps files where they cannot be deleted before the retention period ends, because the server had never checked the storage. A copy you obtain can still be checked against the digest its record names.",
+          "placeholders": []
+        },
+        "last_attestation_failed": {
+          "text": "Iltero cannot show that the storage for this run's kept files keeps files where they cannot be deleted before the retention period ends, because the server's latest check of the storage failed. A copy you obtain can still be checked against the digest its record names.",
+          "placeholders": []
+        },
+        "last_attestation_too_old": {
+          "text": "Iltero cannot show that the storage for this run's kept files keeps files where they cannot be deleted before the retention period ends, because the server's latest check of the storage was older than the server allows. A copy you obtain can still be checked against the digest its record names.",
+          "placeholders": []
+        },
+        "lock_period_too_short": {
+          "text": "Iltero cannot show that the storage for this run's kept files keeps files where they cannot be deleted before the retention period ends, because files in the storage can be deleted sooner than the shortest retention the server requires. A copy you obtain can still be checked against the digest its record names.",
+          "placeholders": []
+        },
+        "checked_with_older_checks": {
+          "text": "Iltero cannot show that the storage for this run's kept files keeps files where they cannot be deleted before the retention period ends, because the server's latest check of the storage ran fewer checks than the server runs now. A copy you obtain can still be checked against the digest its record names.",
+          "placeholders": []
+        }
+      }
     }
   },
   "trust_levels": {
@@ -921,7 +953,15 @@
           "placeholders": []
         },
         "records_of_the_unit_disagree": {
-          "text": "Another record of this unit and run that was given holds part of this record differently; the disagreements listed say where. The record is treated as having a problem, even when a run statement accepts it, and this does not say which record is right.",
+          "text": "Another record of this unit and run, held in the package or given beside it, holds part of this record differently; the disagreements listed say where. The record is treated as having a problem, even when a run statement accepts it, and this does not say which record is right.",
+          "placeholders": []
+        },
+        "other_record_wrong_file": {
+          "text": "A file held in the package or given beside it for another record that the run statement accepts for this unit is not that record, so it was not compared; the records listed say which. The record is treated as having a problem, even when a run statement accepts it.",
+          "placeholders": []
+        },
+        "other_records_not_given": {
+          "text": "The run statement accepts this record, but not every record it accepts for this unit was compared with it, because a record was not held in the package or given beside it, or was left unread; the records listed say which. The record is not policy-enforced, and its properties show what the record claims until those records are compared. Give the verifier the records listed. Records left unread past the most a verifier reads for one unit cannot be compared, so a record of such a unit stays self-attested.",
           "placeholders": []
         }
       }
@@ -1012,6 +1052,66 @@
     },
     "environment_became_production": {
       "text": "The run's environment became production after the run opened, and the run had not run its pre-deploy stage or had no approval for the stage that changes the environment.",
+      "placeholders": []
+    }
+  },
+  "scanner_results_counted": {
+    "counted": {
+      "text": "The run statement says the server counted this record's scanner results.",
+      "placeholders": []
+    },
+    "no_scanner_results": {
+      "text": "The run statement says this record holds no scanner result to count.",
+      "placeholders": []
+    },
+    "not_counted_for_this_activity": {
+      "text": "The run statement says the server does not count the scanner results of this kind of change, so they are the pipeline's word.",
+      "placeholders": []
+    }
+  },
+  "refused_record_reasons": {
+    "policy_results_differ_from_the_server": {
+      "text": "The server refused this record because the policy results the server decided again differ from the record's.",
+      "placeholders": []
+    },
+    "evaluation_input_does_not_hold": {
+      "text": "The server refused this record because an input of one of its policy checks is missing or does not match the record or the server's own reply.",
+      "placeholders": []
+    },
+    "assertion_not_in_the_served_bundle": {
+      "text": "The server refused this record because an assertion it was checked against is not in the checks the server served the run.",
+      "placeholders": []
+    },
+    "policy_evaluation_exceeded_the_server_budget": {
+      "text": "The server refused this record because checking its policy results took more time or memory than the server allows.",
+      "placeholders": []
+    },
+    "no_kept_files_for_scanner_results": {
+      "text": "The server refused this record because the record states scanner results but lists no kept files to count them from.",
+      "placeholders": []
+    },
+    "kept_file_holds_a_hidden_value": {
+      "text": "The server refused this record because a kept file holds a value that must be hidden.",
+      "placeholders": []
+    },
+    "kept_file_differs_from_the_record": {
+      "text": "The server refused this record because a kept file is not the file the record names.",
+      "placeholders": []
+    },
+    "kept_file_missing_or_unreadable": {
+      "text": "The server refused this record because a kept file was not sent, was too large or could not be read.",
+      "placeholders": []
+    },
+    "server_could_not_check_kept_files": {
+      "text": "The server refused this record because the server could not check this record's kept files, for a reason of its own.",
+      "placeholders": []
+    },
+    "scanner_results_differ_from_the_server": {
+      "text": "The server refused this record because the scanner results the server counted from the kept files differ from the record's.",
+      "placeholders": []
+    },
+    "served_exceptions_differ_from_the_server": {
+      "text": "The server refused this record because the exceptions in the kept files differ from the ones the server served the run.",
       "placeholders": []
     }
   },
@@ -1288,6 +1388,22 @@
           "reason": "independent_approval_by_the_run_or_attempt_starter",
           "sentence": {
             "text": "An approval the record keeps says its approver is independent, but the run statement names that account as the run's starter or as the starter of the attempt the approval is for.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "not_an_author_approval_by_an_author",
+          "sentence": {
+            "text": "An approval the record keeps says its approver is not an author of the change, but the stage's commit review lists that account as an author or committer of the change's commits, or the author of its pull request.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "author_approval_the_settings_refuse",
+          "sentence": {
+            "text": "The run statement signs that an approval by an author of the change is not counted, but the record keeps one the policy permitted.",
             "placeholders": []
           }
         },
@@ -1612,7 +1728,7 @@
           "state": "failed",
           "reason": "plan_digests_compared",
           "sentence": {
-            "text": "The digests the record names of the evaluated plan and the applied plan differ.",
+            "text": "The digests the record names of the checked plan and the applied plan differ.",
             "placeholders": []
           }
         },
@@ -1620,7 +1736,7 @@
           "state": "could_not_decide",
           "reason": "binding_undecided",
           "sentence": {
-            "text": "The record could not compare the evaluated plan with the applied plan.",
+            "text": "The record could not compare the checked plan with the applied plan.",
             "placeholders": []
           }
         },
@@ -1660,7 +1776,7 @@
           "state": "claimed_by_record",
           "reason": "plan_digests_compared",
           "sentence": {
-            "text": "The record compared the digests it names of the evaluated plan and the applied plan, and they match; only the record says so.",
+            "text": "The record compared the digests it names of the checked plan and the applied plan, and they match; only the record says so.",
             "placeholders": []
           }
         },
@@ -2253,6 +2369,62 @@
         },
         {
           "state": "failed",
+          "reason": "no_kept_files_for_scanner_results",
+          "sentence": {
+            "text": "The run statement says the server refused this record because the record states results a scanner decided and lists no kept files.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "kept_file_differs_from_the_record",
+          "sentence": {
+            "text": "The run statement says the server refused this record because a kept file's bytes are not the ones the record names.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "kept_file_missing_or_unreadable",
+          "sentence": {
+            "text": "The run statement says the server refused this record because a kept file was not sent, was over its size limit, or could not be read as the contract requires.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "server_could_not_check_kept_files",
+          "sentence": {
+            "text": "The run statement says the server refused this record because the server's check of the kept files failed for a reason of its own.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "scanner_results_differ_from_the_server",
+          "sentence": {
+            "text": "The run statement says the server refused this record because the scanner results the server worked out from the kept files differ from the record's.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "served_exceptions_differ_from_the_server",
+          "sentence": {
+            "text": "The run statement says the server refused this record because the exceptions the kept files hold differ from the ones the server served.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
+          "reason": "kept_file_holds_a_hidden_value",
+          "sentence": {
+            "text": "The run statement says the server refused this record because a kept file holds a value the redaction policy says must be hidden.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "failed",
           "reason": "other_scanner_named",
           "sentence": {
             "text": "A report of a scanner the CLI ran names a release, platform or digest other than the scanner release this contract pins.",
@@ -2480,6 +2652,14 @@
           "reason": "vulnerability_database_stated_by_record",
           "sentence": {
             "text": "No server served the vulnerability databases the image's scans matched against; only the record says which databases they were and when they were built.",
+            "placeholders": []
+          }
+        },
+        {
+          "state": "claimed_by_record",
+          "reason": "scanner_results_entry_does_not_match_the_record",
+          "sentence": {
+            "text": "The run statement says something different from this record about whether the server counted its scanner results, so the record's own word is not confirmed.",
             "placeholders": []
           }
         }
@@ -2811,7 +2991,7 @@
           "state": "failed",
           "reason": "received_plan_file_differs",
           "sentence": {
-            "text": "The saved plan file the job that applies the change reported is not the one the plan stage evaluated.",
+            "text": "The saved plan file the job that applies the change reported is not the one the plan stage checked.",
             "placeholders": []
           }
         },
@@ -2891,7 +3071,7 @@
           "state": "claimed_by_record",
           "reason": "received_plan_file_matches",
           "sentence": {
-            "text": "The job that applies the change reported, by its digest, the saved plan file the plan stage evaluated; only the job says so.",
+            "text": "The job that applies the change reported, by its digest, the saved plan file the plan stage checked; only the job says so.",
             "placeholders": []
           }
         }
@@ -2904,7 +3084,7 @@
           "state": "failed",
           "reason": "rendered_plan_differs",
           "sentence": {
-            "text": "The plan the job that applies the change rendered from its saved plan file is not the evaluated plan.",
+            "text": "The plan the job that applies the change rendered from its saved plan file is not the checked plan.",
             "placeholders": []
           }
         },
@@ -2992,7 +3172,7 @@
           "state": "claimed_by_record",
           "reason": "rendered_plan_matches",
           "sentence": {
-            "text": "The plan the job that applies the change rendered from its saved plan file is the evaluated plan; only the job says so.",
+            "text": "The plan the job that applies the change rendered from its saved plan file is the checked plan; only the job says so.",
             "placeholders": []
           }
         }
@@ -3005,7 +3185,7 @@
           "state": "verified",
           "reason": "pinned_and_named_by_accepted_record",
           "sentence": {
-            "text": "The run statement signs the details that say the plan the accepted record names as evaluated is the plan the server pinned; that the plan evaluated was that plan stays the record's word.",
+            "text": "The run statement signs the details that say the plan the accepted record names as checked is the plan recorded for the run; that the plan checked was that plan stays the record's word.",
             "placeholders": []
           }
         },
@@ -3013,7 +3193,7 @@
           "state": "failed",
           "reason": "plan_differs_from_pinned_plan",
           "sentence": {
-            "text": "The plan the record names as evaluated is not the plan the server pinned.",
+            "text": "The plan the record names as checked is not the plan recorded for the run.",
             "placeholders": []
           }
         },
@@ -3083,9 +3263,9 @@
         },
         {
           "state": "claimed_by_record",
-          "reason": "evaluated_plan_is_pinned_plan",
+          "reason": "checked_plan_is_run_plan",
           "sentence": {
-            "text": "The plan the record names as evaluated is the plan the server pinned; only the record's copy of the details says so.",
+            "text": "The plan the record names as checked is the plan recorded for the run; only the record's copy of the details says so.",
             "placeholders": []
           }
         }
@@ -3098,7 +3278,7 @@
           "state": "failed",
           "reason": "rendered_plan_differs",
           "sentence": {
-            "text": "The plan the job that applies the change rendered is not the evaluated plan, so the re-plan was not compared.",
+            "text": "The plan the job that applies the change rendered is not the checked plan, so the re-plan was not compared.",
             "placeholders": []
           }
         },
@@ -3106,7 +3286,7 @@
           "state": "failed",
           "reason": "resource_actions_differ",
           "sentence": {
-            "text": "The re-plan acts on other resources, or with other actions, than the evaluated plan.",
+            "text": "The re-plan acts on other resources, or with other actions, than the checked plan.",
             "placeholders": []
           }
         },
@@ -3138,7 +3318,7 @@
           "state": "could_not_decide",
           "reason": "replan_not_compared",
           "sentence": {
-            "text": "The job that applies the change compared no re-plan with the evaluated plan.",
+            "text": "The job that applies the change compared no re-plan with the checked plan.",
             "placeholders": []
           }
         },
@@ -3194,7 +3374,7 @@
           "state": "claimed_by_record",
           "reason": "same_resource_actions",
           "sentence": {
-            "text": "The re-plan acts on the same resources, with the same actions, as the evaluated plan; only the pipeline says so.",
+            "text": "The re-plan acts on the same resources, with the same actions, as the checked plan; only the pipeline says so.",
             "placeholders": []
           }
         }
@@ -3226,7 +3406,7 @@
     },
     "does_not_show": [
       {
-        "text": "Verifying an audit package does not show that the package holds every run the server listed as ended in that period with a run statement. A run list shows only the runs the server says it opened.",
+        "text": "Reading an audit package does not show that the package holds every run of its period. A run list shows only the runs the server says it opened, and only a month whose run list the reader holds is compared with it.",
         "placeholders": []
       },
       {
@@ -3238,7 +3418,7 @@
         "placeholders": []
       },
       {
-        "text": "It says nothing about what the files the server added hold.",
+        "text": "It says nothing about what any other file in the package holds, such as one the server added.",
         "placeholders": []
       },
       {
@@ -3246,7 +3426,7 @@
         "placeholders": []
       },
       {
-        "text": "The package holds only the record that counts for each unit; earlier stage records and refused uploads appear only as digests in the run statement.",
+        "text": "A package holds each unit's subject record and may hold its other accepted records. A record is policy-enforced only when every one is in the package or given beside it and no disagreement between it and another of them fails it; a disagreement between two other records, or a replaced record that differs, is listed without failing it. The files an other record cites are not checked; a package holds only files a reported record cites. Refused and conflicting uploads are not compared.",
         "placeholders": []
       }
     ],
@@ -3255,7 +3435,7 @@
       "placeholders": []
     },
     "record_without_its_cited_files": {
-      "text": "This record is the one the run statement names for unit {unit}, and it differs from the statement in nothing that could be compared without its cited files; the other comparisons were not made. It was given no trust level and no properties, because these files it cites are not in the package and not given beside it: {files}. The package does not say whether or where they are kept. To finish the check, give them beside the package, or verify this record with its run statement using {record_verify_command}.",
+      "text": "This record is the one the run statement names for unit {unit}. It differs from the statement in nothing compared without its cited files; no other comparison was made. It has no trust level and no properties, because these cited files are not in the package or given beside it: {files}. The package does not say where they are. Give them beside the package to finish the check. {record_verify_command} also makes those comparisons, but not the comparison with the unit's other records that the package requires.",
       "placeholders": [
         "files",
         "record_verify_command",
@@ -3263,7 +3443,7 @@
       ]
     },
     "record_that_differs_without_its_cited_files": {
-      "text": "This record for unit {unit} differs from its run statement in the ways listed before this sentence, and the comparisons that need its cited files were not made. It was given no trust level and no properties, because these files it cites are not in the package and not given beside it: {files}. The package does not say whether or where they are kept. To finish the check, give them beside the package, or verify this record with its run statement using {record_verify_command}.",
+      "text": "This record for unit {unit} differs from its run statement in the ways listed before this sentence, and the comparisons that need its cited files were not made. It has no trust level and no properties, because these cited files are not in the package or given beside it: {files}. The package does not say where they are kept. Give them beside the package to finish the check. {record_verify_command} also makes those comparisons, but not the comparison with the unit's other records that the package requires.",
       "placeholders": [
         "files",
         "record_verify_command",
@@ -3330,6 +3510,13 @@
         "placeholders": [
           "month"
         ]
+      },
+      "month_not_ended_when_issued": {
+        "text": "The package says it was issued at {issued_at}, before {month} ended, so no run list for {month} existed then and runs of {month} may be missing from the package. Give the run list for {month} beside the package once the server has issued it.",
+        "placeholders": [
+          "issued_at",
+          "month"
+        ]
       }
     },
     "run_without_a_statement": {
@@ -3359,6 +3546,41 @@
         "count"
       ]
     }
+  },
+  "unsigned_audit_package": {
+    "not_signed": {
+      "text": "This audit package is not signed. Its package id ({package_id}), its issue time ({issued_at}), its list of files, its period, its server and its organization are the word of whoever holds it, not the server's. Each run statement in it is checked against the server's signature on its own.",
+      "placeholders": [
+        "issued_at",
+        "package_id"
+      ]
+    },
+    "checks": {
+      "text": "Reading an unsigned audit package checks that the archive holds exactly the files its list names, with their digests and sizes; that each run statement verifies against the server's signature and names the package's server and organization; that each run ended inside the period; and that each unit folder holds the record its run statement names. Each month whose run list is held and names its runs is compared with it both ways, after the run list is checked against a key trusted for run lists.",
+      "placeholders": []
+    },
+    "does_not_show": [
+      {
+        "text": "It does not show that the package holds every run of its period. Only a month whose run list is held was compared with that list; runs of any other month, among them a month that had not ended when the package says it was issued, may be missing.",
+        "placeholders": []
+      },
+      {
+        "text": "It does not show that each run list it holds is the latest the server issued for its month. A run list a later one replaced may list fewer runs, and a month is compared with whichever run list the package holds unless the later one is given beside it.",
+        "placeholders": []
+      },
+      {
+        "text": "It does not show that the package is the one the server built: files could have been removed or added after it was made. Its package id, server, organization, period and issue time are the holder's word, and the issue time is not a time the server attested.",
+        "placeholders": []
+      },
+      {
+        "text": "A table or report made from this package has the same limits.",
+        "placeholders": []
+      },
+      {
+        "text": "It is not a signed audit package. For an audit, ask for a signed audit package of whole months.",
+        "placeholders": []
+      }
+    ]
   },
   "run_list": {
     "checks": {
@@ -3562,6 +3784,12 @@
           "month"
         ]
       },
+      "run_list_issued_after_the_package": {
+        "text": "The run list for {month} says it was issued after the package says it was issued, so one of the two issue times is wrong. The run list was used all the same.",
+        "placeholders": [
+          "month"
+        ]
+      },
       "statement_decided_after_the_cut": {
         "text": "The run list for {month} lists run {run_id} as not decided at the cut; its run statement was signed later.",
         "placeholders": [
@@ -3748,7 +3976,7 @@
     },
     "does_not_show": [
       {
-        "text": "The report states what the package's documents say, as the server signed them when it packaged them. It is not an attestation and never establishes compliance with a framework.",
+        "text": "The report states what the package's documents say. Each run statement is checked against the server's signature, and the package's list of files is the server's signed word only in a signed audit package. It is not an attestation and never establishes compliance with a framework.",
         "placeholders": []
       },
       {
@@ -3770,7 +3998,23 @@
       {
         "text": "Records that are not counted, listed under records not checked or records with a problem, may have used exceptions this report does not list.",
         "placeholders": []
+      },
+      {
+        "text": "The uploads the server refused, and the uploads that conflicted with a counted record, are not compared with it; each count row shows only the first reason that applies to its records, though more than one may apply.",
+        "placeholders": []
       }
-    ]
+    ],
+    "nothing_signed": {
+      "text": "Nothing in this package is signed by the server: no run statement in it verified and no run list verified, so this report rests only on the word of whoever holds the package.",
+      "placeholders": []
+    },
+    "unsigned_heading": {
+      "text": "Period report of an unsigned audit package that names the server {server}, from {period_start} to {period_end}.",
+      "placeholders": [
+        "period_end",
+        "period_start",
+        "server"
+      ]
+    }
   }
 }

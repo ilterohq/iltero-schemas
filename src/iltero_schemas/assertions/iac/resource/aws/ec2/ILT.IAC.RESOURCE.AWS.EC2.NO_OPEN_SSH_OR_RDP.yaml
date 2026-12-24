@@ -1,0 +1,136 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP
+  version: "1.0.0"
+  title: >-
+    A security group allows no SSH, RDP or all-port inbound traffic from very wide ranges like 0.0.0.0/0
+  description: >-
+    A security group (including the default security group), security group rule or VPC security group ingress rule
+    the change defines passes this assertion when no ingress it allows from a very wide address range uses all
+    protocols, covers port 22 or port 3389, or is TCP or UDP and has no first or last port set. A very wide range is
+    an IPv4 range of /7 or wider, or an IPv6 range of /6 or wider, however it is written; 0.0.0.0/0 and ::/0 are the
+    widest, so 10.0.0.0/8 and fc00::/7 pass. Each range is judged alone: several narrower ranges that together cover
+    the internet pass. A Trivy check mapped to it can also fail it. It does not show other ports, egress rules or
+    prefix lists.
+  remediation: >-
+    Limit the source of ingress on ports 22 and 3389, and of all-protocol or all-port ingress, to the address ranges
+    that need it.
+spec:
+  change_type: iac_change
+  stage: plan
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: aws
+        resource_types:
+          - aws_default_security_group
+          - aws_security_group
+          - aws_security_group_rule
+          - aws_vpc_security_group_ingress_rule
+  assert:
+    not:
+      any:
+        # A security group's own ingress blocks.
+        - all:
+            - path: resource.type
+              in: [aws_default_security_group, aws_security_group]
+            - exists:
+                in: resource.after.ingress
+                where:
+                  all:
+                    - any:
+                        - path: item.cidr_blocks
+                          includes_address_range_at_least_as_wide_as: ["0.0.0.0/7", "::/6"]
+                        - path: item.ipv6_cidr_blocks
+                          includes_address_range_at_least_as_wide_as: ["0.0.0.0/7", "::/6"]
+                    - any:
+                        - path: item.protocol
+                          in: ["-1", all, alL, aLl, aLL, All, AlL, ALl, ALL]
+                        - all:
+                            - path: item.protocol
+                              in: [tcp, tcP, tCp, tCP, Tcp, TcP, TCp, TCP, udp, udP, uDp, uDP, Udp, UdP, UDp, UDP, "6", "17"]
+                            - path: item.from_port
+                              equal: null
+                        - all:
+                            - path: item.protocol
+                              in: [tcp, tcP, tCp, tCP, Tcp, TcP, TCp, TCP, udp, udP, uDp, uDP, Udp, UdP, UDp, UDP, "6", "17"]
+                            - path: item.to_port
+                              equal: null
+                        - all:
+                            - path: item.from_port
+                              less_than_or_equal: 22
+                            - path: item.to_port
+                              greater_than_or_equal: 22
+                        - all:
+                            - path: item.from_port
+                              less_than_or_equal: 3389
+                            - path: item.to_port
+                              greater_than_or_equal: 3389
+        # A separate ingress rule of a security group.
+        - all:
+            - path: resource.type
+              equal: aws_security_group_rule
+            - path: resource.after.type
+              equal: ingress
+            - any:
+                - path: resource.after.cidr_blocks
+                  includes_address_range_at_least_as_wide_as: ["0.0.0.0/7", "::/6"]
+                - path: resource.after.ipv6_cidr_blocks
+                  includes_address_range_at_least_as_wide_as: ["0.0.0.0/7", "::/6"]
+            - any:
+                - path: resource.after.protocol
+                  in: ["-1", all, alL, aLl, aLL, All, AlL, ALl, ALL]
+                - all:
+                    - path: resource.after.protocol
+                      in: [tcp, tcP, tCp, tCP, Tcp, TcP, TCp, TCP, udp, udP, uDp, uDP, Udp, UdP, UDp, UDP, "6", "17"]
+                    - path: resource.after.from_port
+                      equal: null
+                - all:
+                    - path: resource.after.protocol
+                      in: [tcp, tcP, tCp, tCP, Tcp, TcP, TCp, TCP, udp, udP, uDp, uDP, Udp, UdP, UDp, UDP, "6", "17"]
+                    - path: resource.after.to_port
+                      equal: null
+                - all:
+                    - path: resource.after.from_port
+                      less_than_or_equal: 22
+                    - path: resource.after.to_port
+                      greater_than_or_equal: 22
+                - all:
+                    - path: resource.after.from_port
+                      less_than_or_equal: 3389
+                    - path: resource.after.to_port
+                      greater_than_or_equal: 3389
+        # A VPC security group ingress rule, which names one address range.
+        - all:
+            - path: resource.type
+              equal: aws_vpc_security_group_ingress_rule
+            - any:
+                - path: resource.after.cidr_ipv4
+                  includes_address_range_at_least_as_wide_as: ["0.0.0.0/7", "::/6"]
+                - path: resource.after.cidr_ipv6
+                  includes_address_range_at_least_as_wide_as: ["0.0.0.0/7", "::/6"]
+            - any:
+                - path: resource.after.ip_protocol
+                  in: ["-1", all, alL, aLl, aLL, All, AlL, ALl, ALL]
+                - all:
+                    - path: resource.after.ip_protocol
+                      in: [tcp, tcP, tCp, tCP, Tcp, TcP, TCp, TCP, udp, udP, uDp, uDP, Udp, UdP, UDp, UDP, "6", "17"]
+                    - path: resource.after.from_port
+                      equal: null
+                - all:
+                    - path: resource.after.ip_protocol
+                      in: [tcp, tcP, tCp, tCP, Tcp, TcP, TCp, TCP, udp, udP, uDp, uDP, Udp, UdP, UDp, UDP, "6", "17"]
+                    - path: resource.after.to_port
+                      equal: null
+                - all:
+                    - path: resource.after.from_port
+                      less_than_or_equal: 22
+                    - path: resource.after.to_port
+                      greater_than_or_equal: 22
+                - all:
+                    - path: resource.after.from_port
+                      less_than_or_equal: 3389
+                    - path: resource.after.to_port
+                      greater_than_or_equal: 3389

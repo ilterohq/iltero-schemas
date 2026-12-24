@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import model_validator
 
-from iltero_schemas.assertions.paths import APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID, NO_DRIFT_AFTER_APPLY_ID
+from iltero_schemas.assertions.paths import APPLIED_PLAN_MATCHES_ID, NO_DRIFT_ID
 from iltero_schemas.canonical import change_digest
 from iltero_schemas.canonical.iac.plan import check_plan_digest_version
 from iltero_schemas.change_types.common.activity import Activity, no_requirement_places
@@ -304,9 +304,9 @@ def _expected_statuses(car: CAR) -> dict[str, str]:
             evaluated.artifact_digest,
             evaluated.artifact_digest_source,
         )
-        expected[APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID] = "pass" if same else "fail"
+        expected[APPLIED_PLAN_MATCHES_ID] = "pass" if same else "fail"
     if change.drift_check is not None:
-        expected[NO_DRIFT_AFTER_APPLY_ID] = "pass" if change.drift_check.differences_count == 0 else "fail"
+        expected[NO_DRIFT_ID] = "pass" if change.drift_check.differences_count == 0 else "fail"
     return expected
 
 
@@ -398,12 +398,12 @@ IAC_CHANGE = Activity(
     ),
     named_documents=named_scanner_documents,
     documents_a_stage_may_send=MappingProxyType({Stage.PLAN: frozenset(SCANNER_STAGE_DOCUMENTS)}),
-    carried_out_matches_checked=(APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID, Stage.POST_DEPLOY),
+    carried_out_matches_checked=(APPLIED_PLAN_MATCHES_ID, Stage.POST_DEPLOY),
     always_evaluated=MappingProxyType(
         {
             Stage.PRE_DEPLOY: PRE_DEPLOY_BUILT_INS,
-            Stage.POST_DEPLOY: frozenset({APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID}),
-            Stage.POST_VERIFY: frozenset({NO_DRIFT_AFTER_APPLY_ID}),
+            Stage.POST_DEPLOY: frozenset({APPLIED_PLAN_MATCHES_ID}),
+            Stage.POST_VERIFY: frozenset({NO_DRIFT_ID}),
         }
     ),
     expected_statuses=_expected_statuses,

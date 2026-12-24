@@ -19,7 +19,7 @@ from iltero_schemas.ast import (
     roots_read,
 )
 
-TESTS_RAN = "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN"
+AT_LEAST_ONE_RAN = "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN"
 
 
 def _starter(assertion_id: str) -> Assertion:
@@ -46,12 +46,12 @@ def test_no_expression_reads_no_path() -> None:
 
 
 def test_the_roots_an_assertion_reads_are_those_of_its_guard_and_of_its_condition() -> None:
-    assertion = replace(_starter(TESTS_RAN), when=_equals("source", "x"), assert_=_equals("tests", "y"))
+    assertion = replace(_starter(AT_LEAST_ONE_RAN), when=_equals("source", "x"), assert_=_equals("tests", "y"))
     assert roots_read(assertion) == {"source", "tests"}
 
 
 def test_item_is_not_a_root_an_assertion_reads() -> None:
     assertion = replace(
-        _starter(TESTS_RAN), when=None, assert_=Exists(Path(("tests", "reports")), _equals("item", "passed"))
+        _starter(AT_LEAST_ONE_RAN), when=None, assert_=Exists(Path(("tests", "reports")), _equals("item", "passed"))
     )
     assert roots_read(assertion) == {"tests"}

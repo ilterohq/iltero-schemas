@@ -36,7 +36,7 @@ def test_a_record_whose_events_name_only_assertions_its_activity_evaluates_lists
 
 def test_an_event_whose_assertion_names_a_stage_its_activity_has_no_check_at_is_listed_at_its_stage() -> None:
     expected = [(f"events.{i}.assertion.id", ASSERTION_NOT_EVALUATED_BY_THE_ACTIVITY) for i in EVENTS]
-    assert _problems("iac_record_that_evaluated_an_assertion_for_a_stage_its_activity_has_no_check_at") == expected
+    assert _problems("iac_record_that_checked_an_assertion_for_a_stage_its_activity_has_no_check_at") == expected
 
 
 def test_an_event_that_settles_a_postponed_check_is_asked_at_the_plan_stage_not_its_own() -> None:

@@ -5,12 +5,12 @@ from __future__ import annotations
 from typing import Any
 
 from iltero_schemas.assertions import (
-    APPLIED_PLAN_MATCHES_EVALUATED_PLAN,
-    APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-    BUILD_COMMIT_MATCHES_VERIFIED_COMMIT,
-    BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID,
-    NO_DRIFT_AFTER_APPLY,
-    NO_DRIFT_AFTER_APPLY_ID,
+    APPLIED_PLAN_MATCHES,
+    APPLIED_PLAN_MATCHES_ID,
+    BUILT_FROM_RUN_COMMIT,
+    BUILT_FROM_RUN_COMMIT_ID,
+    NO_DRIFT,
+    NO_DRIFT_ID,
     SHIPPED_DOCUMENTS,
 )
 from iltero_schemas.assertions.paths import BUILT_IN_IDS, NOT_DECIDED_BY_SCANNERS
@@ -22,30 +22,30 @@ from tests.conftest import ROOT
 
 
 def test_the_shipped_match_check_is_a_post_deploy_assertion_about_the_deployment() -> None:
-    assertion = parse(APPLIED_PLAN_MATCHES_EVALUATED_PLAN.read_text(encoding="utf-8"))
-    assert assertion.id == APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID
+    assertion = parse(APPLIED_PLAN_MATCHES.read_text(encoding="utf-8"))
+    assert assertion.id == APPLIED_PLAN_MATCHES_ID
     assert assertion.stages == (Stage.POST_DEPLOY,) and assertion.target.kind == TargetKind.DEPLOYMENT
 
 
 def test_the_shipped_drift_check_is_a_post_verify_assertion_about_the_deployment() -> None:
-    assertion = parse(NO_DRIFT_AFTER_APPLY.read_text(encoding="utf-8"))
-    assert assertion.id == NO_DRIFT_AFTER_APPLY_ID
+    assertion = parse(NO_DRIFT.read_text(encoding="utf-8"))
+    assert assertion.id == NO_DRIFT_ID
     assert assertion.stages == (Stage.POST_VERIFY,) and assertion.target.kind == TargetKind.DEPLOYMENT
 
 
 def test_the_shipped_build_match_check_compares_the_artifact_with_the_verified_commit() -> None:
-    assertion = parse(BUILD_COMMIT_MATCHES_VERIFIED_COMMIT.read_text(encoding="utf-8"))
-    assert assertion.id == BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID and assertion.change_type == "image_release"
+    assertion = parse(BUILT_FROM_RUN_COMMIT.read_text(encoding="utf-8"))
+    assert assertion.id == BUILT_FROM_RUN_COMMIT_ID and assertion.change_type == "image_release"
     assert assertion.stages == (Stage.PLAN,) and assertion.target.kind == TargetKind.ARTIFACT
-    assert "verified_source.commit" in BUILD_COMMIT_MATCHES_VERIFIED_COMMIT.read_text(encoding="utf-8")
+    assert "verified_source.commit" in BUILT_FROM_RUN_COMMIT.read_text(encoding="utf-8")
 
 
 def test_every_shipped_assertion_parses_and_the_three_a_runner_always_evaluates_are_among_them() -> None:
     ids = {parse(path.read_text(encoding="utf-8")).id for path in SHIPPED_DOCUMENTS.values()}
     assert {
-        APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-        NO_DRIFT_AFTER_APPLY_ID,
-        BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID,
+        APPLIED_PLAN_MATCHES_ID,
+        NO_DRIFT_ID,
+        BUILT_FROM_RUN_COMMIT_ID,
     } <= ids and len(ids) == len(SHIPPED_DOCUMENTS)
 
 

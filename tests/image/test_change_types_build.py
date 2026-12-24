@@ -11,10 +11,10 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.assertions import (
-    APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-    BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID,
+    APPLIED_PLAN_MATCHES_ID,
+    BUILT_FROM_RUN_COMMIT_ID,
     SHIPPED_ASSERTIONS,
-    SIGNED_PROVENANCE_MATCHES_RUN_ID,
+    SIGNED_FOR_RUN_ID,
 )
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.change_types import (
@@ -44,7 +44,7 @@ from tests.server_runs import (
 )
 
 # The build starter that checks every platform image was scanned.
-COVERAGE_ID = "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED"
+COVERAGE_ID = "ILT.IMAGE.ARTIFACT.VULNERABILITIES.ALL_PLATFORMS_SCANNED_AT_BUILD"
 
 
 def _record(name: str) -> dict[str, Any]:
@@ -103,13 +103,13 @@ def test_a_build_that_names_no_file_keeps_only_its_record() -> None:
 
 
 def test_each_activity_names_the_check_that_binds_its_evaluations() -> None:
-    assert IMAGE_BUILD.carried_out_matches_checked == (BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID, Stage.PLAN)
-    assert IAC_CHANGE.carried_out_matches_checked == (APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID, Stage.POST_DEPLOY)
+    assert IMAGE_BUILD.carried_out_matches_checked == (BUILT_FROM_RUN_COMMIT_ID, Stage.PLAN)
+    assert IAC_CHANGE.carried_out_matches_checked == (APPLIED_PLAN_MATCHES_ID, Stage.POST_DEPLOY)
     for activity in (IMAGE_BUILD, IAC_CHANGE):
         assert activity.carried_out_matches_checked is not None
         assertion_id, stage = activity.carried_out_matches_checked
         assert assertion_id in activity.always_evaluated[stage]
-    assert dict(IMAGE_BUILD.always_evaluated) == {Stage.PLAN: {BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID}}
+    assert dict(IMAGE_BUILD.always_evaluated) == {Stage.PLAN: {BUILT_FROM_RUN_COMMIT_ID}}
     assert IMAGE_BUILD.enforced_in_advisory_mode == frozenset()
 
 
@@ -165,7 +165,7 @@ def test_a_build_has_no_change_digest_and_nothing_to_approve() -> None:
 def test_a_local_build_is_undecided_until_a_server_verifies_its_commit() -> None:
     car = CAR.model_validate(BUILD)
     statuses = {event.assertion.id: event.evaluation.status for event in car.events_if_listed}
-    assert statuses["ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT"] == "unknown"
+    assert statuses["ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT"] == "unknown"
     assert car.verdict.value == "undecided" and car.all_expected_stages_reported
 
 
@@ -178,7 +178,7 @@ def test_a_build_that_names_no_vulnerability_scan_fails_its_coverage_check_and_l
     }
     assert outcomes == {
         COVERAGE_ID: ("fail", None),
-        "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH": ("unknown", "platform_image_not_scanned"),
+        "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD": ("unknown", "platform_image_not_scanned"),
     }
     assert car.verdict.value == "not_met"
 
@@ -187,13 +187,13 @@ def _with_provenance_event(status: str, reason: str | None) -> dict[str, Any]:
     """The local build record with its coverage check's event made the signed provenance check's, of ``status``."""
     record = copy.deepcopy(ATTESTED)
     (event,) = [event for event in record["events"] if event["assertion"]["id"] == COVERAGE_ID]
-    shipped = SHIPPED_ASSERTIONS[SIGNED_PROVENANCE_MATCHES_RUN_ID]
-    event["assertion"].update(id=SIGNED_PROVENANCE_MATCHES_RUN_ID, digest=shipped.digest)
+    shipped = SHIPPED_ASSERTIONS[SIGNED_FOR_RUN_ID]
+    event["assertion"].update(id=SIGNED_FOR_RUN_ID, digest=shipped.digest)
     event["provenance"]["compiled_digest"] = shipped.compiled_digest
     event["evaluation"].update(status=status, status_reason=reason)
     for coverage in (record["coverage"], record["stages"]["plan"]["coverage"]):
         counted = coverage["subjects_per_assertion"]
-        counted[f"{SIGNED_PROVENANCE_MATCHES_RUN_ID}@1.0.0"] = counted.pop(f"{COVERAGE_ID}@1.0.0")
+        counted[f"{SIGNED_FOR_RUN_ID}@1.0.0"] = counted.pop(f"{COVERAGE_ID}@1.0.0")
     return in_event_order(record)
 
 

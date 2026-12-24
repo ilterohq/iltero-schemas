@@ -25,7 +25,7 @@ from iltero_schemas.models.iac.report_results import plan_apply_match_result
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
-    from iltero_schemas.models.common.run_statement import ExceptionsApprovedByTheRunStarter
+    from iltero_schemas.models.common.run_settings_values import ExceptionsApprovedByTheRunStarter
 
 __all__ = ["SERVED_EXCEPTION_RELIED_ON", "exceptions_result", "record_results", "result"]
 

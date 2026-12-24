@@ -60,6 +60,7 @@ __all__ = [
     "LISTED_RUN_NOT_PACKAGED",
     "LISTED_STATEMENT_DIFFERS",
     "MONTH_NOT_CHECKED_REASONS",
+    "MONTH_NOT_ENDED_WHEN_ISSUED",
     "NOT_A_RUN_LIST",
     "NOT_ISSUED_AFTER_THE_RUN_LIST_IT_REPLACES",
     "NO_RUN_LIST_HELD",
@@ -75,6 +76,7 @@ __all__ = [
     "REPLACED_KEY_RETIRED_BEFORE_THE_PERIOD_ENDED",
     "RUN_LIST_DOES_NOT_HOLD",
     "RUN_LIST_FILE_REFUSED",
+    "RUN_LIST_ISSUED_AFTER_THE_PACKAGE",
     "RUN_LIST_LEFT_OUT_OF_PACKAGE",
     "RUN_LIST_NOTES",
     "RUN_LIST_NOT_HELD",
@@ -211,12 +213,14 @@ RUN_LIST_NOTES: Final = frozenset({STATEMENT_DECIDED_AFTER_THE_CUT})
 # How the runs of an audit package and the run lists a reader holds disagree: a run a run list lists as ended in the
 # package's period with a run statement is not in the package; a run in the package is not listed; a run list file of
 # the package is refused, or is not for the month its name gives; a run list the reader holds for a month of the period,
-# issued before the package, is not in it.
+# issued before the package, is not in it; a run list the reader holds for a month of the period says it was issued
+# after the package.
 LISTED_RUN_NOT_PACKAGED: Final = "listed_run_not_packaged"
 PACKAGED_RUN_NOT_LISTED: Final = "packaged_run_not_listed"
 RUN_LIST_FILE_REFUSED: Final = "run_list_file_refused"
 RUN_LIST_NOT_ITS_MONTH: Final = "run_list_not_its_month"
 RUN_LIST_LEFT_OUT_OF_PACKAGE: Final = "run_list_left_out_of_package"
+RUN_LIST_ISSUED_AFTER_THE_PACKAGE: Final = "run_list_issued_after_the_package"
 POPULATION_PROBLEMS: Final = frozenset(
     {
         LISTED_RUN_NOT_PACKAGED,
@@ -224,14 +228,19 @@ POPULATION_PROBLEMS: Final = frozenset(
         RUN_LIST_FILE_REFUSED,
         RUN_LIST_NOT_ITS_MONTH,
         RUN_LIST_LEFT_OUT_OF_PACKAGE,
+        RUN_LIST_ISSUED_AFTER_THE_PACKAGE,
     }
 )
 
 # Why a month of an audit package's period was not checked against a run list: the reader holds none for it, or the
-# month's run list names no runs because there were too many.
+# month's run list names no runs because there were too many. A month with no run list held that had not ended by the
+# time the package says it was issued gives ``month_not_ended_when_issued`` instead of ``no_run_list_held``, since no
+# run list for it can have existed. When more than one applies, the first of these in this order is given:
+# ``too_many_runs_to_list`` (a run list is held), ``month_not_ended_when_issued``, ``no_run_list_held``.
 NO_RUN_LIST_HELD: Final = "no_run_list_held"
 TOO_MANY_RUNS_TO_LIST: Final = "too_many_runs_to_list"
-MONTH_NOT_CHECKED_REASONS: Final = frozenset({NO_RUN_LIST_HELD, TOO_MANY_RUNS_TO_LIST})
+MONTH_NOT_ENDED_WHEN_ISSUED: Final = "month_not_ended_when_issued"
+MONTH_NOT_CHECKED_REASONS: Final = frozenset({NO_RUN_LIST_HELD, TOO_MANY_RUNS_TO_LIST, MONTH_NOT_ENDED_WHEN_ISSUED})
 
 
 @dataclass(frozen=True)

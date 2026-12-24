@@ -1,0 +1,27 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IMAGE.ARTIFACT.VULNERABILITIES.ALL_PLATFORMS_SCANNED_AT_BUILD
+  version: "1.0.0"
+  title: >-
+    Every platform version of the built image has a vulnerability scan from the scanners the build requires
+  description: >-
+    A multi-platform image holds one platform version per CPU architecture, such as amd64 and arm64. This fails when
+    the scan of any platform version, from the scanners the build requires, was not read. Where one of several
+    scanners may stand in for the others, one read is enough. It does not show that the scans found nothing:
+    ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD reads what they found.
+  remediation: >-
+    Scan every platform version of the built image with each scanner the build requires, and keep each scan's report
+    with the build.
+spec:
+  change_type: image_release
+  stage: plan
+  target:
+    kind: artifact
+  assert:
+    not:
+      exists:
+        in: vulnerability_findings
+        where:
+          path: item.scan_read
+          equal: false

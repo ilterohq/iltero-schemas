@@ -213,10 +213,10 @@
     "name": "image_build_with_an_event_of_another_activity",
     "vector": "image/local_run_build.json",
     "set": {
-      "/events/0/evaluation/activity": "iac_change",
-      "/events/0/provenance/served_by": null,
-      "/evidence_refs/0/digest": "sha256:e6be666d7ce1fd0233867fda7ecd05c969a6a9c100ea19df0f5459d8132e22cc",
-      "/evidence_refs/0/size_bytes": 6576,
+      "/events/1/evaluation/activity": "iac_change",
+      "/events/1/provenance/served_by": null,
+      "/evidence_refs/3/digest": "sha256:e6be666d7ce1fd0233867fda7ecd05c969a6a9c100ea19df0f5459d8132e22cc",
+      "/evidence_refs/3/size_bytes": 6576,
       "/stages/plan/events": {
         "path": "units/api/plan/events.json",
         "digest": "sha256:e6be666d7ce1fd0233867fda7ecd05c969a6a9c100ea19df0f5459d8132e22cc",
@@ -230,14 +230,14 @@
     "name": "image_build_with_an_event_naming_a_plan",
     "vector": "image/local_run_build.json",
     "set": {
-      "/events/0/provenance/checked_content": {
+      "/events/1/provenance/checked_content": {
         "kind": "plan",
         "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
         "digest_version": "redacted-1",
         "tool": "terraform"
       },
-      "/evidence_refs/0/digest": "sha256:925f1792df169a9feb94c3c9668472947de60612b8fc83b1d5b333fb7e925de6",
-      "/evidence_refs/0/size_bytes": 6576,
+      "/evidence_refs/3/digest": "sha256:925f1792df169a9feb94c3c9668472947de60612b8fc83b1d5b333fb7e925de6",
+      "/evidence_refs/3/size_bytes": 6576,
       "/stages/plan/events": {
         "path": "units/api/plan/events.json",
         "digest": "sha256:925f1792df169a9feb94c3c9668472947de60612b8fc83b1d5b333fb7e925de6",
@@ -251,12 +251,12 @@
     "name": "image_build_with_an_event_of_another_image",
     "vector": "image/local_run_build.json",
     "set": {
-      "/events/0/provenance/checked_content": {
+      "/events/1/provenance/checked_content": {
         "kind": "container_image",
         "repository": "ghcr.io/acme/api",
         "digest": "sha256:2b6eef8cba36a744a903bbceaac9f97f85bc4d2a00e5ff7243c2f0441e5fc1d7"
       },
-      "/evidence_refs/0/digest": "sha256:ce5b19c7bf8b739dd1b67b581b60487ba1e4ccff5930a5cb1c16f937d8dd0dc7",
+      "/evidence_refs/3/digest": "sha256:ce5b19c7bf8b739dd1b67b581b60487ba1e4ccff5930a5cb1c16f937d8dd0dc7",
       "/stages/plan/events": {
         "path": "units/api/plan/events.json",
         "digest": "sha256:ce5b19c7bf8b739dd1b67b581b60487ba1e4ccff5930a5cb1c16f937d8dd0dc7",
@@ -297,9 +297,9 @@
     "name": "image_build_event_without_its_served_by",
     "vector": "image/local_run_build.json",
     "set": {
-      "/events/0/provenance/served_by": null,
-      "/evidence_refs/0/digest": "sha256:d3162dc005cd8052928cea20e12cb761ec9379ac477a7c51a07f353ad72b2ed9",
-      "/evidence_refs/0/size_bytes": 6577,
+      "/events/1/provenance/served_by": null,
+      "/evidence_refs/3/digest": "sha256:d3162dc005cd8052928cea20e12cb761ec9379ac477a7c51a07f353ad72b2ed9",
+      "/evidence_refs/3/size_bytes": 6577,
       "/stages/plan/events": {
         "path": "units/api/plan/events.json",
         "digest": "sha256:d3162dc005cd8052928cea20e12cb761ec9379ac477a7c51a07f353ad72b2ed9",
@@ -465,30 +465,30 @@
     "vector": "image/local_run_build_with_a_build_commit.json",
     "set": {
       "/coverage/subjects_per_assertion": {
-        "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN@1.0.0": 1,
+        "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN@1.0.0": 1,
         "ACME.IMAGE.ARTIFACT.SOURCE.COMMIT@1.0.0": 1
       },
-      "/events/1/assertion/id": "ACME.IMAGE.ARTIFACT.SOURCE.COMMIT",
-      "/events/1/provenance/assertion_source": "local",
-      "/evidence_refs/10/digest": "sha256:d3377249d9f47696ef8df6c8b0f9db694bb406dc009355326b0bbbc936b25abe",
-      "/evidence_refs/10/size_bytes": 4459,
+      "/events/0/assertion/id": "ACME.IMAGE.ARTIFACT.SOURCE.COMMIT",
+      "/events/0/provenance/assertion_source": "local",
+      "/evidence_refs/10/digest": "sha256:ab21d1be69469b4960129dec8b691bee14bdfec5d441ff6a43994d58976829d4",
+      "/evidence_refs/10/size_bytes": 4465,
       "/stages/plan/coverage/subjects_per_assertion": {
-        "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN@1.0.0": 1,
+        "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN@1.0.0": 1,
         "ACME.IMAGE.ARTIFACT.SOURCE.COMMIT@1.0.0": 1
       },
-      "/stages/plan/events/digest": "sha256:d3377249d9f47696ef8df6c8b0f9db694bb406dc009355326b0bbbc936b25abe"
+      "/stages/plan/events/digest": "sha256:ab21d1be69469b4960129dec8b691bee14bdfec5d441ff6a43994d58976829d4"
     },
     "remove": [],
-    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is evaluated once, at the plan stage, once it has reported"
+    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT is evaluated once, at the plan stage, once it has reported"
   },
   {
     "name": "image_build_naming_another_match_check",
     "vector": "image/local_run_build_with_a_build_commit.json",
     "set": {
-      "/events/1/assertion/digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
+      "/events/0/assertion/digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555"
     },
     "remove": [],
-    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is a built-in assertion: it names the document this package ships"
+    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT is a built-in assertion: it names the document this package ships"
   },
   {
     "name": "image_build_of_a_local_run_claiming_its_commit_was_verified",
@@ -498,20 +498,20 @@
       "/coverage/evaluator_status_counts/opa/unknown": 0,
       "/coverage/status_counts/pass": 2,
       "/coverage/status_counts/unknown": 0,
-      "/events/1/evaluation/status": "pass",
-      "/events/1/evaluation/status_reason": null,
-      "/evidence_refs/10/digest": "sha256:28d55708eb7beb63e803e92105a12a00ad4f3aac1fd463c11985590a78e7e6c2",
-      "/evidence_refs/10/size_bytes": 4472,
+      "/events/0/evaluation/status": "pass",
+      "/events/0/evaluation/status_reason": null,
+      "/evidence_refs/10/digest": "sha256:7536fe8cdd6213211c602815be257a6338a4ea2eaa2c95695a0ee5eba8162d0c",
+      "/evidence_refs/10/size_bytes": 4463,
       "/stages/plan/coverage/evaluator_status_counts/opa/pass": 2,
       "/stages/plan/coverage/evaluator_status_counts/opa/unknown": 0,
       "/stages/plan/coverage/status_counts/pass": 2,
       "/stages/plan/coverage/status_counts/unknown": 0,
-      "/stages/plan/events/digest": "sha256:28d55708eb7beb63e803e92105a12a00ad4f3aac1fd463c11985590a78e7e6c2",
+      "/stages/plan/events/digest": "sha256:7536fe8cdd6213211c602815be257a6338a4ea2eaa2c95695a0ee5eba8162d0c",
       "/stages/plan/verdict/value": "met",
       "/verdict/value": "met"
     },
     "remove": [],
-    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is unknown with reason not_supplied_by_the_server, never pass or fail, on a run the tool opened: only the server verifies the commit"
+    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT is unknown with reason not_supplied_by_the_server, never pass or fail, on a run the tool opened: only the server verifies the commit"
   },
   {
     "name": "image_build_of_a_local_run_whose_commit_check_failed",
@@ -521,32 +521,32 @@
       "/coverage/evaluator_status_counts/opa/unknown": 0,
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/unknown": 0,
-      "/events/1/evaluation/status": "fail",
-      "/events/1/evaluation/status_reason": null,
-      "/evidence_refs/10/digest": "sha256:6220010db4a8f150721c7ca78f4c2537dee5a5845fece82a7ec54c5b7a2bb173",
-      "/evidence_refs/10/size_bytes": 4472,
+      "/events/0/evaluation/status": "fail",
+      "/events/0/evaluation/status_reason": null,
+      "/evidence_refs/10/digest": "sha256:42146baa1a0487f30ff5cce7c29de6fd78beb6ef570bb39bec77821f3d73daf0",
+      "/evidence_refs/10/size_bytes": 4463,
       "/stages/plan/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/plan/coverage/evaluator_status_counts/opa/unknown": 0,
       "/stages/plan/coverage/status_counts/fail": 1,
       "/stages/plan/coverage/status_counts/unknown": 0,
-      "/stages/plan/events/digest": "sha256:6220010db4a8f150721c7ca78f4c2537dee5a5845fece82a7ec54c5b7a2bb173",
+      "/stages/plan/events/digest": "sha256:42146baa1a0487f30ff5cce7c29de6fd78beb6ef570bb39bec77821f3d73daf0",
       "/stages/plan/verdict/value": "not_met",
       "/verdict/value": "not_met"
     },
     "remove": [],
-    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is unknown with reason not_supplied_by_the_server, never pass or fail, on a run the tool opened: only the server verifies the commit"
+    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT is unknown with reason not_supplied_by_the_server, never pass or fail, on a run the tool opened: only the server verifies the commit"
   },
   {
     "name": "image_build_of_a_local_run_whose_commit_check_is_unknown_for_another_reason",
     "vector": "image/local_run_build_with_a_build_commit.json",
     "set": {
-      "/events/1/evaluation/status_reason": "path_missing",
-      "/evidence_refs/10/digest": "sha256:fe4898318ee3a42d09be136e74c930a581d40eab7159b97053b18c124bafd36e",
-      "/evidence_refs/10/size_bytes": 4485,
-      "/stages/plan/events/digest": "sha256:fe4898318ee3a42d09be136e74c930a581d40eab7159b97053b18c124bafd36e"
+      "/events/0/evaluation/status_reason": "path_missing",
+      "/evidence_refs/10/digest": "sha256:11b1d24aa6ac7be5b562d59aa73f0ea9e263693441cfd724db375fa7194d9549",
+      "/evidence_refs/10/size_bytes": 4476,
+      "/stages/plan/events/digest": "sha256:11b1d24aa6ac7be5b562d59aa73f0ea9e263693441cfd724db375fa7194d9549"
     },
     "remove": [],
-    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is unknown with reason not_supplied_by_the_server, never pass or fail, on a run the tool opened: only the server verifies the commit"
+    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT is unknown with reason not_supplied_by_the_server, never pass or fail, on a run the tool opened: only the server verifies the commit"
   },
   {
     "name": "image_build_whose_match_check_did_not_apply",
@@ -556,26 +556,26 @@
       "/coverage/evaluator_status_counts/opa/unknown": 0,
       "/coverage/status_counts/not_applicable": 1,
       "/coverage/status_counts/unknown": 0,
-      "/events/1/evaluation/status": "not_applicable",
-      "/events/1/evaluation/status_reason": "when_guard_excluded",
-      "/evidence_refs/10/digest": "sha256:f459feb4baa1db5780db42b2563239d98a742a536e0982a5602f32b265ce7b4a",
-      "/evidence_refs/10/size_bytes": 4499,
+      "/events/0/evaluation/status": "not_applicable",
+      "/events/0/evaluation/status_reason": "when_guard_excluded",
+      "/evidence_refs/10/digest": "sha256:ac38684bb48948b3f6c92a8d77f00bc2448d2bc72192d0323bf43424aa649985",
+      "/evidence_refs/10/size_bytes": 4490,
       "/stages/plan/coverage/evaluator_status_counts/opa/not_applicable": 1,
       "/stages/plan/coverage/evaluator_status_counts/opa/unknown": 0,
       "/stages/plan/coverage/status_counts/not_applicable": 1,
       "/stages/plan/coverage/status_counts/unknown": 0,
-      "/stages/plan/events/digest": "sha256:f459feb4baa1db5780db42b2563239d98a742a536e0982a5602f32b265ce7b4a",
+      "/stages/plan/events/digest": "sha256:ac38684bb48948b3f6c92a8d77f00bc2448d2bc72192d0323bf43424aa649985",
       "/stages/plan/verdict/value": "met",
       "/verdict/value": "met"
     },
     "remove": [],
-    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT always applies to the plan stage's one subject"
+    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT always applies to the plan stage's one subject"
   },
   {
     "name": "image_report_with_a_source_that_is_not_a_digest",
     "vector": "image/local_run_build.json",
     "set": {
-      "/evidence_refs/3/source": {
+      "/evidence_refs/0/source": {
         "digest": "not-a-digest",
         "name": "junit.xml"
       }
@@ -605,11 +605,11 @@
     "name": "image_build_of_a_local_run_claiming_values_from_the_server",
     "vector": "image/local_run_build_with_a_build_commit.json",
     "set": {
-      "/events/0/provenance/served_by": "server",
       "/events/1/provenance/served_by": "server",
-      "/evidence_refs/10/digest": "sha256:85efb68bb276c6560b2cd7deaf615ba6e092d0720e444e8582abf7d7836b681c",
-      "/evidence_refs/10/size_bytes": 4503,
-      "/stages/plan/events/digest": "sha256:85efb68bb276c6560b2cd7deaf615ba6e092d0720e444e8582abf7d7836b681c"
+      "/events/0/provenance/served_by": "server",
+      "/evidence_refs/10/digest": "sha256:cb276518e646ab42d4c7da18c19d1b4ec2a9cb74f1385fc01c13ab44363563aa",
+      "/evidence_refs/10/size_bytes": 4494,
+      "/stages/plan/events/digest": "sha256:cb276518e646ab42d4c7da18c19d1b4ec2a9cb74f1385fc01c13ab44363563aa"
     },
     "remove": [],
     "message": "every evaluation of a build whose run was opened by local names served_by none"
@@ -643,9 +643,9 @@
       "/change/image/tag_resolution": null,
       "/change/index_evidence_ref": null,
       "/change/platform_digests": [],
-      "/events/0/provenance/input_digest": "sha256:de038c49c17f35d9158f749e113b43d541aa5369bb9d7dde7253146454c08960",
-      "/events/1/provenance/input_digest": "sha256:975a3c2f6136c104b5039747192077c413dc800fc0709af98cf4c8900f31f38e",
-      "/stages/plan/events/digest": "sha256:4d5ad32a40c7bc1959ff5be032a527c5498a2845e57e144191dc0c21c7429ae4",
+      "/events/1/provenance/input_digest": "sha256:de038c49c17f35d9158f749e113b43d541aa5369bb9d7dde7253146454c08960",
+      "/events/0/provenance/input_digest": "sha256:975a3c2f6136c104b5039747192077c413dc800fc0709af98cf4c8900f31f38e",
+      "/stages/plan/events/digest": "sha256:859d215d1a953e2890321dad308edecb41bed1e61e7e79c0c9e7f6276285437f",
       "/stages/plan/redaction/input/digest": "sha256:2a021d984a97b9dff50d7bfdd0ca1f5e6c1e6a92c78496b998d9f69373877c1e",
       "/evidence_refs/8/digest": "sha256:975a3c2f6136c104b5039747192077c413dc800fc0709af98cf4c8900f31f38e",
       "/evidence_refs/8/path": "units/api/plan/contexts/sha256-975a3c2f6136c104b5039747192077c413dc800fc0709af98cf4c8900f31f38e",
@@ -655,7 +655,7 @@
       "/evidence_refs/9/path": "units/api/plan/contexts/sha256-de038c49c17f35d9158f749e113b43d541aa5369bb9d7dde7253146454c08960",
       "/evidence_refs/9/ref_id": "sha256-de038c49c17f35d9158f749e113b43d541aa5369bb9d7dde7253146454c08960",
       "/evidence_refs/9/size_bytes": 1840,
-      "/evidence_refs/10/digest": "sha256:4d5ad32a40c7bc1959ff5be032a527c5498a2845e57e144191dc0c21c7429ae4",
+      "/evidence_refs/10/digest": "sha256:859d215d1a953e2890321dad308edecb41bed1e61e7e79c0c9e7f6276285437f",
       "/evidence_refs/14/digest": "sha256:2a021d984a97b9dff50d7bfdd0ca1f5e6c1e6a92c78496b998d9f69373877c1e",
       "/evidence_refs/14/path": "units/api/plan/sha256-2a021d984a97b9dff50d7bfdd0ca1f5e6c1e6a92c78496b998d9f69373877c1e",
       "/evidence_refs/14/ref_id": "sha256-2a021d984a97b9dff50d7bfdd0ca1f5e6c1e6a92c78496b998d9f69373877c1e",
@@ -726,7 +726,7 @@
       "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:9da955a318f934012c75336777c65f2ea46c6b2c7ed9f3e0de8a7a1154c81f59"
     },
     "remove": [],
-    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is unknown with reason not_reported_by_tool, never pass or fail, when the build names no commit"
+    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT is unknown with reason not_reported_by_tool, never pass or fail, when the build names no commit"
   },
   {
     "name": "image_deploy_of_a_local_run_naming_a_build",
@@ -1221,7 +1221,7 @@
       "/events/0/evaluation/activity": "image_build",
       "/stages/pre_deploy/events/digest": "sha256:50dab36505aca50ed66527b92341e5e69320e87084ab08d67a542858167bae8b",
       "/evidence_refs/29/digest": "sha256:50dab36505aca50ed66527b92341e5e69320e87084ab08d67a542858167bae8b",
-      "/evidence_refs/29/size_bytes": 7980
+      "/evidence_refs/29/size_bytes": 7955
     },
     "remove": [],
     "message": "stage 'pre_deploy' is not valid for target kind 'change' in an image_build input"
@@ -1275,18 +1275,18 @@
     "vector": "image/local_run_deploy_rolled_out.json",
     "set": {
       "/events/3/assertion": {
-        "id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+        "id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES",
         "version": "1.0.0",
-        "digest": "sha256:8b64926a0522d9f0b25d085056c85dd56c6222a67194f52e072228a8cad1152a"
+        "digest": "sha256:a5a613b9d4e79304705d2c7ca85a226b3943ab4b15b295271828a0a8f3246504"
       },
-      "/events/3/provenance/compiled_digest": "sha256:67a7fb2d0e2b9011c6b09580013b4e7f4eb8a55abd038e587d663f7b27d2a05f",
-      "/events/3/provenance/assertion_source_digest": "sha256:d3a7802bf6a7b97e55e8da557e949a5224c12cbfc98428a50f4c1d6f4185993f",
+      "/events/3/provenance/compiled_digest": "sha256:364d36865331ddedd2c8b81ea3400f60557eb9409b29d738132bc5e920027123",
+      "/events/3/provenance/assertion_source_digest": "sha256:3af51ed8581b2a0cd2c66829551896bd81a0e07a53a1c461f43c4bd286e038d0",
       "/stages/post_deploy/events/digest": "sha256:9e9834d2cd9bb18d142d27fdff6ef733ed37a6b85f0be9f0c44bd50ec944e69b",
       "/evidence_refs/5/digest": "sha256:9e9834d2cd9bb18d142d27fdff6ef733ed37a6b85f0be9f0c44bd50ec944e69b",
-      "/evidence_refs/5/size_bytes": 2649
+      "/evidence_refs/5/size_bytes": 2634
     },
     "remove": [],
-    "message": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN is a built-in assertion of another activity, not of image_deploy"
+    "message": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES is a built-in assertion of another activity, not of image_deploy"
   },
   {
     "name": "image_deploy_with_a_tag_whose_metadata_file_is_not_kept",
@@ -1307,16 +1307,16 @@
     "set": {
       "/events/4/assertion/id": "ACME.IMAGE.DEPLOYMENT.DRIFT.RUNNING",
       "/events/4/provenance/assertion_source": "local",
-      "/evidence_refs/4/digest": "sha256:27b42aec60dfc6f08d34e5000a84d64eba8e8f6d0b264bb23c5ad1df1b734ef6",
-      "/evidence_refs/4/size_bytes": 1892,
+      "/evidence_refs/4/digest": "sha256:555d44d9fc7a26301db08c0d48b38a3b87c710c51e767ee269bee5fd9d53ff16",
+      "/evidence_refs/4/size_bytes": 1878,
       "/stages/post_verify/events": {
         "path": "units/api/post_verify/events.json",
-        "digest": "sha256:27b42aec60dfc6f08d34e5000a84d64eba8e8f6d0b264bb23c5ad1df1b734ef6",
+        "digest": "sha256:555d44d9fc7a26301db08c0d48b38a3b87c710c51e767ee269bee5fd9d53ff16",
         "count": 1
       }
     },
     "remove": [],
-    "message": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE is evaluated once, at the post_verify stage, once it has reported"
+    "message": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES is evaluated once, at the post_verify stage, once it has reported"
   },
   {
     "name": "image_deploy_listing_the_state_not_read",
@@ -1364,10 +1364,10 @@
       },
       "/stages/pre_deploy/events/digest": "sha256:abb26c1f974cbc3e024d65b847512a7a35c2a4e4d9cc661c67d398068854553e",
       "/evidence_refs/29/digest": "sha256:abb26c1f974cbc3e024d65b847512a7a35c2a4e4d9cc661c67d398068854553e",
-      "/evidence_refs/29/size_bytes": 7954
+      "/evidence_refs/29/size_bytes": 7929
     },
     "remove": [],
-    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is unknown with reason not_supplied_by_the_server on a run the tool opened: only the server accepts a build or an external image for the environment"
+    "message": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN is unknown with reason not_supplied_by_the_server on a run the tool opened: only the server accepts a build or an external image for the environment"
   },
   {
     "name": "image_deploy_of_a_local_run_whose_build_check_is_unknown_for_another_reason",
@@ -1376,10 +1376,10 @@
       "/events/1/evaluation/status_reason": "path_missing",
       "/stages/pre_deploy/events/digest": "sha256:cafb38623110bdf8d90ec8c64e0ef79cbe2f575520b24ff4fa69dd3906c5bb1b",
       "/evidence_refs/29/digest": "sha256:cafb38623110bdf8d90ec8c64e0ef79cbe2f575520b24ff4fa69dd3906c5bb1b",
-      "/evidence_refs/29/size_bytes": 7967
+      "/evidence_refs/29/size_bytes": 7942
     },
     "remove": [],
-    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is unknown with reason not_supplied_by_the_server on a run the tool opened: only the server accepts a build or an external image for the environment"
+    "message": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN is unknown with reason not_supplied_by_the_server on a run the tool opened: only the server accepts a build or an external image for the environment"
   },
   {
     "name": "image_deploy_whose_build_check_did_not_run_for_want_of_its_subject",
@@ -1419,7 +1419,7 @@
       "/evidence_refs/29/digest": "sha256:88354be0f4adc543603845a95b47669f10962e93c86daa89ed66de9da0a0f8e4"
     },
     "remove": [],
-    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is not_evaluated only for a fault of the evaluator, never for want of the change or its reply"
+    "message": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN is not_evaluated only for a fault of the evaluator, never for want of the change or its reply"
   },
   {
     "name": "image_deploy_whose_build_check_did_not_apply",
@@ -1453,10 +1453,10 @@
         }
       },
       "/evidence_refs/29/digest": "sha256:28ebbed2a314fd4cebf6c924e7540daaa3db1bf7d9857d610357d819989f1e32",
-      "/evidence_refs/29/size_bytes": 7981
+      "/evidence_refs/29/size_bytes": 7956
     },
     "remove": [],
-    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT always applies to the pre_deploy stage's one subject"
+    "message": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN always applies to the pre_deploy stage's one subject"
   },
   {
     "name": "image_deploy_of_a_local_run_whose_build_check_failed",
@@ -1490,10 +1490,10 @@
       },
       "/stages/pre_deploy/events/digest": "sha256:2734b0cfdb564fc4a948f11628a49f6bfcbe323c0bc5419d2211d6d05b4977d6",
       "/evidence_refs/29/digest": "sha256:2734b0cfdb564fc4a948f11628a49f6bfcbe323c0bc5419d2211d6d05b4977d6",
-      "/evidence_refs/29/size_bytes": 7954
+      "/evidence_refs/29/size_bytes": 7929
     },
     "remove": [],
-    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is unknown with reason not_supplied_by_the_server on a run the tool opened: only the server accepts a build or an external image for the environment"
+    "message": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN is unknown with reason not_supplied_by_the_server on a run the tool opened: only the server accepts a build or an external image for the environment"
   },
   {
     "name": "image_deploy_whose_build_check_errored_reading_a_scanner_report",
@@ -1551,10 +1551,10 @@
       },
       "/stages/pre_deploy/events/digest": "sha256:3f754bbca8547aacef2055ceaae57f0bb78756f713c33e9d9a9aff504dd68587",
       "/evidence_refs/29/digest": "sha256:3f754bbca8547aacef2055ceaae57f0bb78756f713c33e9d9a9aff504dd68587",
-      "/evidence_refs/29/size_bytes": 7974
+      "/evidence_refs/29/size_bytes": 7949
     },
     "remove": [],
-    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is error only for a fault of the evaluator, never for want of the change or its reply"
+    "message": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN is error only for a fault of the evaluator, never for want of the change or its reply"
   },
   {
     "name": "image_deploy_without_its_build_check",
@@ -1582,12 +1582,12 @@
         }
       },
       "/evidence_refs/29/digest": "sha256:5c16681c16b0ee6e9616c65f894151d235c735f2bc92da891eb33463dd875a4f",
-      "/evidence_refs/29/size_bytes": 5511
+      "/evidence_refs/29/size_bytes": 5494
     },
     "remove": [
       "/events/1"
     ],
-    "message": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT is evaluated once, at the pre_deploy stage, once it has reported"
+    "message": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN is evaluated once, at the pre_deploy stage, once it has reported"
   },
   {
     "name": "image_record_of_a_local_run_whose_commit_review_check_passed",
@@ -1595,13 +1595,13 @@
     "set": {
       "/events/0/assertion/id": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
       "/stages/pre_deploy/coverage/subjects_per_assertion": {
-        "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT@1.0.0": 1,
+        "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN@1.0.0": 1,
         "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0": 1,
-        "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT@1.0.0": 1
+        "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED@1.0.0": 1
       },
       "/events/0/evaluation/status": "pass",
       "/events/0/evaluation/status_reason": null,
-      "/events/0/assertion/digest": "sha256:dd7cc3120203e76fafda23c7a04a6391efc746048fda00ac0b99056f54506cbb",
+      "/events/0/assertion/digest": "sha256:20b22a7df414ae217ab2a04997eff2dfca143a38e3ddd2102c05b90975889bde",
       "/events/0/provenance/assertion_source_digest": "sha256:bdc96950d9cea64db15da8738a8f88a804171e90f81dbd2d96eb437a8d69fbf7",
       "/events/0/provenance/compiled_digest": "sha256:17aa112f2a388220c558168f0bea6ef65e8d5664e71240ec2a5c19c5c203f9cb",
       "/stages/pre_deploy/coverage/evaluator_status_counts": {
@@ -1627,7 +1627,7 @@
       "/events/0/provenance/assertion_source": "contract_starter",
       "/stages/pre_deploy/events/digest": "sha256:7f77e4886faba0109523f924c8921dde3ef0388cf22b514fa289aab7d433a7da",
       "/evidence_refs/29/digest": "sha256:7f77e4886faba0109523f924c8921dde3ef0388cf22b514fa289aab7d433a7da",
-      "/evidence_refs/29/size_bytes": 7959
+      "/evidence_refs/29/size_bytes": 7934
     },
     "remove": [],
     "message": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED is unknown with reason not_supplied_by_the_server, never pass, fail or not_applicable, on a run the tool opened"
@@ -1638,13 +1638,13 @@
     "set": {
       "/events/0/assertion/id": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
       "/stages/pre_deploy/coverage/subjects_per_assertion": {
-        "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT@1.0.0": 1,
+        "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN@1.0.0": 1,
         "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0": 1,
-        "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT@1.0.0": 1
+        "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED@1.0.0": 1
       },
       "/events/0/evaluation/status": "fail",
       "/events/0/evaluation/status_reason": null,
-      "/events/0/assertion/digest": "sha256:dd7cc3120203e76fafda23c7a04a6391efc746048fda00ac0b99056f54506cbb",
+      "/events/0/assertion/digest": "sha256:20b22a7df414ae217ab2a04997eff2dfca143a38e3ddd2102c05b90975889bde",
       "/events/0/provenance/assertion_source_digest": "sha256:bdc96950d9cea64db15da8738a8f88a804171e90f81dbd2d96eb437a8d69fbf7",
       "/events/0/provenance/compiled_digest": "sha256:17aa112f2a388220c558168f0bea6ef65e8d5664e71240ec2a5c19c5c203f9cb",
       "/stages/pre_deploy/coverage/evaluator_status_counts": {
@@ -1670,7 +1670,7 @@
       "/events/0/provenance/assertion_source": "contract_starter",
       "/stages/pre_deploy/events/digest": "sha256:cfbf2872e2fe7459248406c5d760f0bd81438af22c18b25cd04177d7993e655a",
       "/evidence_refs/29/digest": "sha256:cfbf2872e2fe7459248406c5d760f0bd81438af22c18b25cd04177d7993e655a",
-      "/evidence_refs/29/size_bytes": 7959
+      "/evidence_refs/29/size_bytes": 7934
     },
     "remove": [],
     "message": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED is unknown with reason not_supplied_by_the_server, never pass, fail or not_applicable, on a run the tool opened"
@@ -1784,22 +1784,22 @@
       "/coverage/evaluator_status_counts/opa/unknown": 3,
       "/coverage/status_counts/pass": 5,
       "/coverage/status_counts/unknown": 3,
-      "/events/1/evaluation/observations/predicates/0/actual": null,
-      "/events/1/evaluation/observations/predicates/0/status": "unknown",
-      "/events/1/evaluation/observations/unknown": {
+      "/events/2/evaluation/observations/predicates/0/actual": null,
+      "/events/2/evaluation/observations/predicates/0/status": "unknown",
+      "/events/2/evaluation/observations/unknown": {
         "path": "commit_review.outcome",
         "reason": "not_supplied_by_the_server"
       },
-      "/events/1/evaluation/policy_reason": "commit_review.outcome: not_supplied_by_the_server",
-      "/events/1/evaluation/status": "unknown",
-      "/events/1/evaluation/status_reason": "not_supplied_by_the_server",
-      "/evidence_refs/48/digest": "sha256:866fbd85808c7209829e06b4a9da18800ffd97f90b7198ea0748f240afc90ea8",
-      "/evidence_refs/48/size_bytes": 17600,
+      "/events/2/evaluation/policy_reason": "commit_review.outcome: not_supplied_by_the_server",
+      "/events/2/evaluation/status": "unknown",
+      "/events/2/evaluation/status_reason": "not_supplied_by_the_server",
+      "/evidence_refs/48/digest": "sha256:a7ec5a2821a4806afe6be621d75be5c87222d675965c898147f7528ca2eb1324",
+      "/evidence_refs/48/size_bytes": 17547,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 3,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 3,
       "/stages/pre_deploy/coverage/status_counts/pass": 3,
       "/stages/pre_deploy/coverage/status_counts/unknown": 3,
-      "/stages/pre_deploy/events/digest": "sha256:866fbd85808c7209829e06b4a9da18800ffd97f90b7198ea0748f240afc90ea8"
+      "/stages/pre_deploy/events/digest": "sha256:a7ec5a2821a4806afe6be621d75be5c87222d675965c898147f7528ca2eb1324"
     },
     "remove": [],
     "message": "the pre_deploy stage keeps the unknown marker when its ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED check could not read a commit review"
@@ -1808,10 +1808,10 @@
     "name": "image_deploy_record_whose_commit_review_check_passed_without_values_from_the_server",
     "vector": "image/tracked_run_deploy_rolled_out.json",
     "set": {
-      "/events/1/provenance/served_by": "none",
-      "/evidence_refs/48/digest": "sha256:6ed08140432fd43932176a0c1c3af242c2c51a9111c4d8fc2b3c68bd0c4289de",
-      "/evidence_refs/48/size_bytes": 17471,
-      "/stages/pre_deploy/events/digest": "sha256:6ed08140432fd43932176a0c1c3af242c2c51a9111c4d8fc2b3c68bd0c4289de"
+      "/events/2/provenance/served_by": "none",
+      "/evidence_refs/48/digest": "sha256:0bb0d50cca2fdb88f523e8fe64e16c87e709ea0285eeedbd90239bdeb9f0558e",
+      "/evidence_refs/48/size_bytes": 17418,
+      "/stages/pre_deploy/events/digest": "sha256:0bb0d50cca2fdb88f523e8fe64e16c87e709ea0285eeedbd90239bdeb9f0558e"
     },
     "remove": [],
     "message": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED passes or fails only on values read from the server"
@@ -1830,20 +1830,26 @@
     "vector": "image/tracked_run_deploy_rolled_out.json",
     "set": {
       "/coverage/assertions_evaluated": 8,
-      "/coverage/assertions_required/required_assertion_digest": "sha256:b87b04b4ad3270323a9309305f6153f442333d79fb5c6be2c5c972df56a25adf",
+      "/coverage/assertions_required/required_assertion_digest": "sha256:4a3f82053c26fe964f36a207fe5c8ef353505556ef101fab65165fa01ad3dc9b",
       "/coverage/assertions_required/value": 8,
       "/coverage/evaluations": 8,
       "/coverage/evaluator_status_counts/opa/pass": 5,
       "/coverage/status_counts/pass": 5,
       "/stages/pre_deploy/assertions/count": 6,
       "/stages/pre_deploy/coverage/assertions_evaluated": 6,
-      "/stages/pre_deploy/coverage/assertions_required/required_assertion_digest": "sha256:40300a042cb2e15821fd1f973b09775ec233a2e52604afbe1da4d18d32408213",
+      "/stages/pre_deploy/coverage/assertions_required/required_assertion_digest": "sha256:dcfff1166f8b89b68e48d3835ce79fdcfbed1e0bcc058ea0fa7373683d623671",
       "/stages/pre_deploy/coverage/assertions_required/value": 6,
       "/stages/pre_deploy/coverage/evaluations": 6,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 3,
       "/stages/pre_deploy/coverage/status_counts/pass": 3,
       "/stages/pre_deploy/events/count": 6,
-      "/stages/pre_deploy/events/digest": "sha256:6039ce743afca7f78021a197304db0501c6b38beb813235e632c83e6efc6b8a7",
+      "/stages/pre_deploy/events/digest": "sha256:0eb651671730ada5ce9b677dca832e0d66779d9c0f4071a9f5413c542d75acd9",
+      "/stages/pre_deploy/commit_review/outcome": "source_commit_not_verified_commit",
+      "/stages/pre_deploy/commit_review/written_by": {
+        "__unknown": true,
+        "reason": "not_supplied_by_the_server"
+      },
+      "/stages/pre_deploy/approvals/0/authorship": "could_not_tell",
       "/evidence_refs": [
         {
           "canonicalization": null,
@@ -1852,12 +1858,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:5265b048dc05ebdd566760fe877c6cd30bc0ec1ef1a2a1c0ccfb1b96984f5572",
+          "digest": "sha256:4790c6e126108ce0ac71765cd4fc448a8069c02e831fbe0f29caf6f8912a161f",
           "media_type": "application/json",
-          "path": "units/root/post_deploy/assertions/ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0.ast.json",
+          "path": "units/root/post_deploy/assertions/ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0.ast.json",
-          "size_bytes": 635,
+          "ref_id": "ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES@1.0.0.ast.json",
+          "size_bytes": 621,
           "source": null
         },
         {
@@ -1867,12 +1873,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:1f7837df6aaf4ec900f366bb5639ccb1213674f1939067da04b88e72291d3a02",
+          "digest": "sha256:0d045aa6e4d2cd3e293a0d92cdd8b2aaaf36e16360743524b589ba9a4faa92de",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/post_deploy/assertions/ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0.rego",
+          "path": "units/root/post_deploy/assertions/ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0.rego",
-          "size_bytes": 18532,
+          "ref_id": "ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES@1.0.0.rego",
+          "size_bytes": 18504,
           "source": null
         },
         {
@@ -1882,12 +1888,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:58ed661136fec557865f874cd629154bcec9594ab8e1bad928a11b616f6c2c89",
+          "digest": "sha256:9bf30aadaa8b639ffe936ad175b6afb79f7bbc359fd6a76d3be29003b8aa9c3a",
           "media_type": "application/yaml",
-          "path": "units/root/post_deploy/assertions/ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0.yaml",
+          "path": "units/root/post_deploy/assertions/ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.DEPLOYMENT.CONTENT.REPORTED_IMAGE_MATCHES_CHECKED_IMAGE@1.0.0.yaml",
-          "size_bytes": 628,
+          "ref_id": "ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES@1.0.0.yaml",
+          "size_bytes": 918,
           "source": null
         },
         {
@@ -1897,12 +1903,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:b610871757ee59f92b8eb3ca6441c9a472ab6cb385f9eda02baac7d81112a59f",
+          "digest": "sha256:ae8f0bcf9e08211ac8eb4f3c5a7f7ace18d0aa98e8a93e4ee93117d735771164",
           "media_type": "application/json",
           "path": "units/root/post_deploy/assertions/compiled.json",
           "redaction_policy": null,
           "ref_id": "post_deploy/compiled.json",
-          "size_bytes": 1441,
+          "size_bytes": 1350,
           "source": null
         },
         {
@@ -1912,12 +1918,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162",
+          "digest": "sha256:6e0b4dd051efb1274f7a6a1204efa5dfe6675d46c572bd26b857547fef375942",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/root/post_deploy/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "post_deploy/bundle.tar.gz",
-          "size_bytes": 12457,
+          "size_bytes": 12327,
           "source": null
         },
         {
@@ -1927,16 +1933,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:9cb409d4e6c25d2bf773810e85e9ca0ff030e7962f35959aeea85d48ca64244d",
+          "digest": "sha256:b2134609f17748f9e3b4a7542aab75f4b87cb1ce4b46fb39b9da6955f1c327c5",
           "media_type": "application/json",
-          "path": "units/root/post_deploy/contexts/sha256-9cb409d4e6c25d2bf773810e85e9ca0ff030e7962f35959aeea85d48ca64244d",
+          "path": "units/root/post_deploy/contexts/sha256-b2134609f17748f9e3b4a7542aab75f4b87cb1ce4b46fb39b9da6955f1c327c5",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-9cb409d4e6c25d2bf773810e85e9ca0ff030e7962f35959aeea85d48ca64244d",
-          "size_bytes": 2687,
+          "ref_id": "sha256-b2134609f17748f9e3b4a7542aab75f4b87cb1ce4b46fb39b9da6955f1c327c5",
+          "size_bytes": 2673,
           "source": null
         },
         {
@@ -1946,12 +1952,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:f11ba89a118c096a129a32b623753782e98bb3c249d713727502c5f243f4312b",
+          "digest": "sha256:7c1fde034d5df375912b8e9d3dfb86422bc5ca721e9275e546e26f797c21122e",
           "media_type": "application/json",
           "path": "units/root/post_deploy/events.json",
           "redaction_policy": null,
           "ref_id": "post_deploy/events.json",
-          "size_bytes": 2754,
+          "size_bytes": 2740,
           "source": null
         },
         {
@@ -1961,12 +1967,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:b70166f2210648b2cbdee0a37c3ab51f5b92cb2b259ea400a951a7ede379a5e2",
+          "digest": "sha256:882b2053ba48673889d1ffe52e0c0fa8f03f795c58f26419b5c862e8fdde88b9",
           "media_type": "application/json",
-          "path": "units/root/post_verify/assertions/ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE@1.0.0.ast.json",
+          "path": "units/root/post_verify/assertions/ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE@1.0.0.ast.json",
-          "size_bytes": 2529,
+          "ref_id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES@1.0.0.ast.json",
+          "size_bytes": 2514,
           "source": null
         },
         {
@@ -1976,12 +1982,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:09393b143f909099fc05f82ec6c5387e00c985ff03daea81ef3e0c489749c2db",
+          "digest": "sha256:339ddedda01a8e25595a8e1d5b5e44661f33ee4403a56181ab362ce3e7e551a5",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/post_verify/assertions/ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE@1.0.0.rego",
+          "path": "units/root/post_verify/assertions/ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE@1.0.0.rego",
-          "size_bytes": 19563,
+          "ref_id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES@1.0.0.rego",
+          "size_bytes": 19533,
           "source": null
         },
         {
@@ -1991,12 +1997,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ac7660c62df15a6e4f060392923989b84bfee96e6b50ddcabdd228d741f6c2d9",
+          "digest": "sha256:3fe92891b46d4fb49be4c91a53fd9fbe60907b5d2ed4f98d5d0d397be2adaddd",
           "media_type": "application/yaml",
-          "path": "units/root/post_verify/assertions/ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE@1.0.0.yaml",
+          "path": "units/root/post_verify/assertions/ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE@1.0.0.yaml",
-          "size_bytes": 1510,
+          "ref_id": "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES@1.0.0.yaml",
+          "size_bytes": 1959,
           "source": null
         },
         {
@@ -2006,12 +2012,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:890bf1061f924d7ddc77f6785761907bf7d163f49b0d8679824d346fe4b0f366",
+          "digest": "sha256:23bd2ab4b1589a9fe95d2b9c450129e597a2e0c62a4a509224fcae976cd85457",
           "media_type": "application/json",
           "path": "units/root/post_verify/assertions/compiled.json",
           "redaction_policy": null,
           "ref_id": "post_verify/compiled.json",
-          "size_bytes": 1495,
+          "size_bytes": 1352,
           "source": null
         },
         {
@@ -2021,12 +2027,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162",
+          "digest": "sha256:6e0b4dd051efb1274f7a6a1204efa5dfe6675d46c572bd26b857547fef375942",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/root/post_verify/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "post_verify/bundle.tar.gz",
-          "size_bytes": 12457,
+          "size_bytes": 12327,
           "source": null
         },
         {
@@ -2036,16 +2042,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:40bb85a455a3bc26c5b50d867854d087a83ec7b6c1a297098223d2857b978c20",
+          "digest": "sha256:71465c4e8a3e1cfe5654d5d5a192491e9b00eed767a30778903811a1ab424ed5",
           "media_type": "application/json",
-          "path": "units/root/post_verify/contexts/sha256-40bb85a455a3bc26c5b50d867854d087a83ec7b6c1a297098223d2857b978c20",
+          "path": "units/root/post_verify/contexts/sha256-71465c4e8a3e1cfe5654d5d5a192491e9b00eed767a30778903811a1ab424ed5",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-40bb85a455a3bc26c5b50d867854d087a83ec7b6c1a297098223d2857b978c20",
-          "size_bytes": 4922,
+          "ref_id": "sha256-71465c4e8a3e1cfe5654d5d5a192491e9b00eed767a30778903811a1ab424ed5",
+          "size_bytes": 4907,
           "source": null
         },
         {
@@ -2055,12 +2061,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:e7e045215517761376b238a639db8bd314026d33c66bd55d6379d622a3d0e847",
+          "digest": "sha256:f664af34fc3ea93348363fc2fd51b6b5c1b0ec62588d62743a3408f1242ad44f",
           "media_type": "application/json",
           "path": "units/root/post_verify/events.json",
           "redaction_policy": null,
           "ref_id": "post_verify/events.json",
-          "size_bytes": 3044,
+          "size_bytes": 3029,
           "source": null
         },
         {
@@ -2158,12 +2164,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:8d0f5364f1a55d9c5715779881a96f44d0890b0948716972f94b37ad71ed1015",
+          "digest": "sha256:06a9dda71ed0e35ec0ce98e8d3cc17e5701cc1abd51d7e80276049c0677344e4",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.ast.json",
           "redaction_policy": null,
           "ref_id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.ast.json",
-          "size_bytes": 2904,
+          "size_bytes": 3314,
           "source": null
         },
         {
@@ -2173,12 +2179,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:1b936551b122ab027418aeadf79fe5473a12adaf16400ef40e04debdf7eedb3f",
+          "digest": "sha256:7864b16ef4a31fc3bf1e72fad1d54b0a3a288064c403e2dd2f1519c58ded676f",
           "media_type": "application/vnd.iltero.rego",
           "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego",
           "redaction_policy": null,
           "ref_id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego",
-          "size_bytes": 19536,
+          "size_bytes": 19706,
           "source": null
         },
         {
@@ -2188,12 +2194,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:dbca6286723765489b8a51728b5103d82013bb2f16cdf3f8272da4dc6cbb4506",
+          "digest": "sha256:908e2161479a6ee5632a7c1a94a4b73420c536f43bfe2a871b08ae6d2d54e0b4",
           "media_type": "application/yaml",
           "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.yaml",
           "redaction_policy": null,
           "ref_id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.yaml",
-          "size_bytes": 1673,
+          "size_bytes": 2452,
           "source": null
         },
         {
@@ -2203,12 +2209,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:645bbc67d1b684ac38b789a6855524d3be6104fd916af8f1f9a9d797090b4125",
+          "digest": "sha256:aa9b935d3477d927672bfe1f2cbe44b9aca3b2f1b89fc50163a985220e440270",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION@1.0.0.ast.json",
-          "size_bytes": 3780,
+          "ref_id": "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE@1.0.0.ast.json",
+          "size_bytes": 3753,
           "source": null
         },
         {
@@ -2218,12 +2224,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:f3eb6535e0dd7bb70c262868b103ed4361f626506f700fffae2483bfe90fef93",
+          "digest": "sha256:c2805a80256f9845ee80f6656b88b2836b57637c22eb1a6603fbdf327061c8ed",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION@1.0.0.rego",
-          "size_bytes": 19977,
+          "ref_id": "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE@1.0.0.rego",
+          "size_bytes": 19923,
           "source": null
         },
         {
@@ -2233,12 +2239,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:b390b9af099bf83b66d4815d84fbdf2140f97559825c164188c7b001950c7701",
+          "digest": "sha256:89234afabfc83efd62c7c63889b47ed4a68d6c8903ccab2a377f6dbc4a31b847",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION@1.0.0.yaml",
-          "size_bytes": 2248,
+          "ref_id": "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE@1.0.0.yaml",
+          "size_bytes": 2731,
           "source": null
         },
         {
@@ -2248,12 +2254,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:d84c6747d4fd04b1d0b017e18c23a52779c5c17c72251b8979e0d2b3f6954e71",
+          "digest": "sha256:d43762b054ed765d9b1211ede226dda8574d49f1ffc79c090b6bcbbd0b9ab337",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT@1.0.0.ast.json",
-          "size_bytes": 505,
+          "ref_id": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN@1.0.0.ast.json",
+          "size_bytes": 497,
           "source": null
         },
         {
@@ -2263,12 +2269,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:dee1df22e8010d9ee5b427d3902449ef3a71593f345f219c1cde4eed6e718e7d",
+          "digest": "sha256:45179ab51037e71e88fd121fdebe9fe35d9cc1acbc500f7fbefe0e5de3bd84c3",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT@1.0.0.rego",
-          "size_bytes": 18457,
+          "ref_id": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN@1.0.0.rego",
+          "size_bytes": 18441,
           "source": null
         },
         {
@@ -2278,12 +2284,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:095503758f187a44a4dc8324b6b7279ba3d3b044ac579b5cc4641faeb5c2d78d",
+          "digest": "sha256:5620b3d46758e98b8b7ab0b9764fe1d1e664286da1011b2fc13142b35a796fe0",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT@1.0.0.yaml",
-          "size_bytes": 516,
+          "ref_id": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN@1.0.0.yaml",
+          "size_bytes": 1081,
           "source": null
         },
         {
@@ -2293,12 +2299,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:24fcad4e5ed795b95aa10dd5572c2c29fd07b53f7f68e0387a3c016fe76062ca",
+          "digest": "sha256:bf18be5a92cdbe88e5d5effdb90bf0a42c44c670180de94f61a99941f227946a",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT@1.0.0.ast.json",
-          "size_bytes": 788,
+          "ref_id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED@1.0.0.ast.json",
+          "size_bytes": 771,
           "source": null
         },
         {
@@ -2308,12 +2314,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:c5092a2d66c258f1131b2c80dca9d98e408acd7fc6ef6709aa85cd7eb9627bcb",
+          "digest": "sha256:858dcf49a61312b5676b446ad59ef9163ea3fa0c3acf9bc202d10551bd293fe3",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT@1.0.0.rego",
-          "size_bytes": 18639,
+          "ref_id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED@1.0.0.rego",
+          "size_bytes": 18605,
           "source": null
         },
         {
@@ -2323,12 +2329,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:78abccfe996a841600600405b8e67dc5d63c63f2db7bde3c2ae1772787b1b73b",
+          "digest": "sha256:42a03bc659a74bb73f0807a307ec7849d7a47e9d046517d0925c69f495e4497c",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT@1.0.0.yaml",
-          "size_bytes": 776,
+          "ref_id": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED@1.0.0.yaml",
+          "size_bytes": 1074,
           "source": null
         },
         {
@@ -2338,12 +2344,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:46a28a046297bac7f4977fc63b5f1167bf7e8bfcda5ad4f414edcf1e578dc3d2",
+          "digest": "sha256:4c7213ac92bd47bde4bc88e59ac7ac36d1330e8c5d03376ee1c9f52fb321070e",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH@1.0.0.ast.json",
-          "size_bytes": 1051,
+          "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY@1.0.0.ast.json",
+          "size_bytes": 1061,
           "source": null
         },
         {
@@ -2353,12 +2359,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:37dc5eb7a759769dd6267ac3f87cd6a394b3557db05634fb8dd2499b43942793",
+          "digest": "sha256:96ed36bee0da651191ca93bd3c0fc00488b922dfc018ec3cfc2dff6e2e38c372",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH@1.0.0.rego",
-          "size_bytes": 18788,
+          "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY@1.0.0.rego",
+          "size_bytes": 18808,
           "source": null
         },
         {
@@ -2368,12 +2374,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:2d2740d82d67e2531a3192c7c8d1a0c424f74257780939fa090478101b6a6b0f",
+          "digest": "sha256:5912fff19e08ebb5116903985f977b3a02567dd03a6c31128f5a69e36ecc6e51",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH@1.0.0.yaml",
-          "size_bytes": 755,
+          "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY@1.0.0.yaml",
+          "size_bytes": 1353,
           "source": null
         },
         {
@@ -2383,12 +2389,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:e90859d17d6c8958dc900489d55130d69a10702328c3037d7cc0ef2b962e6127",
+          "digest": "sha256:e390ae351e95b1fe7753bca9828520c0b4463374de27d1845407cddad02cfa71",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE@1.0.0.ast.json",
-          "size_bytes": 1065,
+          "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH@1.0.0.ast.json",
+          "size_bytes": 1277,
           "source": null
         },
         {
@@ -2398,12 +2404,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:28b0ff59a979920b26c55982261c75a60e0f397b445ca6c63944d2dfab441bf1",
+          "digest": "sha256:f1405f95d4dc6afb51bf78b1de8642f0034d83b89b9d851984735e89725fedd1",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE@1.0.0.rego",
-          "size_bytes": 18821,
+          "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH@1.0.0.rego",
+          "size_bytes": 18888,
           "source": null
         },
         {
@@ -2413,12 +2419,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:36cb88d2d32daeb093207c77483b92e3ac961470780979bde66d865cefc544c6",
+          "digest": "sha256:6f848cc8e30936c458b83de8195fa096a14ea7961a24773e5aaab7f287cd2ae2",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE@1.0.0.yaml",
-          "size_bytes": 830,
+          "ref_id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH@1.0.0.yaml",
+          "size_bytes": 1497,
           "source": null
         },
         {
@@ -2428,12 +2434,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:e8437ccacfb6c40e0476a8aa8b3671d44a53b9460edb0078194a0609eb26f2c5",
+          "digest": "sha256:0cb1829560ce7a8c04d1fb75c420e7c68e16a4e59f1224979c36a763b8634348",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/assertions/compiled.json",
           "redaction_policy": null,
           "ref_id": "pre_deploy/compiled.json",
-          "size_bytes": 8401,
+          "size_bytes": 7919,
           "source": null
         },
         {
@@ -2443,12 +2449,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:bc0a55ad75207f13ef4cc01740062b202818ccbaea6b703de37bea8e91e82162",
+          "digest": "sha256:6e0b4dd051efb1274f7a6a1204efa5dfe6675d46c572bd26b857547fef375942",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/root/pre_deploy/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "pre_deploy/bundle.tar.gz",
-          "size_bytes": 12457,
+          "size_bytes": 12327,
           "source": null
         },
         {
@@ -2458,16 +2464,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:2f66c208f9bd9f5987984176b600667a3c4cc6c58e2e5f5d47af30d82cf61931",
+          "digest": "sha256:028a449b64c24f3d0919f00102cabde4ab33ea0bbf7cfe660a10cd885aaed9c8",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-2f66c208f9bd9f5987984176b600667a3c4cc6c58e2e5f5d47af30d82cf61931",
+          "path": "units/root/pre_deploy/contexts/sha256-028a449b64c24f3d0919f00102cabde4ab33ea0bbf7cfe660a10cd885aaed9c8",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-2f66c208f9bd9f5987984176b600667a3c4cc6c58e2e5f5d47af30d82cf61931",
-          "size_bytes": 5486,
+          "ref_id": "sha256-028a449b64c24f3d0919f00102cabde4ab33ea0bbf7cfe660a10cd885aaed9c8",
+          "size_bytes": 5504,
           "source": null
         },
         {
@@ -2477,16 +2483,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:53a82d60186c256f9cf5ee87ad9711145125e5c62692cc87dd01cc42904c6dca",
+          "digest": "sha256:46b20887bd2e45eb15b5faa275f518ce4f51ba13ff538580703e72a7efaa238e",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-53a82d60186c256f9cf5ee87ad9711145125e5c62692cc87dd01cc42904c6dca",
+          "path": "units/root/pre_deploy/contexts/sha256-46b20887bd2e45eb15b5faa275f518ce4f51ba13ff538580703e72a7efaa238e",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-53a82d60186c256f9cf5ee87ad9711145125e5c62692cc87dd01cc42904c6dca",
-          "size_bytes": 5496,
+          "ref_id": "sha256-46b20887bd2e45eb15b5faa275f518ce4f51ba13ff538580703e72a7efaa238e",
+          "size_bytes": 5525,
           "source": null
         },
         {
@@ -2496,16 +2502,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:595240bfe7d55bcc96041708a33b0860feb5e852155d6c334bceb6c21981feff",
+          "digest": "sha256:5bfc8e21f6f5e7924973d2c132ad9bfdf5a16e624a60aee0e4843eef175231fc",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-595240bfe7d55bcc96041708a33b0860feb5e852155d6c334bceb6c21981feff",
+          "path": "units/root/pre_deploy/contexts/sha256-5bfc8e21f6f5e7924973d2c132ad9bfdf5a16e624a60aee0e4843eef175231fc",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-595240bfe7d55bcc96041708a33b0860feb5e852155d6c334bceb6c21981feff",
-          "size_bytes": 5505,
+          "ref_id": "sha256-5bfc8e21f6f5e7924973d2c132ad9bfdf5a16e624a60aee0e4843eef175231fc",
+          "size_bytes": 5523,
           "source": null
         },
         {
@@ -2515,16 +2521,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:5a2f5e4ea72e815718aa38424312d6376c6856423599471c9da3817c85a692e8",
+          "digest": "sha256:9f1110415e0d5b02fb19028629691c67d90af9bbde85f9285a0238684c12d108",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-5a2f5e4ea72e815718aa38424312d6376c6856423599471c9da3817c85a692e8",
+          "path": "units/root/pre_deploy/contexts/sha256-9f1110415e0d5b02fb19028629691c67d90af9bbde85f9285a0238684c12d108",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-5a2f5e4ea72e815718aa38424312d6376c6856423599471c9da3817c85a692e8",
-          "size_bytes": 5480,
+          "ref_id": "sha256-9f1110415e0d5b02fb19028629691c67d90af9bbde85f9285a0238684c12d108",
+          "size_bytes": 5509,
           "source": null
         },
         {
@@ -2534,16 +2540,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:78ae3dc0c82cd94b79aec53738f80b1e847ad53dec30351741d1e73cc27420b0",
+          "digest": "sha256:ba51becd126f1dacb39ef69c88a5244c3450374710b76085568353d9eafb80b9",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-78ae3dc0c82cd94b79aec53738f80b1e847ad53dec30351741d1e73cc27420b0",
+          "path": "units/root/pre_deploy/contexts/sha256-ba51becd126f1dacb39ef69c88a5244c3450374710b76085568353d9eafb80b9",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-78ae3dc0c82cd94b79aec53738f80b1e847ad53dec30351741d1e73cc27420b0",
-          "size_bytes": 5487,
+          "ref_id": "sha256-ba51becd126f1dacb39ef69c88a5244c3450374710b76085568353d9eafb80b9",
+          "size_bytes": 5508,
           "source": null
         },
         {
@@ -2553,16 +2559,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:a2123cb6f26cb1541e0990c881b3c590e2a1748bf1b7b653f8f3a970821d2f2c",
+          "digest": "sha256:d35815b88d7b114f4f81928f640ee11d08abb7c6291ff29f8bb79aefb8f9ed7a",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-a2123cb6f26cb1541e0990c881b3c590e2a1748bf1b7b653f8f3a970821d2f2c",
+          "path": "units/root/pre_deploy/contexts/sha256-d35815b88d7b114f4f81928f640ee11d08abb7c6291ff29f8bb79aefb8f9ed7a",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-a2123cb6f26cb1541e0990c881b3c590e2a1748bf1b7b653f8f3a970821d2f2c",
-          "size_bytes": 5502,
+          "ref_id": "sha256-d35815b88d7b114f4f81928f640ee11d08abb7c6291ff29f8bb79aefb8f9ed7a",
+          "size_bytes": 5508,
           "source": null
         },
         {
@@ -2572,12 +2578,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:6039ce743afca7f78021a197304db0501c6b38beb813235e632c83e6efc6b8a7",
+          "digest": "sha256:0eb651671730ada5ce9b677dca832e0d66779d9c0f4071a9f5413c542d75acd9",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/events.json",
           "redaction_policy": null,
           "ref_id": "pre_deploy/events.json",
-          "size_bytes": 15180,
+          "size_bytes": 15127,
           "source": null
         },
         {
@@ -2610,16 +2616,11 @@
           "size_bytes": 163,
           "source": null
         }
-      ],
-      "/stages/pre_deploy/commit_review/outcome": "source_commit_not_verified_commit",
-      "/stages/pre_deploy/commit_review/written_by": {
-        "__unknown": true,
-        "reason": "not_supplied_by_the_server"
-      }
+      ]
     },
     "remove": [
       "/coverage/subjects_per_assertion/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0",
-      "/events/1",
+      "/events/2",
       "/stages/pre_deploy/commit_review/commits_counted",
       "/stages/pre_deploy/commit_review/counted_since",
       "/stages/pre_deploy/commit_review/review_starting_point",
@@ -2641,7 +2642,8 @@
     "vector": "image/tracked_run_deploy_rolled_out.json",
     "set": {
       "/stages/pre_deploy/commit_review/__unknown": true,
-      "/stages/pre_deploy/commit_review/reason": "not_supplied_by_the_server"
+      "/stages/pre_deploy/commit_review/reason": "not_supplied_by_the_server",
+      "/stages/pre_deploy/approvals/0/authorship": "could_not_tell"
     },
     "remove": [
       "/stages/pre_deploy/commit_review/commits_counted",
@@ -2966,7 +2968,7 @@
       "/events/4/evaluation/status_reason": "when_guard_excluded"
     },
     "remove": [],
-    "message": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT always applies to the pre_deploy stage's one subject"
+    "message": "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED always applies to the pre_deploy stage's one subject"
   },
   {
     "name": "image_deploy_of_a_local_run_naming_an_accepted_external_image",
@@ -3209,15 +3211,15 @@
     "vector": "image/local_run_external_scan.json",
     "set": {
       "/events/0/assertion": {
-        "digest": "sha256:37e8badbeab9f642c2d9e56374269dc0ae21cb0e2e477d72bd7efeb693f65bee",
-        "id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+        "digest": "sha256:73022e3658bbdb8524e9613674df0b7760ff1845bcbda963fb639722b8ff5756",
+        "id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
         "version": "1.0.0"
       },
-      "/events/0/provenance/assertion_source_digest": "sha256:02e2fe5805fa1e08d62caf5da2556643f45b45e5bef7e35941b16d04df604a15",
-      "/events/0/provenance/compiled_digest": "sha256:36599d85790ad0f1f6dabe69a323627e3c70480f14636d8a6a235374da8c8dc8"
+      "/events/0/provenance/assertion_source_digest": "sha256:f16a60ee544d75c4b7d527e78b28da5e373cba65c34f86f363a7b7e98f70e924",
+      "/events/0/provenance/compiled_digest": "sha256:66e2197ab8d30a19739fd43d973748622e9b5ec47fe6aeab4fe6f7a998c16871"
     },
     "remove": [],
-    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT is a built-in assertion of another activity, not of external_image_scan"
+    "message": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT is a built-in assertion of another activity, not of external_image_scan"
   },
   {
     "name": "image_deploy_whose_accepted_external_image_names_a_scan_of_another_repository",
@@ -3348,21 +3350,21 @@
     "set": {
       "/stages/plan/excluded_assertions": [
         {
-          "id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
+          "id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
           "version": "1.0.0",
-          "digest": "sha256:071718a6c69be917d85c7e448bbe3ed070b20a988ff0ddece9edd0109fe15510",
+          "digest": "sha256:707a8be775594762ed11b4968b9a91b33fd92eedb86f7fc83f746ad0760692f8",
           "reason": "outside_the_activity"
         },
         {
-          "id": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN",
+          "id": "ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN",
           "version": "1.0.0",
-          "digest": "sha256:e6471d6fb7ff04329003bdb903af58e3d72c9f336864440ebed798bbaea6b5e6",
+          "digest": "sha256:08ca37dce3da186ab2cbce73f67cb315c5c29e5fd2e17b3df418fa3e59b0b828",
           "reason": "outside_the_activity"
         },
         {
-          "id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+          "id": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
           "version": "1.0.0",
-          "digest": "sha256:c07aa1c9af8f67b832fe8330bb8a18d693bc9239b21f932d53ee84818741c187",
+          "digest": "sha256:62d8fe35ab6b04b12a63e1138337f2d9c8e16060fcdbcbeb18ea2d1f1a0b1726",
           "reason": "outside_the_activity"
         }
       ]
@@ -3371,14 +3373,14 @@
     "message": "a stage lists the assertions its activity does not evaluate sorted by id, each once"
   },
   {
-    "name": "external_image_scan_listing_an_assertion_it_evaluated_as_outside_its_activity",
+    "name": "external_image_scan_listing_an_assertion_it_checked_as_outside_its_activity",
     "vector": "image/tracked_run_external_scan.json",
     "set": {
       "/stages/plan/excluded_assertions": [
         {
-          "id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+          "id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD",
           "version": "1.0.0",
-          "digest": "sha256:39a3fae5217c800a09800f24ee2ba10dc68bec3de4c387bb7e3dc24964bc079a",
+          "digest": "sha256:d126dc28fceef07463790792395a21d93e14403d89263456b6d25ba721e1a4b0",
           "reason": "outside_the_activity"
         }
       ]
@@ -3387,14 +3389,14 @@
     "message": "the plan stage lists an assertion as outside its activity that the record evaluates"
   },
   {
-    "name": "external_image_scan_listing_another_version_of_an_assertion_it_evaluated_as_outside_its_activity",
+    "name": "external_image_scan_listing_another_version_of_an_assertion_it_checked_as_outside_its_activity",
     "vector": "image/tracked_run_external_scan.json",
     "set": {
       "/stages/plan/excluded_assertions": [
         {
-          "id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+          "id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD",
           "version": "2.0.0",
-          "digest": "sha256:39a3fae5217c800a09800f24ee2ba10dc68bec3de4c387bb7e3dc24964bc079a",
+          "digest": "sha256:d126dc28fceef07463790792395a21d93e14403d89263456b6d25ba721e1a4b0",
           "reason": "outside_the_activity"
         }
       ]
@@ -3410,7 +3412,7 @@
         {
           "id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
           "version": "1.0.0",
-          "digest": "sha256:39a3fae5217c800a09800f24ee2ba10dc68bec3de4c387bb7e3dc24964bc079a",
+          "digest": "sha256:d126dc28fceef07463790792395a21d93e14403d89263456b6d25ba721e1a4b0",
           "reason": "outside_the_activity"
         }
       ],
@@ -3427,9 +3429,9 @@
     "set": {
       "/stages/plan/excluded_assertions": [
         {
-          "id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+          "id": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
           "version": "1.0.0",
-          "digest": "sha256:39a3fae5217c800a09800f24ee2ba10dc68bec3de4c387bb7e3dc24964bc079a",
+          "digest": "sha256:d126dc28fceef07463790792395a21d93e14403d89263456b6d25ba721e1a4b0",
           "reason": "excluded_by_policy"
         }
       ]
@@ -3517,213 +3519,58 @@
     "name": "plan_stage_of_an_image_record_listing_its_evaluations_out_of_order",
     "vector": "image/local_run_build.json",
     "set": {
-      "/events/0": {
-        "assertion": {
-          "digest": "sha256:37e8badbeab9f642c2d9e56374269dc0ae21cb0e2e477d72bd7efeb693f65bee",
-          "id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT",
-          "version": "1.0.0"
-        },
-        "evaluation": {
-          "activity": "image_build",
-          "observations": {
-            "predicates": [
-              {
-                "actual": null,
-                "clause": "assert",
-                "expected": {
-                  "ref": "verified_source.commit"
-                },
-                "index": 0,
-                "op": "equal",
-                "path": "artifact.build_commit",
-                "resolved": null,
-                "status": "unknown"
-              }
-            ],
-            "unknown": {
-              "path": "artifact.build_commit",
-              "reason": "not_reported_by_tool"
-            },
-            "when": null
-          },
-          "policy_reason": "artifact.build_commit: not_reported_by_tool",
-          "stage": "plan",
-          "status": "unknown",
-          "status_detail": null,
-          "status_reason": "not_reported_by_tool"
-        },
-        "observed_at": "2026-11-01T10:05:00Z",
-        "provenance": {
-          "assertion_source": "contract_starter",
-          "assertion_source_digest": "sha256:02e2fe5805fa1e08d62caf5da2556643f45b45e5bef7e35941b16d04df604a15",
-          "bundle": {
-            "content_digest": null,
-            "key_id": null,
-            "kind": "local_bundle",
-            "tarball_digest": "sha256:3eb30d268afc8a2b9501c4d51f465b0744c66c032a5f5e51dff641d01d3738dc"
-          },
-          "checked_content": {
-            "digest": "sha256:6478fc1f518b0440598919a02f9f9aa093ea340511f1326095f70b904d030f8d",
-            "kind": "container_image",
-            "repository": "127.0.0.1:5000/acme/api"
-          },
-          "compiled_digest": "sha256:36599d85790ad0f1f6dabe69a323627e3c70480f14636d8a6a235374da8c8dc8",
-          "compiler": {
-            "contract_digest": null,
-            "contract_version": "0.1.0",
-            "install": "editable",
-            "version": "1.0.0"
-          },
-          "evaluator": {
-            "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
-            "engine": "opa",
-            "limits": {
-              "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
-              "evaluations_per_process": 64,
-              "max_output_bytes": 1054720,
-              "memory_limit": {
-                "bytes": 536870912,
-                "enforced": true,
-                "kind": "rlimit_data"
-              },
-              "platform": "linux-x86_64",
-              "timeout_seconds": 60
-            },
-            "version": "1.23.2"
-          },
-          "executor": {
-            "ci_run_id": null,
-            "provider": "local",
-            "type": "human"
-          },
-          "input_digest": "sha256:9582edcfd4cccb153adaaafc47c45abc46616837a7f5ad23dd4469fe5da33845",
-          "run": {
-            "id": "26d1257a-8a36-5881-a9b0-48cd4ab8e10c",
-            "unit": "api"
-          },
-          "scanner_checks": null,
-          "served_by": "none",
-          "source_commit": "c84e7a1000000000000000000000000000000000"
-        },
-        "subject": {
-          "identities": [
-            {
-              "scheme": "iltero_unit",
-              "scope": null,
-              "value": "api"
-            }
-          ],
-          "key": "sha256:a809024ae012833745b2c821c65739d03e08c8aa6eb7fea8294a7b3550aae9aa",
-          "kind": "artifact"
-        }
+      "/events/0/assertion/digest": "sha256:d126dc28fceef07463790792395a21d93e14403d89263456b6d25ba721e1a4b0",
+      "/events/0/assertion/id": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
+      "/events/0/evaluation/observations/predicates/0/actual": {
+        "count": 1,
+        "type": "array"
       },
-      "/events/1": {
-        "assertion": {
-          "digest": "sha256:39a3fae5217c800a09800f24ee2ba10dc68bec3de4c387bb7e3dc24964bc079a",
-          "id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
-          "version": "1.0.0"
-        },
-        "evaluation": {
-          "activity": "image_build",
-          "observations": {
-            "predicates": [
-              {
-                "actual": {
-                  "count": 1,
-                  "type": "array"
-                },
-                "clause": "assert",
-                "expected": null,
-                "index": 0,
-                "matched": 1,
-                "op": "exists",
-                "path": "tests",
-                "status": "true"
-              }
-            ],
-            "unknown": null,
-            "when": null
-          },
-          "policy_reason": "assert: true",
-          "stage": "plan",
-          "status": "pass",
-          "status_detail": null,
-          "status_reason": null
-        },
-        "observed_at": "2026-11-01T10:05:00Z",
-        "provenance": {
-          "assertion_source": "contract_starter",
-          "assertion_source_digest": "sha256:0fd7a0afafeb21fde9be6b4ced849b0cb6dda459d31a87f2e1fdd9198573ab9c",
-          "bundle": {
-            "content_digest": null,
-            "key_id": null,
-            "kind": "local_bundle",
-            "tarball_digest": "sha256:3eb30d268afc8a2b9501c4d51f465b0744c66c032a5f5e51dff641d01d3738dc"
-          },
-          "checked_content": {
-            "digest": "sha256:6478fc1f518b0440598919a02f9f9aa093ea340511f1326095f70b904d030f8d",
-            "kind": "container_image",
-            "repository": "127.0.0.1:5000/acme/api"
-          },
-          "compiled_digest": "sha256:d0d91bb5e45ee76d526f81abf414174a26b5a9f1e6a321b3ad75f9f119ebcb0b",
-          "compiler": {
-            "contract_digest": null,
-            "contract_version": "0.1.0",
-            "install": "editable",
-            "version": "1.0.0"
-          },
-          "evaluator": {
-            "digest": "sha256:287fd4055e516c612d6beaf04d29413cdea2c3bcbac57d8e0b385f83ec025c5b",
-            "engine": "opa",
-            "limits": {
-              "capabilities_digest": "sha256:cb19ae4af5d3a5ad9f43149005d8258cb2a0bd6d48c8ef17d93cdc8452e34430",
-              "evaluations_per_process": 64,
-              "max_output_bytes": 1054720,
-              "memory_limit": {
-                "bytes": 536870912,
-                "enforced": true,
-                "kind": "rlimit_data"
-              },
-              "platform": "linux-x86_64",
-              "timeout_seconds": 60
-            },
-            "version": "1.23.2"
-          },
-          "executor": {
-            "ci_run_id": null,
-            "provider": "local",
-            "type": "human"
-          },
-          "input_digest": "sha256:70c143fbde6f6b266469f65a3ff8f02bf8f56fbed3851ed9bb54c56bc9550373",
-          "run": {
-            "id": "26d1257a-8a36-5881-a9b0-48cd4ab8e10c",
-            "unit": "api"
-          },
-          "scanner_checks": null,
-          "served_by": "none",
-          "source_commit": "c84e7a1000000000000000000000000000000000"
-        },
-        "subject": {
-          "identities": [
-            {
-              "scheme": "iltero_unit",
-              "scope": null,
-              "value": "api"
-            }
-          ],
-          "key": "sha256:a809024ae012833745b2c821c65739d03e08c8aa6eb7fea8294a7b3550aae9aa",
-          "kind": "artifact"
-        }
-      }
+      "/events/0/evaluation/observations/predicates/0/expected": null,
+      "/events/0/evaluation/observations/predicates/0/op": "exists",
+      "/events/0/evaluation/observations/predicates/0/path": "tests",
+      "/events/0/evaluation/observations/predicates/0/status": "true",
+      "/events/0/evaluation/observations/predicates/0/matched": 1,
+      "/events/0/evaluation/observations/unknown": null,
+      "/events/0/evaluation/policy_reason": "assert: true",
+      "/events/0/evaluation/status": "pass",
+      "/events/0/evaluation/status_reason": null,
+      "/events/0/provenance/assertion_source_digest": "sha256:0edc56af97622642dc4da253661b616300bb003b64523adb2a9b49e6c6fa7e75",
+      "/events/0/provenance/compiled_digest": "sha256:96ad6c90d31c39a5a062a6fbe32511b47105ad7c8a7268f07d79a34ff94c971c",
+      "/events/0/provenance/input_digest": "sha256:e2eaca66e0fcd44138482410a003d39bff16f1dde73090dca9e21ba7b288dde1",
+      "/events/1/assertion/digest": "sha256:73022e3658bbdb8524e9613674df0b7760ff1845bcbda963fb639722b8ff5756",
+      "/events/1/assertion/id": "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT",
+      "/events/1/evaluation/observations/predicates/0/actual": null,
+      "/events/1/evaluation/observations/predicates/0/expected": {
+        "ref": "verified_source.commit"
+      },
+      "/events/1/evaluation/observations/predicates/0/op": "equal",
+      "/events/1/evaluation/observations/predicates/0/path": "artifact.build_commit",
+      "/events/1/evaluation/observations/predicates/0/status": "unknown",
+      "/events/1/evaluation/observations/predicates/0/resolved": null,
+      "/events/1/evaluation/observations/unknown": {
+        "path": "artifact.build_commit",
+        "reason": "not_reported_by_tool"
+      },
+      "/events/1/evaluation/policy_reason": "artifact.build_commit: not_reported_by_tool",
+      "/events/1/evaluation/status": "unknown",
+      "/events/1/evaluation/status_reason": "not_reported_by_tool",
+      "/events/1/provenance/assertion_source_digest": "sha256:f16a60ee544d75c4b7d527e78b28da5e373cba65c34f86f363a7b7e98f70e924",
+      "/events/1/provenance/compiled_digest": "sha256:66e2197ab8d30a19739fd43d973748622e9b5ec47fe6aeab4fe6f7a998c16871",
+      "/events/1/provenance/input_digest": "sha256:94a67c9bcdf06639bb47782c2ba48bf4137b22d1dec907d7e7bfa78430c6f5ff",
+      "/evidence_refs/19/digest": "sha256:02cc244a5f81c11375d545b59f4f628e70974be154a113a1d880743f995ca088",
+      "/stages/plan/events/digest": "sha256:02cc244a5f81c11375d545b59f4f628e70974be154a113a1d880743f995ca088"
     },
-    "remove": [],
+    "remove": [
+      "/events/0/evaluation/observations/predicates/0/resolved",
+      "/events/1/evaluation/observations/predicates/0/matched"
+    ],
     "message": "the plan stage: the evaluations of a stage are in increasing order of assertion id, version, document digest, subject key and evaluator, with none repeated"
   },
   {
     "name": "pre_deploy_stage_of_an_image_record_listing_its_evaluations_out_of_order",
     "vector": "image/tracked_run_deploy_rolled_out.json",
     "set": {
-      "/events/0/assertion/digest": "sha256:dd7cc3120203e76fafda23c7a04a6391efc746048fda00ac0b99056f54506cbb",
+      "/events/0/assertion/digest": "sha256:20b22a7df414ae217ab2a04997eff2dfca143a38e3ddd2102c05b90975889bde",
       "/events/0/assertion/id": "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED",
       "/events/0/evaluation/observations/predicates": [
         {
@@ -3739,10 +3586,10 @@
       "/events/0/evaluation/observations/when": null,
       "/events/0/provenance/assertion_source_digest": "sha256:bdc96950d9cea64db15da8738a8f88a804171e90f81dbd2d96eb437a8d69fbf7",
       "/events/0/provenance/compiled_digest": "sha256:17aa112f2a388220c558168f0bea6ef65e8d5664e71240ec2a5c19c5c203f9cb",
-      "/events/0/provenance/input_digest": "sha256:e05362019623506b718e147e5566c67a9ff7748fc7ba53f99e5c81a416ebb729",
-      "/events/1/assertion/digest": "sha256:98cc8f1b9e0f7d43e305f902ca62128c85dddecf25a99bb3df6fd151389d915d",
-      "/events/1/assertion/id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
-      "/events/1/evaluation/observations/predicates": [
+      "/events/0/provenance/input_digest": "sha256:3b682b6f9782852215873e93b49061132bac4b41114e0fddec2f92fd59eafda9",
+      "/events/2/assertion/digest": "sha256:e1c7193688d1d3e874df72a0603fbac229815fbcb6de8b4da091ee091b4c7ecb",
+      "/events/2/assertion/id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED",
+      "/events/2/evaluation/observations/predicates": [
         {
           "actual": true,
           "clause": "when",
@@ -3779,10 +3626,10 @@
           "status": "false"
         }
       ],
-      "/events/1/evaluation/observations/when": "true",
-      "/events/1/provenance/assertion_source_digest": "sha256:4816e525fb8ba357b3528bd1cf7aafa1f3ccc4453749e63a6c8f69274bdb119e",
-      "/events/1/provenance/compiled_digest": "sha256:1b936551b122ab027418aeadf79fe5473a12adaf16400ef40e04debdf7eedb3f",
-      "/events/1/provenance/input_digest": "sha256:5a2f5e4ea72e815718aa38424312d6376c6856423599471c9da3817c85a692e8"
+      "/events/2/evaluation/observations/when": "true",
+      "/events/2/provenance/assertion_source_digest": "sha256:d148380f2797b55896b9ee429d21e898b0f9f0c69b81d1f2a59f5da5885c2bff",
+      "/events/2/provenance/compiled_digest": "sha256:7864b16ef4a31fc3bf1e72fad1d54b0a3a288064c403e2dd2f1519c58ded676f",
+      "/events/2/provenance/input_digest": "sha256:9f1110415e0d5b02fb19028629691c67d90af9bbde85f9285a0238684c12d108"
     },
     "remove": [],
     "message": "the pre_deploy stage: the evaluations of a stage are in increasing order of assertion id, version, document digest, subject key and evaluator, with none repeated"
@@ -3822,14 +3669,14 @@
     "name": "image_build_with_an_evaluation_that_says_no_subject_was_in_scope",
     "vector": "image/local_run_build.json",
     "set": {
-      "/events/0/evaluation/status": "not_applicable",
-      "/events/0/evaluation/status_reason": "no_subject_in_scope",
-      "/events/0/subject": {
+      "/events/1/evaluation/status": "not_applicable",
+      "/events/1/evaluation/status_reason": "no_subject_in_scope",
+      "/events/1/subject": {
         "identities": [],
         "key": null,
         "kind": "artifact"
       },
-      "/events/0/provenance/input_digest": null
+      "/events/1/provenance/input_digest": null
     },
     "remove": [],
     "message": "an image stage has its one subject, so none of its evaluations says no subject was in scope"

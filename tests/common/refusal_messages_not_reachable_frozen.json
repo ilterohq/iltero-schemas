@@ -1,4 +1,8 @@
 [
+ "audit_package/unsigned.py: an unsigned audit package statement's payload holds no …: it is plain JSON",
+ "audit_package/unsigned.py: an unsigned audit package statement's payload is a JSON document in UTF-8, nested no deeper than a reader can follow",
+ "audit_package/unsigned.py: an unsigned audit package statement's payload is a JSON document in UTF-8, with no byte order mark",
+ "audit_package/unsigned.py: an unsigned audit package statement's payload names each key once",
  "canonical/common/run_digest_key.py: only the published vector key is read for the vectors",
  "canonical/common/run_digest_key.py: the vector key is a test key, never a run key",
  "canonical/iac/plan.py: no plan digest rule for this tool",
@@ -6,6 +10,8 @@
  "canonical/iac/state.py: no state digest rule for this tool",
  "display/words.py: the display words give no property named …",
  "display/words.py: the display words give … no result in …",
+ "models/common/scanner_results_refusals.py: no reason applies to the record, so it is not refused for its scanner results",
+ "models/common/scanner_results_refusals.py: … is not a reason for refusing a record whose scanner results could not be counted",
  "opa/pin.py: PIN.json holds no …: it is plain JSON",
  "opa/pin.py: PIN.json is a JSON document in UTF-8, nested no deeper than a reader can follow",
  "opa/pin.py: PIN.json is a JSON document in UTF-8, with no byte order mark",
@@ -180,6 +186,10 @@
  "scanners/image/runs.py: RUNS.json: ….….files names only placeholders that are whole arguments, not a repr",
  "scanners/image/runs.py: RUNS.json: ….….optional_environment gives each variable one placeholder as its value",
  "scanners/image/runs.py: RUNS.json: ….….working_folder is one placeholder",
+ "vectors/audit_package_given_inputs.py: a record holds no …: it is plain JSON",
+ "vectors/audit_package_given_inputs.py: a record is a JSON document in UTF-8, nested no deeper than a reader can follow",
+ "vectors/audit_package_given_inputs.py: a record is a JSON document in UTF-8, with no byte order mark",
+ "vectors/audit_package_given_inputs.py: a record names each key once",
  "vectors/folder_table.py: The marker <!-- folders:start --> must come before the marker <!-- folders:end -->.",
  "vectors/folder_table.py: The page must hold the markers <!-- folders:start --> and <!-- folders:end -->, each exactly once.",
  "vectors/kept_files.py: … holds only its files",
@@ -209,5 +219,7 @@
  "vectors/vulnerability_findings_cases.py: the case's platform manifest lists manifests, as an image index does, not the manifest of one image",
  "vectors/vulnerability_findings_cases.py: the kept report's manifest is not base64",
  "vectors/vulnerability_findings_cases.py: the kept report's manifest is not base64 in its one spelling",
- "vectors/vulnerability_findings_cases.py: the … report holds a number that has no canonical form"
+ "vectors/vulnerability_findings_cases.py: the … report holds a number that has no canonical form",
+ "models/common/kept_file_storage.py: no problem applies to the storage, so it is not given one",
+ "models/common/kept_file_storage.py: … is not a problem a storage that is not attested is given"
 ]

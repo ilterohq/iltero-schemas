@@ -82,7 +82,7 @@ Trimmed from `src/iltero_schemas/vectors/records/iac/tracked_run_post_verify.jso
       "checks": [
         {
           "assertion": {
-            "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
+            "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2",
             "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
             "version": "1.0.0"
           },

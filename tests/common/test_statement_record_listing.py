@@ -9,7 +9,7 @@ from iltero_schemas.models.common.run_statement import RunStatement
 from iltero_schemas.models.common.run_statement_gaps import RecordNotChecked, RefusedUpload
 from iltero_schemas.statement.record_listing import Place, gap_listing, is_at, own_place, refusal_listing
 from iltero_schemas.vectors.vector_accepted_records import CONTRACT_VERSION
-from iltero_schemas.verifier.statement_results import policy_results_refusal, refusal_detail
+from iltero_schemas.verifier.statement_results import refusal_detail, refusal_result
 from tests.statements import compare_with_statement, record_of, statement_document, statement_parts
 
 
@@ -86,7 +86,7 @@ def test_the_policy_results_follow_only_the_refusal_that_lists_the_record() -> N
     statement = RunStatement.model_validate(statement_document(subjects, predicate))
     refusal = refusal_listing(car, record_digest, statement)
     assert isinstance(refusal, RefusedUpload)
-    assert policy_results_refusal(refusal) is None
+    assert refusal_result(refusal) is None
 
 
 def test_the_not_checked_reason_given_is_that_of_the_entry_at_the_records_own_place() -> None:

@@ -1,0 +1,205 @@
+[
+  {
+    "name": "an_unsigned_package_of_the_current_month",
+    "archive": "an_unsigned_package_of_the_current_month.tar.gz",
+    "archive_folder": "unsigned_audit_package_archives",
+    "reader": "unsigned",
+    "signed": false,
+    "statement_digest": "sha256:d90e6aad936985a2d783330eac19788fc154288f06707adeccb704e8e0427f51",
+    "files": [
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+        "size": 11738
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
+        "size": 89043
+      }
+    ]
+  },
+  {
+    "name": "an_unsigned_package_of_a_past_period_with_every_month_checked",
+    "archive": "an_unsigned_package_of_a_past_period_with_every_month_checked.tar.gz",
+    "archive_folder": "unsigned_audit_package_archives",
+    "reader": "unsigned",
+    "signed": false,
+    "statement_digest": "sha256:32205426286feb2582adcbc8d4c794d12bd3707ab36e7456eb79d688e2fad6c3",
+    "files": [
+      {
+        "path": "run-lists/2026-10.json",
+        "size": 3781
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+        "size": 11738
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
+        "size": 89043
+      }
+    ]
+  },
+  {
+    "name": "an_unsigned_package_holding_an_other_record",
+    "archive": "an_unsigned_package_holding_an_other_record.tar.gz",
+    "archive_folder": "unsigned_audit_package_archives",
+    "reader": "unsigned",
+    "signed": false,
+    "statement_digest": "sha256:4645f8fa84eeb7660db7c5b215e9f549e37479c9df2f1bc38ca7089d6ed672e1",
+    "files": [
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/691226573f4fe17ee5f40e0b1562a56f1165ef8018e6829392ec664fdd15741a.json",
+        "size": 42197
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/8ee453898921f1225240997b342199883ca21ff56a0cbf3635e854ebbe62d3c6.json",
+        "size": 51065
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+        "size": 10825
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
+        "size": 64809
+      }
+    ]
+  },
+  {
+    "name": "an_unsigned_package_with_no_file",
+    "archive": "an_unsigned_package_with_no_file.tar.gz",
+    "archive_folder": "unsigned_audit_package_archives",
+    "reader": "unsigned",
+    "signed": false,
+    "statement_digest": "sha256:d798ecccebd771c385feb2cb29d9d67623c76b901ea14fd3364569f1bab766f5",
+    "files": []
+  },
+  {
+    "name": "an_unsigned_package_whose_months_give_every_reason",
+    "archive": "an_unsigned_package_whose_months_give_every_reason.tar.gz",
+    "archive_folder": "unsigned_audit_package_archives",
+    "reader": "unsigned",
+    "signed": false,
+    "statement_digest": "sha256:d395232797b92b0b671c8840ed0d01efaf6c73220daf602a9568e8b64936b681",
+    "files": [
+      {
+        "path": "run-lists/2026-10.json",
+        "size": 3781
+      },
+      {
+        "path": "run-lists/2026-11.json",
+        "size": 1193
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+        "size": 11738
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
+        "size": 89043
+      }
+    ]
+  },
+  {
+    "name": "an_unsigned_package_holding_a_run_list_issued_after_it",
+    "archive": "an_unsigned_package_holding_a_run_list_issued_after_it.tar.gz",
+    "archive_folder": "unsigned_audit_package_archives",
+    "reader": "unsigned",
+    "signed": false,
+    "statement_digest": "sha256:ba8e88fcc408628d9d518974d79d39bd9b180d79af0d74829b9011479f37197b",
+    "files": [
+      {
+        "path": "run-lists/2026-10.json",
+        "size": 3781
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
+        "size": 11738
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
+        "size": 89043
+      }
+    ]
+  },
+  {
+    "name": "a_signed_package_given_to_the_unsigned_reader",
+    "archive": "a_package_with_its_files.tar.gz",
+    "archive_folder": "audit_package_archives",
+    "reader": "unsigned",
+    "refused": {
+      "reason": "package_is_signed",
+      "message": "the archive is a signed audit package: verify it as a signed audit package, not as an unsigned one"
+    }
+  },
+  {
+    "name": "an_unsigned_package_given_to_the_signed_reader",
+    "archive": "an_unsigned_package_given_to_the_signed_reader.tar.gz",
+    "archive_folder": "unsigned_audit_package_archives",
+    "reader": "signed",
+    "refused": {
+      "reason": "package_not_signed",
+      "message": "the archive is an unsigned audit package, not a signed one: read it as an unsigned audit package to use it"
+    }
+  },
+  {
+    "name": "a_signed_envelope_as_the_first_file_of_an_unsigned_package",
+    "archive": "a_signed_envelope_as_the_first_file_of_an_unsigned_package.tar.gz",
+    "archive_folder": "unsigned_audit_package_archives",
+    "reader": "unsigned",
+    "refused": {
+      "reason": "payload_not_an_unsigned_audit_package",
+      "message": "the payload is not an unsigned audit package statement this contract reads"
+    }
+  },
+  {
+    "name": "a_file_outside_runs_and_run_lists",
+    "archive": "a_file_outside_runs_and_run_lists.tar.gz",
+    "archive_folder": "unsigned_audit_package_archives",
+    "reader": "unsigned",
+    "refused": {
+      "reason": "path_outside_the_unsigned_package_layout",
+      "message": "an unsigned audit package lists only files under runs/ and run-lists/, and neither statement file"
+    }
+  },
+  {
+    "name": "the_signed_statement_file_listed",
+    "archive": "the_signed_statement_file_listed.tar.gz",
+    "archive_folder": "unsigned_audit_package_archives",
+    "reader": "unsigned",
+    "refused": {
+      "reason": "path_outside_the_unsigned_package_layout",
+      "message": "an unsigned audit package lists only files under runs/ and run-lists/, and neither statement file"
+    }
+  },
+  {
+    "name": "the_unsigned_statement_file_listed",
+    "archive": "the_unsigned_statement_file_listed.tar.gz",
+    "archive_folder": "unsigned_audit_package_archives",
+    "reader": "unsigned",
+    "refused": {
+      "reason": "path_outside_the_unsigned_package_layout",
+      "message": "an unsigned audit package lists only files under runs/ and run-lists/, and neither statement file"
+    }
+  },
+  {
+    "name": "a_statement_larger_than_its_cap",
+    "archive": "a_statement_larger_than_its_cap.tar.gz",
+    "archive_folder": "unsigned_audit_package_archives",
+    "reader": "unsigned",
+    "refused": {
+      "reason": "statement_file_too_large",
+      "message": "the archive's first file is larger than the 23340656 bytes an audit package's statement can be"
+    }
+  },
+  {
+    "name": "a_zero_block_as_the_first_file",
+    "archive": "a_zero_block_as_the_first_file.tar.gz",
+    "archive_folder": "unsigned_audit_package_archives",
+    "reader": "unsigned",
+    "refused": {
+      "reason": "first_file_not_the_statement",
+      "message": "the archive's first file is not the audit package's statement"
+    }
+  }
+]

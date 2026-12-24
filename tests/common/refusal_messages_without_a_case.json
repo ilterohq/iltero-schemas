@@ -192,10 +192,6 @@
   "folder": "assertions_invalid"
  },
  {
-  "message": "audit_package/cited_files.py: a file the record cites is not the file the record names",
-  "folder": "audit_packages_invalid"
- },
- {
   "message": "audit_package/payload.py: an audit package statement's payload holds no …: it is plain JSON",
   "folder": "audit_packages_invalid"
  },
@@ -220,52 +216,16 @@
   "folder": "audit_package_runs"
  },
  {
-  "message": "audit_package/runs.py: the file … in the run folder is cited by no record of the run",
-  "folder": "audit_package_runs"
- },
- {
-  "message": "audit_package/runs.py: the record in the unit folder … could not be read",
-  "folder": "audit_package_runs"
- },
- {
-  "message": "audit_package/runs.py: the record in the unit folder … is not one the run statement lists as accepted for unit …",
-  "folder": "audit_package_runs"
- },
- {
-  "message": "audit_package/runs.py: the run ended at …, outside the audit package's period, which starts at …, a time it includes, and ends at …, a time it does not",
-  "folder": "audit_package_runs"
- },
- {
-  "message": "audit_package/runs.py: the run folder holds no run statement",
-  "folder": "audit_package_runs"
- },
- {
-  "message": "audit_package/runs.py: the run folder is not named by the run id its run statement names",
-  "folder": "audit_package_runs"
- },
- {
-  "message": "audit_package/runs.py: the run statement lists an accepted record of unit … that the package does not hold",
-  "folder": "audit_package_runs"
- },
- {
-  "message": "audit_package/runs.py: the run statement's organization is not the audit package's organization",
-  "folder": "audit_package_runs"
- },
- {
-  "message": "audit_package/runs.py: the run statement's server is not the audit package's server",
-  "folder": "audit_package_runs"
- },
- {
-  "message": "audit_package/runs.py: the unit folder … is not named by the unit of the record it holds, …",
-  "folder": "audit_package_runs"
- },
- {
   "message": "audit_package/unpacking.py: the archive is larger than … bytes",
   "folder": "audit_package_archives"
  },
  {
   "message": "audit_package/unpacking.py: the archive unpacks to more than … bytes",
   "folder": "audit_package_archives"
+ },
+ {
+  "message": "audit_package/unsigned.py: an unsigned audit package statement is larger than the … bytes a reader reads",
+  "folder": "unsigned_audit_package_statements"
  },
  {
   "message": "bundle/build.py: a bundle holds at least one assertion",
@@ -560,11 +520,11 @@
   "folder": "records_integrity_failed/iac"
  },
  {
-  "message": "change_types/image/build.py: ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN is unknown with reason not_supplied_by_the_server, never pass, fail or not_applicable, on a run the tool opened: only the server checks an attestation",
+  "message": "change_types/image/build.py: ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN is unknown with reason not_supplied_by_the_server, never pass, fail or not_applicable, on a run the tool opened: only the server checks an attestation",
   "folder": "records_integrity_failed/image"
  },
  {
-  "message": "change_types/image/build.py: ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_PROVENANCE_MATCHES_RUN passes only for a build whose record keeps the attestation it sent the server",
+  "message": "change_types/image/build.py: ILT.IMAGE.ARTIFACT.PROVENANCE.SIGNED_FOR_RUN passes only for a build whose record keeps the attestation it sent the server",
   "folder": "records_integrity_failed/image"
  },
  {
@@ -958,10 +918,6 @@
  {
   "message": "distribution.py: …: listed in RECORD but missing",
   "folder": "new: wheels_invalid"
- },
- {
-  "message": "models/common/accounts.py: … by an account of its CI system: …",
-  "folder": "records_invalid/iac"
  },
  {
   "message": "models/common/accounts.py: …, but the contract names no accounts for the CI system …",
@@ -1528,10 +1484,6 @@
   "folder": "records_invalid/iac"
  },
  {
-  "message": "models/common/fields.py: must be a relative path of plain names, with no '..' and no leading '/'",
-  "folder": "records_invalid/iac"
- },
- {
   "message": "models/common/fields.py: must be at most … bytes",
   "folder": "records_invalid/iac"
  },
@@ -2020,10 +1972,6 @@
   "folder": "reports_invalid/iac"
  },
  {
-  "message": "models/common/retention.py: a retention names the rule that extends it exactly when extension_days is not 0",
-  "folder": "records_invalid/iac"
- },
- {
   "message": "models/common/run_end.py: A later attempt of its CI run opened a new run of the same stack.",
   "folder": "run_statements_invalid/iac"
  },
@@ -2052,14 +2000,6 @@
   "folder": "run_statements_invalid/iac"
  },
  {
-  "message": "models/common/run_end.py: a reading names its attempt and the time it was read exactly when the server read it",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_end.py: a reading names why it was not read exactly when the server did not read it",
-  "folder": "run_statements_invalid/iac"
- },
- {
   "message": "models/common/run_end.py: a run ends no earlier than it opened",
   "folder": "run_statements_invalid/iac"
  },
@@ -2068,119 +2008,11 @@
   "folder": "run_statements_invalid/iac"
  },
  {
-  "message": "models/common/run_end.py: a run statement holds the server's reading of the latest attempt exactly when the run ended for a reason that rests on it",
-  "folder": "run_statements_invalid/iac"
- },
- {
   "message": "models/common/run_end.py: a run statement names the run's units sorted, each once",
   "folder": "run_statements_invalid/iac"
  },
  {
-  "message": "models/common/run_end.py: a run statement names who started the run by an account of its CI system: …",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_end.py: a run statement names who started the run exactly when it lists a stage",
-  "folder": "run_statements_invalid/iac"
- },
- {
   "message": "models/common/run_end.py: a run statement names who started the run, but the contract names no accounts for the CI system …",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_end.py: a run the server closed because its pipeline succeeded holds a reading that it succeeded",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_end.py: a statement with no stage names no CI run, so the server read no attempt of it",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_end.py: every stage of a run names the same CI run: one run is one CI run",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_end.py: the attempt the server read is no lower than the highest attempt any stage's job names",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_end.py: the server read the latest attempt no earlier than it issued any stage's token",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_end.py: the server read the latest attempt no earlier than the run opened and no later than it ended",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_end.py: the stages of one attempt of a CI run name one starter for it, or say the server could not read it",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: a run's database age limit is set by the server's default, by the build policy for a run of no environment, or by the environment's policy",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: a unit names an accepted external image only when the run is an image deploy",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: a unit's accepted external image names a scan run scanned no later than the run opened",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: a unit's accepted external image was approved no later than the run opened, and expires after it",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: the settings of a run statement list only checks the run requires, and … is excluded",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: the settings of a run statement of an … run list every check the activity always enforces in advisory mode, and … is missing",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: the settings of a run statement of an … run name no scanned image: the run scans no image",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: the settings of a run statement of an … run name no vulnerability database age limit: the run reads no vulnerability scan",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: the settings of a run statement of an … run name no vulnerability database: the run downloads none",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: the settings of a run statement of an … run name the image the run was opened to scan",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: the settings of a run statement of an … run name the vulnerability databases its scans are measured against exactly when they name the age limit they are measured with",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: the settings of a run statement of an … run say nothing of exceptions approved by the run's starter: the run applies no served exception",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: the settings of a run statement of an … run say whether exceptions approved by the run's starter are recorded or refused: the run applies served exceptions",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: the settings of a run statement of an … run that name vulnerability databases name the scanner pin too",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_settings_checks.py: the settings of a run statement refuse an approval by the run's starter, so a unit's accepted external image is approved by neither the run's starter nor someone the server could not tell from them",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: a run names an environment exactly when its activity changes or reads one",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: a run of no environment names no allowed pipeline definitions",
   "folder": "run_statements_invalid/iac"
  },
  {
@@ -2192,31 +2024,7 @@
   "folder": "run_statements_invalid/iac"
  },
  {
-  "message": "models/common/run_statement.py: a run statement names its re-issue time exactly when it replaces another",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: a run statement's subjects are the record that counts at each unit's latest stage that accepted one, and no other",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: a run's records are kept until floor_days and extension_days whole days after the run ended",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: a run's settings name each check enforced in advisory mode once, sorted by id",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: a run's settings name each excluded assertion once, sorted by id",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: a run's settings name each expected stage once, in the order of the lifecycle",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: a run's settings name the required assertions of every expected stage, and of no other",
+  "message": "models/common/run_settings.py: a run's settings name each expected stage once, in the order of the lifecycle",
   "folder": "run_statements_invalid/iac"
  },
  {
@@ -2228,23 +2036,11 @@
   "folder": "run_statements_invalid/iac"
  },
  {
-  "message": "models/common/run_statement.py: a stage's CI job is admitted by a protected tag only by an entry of the run's allowed pipeline definitions",
-  "folder": "run_statements_invalid/iac"
- },
- {
   "message": "models/common/run_statement.py: a unit names each of its stages once, in the order of the lifecycle",
   "folder": "run_statements_invalid/iac"
  },
  {
   "message": "models/common/run_statement.py: a unit's stages are stages the run expects",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: could not check",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: every upload token of an … run names a unit, so every record the server … names one",
   "folder": "run_statements_invalid/iac"
  },
  {
@@ -2256,71 +2052,7 @@
   "folder": "run_statements_invalid/iac"
  },
  {
-  "message": "models/common/run_statement.py: the expected cloud accounts are sorted by provider, one entry for each",
-  "folder": "run_statements_invalid/iac"
- },
- {
   "message": "models/common/run_statement.py: the scanner requirements of the settings of a run statement of an … run may name only scanners of its activity: …",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: the server received the upload that exceeded the run's upload budget no earlier than the run opened and no later than it ended",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: the settings of a run statement of an … run expect only its stages",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: the settings of a run statement of an … run list every check the activity always enforces in advisory mode, and … is missing",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: the settings of a run statement of an … run name no scanned image: the run scans no image",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: the settings of a run statement of an … run name no vulnerability database age limit: the run reads no vulnerability scan",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: the settings of a run statement of an … run name no vulnerability database: the run downloads none",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: the settings of a run statement of an … run name the image the run was opened to scan",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: the settings of a run statement of an … run name the vulnerability databases its scans are measured against exactly when they name the age limit they are measured with",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: the settings of a run statement of an … run say nothing of exceptions approved by the run's starter: the run applies no served exception",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: the settings of a run statement of an … run say whether exceptions approved by the run's starter are recorded or refused: the run applies served exceptions",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement.py: the settings of a run statement of an … run that name vulnerability databases name the scanner pin too",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement_gaps.py: a document never accepted names its evidence register entry exactly when the record names it beside the stage's required documents",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement_gaps.py: a document never accepted names the digest of the bytes received exactly when the server refused it",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement_gaps.py: a record the server could not check is never a record it accepted or one that conflicted",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement_gaps.py: a record the server could not check is never also listed as refused at the same unit and stage",
   "folder": "run_statements_invalid/iac"
  },
  {
@@ -2328,76 +2060,8 @@
   "folder": "run_statements_invalid/iac"
  },
  {
-  "message": "models/common/run_statement_gaps.py: a run statement's gaps name units of the run and stages it expects only",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement_gaps.py: an upload the server refused is never a record it accepted or one that conflicted",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement_gaps.py: documents_never_accepted names documents of stages that accepted a record only",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement_gaps.py: documents_never_accepted names only documents other than the record that the run's activity sends at the stage; a record never accepted is a stage never accepted or a refused record",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement_gaps.py: no refused record or refused upload names the reason upload_budget_exceeded: the run statement names the upload that exceeded the run's upload budget in upload_budget_exceeded",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement_gaps.py: stages_never_accepted names exactly the expected stages of each unit that accepted no record, and for a run that holds no unit each expected stage once with no unit",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement_gaps.py: unanswered_results names results of stages that accepted a record only",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement_gaps.py: … names each entry once, sorted by unit, then stage in the order of the lifecycle, then assertion id, document and its evidence register entry, or digest",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement_server_parts.py: a CI job names who started its attempt by an account of its CI system: …",
-  "folder": "run_statements_invalid/iac"
- },
- {
   "message": "models/common/run_statement_server_parts.py: a CI job names who started its attempt, but the contract names no accounts for the CI system …",
   "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/run_statement_subjects.py: an assertion excluded because it is outside the run's activity has no reason text and no end date",
-  "folder": "run_statements_invalid/iac"
- },
- {
-  "message": "models/common/runtime_settings.py: a run names units that are no longer current only when a units file decided the current units",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/runtime_settings.py: a run statement names the digest of the unresolved resources exactly when the run reads the cloud and the server accepted a record of it",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/runtime_settings.py: a run uses the applied identities documents in force when it opened: each was recorded no later than the run opened",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/runtime_settings.py: a unit with an applied identities document in the settings is a current unit",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/runtime_settings.py: every unit a run was served an applied identities document for is a unit of the run",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/runtime_settings.py: the settings of a run statement of an … run name no expected cloud accounts, no applied identities documents, no record that decided the current units and no units that are no longer current: the run reads no cloud",
-  "folder": "records_invalid/iac"
- },
- {
-  "message": "models/common/runtime_settings.py: the units that are no longer current are sorted and named once",
-  "folder": "records_invalid/iac"
  },
  {
   "message": "models/common/scanner_run_details.py: a scanner report names the digest, platform and configuration of what ran and whether it could reach the network exactly when the Iltero CLI ran the scanner, and the Python version as well only for a scanner installed as Python packages",
@@ -2665,10 +2329,6 @@
  },
  {
   "message": "models/iac/applied_identities.py: brings the resources the applied identities documents name together past …, the most a runtime check is resolved against",
-  "folder": "identities_invalid"
- },
- {
-  "message": "models/iac/applied_identities.py: the applied identities documents are sorted by unit, one for each unit",
   "folder": "identities_invalid"
  },
  {
@@ -4124,10 +3784,6 @@
   "folder": "external_scans"
  },
  {
-  "message": "models/image/cited_scans.py: vulnerability_scans names each platform image once, sorted by digest: those platform_digests lists, or the image itself for an image pushed as a single manifest",
-  "folder": "external_scans"
- },
- {
   "message": "models/image/database_age.py: a scan matches against at least one vulnerability database",
   "folder": "records_invalid/image"
  },
@@ -5364,30 +5020,6 @@
   "folder": "records_invalid/image"
  },
  {
-  "message": "models/image/served_databases.py: a database's registry address names no user information, query string or fragment: it holds no @, ? or #",
-  "folder": "records_invalid/image"
- },
- {
-  "message": "models/image/served_databases.py: a run's settings name each scanner's database of each role once, sorted by scanner and role",
-  "folder": "records_invalid/image"
- },
- {
-  "message": "models/image/served_databases.py: a served database downloaded from anywhere but its publisher's download location is from a mirror the organization declared: declared_by is organization",
-  "folder": "records_invalid/image"
- },
- {
-  "message": "models/image/served_databases.py: a served database is one its scanner matches against: Grype has no Java database",
-  "folder": "records_invalid/image"
- },
- {
-  "message": "models/image/served_databases.py: a served database names where the server saw its publisher publish it: one of the publisher locations this contract lists for its scanner and role, as written",
-  "folder": "records_invalid/image"
- },
- {
-  "message": "models/image/served_databases.py: a vulnerability database age limit names its policy version exactly when a policy set it, not the server's default",
-  "folder": "records_invalid/image"
- },
- {
   "message": "models/image/served_databases.py: that is not in …",
   "folder": "records_invalid/image"
  },
@@ -5401,10 +5033,6 @@
  },
  {
   "message": "models/image/unit_acceptances.py: a unit names an accepted build only when the run is an image deploy",
-  "folder": "records_invalid/image"
- },
- {
-  "message": "models/image/unit_acceptances.py: a unit names an accepted build or an accepted external image, never both",
   "folder": "records_invalid/image"
  },
  {
@@ -5485,10 +5113,6 @@
  },
  {
   "message": "models/image/vulnerability_scans.py: a database names its digest exactly when it names its size",
-  "folder": "records_invalid/image"
- },
- {
-  "message": "models/image/vulnerability_scans.py: a database's registry address names no user information, query string or fragment: it holds no @, ? or #",
   "folder": "records_invalid/image"
  },
  {
@@ -5784,10 +5408,6 @@
   "folder": "run_lists_invalid"
  },
  {
-  "message": "run_list/chain.py: the run list for … is of another organization than the one the run lists are checked for",
-  "folder": "run_lists_invalid"
- },
- {
   "message": "run_list/chain.py: the run list for … is of another server than the one the run lists are checked for",
   "folder": "run_lists_invalid"
  },
@@ -5809,14 +5429,6 @@
  },
  {
   "message": "run_list/chain.py: the run lists given name different first months, or more than one names no previous run list",
-  "folder": "run_lists_invalid"
- },
- {
-  "message": "run_list/chain.py: two run lists for … hold different content",
-  "folder": "run_lists_invalid"
- },
- {
-  "message": "run_list/held.py: the run list for … is of another organization than the one the run lists are checked for",
   "folder": "run_lists_invalid"
  },
  {
@@ -5849,26 +5461,6 @@
  },
  {
   "message": "run_list/population.py: a package's run lists are read exactly for the run list files the package holds",
-  "folder": "audit_packages_with_run_lists"
- },
- {
-  "message": "run_list/population.py: run …, which ended at …, is in the package, and the run list for … does not list it with an end",
-  "folder": "audit_packages_with_run_lists"
- },
- {
-  "message": "run_list/population.py: run …, which the run list for … lists as ended at … with a run statement, is not in the package",
-  "folder": "audit_packages_with_run_lists"
- },
- {
-  "message": "run_list/population.py: the run list file … holds the run list for …, not the month its name gives",
-  "folder": "audit_packages_with_run_lists"
- },
- {
-  "message": "run_list/population.py: the run list file … is refused: …",
-  "folder": "audit_packages_with_run_lists"
- },
- {
-  "message": "run_list/population.py: the run list for …, issued at … before the package, is not in the package",
   "folder": "audit_packages_with_run_lists"
  },
  {
@@ -5961,10 +5553,6 @@
  },
  {
   "message": "run_list/verify.py: the run list's key is revoked, so nothing it signed is trusted; a re-issued run list may exist for this month",
-  "folder": "run_lists_invalid"
- },
- {
-  "message": "run_list/verify.py: the run list's key is trusted for another purpose than run lists",
   "folder": "run_lists_invalid"
  },
  {

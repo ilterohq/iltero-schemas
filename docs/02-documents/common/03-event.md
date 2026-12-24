@@ -11,7 +11,7 @@ travel inside a [record](04-record.md) and in the events file each stage keeps.
   "assertion": {
     "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
     "version": "1.0.0",
-    "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e"
+    "digest": "sha256:0b56c6e51a80bb3e0bf7456743ed99ea69cfe5089cb68bedf1d384551bd78ee2"
   },
   "subject": {
     "kind": "resource",

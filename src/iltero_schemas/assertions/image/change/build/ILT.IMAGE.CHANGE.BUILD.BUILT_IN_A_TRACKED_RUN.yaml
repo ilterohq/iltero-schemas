@@ -1,0 +1,24 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN
+  version: "1.0.0"
+  title: The image to deploy was built in a tracked run from a source the environment allows
+  description: >-
+    A tracked run is a run the server opened. This applies when the environment does not allow the image as an
+    external image. It passes when the server recorded a build of the image for the environment, with the run that
+    built it and the commit and repository its source was verified from. The server records a build only from a build
+    source the environment allows. Recording a build does not require its commit and the commit a review covered to
+    agree, so it does not show that the reviewed code is the built code.
+  remediation: Deploy an image built by a run the server recorded, from a source the environment allows.
+spec:
+  change_type: image_release
+  stage: pre_deploy
+  target:
+    kind: change
+  when:
+    path: change.accepted_external_image
+    equal: null
+  assert:
+    path: change.build
+    not_equal: null

@@ -3,6 +3,7 @@ admission, with the cases that re-issue them, pack them and count the runs they 
 
 from __future__ import annotations
 
+import base64
 import io
 import json
 from typing import Any
@@ -15,12 +16,15 @@ from iltero_schemas.audit_package import (
     ArchiveIncompleteError,
     AuditPackageError,
     PackagedRun,
+    ReadAuditPackage,
     RecordRead,
     audit_package_reissue_differences,
     cited_files,
     packaged_runs,
     read_audit_package,
     read_audit_package_statement,
+    read_unsigned_audit_package,
+    read_unsigned_audit_package_statement,
     run_problems,
     server_files,
     verify_audit_package_statement,
@@ -53,7 +57,7 @@ from iltero_schemas.statement import (
 )
 from iltero_schemas.statement import read_envelope as read_run_statement_envelope
 from iltero_schemas.vectors.audit_package_given_files import case_result as given_files_case_result
-from iltero_schemas.vectors.audit_package_population_inputs import case_csv, case_period_report
+from iltero_schemas.vectors.audit_package_population_inputs import archive_files, case_csv, case_period_report
 from iltero_schemas.vectors.audit_package_run_inputs import (
     cited_files_of,
     package_statement_with_cited_files,
@@ -64,6 +68,7 @@ from iltero_schemas.vectors.audit_package_run_inputs import (
 )
 from iltero_schemas.vectors.csv_files import case_bytes as csv_file_case_bytes
 from iltero_schemas.vectors.paths import VECTORS
+from iltero_schemas.vectors.run_statement_case_files import run_statement_case_paths
 from iltero_schemas.vectors.vector_admission import ADMISSION_CASES, case_inputs, expectations_of
 from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
 from iltero_schemas.vectors.vector_run_statements import run_statement_vector_keys, tracked_records
@@ -96,33 +101,29 @@ def check_run_statements() -> None:
         require(found.listed_as == "subject" and found.differences == [], path)
         record_digest = digest((VECTORS / "records" / name).read_bytes())
         require([each.record_digest for each in verified.statement.subject] == [record_digest], path)
-    for folder, files in (
-        ("run_statements_valid", ("cases.json",)),
-        ("run_statements_invalid", ("cases.json", "payload_rule_cases.json")),
-    ):
-        for file in files:
-            for path, case in cases(folder, file, change_types=CHANGE_TYPES):
-                trust = trust_sets[case["trust_set"]]
-                envelope = _encoded(case["envelope"])
-                if "payload_rule" in case:
-                    refused_with(path, case["payload_rule"], _read_run_statement_payload, envelope)
-                elif "refused" in case:
-                    try:
-                        verify_run_statement(envelope, trust, verify_es256)
-                    except RunStatementError as refused:
-                        require(refused.reason == case["refused"], path)
-                    else:
-                        require(False, path)
+    for folder, change_type, file in run_statement_case_paths():
+        for path, case in cases(folder, file, change_types=(change_type,)):
+            trust = trust_sets[case["trust_set"]]
+            envelope = _encoded(case["envelope"])
+            if "payload_rule" in case:
+                refused_with(path, case["payload_rule"], _read_run_statement_payload, envelope)
+            elif "refused" in case:
+                try:
+                    verify_run_statement(envelope, trust, verify_es256)
+                except RunStatementError as refused:
+                    require(refused.reason == case["refused"], path)
                 else:
-                    verified = verify_run_statement(envelope, trust, verify_es256)
-                    found = compare_record(
-                        case_record(case), verified, trust, case_kept_files(case), case.get("unpackaged_paths")
-                    )
-                    require([each.reason for each in found.differences] == case["differences"], path)
-                    require((found.listed_as, found.replaced_by) == (case["listed_as"], case["replaced_by"]), path)
-                    require([each.reason for each in found.notes] == case["notes"], path)
-                    shown = [{"stage": each.stage, "part": each.part} for each in found.not_compared]
-                    require(shown == case["not_compared"], path)
+                    require(False, path)
+            else:
+                verified = verify_run_statement(envelope, trust, verify_es256)
+                found = compare_record(
+                    case_record(case), verified, trust, case_kept_files(case), case.get("unpackaged_paths")
+                )
+                require([each.reason for each in found.differences] == case["differences"], path)
+                require((found.listed_as, found.replaced_by) == (case["listed_as"], case["replaced_by"]), path)
+                require([each.reason for each in found.notes] == case["notes"], path)
+                shown = [{"stage": each.stage, "part": each.part} for each in found.not_compared]
+                require(shown == case["not_compared"], path)
 
 
 def check_run_statement_reissues() -> None:
@@ -178,7 +179,7 @@ def check_run_lists() -> None:
 
 def _verified_package(case: dict[str, Any]) -> tuple[Any, list[PackagedRun]]:
     keys = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)["development"]
-    package = verify_audit_package_statement(_encoded(case["package"]), keys, verify_es256)
+    package = ReadAuditPackage(verify_audit_package_statement(_encoded(case["package"]), keys, verify_es256))
     return package, packaged_runs(package)
 
 
@@ -240,7 +241,7 @@ def _archive_view(data: bytes, trust_set: str) -> dict[str, Any]:
         return {"refused": {"reason": error.reason, "message": str(error)}, "missing": {"files": missing}}
     except AuditPackageError as error:
         return {"refused": {"reason": error.reason, "message": str(error)}}
-    verified = opened.verified_statement
+    verified = opened.package.verified
     return {"statement_digest": verified.digest, "key_id": verified.key.key_id, "files": files}
 
 
@@ -254,6 +255,34 @@ def check_audit_package_archives() -> None:
             if key in {"files", "missing", "refused", "statement_digest", "key_id"}
         }
         require(_archive_view(data, case["trust_set"]) == expected, path)
+
+
+def check_unsigned_audit_packages() -> None:
+    """Each unsigned archive, read by the reader its case names, and each unsigned statement."""
+    for path, case in cases("unsigned_audit_package_archives"):
+        data = (VECTORS / case["archive_folder"] / case["archive"]).read_bytes()
+        try:
+            opened = (
+                read_unsigned_audit_package(io.BytesIO(data))
+                if case["reader"] == "unsigned"
+                else read_audit_package(
+                    io.BytesIO(data), vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)["development"], verify_es256
+                )
+            )
+            files = [{"path": file.path, "size": sum(map(len, file.chunks))} for file in opened.files()]
+        except AuditPackageError as error:
+            require(case["refused"] == {"reason": error.reason, "message": str(error)}, path)
+            continue
+        require(case["signed"] == opened.package.signed, path)
+        require((case["statement_digest"], case["files"]) == (opened.package.digest, files), path)
+    for path, case in cases("unsigned_audit_package_statements"):
+        try:
+            payload = base64.b64decode(case["payload_base64"]) if "payload_base64" in case else case["payload"].encode()
+            read = read_unsigned_audit_package_statement(payload)
+        except AuditPackageError as error:
+            require(case["refused"] == {"reason": error.reason, "message": str(error)}, path)
+            continue
+        require(case["statement_digest"] == read.digest, path)
 
 
 def check_audit_packages() -> None:
@@ -310,7 +339,7 @@ def check_audit_package_runs() -> None:
     record, run_statement = sample_record(), sample_run_statement()
     found = cited_files(record, packaged, statement, NO_GIVEN_FILES)
     require(found.problems == () and found.not_held == (), path)
-    require(server_files(statement) == [], path)
+    require(server_files(statement.verified) == [], path)
     keys = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)["development"]
     data = (VECTORS / "audit_package_with_cited_files" / "statement.json").read_bytes()
     require(verify_audit_package_statement(data, keys, verify_es256).digest == statement.digest, path)
@@ -319,8 +348,13 @@ def check_audit_package_runs() -> None:
         record, run_statement, run_statement_vector_keys(), case_kept_files({"record": RECORD_WITH_CITED_FILES})
     )
     require((comparison.differences, comparison.listed_as) == ([], "subject"), path)
+    _, held_files = archive_files("a_package_with_every_file_its_record_cites.tar.gz", "development", verify_es256)
     problems = run_problems(
-        packaged, run_statement, statement.statement.predicate, {"root": RecordRead.of(record, comparison)}
+        packaged,
+        run_statement,
+        statement.statement.predicate,
+        {"root": RecordRead.of(record, comparison)},
+        files=held_files,
     )
     require(problems == [], path)
     for path, case in cases("audit_packages_with_given_files"):

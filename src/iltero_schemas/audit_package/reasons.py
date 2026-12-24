@@ -11,18 +11,25 @@ own key, or was revoked after the re-issue. The key's purpose, trust and revocat
 the payload is read. A signature carries no trusted time, so the checks of the key's dates are ones of consistency
 only.
 
+``NOT_AN_UNSIGNED_AUDIT_PACKAGE`` are the ways bytes are not an unsigned audit package statement
+(``unsigned.read_unsigned_audit_package_statement``): larger than a statement can be, not the canonical JSON of an
+unsigned statement, or listing a file outside ``runs/`` and ``run-lists/`` or a statement file. An unsigned statement
+has no key and no signature, so none of ``AUDIT_PACKAGE_DOES_NOT_HOLD`` applies to it.
+
 ``ARCHIVE_REFUSALS`` are the ways the archive that holds an audit package is refused while it is read
-(``archive.read_audit_package``): it is not a gzip stream, is cut short or is larger than an archive can be, a file
-header is not a POSIX ustar header, it holds something other than plain files, it holds a file the statement does not
-list, a path twice, a file in another size or with other bytes than listed, data after its end, or it lacks a listed
-file. A statement that fails its own checks is refused with the reasons above.
+(``archive.read_audit_package`` and ``archive.read_unsigned_audit_package``), among them an archive of the other kind
+(its first file is the other kind's statement): it is not a gzip stream, is cut short or is larger than an archive can
+be, a file header is not a POSIX ustar header, it holds something other than plain files, it holds a file the statement
+does not list, a path twice, a file in another size or with other bytes than listed, data after its end, or it lacks a
+listed file. A statement that fails its own checks is refused with the reasons above.
 
 ``REISSUE_DIFFERENCES`` are the ways a re-issued audit package is not a re-issue of the package it replaces
 (``reissue.audit_package_reissue_differences``).
 
 ``RUN_PROBLEMS`` are the ways a run's folder in a package that was read whole does not hold with the package's
 statement (``runs.run_problems``); ``CITED_FILE_PROBLEMS`` are the ways a file a record cites is not the file the record
-names (``cited_files.cited_file_problems``).
+names (``cited_files.cited_file_problems``); ``OTHER_RECORD_PROBLEMS`` are the ways a file given for an accepted record
+of a unit is not that record (``unit_records_given.unit_records_given``).
 """
 
 from __future__ import annotations
@@ -80,11 +87,25 @@ __all__ = [
     "KEY_NOT_VALID_AT_THE_ISSUE",
     "LISTED_FILE_MISSING",
     "NOT_AN_AUDIT_PACKAGE",
+    "NOT_AN_UNSIGNED_AUDIT_PACKAGE",
     "NOT_A_PLAIN_FILE",
     "NOT_ISSUED_AFTER_THE_PACKAGE_IT_REPLACES",
+    "OTHER_RECORD_FAILS_ITS_INTEGRITY_CHECKS",
+    "OTHER_RECORD_IS_ANOTHER_RECORD",
+    "OTHER_RECORD_IS_THE_UNIT_SUBJECT",
+    "OTHER_RECORD_NOT_A_RECORD",
+    "OTHER_RECORD_NOT_LISTED_AS_ACCEPTED",
+    "OTHER_RECORD_NOT_NAMED_BY_ITS_DIGEST",
+    "OTHER_RECORD_PROBLEMS",
+    "OTHER_RECORD_TOO_LARGE",
+    "OTHER_RECORD_WRONG_FILE_IN_THE_PACKAGE",
+    "PACKAGE_IS_SIGNED",
+    "PACKAGE_NOT_SIGNED",
     "PADDING_NOT_ZERO",
+    "PATH_OUTSIDE_THE_UNSIGNED_PACKAGE_LAYOUT",
     "PATH_TWICE",
     "PAYLOAD_NOT_AN_AUDIT_PACKAGE",
+    "PAYLOAD_NOT_AN_UNSIGNED_AUDIT_PACKAGE",
     "RECORD_NOT_LISTED_AS_ACCEPTED",
     "RECORD_NOT_READ",
     "REISSUE_DIFFERENCES",
@@ -110,6 +131,19 @@ NOT_AN_AUDIT_PACKAGE: Final = frozenset(
         PAYLOAD_NOT_BASE64,
         PAYLOAD_NOT_AN_AUDIT_PACKAGE,
         PAYLOAD_NOT_CANONICAL,
+    }
+)
+
+# The bytes are not an unsigned audit package statement: not its canonical JSON, or a listed file outside the layout an
+# unsigned package may hold.
+PAYLOAD_NOT_AN_UNSIGNED_AUDIT_PACKAGE: Final = "payload_not_an_unsigned_audit_package"
+PATH_OUTSIDE_THE_UNSIGNED_PACKAGE_LAYOUT: Final = "path_outside_the_unsigned_package_layout"
+NOT_AN_UNSIGNED_AUDIT_PACKAGE: Final = frozenset(
+    {
+        TOO_LARGE,
+        PAYLOAD_NOT_AN_UNSIGNED_AUDIT_PACKAGE,
+        PAYLOAD_NOT_CANONICAL,
+        PATH_OUTSIDE_THE_UNSIGNED_PACKAGE_LAYOUT,
     }
 )
 
@@ -162,6 +196,10 @@ HEADER_NOT_USTAR: Final = "header_not_ustar"
 HEADER_UNREADABLE: Final = "header_unreadable"
 # What the archive holds against the statement.
 FIRST_FILE_NOT_THE_STATEMENT: Final = "first_file_not_the_statement"
+# The archive's first file is the statement of the other kind: a signed reader was given an unsigned package, or an
+# unsigned reader a signed one.
+PACKAGE_NOT_SIGNED: Final = "package_not_signed"
+PACKAGE_IS_SIGNED: Final = "package_is_signed"
 STATEMENT_FILE_TOO_LARGE: Final = "statement_file_too_large"
 NOT_A_PLAIN_FILE: Final = "not_a_plain_file"
 FILE_NOT_LISTED: Final = "file_not_listed"
@@ -182,6 +220,8 @@ ARCHIVE_REFUSALS: Final = frozenset(
         HEADER_NOT_USTAR,
         HEADER_UNREADABLE,
         FIRST_FILE_NOT_THE_STATEMENT,
+        PACKAGE_NOT_SIGNED,
+        PACKAGE_IS_SIGNED,
         STATEMENT_FILE_TOO_LARGE,
         NOT_A_PLAIN_FILE,
         FILE_NOT_LISTED,
@@ -198,8 +238,10 @@ ARCHIVE_REFUSALS: Final = frozenset(
 # How a run's folder does not hold with the package: it has no run statement, is not named by its statement's run id, or
 # its run ended outside the package's period or was opened by another server than the package's; a unit folder is not
 # named by the unit of the record it holds, holds a record that could not be read, or holds a record the statement does
-# not list as accepted for that unit; the statement names a record for a unit that the folder does not hold; or a file
-# in the folder is cited by no record of the run.
+# not list as accepted for that unit; the statement names a record for a unit that the folder does not hold; a file in
+# the other-records folder is not named by its own digest, is not accepted for its unit, is the unit's subject
+# record or is not the record its name gives (``OTHER_RECORD_*``); or a file in the folder is cited by no record in a
+# unit folder.
 RUN_STATEMENT_MISSING: Final = "run_statement_missing"
 RUN_FOLDER_NOT_NAMED_BY_THE_RUN: Final = "run_folder_not_named_by_the_run"
 RUN_ENDED_OUTSIDE_THE_PERIOD: Final = "run_ended_outside_the_period"
@@ -207,6 +249,13 @@ RUN_OF_ANOTHER_SERVER: Final = "run_of_another_server"
 RUN_OF_ANOTHER_ORGANIZATION: Final = "run_of_another_organization"
 UNIT_FOLDER_NOT_NAMED_BY_ITS_UNIT: Final = "unit_folder_not_named_by_its_unit"
 ACCEPTED_RECORD_NOT_PACKAGED: Final = "accepted_record_not_packaged"
+# A file in the run's other-records folder is named by a digest other than its own, is not a record the run statement
+# lists as accepted for its unit, is a second place for the unit's subject record, or is not the record its
+# name gives (the sentence of the lookup problem that says why: ``OTHER_RECORD_TOO_LARGE`` and the codes beside it).
+OTHER_RECORD_NOT_NAMED_BY_ITS_DIGEST: Final = "other_record_not_named_by_its_digest"
+OTHER_RECORD_NOT_LISTED_AS_ACCEPTED: Final = "other_record_not_listed_as_accepted"
+OTHER_RECORD_WRONG_FILE_IN_THE_PACKAGE: Final = "other_record_wrong_file_in_the_package"
+OTHER_RECORD_IS_THE_UNIT_SUBJECT: Final = "other_record_is_the_unit_subject"
 RECORD_NOT_LISTED_AS_ACCEPTED: Final = "record_not_listed_as_accepted"
 RECORD_NOT_READ: Final = "record_not_read"
 FILE_CITED_BY_NO_RECORD: Final = "file_cited_by_no_record"
@@ -222,6 +271,10 @@ RUN_PROBLEMS: Final = frozenset(
         RUN_OF_ANOTHER_ORGANIZATION,
         UNIT_FOLDER_NOT_NAMED_BY_ITS_UNIT,
         ACCEPTED_RECORD_NOT_PACKAGED,
+        OTHER_RECORD_NOT_NAMED_BY_ITS_DIGEST,
+        OTHER_RECORD_NOT_LISTED_AS_ACCEPTED,
+        OTHER_RECORD_WRONG_FILE_IN_THE_PACKAGE,
+        OTHER_RECORD_IS_THE_UNIT_SUBJECT,
         RECORD_NOT_LISTED_AS_ACCEPTED,
         RECORD_NOT_READ,
         FILE_CITED_BY_NO_RECORD,
@@ -235,7 +288,25 @@ CITED_FILE_DIFFERS: Final = "cited_file_differs"
 GIVEN_FILE_DIFFERS: Final = "given_file_differs"
 CITED_FILE_PROBLEMS: Final = frozenset({CITED_FILE_DIFFERS, GIVEN_FILE_DIFFERS})
 
+# A file held in the package or given beside it for a record the run statement lists as accepted for a unit is not that
+# record: it is
+# larger than a record may be, it cannot be read as a record, the record breaks its own integrity checks, or it is
+# another record.
+OTHER_RECORD_TOO_LARGE: Final = "other_record_too_large"
+OTHER_RECORD_NOT_A_RECORD: Final = "other_record_not_a_record"
+OTHER_RECORD_FAILS_ITS_INTEGRITY_CHECKS: Final = "other_record_fails_its_integrity_checks"
+OTHER_RECORD_IS_ANOTHER_RECORD: Final = "other_record_is_another_record"
+OTHER_RECORD_PROBLEMS: Final = frozenset(
+    {
+        OTHER_RECORD_TOO_LARGE,
+        OTHER_RECORD_NOT_A_RECORD,
+        OTHER_RECORD_FAILS_ITS_INTEGRITY_CHECKS,
+        OTHER_RECORD_IS_ANOTHER_RECORD,
+    }
+)
+
 
 class AuditPackageError(EnvelopeError):
     """An audit package statement or its archive refused: ``reason`` is its code, of ``NOT_AN_AUDIT_PACKAGE``,
-    ``AUDIT_PACKAGE_DOES_NOT_HOLD`` or ``ARCHIVE_REFUSALS``, and the message says why in a sentence."""
+    ``NOT_AN_UNSIGNED_AUDIT_PACKAGE``, ``AUDIT_PACKAGE_DOES_NOT_HOLD`` or ``ARCHIVE_REFUSALS``, and the message says why
+    in a sentence."""

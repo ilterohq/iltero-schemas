@@ -1,11 +1,13 @@
 """The audit package statement a server signs for an audit of one period: the layout of its archive (``layout``), its
-envelope (``envelope``), the payload a signer builds and a reader reads (``payload``), comparing a re-issue with the
-package it replaces (``reissue``), verifying one (``verify``), reading the archive that holds the package (``archive``,
-with ``unpacking`` and ``ustar``), checking the runs and the cited files it holds (``runs``, ``cited_files``; its run
-lists are checked by ``iltero_schemas.run_list``), what a reader found in them (``readings``), the population table and
-the period report built from that (``population_table``, ``csv_file``, ``period_report``, ``record_facts``), and why a
-statement, an archive or a run is refused (``reasons``).
-Nothing here signs: the server signs, and a reader supplies the signature check."""
+envelope (``envelope``), the payload a signer builds and a reader reads (``payload``), the unsigned kind, whose
+statement no key signs (``unsigned``), the package a reader read of either kind (``read_package``), comparing a re-issue
+with the package it replaces (``reissue``), verifying one (``verify``), reading the archive that holds the package
+(``archive``, with ``unpacking`` and ``ustar``), checking the runs and the cited files it holds (``runs``,
+``cited_files``; its run lists are checked by ``iltero_schemas.run_list``), finding the other accepted records of a unit
+beside it (``unit_records_given``), what a reader found in them (``readings``), the population table and the period
+report built from that (``population_table``, ``csv_file``, ``period_report``, ``record_facts``), and why a statement,
+an archive or a run is refused (``reasons``). Nothing here signs: the server signs, and a reader supplies the signature
+check."""
 
 from iltero_schemas.audit_package.archive import (
     MAX_AUDIT_PACKAGE_ARCHIVE_BYTES,
@@ -17,6 +19,7 @@ from iltero_schemas.audit_package.archive import (
     AuditPackageArchive,
     MissingFile,
     read_audit_package,
+    read_unsigned_audit_package,
 )
 from iltero_schemas.audit_package.cited_files import (
     MAX_GIVEN_FILES,
@@ -28,18 +31,20 @@ from iltero_schemas.audit_package.cited_files import (
     CitedFileSource,
     cited_files,
     given_files_not_cited,
-    run_store_digests,
+    run_store_files,
 )
 from iltero_schemas.audit_package.csv_file import BYTE_ORDER_MARK, csv_file_bytes, population_csv
 from iltero_schemas.audit_package.envelope import (
     MAX_AUDIT_PACKAGE_PAYLOAD_BYTES,
     MAX_AUDIT_PACKAGE_STATEMENT_BYTES,
+    MAX_UNSIGNED_AUDIT_PACKAGE_PAYLOAD_BYTES,
     Envelope,
     check_payload_size,
     envelope,
     read_envelope,
 )
 from iltero_schemas.audit_package.layout import (
+    OTHER_RECORDS_FOLDER,
     RECORD_FILE_NAME,
     RUN_LISTS_FOLDER,
     RUN_STATEMENT_FILE_NAME,
@@ -47,11 +52,16 @@ from iltero_schemas.audit_package.layout import (
     RUNS_FOLDER,
     STATEMENT_FILE_NAME,
     UNITS_FOLDER,
+    UNSIGNED_STATEMENT_FILE_NAME,
     cited_file_store_key,
+    digest_named_by_other_record_file,
+    other_record_path,
     record_path,
+    record_store_key,
     run_list_path,
     run_statement_path,
 )
+from iltero_schemas.audit_package.other_record_file import MAX_OTHER_RECORD_BYTES
 from iltero_schemas.audit_package.payload import (
     AuditPackagePayload,
     audit_package_payload,
@@ -60,6 +70,8 @@ from iltero_schemas.audit_package.payload import (
 )
 from iltero_schemas.audit_package.period_report import (
     PERIOD_REPORT_DISCLAIMERS,
+    UNSIGNED_NOTHING_SIGNED_PERIOD_REPORT_DISCLAIMERS,
+    UNSIGNED_PERIOD_REPORT_DISCLAIMERS,
     PeriodReportFacts,
     RecordCount,
     RecordRef,
@@ -68,6 +80,7 @@ from iltero_schemas.audit_package.period_report import (
 )
 from iltero_schemas.audit_package.period_report_gaps import NOT_ASSIGNED, PERIOD_REPORT_GAPS
 from iltero_schemas.audit_package.population_table import POPULATION_COLUMNS, Cell, PopulationRow, population_rows
+from iltero_schemas.audit_package.read_package import ReadAuditPackage
 from iltero_schemas.audit_package.readings import (
     NotCheckedBecause,
     RecordReading,
@@ -81,6 +94,8 @@ from iltero_schemas.audit_package.reasons import (
     CITED_FILE_PROBLEMS,
     GIVEN_FILE_DIFFERS,
     NOT_AN_AUDIT_PACKAGE,
+    NOT_AN_UNSIGNED_AUDIT_PACKAGE,
+    OTHER_RECORD_PROBLEMS,
     REISSUE_DIFFERENCES,
     RUN_CHECK_DID_NOT_FINISH,
     RUN_PROBLEMS,
@@ -89,6 +104,7 @@ from iltero_schemas.audit_package.reasons import (
 from iltero_schemas.audit_package.record_facts import (
     APPROVALS_KEPT_CODES,
     accepted_stages,
+    approvals_by_neither_a_starter_nor_an_author_count,
     approvals_kept,
     approvers,
     commit_review_outcome,
@@ -112,6 +128,15 @@ from iltero_schemas.audit_package.runs import (
     run_problems,
     server_files,
 )
+from iltero_schemas.audit_package.unit_records_given import OtherRecordProblem, UnitRecordsGiven, unit_records_given
+from iltero_schemas.audit_package.unsigned import (
+    MAX_UNSIGNED_AUDIT_PACKAGE_PAYLOAD_OBJECTS,
+    ReadUnsignedAuditPackageStatement,
+    UnsignedAuditPackagePayload,
+    read_unsigned_audit_package_statement,
+    unsigned_audit_package_payload,
+    unsigned_statement_payload,
+)
 from iltero_schemas.audit_package.verify import VerifiedAuditPackageStatement, verify_audit_package_statement
 from iltero_schemas.models.common.audit_package import (
     MAX_AUDIT_PACKAGE_FILES,
@@ -123,8 +148,22 @@ __all__ = [
     "APPROVALS_KEPT_CODES",
     "ARCHIVE_REFUSALS",
     "AUDIT_PACKAGE_DOES_NOT_HOLD",
+    "ArchiveChunks",
+    "ArchiveFile",
+    "ArchiveFiles",
+    "ArchiveIncompleteError",
+    "AuditPackageArchive",
+    "AuditPackageError",
+    "AuditPackagePayload",
+    "AuditPackageReissueDifference",
     "BYTE_ORDER_MARK",
     "CITED_FILE_PROBLEMS",
+    "Cell",
+    "CitedFileNotHeld",
+    "CitedFileProblem",
+    "CitedFileSource",
+    "CitedFiles",
+    "Envelope",
     "GIVEN_FILE_DIFFERS",
     "MAX_AUDIT_PACKAGE_ARCHIVE_BYTES",
     "MAX_AUDIT_PACKAGE_COMPRESSED_BYTES",
@@ -135,42 +174,35 @@ __all__ = [
     "MAX_AUDIT_PACKAGE_UNPACKED_BYTES",
     "MAX_GIVEN_FILES",
     "MAX_GIVEN_FILES_BYTES",
+    "MAX_OTHER_RECORD_BYTES",
+    "MAX_UNSIGNED_AUDIT_PACKAGE_PAYLOAD_BYTES",
+    "MAX_UNSIGNED_AUDIT_PACKAGE_PAYLOAD_OBJECTS",
+    "MissingFile",
     "NOT_AN_AUDIT_PACKAGE",
+    "NOT_AN_UNSIGNED_AUDIT_PACKAGE",
     "NOT_ASSIGNED",
     "NO_GIVEN_FILES",
+    "NotCheckedBecause",
+    "OTHER_RECORDS_FOLDER",
+    "OTHER_RECORD_PROBLEMS",
+    "OtherRecordProblem",
     "PERIOD_REPORT_DISCLAIMERS",
     "PERIOD_REPORT_GAPS",
     "POPULATION_COLUMNS",
-    "RECORD_FILE_NAME",
-    "REISSUE_DIFFERENCES",
-    "RUNS_FOLDER",
-    "RUN_LISTS_FOLDER",
-    "RUN_CHECK_DID_NOT_FINISH",
-    "RUN_CHECK_DID_NOT_FINISH_PROBLEM",
-    "RUN_PROBLEMS",
-    "RUN_STATEMENT_FILE_NAME",
-    "RUN_STATEMENT_TIMESTAMP_FILE_NAME",
-    "STATEMENT_FILE_NAME",
-    "UNITS_FOLDER",
-    "ArchiveChunks",
-    "ArchiveFile",
-    "ArchiveFiles",
-    "ArchiveIncompleteError",
-    "AuditPackageArchive",
-    "AuditPackageError",
-    "AuditPackagePayload",
-    "AuditPackageReissueDifference",
-    "Cell",
-    "CitedFileNotHeld",
-    "CitedFileProblem",
-    "CitedFileSource",
-    "CitedFiles",
-    "Envelope",
-    "MissingFile",
-    "NotCheckedBecause",
     "PackagedRun",
     "PeriodReportFacts",
     "PopulationRow",
+    "RECORD_FILE_NAME",
+    "REISSUE_DIFFERENCES",
+    "RUNS_FOLDER",
+    "RUN_CHECK_DID_NOT_FINISH",
+    "RUN_CHECK_DID_NOT_FINISH_PROBLEM",
+    "RUN_LISTS_FOLDER",
+    "RUN_PROBLEMS",
+    "RUN_STATEMENT_FILE_NAME",
+    "RUN_STATEMENT_TIMESTAMP_FILE_NAME",
+    "ReadAuditPackage",
+    "ReadUnsignedAuditPackageStatement",
     "RecordCount",
     "RecordNotRead",
     "RecordRead",
@@ -178,8 +210,16 @@ __all__ = [
     "RecordRef",
     "RunProblem",
     "RunReading",
+    "STATEMENT_FILE_NAME",
+    "UNITS_FOLDER",
+    "UNSIGNED_NOTHING_SIGNED_PERIOD_REPORT_DISCLAIMERS",
+    "UNSIGNED_PERIOD_REPORT_DISCLAIMERS",
+    "UNSIGNED_STATEMENT_FILE_NAME",
+    "UnitRecordsGiven",
+    "UnsignedAuditPackagePayload",
     "VerifiedAuditPackageStatement",
     "accepted_stages",
+    "approvals_by_neither_a_starter_nor_an_author_count",
     "approvals_kept",
     "approvers",
     "audit_package_payload",
@@ -191,12 +231,14 @@ __all__ = [
     "csv_file_bytes",
     "deploy_job",
     "deploy_window",
+    "digest_named_by_other_record_file",
     "distinct_approvals",
     "envelope",
     "given_files_not_cited",
     "independent_approval_count",
     "independent_approver_accounts",
     "no_statement_reasons",
+    "other_record_path",
     "packaged_runs",
     "period_report_facts",
     "period_report_facts_json",
@@ -206,15 +248,21 @@ __all__ = [
     "read_audit_package",
     "read_audit_package_statement",
     "read_envelope",
+    "read_unsigned_audit_package",
+    "read_unsigned_audit_package_statement",
     "record_path",
+    "record_store_key",
     "require_readings_of",
     "run_list_files",
     "run_list_path",
     "run_problems",
     "run_statement_path",
-    "run_store_digests",
+    "run_store_files",
     "served_exceptions_used",
     "server_files",
     "statement_payload",
+    "unit_records_given",
+    "unsigned_audit_package_payload",
+    "unsigned_statement_payload",
     "verify_audit_package_statement",
 ]

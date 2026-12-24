@@ -33,6 +33,7 @@ from iltero_schemas.models.common.report_trust import (
     StatementTrustRoot,
     trust_level_problem,
 )
+from iltero_schemas.models.common.report_trust_unit_records import unit_records_trust_problem
 from iltero_schemas.models.common.report_unit_records import UnitRecordsFinding
 from iltero_schemas.models.common.verification_results import PROPERTY_RESULTS
 from iltero_schemas.models.common.verification_states import BUNDLE_SIGNATURE_CHECKED as BUNDLE_SIGNATURE_CHECKED
@@ -193,8 +194,8 @@ class VerificationReport(StrictModel):
     properties: Properties
     """The verifier's result for each property it reports on."""
     unit_records: UnitRecordsFinding | None
-    """What comparing the record with the other records of its unit and run gave; null when no other record was
-    given."""
+    """What comparing the record with the other records of its unit and run gave; null when no other record was given
+    and the verifier was not required to compare every record the run statement accepted for the unit."""
 
     @model_validator(mode="after")
     def _results(self) -> VerificationReport:
@@ -215,14 +216,9 @@ class VerificationReport(StrictModel):
             for name, result in results.items():
                 if result not in PROPERTY_RESULTS[name]:
                     raise ValueError(f"{name} is one of the results a verifier gives that property")
-        verified = self.run_statement is not None and self.run_statement.digest is not None
-        problem = trust_level_problem(
-            self.trust_level,
-            self.trust_root,
-            self.run_statement,
-            results,
-            self.unit_records is not None and self.unit_records.fails_the_record(verified),
-        )
+        problem = unit_records_trust_problem(
+            self.trust_level, self.run_statement, self.unit_records
+        ) or trust_level_problem(self.trust_level, self.trust_root, self.run_statement, results)
         if problem is not None:
             raise ValueError(problem)
         return self

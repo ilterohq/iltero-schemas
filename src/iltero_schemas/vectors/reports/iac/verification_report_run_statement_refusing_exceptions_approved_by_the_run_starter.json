@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:2c473bbcae793c20fcbd0f22c0130dcdab735f0b89b8ec94fcb1d7449ca29267"
+    "digest": "sha256:50b8d3f9ce598aff04429f69922b62fe2ebdd4305cdbbe85b453905048ab5b4a"
   },
   "trust_level": {
     "level": "self_attested",
@@ -23,8 +23,9 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:65e8958bfcdaa8e763a0334547b9ade1e6c044e5718c4c7c16daf7c5f79bee5f",
+    "digest": "sha256:fe0b78ca90cfaee24b62ac1d86afcc98849270728478f40ccf73a315a7e68f51",
     "listed_as": "subject",
+    "scanner_results_counted": "no_scanner_results",
     "run": {
       "ending": "abandoned",
       "ending_reason": "idle",
@@ -41,7 +42,18 @@
       "documents_never_accepted": 0,
       "records_not_checked": 0,
       "upload_budget_exceeded": null,
-      "exceptions_approved_by_the_run_starter": "refused"
+      "exceptions_approved_by_the_run_starter": "refused",
+      "kept_file_storage": {
+        "state": "attested",
+        "problem": null,
+        "latest_check_id": "storage-attestation-7",
+        "latest_check_at": "2026-01-02T03:04:05.000Z"
+      },
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      }
     },
     "replaces": null,
     "settings": null,

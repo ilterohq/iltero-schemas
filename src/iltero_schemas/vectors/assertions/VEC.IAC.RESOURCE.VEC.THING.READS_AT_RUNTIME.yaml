@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: VEC.IAC.RESOURCE.VEC.THING.READS_AT_RUNTIME
   version: "1.0.0"
-  title: A resource assertion at the runtime stage, evaluated by a runtime check
+  title: A resource assertion checked at the runtime stage
 spec:
   change_type: iac_change
   stage: runtime

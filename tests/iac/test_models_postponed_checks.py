@@ -83,9 +83,7 @@ def test_a_check_is_postponable_when_its_condition_reads_only_what_post_verify_h
 
 def test_a_check_only_scanners_decide_is_never_postponed() -> None:
     """No pinned scanner reads the state after the apply, so nothing could settle it."""
-    assert not postponable(
-        parse_document(_document("ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS")), "iac_change"
-    )
+    assert not postponable(parse_document(_document("ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS")), "iac_change")
 
 
 def test_a_check_whose_condition_reads_the_change_is_never_postponed() -> None:

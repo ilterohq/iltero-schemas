@@ -220,7 +220,7 @@ class Metadata(_Strict):
 
     id: Annotated[str, Field(pattern=ID_PATTERN, max_length=ID_MAX_LENGTH)]
     """The assertion's id: upper-case segments of letters, digits and underscores joined by dots, such as
-    ``ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED``; at most 72 characters."""
+    ``ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED``; at most 72 characters."""
     version: Annotated[str, Field(pattern=VERSION_PATTERN, max_length=VERSION_MAX_LENGTH)]
     """The assertion's version, three numbers separated by dots, such as ``1.0.0``."""
     title: Annotated[str, Field(max_length=TITLE_MAX_LENGTH)]

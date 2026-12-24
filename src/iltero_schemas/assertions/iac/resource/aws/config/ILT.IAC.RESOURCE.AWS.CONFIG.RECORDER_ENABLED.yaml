@@ -3,11 +3,12 @@ kind: TechnicalAssertion
 metadata:
   id: ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED
   version: "1.0.0"
-  title: AWS Config recorder the change defines is on and records all supported resource types
+  title: An AWS Config recorder is turned on and records all supported resource types
   description: >-
-    An AWS Config recorder status resource the plan defines meets this assertion when it turns recording on for a
+    An AWS Config recorder status resource the change defines passes this assertion when it turns recording on for a
     recorder the plan also defines, and that recorder does not turn off recording of all supported resource types.
-    A recorder with no status resource in the change is not checked.
+    Iltero does not check this itself; a scanner check mapped to it decides it. It does not show a recorder that has
+    no status resource in the change.
   remediation: Set is_enabled to true on the recorder status and all_supported to true on its recorder.
 spec:
   change_type: iac_change

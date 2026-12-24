@@ -22,6 +22,7 @@ from iltero_schemas.audit_package import (
 from iltero_schemas.canonical import digest
 from iltero_schemas.statement import compare_record
 from iltero_schemas.vectors.audit_package_given_files import case_result
+from iltero_schemas.vectors.audit_package_population_inputs import archive_files
 from iltero_schemas.vectors.audit_package_run_inputs import (
     RUN_FOLDER,
     package_statement_with_cited_files,
@@ -61,12 +62,13 @@ def test_the_statement_lists_the_run_its_record_and_each_file_the_record_cites_a
     sample = {file.name: (file.prefixed_digest, file.size) for file in sample_package_statement().statement.subject}
     for path in (f"{RUN_FOLDER}/run-statement.json", f"{RUN_FOLDER}/units/root/car.json"):
         expected[path] = sample[path]
+    expected |= {path: listing for path, listing in sample.items() if "/other-records/" in path}
     timestamp = f"{RUN_FOLDER}/{RUN_STATEMENT_TIMESTAMP_FILE_NAME}"
     assert timestamp in listed
     del listed[timestamp]
     assert listed == expected
     assert all(digest(kept[ref.path]) == ref.digest for ref in sample_record().evidence_refs)
-    assert server_files(package_statement_with_cited_files()) == []
+    assert server_files(package_statement_with_cited_files().verified) == []
 
 
 def test_every_file_the_record_cites_is_in_the_package_and_is_the_file_the_record_names() -> None:
@@ -84,8 +86,9 @@ def test_the_record_is_listed_as_accepted_and_the_run_has_no_problem() -> None:
     assert (comparison.differences, comparison.listed_as) == ([], "subject")
     packaged = _packaged()
     verified = package_statement_with_cited_files()
+    _, held = archive_files("a_package_with_every_file_its_record_cites.tar.gz", "development", verify_es256)
     problems = run_problems(
-        packaged, run_statement, verified.statement.predicate, {"root": RecordRead.of(car, comparison)}
+        packaged, run_statement, verified.statement.predicate, {"root": RecordRead.of(car, comparison)}, files=held
     )
     assert problems == []
     assert json.loads((VECTORS / "audit_package_with_cited_files" / "digests.json").read_text())["statement.json"] == (
@@ -103,13 +106,21 @@ def _result(name: str) -> dict[str, Any]:
     return case_result(
         {
             k: case[k]
-            for k in ("archive", "given_from", "trust_set", "given", "given_changed", "given_earlier_stage_record")
+            for k in (
+                "archive",
+                "given_from",
+                "trust_set",
+                "given",
+                "given_changed",
+                "earlier_stage_record",
+                "other_records",
+            )
         },
         verify_es256,
     )
 
 
-def test_a_record_whose_cited_files_are_given_beside_the_package_is_policy_enforced_without_the_server() -> None:
+def test_a_record_whose_cited_files_are_given_is_policy_enforced_when_the_package_holds_its_unit_records() -> None:
     package = GIVEN_BY_NAME["every_cited_file_given"]
     assert package["archive"] == "a_package_with_its_files.tar.gz"
     found = _result("every_cited_file_given")
@@ -131,9 +142,10 @@ def test_a_record_with_a_cited_file_given_wrong_fails_its_integrity_check() -> N
     assert found["trust_level"] == {"level": "self_attested", "reason": "integrity_failed"}
 
 
-def test_an_earlier_stage_record_given_beside_the_cited_files_is_not_reported_as_not_cited() -> None:
-    found = _result("an_earlier_stage_record_given_beside_every_cited_file")
-    assert found["given_not_cited"] == [] and found["complete"]
+@pytest.mark.parametrize("mode", ["not_a_record", "too_large", "fails_integrity", "another_record"])
+def test_a_file_given_for_an_accepted_record_the_package_holds_is_never_read(mode: str) -> None:
+    found = _result(f"an_earlier_stage_record_given_as_{mode}_beside_a_package_that_holds_it")
+    assert found["given_not_cited"] == [] and found["complete"] and found["unit_record_problems"] == []
     assert found["trust_level"] == {"level": "policy_enforced", "reason": "run_statement"}
 
 
@@ -141,5 +153,14 @@ def test_an_earlier_stage_record_given_beside_the_cited_files_is_not_reported_as
 def test_the_vectors_give_the_result_of_each_given_files_case(case: dict[str, Any]) -> None:
     assert {
         k: case[k]
-        for k in ("problems", "not_held", "sources", "complete", "given_not_cited", "run_problems", "trust_level")
+        for k in (
+            "problems",
+            "not_held",
+            "sources",
+            "complete",
+            "given_not_cited",
+            "run_problems",
+            "unit_record_problems",
+            "trust_level",
+        )
     } == {k: v for k, v in _result(case["name"]).items()}

@@ -10,13 +10,26 @@ fields only.
   none is verified. ``actor`` is the approver's account and its kind (``models.common.accounts``): an account of the CI
   system's namespace for a CI deployment review, an Iltero user id for a review in Iltero. ``independence`` says
   whether the approver is someone other than whoever started the run or the attempt; a self-approval the policy
-  permitted names that policy's version. It is measured from the run's and the attempt's starter, not from the people
-  who wrote the change, and it is the server's word. A verifier compares an ``independent`` approval of a CI
-  deployment review with the starters the run statement signs (``statement.approval_differences``), by account and not
-  by person; whatever else it says stays the server's word. ``actor.id`` is the provider's stable account id, or for a
-  review in Iltero the approver's Iltero user id, never a login, a name or an address; only Iltero can say which
-  person an Iltero user id stands for (``models.common.accounts``). ``reviewer_configuration`` is the environment's
-  required reviewers as the server read them, which ``models.common.reviewer_configuration`` compares with the approver.
+  permitted names that policy's version. It is measured from the run's and the attempt's starter, and it is the
+  server's word. ``authorship`` says whether the approver is none of the change's authors (see below). A verifier
+  compares an ``independent`` approval of a CI deployment review with the starters the run statement signs
+  (``statement.approval_differences``), by account and not by person; whatever else it says stays the server's word.
+  ``actor.id`` is the provider's stable account id, or for a review in Iltero the approver's Iltero user id, never a
+  login, a name or an address; only Iltero can say which person an Iltero user id stands for
+  (``models.common.accounts``). ``reviewer_configuration`` is the environment's required reviewers as the server read
+  them, which ``models.common.reviewer_configuration`` compares with the approver.
+- ``authorship`` is the server's word on whether the approver is an author of the change: an account named in the role
+  ``pull_request_author``, ``commit_author`` or ``commit_committer`` (``models.common.commit_writers``) on any commit
+  after the review starting point up to the head commit, including the commits that a merge pushed directly to the
+  branch brought in, but not the author or committer of a commit a merge made. The server compares accounts (provider
+  and id), never people, and its set is not limited to the commits the commit review counted. ``could_not_tell``
+  applies whenever the server did not read every author: when it read no commits for the change, when a commit limit
+  was reached, when the git host gave a partial commit or pull request list, when the server did not read the commits a
+  directly pushed merge brought in, when the head commit is the review starting point, when an author is not linked to
+  an account the contract can compare, and when the approver's account cannot be linked to the git host's namespace.
+  It never means the approver is not an author. Stated limits: author and committer are what a commit declares; who
+  pushed is not checked; co-authors credited in commit message trailers are not listed; commits before the review
+  starting point are not covered.
 - An **earlier evaluation** is the result of one evaluation of an earlier stage.
 - The **verified source** is the commit the server verified from the identity
   the continuous integration (CI) system gave the stage's own job, the job that
@@ -71,6 +84,7 @@ __all__ = [
     "AttestationOutcome",
     "AttestationRefusal",
     "AttestationVerifier",
+    "Authorship",
     "CertificateValue",
     "ChangeSubject",
     "CiRunSource",
@@ -106,6 +120,11 @@ Text = Annotated[str, Field(min_length=1, max_length=TEXT_MAX_LENGTH), AfterVali
 # ``could_not_tell``, the server could not link the approver to the starters, or the attempt's starter was not named. It
 # never means they differ.
 Independence = Literal["independent", "self_permitted_by_policy", "could_not_tell"]
+# Whether an approver is an author of the change, as the server says: ``not_an_author``, the server linked the approver
+# to every author and the approver is none of them; ``author_permitted_by_policy``, the approver is an author and the
+# run's settings permit it; ``could_not_tell``, the server did not read every author or could not link the approver. It
+# never means the approver is not an author.
+Authorship = Literal["not_an_author", "author_permitted_by_policy", "could_not_tell"]
 # How an approval was obtained: a CI system's deployment review, or a review in Iltero itself.
 ApprovalMethod = Literal["ci_deployment_review", "iltero_review"]
 
@@ -155,8 +174,14 @@ class Approval(StrictModel):
     ``independent``, the server linked the approver to those starters and the approver is neither;
     ``self_permitted_by_policy``, the approver started the run or the attempt and the policy permits it;
     ``could_not_tell``, the server could not link them, which never means they differ."""
+    authorship: Authorship
+    """Whether the approver is an author of the change, as the server says: ``not_an_author``, the server linked the
+    approver to the change's authors and the approver is none of them; ``author_permitted_by_policy``, the approver is
+    one of them and the run's settings permit it; ``could_not_tell``, the server did not read every author or could not
+    link the approver, which never means the approver is not an author."""
     policy_version: Identifier | None
-    """The identifier of the policy version that permitted a self-approval; null exactly for any other approval."""
+    """The identifier of the policy version that permitted a self-approval or an approval by an author; null exactly
+    for any other approval."""
     timestamp: Timestamp
     """When Iltero received the approval, by its own clock."""
     reviewer_configuration: ReviewerConfiguration
@@ -168,8 +193,13 @@ class Approval(StrictModel):
 
     @model_validator(mode="after")
     def _consistent(self) -> Approval:
-        if (self.policy_version is not None) != (self.independence == "self_permitted_by_policy"):
-            raise ValueError("an approval names the policy version exactly when the policy permitted a self-approval")
+        if (self.policy_version is not None) != (
+            self.independence == "self_permitted_by_policy" or self.authorship == "author_permitted_by_policy"
+        ):
+            raise ValueError(
+                "an approval names the policy version exactly when the policy permitted a self-approval or an "
+                "approval by an author of the change"
+            )
         if self.method == "ci_deployment_review" and self.roles:
             raise ValueError("an approval a CI deployment review gave names no role: none is verified")
         if (self.bound_to is not None) != (self.method == "ci_deployment_review"):

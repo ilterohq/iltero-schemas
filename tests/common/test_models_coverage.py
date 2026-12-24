@@ -57,7 +57,7 @@ DEPLOYED_STAGE: dict[str, Any] = _outcome(
         "coverage.assertions_required.value": 1,
         "coverage.assertions_required.required_assertion_digest": "sha256:" + "d" * 64,
         "coverage.assertions_evaluated": 1,
-        "coverage.subjects_per_assertion": {"ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0": 1},
+        "coverage.subjects_per_assertion": {"ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0": 1},
         "coverage.status_counts": dict.fromkeys(PLAN.coverage.status_counts, 0) | {"pass": 1},
         "coverage.evaluations": 1,
         "coverage.gaps": [{"kind": "timeout", "count": 1}],

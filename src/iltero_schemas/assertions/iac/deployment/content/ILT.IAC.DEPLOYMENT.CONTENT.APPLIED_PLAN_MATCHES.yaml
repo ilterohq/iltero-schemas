@@ -1,0 +1,27 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES
+  version: "1.0.0"
+  title: The record shows the deployment applied the plan that Iltero checked
+  description: >-
+    The digests the record names for the applied plan and the checked plan are the same. In a local run without a
+    saved plan file, they cover the redacted plans, so a change only in a hidden value, such as a provider's region or
+    account, or a variable's value, is not noticed. It does not show which account or region the apply reached.
+  remediation: Apply the plan that was checked, or check the plan you apply.
+spec:
+  change_type: iac_change
+  stage: post_deploy
+  target:
+    kind: deployment
+  assert:
+    all:
+      - path: deployment.plan.digest
+        equal:
+          path: plan.digest
+      - path: deployment.plan.artifact_digest
+        equal:
+          path: plan.artifact_digest
+      - path: deployment.plan.artifact_digest_source
+        equal:
+          path: plan.artifact_digest_source

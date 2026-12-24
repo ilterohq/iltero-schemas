@@ -22,6 +22,7 @@ from iltero_schemas.models.iac.resource_exceptions import ExceptedResourceFailur
 __all__ = [
     "APPROVALS_KEPT_CODES",
     "accepted_stages",
+    "approvals_by_neither_a_starter_nor_an_author_count",
     "approvals_kept",
     "approvers",
     "commit_review_outcome",
@@ -70,27 +71,42 @@ def distinct_approvals(car: CAR) -> list[Approval]:
 
 def approvers(car: CAR) -> tuple[str, ...]:
     """One item for each distinct approval id, sorted, so an approver who gave two approvals has two items:
-    ``<provider>:<id> <independence> <authority>``, with the approver's account, whether the server found the approver
-    independent of the run's starter, and what the approver is measured against the reviewers the environment required
-    (``reviewer_configuration.approver_authority``). An id may hold spaces, so a reader splits an item from the right,
-    twice."""
+    ``<provider>:<id> <independence> <authorship> <authority>``. ``independence`` is the server's word on whether the
+    approver is independent of whoever started the run or the attempt. ``authorship`` is the server's word on whether
+    the approver is an author of the change (``not_an_author``, ``author_permitted_by_policy``, or ``could_not_tell``,
+    which never means not an author). ``authority`` is what the approver is measured against the reviewers the
+    environment required (``reviewer_configuration.approver_authority``). An id may hold spaces, so a reader splits an
+    item from the right, three times."""
     return tuple(
         sorted(
-            f"{approval.actor.provider}:{approval.actor.id} {approval.independence} {approver_authority(approval)}"
+            f"{approval.actor.provider}:{approval.actor.id} {approval.independence} {approval.authorship} "
+            f"{approver_authority(approval)}"
             for approval in distinct_approvals(car)
         )
     )
 
 
 def independent_approval_count(car: CAR) -> int:
-    """How many distinct approvals the server found independent of the run's starter. It counts approvals, not
-    people: one approver who gave two approvals counts twice."""
+    """How many distinct approvals the server found independent of whoever started the run or the attempt. It says
+    nothing of whether the approver is an author of the change: that is the ``authorship`` in each item of
+    ``approvers``. It counts approvals, not people: one approver who gave two approvals counts twice."""
     return sum(1 for approval in distinct_approvals(car) if approval.independence == "independent")
 
 
+def approvals_by_neither_a_starter_nor_an_author_count(car: CAR) -> int:
+    """How many distinct approvals the server found both independent of whoever started the run or the attempt and
+    given by someone who is none of the change's authors (``not_an_author``). One approval must pass both tests."""
+    return sum(
+        1
+        for approval in distinct_approvals(car)
+        if approval.independence == "independent" and approval.authorship == "not_an_author"
+    )
+
+
 def independent_approver_accounts(car: CAR) -> tuple[str, ...]:
-    """The accounts of the distinct approvals the server found independent of the run's starter, as
-    ``<provider>:<id>``, sorted, each once: the people counted once, by account."""
+    """The accounts of the distinct approvals the server found independent of whoever started the run or the attempt, as
+    ``<provider>:<id>``, sorted, each once: the people counted once, by account. Like the count, it says nothing of
+    whether the approver is an author of the change."""
     return tuple(
         sorted(
             {

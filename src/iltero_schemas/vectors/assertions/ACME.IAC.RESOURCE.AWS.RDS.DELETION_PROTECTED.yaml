@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: ACME.IAC.RESOURCE.AWS.RDS.DELETION_PROTECTED
   version: "1.0.0"
-  title: RDS instance is protected from deletion
+  title: An RDS instance has deletion protection turned on
   remediation: Set deletion_protection to true.
 spec:
   change_type: iac_change

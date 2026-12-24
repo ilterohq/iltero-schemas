@@ -269,6 +269,23 @@ def test_settings_that_refuse_an_approval_by_the_run_starter_hold_no_acceptance_
     _refused(edit, "refuse an approval by the run's starter", EXTERNAL_IMAGE)
 
 
+@pytest.mark.parametrize("name", [DEPLOYED, IMAGE_DEPLOY])
+def test_the_settings_of_a_run_with_a_pre_deploy_approval_say_what_to_do_with_an_approval_by_an_author(
+    name: str,
+) -> None:
+    for value in ("not_counted", "counted_by_policy"):
+
+        def named(_s: list[dict[str, Any]], p: dict[str, Any], value: str = value) -> None:
+            p["settings"]["change_author_approvals"] = value
+
+        assert _read(named, name).predicate.settings.change_author_approvals == value
+    _refused(
+        lambda _s, p: p["settings"].update(change_author_approvals=None),
+        "say whether an approval by an author of the change counts",
+        name,
+    )
+
+
 def test_settings_name_a_served_scanner_check_mapping_and_pin_when_the_run_requires_no_scanner() -> None:
     def served(_s: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         predicate["settings"].update(
@@ -681,6 +698,16 @@ def _vulnerability_settings(
 BUILD = "image/tracked_run_build.json"
 
 
+@pytest.mark.parametrize("name", [IMAGE_SCAN, RUNTIME_CHECK, BUILD])
+def test_the_settings_of_a_run_with_no_pre_deploy_approval_say_nothing_of_an_approval_by_an_author(name: str) -> None:
+    assert _read(lambda _s, _p: None, name).predicate.settings.change_author_approvals is None
+    _refused(
+        lambda _s, p: p["settings"].update(change_author_approvals="not_counted"),
+        "say nothing of approvals by an author of the change",
+        name,
+    )
+
+
 def test_a_build_runs_settings_name_vulnerability_databases_with_their_age_limit_and_the_scanner_pin() -> None:
     settings = _read(_vulnerability_settings([GRYPE_DATABASE, TRIVY_DATABASE], 7), BUILD).predicate.settings
     assert [database.tool for database in settings.vulnerability_databases] == ["grype", "trivy"]
@@ -829,8 +856,8 @@ def test_a_setting_for_the_run_starters_approvals_other_than_recorded_or_refused
 
 ADVISORY = "checks_enforced_in_advisory_mode"
 ACCEPTANCE_CHECKS = [
-    "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
-    "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+    "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN",
+    "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED",
 ]
 
 

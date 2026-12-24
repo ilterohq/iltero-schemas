@@ -1,0 +1,33 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK
+  version: "1.0.0"
+  title: >-
+    A person approved the apply job after Iltero recorded the plan check, and no one approved it earlier
+  description: >-
+    This applies when the apply job runs in its own job, separate from the plan, and the CI system requires an
+    approval for it. Iltero records the plan check when the server records the plan stage's record. It passes when no
+    approval of the apply job, by any kind of account, was given before the server recorded the plan stage's record
+    and at least one approval by a person was given after. A machine user the organization has not listed counts as a
+    person. It does not show who approved or whether the approver is independent of the authors.
+  remediation: >-
+    Require a reviewer for the apply job in the CI system, run the apply job again, and approve the new run after
+    Iltero records the plan check.
+spec:
+  change_type: iac_change
+  stage: pre_deploy
+  target:
+    kind: change
+  when:
+    all:
+      - path: apply_job_details.flow
+        not_equal: plan_and_apply_in_one_job
+      - path: apply_job_details.approval_requirement.required
+        equal: true
+  assert:
+    all:
+      - path: apply_job_timing.approvals_given_before_plan_stage_record_accepted
+        equal: 0
+      - path: apply_job_timing.approvals_given_after_plan_stage_record_accepted
+        greater_than_or_equal: 1

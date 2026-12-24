@@ -71,7 +71,7 @@
           "title": "Description"
         },
         "id": {
-          "description": "The assertion's id: upper-case segments of letters, digits and underscores joined by dots, such as `ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED`; at most 72 characters.",
+          "description": "The assertion's id: upper-case segments of letters, digits and underscores joined by dots, such as `ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED`; at most 72 characters.",
           "maxLength": 72,
           "pattern": "^[A-Z][A-Z0-9_]*(\\.[A-Z][A-Z0-9_]*)+$",
           "title": "Id",

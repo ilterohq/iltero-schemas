@@ -45,7 +45,8 @@ def check_reports_expected() -> None:
     for change_type in CHANGE_TYPES:
         for path, case in cases("reports_expected", change_types=(change_type,)):
             source: dict[str, Any] = {
-                key: case[key] for key in ("record", "run_statement", "operator_trust_file") if key in case
+                "every_accepted_record_required": False,
+                **{key: case[key] for key in ("record", "run_statement", "operator_trust_file") if key in case},
             }
             if "case" in case["record"]:
                 given = report_source(change_type, source)

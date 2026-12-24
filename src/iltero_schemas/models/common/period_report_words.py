@@ -11,7 +11,9 @@ __all__ = ["PeriodReportWords"]
 class PeriodReportWords(StrictModel):
     """The sentences a reader prints for a period report.
 
-    ``heading``: the report's first line, with the placeholders ``period_start``, ``period_end`` and ``server``.
+    ``heading``: the report's first line, with the placeholders ``period_start``, ``period_end`` and ``server``;
+    ``unsigned_heading``: the same for an unsigned audit package. ``nothing_signed``: printed when the report rests on
+    no run statement that verified and no run list that verified.
     ``summary``: how many runs and records the package holds and how many records were read, with ``runs``,
     ``records_in_package`` and ``records_read``. ``not_assigned``: the word for a record no verification report gave a
     trust level. ``gaps``: one sentence for each kind of gap, by key,
@@ -23,6 +25,12 @@ class PeriodReportWords(StrictModel):
     heading: Text
     """The sentence that opens the report, with the placeholders ``{period_start}``, ``{period_end}`` and
     ``{server}``."""
+    unsigned_heading: Text
+    """The sentence that opens the report of an unsigned audit package, with the placeholders ``{period_start}``,
+    ``{period_end}`` and ``{server}``."""
+    nothing_signed: Text
+    """The sentence printed for an unsigned package when no run statement of the package verified and no run list
+    verified for any month of the period."""
     summary: Text
     """The sentence saying how many runs and records the package holds and how many of the records were read, with
     ``{runs}``, ``{records_in_package}`` and ``{records_read}``."""

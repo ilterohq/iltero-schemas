@@ -11,6 +11,8 @@ from __future__ import annotations
 import zlib
 from typing import Final
 
+from iltero_schemas.models.common.archive_names import USTAR_NAME_BYTES, USTAR_PREFIX_BYTES
+
 BLOCK: Final = 512
 RECORD: Final = 20 * BLOCK
 POSIX_MAGIC: Final = b"ustar\x0000"
@@ -72,7 +74,22 @@ def member(
     checksum_offset: int = 0,
     linkname: bytes = b"",
 ) -> bytes:
-    """A plain file: its header (see ``header``) and its bytes, _padded."""
+    """A plain file: its header (see ``header``) and its bytes, _padded. A name longer than a ustar name, with no
+    prefix given, is split at the first "/" that leaves a name that fits, as a ustar header holds it."""
+    if not prefix and name_bytes is None and len(name.encode()) > USTAR_NAME_BYTES:
+        whole = name
+        prefix, _, name = next(
+            (
+                (name[:i], "/", name[i + 1 :])
+                for i, char in enumerate(name)
+                if char == "/"
+                and len(name[:i].encode()) <= USTAR_PREFIX_BYTES
+                and len(name[i + 1 :].encode()) <= USTAR_NAME_BYTES
+            ),
+            ("", "", ""),
+        )
+        if not name:
+            raise RuntimeError(f"the path {whole!r} has no split into a prefix and a name that a ustar header holds")
     head = header(
         name,
         len(data),

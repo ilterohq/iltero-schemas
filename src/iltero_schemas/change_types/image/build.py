@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from iltero_schemas.assertions.paths import BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID, SIGNED_PROVENANCE_MATCHES_RUN_ID
+from iltero_schemas.assertions.paths import BUILT_FROM_RUN_COMMIT_ID, SIGNED_FOR_RUN_ID
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.change_types.common.activity import (
     Activity,
@@ -325,20 +325,19 @@ def _check_served_by(car: CAR, build: ImageBuild) -> None:
         )
     if expected_source == "none" and _sent_to_server(build):
         raise ValueError("a run the tool opened sent the server no attestation")
-    provenance = [event for event in car.listed_events if event.assertion.id == SIGNED_PROVENANCE_MATCHES_RUN_ID]
+    provenance = [event for event in car.listed_events if event.assertion.id == SIGNED_FOR_RUN_ID]
     if expected_source == "none" and any(
         event.evaluation.status in ("pass", "fail", "not_applicable")
         or (event.evaluation.status == "unknown" and event.evaluation.status_reason != "not_supplied_by_the_server")
         for event in provenance
     ):
         raise ValueError(
-            f"{SIGNED_PROVENANCE_MATCHES_RUN_ID} is unknown with reason not_supplied_by_the_server, never pass, "
+            f"{SIGNED_FOR_RUN_ID} is unknown with reason not_supplied_by_the_server, never pass, "
             "fail or not_applicable, on a run the tool opened: only the server checks an attestation"
         )
     if not _sent_to_server(build) and any(event.evaluation.status == "pass" for event in provenance):
         raise ValueError(
-            f"{SIGNED_PROVENANCE_MATCHES_RUN_ID} passes only for a build whose record keeps the attestation it sent "
-            "the server"
+            f"{SIGNED_FOR_RUN_ID} passes only for a build whose record keeps the attestation it sent the server"
         )
     if build.build_commit is None:
         reason, why = "not_reported_by_tool", "when the build names no commit"
@@ -350,11 +349,9 @@ def _check_served_by(car: CAR, build: ImageBuild) -> None:
         event.evaluation.status in ("pass", "fail")
         or (event.evaluation.status == "unknown" and event.evaluation.status_reason != reason)
         for event in car.listed_events
-        if event.assertion.id == BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID
+        if event.assertion.id == BUILT_FROM_RUN_COMMIT_ID
     ):
-        raise ValueError(
-            f"{BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID} is unknown with reason {reason}, never pass or fail, {why}"
-        )
+        raise ValueError(f"{BUILT_FROM_RUN_COMMIT_ID} is unknown with reason {reason}, never pass or fail, {why}")
 
 
 def _repository_and_tag(name: str) -> tuple[str, str] | None:
@@ -463,8 +460,8 @@ IMAGE_BUILD = Activity(
     required_documents=MappingProxyType({Stage.PLAN: ("record",)}),
     named_documents=_named_documents,
     documents_a_stage_may_send=MappingProxyType({Stage.PLAN: frozenset({IMAGE_INDEX, *SCAN_DOCUMENTS})}),
-    carried_out_matches_checked=(BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID, Stage.PLAN),
-    always_evaluated=MappingProxyType({Stage.PLAN: frozenset({BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID})}),
+    carried_out_matches_checked=(BUILT_FROM_RUN_COMMIT_ID, Stage.PLAN),
+    always_evaluated=MappingProxyType({Stage.PLAN: frozenset({BUILT_FROM_RUN_COMMIT_ID})}),
     # The build's commit check is held to its status by the build's own rules, not by an expected status.
     expected_statuses=lambda _car: MappingProxyType({}),
     enforced_in_advisory_mode=frozenset(),

@@ -55,7 +55,7 @@ from tests.iac.runtime_records import local_record_of_many_evaluations
 from tests.server_runs import verify_es256
 from tests.statements import Signer, record_of, statement_parts
 
-DEPLOYED = {"record": {"vector": "iac/tracked_run_deployed.json"}}
+DEPLOYED = {"every_accepted_record_required": False, "record": {"vector": "iac/tracked_run_deployed.json"}}
 WITH_ITS_STATEMENT = {**DEPLOYED, "run_statement": {"vector": "iac/tracked_run_deployed.json"}}
 OPERATOR = "Test Operator"
 OPERATOR_SERVER = "operator.test.example"
@@ -70,6 +70,9 @@ def _verified(given: ReportSource, **changes: Any) -> VerificationReportWithProb
         "iltero": given.iltero,
         "operator": given.operator,
         "other_records": given.other_records,
+        "every_accepted_record_required": given.every_accepted_record_required,
+        "records_given_with_a_wrong_file": given.records_given_with_a_wrong_file,
+        "records_not_read": given.records_not_read,
         "signature_check": verify_es256,
         "verifier_version": REPORT_VERIFIER_VERSION,
         "verified_at": REPORT_VERIFIED_AT,
@@ -99,9 +102,15 @@ def test_a_report_shows_the_settings_of_a_run_statement_that_holds_for_the_recor
     assert held.run_statement is not None and held.run_statement.settings is not None
     assert held.run_statement.settings.expected_stages
     for case in (
-        {"record": {"run_statement_case": "iac/statement_of_another_unit"}},
-        {"record": {"run_statement_case": "iac/statement_signed_with_a_revoked_key"}},
-        {"record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"}},
+        {"every_accepted_record_required": False, "record": {"run_statement_case": "iac/statement_of_another_unit"}},
+        {
+            "every_accepted_record_required": False,
+            "record": {"run_statement_case": "iac/statement_signed_with_a_revoked_key"},
+        },
+        {
+            "every_accepted_record_required": False,
+            "record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"},
+        },
     ):
         report = vector_report("iac", case, verify_es256)
         assert report.run_statement is not None and report.run_statement.settings is None
@@ -127,12 +136,17 @@ def test_a_tracked_run_read_with_no_statement_is_self_attested_and_names_no_trus
 
 
 def test_a_local_run_is_self_attested_as_opened_locally() -> None:
-    report = vector_report("iac", {"record": {"vector": "iac/local_run.json"}}, verify_es256)
+    report = vector_report(
+        "iac", {"every_accepted_record_required": False, "record": {"vector": "iac/local_run.json"}}, verify_es256
+    )
     assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "run_opened_locally")
 
 
 def test_a_statement_that_does_not_verify_is_a_problem_and_never_a_lower_level_alone() -> None:
-    case = {"record": {"run_statement_case": "iac/statement_signed_with_a_revoked_key"}}
+    case = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_signed_with_a_revoked_key"},
+    }
     report = vector_report("iac", case, verify_es256)
     assert report.trust_level.reason == "run_statement_does_not_hold" and report.trust_root is None
     assert report.run_statement is not None and report.run_statement.digest is None
@@ -140,7 +154,7 @@ def test_a_statement_that_does_not_verify_is_a_problem_and_never_a_lower_level_a
 
 
 def test_a_statement_that_does_not_hold_for_the_record_lists_each_difference_as_a_problem() -> None:
-    case = {"record": {"run_statement_case": "iac/statement_of_another_unit"}}
+    case = {"every_accepted_record_required": False, "record": {"run_statement_case": "iac/statement_of_another_unit"}}
     report = vector_report("iac", case, verify_es256)
     assert report.trust_level.reason == "run_statement_does_not_hold" and report.trust_root is not None
     assert report.run_statement is not None
@@ -148,7 +162,10 @@ def test_a_statement_that_does_not_hold_for_the_record_lists_each_difference_as_
 
 
 def test_a_record_the_server_refused_fails_its_integrity_and_lists_no_refusal_as_a_problem() -> None:
-    case = {"record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"}}
+    case = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"},
+    }
     report = vector_report("iac", case, verify_es256)
     assert report.trust_level.reason == "refused_by_server"
     assert (report.properties.integrity.state, report.properties.integrity.reason) == ("failed", "refused_by_server")
@@ -156,7 +173,10 @@ def test_a_record_the_server_refused_fails_its_integrity_and_lists_no_refusal_as
 
 
 def test_a_record_the_server_could_not_check_is_self_attested_and_its_statement_says_why() -> None:
-    case = {"record": {"run_statement_case": "iac/statement_listing_the_record_as_not_checked"}}
+    case = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_listing_the_record_as_not_checked"},
+    }
     report = vector_report("iac", case, verify_es256)
     assert (report.trust_level.level, report.trust_level.reason) == ("self_attested", "not_checked_by_the_server")
     assert report.run_statement is not None and report.run_statement.listed_as == "not_checked"
@@ -185,8 +205,12 @@ def test_a_record_whose_reader_checks_failed_decides_nothing_whatever_its_statem
     }
 
 
-LOCAL_RUNTIME_CHECK = {"record": {"vector": "iac/local_run_runtime_check.json"}}
+LOCAL_RUNTIME_CHECK = {
+    "every_accepted_record_required": False,
+    "record": {"vector": "iac/local_run_runtime_check.json"},
+}
 TRACKED_RUNTIME_CHECK = {
+    "every_accepted_record_required": False,
     "record": {"vector": "iac/tracked_run_runtime_check.json"},
     "run_statement": {"vector": "iac/tracked_run_runtime_check.json"},
 }
@@ -284,7 +308,10 @@ def test_the_report_names_how_the_run_ended_from_its_statement() -> None:
 def test_the_report_names_the_upload_that_exceeded_the_run_upload_budget_from_its_statement() -> None:
     within = vector_report("iac", WITH_ITS_STATEMENT, verify_es256).run_statement
     assert within is not None and within.run is not None and within.run.upload_budget_exceeded is None
-    case = {"record": {"run_statement_case": "image/statement_naming_the_upload_that_exceeded_the_run_upload_budget"}}
+    case = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "image/statement_naming_the_upload_that_exceeded_the_run_upload_budget"},
+    }
     report = vector_report("image", case, verify_es256)
     assert report.trust_level.level == "policy_enforced"
     assert report.run_statement is not None and report.run_statement.run is not None
@@ -294,7 +321,10 @@ def test_the_report_names_the_upload_that_exceeded_the_run_upload_budget_from_it
 
 
 def test_a_document_never_accepted_fails_the_stage_completeness_of_a_subject_and_leaves_its_trust_level() -> None:
-    case = {"record": {"run_statement_case": "iac/statement_of_a_closed_run_naming_a_document_never_received"}}
+    case = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_of_a_closed_run_naming_a_document_never_received"},
+    }
     report = vector_report("iac", case, verify_es256)
     assert report.trust_level.level == "policy_enforced"
     assert report.run_statement is not None and report.run_statement.run is not None
@@ -358,7 +388,10 @@ def test_the_report_shows_the_trust_data_each_stage_names() -> None:
 
 
 def test_an_earlier_copy_is_policy_enforced_with_its_note_and_leaves_its_later_stages_to_the_later_record() -> None:
-    case = {"record": {"run_statement_case": "iac/statement_listing_the_record_as_an_earlier_accepted_copy"}}
+    case = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_listing_the_record_as_an_earlier_accepted_copy"},
+    }
     report = vector_report("iac", case, verify_es256)
     assert report.trust_level.level == "policy_enforced" and report.run_statement is not None
     assert [note.reason for note in report.run_statement.notes] == ["record_not_the_one_that_counts"]
@@ -374,13 +407,20 @@ def test_a_final_record_missing_a_stage_is_never_verified_complete() -> None:
 
 
 def test_the_statement_of_another_run_names_no_run_end() -> None:
-    report = vector_report("iac", {"record": {"run_statement_case": "iac/statement_of_another_run"}}, verify_es256)
+    report = vector_report(
+        "iac",
+        {"every_accepted_record_required": False, "record": {"run_statement_case": "iac/statement_of_another_run"}},
+        verify_es256,
+    )
     assert report.run_statement is not None and report.run_statement.digest is not None
     assert report.run_statement.run is None
 
 
 def test_a_refused_record_names_the_list_the_stage_and_the_reason_the_server_signed() -> None:
-    case = {"record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"}}
+    case = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"},
+    }
     detail = vector_report("iac", case, verify_es256).properties.integrity.detail
     assert detail == (
         "the run statement lists this record among the records the server read and refused, at the post_deploy "
@@ -389,7 +429,10 @@ def test_a_refused_record_names_the_list_the_stage_and_the_reason_the_server_sig
 
 
 def test_a_failure_names_the_first_difference_and_how_many_more() -> None:
-    case = {"record": {"run_statement_case": "iac/statement_whose_ci_job_ran_in_another_repository"}}
+    case = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_whose_ci_job_ran_in_another_repository"},
+    }
     detail = vector_report("iac", case, verify_es256).properties.source_identity.detail
     assert detail is not None and detail.endswith("(and 2 more differences)")
 
@@ -449,14 +492,20 @@ def test_a_statement_an_operators_key_signed_names_the_operator_and_its_file() -
 
 
 def test_the_report_names_each_part_the_statement_signs_that_the_record_keeps_no_copy_of() -> None:
-    case = {"record": {"run_statement_case": "iac/statement_signing_parts_the_record_keeps_no_copy_of"}}
+    case = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_signing_parts_the_record_keeps_no_copy_of"},
+    }
     report = vector_report("iac", case, verify_es256)
     assert report.run_statement is not None
     assert [(part.stage, part.part) for part in report.run_statement.not_compared] == [("pre_deploy", "approvals")]
 
 
 def test_a_statement_that_did_not_verify_names_no_part_not_compared() -> None:
-    case = {"record": {"run_statement_case": "iac/statement_signed_with_a_revoked_key"}}
+    case = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_signed_with_a_revoked_key"},
+    }
     report = vector_report("iac", case, verify_es256)
     assert report.run_statement is not None and report.run_statement.not_compared == []
 
@@ -483,7 +532,10 @@ def test_other_scan_settings_than_the_run_statement_signs_fail_scanner_reports_o
 def test_the_report_names_how_many_units_the_run_was_held_to() -> None:
     held = vector_report("iac", WITH_ITS_STATEMENT, verify_es256).run_statement
     assert held is not None and held.run is not None and held.run.units == 1
-    case = {"record": {"run_statement_case": "iac/statement_of_a_closed_run_that_received_no_upload"}}
+    case = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_of_a_closed_run_that_received_no_upload"},
+    }
     none = vector_report("iac", case, verify_es256).run_statement
     assert none is not None and none.run is not None
     assert (none.run.ending, none.run.units) == ("closed", 0)
@@ -494,6 +546,7 @@ def test_the_report_names_what_the_run_settings_do_with_an_exception_approved_by
     assert recorded is not None and recorded.run is not None
     assert recorded.run.exceptions_approved_by_the_run_starter == "recorded"
     build = {
+        "every_accepted_record_required": False,
         "record": {"vector": "image/tracked_run_build.json"},
         "run_statement": {"vector": "image/tracked_run_build.json"},
     }
@@ -503,7 +556,9 @@ def test_the_report_names_what_the_run_settings_do_with_an_exception_approved_by
 
 def test_a_run_statement_that_records_such_exceptions_names_the_relied_on_one_whose_approver_is_not_linked() -> None:
     case = "iac/statement_recording_an_approver_not_linked_to_the_run_starter"
-    report = vector_report("iac", {"record": {"run_statement_case": case}}, verify_es256)
+    report = vector_report(
+        "iac", {"every_accepted_record_required": False, "record": {"run_statement_case": case}}, verify_es256
+    )
     assert report.trust_level.level == "policy_enforced"
     assert (report.properties.exceptions.state, report.properties.exceptions.reason) == (
         "claimed_by_record",
@@ -513,7 +568,9 @@ def test_a_run_statement_that_records_such_exceptions_names_the_relied_on_one_wh
 
 def test_a_run_statement_that_refuses_such_exceptions_fails_the_exceptions_of_a_record_whose_copy_holds_one() -> None:
     case = "iac/statement_refusing_run_starter_approvals_beside_a_copy_holding_one"
-    report = vector_report("iac", {"record": {"run_statement_case": case}}, verify_es256)
+    report = vector_report(
+        "iac", {"every_accepted_record_required": False, "record": {"run_statement_case": case}}, verify_es256
+    )
     assert report.trust_level.level == "self_attested"
     assert (report.properties.exceptions.state, report.properties.exceptions.reason) == (
         "failed",
@@ -527,7 +584,9 @@ def test_an_independent_approval_by_a_signed_starter_fails_approval_identity_and
     None
 ):
     case = "iac/statement_naming_an_independent_approver_as_the_attempt_starter"
-    report = vector_report("iac", {"record": {"run_statement_case": case}}, verify_es256)
+    report = vector_report(
+        "iac", {"every_accepted_record_required": False, "record": {"run_statement_case": case}}, verify_es256
+    )
     assert report.trust_level.level == "self_attested"
     assert (report.properties.approval_identity.state, report.properties.approval_identity.reason) == (
         "failed",
@@ -546,7 +605,10 @@ def test_the_report_copies_the_servers_reading_of_the_latest_attempt_from_its_st
     reading = read.run.latest_attempt_as_read
     assert reading is not None
     assert (read.run.ending_reason, reading.state, reading.read_at) == ("idle", "failed", read.run.ended_at)
-    case = {"record": {"run_statement_case": "iac/statement_of_a_run_the_server_closed_after_its_pipeline_succeeded"}}
+    case = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_of_a_run_the_server_closed_after_its_pipeline_succeeded"},
+    }
     closed = vector_report("iac", case, verify_es256).run_statement
     assert closed is not None and closed.run is not None and closed.run.latest_attempt_as_read is not None
     assert (closed.run.ending, closed.run.latest_attempt_as_read.state) == ("closed", "succeeded")
@@ -555,7 +617,9 @@ def test_the_report_copies_the_servers_reading_of_the_latest_attempt_from_its_st
 def test_no_verification_property_depends_on_the_servers_reading_of_the_latest_attempt() -> None:
     read = vector_report("iac", WITH_ITS_STATEMENT, verify_es256)
     unread_case = "iac/statement_of_a_run_that_became_production_that_the_server_did_not_read"
-    unread = vector_report("iac", {"record": {"run_statement_case": unread_case}}, verify_es256)
+    unread = vector_report(
+        "iac", {"every_accepted_record_required": False, "record": {"run_statement_case": unread_case}}, verify_es256
+    )
     assert unread.run_statement is not None and unread.run_statement.run is not None
     assert unread.run_statement.run.latest_attempt_as_read is not None
     assert unread.run_statement.run.latest_attempt_as_read.state == "not_read"
@@ -672,6 +736,7 @@ def test_a_file_not_given_names_its_place_and_its_digest_in_the_integrity_detail
 
 def test_a_record_without_its_evaluation_files_whose_run_statement_does_not_hold_takes_the_statements_reason() -> None:
     source = {
+        "every_accepted_record_required": False,
         "record": {"vector": "iac/local_run_runtime_check.json"},
         "run_statement": {"vector": "iac/tracked_run_runtime_check.json"},
         "without_evaluation_files": True,
@@ -687,7 +752,12 @@ def test_a_record_without_its_evaluation_files_whose_run_statement_does_not_hold
 
 def test_a_refused_record_without_its_evaluation_files_takes_the_refusal_as_its_reason() -> None:
     refused = vector_report(
-        "iac", {"record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"}}, verify_es256
+        "iac",
+        {
+            "every_accepted_record_required": False,
+            "record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"},
+        },
+        verify_es256,
     )
     assert refused.run_statement is not None
     level = _trust_level(report_source("iac", LOCAL_RUNTIME_CHECK).record, False, True, refused.run_statement, None)
@@ -707,7 +777,10 @@ def test_a_refused_record_without_its_evaluation_files_names_the_refusal_and_the
     monkeypatch.setattr(
         "iltero_schemas.verifier.report.kept_file_findings", lambda *arguments: KeptFileFindings(missing, [], None)
     )
-    case = {"record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"}}
+    case = {
+        "every_accepted_record_required": False,
+        "record": {"run_statement_case": "iac/statement_listing_the_record_as_refused"},
+    }
     report = vector_report("iac", case, verify_es256)
     assert report.trust_level.reason == "refused_by_server"
     assert {(result.state, result.reason) for _, result in report.properties} == {

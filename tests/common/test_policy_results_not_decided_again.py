@@ -11,7 +11,9 @@ from tests.server_runs import verify_es256
 
 
 def _policy_results(case: str) -> tuple[str, str | None, str | None, str]:
-    report = vector_report("iac", {"record": {"run_statement_case": f"iac/{case}"}}, verify_es256)
+    report = vector_report(
+        "iac", {"every_accepted_record_required": False, "record": {"run_statement_case": f"iac/{case}"}}, verify_es256
+    )
     found = report.properties.policy_results
     return found.state, found.reason, found.detail, report.trust_level.level
 

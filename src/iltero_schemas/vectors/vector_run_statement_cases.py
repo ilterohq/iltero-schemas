@@ -8,8 +8,14 @@ from collections.abc import Mapping
 from typing import Any
 
 from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
+from iltero_schemas.change_types.common.pre_deploy_given_parts import (
+    pre_deploy_given_parts_digest,
+    pre_deploy_given_parts_of,
+)
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.models.common.events_file import events_file_bytes
 from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.profiles.stage import pre_deploy_given_parts
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.reader_files import reader_kept_files
@@ -56,6 +62,7 @@ def _change_kept_inputs(document: dict[str, Any], files: dict[str, bytes], chang
     evaluations name it); with ``unreadable``, the file is replaced by bytes that are not the input, so its digest is
     no longer the one the register names."""
     changed: dict[str, str] = {}
+    changed_paths: list[str] = []
     for event in document["events"]:
         named = event["provenance"].get("input_digest")
         if event["evaluation"]["stage"] != change["stage"] or named is None:
@@ -72,7 +79,31 @@ def _change_kept_inputs(document: dict[str, Any], files: dict[str, bytes], chang
             files[ref["path"]] = data
             ref.update(digest=digest(data), size_bytes=len(data))
             changed[named] = ref["digest"]
+            changed_paths.append(ref["path"])
         event["provenance"]["input_digest"] = changed[named]
+    if changed:
+        # Every input of the stage gets the same edits, and a reader refuses a stage whose inputs hold different given
+        # parts, so the last input changed stands for all of them.
+        _keep_the_stage_consistent(document, files, change["stage"], files[changed_paths[-1]])
+
+
+def _keep_the_stage_consistent(
+    document: dict[str, Any], files: dict[str, bytes], stage: str, changed_input: bytes
+) -> None:
+    """Name the digests a stage derives from its evaluation inputs: of the given parts the pre-deploy inputs hold, and
+    of the stage's events file, which is kept again."""
+    record = document["stages"][stage]
+    if stage == "pre_deploy":
+        parts = pre_deploy_given_parts(document["change"]["activity"])
+        given = pre_deploy_given_parts_digest(pre_deploy_given_parts_of(json.loads(changed_input), parts))
+        record["redaction"]["input"]["digest"] = given
+    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    data = events_file_bytes([event for event in car.listed_events if event.evaluation.stage.value == stage])
+    record["events"]["digest"] = digest(data)
+    files[record["events"]["path"]] = data
+    for each in document["evidence_refs"]:
+        if each["path"] == record["events"]["path"]:
+            each.update(digest=digest(data), size_bytes=len(data))
 
 
 def case_record(case: Mapping[str, Any]) -> CAR:

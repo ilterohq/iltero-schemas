@@ -399,3 +399,23 @@ def test_the_problem_the_unfinished_case_names_is_the_problem_of_its_run() -> No
         for problem in run.problems
     ]
     assert named == given
+
+
+@pytest.mark.parametrize(
+    ("name", "trust"),
+    [
+        ("a_rolled_out_deploy_run_whose_package_holds_every_record_its_run_statement_accepts", "policy_enforced"),
+        ("a_rolled_out_deploy_run_whose_package_holds_none_of_the_other_records", "self_attested"),
+        ("a_rolled_out_deploy_run_whose_other_records_are_given_beside_the_package", "policy_enforced"),
+    ],
+)
+def test_a_rolled_out_deploy_is_counted_as_policy_enforced_only_when_every_record_its_run_statement_accepts_is_held(
+    name: str, trust: str
+) -> None:
+    (count,) = _facts(name).counts
+    assert (count.trust_level, count.records) == (trust, 1)
+
+
+def test_a_rolled_out_deploy_given_a_wrong_other_record_is_not_counted_and_is_a_record_with_a_problem() -> None:
+    facts = _facts("a_rolled_out_deploy_run_given_an_other_record_that_is_not_that_record")
+    assert facts.counts == () and len(facts.gaps["records_with_a_problem"]) == 1

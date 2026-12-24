@@ -67,10 +67,10 @@
       "/events/1/evaluation/observations/predicates/1/status": "false",
       "/events/1/provenance/input_digest": "sha256:3e7cf028a668d0a7e3b8d2b67c419c0cc13b3277f1d60fc5f187fd93ec3a6828",
       "/events/2/provenance/input_digest": "sha256:f62db7b09a165e2c4d1dd825b7cb5a1a26b31f9c78dcbc04e363b9c59b822473",
-      "/events/3/provenance/input_digest": "sha256:8225905c1d0035b676d885d969637fad6194b2e1538ac4fc6eb5f98ccd944014",
-      "/events/4/evaluation/observations/predicates/1/matched": 0,
-      "/events/4/evaluation/observations/predicates/1/status": "false",
-      "/events/4/provenance/input_digest": "sha256:87d2fcf7e8c943501fd9770838ec8a44361a8e8291751f616f5ae75044cff785",
+      "/events/4/provenance/input_digest": "sha256:8225905c1d0035b676d885d969637fad6194b2e1538ac4fc6eb5f98ccd944014",
+      "/events/3/evaluation/observations/predicates/1/matched": 0,
+      "/events/3/evaluation/observations/predicates/1/status": "false",
+      "/events/3/provenance/input_digest": "sha256:87d2fcf7e8c943501fd9770838ec8a44361a8e8291751f616f5ae75044cff785",
       "/events/5/provenance/input_digest": "sha256:2e30093a1a87c0d2f5adbdb16f9fb31bb71d5610ecafc836d3ed7abb42ab9f4a",
       "/events/6/provenance/input_digest": "sha256:e339803360616753eaaafa471a81e2b754533706e3c7b0eba4c056235a7399ba",
       "/events/7/provenance/input_digest": "sha256:da651a2e53a58363ea236d1dea6dee852cee8e9bcaca35ceb1b8c85cb0a1f296",
@@ -80,7 +80,8 @@
       "/stages/pre_deploy/approvals/0/id": "apr_0001",
       "/stages/pre_deploy/approvals/0/subject/digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
       "/stages/pre_deploy/approvals/0/timestamp": "2026-09-21T23:59:59.760Z",
-      "/stages/pre_deploy/events/digest": "sha256:f597009bcffaea45bb5617825b0403373233b5d56edfaa775c40fe55345d66f2",
+      "/stages/pre_deploy/events/digest": "sha256:b61280034c857411d7c0bad2e44af464fb936254a8336d8179a8028dd421abe4",
+      "/stages/pre_deploy/approvals/0/reviewer_configuration/read_at": "2026-09-21T23:59:59.760Z",
       "/evidence_refs/47/digest": "sha256:2e30093a1a87c0d2f5adbdb16f9fb31bb71d5610ecafc836d3ed7abb42ab9f4a",
       "/evidence_refs/47/path": "units/root/pre_deploy/contexts/sha256-2e30093a1a87c0d2f5adbdb16f9fb31bb71d5610ecafc836d3ed7abb42ab9f4a",
       "/evidence_refs/47/ref_id": "sha256-2e30093a1a87c0d2f5adbdb16f9fb31bb71d5610ecafc836d3ed7abb42ab9f4a",
@@ -117,9 +118,8 @@
       "/evidence_refs/55/path": "units/root/pre_deploy/contexts/sha256-f62db7b09a165e2c4d1dd825b7cb5a1a26b31f9c78dcbc04e363b9c59b822473",
       "/evidence_refs/55/ref_id": "sha256-f62db7b09a165e2c4d1dd825b7cb5a1a26b31f9c78dcbc04e363b9c59b822473",
       "/evidence_refs/55/size_bytes": 4886,
-      "/evidence_refs/56/digest": "sha256:f597009bcffaea45bb5617825b0403373233b5d56edfaa775c40fe55345d66f2",
-      "/evidence_refs/56/size_bytes": 23387,
-      "/stages/pre_deploy/approvals/0/reviewer_configuration/read_at": "2026-09-21T23:59:59.760Z"
+      "/evidence_refs/56/digest": "sha256:b61280034c857411d7c0bad2e44af464fb936254a8336d8179a8028dd421abe4",
+      "/evidence_refs/56/size_bytes": 23292
     },
     "remove": [],
     "problems": [
@@ -252,7 +252,7 @@
     ]
   },
   {
-    "name": "deployment_of_the_evaluated_plan_without_its_saved_file_whose_plan_match_check_still_passed",
+    "name": "deployment_of_the_checked_plan_without_its_saved_file_whose_plan_match_check_still_passed",
     "vector": "iac/local_run_deployed.json",
     "set": {
       "/change/plan/artifact_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -268,7 +268,7 @@
     ]
   },
   {
-    "name": "deployment_of_the_evaluated_plan_whose_plan_match_check_failed",
+    "name": "deployment_of_the_checked_plan_whose_plan_match_check_failed",
     "vector": "iac/local_run_deployed.json",
     "set": {
       "/events/1/evaluation/status": "fail",
@@ -292,8 +292,8 @@
           "unknown": 0
         }
       },
-      "/stages/post_deploy/events/digest": "sha256:9f9476e67298bb0b3947da32a3250b6a414373ea0fcae31d4860f02cb639cfe5",
-      "/evidence_refs/14/digest": "sha256:9f9476e67298bb0b3947da32a3250b6a414373ea0fcae31d4860f02cb639cfe5"
+      "/stages/post_deploy/events/digest": "sha256:5cf98a6ad2244168fb06ff74103adc6cd4a8a456347af2be33138e543ed88c88",
+      "/evidence_refs/14/digest": "sha256:5cf98a6ad2244168fb06ff74103adc6cd4a8a456347af2be33138e543ed88c88"
     },
     "remove": [],
     "problems": [
@@ -497,12 +497,12 @@
         "assertions_required": {
           "value": 2,
           "origin": "project_files",
-          "required_assertion_digest": "sha256:0cffc08adf50c46b9a29ca8b4d1de9f4aeaad33b61fe590a5291fa58f95ee816"
+          "required_assertion_digest": "sha256:0e1e8921aee35d0ec0b7f0968669fae61f025e6f51237ee8d1d46e166c57243e"
         },
         "assertions_evaluated": 2,
         "subjects_per_assertion": {
           "ACME.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0": 0,
-          "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0": 1
+          "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0": 1
         },
         "status_counts": {
           "pass": 1,
@@ -558,9 +558,9 @@
     "vector": "iac/tracked_run_deployed_without_server_reply.json",
     "set": {
       "/events/1/evaluation/status_reason": "state_not_read",
-      "/evidence_refs/56/digest": "sha256:a3b6888aae7d1e414e040655119f0071abd6ab2af7b830445cc634186843987e",
-      "/evidence_refs/56/size_bytes": 24082,
-      "/stages/pre_deploy/events/digest": "sha256:a3b6888aae7d1e414e040655119f0071abd6ab2af7b830445cc634186843987e"
+      "/evidence_refs/56/digest": "sha256:9ed98236caa95cfce650928973e388c5be6b6898c7f1eb97acaa0873bd76c46e",
+      "/evidence_refs/56/size_bytes": 23987,
+      "/stages/pre_deploy/events/digest": "sha256:9ed98236caa95cfce650928973e388c5be6b6898c7f1eb97acaa0873bd76c46e"
     },
     "remove": [],
     "problems": [
@@ -641,12 +641,12 @@
     ]
   },
   {
-    "name": "plan_stage_counting_no_subject_for_assertions_its_events_evaluated",
+    "name": "plan_stage_counting_no_subject_for_assertions_its_events_checked",
     "vector": "iac/local_run.json",
     "set": {
-      "/stages/plan/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION@1.0.0": 0,
+      "/stages/plan/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.BACKUPS_KEPT_7_DAYS@1.0.0": 0,
       "/stages/plan/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC@1.0.0": 0,
-      "/stages/plan/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE@1.0.0": 0,
+      "/stages/plan/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS@1.0.0": 0,
       "/stages/plan/coverage/subjects_per_assertion/ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED@1.0.0": 0,
       "/stages/plan/coverage/subjects_per_assertion/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0": 0
     },
@@ -663,7 +663,7 @@
     ]
   },
   {
-    "name": "plan_stage_counting_more_assertions_evaluated_than_its_events_reached_a_result_for",
+    "name": "plan_stage_counting_more_assertions_checked_than_its_events_reached_a_result_for",
     "vector": "iac/local_run.json",
     "set": {
       "/stages/plan/coverage/assertions_evaluated": 6
@@ -681,7 +681,7 @@
     ]
   },
   {
-    "name": "plan_stage_counting_more_subjects_evaluated_than_its_events_reached_a_result_for",
+    "name": "plan_stage_counting_more_subjects_checked_than_its_events_reached_a_result_for",
     "vector": "iac/local_run.json",
     "set": {
       "/stages/plan/coverage/subjects_evaluated": 3
@@ -757,7 +757,7 @@
         {
           "kind": "resources",
           "assertion": {
-            "digest": "sha256:662db1ad89b2b03393462c174da22739ed5e8a0226f13e40cbc23282d0fd0c57",
+            "digest": "sha256:2eff64352e14441e156c92638b54a17d99e04bce12dd64e36b1d88d2b31f982e",
             "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
             "version": "1.0.0"
           },
@@ -792,7 +792,7 @@
         {
           "kind": "resources",
           "assertion": {
-            "digest": "sha256:662db1ad89b2b03393462c174da22739ed5e8a0226f13e40cbc23282d0fd0c57",
+            "digest": "sha256:2eff64352e14441e156c92638b54a17d99e04bce12dd64e36b1d88d2b31f982e",
             "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
             "version": "1.0.0"
           },
@@ -871,12 +871,12 @@
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 8,
       "/events/9/evaluation/status": "fail",
-      "/evidence_refs/56/digest": "sha256:0651135e5897826f4f516f14c674be6f6a364e187328cd77af59973a14a6a745",
+      "/evidence_refs/56/digest": "sha256:c786e241485f39a6df108f22e7a34afbddea1f0dc45b5d7815d3fd3806899e52",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
-      "/stages/pre_deploy/events/digest": "sha256:0651135e5897826f4f516f14c674be6f6a364e187328cd77af59973a14a6a745",
+      "/stages/pre_deploy/events/digest": "sha256:c786e241485f39a6df108f22e7a34afbddea1f0dc45b5d7815d3fd3806899e52",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "not_met"
@@ -890,20 +890,20 @@
     ]
   },
   {
-    "name": "approved_after_plan_stage_record_accepted_check_naming_a_status_its_details_do_not_give",
+    "name": "approved_after_plan_check_naming_a_status_its_details_do_not_give",
     "vector": "iac/tracked_run_deployed.json",
     "set": {
       "/coverage/evaluator_status_counts/opa/fail": 1,
       "/coverage/evaluator_status_counts/opa/pass": 8,
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 8,
-      "/events/3/evaluation/status": "fail",
-      "/evidence_refs/56/digest": "sha256:43814265357ad0a72877032dad73a920768ea4647c000d2733c4926a4de3549d",
+      "/events/4/evaluation/status": "fail",
+      "/evidence_refs/56/digest": "sha256:2b8ced2f38792b43622b4c1b1a29d0f3eb959526b78f825c0e149b14ad08d086",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
-      "/stages/pre_deploy/events/digest": "sha256:43814265357ad0a72877032dad73a920768ea4647c000d2733c4926a4de3549d",
+      "/stages/pre_deploy/events/digest": "sha256:2b8ced2f38792b43622b4c1b1a29d0f3eb959526b78f825c0e149b14ad08d086",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "not_met"
@@ -911,13 +911,13 @@
     "remove": [],
     "problems": [
       [
-        "events.3.evaluation.status",
+        "events.4.evaluation.status",
         "is not pass, what the record's change gives"
       ]
     ]
   },
   {
-    "name": "received_plan_file_matches_evaluated_plan_file_check_naming_a_status_its_details_do_not_give",
+    "name": "plan_file_matches_check_naming_a_status_its_details_do_not_give",
     "vector": "iac/tracked_run_deployed.json",
     "set": {
       "/coverage/evaluator_status_counts/opa/fail": 1,
@@ -925,12 +925,12 @@
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 8,
       "/events/6/evaluation/status": "fail",
-      "/evidence_refs/56/digest": "sha256:55882b95a4ad0daf4638b5cb65f052230a0b924a246f2207e2606da581e9f842",
+      "/evidence_refs/56/digest": "sha256:7ea3bb4b9c2cfb4097aaab599128d1b808c9b38f037c539c101317ee5973d747",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
-      "/stages/pre_deploy/events/digest": "sha256:55882b95a4ad0daf4638b5cb65f052230a0b924a246f2207e2606da581e9f842",
+      "/stages/pre_deploy/events/digest": "sha256:7ea3bb4b9c2cfb4097aaab599128d1b808c9b38f037c539c101317ee5973d747",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "not_met"
@@ -944,7 +944,7 @@
     ]
   },
   {
-    "name": "evaluated_plan_is_pinned_plan_check_naming_a_status_its_details_do_not_give",
+    "name": "checked_plan_is_run_plan_check_naming_a_status_its_details_do_not_give",
     "vector": "iac/tracked_run_deployed.json",
     "set": {
       "/coverage/evaluator_status_counts/opa/fail": 1,
@@ -952,12 +952,12 @@
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 8,
       "/events/5/evaluation/status": "fail",
-      "/evidence_refs/56/digest": "sha256:0d09a07d584145fa03fddb6e43403a1b0231c9eb1c3c51d0cc0b27c707d9c51b",
+      "/evidence_refs/56/digest": "sha256:57bb03b1b98b39e156b027aef0a1f86805e05a056e920962b13060854454ebfe",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
-      "/stages/pre_deploy/events/digest": "sha256:0d09a07d584145fa03fddb6e43403a1b0231c9eb1c3c51d0cc0b27c707d9c51b",
+      "/stages/pre_deploy/events/digest": "sha256:57bb03b1b98b39e156b027aef0a1f86805e05a056e920962b13060854454ebfe",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "not_met"
@@ -976,8 +976,8 @@
     "set": {
       "/events/1/provenance/input_digest": "sha256:d1968a61038d6139c74b86cdd298ca32ede5f1ac85424296ce7df5a166a28c03",
       "/events/2/provenance/input_digest": "sha256:44905e6542e00176204b8749b97e5651895818ab4d01a87d40c129015948412a",
-      "/events/3/provenance/input_digest": "sha256:02943ee5803a8e3c62e8ace6d28fbcf361bcdadd804c688541415998a1a54517",
-      "/events/4/provenance/input_digest": "sha256:96fd7c654b90a29c9738f39cc4ae3641bc74b7a36d56841f1288bdc2c7190faa",
+      "/events/4/provenance/input_digest": "sha256:02943ee5803a8e3c62e8ace6d28fbcf361bcdadd804c688541415998a1a54517",
+      "/events/3/provenance/input_digest": "sha256:96fd7c654b90a29c9738f39cc4ae3641bc74b7a36d56841f1288bdc2c7190faa",
       "/events/5/provenance/input_digest": "sha256:5363607346ac73f70d5124d5b416e18870c39e1a50be8182bb4d406c5767a81d",
       "/events/6/provenance/input_digest": "sha256:331da4797ec0dbcdcc780c9a0f97046fefc3f7e5ffc2e409cc5f5681e47d7d94",
       "/events/7/provenance/input_digest": "sha256:a5e9f38b004ba1ac55d89faebec599e4065b4e863200a02f0059fc00eb5957ed",
@@ -987,7 +987,7 @@
       "/events/9/evaluation/policy_reason": "assert: false; apply_job_timing.plan_age_seconds less_than_or_equal is false",
       "/events/9/provenance/input_digest": "sha256:22e6d63a9d9007391e82f5f8ce63000d8498273106e90e202a14f76ad505eb52",
       "/stages/pre_deploy/apply_job_details/plan_age_limit/seconds": 60,
-      "/stages/pre_deploy/events/digest": "sha256:0d1a779de15ba5ed9396c06efc7946f4aefac1d9d8fdd1ae76aa0f3b049067dc",
+      "/stages/pre_deploy/events/digest": "sha256:329379d7417ee83beccaff97a847f978be674106f303261533e4f58e2729ae2f",
       "/evidence_refs/47/digest": "sha256:02943ee5803a8e3c62e8ace6d28fbcf361bcdadd804c688541415998a1a54517",
       "/evidence_refs/47/path": "units/root/pre_deploy/contexts/sha256-02943ee5803a8e3c62e8ace6d28fbcf361bcdadd804c688541415998a1a54517",
       "/evidence_refs/47/ref_id": "sha256-02943ee5803a8e3c62e8ace6d28fbcf361bcdadd804c688541415998a1a54517",
@@ -1024,8 +1024,8 @@
       "/evidence_refs/55/path": "units/root/pre_deploy/contexts/sha256-d1968a61038d6139c74b86cdd298ca32ede5f1ac85424296ce7df5a166a28c03",
       "/evidence_refs/55/ref_id": "sha256-d1968a61038d6139c74b86cdd298ca32ede5f1ac85424296ce7df5a166a28c03",
       "/evidence_refs/55/size_bytes": 4911,
-      "/evidence_refs/56/digest": "sha256:0d1a779de15ba5ed9396c06efc7946f4aefac1d9d8fdd1ae76aa0f3b049067dc",
-      "/evidence_refs/56/size_bytes": 23446
+      "/evidence_refs/56/digest": "sha256:329379d7417ee83beccaff97a847f978be674106f303261533e4f58e2729ae2f",
+      "/evidence_refs/56/size_bytes": 23351
     },
     "remove": [],
     "problems": [
@@ -1041,20 +1041,21 @@
     "set": {
       "/events/1/provenance/input_digest": "sha256:260be9999144857f10a57ed2920992a0b717f58005957c9a5482fad6d8fb351a",
       "/events/2/provenance/input_digest": "sha256:7c7f65a35708fc218bed03d8947dd5c7178b8d9fee20a72c932eedb17ae1dfc1",
-      "/events/3/evaluation/observations/predicates/2/actual": 1,
-      "/events/3/evaluation/observations/predicates/2/status": "false",
-      "/events/3/evaluation/observations/predicates/3/actual": 0,
-      "/events/3/evaluation/observations/predicates/3/status": "false",
-      "/events/3/evaluation/policy_reason": "assert: false; apply_job_timing.approvals_given_before_plan_stage_record_accepted equal is false",
-      "/events/3/provenance/input_digest": "sha256:076f1e8cea9b09cca4e417ee116db59d6df282456eaa80fcc24ca186242b7327",
-      "/events/4/provenance/input_digest": "sha256:76da90fb689aee922ede4162b09f6f5fbcd52f26913fa774ce886fa3a7793aff",
+      "/events/4/evaluation/observations/predicates/2/actual": 1,
+      "/events/4/evaluation/observations/predicates/2/status": "false",
+      "/events/4/evaluation/observations/predicates/3/actual": 0,
+      "/events/4/evaluation/observations/predicates/3/status": "false",
+      "/events/4/evaluation/policy_reason": "assert: false; apply_job_timing.approvals_given_before_plan_stage_record_accepted equal is false",
+      "/events/4/provenance/input_digest": "sha256:076f1e8cea9b09cca4e417ee116db59d6df282456eaa80fcc24ca186242b7327",
+      "/events/3/provenance/input_digest": "sha256:76da90fb689aee922ede4162b09f6f5fbcd52f26913fa774ce886fa3a7793aff",
       "/events/5/provenance/input_digest": "sha256:4d55f8085d46b4d077d10f33f734233be3d592f763885511c12ad35bc691d84a",
       "/events/6/provenance/input_digest": "sha256:5c0f502b51ffcfe8206d532f4b410fc0ce5e7226b7dd1d38b29290525d19212b",
       "/events/7/provenance/input_digest": "sha256:decef03f5703054953532305422ad6b9145e7aa8a90b52d06f9e5e285c1a6039",
       "/events/8/provenance/input_digest": "sha256:c9a1d4db3ed31aecada1914b2b4fa2701aac843f3e6c960d881dbfb2d2a4e3e2",
       "/events/9/provenance/input_digest": "sha256:e7a908b3ea36df22e05acc05af9615d0f14ebfc43590f5d3e6c49499ddd07fdc",
       "/stages/pre_deploy/approvals/1/timestamp": "2026-11-25T06:38:45Z",
-      "/stages/pre_deploy/events/digest": "sha256:58358a6ba75e93672f04489909e84e52bbd46b3d168479fd30645e3e6d1e6ad6",
+      "/stages/pre_deploy/events/digest": "sha256:56df83c7c62b466be52f34965851c0f89a56ccea0b2559d5f5cb3f7615f953af",
+      "/stages/pre_deploy/approvals/1/reviewer_configuration/read_at": "2026-11-25T06:38:45Z",
       "/evidence_refs/47/digest": "sha256:076f1e8cea9b09cca4e417ee116db59d6df282456eaa80fcc24ca186242b7327",
       "/evidence_refs/47/path": "units/root/pre_deploy/contexts/sha256-076f1e8cea9b09cca4e417ee116db59d6df282456eaa80fcc24ca186242b7327",
       "/evidence_refs/47/ref_id": "sha256-076f1e8cea9b09cca4e417ee116db59d6df282456eaa80fcc24ca186242b7327",
@@ -1091,14 +1092,13 @@
       "/evidence_refs/55/path": "units/root/pre_deploy/contexts/sha256-e7a908b3ea36df22e05acc05af9615d0f14ebfc43590f5d3e6c49499ddd07fdc",
       "/evidence_refs/55/ref_id": "sha256-e7a908b3ea36df22e05acc05af9615d0f14ebfc43590f5d3e6c49499ddd07fdc",
       "/evidence_refs/55/size_bytes": 4912,
-      "/evidence_refs/56/digest": "sha256:58358a6ba75e93672f04489909e84e52bbd46b3d168479fd30645e3e6d1e6ad6",
-      "/evidence_refs/56/size_bytes": 23471,
-      "/stages/pre_deploy/approvals/1/reviewer_configuration/read_at": "2026-11-25T06:38:45Z"
+      "/evidence_refs/56/digest": "sha256:56df83c7c62b466be52f34965851c0f89a56ccea0b2559d5f5cb3f7615f953af",
+      "/evidence_refs/56/size_bytes": 23376
     },
     "remove": [],
     "problems": [
       [
-        "events.3.evaluation.status",
+        "events.4.evaluation.status",
         "is not fail, what the record's change gives"
       ]
     ]
@@ -1113,13 +1113,13 @@
       "/coverage/status_counts/unknown": 7,
       "/events/9/evaluation/status": "pass",
       "/events/9/evaluation/status_reason": null,
-      "/evidence_refs/56/digest": "sha256:5288af560a908510b4ec34ab7fd0ea07721a55a9b328bd7823b9c05ed718c533",
-      "/evidence_refs/56/size_bytes": 24067,
+      "/evidence_refs/56/digest": "sha256:ae78a1ac089ebf556428299993a0de8b0e769afeba31797543086a320a223da8",
+      "/evidence_refs/56/size_bytes": 23972,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 7,
       "/stages/pre_deploy/coverage/status_counts/pass": 1,
       "/stages/pre_deploy/coverage/status_counts/unknown": 7,
-      "/stages/pre_deploy/events/digest": "sha256:5288af560a908510b4ec34ab7fd0ea07721a55a9b328bd7823b9c05ed718c533"
+      "/stages/pre_deploy/events/digest": "sha256:ae78a1ac089ebf556428299993a0de8b0e769afeba31797543086a320a223da8"
     },
     "remove": [],
     "problems": [
@@ -1147,19 +1147,19 @@
       "/events/1/evaluation/status_reason": "when_guard_excluded",
       "/events/1/provenance/input_digest": "sha256:527b1a5a8e55d28f4ebdf87ebf841b4137cf52902aaf95d5b8e41c3a867e5f86",
       "/events/2/provenance/input_digest": "sha256:cf1e700dfa57b9438ab5dacfcbcb9df84626508a7468f5beb2faec7e6bd1ee86",
-      "/events/3/evaluation/observations/predicates/1/actual": false,
-      "/events/3/evaluation/observations/predicates/1/status": "false",
-      "/events/3/evaluation/observations/when": "false",
-      "/events/3/evaluation/policy_reason": "when: false",
-      "/events/3/provenance/input_digest": "sha256:bb9d9b76f45cca330751f6617e2a5b14fdee785945b8556161a371e37f4851c7",
-      "/events/4/provenance/input_digest": "sha256:6ea57d3a72f2717dfa845c403e27d97ec1404ea7a04dbca4460c4c812021f2f0",
+      "/events/4/evaluation/observations/predicates/1/actual": false,
+      "/events/4/evaluation/observations/predicates/1/status": "false",
+      "/events/4/evaluation/observations/when": "false",
+      "/events/4/evaluation/policy_reason": "when: false",
+      "/events/4/provenance/input_digest": "sha256:bb9d9b76f45cca330751f6617e2a5b14fdee785945b8556161a371e37f4851c7",
+      "/events/3/provenance/input_digest": "sha256:6ea57d3a72f2717dfa845c403e27d97ec1404ea7a04dbca4460c4c812021f2f0",
       "/events/5/provenance/input_digest": "sha256:a4856b1c2af793dd1455cda4c7c61cb3ccb202901712b9adeb60e8b00aac7256",
       "/events/6/provenance/input_digest": "sha256:35681aa599e9807138d701f15ead3ea5adab06a609da11ff6e6f534dfbc6246a",
       "/events/7/provenance/input_digest": "sha256:612139f29b63f45e0cc40c552f93f5c5d4bfb96fb4ef7d6ee3c06ece63345b6b",
       "/events/8/provenance/input_digest": "sha256:4dccb2e1c1cea284bfc956be88fab3af8bf4849367f0b28b387474387e5b9b6c",
       "/events/9/provenance/input_digest": "sha256:bb1001d07fd39d6617c4c6538e95db0fc0a3fd79774cc6e43c03d3072600cc5a",
       "/events/10/provenance/input_digest": "sha256:36de62d51be3dba6bc4ca968311ccfc9f1d5cc435bafd2c1634f1f3a35a808ee",
-      "/stages/post_deploy/events/digest": "sha256:302b6c729f685e70f2a6afe497df7251a4469901455cf085fdb01ed15c145f08",
+      "/stages/post_deploy/events/digest": "sha256:9ea30c24572859f56ad64ab0e3005ff2dcd56309d0bcc4238127f849583030b1",
       "/stages/pre_deploy/apply_job_details/accepted_plan_stage_record/change_digest": "sha256:d94529372b0cb79e51a98e80e4e1aee9285c12abac7ce25e73ecec155ee0e169",
       "/stages/pre_deploy/apply_job_details/approval_requirement/required": false,
       "/stages/pre_deploy/approvals/0/subject/digest": "sha256:d94529372b0cb79e51a98e80e4e1aee9285c12abac7ce25e73ecec155ee0e169",
@@ -1168,14 +1168,14 @@
       "/stages/pre_deploy/coverage/status_counts/not_applicable": 2,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
       "/stages/pre_deploy/coverage/subjects_in_scope/source_digest": "sha256:d94529372b0cb79e51a98e80e4e1aee9285c12abac7ce25e73ecec155ee0e169",
-      "/stages/pre_deploy/events/digest": "sha256:a5aaf65c2d63d171c2328ba49885a91238b0026347739488441a80c47f353691",
+      "/stages/pre_deploy/events/digest": "sha256:72d1e2d1e29616711b05da5eee12b9cac3b2bf54075ccbc2cf63ea52588d7426",
       "/subject/environment/name": "staging",
       "/subject/environment/production": false,
       "/evidence_refs/16/digest": "sha256:36de62d51be3dba6bc4ca968311ccfc9f1d5cc435bafd2c1634f1f3a35a808ee",
       "/evidence_refs/16/path": "units/root/post_deploy/contexts/sha256-36de62d51be3dba6bc4ca968311ccfc9f1d5cc435bafd2c1634f1f3a35a808ee",
       "/evidence_refs/16/ref_id": "sha256-36de62d51be3dba6bc4ca968311ccfc9f1d5cc435bafd2c1634f1f3a35a808ee",
       "/evidence_refs/16/size_bytes": 4870,
-      "/evidence_refs/17/digest": "sha256:302b6c729f685e70f2a6afe497df7251a4469901455cf085fdb01ed15c145f08",
+      "/evidence_refs/17/digest": "sha256:9ea30c24572859f56ad64ab0e3005ff2dcd56309d0bcc4238127f849583030b1",
       "/evidence_refs/47/digest": "sha256:35681aa599e9807138d701f15ead3ea5adab06a609da11ff6e6f534dfbc6246a",
       "/evidence_refs/47/path": "units/root/pre_deploy/contexts/sha256-35681aa599e9807138d701f15ead3ea5adab06a609da11ff6e6f534dfbc6246a",
       "/evidence_refs/47/ref_id": "sha256-35681aa599e9807138d701f15ead3ea5adab06a609da11ff6e6f534dfbc6246a",
@@ -1212,13 +1212,13 @@
       "/evidence_refs/55/path": "units/root/pre_deploy/contexts/sha256-cf1e700dfa57b9438ab5dacfcbcb9df84626508a7468f5beb2faec7e6bd1ee86",
       "/evidence_refs/55/ref_id": "sha256-cf1e700dfa57b9438ab5dacfcbcb9df84626508a7468f5beb2faec7e6bd1ee86",
       "/evidence_refs/55/size_bytes": 4909,
-      "/evidence_refs/56/digest": "sha256:a5aaf65c2d63d171c2328ba49885a91238b0026347739488441a80c47f353691",
-      "/evidence_refs/56/size_bytes": 23416
+      "/evidence_refs/56/digest": "sha256:72d1e2d1e29616711b05da5eee12b9cac3b2bf54075ccbc2cf63ea52588d7426",
+      "/evidence_refs/56/size_bytes": 23321
     },
     "remove": [],
     "problems": [
       [
-        "events.3.evaluation.status",
+        "events.4.evaluation.status",
         "is not not_applicable, what the record's change gives"
       ]
     ]
@@ -1234,12 +1234,12 @@
       "/coverage/status_counts/pass": 6,
       "/events/1/provenance/input_digest": "sha256:3233726dccc7a663364b4c9125962a889f070c54eaebf361940cb68177dafee5",
       "/events/2/provenance/input_digest": "sha256:431beebb1d911016e51ecbe32672d3327236c1d3310a74ea9ea1c03a3eb3d481",
-      "/events/3/evaluation/observations/predicates/0/actual": "plan_and_apply_in_one_job",
-      "/events/3/evaluation/observations/predicates/0/status": "false",
-      "/events/3/evaluation/observations/when": "false",
-      "/events/3/evaluation/policy_reason": "when: false",
-      "/events/3/provenance/input_digest": "sha256:cb88be882275262eb111f6b8ea8f75242adbfc31b91c3e4c4c954ecb2294ba11",
-      "/events/4/provenance/input_digest": "sha256:0de8268373aacce12848804292a70825806b62171993ffd8d342acc0600a3f5d",
+      "/events/4/evaluation/observations/predicates/0/actual": "plan_and_apply_in_one_job",
+      "/events/4/evaluation/observations/predicates/0/status": "false",
+      "/events/4/evaluation/observations/when": "false",
+      "/events/4/evaluation/policy_reason": "when: false",
+      "/events/4/provenance/input_digest": "sha256:cb88be882275262eb111f6b8ea8f75242adbfc31b91c3e4c4c954ecb2294ba11",
+      "/events/3/provenance/input_digest": "sha256:0de8268373aacce12848804292a70825806b62171993ffd8d342acc0600a3f5d",
       "/events/5/provenance/input_digest": "sha256:6d6bc099ae0b9b8afd667d720e1c443656723d5b993bc3456328106e80735e51",
       "/events/6/evaluation/observations/predicates/0/actual": "plan_and_apply_in_one_job",
       "/events/6/evaluation/observations/predicates/0/status": "false",
@@ -1280,7 +1280,7 @@
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 5,
       "/stages/pre_deploy/coverage/status_counts/not_applicable": 4,
       "/stages/pre_deploy/coverage/status_counts/pass": 5,
-      "/stages/pre_deploy/events/digest": "sha256:3e8b550f4e7a22ea4adac60b1c4d2105a68aa231adb323dc65b4e1f33b173380",
+      "/stages/pre_deploy/events/digest": "sha256:b8d77737c50eb819280ad383db8e830666018cc1870ec45dcaa724bc1f9ecdff",
       "/evidence_refs/47/digest": "sha256:0de8268373aacce12848804292a70825806b62171993ffd8d342acc0600a3f5d",
       "/evidence_refs/47/path": "units/root/pre_deploy/contexts/sha256-0de8268373aacce12848804292a70825806b62171993ffd8d342acc0600a3f5d",
       "/evidence_refs/47/ref_id": "sha256-0de8268373aacce12848804292a70825806b62171993ffd8d342acc0600a3f5d",
@@ -1317,19 +1317,19 @@
       "/evidence_refs/55/path": "units/root/pre_deploy/contexts/sha256-cb88be882275262eb111f6b8ea8f75242adbfc31b91c3e4c4c954ecb2294ba11",
       "/evidence_refs/55/ref_id": "sha256-cb88be882275262eb111f6b8ea8f75242adbfc31b91c3e4c4c954ecb2294ba11",
       "/evidence_refs/55/size_bytes": 4438,
-      "/evidence_refs/56/digest": "sha256:3e8b550f4e7a22ea4adac60b1c4d2105a68aa231adb323dc65b4e1f33b173380",
-      "/evidence_refs/56/size_bytes": 23357
+      "/evidence_refs/56/digest": "sha256:b8d77737c50eb819280ad383db8e830666018cc1870ec45dcaa724bc1f9ecdff",
+      "/evidence_refs/56/size_bytes": 23262
     },
     "remove": [],
     "problems": [
       [
-        "events.3.evaluation.status",
+        "events.4.evaluation.status",
         "is not not_applicable, what the record's change gives"
       ]
     ]
   },
   {
-    "name": "rendered_plan_other_than_the_evaluated_one_whose_check_claims_a_pass",
+    "name": "rendered_plan_other_than_the_checked_one_whose_check_claims_a_pass",
     "vector": "iac/tracked_run_deployed.json",
     "set": {
       "/change/replan_check/outcome": "not_compared",
@@ -1339,8 +1339,8 @@
       "/coverage/status_counts/unknown": 1,
       "/events/1/provenance/input_digest": "sha256:75c70732b17bdf1f4aa34395f452660be80c09b4d6eb6b4cb1a98b9c8e29d4fe",
       "/events/2/provenance/input_digest": "sha256:e6c87a94169c770fad97cb1adc3adf7bd19daf6c3fc38860c1b912950dcad7c5",
-      "/events/3/provenance/input_digest": "sha256:a422bcb47d916979967093ec303fa66b709a992b62ff80a5a8651621eda9c89c",
-      "/events/4/provenance/input_digest": "sha256:f5e80030d8027c4425daf3b2381a0ab0145e2f204421ac231971a438c046dedb",
+      "/events/4/provenance/input_digest": "sha256:a422bcb47d916979967093ec303fa66b709a992b62ff80a5a8651621eda9c89c",
+      "/events/3/provenance/input_digest": "sha256:f5e80030d8027c4425daf3b2381a0ab0145e2f204421ac231971a438c046dedb",
       "/events/5/provenance/input_digest": "sha256:6309c0e3519a8e225e9b91ef0ca3d1b3a239ab9a023f25b86a4adb37b65fa37a",
       "/events/6/provenance/input_digest": "sha256:f7700b63177801ffd2b8c4591f822b6c9ee37ac1159c62e54f8ebb4aa253b1eb",
       "/events/7/evaluation/observations/predicates/1/actual": "hmac-sha256:6666666666666666666666666666666666666666666666666666666666666666",
@@ -1363,7 +1363,7 @@
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/unknown": 1,
-      "/stages/pre_deploy/events/digest": "sha256:b4100165368851680f58ea426359bf688ec8a58c4d574df1dc3e8e809a000b6d",
+      "/stages/pre_deploy/events/digest": "sha256:6d5d143fa4e1311f40fc86eb804bc70f0b0b14c2cc65290e628414d76ca5dd0d",
       "/stages/pre_deploy/verdict/value": "undecided",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "undecided",
@@ -1403,8 +1403,8 @@
       "/evidence_refs/55/path": "units/root/pre_deploy/contexts/sha256-f7700b63177801ffd2b8c4591f822b6c9ee37ac1159c62e54f8ebb4aa253b1eb",
       "/evidence_refs/55/ref_id": "sha256-f7700b63177801ffd2b8c4591f822b6c9ee37ac1159c62e54f8ebb4aa253b1eb",
       "/evidence_refs/55/size_bytes": 4653,
-      "/evidence_refs/56/digest": "sha256:b4100165368851680f58ea426359bf688ec8a58c4d574df1dc3e8e809a000b6d",
-      "/evidence_refs/56/size_bytes": 23561
+      "/evidence_refs/56/digest": "sha256:6d5d143fa4e1311f40fc86eb804bc70f0b0b14c2cc65290e628414d76ca5dd0d",
+      "/evidence_refs/56/size_bytes": 23466
     },
     "remove": [
       "/change/replan_check/change_digest",
@@ -1435,8 +1435,8 @@
       "/coverage/status_counts/unknown": 1,
       "/events/1/provenance/input_digest": "sha256:6db718b8d5ac2e6ba115b8b103aff9062f5024ac407a14521dd1f8dcca783103",
       "/events/2/provenance/input_digest": "sha256:2b2dcb03a49672d73c1037ff26cdd5a8d99d6e40e5eddfedf31210bd797707a2",
-      "/events/3/provenance/input_digest": "sha256:0479dcca26ae1fd3c05e0e95b7bc58a00987ab263969210137d52541292cb407",
-      "/events/4/provenance/input_digest": "sha256:b968075e6d6f22b1ef68fbfda520f404ca0206c5d51f13f64ebe744a9b2adb6f",
+      "/events/4/provenance/input_digest": "sha256:0479dcca26ae1fd3c05e0e95b7bc58a00987ab263969210137d52541292cb407",
+      "/events/3/provenance/input_digest": "sha256:b968075e6d6f22b1ef68fbfda520f404ca0206c5d51f13f64ebe744a9b2adb6f",
       "/events/5/provenance/input_digest": "sha256:66232c9a0929022706d6407fefe50f07b92b27e6f7b8885abdf43e28057c51c9",
       "/events/6/provenance/input_digest": "sha256:1db9a852c8c7a2eb359cb615e5ab97871ef829da55af586374b927cb400614c8",
       "/events/7/evaluation/observations/predicates/1/actual": null,
@@ -1467,7 +1467,7 @@
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/unknown": 1,
-      "/stages/pre_deploy/events/digest": "sha256:dea6c2c48fc2708d19834040e331cc471ed0139d374ff1fc67d177055b85e49e",
+      "/stages/pre_deploy/events/digest": "sha256:93ca9017275ab4c7d63df5d867f82084a5ce00b91213741ccb849d1376e84a23",
       "/stages/pre_deploy/verdict/value": "undecided",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "undecided",
@@ -1507,8 +1507,8 @@
       "/evidence_refs/55/path": "units/root/pre_deploy/contexts/sha256-de4e6d5eea8413575ea78b76af4bbf5e2a784260da131d5534bcad03b40c3609",
       "/evidence_refs/55/ref_id": "sha256-de4e6d5eea8413575ea78b76af4bbf5e2a784260da131d5534bcad03b40c3609",
       "/evidence_refs/55/size_bytes": 4541,
-      "/evidence_refs/56/digest": "sha256:dea6c2c48fc2708d19834040e331cc471ed0139d374ff1fc67d177055b85e49e",
-      "/evidence_refs/56/size_bytes": 23542
+      "/evidence_refs/56/digest": "sha256:93ca9017275ab4c7d63df5d867f82084a5ce00b91213741ccb849d1376e84a23",
+      "/evidence_refs/56/size_bytes": 23447
     },
     "remove": [
       "/change/replan_check/change_digest",
@@ -1542,8 +1542,8 @@
       "/coverage/status_counts/unknown": 2,
       "/events/1/provenance/input_digest": "sha256:6db718b8d5ac2e6ba115b8b103aff9062f5024ac407a14521dd1f8dcca783103",
       "/events/2/provenance/input_digest": "sha256:2b2dcb03a49672d73c1037ff26cdd5a8d99d6e40e5eddfedf31210bd797707a2",
-      "/events/3/provenance/input_digest": "sha256:0479dcca26ae1fd3c05e0e95b7bc58a00987ab263969210137d52541292cb407",
-      "/events/4/provenance/input_digest": "sha256:b968075e6d6f22b1ef68fbfda520f404ca0206c5d51f13f64ebe744a9b2adb6f",
+      "/events/4/provenance/input_digest": "sha256:0479dcca26ae1fd3c05e0e95b7bc58a00987ab263969210137d52541292cb407",
+      "/events/3/provenance/input_digest": "sha256:b968075e6d6f22b1ef68fbfda520f404ca0206c5d51f13f64ebe744a9b2adb6f",
       "/events/5/provenance/input_digest": "sha256:66232c9a0929022706d6407fefe50f07b92b27e6f7b8885abdf43e28057c51c9",
       "/events/6/provenance/input_digest": "sha256:1db9a852c8c7a2eb359cb615e5ab97871ef829da55af586374b927cb400614c8",
       "/events/7/evaluation/observations/predicates/1/actual": null,
@@ -1576,7 +1576,7 @@
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 2,
       "/stages/pre_deploy/coverage/status_counts/pass": 6,
       "/stages/pre_deploy/coverage/status_counts/unknown": 2,
-      "/stages/pre_deploy/events/digest": "sha256:a15301cd11c4838e115ad24723526bf4fc4de7a133b6f309d54f830b1ba29045",
+      "/stages/pre_deploy/events/digest": "sha256:d07d36129ad75981ec0c3a069047c1dd76e00ce209ceacfb6438551097faccf6",
       "/stages/pre_deploy/verdict/value": "undecided",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "undecided",
@@ -1616,8 +1616,8 @@
       "/evidence_refs/55/path": "units/root/pre_deploy/contexts/sha256-de4e6d5eea8413575ea78b76af4bbf5e2a784260da131d5534bcad03b40c3609",
       "/evidence_refs/55/ref_id": "sha256-de4e6d5eea8413575ea78b76af4bbf5e2a784260da131d5534bcad03b40c3609",
       "/evidence_refs/55/size_bytes": 4541,
-      "/evidence_refs/56/digest": "sha256:a15301cd11c4838e115ad24723526bf4fc4de7a133b6f309d54f830b1ba29045",
-      "/evidence_refs/56/size_bytes": 23555
+      "/evidence_refs/56/digest": "sha256:d07d36129ad75981ec0c3a069047c1dd76e00ce209ceacfb6438551097faccf6",
+      "/evidence_refs/56/size_bytes": 23460
     },
     "remove": [
       "/change/replan_check/change_digest",
@@ -1650,13 +1650,13 @@
       "/coverage/status_counts/unknown": 1,
       "/events/7/evaluation/status": "unknown",
       "/events/7/evaluation/status_reason": "rendered_plan_not_sent",
-      "/evidence_refs/56/digest": "sha256:1a20253c739a82785f00285b0e8444eb4f48d6cbfc646557de42f4d1fdafe07b",
-      "/evidence_refs/56/size_bytes": 23408,
+      "/evidence_refs/56/digest": "sha256:879693c766af8afb57f90f3258fa8490cd01e82265ca588415d3550033e7e3f4",
+      "/evidence_refs/56/size_bytes": 23313,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/unknown": 1,
-      "/stages/pre_deploy/events/digest": "sha256:1a20253c739a82785f00285b0e8444eb4f48d6cbfc646557de42f4d1fdafe07b",
+      "/stages/pre_deploy/events/digest": "sha256:879693c766af8afb57f90f3258fa8490cd01e82265ca588415d3550033e7e3f4",
       "/stages/pre_deploy/verdict/value": "undecided",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "undecided"
@@ -1683,13 +1683,13 @@
       "/coverage/status_counts/unknown": 7,
       "/events/7/evaluation/status": "pass",
       "/events/7/evaluation/status_reason": null,
-      "/evidence_refs/56/digest": "sha256:0c0180fc4db9765996c569b773478f5467d0539d665abacac7a07f233218dbb1",
-      "/evidence_refs/56/size_bytes": 24067,
+      "/evidence_refs/56/digest": "sha256:1d167409640956f0cb9002fe77c526369187e128cb5b08dc178eb1504ba7bd3e",
+      "/evidence_refs/56/size_bytes": 23972,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 7,
       "/stages/pre_deploy/coverage/status_counts/pass": 1,
       "/stages/pre_deploy/coverage/status_counts/unknown": 7,
-      "/stages/pre_deploy/events/digest": "sha256:0c0180fc4db9765996c569b773478f5467d0539d665abacac7a07f233218dbb1"
+      "/stages/pre_deploy/events/digest": "sha256:1d167409640956f0cb9002fe77c526369187e128cb5b08dc178eb1504ba7bd3e"
     },
     "remove": [],
     "problems": [
@@ -1700,7 +1700,7 @@
     ]
   },
   {
-    "name": "rendered_plan_matches_evaluated_plan_check_naming_a_status_its_details_do_not_give",
+    "name": "rendered_plan_matches_check_naming_a_status_its_details_do_not_give",
     "vector": "iac/tracked_run_deployed.json",
     "set": {
       "/coverage/evaluator_status_counts/opa/fail": 1,
@@ -1708,12 +1708,12 @@
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 8,
       "/events/7/evaluation/status": "fail",
-      "/evidence_refs/56/digest": "sha256:a772a59e274772fb6539bbe10bc518280d76041a22442dd2dfbf4150bc540c45",
+      "/evidence_refs/56/digest": "sha256:37116cb4dff48d82674d53b5451c8ccbae7390873ce44affbdb3c09912b3e90c",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
-      "/stages/pre_deploy/events/digest": "sha256:a772a59e274772fb6539bbe10bc518280d76041a22442dd2dfbf4150bc540c45",
+      "/stages/pre_deploy/events/digest": "sha256:37116cb4dff48d82674d53b5451c8ccbae7390873ce44affbdb3c09912b3e90c",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "not_met"
@@ -1749,12 +1749,12 @@
       "/coverage/status_counts/fail": 1,
       "/coverage/status_counts/pass": 8,
       "/events/8/evaluation/status": "fail",
-      "/evidence_refs/56/digest": "sha256:e34d04ac02249852c91bbc81ad00af954990a49394d13964ab3f07279e5df5af",
+      "/evidence_refs/56/digest": "sha256:a1ec046e0017bcfcf1b054d5cf4ee3165b27cec4c2cd82f9312b77f71a57f388",
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/fail": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/fail": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
-      "/stages/pre_deploy/events/digest": "sha256:e34d04ac02249852c91bbc81ad00af954990a49394d13964ab3f07279e5df5af",
+      "/stages/pre_deploy/events/digest": "sha256:a1ec046e0017bcfcf1b054d5cf4ee3165b27cec4c2cd82f9312b77f71a57f388",
       "/stages/pre_deploy/verdict/value": "not_met",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "not_met"
@@ -1781,8 +1781,8 @@
       "/change/replan_check/differences_count": 1,
       "/events/1/provenance/input_digest": "sha256:c6c1129099aeab0801b94a26680b9289d43b1351d6476893849bd089ed4e2126",
       "/events/2/provenance/input_digest": "sha256:524e4e6994b2bb049d70630c806ffed4d63e3e4469a2ccdda64187183b741b15",
-      "/events/3/provenance/input_digest": "sha256:0ea20ec5e897bcb386aae3d062ba3a87471b47e71b33b136043a01278546f2d3",
-      "/events/4/provenance/input_digest": "sha256:96af233c3c13a9f2404af642616dbfe81230d0400563eddacf90ea60fed7a10c",
+      "/events/4/provenance/input_digest": "sha256:0ea20ec5e897bcb386aae3d062ba3a87471b47e71b33b136043a01278546f2d3",
+      "/events/3/provenance/input_digest": "sha256:96af233c3c13a9f2404af642616dbfe81230d0400563eddacf90ea60fed7a10c",
       "/events/5/provenance/input_digest": "sha256:2f51b8ac5152f8ceff186f2a7b111e291c3516b70a6da7d3d360c8e1790806ea",
       "/events/6/provenance/input_digest": "sha256:152b679cce393594b07932188255c204f1e18d1b39dde157a482b79d2e6b6d30",
       "/events/7/provenance/input_digest": "sha256:f0220d604e6c0366ab24f68eb2dc37d7e7e52cd103d328747dc605c2f8a68118",
@@ -1791,7 +1791,7 @@
       "/events/8/evaluation/policy_reason": "assert: false; replan_check.differences_count equal is false",
       "/events/8/provenance/input_digest": "sha256:a77c795950f79fa59413549224ab37a3ac3ef510727d67611bbf5671c37ae818",
       "/events/9/provenance/input_digest": "sha256:15e0eab2d5f4efe1e00917a26d62a86cec1cd461eb45d2f26253948a2df2ca52",
-      "/stages/pre_deploy/events/digest": "sha256:09180b70438d96d4a93d6a4220566ec3be4be1a3140b6230d0c127a169617bed",
+      "/stages/pre_deploy/events/digest": "sha256:6aa5a52e08757cbb0f90cad0e078b63edf360a6a749095070223e41969c75949",
       "/evidence_refs/47/digest": "sha256:0ea20ec5e897bcb386aae3d062ba3a87471b47e71b33b136043a01278546f2d3",
       "/evidence_refs/47/path": "units/root/pre_deploy/contexts/sha256-0ea20ec5e897bcb386aae3d062ba3a87471b47e71b33b136043a01278546f2d3",
       "/evidence_refs/47/ref_id": "sha256-0ea20ec5e897bcb386aae3d062ba3a87471b47e71b33b136043a01278546f2d3",
@@ -1828,8 +1828,8 @@
       "/evidence_refs/55/path": "units/root/pre_deploy/contexts/sha256-f0220d604e6c0366ab24f68eb2dc37d7e7e52cd103d328747dc605c2f8a68118",
       "/evidence_refs/55/ref_id": "sha256-f0220d604e6c0366ab24f68eb2dc37d7e7e52cd103d328747dc605c2f8a68118",
       "/evidence_refs/55/size_bytes": 5010,
-      "/evidence_refs/56/digest": "sha256:09180b70438d96d4a93d6a4220566ec3be4be1a3140b6230d0c127a169617bed",
-      "/evidence_refs/56/size_bytes": 23434
+      "/evidence_refs/56/digest": "sha256:6aa5a52e08757cbb0f90cad0e078b63edf360a6a749095070223e41969c75949",
+      "/evidence_refs/56/size_bytes": 23339
     },
     "remove": [],
     "problems": [
@@ -1846,8 +1846,8 @@
       "/change/replan_check/outcome": "not_compared",
       "/events/1/provenance/input_digest": "sha256:8bba925e2bf742e21ddf7531b797a2a29e30129d71e80f72eb313d50fa64b55c",
       "/events/2/provenance/input_digest": "sha256:b3ff25ecac1954fcff04db0242e5fab77e329d12ab8bd4f5c1f576bceb82113e",
-      "/events/3/provenance/input_digest": "sha256:26a27b7c6a0c84822362232c3f03902d4bcb655d548b781586a80c559c7afe6e",
-      "/events/4/provenance/input_digest": "sha256:75ae805609931ae8438caaef32b604abb5ed1372f97102245c556e21bedfd34b",
+      "/events/4/provenance/input_digest": "sha256:26a27b7c6a0c84822362232c3f03902d4bcb655d548b781586a80c559c7afe6e",
+      "/events/3/provenance/input_digest": "sha256:75ae805609931ae8438caaef32b604abb5ed1372f97102245c556e21bedfd34b",
       "/events/5/provenance/input_digest": "sha256:6faabed0e37a86cefbce318e97e40249d22d06dba18f7c869830484c0950502d",
       "/events/6/provenance/input_digest": "sha256:74df1e93bc762d93f4608ef4f20b17bca14c5783803f1702c943bcaca6f4d3f0",
       "/events/7/provenance/input_digest": "sha256:2e9ab790d9b7dfd530794bfa075fcbaccbe9e64a521cbd6eacb68e2b11f4e38b",
@@ -1860,7 +1860,7 @@
       "/events/8/evaluation/policy_reason": "replan_check.differences_count: path_missing",
       "/events/8/provenance/input_digest": "sha256:6bf942e287de5fd9ef7827aec56e1403f23dd1a7cb3c3c5d9b7bf6c5e9d252e9",
       "/events/9/provenance/input_digest": "sha256:8dfecfb3488a04e85371c365e657046835eea4a83cd8b37c459657e9d3cb1e54",
-      "/stages/pre_deploy/events/digest": "sha256:db2e9fa26dacaa86fc19bc545bf5c4232b79509c56d91025212e346fa8b7ac71",
+      "/stages/pre_deploy/events/digest": "sha256:a718e133a51255d60d274b3099579fa99ec40e5ceed05a316047f1275c839c12",
       "/evidence_refs/47/digest": "sha256:26a27b7c6a0c84822362232c3f03902d4bcb655d548b781586a80c559c7afe6e",
       "/evidence_refs/47/path": "units/root/pre_deploy/contexts/sha256-26a27b7c6a0c84822362232c3f03902d4bcb655d548b781586a80c559c7afe6e",
       "/evidence_refs/47/ref_id": "sha256-26a27b7c6a0c84822362232c3f03902d4bcb655d548b781586a80c559c7afe6e",
@@ -1897,8 +1897,8 @@
       "/evidence_refs/55/path": "units/root/pre_deploy/contexts/sha256-b3ff25ecac1954fcff04db0242e5fab77e329d12ab8bd4f5c1f576bceb82113e",
       "/evidence_refs/55/ref_id": "sha256-b3ff25ecac1954fcff04db0242e5fab77e329d12ab8bd4f5c1f576bceb82113e",
       "/evidence_refs/55/size_bytes": 4625,
-      "/evidence_refs/56/digest": "sha256:db2e9fa26dacaa86fc19bc545bf5c4232b79509c56d91025212e346fa8b7ac71",
-      "/evidence_refs/56/size_bytes": 23484
+      "/evidence_refs/56/digest": "sha256:a718e133a51255d60d274b3099579fa99ec40e5ceed05a316047f1275c839c12",
+      "/evidence_refs/56/size_bytes": 23389
     },
     "remove": [
       "/change/replan_check/change_digest",
@@ -1929,8 +1929,8 @@
       "/coverage/status_counts/unknown": 1,
       "/events/1/provenance/input_digest": "sha256:8bba925e2bf742e21ddf7531b797a2a29e30129d71e80f72eb313d50fa64b55c",
       "/events/2/provenance/input_digest": "sha256:b3ff25ecac1954fcff04db0242e5fab77e329d12ab8bd4f5c1f576bceb82113e",
-      "/events/3/provenance/input_digest": "sha256:26a27b7c6a0c84822362232c3f03902d4bcb655d548b781586a80c559c7afe6e",
-      "/events/4/provenance/input_digest": "sha256:75ae805609931ae8438caaef32b604abb5ed1372f97102245c556e21bedfd34b",
+      "/events/4/provenance/input_digest": "sha256:26a27b7c6a0c84822362232c3f03902d4bcb655d548b781586a80c559c7afe6e",
+      "/events/3/provenance/input_digest": "sha256:75ae805609931ae8438caaef32b604abb5ed1372f97102245c556e21bedfd34b",
       "/events/5/provenance/input_digest": "sha256:6faabed0e37a86cefbce318e97e40249d22d06dba18f7c869830484c0950502d",
       "/events/6/provenance/input_digest": "sha256:74df1e93bc762d93f4608ef4f20b17bca14c5783803f1702c943bcaca6f4d3f0",
       "/events/7/provenance/input_digest": "sha256:2e9ab790d9b7dfd530794bfa075fcbaccbe9e64a521cbd6eacb68e2b11f4e38b",
@@ -1949,7 +1949,7 @@
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/unknown": 1,
-      "/stages/pre_deploy/events/digest": "sha256:eca78941bcf7e04580eba72f383ae5b457d1a41e197a32c0e7e66bf6abf8502a",
+      "/stages/pre_deploy/events/digest": "sha256:742bf339486db056fd048f3f1d1203dd5f90d8c4ae4c0a0031b12f4dd96b2cd1",
       "/stages/pre_deploy/verdict/value": "undecided",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "undecided",
@@ -1989,8 +1989,8 @@
       "/evidence_refs/55/path": "units/root/pre_deploy/contexts/sha256-b3ff25ecac1954fcff04db0242e5fab77e329d12ab8bd4f5c1f576bceb82113e",
       "/evidence_refs/55/ref_id": "sha256-b3ff25ecac1954fcff04db0242e5fab77e329d12ab8bd4f5c1f576bceb82113e",
       "/evidence_refs/55/size_bytes": 4625,
-      "/evidence_refs/56/digest": "sha256:eca78941bcf7e04580eba72f383ae5b457d1a41e197a32c0e7e66bf6abf8502a",
-      "/evidence_refs/56/size_bytes": 23497
+      "/evidence_refs/56/digest": "sha256:742bf339486db056fd048f3f1d1203dd5f90d8c4ae4c0a0031b12f4dd96b2cd1",
+      "/evidence_refs/56/size_bytes": 23402
     },
     "remove": [
       "/change/replan_check/change_digest",
@@ -2020,13 +2020,13 @@
       "/coverage/status_counts/unknown": 1,
       "/events/8/evaluation/status": "unknown",
       "/events/8/evaluation/status_reason": "replan_not_compared",
-      "/evidence_refs/56/digest": "sha256:9e10b607cc4ef3f6fc0bd14ba7b7a8434d1c0894a3f098a5f4463672836ea04c",
-      "/evidence_refs/56/size_bytes": 23405,
+      "/evidence_refs/56/digest": "sha256:22d32be11f634c47d105d7ef1ad2b2368d56aa61f4db074a166a2a726aebea87",
+      "/evidence_refs/56/size_bytes": 23310,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 7,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 1,
       "/stages/pre_deploy/coverage/status_counts/pass": 7,
       "/stages/pre_deploy/coverage/status_counts/unknown": 1,
-      "/stages/pre_deploy/events/digest": "sha256:9e10b607cc4ef3f6fc0bd14ba7b7a8434d1c0894a3f098a5f4463672836ea04c",
+      "/stages/pre_deploy/events/digest": "sha256:22d32be11f634c47d105d7ef1ad2b2368d56aa61f4db074a166a2a726aebea87",
       "/stages/pre_deploy/verdict/value": "undecided",
       "/verdict/stage": "pre_deploy",
       "/verdict/value": "undecided"
@@ -2053,13 +2053,13 @@
       "/coverage/status_counts/unknown": 7,
       "/events/8/evaluation/status": "pass",
       "/events/8/evaluation/status_reason": null,
-      "/evidence_refs/56/digest": "sha256:d0f5081b10280210b9e9630308f43c24369e87bda7ae15fcf1eafcc3da92e4c4",
-      "/evidence_refs/56/size_bytes": 24067,
+      "/evidence_refs/56/digest": "sha256:6ac1de5b4909641ef6e83ad698690a658a8f792541e0286ee27bcb919d3e271a",
+      "/evidence_refs/56/size_bytes": 23972,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/pass": 1,
       "/stages/pre_deploy/coverage/evaluator_status_counts/opa/unknown": 7,
       "/stages/pre_deploy/coverage/status_counts/pass": 1,
       "/stages/pre_deploy/coverage/status_counts/unknown": 7,
-      "/stages/pre_deploy/events/digest": "sha256:d0f5081b10280210b9e9630308f43c24369e87bda7ae15fcf1eafcc3da92e4c4"
+      "/stages/pre_deploy/events/digest": "sha256:6ac1de5b4909641ef6e83ad698690a658a8f792541e0286ee27bcb919d3e271a"
     },
     "remove": [],
     "problems": [

@@ -2452,7 +2452,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -2500,7 +2501,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ]
     },
@@ -2548,7 +2550,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "could_not_tell"
         }
       ]
     },

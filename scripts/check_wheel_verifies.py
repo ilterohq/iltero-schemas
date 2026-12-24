@@ -74,6 +74,7 @@ from wheel_checks_signed import (  # noqa: E402
     check_run_lists,
     check_run_statement_reissues,
     check_run_statements,
+    check_unsigned_audit_packages,
 )
 from wheel_checks_unit_records import check_evaluation_inputs, check_unit_records  # noqa: E402
 
@@ -129,6 +130,7 @@ CHECKS: tuple[tuple[tuple[str, ...], Callable[[], None]], ...] = (
     (("run_lists_valid", "run_lists_invalid", "run_list_reissues", "run_list_chains"), check_run_lists),
     (("audit_packages", "audit_packages_valid", "audit_packages_invalid"), check_audit_packages),
     (("audit_package_archives",), check_audit_package_archives),
+    (("unsigned_audit_package_archives", "unsigned_audit_package_statements"), check_unsigned_audit_packages),
     (("audit_package_reissues",), check_audit_package_reissues),
     (
         ("audit_package_runs", "audit_package_with_cited_files", "audit_packages_with_given_files"),

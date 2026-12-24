@@ -1,0 +1,39 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_SETTINGS
+  version: "1.0.0"
+  title: >-
+    A production RDS instance is encrypted, not publicly accessible, keeps backups for at least 7 days and avoids
+    small t3 classes
+  description: >-
+    In an environment marked production, an RDS instance the change defines passes this assertion when its storage is
+    encrypted, it is not publicly accessible, it keeps automated backups for at least seven days, and its class is
+    neither db.t3.micro nor db.t3.small, the small t3 classes. It does not show that backups succeed, that the
+    instance's security groups block the internet, or which key encrypts the storage, and it does not cover Aurora
+    clusters or their instances.
+  remediation: >-
+    Set storage_encrypted to true, publicly_accessible to false and backup_retention_period to 7 or more, and use an
+    instance class other than db.t3.micro or db.t3.small.
+spec:
+  change_type: iac_change
+  stage: plan
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: aws
+        resource_types: [aws_db_instance]
+  when:
+    path: organization_scope.environment.production
+    equal: true
+  assert:
+    all:
+      - path: resource.after.storage_encrypted
+        equal: true
+      - path: resource.after.publicly_accessible
+        equal: false
+      - path: resource.after.backup_retention_period
+        greater_than_or_equal: 7
+      - path: resource.after.instance_class
+        not_in: [db.t3.micro, db.t3.small]

@@ -13,7 +13,17 @@ from tests.refusal_folders import folder_of
 from tests.refusal_resolver import Template, fixed_words, holds
 
 # What a case expects, by field: the text of a refusal, or the list of problems an integrity check finds.
-EXPECTED_FIELDS = {"message", "sentence", "problem", "problems", "detail", "query"}
+EXPECTED_FIELDS = {
+    "message",
+    "sentence",
+    "problem",
+    "problems",
+    "problem_sentences",
+    "unit_record_problems",
+    "detail",
+    "query",
+    "payload_rule",
+}
 # The fields of a case that hold what the case expects of a reader beside these.
 EXPECTED_CONTAINERS = ("expected", "refused")
 # The vector folders whose documents are themselves the expected output of a check.
@@ -43,7 +53,7 @@ def _fields_texts(fields: dict[str, Any]) -> Iterator[str]:
         value = fields.get(name)
         if isinstance(value, str):
             yield value
-        elif name == "problems":
+        elif name in ("problems", "problem_sentences", "unit_record_problems"):
             yield from _problem_texts(value)
 
 
@@ -59,11 +69,14 @@ def _case_texts(case: Any) -> Iterator[str]:
 
 
 def _cases_of(document: Any) -> list[Any]:
-    """The cases of a case file: its list, its ``cases``, or the values of an object of named cases."""
+    """The cases of a case file: its list, its ``cases``, or the values of an object of named cases, where the values
+    that are lists of cases (a file with one list for each check) give their cases."""
     if isinstance(document, list):
         return document
     if isinstance(document, dict):
-        return document["cases"] if isinstance(document.get("cases"), list) else list(document.values())
+        if isinstance(document.get("cases"), list):
+            return list(document["cases"])
+        return [case for value in document.values() for case in (value if isinstance(value, list) else [value])]
     return []
 
 

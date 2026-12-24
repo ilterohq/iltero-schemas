@@ -5,14 +5,17 @@ the verdicts and their reasons (``coverage.VERDICT_RANKING``), the reasons a ser
 an exception was about (``served_exceptions.NoServedExceptionReason``), the trust levels and their reasons
 (``report_trust.TRUST_LEVEL_RESULTS``), the trust files a signing key is listed in (``trust.operator.ListedIn``),
 whose an assertion is (``assertion_origin.AssertionOrigin``), why a server re-issued a run statement
-(``run_statement.RunStatementReissueReason``), an audit package
-(``audit_package.AuditPackageReissueReason``) or a run list (``run_list.RunListReissueReason``), why a run that
-ended has no run statement in a run list (``run_list.NoStatementReason``) and the problems and notes of the checks of
-run lists (``run_list.reasons``), why the server ended a run and how it read the run's latest
+(``run_statement.RunStatementReissueReason``), an audit package (``audit_package.AuditPackageReissueReason``) or a run
+list (``run_list.RunListReissueReason``), what the run statement says of the scanner results of an accepted record
+(``accepted_record.ScannerResultsCounted``), why it lists a record as refused
+(``statement.reasons.POLICY_RESULTS_REFUSALS`` and ``scanner_results_refusals.SCANNER_RESULTS_REFUSALS``), why a run
+that ended has no run statement in a run list (``run_list.NoStatementReason``) and the problems and notes of the
+checks of run lists (``run_list.reasons``), why the server ended a run and how it read the run's latest
 attempt (``run_end.RunEndingReason``, ``run_end.AttemptState`` and ``run_end.NotReadBecause``), the verification
 states, the vulnerability scan reasons the note ``vulnerability_gap_from_the_build`` is shown beside
 (``vulnerability_markers.FROM_THE_BUILD_AT_A_DEPLOY``), the sources of a vulnerability database age limit
-(``setting_sources.SettingSource`` and ``model.DISPLAY_ONLY_AGE_LIMIT_KEYS``), and each property's results
+(``setting_sources.SettingSource`` and ``model.DISPLAY_ONLY_AGE_LIMIT_KEYS``), the problems of a run's kept file storage
+its note names (``kept_file_storage.KeptFileStorageProblem``), and each property's results
 (``verification.PROPERTY_RESULTS``, with the result of a record whose integrity failed).
 """
 
@@ -22,6 +25,7 @@ from collections.abc import Collection, Iterable
 from typing import Any, Literal, get_args, get_origin
 
 from iltero_schemas.audit_package.period_report_gaps import PERIOD_REPORT_GAPS
+from iltero_schemas.models.common.accepted_record import ScannerResultsCounted
 from iltero_schemas.models.common.assertion_origin import AssertionOrigin
 from iltero_schemas.models.common.audit_package import AuditPackageReissueReason
 from iltero_schemas.models.common.coverage import VERDICT_RANKING, VerdictValue
@@ -34,10 +38,12 @@ from iltero_schemas.models.common.display_words import (
 from iltero_schemas.models.common.event_reasons import STATUS_REASONS
 from iltero_schemas.models.common.evidence_status import EvidenceStatus
 from iltero_schemas.models.common.fields import Status
+from iltero_schemas.models.common.kept_file_storage import KeptFileStorageProblem
 from iltero_schemas.models.common.report_trust import TRUST_LEVEL_RESULTS, TrustLevel
 from iltero_schemas.models.common.run_end import AttemptState, NotReadBecause, RunEndingReason
 from iltero_schemas.models.common.run_list import NoStatementReason, RunListReissueReason
 from iltero_schemas.models.common.run_statement import RunStatementReissueReason
+from iltero_schemas.models.common.scanner_results_refusals import SCANNER_RESULTS_REFUSALS
 from iltero_schemas.models.common.served_exceptions import NoServedExceptionReason
 from iltero_schemas.models.common.setting_sources import SettingSource
 from iltero_schemas.models.common.verification import COULD_NOT_DECIDE, INTEGRITY_FAILED, RUNTIME_FILES_NOT_GIVEN
@@ -54,6 +60,7 @@ from iltero_schemas.run_list.reasons import (
     RUN_LIST_NOTES,
     STATEMENT_PROBLEMS,
 )
+from iltero_schemas.statement.reasons import POLICY_RESULTS_REFUSALS
 from iltero_schemas.trust.operator import ListedIn
 
 __all__ = ["completeness_problems", "near_miss_reasons", "reported_results", "result_in_words"]
@@ -169,6 +176,11 @@ def completeness_problems(words: DisplayWords) -> list[str]:
             words.notes.vulnerability_database_age.limit,
             _literal_values(SettingSource) | DISPLAY_ONLY_AGE_LIMIT_KEYS,
         ),
+        *_difference(
+            "notes.kept_file_storage_not_attested.not_attested",
+            words.notes.kept_file_storage_not_attested.not_attested,
+            _literal_values(KeptFileStorageProblem),
+        ),
         *_difference("trust_levels", words.trust_levels, _literal_values(TrustLevel)),
         *_reason_problems(words),
         *_difference("signed_by", words.signed_by, _literal_values(ListedIn)),
@@ -200,6 +212,12 @@ def completeness_problems(words: DisplayWords) -> list[str]:
             "reissued_run_statement", words.reissued_run_statement, _literal_values(RunStatementReissueReason)
         ),
         *_difference("run_ending_reasons", words.run_ending_reasons, _literal_values(RunEndingReason)),
+        *_difference("scanner_results_counted", words.scanner_results_counted, _literal_values(ScannerResultsCounted)),
+        *_difference(
+            "refused_record_reasons",
+            words.refused_record_reasons,
+            POLICY_RESULTS_REFUSALS | SCANNER_RESULTS_REFUSALS,
+        ),
         *_difference("latest_attempt_states", words.latest_attempt_states, _literal_values(AttemptState)),
         *_difference(
             "latest_attempt_not_read_because", words.latest_attempt_not_read_because, _literal_values(NotReadBecause)

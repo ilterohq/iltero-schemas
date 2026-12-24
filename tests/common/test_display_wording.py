@@ -6,12 +6,13 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 
 from iltero_schemas.display import DISPLAY_WORDS, render
 from iltero_schemas.models.common.display_text import Word
+from iltero_schemas.models.common.kept_file_storage import KeptFileStorageProblem
 
 COMPLIANCE = "A record says what was checked and how it came out; it never establishes compliance with a framework."
 LOCAL_RUN = "opened by the CLI, not by a server"
@@ -67,23 +68,33 @@ def test_no_text_names_the_server_by_the_product_name(path: str) -> None:
 
 # The program that ran a scan is named, which does not vouch for its report.
 PROGRAM_NAME = "the Iltero CLI"
+# The notes of kept files not proven that name Iltero: one for no storage and one for each problem of a storage not
+# attested.
+KEPT_RUN_OPENED_NOTES = (
+    "no_storage",
+    *(f"not_attested/{problem}" for problem in get_args(KeptFileStorageProblem)),
+)
 
 
 def test_iltero_is_named_only_as_a_key_holder_the_program_that_ran_a_scan_or_the_owner_of_a_namespace() -> None:
     named = sorted(path for path, text in TEXTS.items() if "Iltero" in text.replace(PROGRAM_NAME, ""))
-    assert named == [
-        # The two origins that name Iltero's own namespace: whose an assertion is, not who vouches for it.
-        "/assertion_origins/iltero/label",
-        "/assertion_origins/iltero/sentence",
-        "/assertion_origins/iltero_namespace_served/label",
-        "/assertion_origins/iltero_namespace_served/sentence",
-        "/audit_package/signed_by/iltero",
-        "/audit_package/signed_by/operator",
-        "/run_list/signed_by/iltero",
-        "/run_list/signed_by/operator",
-        "/signed_by/iltero",
-        "/signed_by/operator",
-    ]
+    assert named == sorted(
+        [
+            # What Iltero cannot show of a run's kept files when their storage is not attested or none is connected.
+            *(f"/notes/kept_file_storage_not_attested/{name}" for name in KEPT_RUN_OPENED_NOTES),
+            # The two origins that name Iltero's own namespace: whose an assertion is, not who vouches for it.
+            "/assertion_origins/iltero/label",
+            "/assertion_origins/iltero/sentence",
+            "/assertion_origins/iltero_namespace_served/label",
+            "/assertion_origins/iltero_namespace_served/sentence",
+            "/audit_package/signed_by/iltero",
+            "/audit_package/signed_by/operator",
+            "/run_list/signed_by/iltero",
+            "/run_list/signed_by/operator",
+            "/signed_by/iltero",
+            "/signed_by/operator",
+        ]
+    )
 
 
 def test_a_run_statement_an_operator_signed_names_the_operators_server_and_says_iltero_did_not_sign_it() -> None:
@@ -114,7 +125,8 @@ def test_the_signers_of_an_audit_package_and_of_a_run_statement_take_the_same_pl
 
 # Whose word a result the record claims rests on.
 WHOSE_WORD = re.compile(
-    r"\b(only (the record|the pipeline|the project|the job|that server)|[Tt]he record says|[Tt]he pipeline said)\b"
+    r"\b(only (the record|the pipeline|the project|the job|that server)|[Tt]he record says|[Tt]he pipeline said"
+    r"|the record's own word)\b"
 )
 
 

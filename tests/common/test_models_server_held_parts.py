@@ -20,6 +20,7 @@ from iltero_schemas.models.common.server_held_parts import (
 from tests.conftest import VECTORS
 
 RUN_ID = "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"
+POLICY_VERSION = "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b"
 OF_RUN: dict[str, Any] = {
     "id": "apr_0001",
     "actor": {"provider": "github", "id": "583232", "account_kind": "user"},
@@ -28,6 +29,7 @@ OF_RUN: dict[str, Any] = {
     "subject": {"kind": "run", "id": RUN_ID},
     "method": "ci_deployment_review",
     "independence": "independent",
+    "authorship": "not_an_author",
     "policy_version": None,
     "timestamp": "2026-09-22T13:05:30.000Z",
     "reviewer_configuration": {"outcome": "no_reviewers_required", "read_at": "2026-09-22T13:05:30.000Z"},
@@ -79,6 +81,35 @@ def test_an_approval_without_an_account_kind_is_refused(changes: dict[str, Any])
     del actor["account_kind"]
     with pytest.raises(ValidationError, match="account_kind"):
         APPROVAL.validate_python({**OF_RUN, "actor": actor})
+
+
+@pytest.mark.parametrize("authorship", ["not_an_author", "could_not_tell"])
+def test_an_authorship_that_is_not_permitted_by_policy_names_no_policy(authorship: str) -> None:
+    APPROVAL.validate_python({**OF_RUN, "authorship": authorship})
+    with pytest.raises(ValidationError, match="names the policy version exactly when"):
+        APPROVAL.validate_python({**OF_RUN, "authorship": authorship, "policy_version": POLICY_VERSION})
+
+
+def test_an_approval_by_an_author_the_policy_permits_names_the_policy_version() -> None:
+    permitted = {**OF_RUN, "authorship": "author_permitted_by_policy"}
+    APPROVAL.validate_python({**permitted, "policy_version": POLICY_VERSION})
+    with pytest.raises(ValidationError, match="names the policy version exactly when"):
+        APPROVAL.validate_python(permitted)
+
+
+def test_a_self_approval_by_an_author_both_permitted_names_one_policy_version() -> None:
+    both = {**OF_RUN, "independence": "self_permitted_by_policy", "authorship": "author_permitted_by_policy"}
+    APPROVAL.validate_python({**both, "policy_version": POLICY_VERSION})
+    with pytest.raises(ValidationError, match="names the policy version exactly when"):
+        APPROVAL.validate_python(both)
+
+
+def test_an_approval_without_an_authorship_or_with_another_value_is_refused() -> None:
+    without = {key: value for key, value in OF_RUN.items() if key != "authorship"}
+    with pytest.raises(ValidationError, match="authorship"):
+        APPROVAL.validate_python(without)
+    with pytest.raises(ValidationError, match="authorship"):
+        APPROVAL.validate_python({**OF_RUN, "authorship": "author"})
 
 
 @pytest.mark.parametrize("approval", [OF_RUN, OF_CHANGE], ids=["of a run", "of a change"])

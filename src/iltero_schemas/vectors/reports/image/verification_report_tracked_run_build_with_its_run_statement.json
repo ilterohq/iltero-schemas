@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:cf4b70a38aa0b61413330fafccf55d080330564eb6eabaceaaf68c5e997b08c3"
+    "digest": "sha256:69918dd2abe427dc786ed962cc2973e08f7a916cdf96670834d4c6f9a3c7821c"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,8 +23,9 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:d0a4d084cbeffa717cb541548e41c3e8221aeea533c2b1b033e2e1e5aa484b6c",
+    "digest": "sha256:e510a3ec419ae9722a483a597ed9011bc37c300f78fdac54f15b9dcec517e297",
     "listed_as": "subject",
+    "scanner_results_counted": "not_counted_for_this_activity",
     "run": {
       "ending": "closed",
       "ending_reason": "completed",
@@ -36,16 +37,27 @@
       "documents_never_accepted": 0,
       "records_not_checked": 0,
       "upload_budget_exceeded": null,
-      "exceptions_approved_by_the_run_starter": null
+      "exceptions_approved_by_the_run_starter": null,
+      "kept_file_storage": {
+        "state": "attested",
+        "problem": null,
+        "latest_check_id": "storage-attestation-7",
+        "latest_check_at": "2026-01-02T03:04:05.000Z"
+      },
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_opened",
+        "source": "build_policy",
+        "policy_version": "policy-v3"
+      }
     },
     "replaces": null,
     "settings": {
-      "bundle_content_digest": "sha256:6466ea0f63e7aacc4b67c57fb674970d31f17a72d06971ef2d93dffe7dde2f82",
-      "bundle_tarball_digest": "sha256:9b3c5cd2854110d16806c86e4d5ab33f8f43334e83e9987a0a2c548a3b3bc7a9",
+      "bundle_content_digest": "sha256:133432f514898e82a55c0fbc9c41fe1b9093abb4fe27ccccd0b2eb90a3387f2b",
+      "bundle_tarball_digest": "sha256:aa8d6f309668534ad44446a71816a0b93dd787a107852e1c34527551b51a002c",
       "scanner_check_mapping_descriptor_digest": null,
       "scanner_pin_digest": null,
       "required_assertion_digests": {
-        "plan": "sha256:7fba9323cb26c56d43148596cd9339cc4b3b57219f77c604143b97c50dd5c310"
+        "plan": "sha256:2da65aa8dece7a0a74f2903ed202d1d910dcedd3d8da4390cdf7610f74dfe576"
       },
       "excluded_assertions": [],
       "expected_stages": [
@@ -58,6 +70,12 @@
       "checks_enforced_in_advisory_mode": [],
       "allowed_pipeline_definitions": [],
       "exceptions_approved_by_the_run_starter": null,
+      "change_author_approvals": null,
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_opened",
+        "source": "build_policy",
+        "policy_version": "policy-v3"
+      },
       "scanned_image": null,
       "expected_cloud_accounts": [],
       "applied_identities": [],

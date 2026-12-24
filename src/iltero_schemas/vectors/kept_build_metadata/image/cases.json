@@ -48,7 +48,7 @@
       "/change/build_commit": null,
       "/coverage/subjects_in_scope/source_digest": "sha256:8afa5adba9de9b17112cad1d637720e268cf462567c8cd4a8e9566ad1d14cbb5",
       "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:8afa5adba9de9b17112cad1d637720e268cf462567c8cd4a8e9566ad1d14cbb5",
-      "/events/1/evaluation": {
+      "/events/0/evaluation": {
         "activity": "image_build",
         "observations": {
           "predicates": [

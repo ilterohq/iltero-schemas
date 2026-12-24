@@ -1,0 +1,33 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN
+  version: "1.0.0"
+  title: >-
+    A test report shows at least one test ran on the built image, but not whether the tests passed
+  description: >-
+    This passes when a test report names the built image, or one of its platform versions, and counts more tests than
+    skipped tests. It does not read failures: a report with failed tests still passes.
+  remediation: >-
+    Give the build the report of the tests that ran on the image it pushed; the report must name the pushed image's
+    digest.
+spec:
+  change_type: image_release
+  stage: plan
+  target:
+    kind: artifact
+  assert:
+    exists:
+      in: tests
+      where:
+        all:
+          - path: item.counts.tests
+            greater_than:
+              path: item.counts.skipped
+          - any:
+              - path: item.image_digest
+                equal:
+                  path: artifact.digest
+              - path: item.image_digest
+                in:
+                  path: artifact.platform_digests

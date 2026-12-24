@@ -207,7 +207,7 @@ def test_a_bundle_made_for_another_allowlist_is_refused() -> None:
 
 
 def test_a_source_that_is_not_the_one_the_digests_name_is_refused() -> None:
-    edited = DESCRIPTOR.assertions[0].source.replace("remediation: ", "remediation: Edited. ")
+    edited = DESCRIPTOR.assertions[0].source.replace("title: ", "title: A ", 1)
     assert edited != DESCRIPTOR.assertions[0].source
     with pytest.raises(BundleError, match="not those of its sources"):
         check_descriptor(_with_source(0, edited), bundle_keys())

@@ -11,8 +11,8 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.assertions import (
-    BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID,
-    SIGNED_PROVENANCE_MATCHES_RUN_ID,
+    BUILT_FROM_RUN_COMMIT_ID,
+    SIGNED_FOR_RUN_ID,
 )
 from iltero_schemas.change_types import (
     ACTIVITIES,
@@ -37,8 +37,8 @@ LOCAL = "local_run_external_scan"
 TRACKED = "tracked_run_external_scan"
 # The two vulnerability starters the sample records evaluate.
 STARTERS = {
-    "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
-    "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "ILT.IMAGE.ARTIFACT.VULNERABILITIES.ALL_PLATFORMS_SCANNED_AT_BUILD",
+    "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD",
 }
 
 
@@ -141,7 +141,7 @@ def test_a_scan_of_an_index_keeps_its_raw_index_and_a_scan_of_one_manifest_none(
 
 def test_a_sample_scan_record_evaluates_neither_check_that_ties_a_build_to_its_source_and_run() -> None:
     document = _record(LOCAL)
-    for assertion_id in (BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID, SIGNED_PROVENANCE_MATCHES_RUN_ID):
+    for assertion_id in (BUILT_FROM_RUN_COMMIT_ID, SIGNED_FOR_RUN_ID):
         assert assertion_id not in {event["assertion"]["id"] for event in document["events"]}
 
 

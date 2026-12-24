@@ -211,8 +211,8 @@ def test_a_deploy_of_an_external_image_evaluates_both_checks_of_how_the_environm
     always = IMAGE_DEPLOY.always_evaluated
     pre_deploy = next(checks for stage, checks in always.items() if stage.value == "pre_deploy")
     assert {
-        "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
-        "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+        "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN",
+        "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED",
     } == pre_deploy
 
 
@@ -230,16 +230,16 @@ def test_one_of_the_two_checks_of_how_the_environment_accepted_the_image_applies
     car = CAR.model_validate(_record(name))
     expected = IMAGE_DEPLOY.expected_statuses(car)
     assert (
-        expected["ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT"],
-        expected["ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT"],
+        expected["ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN"],
+        expected["ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED"],
     ) == (build_check, external_check)
 
 
 def test_the_check_of_an_external_image_is_never_waived_or_decided_by_a_scanner() -> None:
     from iltero_schemas.assertions import BUILT_IN_IDS, NOT_DECIDED_BY_SCANNERS
 
-    assert "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT" in BUILT_IN_IDS
-    assert "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT" in NOT_DECIDED_BY_SCANNERS
+    assert "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED" in BUILT_IN_IDS
+    assert "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED" in NOT_DECIDED_BY_SCANNERS
 
 
 def test_an_accepted_external_image_names_the_platform_of_each_platform_digest_in_the_same_order() -> None:

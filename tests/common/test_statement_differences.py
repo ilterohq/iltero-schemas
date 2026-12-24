@@ -48,7 +48,7 @@ LATER = "2026-11-25T06:50:00Z"
 POST_VERIFY = "iac/tracked_run_post_verify.json"
 # Assertions the post-verify stage of POST_VERIFY holds no evaluation of, and the one it evaluates.
 NOT_EVALUATED = ("ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC", "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED")
-EVALUATED_AT_POST_VERIFY = "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY"
+EVALUATED_AT_POST_VERIFY = "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT"
 IMAGE_BUILD_RECORD = "image/tracked_run_build.json"
 
 
@@ -119,6 +119,9 @@ def test_a_statement_of_another_activity_or_environment_lists_each() -> None:
         predicate["settings"]["required_assertion_digests"].pop("plan")
         predicate["settings"]["expected_stages"].remove("plan")
         predicate["units"][0]["stages"] = [s for s in predicate["units"][0]["stages"] if s["stage"] != "plan"]
+        for stage in predicate["units"][0]["stages"]:
+            for accepted in stage["accepted_records"]:
+                accepted["scanner_results_counted"] = "not_counted_for_this_activity"
 
     assert differences_of(image_deploy) == ["another_activity", "expected_stages_differ", "stage_not_listed"]
 

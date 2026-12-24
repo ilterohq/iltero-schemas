@@ -1,0 +1,91 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED
+  version: "1.0.0"
+  title: >-
+    A change to IAM access, KMS keys, security groups or network ACLs is approved by a person who did not write it or
+    start the run
+  description: >-
+    This applies, in any environment, to a change that touches IAM access, that is access keys, group memberships,
+    policies, roles, identity providers and user passwords or policies; Identity Center assignments, permission sets
+    and policies; KMS keys, grants and key policies; security groups and their rules; or network ACLs and their rules.
+    It passes when a person who did not start the run and is not an author of the change approved either the change
+    itself, in the security role, or the run. An approval by an app or a listed machine user does not count, nor does
+    one from an approver Iltero could not tell apart from the person who started the run or the authors. A machine
+    user the organization has not listed counts as a person. It does not cover IAM users, groups and instance
+    profiles; Identity Center users and groups; KMS aliases; the default security group and network ACL; or routes,
+    gateways and peering, and it does not show that the approver read the change.
+  remediation: >-
+    Have a person who did not write the change or start the run approve the change in the security role, or approve
+    the run. Approvals from an app, a listed machine user, an author, the person who started the run, or an approver
+    Iltero cannot tell apart from them do not count.
+spec:
+  change_type: iac_change
+  stage: pre_deploy
+  target:
+    kind: change
+    resources:
+      - provider: aws
+        kinds:
+          - iam_access_key
+          - iam_group_membership
+          - iam_group_policy
+          - iam_identity_provider
+          - iam_policy
+          - iam_policy_attachment
+          - iam_role
+          - iam_role_policy
+          - iam_user_console_password
+          - iam_user_policy
+          - identity_center_account_assignment
+          - identity_center_group_membership
+          - identity_center_inline_policy
+          - identity_center_permission_set
+          - identity_center_permissions_boundary
+          - identity_center_policy_attachment
+          - kms_grant
+          - kms_key
+          - kms_key_policy
+          - network_acl
+          - network_acl_rule
+          - security_group
+          - security_group_rule
+  assert:
+    any:
+      - exists:
+          in: approvals
+          where:
+            all:
+              - path: item.status
+                equal: approved
+              - path: item.subject.kind
+                equal: change
+              - path: item.subject.digest
+                equal:
+                  path: change.digest
+              - path: item.roles
+                contains: security
+              - path: item.independence
+                equal: independent
+              - path: item.authorship
+                equal: not_an_author
+              - path: item.actor.account_kind
+                equal: user
+      - exists:
+          in: approvals
+          where:
+            all:
+              - path: item.status
+                equal: approved
+              - path: item.subject.kind
+                equal: run
+              - path: item.subject.id
+                equal:
+                  path: run.id
+              - path: item.independence
+                equal: independent
+              - path: item.authorship
+                equal: not_an_author
+              - path: item.actor.account_kind
+                equal: user

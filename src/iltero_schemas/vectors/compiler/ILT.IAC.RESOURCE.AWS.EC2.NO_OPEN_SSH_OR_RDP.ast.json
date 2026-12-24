@@ -1,0 +1,547 @@
+{
+  "assert": {
+    "not": {
+      "any": [
+        {
+          "all": [
+            {
+              "predicate": {
+                "literal": [
+                  "aws_default_security_group",
+                  "aws_security_group"
+                ],
+                "op": "in",
+                "path": "resource.type"
+              }
+            },
+            {
+              "exists": {
+                "in": "resource.after.ingress",
+                "where": {
+                  "all": [
+                    {
+                      "any": [
+                        {
+                          "predicate": {
+                            "literal": [
+                              "0.0.0.0/7",
+                              "::/6"
+                            ],
+                            "op": "includes_address_range_at_least_as_wide_as",
+                            "path": "item.cidr_blocks"
+                          }
+                        },
+                        {
+                          "predicate": {
+                            "literal": [
+                              "0.0.0.0/7",
+                              "::/6"
+                            ],
+                            "op": "includes_address_range_at_least_as_wide_as",
+                            "path": "item.ipv6_cidr_blocks"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "any": [
+                        {
+                          "predicate": {
+                            "literal": [
+                              "-1",
+                              "all",
+                              "alL",
+                              "aLl",
+                              "aLL",
+                              "All",
+                              "AlL",
+                              "ALl",
+                              "ALL"
+                            ],
+                            "op": "in",
+                            "path": "item.protocol"
+                          }
+                        },
+                        {
+                          "all": [
+                            {
+                              "predicate": {
+                                "literal": [
+                                  "tcp",
+                                  "tcP",
+                                  "tCp",
+                                  "tCP",
+                                  "Tcp",
+                                  "TcP",
+                                  "TCp",
+                                  "TCP",
+                                  "udp",
+                                  "udP",
+                                  "uDp",
+                                  "uDP",
+                                  "Udp",
+                                  "UdP",
+                                  "UDp",
+                                  "UDP",
+                                  "6",
+                                  "17"
+                                ],
+                                "op": "in",
+                                "path": "item.protocol"
+                              }
+                            },
+                            {
+                              "predicate": {
+                                "literal": null,
+                                "op": "equal",
+                                "path": "item.from_port"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "all": [
+                            {
+                              "predicate": {
+                                "literal": [
+                                  "tcp",
+                                  "tcP",
+                                  "tCp",
+                                  "tCP",
+                                  "Tcp",
+                                  "TcP",
+                                  "TCp",
+                                  "TCP",
+                                  "udp",
+                                  "udP",
+                                  "uDp",
+                                  "uDP",
+                                  "Udp",
+                                  "UdP",
+                                  "UDp",
+                                  "UDP",
+                                  "6",
+                                  "17"
+                                ],
+                                "op": "in",
+                                "path": "item.protocol"
+                              }
+                            },
+                            {
+                              "predicate": {
+                                "literal": null,
+                                "op": "equal",
+                                "path": "item.to_port"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "all": [
+                            {
+                              "predicate": {
+                                "literal": 22,
+                                "op": "less_than_or_equal",
+                                "path": "item.from_port"
+                              }
+                            },
+                            {
+                              "predicate": {
+                                "literal": 22,
+                                "op": "greater_than_or_equal",
+                                "path": "item.to_port"
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "all": [
+                            {
+                              "predicate": {
+                                "literal": 3389,
+                                "op": "less_than_or_equal",
+                                "path": "item.from_port"
+                              }
+                            },
+                            {
+                              "predicate": {
+                                "literal": 3389,
+                                "op": "greater_than_or_equal",
+                                "path": "item.to_port"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "predicate": {
+                "literal": "aws_security_group_rule",
+                "op": "equal",
+                "path": "resource.type"
+              }
+            },
+            {
+              "predicate": {
+                "literal": "ingress",
+                "op": "equal",
+                "path": "resource.after.type"
+              }
+            },
+            {
+              "any": [
+                {
+                  "predicate": {
+                    "literal": [
+                      "0.0.0.0/7",
+                      "::/6"
+                    ],
+                    "op": "includes_address_range_at_least_as_wide_as",
+                    "path": "resource.after.cidr_blocks"
+                  }
+                },
+                {
+                  "predicate": {
+                    "literal": [
+                      "0.0.0.0/7",
+                      "::/6"
+                    ],
+                    "op": "includes_address_range_at_least_as_wide_as",
+                    "path": "resource.after.ipv6_cidr_blocks"
+                  }
+                }
+              ]
+            },
+            {
+              "any": [
+                {
+                  "predicate": {
+                    "literal": [
+                      "-1",
+                      "all",
+                      "alL",
+                      "aLl",
+                      "aLL",
+                      "All",
+                      "AlL",
+                      "ALl",
+                      "ALL"
+                    ],
+                    "op": "in",
+                    "path": "resource.after.protocol"
+                  }
+                },
+                {
+                  "all": [
+                    {
+                      "predicate": {
+                        "literal": [
+                          "tcp",
+                          "tcP",
+                          "tCp",
+                          "tCP",
+                          "Tcp",
+                          "TcP",
+                          "TCp",
+                          "TCP",
+                          "udp",
+                          "udP",
+                          "uDp",
+                          "uDP",
+                          "Udp",
+                          "UdP",
+                          "UDp",
+                          "UDP",
+                          "6",
+                          "17"
+                        ],
+                        "op": "in",
+                        "path": "resource.after.protocol"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": null,
+                        "op": "equal",
+                        "path": "resource.after.from_port"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all": [
+                    {
+                      "predicate": {
+                        "literal": [
+                          "tcp",
+                          "tcP",
+                          "tCp",
+                          "tCP",
+                          "Tcp",
+                          "TcP",
+                          "TCp",
+                          "TCP",
+                          "udp",
+                          "udP",
+                          "uDp",
+                          "uDP",
+                          "Udp",
+                          "UdP",
+                          "UDp",
+                          "UDP",
+                          "6",
+                          "17"
+                        ],
+                        "op": "in",
+                        "path": "resource.after.protocol"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": null,
+                        "op": "equal",
+                        "path": "resource.after.to_port"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all": [
+                    {
+                      "predicate": {
+                        "literal": 22,
+                        "op": "less_than_or_equal",
+                        "path": "resource.after.from_port"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": 22,
+                        "op": "greater_than_or_equal",
+                        "path": "resource.after.to_port"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all": [
+                    {
+                      "predicate": {
+                        "literal": 3389,
+                        "op": "less_than_or_equal",
+                        "path": "resource.after.from_port"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": 3389,
+                        "op": "greater_than_or_equal",
+                        "path": "resource.after.to_port"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "all": [
+            {
+              "predicate": {
+                "literal": "aws_vpc_security_group_ingress_rule",
+                "op": "equal",
+                "path": "resource.type"
+              }
+            },
+            {
+              "any": [
+                {
+                  "predicate": {
+                    "literal": [
+                      "0.0.0.0/7",
+                      "::/6"
+                    ],
+                    "op": "includes_address_range_at_least_as_wide_as",
+                    "path": "resource.after.cidr_ipv4"
+                  }
+                },
+                {
+                  "predicate": {
+                    "literal": [
+                      "0.0.0.0/7",
+                      "::/6"
+                    ],
+                    "op": "includes_address_range_at_least_as_wide_as",
+                    "path": "resource.after.cidr_ipv6"
+                  }
+                }
+              ]
+            },
+            {
+              "any": [
+                {
+                  "predicate": {
+                    "literal": [
+                      "-1",
+                      "all",
+                      "alL",
+                      "aLl",
+                      "aLL",
+                      "All",
+                      "AlL",
+                      "ALl",
+                      "ALL"
+                    ],
+                    "op": "in",
+                    "path": "resource.after.ip_protocol"
+                  }
+                },
+                {
+                  "all": [
+                    {
+                      "predicate": {
+                        "literal": [
+                          "tcp",
+                          "tcP",
+                          "tCp",
+                          "tCP",
+                          "Tcp",
+                          "TcP",
+                          "TCp",
+                          "TCP",
+                          "udp",
+                          "udP",
+                          "uDp",
+                          "uDP",
+                          "Udp",
+                          "UdP",
+                          "UDp",
+                          "UDP",
+                          "6",
+                          "17"
+                        ],
+                        "op": "in",
+                        "path": "resource.after.ip_protocol"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": null,
+                        "op": "equal",
+                        "path": "resource.after.from_port"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all": [
+                    {
+                      "predicate": {
+                        "literal": [
+                          "tcp",
+                          "tcP",
+                          "tCp",
+                          "tCP",
+                          "Tcp",
+                          "TcP",
+                          "TCp",
+                          "TCP",
+                          "udp",
+                          "udP",
+                          "uDp",
+                          "uDP",
+                          "Udp",
+                          "UdP",
+                          "UDp",
+                          "UDP",
+                          "6",
+                          "17"
+                        ],
+                        "op": "in",
+                        "path": "resource.after.ip_protocol"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": null,
+                        "op": "equal",
+                        "path": "resource.after.to_port"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all": [
+                    {
+                      "predicate": {
+                        "literal": 22,
+                        "op": "less_than_or_equal",
+                        "path": "resource.after.from_port"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": 22,
+                        "op": "greater_than_or_equal",
+                        "path": "resource.after.to_port"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "all": [
+                    {
+                      "predicate": {
+                        "literal": 3389,
+                        "op": "less_than_or_equal",
+                        "path": "resource.after.from_port"
+                      }
+                    },
+                    {
+                      "predicate": {
+                        "literal": 3389,
+                        "op": "greater_than_or_equal",
+                        "path": "resource.after.to_port"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "ast_version": 1,
+  "change_type": "iac_change",
+  "id": "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP",
+  "stage": "plan",
+  "target": {
+    "kind": "resource",
+    "resources": [
+      {
+        "provider": "aws",
+        "resource_types": [
+          "aws_default_security_group",
+          "aws_security_group",
+          "aws_security_group_rule",
+          "aws_vpc_security_group_ingress_rule"
+        ],
+        "tool": "terraform"
+      }
+    ]
+  },
+  "type": "state",
+  "version": "1.0.0",
+  "when": null
+}

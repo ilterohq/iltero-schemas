@@ -82,12 +82,12 @@ def test_the_starter_mapping_maps_each_check_verified_against_the_pinned_scanner
     assert {
         b.assertion.id: {e.tool: e.rule_ids for e in b.scanner_checks} for b in shipped.spec.assertion_mappings
     } == {
-        "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS": {"checkov": ["CKV_AWS_67"], "trivy": ["AWS-0014"]},
-        "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES": {"checkov": ["CKV_AWS_36"], "trivy": ["AWS-0016"]},
+        "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS": {"checkov": ["CKV_AWS_67"], "trivy": ["AWS-0014"]},
+        "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION": {"checkov": ["CKV_AWS_36"], "trivy": ["AWS-0016"]},
         "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED": {"checkov": ["CKV2_AWS_45"]},
-        "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES": {"checkov": ["CKV2_AWS_48"]},
-        "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET": {"trivy": ["AWS-0107"]},
-        "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES": {"checkov": ["CKV_AWS_62"]},
+        "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED": {"checkov": ["CKV2_AWS_48"]},
+        "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP": {"trivy": ["AWS-0107"]},
+        "ILT.IAC.RESOURCE.AWS.IAM.NO_FULL_ADMIN_POLICY": {"checkov": ["CKV_AWS_62"]},
         "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC": {"checkov": ["CKV_AWS_17"], "trivy": ["AWS-0180"]},
         "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED": {
             "checkov": ["CKV_AWS_16"],

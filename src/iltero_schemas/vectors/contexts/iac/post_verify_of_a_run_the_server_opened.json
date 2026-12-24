@@ -7,7 +7,7 @@
     "stage": "post_verify",
     "timestamp": "2026-09-16T18:43:00Z",
     "assertion": {
-      "id": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY",
+      "id": "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT",
       "version": "1.0.0"
     }
   },

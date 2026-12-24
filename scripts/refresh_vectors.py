@@ -26,8 +26,10 @@ statement read as an audit package statement first and checked to list exactly t
 Audit package statements the model refuses: each case of ``audit_package_invalid_cases.py``, with its message. Audit
 package archives: each archive of ``audit_package_archive_cases.py`` and what reading it gives. Audit package runs: each
 case of ``audit_package_run_cases.py`` and what the run and cited file checks give. Audit package population tables and
-period reports: the CSV file and the facts each case of ``audit_package_population_cases.py`` gives. CSV files: the
-file each case of ``csv_file_cases.py`` gives. Run list vectors:
+period reports: the CSV file and the facts each case of ``audit_package_population_cases.py`` gives. Unsigned audit
+packages: the archives of ``unsigned_audit_package_archives`` and each statement of
+``unsigned_audit_package_statements``, with what reading each gives (``unsigned_audit_package_cases.py``).
+CSV files: the file each case of ``csv_file_cases.py`` gives. Run list vectors:
 the digest of each run list under ``vectors/run_lists``, and each case of ``run_list_invalid_cases.py`` with its
 message.
 Attached build record vectors: the manifests of ``attached_build_records`` and the manifests the reader refuses, in
@@ -87,6 +89,7 @@ from pydantic import BaseModel
 from redaction_vector_cases import redaction_vectors
 from run_list_vector_digests import run_list_vectors
 from scanner_report_vectors import scanner_report_vectors
+from unsigned_audit_package_cases import unsigned_audit_package_vectors
 
 from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast import parse, source_digest, to_json
@@ -387,6 +390,7 @@ def audit_package_vectors() -> dict[Path, bytes]:
         }
         | audit_package_archive_vectors(AUDIT_PACKAGE_VECTORS, AUDIT_PACKAGE_ARCHIVE_VECTORS)
         | audit_package_population_vectors()
+        | unsigned_audit_package_vectors()
     )
 
 

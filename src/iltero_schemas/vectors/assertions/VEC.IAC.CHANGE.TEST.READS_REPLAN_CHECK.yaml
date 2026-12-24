@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: VEC.IAC.CHANGE.TEST.READS_REPLAN_CHECK
   version: "1.0.0"
-  title: An assertion that reads a part an input may carry, the re-plan check
+  title: The re-plan check, which an input may leave out, reports a match
 spec:
   change_type: iac_change
   stage: pre_deploy

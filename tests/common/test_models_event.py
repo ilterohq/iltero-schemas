@@ -10,7 +10,7 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.assertions import (
-    APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID,
+    APPLIED_PLAN_MATCHES_ID,
     BUILT_INS,
 )
 from iltero_schemas.canonical import digest_of
@@ -403,9 +403,9 @@ def test_an_event_names_the_kind_of_content_its_activity_checks() -> None:
 
 
 def test_an_assertion_this_package_always_evaluates_is_named_only_by_its_shipped_document() -> None:
-    shipped = BUILT_INS[APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID]
+    shipped = BUILT_INS[APPLIED_PLAN_MATCHES_ID]
     built_in = {
-        "assertion.id": APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID,
+        "assertion.id": APPLIED_PLAN_MATCHES_ID,
         "assertion.digest": shipped.digest,
         "provenance.compiled_digest": shipped.compiled_digest,
     }

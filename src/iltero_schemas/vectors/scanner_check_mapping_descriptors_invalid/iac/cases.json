@@ -83,7 +83,7 @@
     "name": "descriptor_with_a_signature_in_its_high_s_form",
     "vector": "iac/served_catalog.json",
     "set": {
-      "/signature": "qMRkuCDs2haI00e9RHZZe3sFJClC8wjYe84go2ne-bmZYg79UHM5g-rxWAA6oW9FvGl4VzjreMegrv55y2XejA"
+      "/signature": "yq1MqF-QqgnQkbhN64OJbOFLI2RxGhL_Or02iVuBMZH0JgemmiNDzKStRc1FqCqnX_JvlJFCQaxpThETE8udyw"
     },
     "remove": [],
     "refused_by": "check",
@@ -93,7 +93,7 @@
     "name": "descriptor_with_a_signature_whose_r_is_zero",
     "vector": "iac/served_catalog.json",
     "set": {
-      "/signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmnfEBr4zGfRUOp__FXpC6AH2CVm4sJb1TCsxJMP1GxQ"
+      "/signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAL2fhYZdy8NFtSujK6V9VYXPSLGRXVXNiKa7mv6JeHhg"
     },
     "remove": [],
     "refused_by": "check",
@@ -103,7 +103,7 @@
     "name": "descriptor_with_a_signature_spelled_another_way",
     "vector": "iac/served_catalog.json",
     "set": {
-      "/signature": "qMRkuCDs2haI00e9RHZZe3sFJClC8wjYe84go2ne-blmnfEBr4zGfRUOp__FXpC6AH2CVm4sJb1TCsxJMP1GxR"
+      "/signature": "yq1MqF-QqgnQkbhN64OJbOFLI2RxGhL_Or02iVuBMZEL2fhYZdy8NFtSujK6V9VYXPSLGRXVXNiKa7mv6JeHhh"
     },
     "remove": [],
     "refused_by": "check",
@@ -113,7 +113,7 @@
     "name": "descriptor_with_a_signature_written_with_padding",
     "vector": "iac/served_catalog.json",
     "set": {
-      "/signature": "qMRkuCDs2haI00e9RHZZe3sFJClC8wjYe84go2ne-blmnfEBr4zGfRUOp__FXpC6AH2CVm4sJb1TCsxJMP1G=="
+      "/signature": "yq1MqF-QqgnQkbhN64OJbOFLI2RxGhL_Or02iVuBMZEL2fhYZdy8NFtSujK6V9VYXPSLGRXVXNiKa7mv6JeH=="
     },
     "remove": [],
     "refused_by": "model",

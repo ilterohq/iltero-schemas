@@ -109,7 +109,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         },
         {
           "id": "apr_0002",
@@ -147,7 +148,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         },
         {
           "id": "apr_0003",
@@ -185,7 +187,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         },
         {
           "id": "apr_0004",
@@ -223,7 +226,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930099"
-          }
+          },
+          "authorship": "not_an_author"
         },
         {
           "id": "apr_0005",
@@ -257,7 +261,8 @@
             "approvals_required": 1,
             "self_review_allowed": false
           },
-          "bound_to": null
+          "bound_to": null,
+          "authorship": "not_an_author"
         }
       ],
       "expected": {
@@ -306,7 +311,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ],
       "expected": {
@@ -355,7 +361,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 2,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ],
       "expected": {
@@ -444,7 +451,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ],
       "expected": {
@@ -492,7 +500,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ],
       "expected": {
@@ -540,7 +549,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         },
         {
           "id": "apr_0002",
@@ -578,7 +588,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ],
       "expected": {
@@ -626,7 +637,8 @@
             "ci_run_id": "9876543",
             "ci_run_attempt": 1,
             "ci_job_id": "28471930012"
-          }
+          },
+          "authorship": "not_an_author"
         }
       ],
       "expected": {

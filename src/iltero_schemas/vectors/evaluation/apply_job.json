@@ -195,7 +195,7 @@
     },
     {
       "name": "apply_job_approved_after_the_plan_stage_record_was_accepted",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -212,7 +212,7 @@
     },
     {
       "name": "apply_job_approved_exactly_when_the_plan_stage_record_was_accepted",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -256,7 +256,8 @@
               "ci_run_id": "9876543",
               "ci_run_attempt": 1,
               "ci_job_id": "28471930012"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -269,7 +270,7 @@
     },
     {
       "name": "apply_job_approved_before_the_plan_stage_record_was_accepted",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -313,7 +314,8 @@
               "ci_run_id": "9876543",
               "ci_run_attempt": 1,
               "ci_job_id": "28471930012"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -326,7 +328,7 @@
     },
     {
       "name": "apply_job_approved_before_and_after_the_plan_stage_record_was_accepted",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -370,7 +372,8 @@
               "ci_run_id": "9876543",
               "ci_run_attempt": 1,
               "ci_job_id": "28471930012"
-            }
+            },
+            "authorship": "not_an_author"
           },
           {
             "id": "apr_0002",
@@ -408,7 +411,8 @@
               "ci_run_id": "9876543",
               "ci_run_attempt": 1,
               "ci_job_id": "28471930012"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -421,7 +425,7 @@
     },
     {
       "name": "apply_job_not_approved",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -439,7 +443,7 @@
     },
     {
       "name": "apply_job_approvals_the_server_could_not_supply",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -469,7 +473,7 @@
     },
     {
       "name": "apply_job_order_in_a_run_that_plans_and_applies_in_one_job",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_details": {
           "flow": "plan_and_apply_in_one_job",
@@ -516,7 +520,7 @@
     },
     {
       "name": "apply_job_order_of_a_job_the_server_could_not_identify",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_details": {
           "flow": "job_not_identified",
@@ -566,7 +570,7 @@
     },
     {
       "name": "apply_job_order_where_the_policy_requires_no_approval",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_details": {
           "flow": "apply_in_a_later_job",
@@ -636,7 +640,7 @@
     },
     {
       "name": "apply_job_order_of_a_job_the_server_could_not_identify_where_the_policy_requires_no_approval",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_details": {
           "flow": "job_not_identified",
@@ -705,8 +709,8 @@
       }
     },
     {
-      "name": "received_plan_file_is_the_evaluated_one",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "name": "received_plan_file_is_the_checked_one",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -723,7 +727,7 @@
     },
     {
       "name": "received_plan_file_is_another",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
       "set": {
         "apply_job_details": {
           "flow": "apply_in_a_later_job",
@@ -773,7 +777,7 @@
     },
     {
       "name": "received_plan_file_not_sent",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
       "set": {
         "apply_job_details": {
           "flow": "apply_in_a_later_job",
@@ -825,7 +829,7 @@
     },
     {
       "name": "received_plan_file_in_a_run_that_plans_and_applies_in_one_job",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
       "set": {
         "apply_job_details": {
           "flow": "plan_and_apply_in_one_job",
@@ -872,7 +876,7 @@
     },
     {
       "name": "received_plan_file_of_a_job_the_server_could_not_identify",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
       "set": {
         "apply_job_details": {
           "flow": "job_not_identified",
@@ -922,7 +926,7 @@
     },
     {
       "name": "received_plan_file_beside_approvals_the_server_could_not_supply",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -948,8 +952,8 @@
       }
     },
     {
-      "name": "evaluated_plan_is_the_pinned_plan",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "name": "checked_plan_is_the_run_plan",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -965,8 +969,8 @@
       }
     },
     {
-      "name": "evaluated_plan_is_not_the_pinned_plan",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "name": "checked_plan_is_not_the_run_plan",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
       "set": {
         "apply_job_details": {
           "flow": "apply_in_a_later_job",
@@ -1015,8 +1019,8 @@
       }
     },
     {
-      "name": "evaluated_plan_in_a_run_that_plans_and_applies_in_one_job",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "name": "checked_plan_in_a_run_that_plans_and_applies_in_one_job",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
       "set": {
         "apply_job_details": {
           "flow": "plan_and_apply_in_one_job",
@@ -1062,8 +1066,8 @@
       }
     },
     {
-      "name": "pinned_plan_beside_approvals_the_server_could_not_supply",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
+      "name": "run_plan_beside_approvals_the_server_could_not_supply",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -1089,8 +1093,8 @@
       }
     },
     {
-      "name": "rendered_plan_is_the_evaluated_one",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "name": "rendered_plan_is_the_checked_one",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -1107,7 +1111,7 @@
     },
     {
       "name": "rendered_plan_is_another",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
       "set": {
         "apply_job_details": {
           "flow": "apply_in_a_later_job",
@@ -1157,7 +1161,7 @@
     },
     {
       "name": "rendered_plan_not_sent",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
       "set": {
         "apply_job_details": {
           "flow": "apply_in_a_later_job",
@@ -1208,7 +1212,7 @@
     },
     {
       "name": "rendered_plan_not_sent_beside_a_saved_plan_file_not_sent",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
       "set": {
         "apply_job_details": {
           "flow": "apply_in_a_later_job",
@@ -1261,7 +1265,7 @@
     },
     {
       "name": "rendered_plan_in_a_run_that_plans_and_applies_in_one_job",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
       "set": {
         "apply_job_details": {
           "flow": "plan_and_apply_in_one_job",
@@ -1308,7 +1312,7 @@
     },
     {
       "name": "rendered_plan_of_a_job_the_server_could_not_identify",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
       "set": {
         "apply_job_details": {
           "flow": "job_not_identified",
@@ -1358,7 +1362,7 @@
     },
     {
       "name": "rendered_plan_beside_approvals_the_server_could_not_supply",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -1384,8 +1388,8 @@
       }
     },
     {
-      "name": "replan_plans_the_same_as_the_evaluated_plan",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+      "name": "replan_plans_the_same_as_the_checked_plan",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -1401,8 +1405,8 @@
       }
     },
     {
-      "name": "replan_acts_otherwise_than_the_evaluated_plan",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+      "name": "replan_acts_otherwise_than_the_checked_plan",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -1436,7 +1440,7 @@
     },
     {
       "name": "replan_in_a_run_that_plans_and_applies_in_one_job",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
       "set": {
         "apply_job_details": {
           "flow": "plan_and_apply_in_one_job",
@@ -1483,7 +1487,7 @@
     },
     {
       "name": "replan_not_compared",
-      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+      "assertion": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -1506,7 +1510,7 @@
     },
     {
       "name": "apply_job_approved_after_the_plan_stage_record_was_accepted_by_an_app_only",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -1550,7 +1554,8 @@
               "ci_run_id": "9876543",
               "ci_run_attempt": 1,
               "ci_job_id": "28471930012"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -1563,7 +1568,7 @@
     },
     {
       "name": "apply_job_approved_after_the_plan_stage_record_was_accepted_by_a_listed_machine_user_only",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -1607,7 +1612,8 @@
               "ci_run_id": "9876543",
               "ci_run_attempt": 1,
               "ci_job_id": "28471930012"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -1620,7 +1626,7 @@
     },
     {
       "name": "apply_job_approved_after_the_plan_stage_record_was_accepted_by_an_app_beside_a_person",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -1664,7 +1670,8 @@
               "ci_run_id": "9876543",
               "ci_run_attempt": 1,
               "ci_job_id": "28471930012"
-            }
+            },
+            "authorship": "not_an_author"
           },
           {
             "id": "apr_0002",
@@ -1702,7 +1709,8 @@
               "ci_run_id": "9876543",
               "ci_run_attempt": 1,
               "ci_job_id": "28471930012"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -1715,7 +1723,7 @@
     },
     {
       "name": "apply_job_approved_before_the_plan_stage_record_was_accepted_by_an_app",
-      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
+      "assertion": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
       "set": {
         "apply_job_timing": {
           "plan_age_seconds": 1200,
@@ -1759,7 +1767,8 @@
               "ci_run_id": "9876543",
               "ci_run_attempt": 1,
               "ci_job_id": "28471930012"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },

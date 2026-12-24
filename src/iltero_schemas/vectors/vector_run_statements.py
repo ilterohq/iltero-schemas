@@ -18,7 +18,8 @@ it.
 would sign it: the CI job the served verified source names and a server reply for each stage served reply
 (``server_reply``), with stand-ins for what only that server knows: the rest of its CI job, its environment policy, the
 reply it issued, its retention rule, and the records each stage before the record's latest accepted
-(``_earlier_record_digest``), since the vectors keep only each run's final record. The settings name the required
+(``earlier_records.earlier_record_bytes``, the final record cut after the stage), since the vectors keep only each
+run's final record. The settings name the required
 assertions of each expected stage the record never reached as those its served bundle holds that the run's activity
 evaluates at that stage, less the ones its first stage excludes, or the empty set
 (``NOT_REPORTED_STAGE_REQUIRED_ASSERTIONS``) where the record names no served bundle or its run was opened by the tool;
@@ -47,23 +48,30 @@ from typing import Any
 from pydantic import ValidationError
 
 from iltero_schemas.canonical.common.assertion_set import required_assertion_digest
-from iltero_schemas.canonical.common.encoding import digest_of
+from iltero_schemas.canonical.common.encoding import digest, digest_of
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
 from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.change_types.image.scan import ExternalImageScan
+from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_OF
-from iltero_schemas.models.common.evaluation_batches import is_decided_again, policy_results_when_decided_again
+from iltero_schemas.models.common.evaluation_batches import (
+    is_decided_again,
+    policy_results_when_decided_again,
+    scanner_results_when_counted,
+)
 from iltero_schemas.models.common.fields import RUN_STAGES, parse_timestamp
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
-from iltero_schemas.profiles.stage import SERVER_HELD_PARTS
+from iltero_schemas.profiles.stage import SERVER_HELD_PARTS, reads_part
 from iltero_schemas.scanners.common.pin_digest import SCANNER_PIN_DIGEST
 from iltero_schemas.statement.differences import kept_served_parts
 from iltero_schemas.statement.payload import served_part_digest
 from iltero_schemas.statement.served_input_parts import INPUT_SERVED_PARTS
 from iltero_schemas.trust import SigningKey, parse_signing_keys
+from iltero_schemas.vectors.earlier_records import earlier_record_bytes
 from iltero_schemas.vectors.paths import VECTORS
+from iltero_schemas.vectors.vector_kept_file_storage import attested_kept_file_storage, storage_setting
 from iltero_schemas.vectors.vector_sample_runs import (
     CI_JOB_IDS_BY_RUN,
     CI_JOB_REPOSITORIES,
@@ -88,6 +96,7 @@ __all__ = [
     "OPERATOR_RUN_STATEMENT_KEY_ID",
     "OPERATOR_SERVER",
     "PACKAGED_RECORD",
+    "POLICY_VERSION",
     "RECORDS",
     "RETENTION_DAYS",
     "RUN_STARTER",
@@ -100,6 +109,7 @@ __all__ = [
     "VECTOR_ORGANIZATION_ID",
     "VERIFIED_CI_FIELDS",
     "days_after",
+    "earlier_record_bytes",
     "run_statement_vector_keys",
     "server_reply",
     "tracked_records",
@@ -161,6 +171,9 @@ VERIFIED_CI_FIELDS = (
     "job_definition",
     "job_definition_admitted_by_protected_tag",
 )
+# The version of the policy the conformance vectors' runs were held to, which sets what happens to a run whose kept file
+# storage is not attested.
+POLICY_VERSION = "policy-v3"
 RETENTION_DAYS = 365
 # The required assertions a statement names for an expected stage its record never reached, when the record names no
 # served bundle or its run was opened by the tool (its bundle is its own, not kept), so its assertions cannot be
@@ -198,9 +211,8 @@ def days_after(timestamp: str, days: int) -> str:
 
 
 def _earlier_record_digest(car: CAR, stage: str) -> str:
-    """The stand-in digest of the record the upload of ``stage`` made, for a stage before the record's latest: the
-    vectors keep only the final record of each run."""
-    return digest_of({"run": car.run.id, "unit": car.unit, "stage": stage, "record": "uploaded at this stage"})
+    """The digest of ``earlier_record_bytes``, which a statement lists for a stage before the record's latest."""
+    return digest(earlier_record_bytes(car, stage))
 
 
 def _unavailable(value: Any) -> bool:
@@ -288,6 +300,7 @@ def _stage(car: CAR, record_digest: str, name: str, kept: Mapping[str, bytes], *
                 "counts": True,
                 "contract_version": stage.compiler.contract_version,
                 "policy_results_decided_again": _decided_again(car, name, latest=latest),
+                "scanner_results_counted": scanner_results_when_counted(car),
             }
         ],
         "conflicting_uploads": [],
@@ -387,6 +400,12 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
         "exceptions_approved_by_the_run_starter": None
         if ACTIVITIES[car.change.activity].stage_that_applies_served_exceptions is None
         else "recorded",
+        "change_author_approvals": "not_counted"
+        if reads_part(car.change.activity, Stage.PRE_DEPLOY, "approvals")
+        else None,
+        "when_kept_file_storage_is_not_attested": storage_setting(
+            car.subject.environment_name is not None, POLICY_VERSION
+        ),
         "scanned_image": car.change.image.model_dump(mode="json")
         if isinstance(car.change, ExternalImageScan)
         else None,
@@ -452,6 +471,7 @@ def vector_run_statement_predicate(car: CAR, record_digest: str, kept: Mapping[s
         "unresolved_resources_digest": car.change.unresolved_resources_digest
         if isinstance(car.change, IacRuntimeCheck)
         else None,
+        "kept_file_storage": attested_kept_file_storage(),
         "gaps": {
             "unanswered_results": [],
             "stages_never_accepted": [

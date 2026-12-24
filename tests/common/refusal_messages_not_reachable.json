@@ -1,5 +1,21 @@
 [
  {
+  "message": "audit_package/unsigned.py: an unsigned audit package statement's payload holds no …: it is plain JSON",
+  "reason": "The reader catches the error and refuses with the fixed message of payload_not_an_unsigned_audit_package, so no document shows this text."
+ },
+ {
+  "message": "audit_package/unsigned.py: an unsigned audit package statement's payload is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "reason": "The reader catches the error and refuses with the fixed message of payload_not_an_unsigned_audit_package, so no document shows this text."
+ },
+ {
+  "message": "audit_package/unsigned.py: an unsigned audit package statement's payload is a JSON document in UTF-8, with no byte order mark",
+  "reason": "The reader catches the error and refuses with the fixed message of payload_not_an_unsigned_audit_package, so no document shows this text."
+ },
+ {
+  "message": "audit_package/unsigned.py: an unsigned audit package statement's payload names each key once",
+  "reason": "The reader catches the error and refuses with the fixed message of payload_not_an_unsigned_audit_package, so no document shows this text."
+ },
+ {
   "message": "canonical/common/run_digest_key.py: only the published vector key is read for the vectors",
   "reason": "The caller chooses which key to read, so no document can reach it."
  },
@@ -26,6 +42,14 @@
  {
   "message": "display/words.py: the display words give … no result in …",
   "reason": "The caller names the property and the result it asks a sentence for, so no document can name one the words lack."
+ },
+ {
+  "message": "models/common/scanner_results_refusals.py: no reason applies to the record, so it is not refused for its scanner results",
+  "reason": "The caller chooses which reasons apply and no document names them, so no document can reach it."
+ },
+ {
+  "message": "models/common/scanner_results_refusals.py: … is not a reason for refusing a record whose scanner results could not be counted",
+  "reason": "The caller chooses which reasons apply and no document names them, so no document can reach it."
  },
  {
   "message": "opa/pin.py: PIN.json holds no …: it is plain JSON",
@@ -724,6 +748,22 @@
   "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
  },
  {
+  "message": "vectors/audit_package_given_inputs.py: a record holds no …: it is plain JSON",
+  "reason": "The function that reads a vector's record catches the error and treats the file as no record, so no document shows this text."
+ },
+ {
+  "message": "vectors/audit_package_given_inputs.py: a record is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "reason": "The function that reads a vector's record catches the error and treats the file as no record, so no document shows this text."
+ },
+ {
+  "message": "vectors/audit_package_given_inputs.py: a record is a JSON document in UTF-8, with no byte order mark",
+  "reason": "The function that reads a vector's record catches the error and treats the file as no record, so no document shows this text."
+ },
+ {
+  "message": "vectors/audit_package_given_inputs.py: a record names each key once",
+  "reason": "The function that reads a vector's record catches the error and treats the file as no record, so no document shows this text."
+ },
+ {
   "message": "vectors/folder_table.py: The marker <!-- folders:start --> must come before the marker <!-- folders:end -->.",
   "reason": "It is a guard of the script that writes the docs page, which no document reaches."
  },
@@ -842,5 +882,13 @@
  {
   "message": "vectors/vulnerability_findings_cases.py: the … report holds a number that has no canonical form",
   "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "models/common/kept_file_storage.py: no problem applies to the storage, so it is not given one",
+  "reason": "The caller chooses which problems apply and no document names them, so no document can reach it."
+ },
+ {
+  "message": "models/common/kept_file_storage.py: … is not a problem a storage that is not attested is given",
+  "reason": "The caller chooses which problems apply and no document names them, so no document can reach it."
  }
 ]

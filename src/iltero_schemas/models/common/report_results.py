@@ -36,7 +36,7 @@ from iltero_schemas.models.common.verification_states import first_problem_detai
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
-    from iltero_schemas.models.common.run_statement import ExceptionsApprovedByTheRunStarter
+    from iltero_schemas.models.common.run_settings_values import ExceptionsApprovedByTheRunStarter
     from iltero_schemas.models.common.verification_states import VerificationState
 
 __all__ = [

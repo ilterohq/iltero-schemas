@@ -110,6 +110,21 @@ MISSING: list[tuple[str, Change, str]] = [
         "run_ending_reasons has no entry for idle",
     ),
     (
+        "scanner_results_counted",
+        lambda d: d["scanner_results_counted"].pop("no_scanner_results"),
+        "scanner_results_counted has no entry for no_scanner_results",
+    ),
+    (
+        "refused_record_reason",
+        lambda d: d["refused_record_reasons"].pop("kept_file_missing_or_unreadable"),
+        "refused_record_reasons has no entry for kept_file_missing_or_unreadable",
+    ),
+    (
+        "policy_refused_record_reason",
+        lambda d: d["refused_record_reasons"].pop("policy_results_differ_from_the_server"),
+        "refused_record_reasons has no entry for policy_results_differ_from_the_server",
+    ),
+    (
         "latest_attempt_state",
         lambda d: d["latest_attempt_states"].pop("not_read"),
         "latest_attempt_states has no entry for not_read",
@@ -248,6 +263,16 @@ EXTRA: list[tuple[str, Change, str]] = [
         "reissue_reason",
         lambda d: d["reissued_run_statement"].update(rebuilt=SENTENCE),
         "reissued_run_statement has an entry for rebuilt",
+    ),
+    (
+        "scanner_results_counted",
+        lambda d: d["scanner_results_counted"].update(stray=SENTENCE),
+        "scanner_results_counted has an entry for stray",
+    ),
+    (
+        "refused_record_reason",
+        lambda d: d["refused_record_reasons"].update(stray=SENTENCE),
+        "refused_record_reasons has an entry for stray",
     ),
     (
         "run_ending_reason",

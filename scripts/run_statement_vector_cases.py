@@ -29,6 +29,7 @@ from run_statement_vector_builders import (
     packaged_case,
     payload_of,
     refused,
+    scanner_results_of_a_record_with_none,
     sets,
 )
 from run_statement_vector_cited_scan_cases import cited_scan_cases
@@ -42,6 +43,7 @@ from run_statement_vector_rule_cases import image_rule_cases, rule_cases
 from run_statement_vector_runtime_cases import runtime_cases
 from run_statement_vector_scan_cases import scan_cases
 from run_statement_vector_stage_cases import stage_difference_cases
+from run_statement_vector_storage_cases import iac_storage_cases, image_storage_cases
 
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.signing.signature import P256_ORDER
@@ -88,6 +90,9 @@ def cases(
         predicate["settings"]["required_assertion_digests"].pop("plan")
         predicate["settings"]["expected_stages"].remove("plan")
         predicate["units"][0]["stages"] = [s for s in predicate["units"][0]["stages"] if s["stage"] != "plan"]
+        for stage in predicate["units"][0]["stages"]:
+            for accepted in stage["accepted_records"]:
+                accepted["scanner_results_counted"] = "not_counted_for_this_activity"
 
     def no_post_verify_expected(predicate: dict[str, Any], _subjects: list[dict[str, Any]]) -> None:
         predicate["settings"]["expected_stages"] = ["plan", "pre_deploy", "post_deploy"]
@@ -387,7 +392,12 @@ def cases(
         """A later record counts at the post-verify stage, the record's run expects, and is the unit's subject; the
         run leaves nothing unanswered."""
         later = copy.deepcopy(predicate["units"][0]["stages"][-1])
-        counting = stand_in_record(OTHER_DIGEST, counts=True, decided_again="no_result_to_decide_again")
+        counting = stand_in_record(
+            OTHER_DIGEST,
+            counts=True,
+            decided_again="no_result_to_decide_again",
+            scanner_results=scanner_results_of_a_record_with_none(predicate),
+        )
         later.update(stage="post_verify", accepted_records=[counting])
         later["served_parts"] = {part: None for part in later["served_parts"]}
         predicate["units"][0]["stages"].append(later)
@@ -445,24 +455,14 @@ def cases(
     invalid_runtime, valid_runtime = runtime_cases(signed)
     endings, policy, approvals = ending_cases(signed), policy_results_cases(signed), approval_cases(signed)
     invalid_cited, valid_cited = cited_scan_cases(signed)
-    invalid_iac += invalid_rules + invalid_reissues + approvers.iac_invalid + advisory.iac_invalid + invalid_runtime
-    invalid_iac += endings.invalid_iac + policy.invalid + approvals.iac_invalid + invalid_not_checked
+    invalid_storage, valid_storage = iac_storage_cases(signed)
+    invalid_image_storage, valid_image_storage = image_storage_cases(signed)
     valid_iac += valid_rules + valid_reissues + approvers.iac_valid + valid_runtime + endings.valid_iac + policy.valid
-    valid_iac += approvals.iac_valid + valid_not_checked
-    invalid_image += (
-        invalid_image_rules
-        + invalid_image_not_checked
-        + approvers.image_invalid
-        + invalid_external
-        + advisory.image_invalid
-        + invalid_scan
-        + invalid_cited
-        + approvals.image_invalid
-    )
+    valid_iac += approvals.iac_valid + valid_not_checked + valid_storage
     valid_image += (
         valid_image_rules + approvers.image_valid + valid_external + advisory.image_valid + valid_scan + valid_cited
     )
-    valid_image += endings.valid_image + valid_image_not_checked
+    valid_image += endings.valid_image + valid_image_not_checked + valid_image_storage
 
     def written(listed: list[Case]) -> list[dict[str, Any]]:
         return [
@@ -477,9 +477,23 @@ def cases(
         ]
 
     packaged = {"name": "packaged_record_against_its_statement", **packaged_case(signer), **differs()}
+    iac_invalid_groups = {
+        "cases": invalid_iac + invalid_rules + invalid_reissues,
+        "approval_and_exception_cases": approvers.iac_invalid + advisory.iac_invalid + approvals.iac_invalid,
+        "ending_and_policy_cases": endings.invalid_iac + policy.invalid,
+        "runtime_check_cases": invalid_runtime,
+        "not_checked_cases": invalid_not_checked,
+        "storage_and_scanner_results_cases": invalid_storage,
+    }
+    image_invalid_groups = {
+        "cases": invalid_image + invalid_image_rules + invalid_image_not_checked,
+        "approval_and_exception_cases": approvers.image_invalid + advisory.image_invalid + approvals.image_invalid,
+        "external_acceptance_and_scan_cases": invalid_external + invalid_scan + invalid_cited,
+        "storage_and_scanner_results_cases": invalid_image_storage,
+    }
     return {
-        **invalid_files("iac", written(invalid_iac)),
-        **invalid_files("image", written(invalid_image)),
+        **invalid_files("iac", {name: written(listed) for name, listed in iac_invalid_groups.items()}),
+        **invalid_files("image", {name: written(listed) for name, listed in image_invalid_groups.items()}),
         "run_statements_valid/iac/cases": [*written(valid_iac), packaged],
         "run_statements_valid/image/cases": written(valid_image),
     }

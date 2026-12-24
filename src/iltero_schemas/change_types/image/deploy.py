@@ -23,10 +23,10 @@ from typing import TYPE_CHECKING, Literal
 from pydantic import model_validator
 
 from iltero_schemas.assertions.paths import (
-    BUILD_ACCEPTED_FOR_ENVIRONMENT_ID,
-    EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID,
-    REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID,
-    RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID,
+    BUILT_IN_A_TRACKED_RUN_ID,
+    DEPLOYED_IMAGE_MATCHES_ID,
+    EXTERNAL_IMAGE_ALLOWED_ID,
+    RUNNING_IMAGE_MATCHES_ID,
 )
 from iltero_schemas.canonical import change_digest
 from iltero_schemas.change_types.common.activity import (
@@ -78,7 +78,7 @@ __all__ = ["ACCEPTANCE_CHECK_IDS", "IMAGE_DEPLOY", "ImageDeploy", "platform_dige
 
 # The two built-in checks of how the environment accepted the image: a build Iltero recorded, or an external image
 # accepted by its digest. In a run the server opened, exactly one applies.
-ACCEPTANCE_CHECK_IDS = frozenset({BUILD_ACCEPTED_FOR_ENVIRONMENT_ID, EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID})
+ACCEPTANCE_CHECK_IDS = frozenset({BUILT_IN_A_TRACKED_RUN_ID, EXTERNAL_IMAGE_ALLOWED_ID})
 
 
 class ImageDeploy(StrictModel):
@@ -247,7 +247,7 @@ def _change_digest_problems(car: CAR) -> list[tuple[str, str]]:
 
 
 def running_image_status(image_digest: str, platform_digests: list[str] | None, check: ImageDriftCheck) -> str:
-    """The status ``RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE`` must give, given the deployed image's digest and the accepted
+    """The status ``RUNNING_IMAGE_MATCHES`` must give, given the deployed image's digest and the accepted
     build's or accepted external image's platform digests (None without either).
 
     Fail when the rollout had not finished, the live pods read are not the ones it calls for, the template compares
@@ -286,20 +286,18 @@ def _expected_statuses(car: CAR) -> dict[str, str]:
     expected: dict[str, str] = {}
     if _opened_by_server(car):
         accepted = deploy.accepted_external_image is not None
-        expected[BUILD_ACCEPTED_FOR_ENVIRONMENT_ID] = (
+        expected[BUILT_IN_A_TRACKED_RUN_ID] = (
             "not_applicable" if accepted else "pass" if deploy.build is not None else "fail"
         )
-        expected[EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID] = "pass" if accepted else "not_applicable"
+        expected[EXTERNAL_IMAGE_ALLOWED_ID] = "pass" if accepted else "not_applicable"
     if deploy.deployment is not None:
         deployed = (deploy.deployment.repository, deploy.deployment.digest)
-        expected[REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID] = (
+        expected[DEPLOYED_IMAGE_MATCHES_ID] = (
             "pass" if deployed == (deploy.image.repository, deploy.image.digest) else "fail"
         )
     if deploy.drift_check is not None:
         platforms = platform_digests_of(deploy)
-        expected[RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID] = running_image_status(
-            deploy.image.digest, platforms, deploy.drift_check
-        )
+        expected[RUNNING_IMAGE_MATCHES_ID] = running_image_status(deploy.image.digest, platforms, deploy.drift_check)
     return expected
 
 
@@ -376,12 +374,12 @@ IMAGE_DEPLOY = Activity(
     server_reference_times=MappingProxyType({Stage.PRE_DEPLOY: "reply_issued_at"}),
     inputs_the_pipeline_vouches_for=lambda stages: pipelines_word_in_words(IMAGE_DEPLOY_ACTIVITY, stages),
     upload_tokens_name_a_unit=False,
-    carried_out_matches_checked=(REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID, Stage.POST_DEPLOY),
+    carried_out_matches_checked=(DEPLOYED_IMAGE_MATCHES_ID, Stage.POST_DEPLOY),
     always_evaluated=MappingProxyType(
         {
             Stage.PRE_DEPLOY: ACCEPTANCE_CHECK_IDS,
-            Stage.POST_DEPLOY: frozenset({REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID}),
-            Stage.POST_VERIFY: frozenset({RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID}),
+            Stage.POST_DEPLOY: frozenset({DEPLOYED_IMAGE_MATCHES_ID}),
+            Stage.POST_VERIFY: frozenset({RUNNING_IMAGE_MATCHES_ID}),
         }
     ),
     expected_statuses=_expected_statuses,

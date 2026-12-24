@@ -1,0 +1,25 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED
+  version: "1.0.0"
+  title: An AWS Config recorder records global resources, such as IAM users and roles
+  description: >-
+    An AWS Config recorder the change defines passes this assertion when its recording group includes global resource
+    types, such as IAM users, roles and policies. Iltero does not check this itself; a scanner check mapped to it
+    decides it. It does not show that the recorder is turned on: ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED checks
+    that.
+  remediation: Set include_global_resource_types to true in the recorder's recording_group.
+spec:
+  change_type: iac_change
+  evidence:
+    stages: [plan]
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: aws
+        resource_types: [aws_config_configuration_recorder]
+  # Iltero does not check this itself. A scanner such as Checkov does, and the
+  # scanner check mapping ILT.SCANNER_CHECKS.STARTER lists which scanner checks to use.
+  assert: null

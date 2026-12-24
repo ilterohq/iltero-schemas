@@ -112,9 +112,9 @@
           "scope": {
             "kind": "vulnerability_findings",
             "assertion": {
-              "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+              "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
               "version": "1.0.0",
-              "digest": "sha256:1bb262d3ce341dcd97ada11773abb9d9317712f3bfc8314e3d5f416ff1563888"
+              "digest": "sha256:8829be93fd2c2492d50555d880687a11d6d496554949f7587359a2f63aa49905"
             },
             "images": {
               "kind": "builds",

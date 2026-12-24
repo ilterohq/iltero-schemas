@@ -4,16 +4,28 @@
     "archive": "a_package_with_its_files.tar.gz",
     "trust_set": "development",
     "statement": "valid",
-    "statement_digest": "sha256:f6d9cdd23da835dbf716b7ac74e50748c592d91ab17c221a70147304c65f1f64",
+    "statement_digest": "sha256:23277495204e605afe32a719647b4b7cfab722e13e2e2f24f65b4247c457e955",
     "key_id": "dev-audit-packages",
     "files": [
       {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab.json",
+        "size": 66710
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a.json",
+        "size": 79883
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f.json",
+        "size": 19691
+      },
+      {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 11198
+        "size": 11738
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
-        "size": 90323
+        "size": 89043
       },
       {
         "path": "server-file-1.json",
@@ -30,16 +42,28 @@
     "archive": "a_package_made_again_with_its_files.tar.gz",
     "trust_set": "development",
     "statement": "reissued_rebuilt",
-    "statement_digest": "sha256:4859d9fca7c4a7a7d4d9dd7b69d2f7cc1bc043e92e822b23b9efb2c820294c61",
+    "statement_digest": "sha256:e5badd51daff5549ec970a4b6f97c352ce363ff973536951d945b2505dcea184",
     "key_id": "dev-audit-packages",
     "files": [
       {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab.json",
+        "size": 66710
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a.json",
+        "size": 79883
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f.json",
+        "size": 19691
+      },
+      {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 11198
+        "size": 11738
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
-        "size": 90323
+        "size": 89043
       },
       {
         "path": "server-file-1.json",
@@ -56,16 +80,28 @@
     "archive": "a_package_issued_again_for_a_revoked_key_with_its_files.tar.gz",
     "trust_set": "audit_package_key_revoked",
     "statement": "reissued_signing_key_revoked",
-    "statement_digest": "sha256:18be44240d90471b6d2745b80c1383cc318ab68b03aa1cf2c37e42f97e3110ae",
+    "statement_digest": "sha256:c382b3173c37163b8fdcb6fb58d9e39d30c5662c9cc13dae725cfcb375cd6ee9",
     "key_id": "dev-audit-packages-successor",
     "files": [
       {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab.json",
+        "size": 66710
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a.json",
+        "size": 79883
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f.json",
+        "size": 19691
+      },
+      {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 11198
+        "size": 11738
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
-        "size": 90323
+        "size": 89043
       },
       {
         "path": "server-file-1.json",
@@ -82,7 +118,7 @@
     "archive": "the_files_in_reverse_order.tar.gz",
     "trust_set": "development",
     "statement": "valid",
-    "statement_digest": "sha256:f6d9cdd23da835dbf716b7ac74e50748c592d91ab17c221a70147304c65f1f64",
+    "statement_digest": "sha256:23277495204e605afe32a719647b4b7cfab722e13e2e2f24f65b4247c457e955",
     "key_id": "dev-audit-packages",
     "files": [
       {
@@ -95,11 +131,23 @@
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
-        "size": 90323
+        "size": 89043
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 11198
+        "size": 11738
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f.json",
+        "size": 19691
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a.json",
+        "size": 79883
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab.json",
+        "size": 66710
       }
     ]
   },
@@ -108,16 +156,28 @@
     "archive": "a_path_split_into_prefix_and_name.tar.gz",
     "trust_set": "development",
     "statement": "valid",
-    "statement_digest": "sha256:f6d9cdd23da835dbf716b7ac74e50748c592d91ab17c221a70147304c65f1f64",
+    "statement_digest": "sha256:23277495204e605afe32a719647b4b7cfab722e13e2e2f24f65b4247c457e955",
     "key_id": "dev-audit-packages",
     "files": [
       {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab.json",
+        "size": 66710
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a.json",
+        "size": 79883
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f.json",
+        "size": 19691
+      },
+      {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 11198
+        "size": 11738
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
-        "size": 90323
+        "size": 89043
       },
       {
         "path": "server-file-1.json",
@@ -134,16 +194,28 @@
     "archive": "plain_files_typed_with_a_nul_byte.tar.gz",
     "trust_set": "development",
     "statement": "valid",
-    "statement_digest": "sha256:f6d9cdd23da835dbf716b7ac74e50748c592d91ab17c221a70147304c65f1f64",
+    "statement_digest": "sha256:23277495204e605afe32a719647b4b7cfab722e13e2e2f24f65b4247c457e955",
     "key_id": "dev-audit-packages",
     "files": [
       {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab.json",
+        "size": 66710
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a.json",
+        "size": 79883
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f.json",
+        "size": 19691
+      },
+      {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 11198
+        "size": 11738
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
-        "size": 90323
+        "size": 89043
       },
       {
         "path": "server-file-1.json",
@@ -161,12 +233,24 @@
     "trust_set": "development",
     "statement": "statement",
     "statement_folder": "audit_package_with_cited_files",
-    "statement_digest": "sha256:5246c109022dedfae25b6ba42c6b267048bc5ca8fa9c0066e220be9f7792f4b9",
+    "statement_digest": "sha256:a2b51f2c7c7d780a1db8b657a2978a266e6174d10929cee6d70f1a385cc393d0",
     "key_id": "dev-audit-packages",
     "files": [
       {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab.json",
+        "size": 66710
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a.json",
+        "size": 79883
+      },
+      {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f.json",
+        "size": 19691
+      },
+      {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json",
-        "size": 11198
+        "size": 11738
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.tsr",
@@ -182,7 +266,7 @@
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json",
-        "size": 90323
+        "size": 89043
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.ast.json",
@@ -194,15 +278,15 @@
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.yaml",
-        "size": 1007
+        "size": 1387
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/assertions/compiled.json",
-        "size": 1261
+        "size": 1304
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/bundle.tar.gz",
-        "size": 14266
+        "size": 13972
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/plan/events.json",
@@ -221,60 +305,60 @@
         "size": 14200
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
-        "size": 815
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.ast.json",
+        "size": 800
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
-        "size": 18640
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.rego",
+        "size": 18610
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
-        "size": 1058
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.yaml",
+        "size": 1045
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/assertions/compiled.json",
-        "size": 1405
+        "size": 1309
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/bundle.tar.gz",
-        "size": 14266
+        "size": 13972
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/contexts/sha256-f8f135db6f02c3f4ff83a5a2f74ed849bb1e2400a8110e2f211a20729d08ee6d",
-        "size": 4974
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/contexts/sha256-ff3c854d7a32f542e5d3ca856f5640c7a2b90be9d0df1b63846c13aff4db5c60",
+        "size": 4959
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_deploy/events.json",
-        "size": 2922
+        "size": 2907
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.ast.json",
-        "size": 392
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT@1.0.0.ast.json",
+        "size": 380
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.rego",
-        "size": 18382
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT@1.0.0.rego",
+        "size": 18358
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY@1.0.0.yaml",
-        "size": 478
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/assertions/ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT@1.0.0.yaml",
+        "size": 907
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/assertions/compiled.json",
-        "size": 1297
+        "size": 1226
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/bundle.tar.gz",
-        "size": 14266
+        "size": 13972
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/contexts/sha256-400d26fe2690de5140917a13b989ee57d306e1525cd11040a2b08de722b204f8",
-        "size": 4891
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/contexts/sha256-e1f2fde1d53d4679e93a098589455f1393960d24a19d9492b8d8dc381de61c83",
+        "size": 4879
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/events.json",
-        "size": 2347
+        "size": 2335
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/post_verify/resource-identities.json",
@@ -282,15 +366,15 @@
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.ast.json",
-        "size": 2904
+        "size": 3314
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego",
-        "size": 19536
+        "size": 19706
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.yaml",
-        "size": 1673
+        "size": 2452
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.ast.json",
@@ -302,79 +386,79 @@
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.yaml",
-        "size": 704
+        "size": 1286
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.ast.json",
-        "size": 1061
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.ast.json",
+        "size": 4041
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.rego",
-        "size": 18796
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.rego",
+        "size": 20427
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.yaml",
-        "size": 947
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.yaml",
+        "size": 3637
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.ast.json",
-        "size": 3634
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.ast.json",
+        "size": 1045
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.rego",
-        "size": 20263
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.rego",
+        "size": 18764
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.yaml",
-        "size": 2415
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.yaml",
+        "size": 1488
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.ast.json",
-        "size": 409
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.ast.json",
+        "size": 404
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.rego",
-        "size": 18414
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.rego",
+        "size": 18404
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.yaml",
-        "size": 455
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.yaml",
+        "size": 954
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.ast.json",
-        "size": 578
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.ast.json",
+        "size": 549
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.rego",
-        "size": 18552
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.rego",
+        "size": 18494
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.yaml",
-        "size": 597
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.yaml",
+        "size": 948
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
-        "size": 953
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.ast.json",
+        "size": 938
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
-        "size": 18732
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.rego",
+        "size": 18702
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
-        "size": 845
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.yaml",
+        "size": 1284
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.ast.json",
-        "size": 543
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.ast.json",
+        "size": 516
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.rego",
-        "size": 18509
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.rego",
+        "size": 18455
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.yaml",
-        "size": 600
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.yaml",
+        "size": 990
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.ast.json",
@@ -386,55 +470,55 @@
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.yaml",
-        "size": 520
+        "size": 961
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/assertions/compiled.json",
-        "size": 10584
+        "size": 9818
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/bundle.tar.gz",
-        "size": 14266
+        "size": 13972
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-26d0cca2e0dd2a3e92041d1e5427f6728f68076be226fc056ef1eab96e9dc986",
-        "size": 2583
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-0ccdc87996033f05f990ff2172dcb04675ef9acbde568002fc81e9d6db202e7e",
+        "size": 2570
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-488b0b548bfbb8f633a412786ad87d10254e27fcc685d78cba39ed03b5808544",
-        "size": 2573
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-467c6b0e56e809f8258f68f755f824888be90eb46b9434cb0fcf795389c272d8",
+        "size": 2568
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-71daa461c94f98f344ed3b8c06a44e5c0ea8d840dc1f172f4b2bcb6ab56606ff",
-        "size": 2593
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-4928c8f82caabeb26aa5a13585d711140852975b640bf3bb6a1d74e0f3ac70ea",
+        "size": 2561
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-7dae8723140ae135750f5c59a13b6f089a615b61e49a536f209be4ce93ec0540",
         "size": 2567
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-ad4b944947ce4559215edae60ab2d4a43c34c3b5fdc259cbf9faeaa605551f2f",
-        "size": 2576
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-7e440a441e652173e55f45a5db834d841b705b024c43d380914dd5fccf7af3dd",
+        "size": 2573
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-bb6bc61d8c49be6af3ad9177e5e26976dba614986558e20d838c13f9c2b4d24c",
         "size": 2570
       },
       {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-dfe91963e4e47f3f10de504d02b9a3e97194af5f888ad5cec478e9c6e91dd85f",
-        "size": 2589
-      },
-      {
-        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-e7db50f1a0bc248f92092a9be691260ec1a3ae7aff0a97c7e1a63e9b5f912a4e",
-        "size": 2588
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-c6e207273812d77e42094ebbfae37d8a843857fe4a12b343696b587af40c0fb2",
+        "size": 2571
       },
       {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-eb0c8694791790d8a1fe67bf7e9f1273934da866d1753802f228fae445799b52",
         "size": 2565
       },
       {
+        "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/contexts/sha256-fcbe7249926277b32f34085e3e7b3737ba1701d0a506c9709aa2c3dc39318b76",
+        "size": 2564
+      },
+      {
         "path": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/pre_deploy/events.json",
-        "size": 24094
+        "size": 23999
       }
     ]
   },

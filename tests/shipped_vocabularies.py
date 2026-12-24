@@ -50,6 +50,7 @@ ROOTS: Final = (
     ("iltero_schemas.models.common.verification", "VerificationReport"),
     ("iltero_schemas.models.common.run_list", "RunListPredicate"),
     ("iltero_schemas.models.common.audit_package", "AuditPackageStatement"),
+    ("iltero_schemas.models.common.audit_package", "UnsignedAuditPackageStatement"),
     ("iltero_schemas.admission.image.decision", "AdmissionDecision"),
 )
 # Fields reached from ``ROOTS`` that are not pinned on their own, with the reason: a document's own ``api_version`` and
@@ -82,7 +83,7 @@ NAMED: Final = (
     ("iltero_schemas.change_types.common.activity", "RunType"),
     ("iltero_schemas.models.common.assertion", "TargetKind"),
     ("iltero_schemas.models.common.setting_sources", "SettingSource"),
-    ("iltero_schemas.models.common.run_statement", "ExceptionsApprovedByTheRunStarter"),
+    ("iltero_schemas.models.common.run_settings_values", "ExceptionsApprovedByTheRunStarter"),
     ("iltero_schemas.models.common.commit_review", "CommitReviewOutcome"),
     ("iltero_schemas.models.common.audit_package", "AuditPackageReissueReason"),
     ("iltero_schemas.models.common.car", "OutOfScopeReason"),
@@ -99,8 +100,9 @@ CODE_MODULES: Final = (
     "iltero_schemas.statement.reasons",
     "iltero_schemas.audit_package.reasons",
 )
-# The names of the audit package's limits are pinned as a list of names: a consumer may keep which limit refused.
-CAP_PREFIX: Final = "MAX_AUDIT_PACKAGE_"
+# The names of the audit package's limits are pinned as a list of names: a consumer may keep which limit refused. The
+# limits of the unsigned kind are named apart, and are pinned with the others.
+CAP_PREFIXES: Final = ("MAX_AUDIT_PACKAGE_", "MAX_UNSIGNED_AUDIT_PACKAGE_")
 CAPS_KEY: Final = "iltero_schemas.MAX_AUDIT_PACKAGE_CAPS"
 # The key of the reasons that a module-level constant holds one by one.
 SINGLE_REASONS_KEY: Final = "iltero_schemas.reason_constants"
@@ -345,7 +347,7 @@ def collect() -> dict[str, list[Value]]:
         for name in _defined_names(module):
             value = getattr(module, name)
             key = f"{module.__name__}.{name}"
-            if name.startswith(CAP_PREFIX):
+            if name.startswith(CAP_PREFIXES):
                 caps.add(name)
             if "Reason" in name and get_origin(value) in (Literal, typing.Union, types.UnionType):
                 values = _from_literal(value)

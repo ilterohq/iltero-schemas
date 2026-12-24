@@ -16,7 +16,8 @@ It works out, in this order:
    integrity is not decided, for want of the files, and no other property is decided either; the detail of integrity
    names the first file not given. The trust level reason is then the run statement's own when it refuses the record or
    does not hold, ``records_of_the_unit_disagree`` when it disagrees with another record of its unit in a way that
-   fails it (``UnitRecordsFinding.fails_the_record``), and ``runtime_files_not_given`` otherwise;
+   fails it (``UnitRecordsFinding.fails_the_record``), ``other_record_wrong_file`` when a file given for an
+   accepted record of its unit is not that record, and ``runtime_files_not_given`` otherwise;
 2. the run statement: verified against the trust set (``statement.verify_run_statement``), then compared with the
    record (``statement.compare_record``). Bytes that are not a run statement are refused with ``RunStatementError``;
    a statement that does not verify, or does not hold for the record, is a problem the report lists;
@@ -31,7 +32,7 @@ It works out, in this order:
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -45,6 +46,8 @@ from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.fields import RUN_STAGES
 from iltero_schemas.models.common.kept_bundles import key_id_of
 from iltero_schemas.models.common.report_trust import (
+    OTHER_RECORD_WRONG_FILE,
+    OTHER_RECORDS_NOT_GIVEN,
     RECORDS_OF_THE_UNIT_DISAGREE,
     AssignedTrustLevel,
     PartNotCompared,
@@ -79,8 +82,9 @@ from iltero_schemas.verifier.record_results import record_results, result
 from iltero_schemas.verifier.statement_results import (
     failed_by_differences,
     held_by_run_statement,
-    policy_results_refusal,
     refusal_detail,
+    refusal_result,
+    scanner_results_stated,
 )
 from iltero_schemas.verifier.unit_records import unit_records_finding
 
@@ -129,6 +133,7 @@ def _findings(
         findings = RunStatementFindings(
             digest=None,
             listed_as=None,
+            scanner_results_counted=None,
             run=None,
             replaces=None,
             settings=None,
@@ -151,6 +156,8 @@ def _findings(
         records_not_checked=len(predicate.gaps.records_not_checked),
         upload_budget_exceeded=predicate.gaps.upload_budget_exceeded,
         exceptions_approved_by_the_run_starter=predicate.settings.exceptions_approved_by_the_run_starter,
+        kept_file_storage=predicate.kept_file_storage,
+        when_kept_file_storage_is_not_attested=predicate.settings.when_kept_file_storage_is_not_attested,
     )
     # A statement of another run says nothing of this record's run, its ending included.
     of_another_run = any(found.reason == ANOTHER_RUN for found in comparison.differences)
@@ -158,6 +165,7 @@ def _findings(
     findings = RunStatementFindings(
         digest=verified.digest,
         listed_as=comparison.listed_as,
+        scanner_results_counted=scanner_results_stated(car, verified.statement, comparison.record_digest),
         run=None if of_another_run else run,
         replaces=None
         if replaces is None or reissued_at is None
@@ -187,12 +195,16 @@ def _trust_level(
 ) -> AssignedTrustLevel:
     """The trust level of the record, by the first reason that holds. A reason that says the record itself does not
     hold wins: integrity_failed, then the run statement's own. After those, records of the unit that disagree give
-    ``records_of_the_unit_disagree`` (``UnitRecordsFinding.fails_the_record``), before ``runtime_files_not_given``,
-    which only leaves the record undecided. A record whose only problem is runtime files not given is never verified:
-    its reason is the run statement's when the statement does not accept the record, and ``runtime_files_not_given``
-    otherwise."""
+    ``records_of_the_unit_disagree`` (``UnitRecordsFinding.fails_the_record``), then a file given for an accepted
+    record of the unit that is not that record gives ``other_record_wrong_file``, both before
+    ``runtime_files_not_given``, which only leaves the record undecided. A record whose only problem is runtime files
+    not given is never verified: its reason is the run statement's when the statement does not accept the record, and
+    ``runtime_files_not_given`` otherwise. Last, an accepted record of the unit that was not given gives
+    ``other_records_not_given``, whether it was not given or left unread."""
     verified = findings is not None and findings.digest is not None
     disagree = unit_records is not None and unit_records.fails_the_record(verified)
+    given_wrong = unit_records is not None and unit_records.some_given_file_is_wrong
+    not_all_compared = unit_records is not None and unit_records.some_accepted_record_is_not_compared
     if not integrity_holds and not files_not_given:
         reason = "integrity_failed"
     elif findings is None:
@@ -212,8 +224,12 @@ def _trust_level(
         reason = "run_statement_does_not_hold"
     elif disagree:
         reason = RECORDS_OF_THE_UNIT_DISAGREE
+    elif given_wrong:
+        reason = OTHER_RECORD_WRONG_FILE
     elif files_not_given:
         reason = "runtime_files_not_given"
+    elif not_all_compared:
+        reason = OTHER_RECORDS_NOT_GIVEN
     else:
         return AssignedTrustLevel(level="policy_enforced", reason="run_statement")
     return AssignedTrustLevel(level="self_attested", reason=reason)
@@ -294,9 +310,9 @@ def _properties(
     refusal = refusal_listing(car, comparison.record_digest, verified.statement)
     if level.reason == "refused_by_server" and refusal is not None:
         found["integrity"] = result(*REFUSED_BY_SERVER, refusal_detail(refusal))
-        policy_refusal = policy_results_refusal(refusal)
-        if policy_refusal is not None:
-            found["policy_results"] = policy_refusal
+        refused_for = refusal_result(refusal)
+        if refused_for is not None:
+            found[refused_for[0]] = refused_for[1]
     if level.level == "policy_enforced":
         found = held_by_run_statement(car, files, found, verified.statement, comparison, scanner_report_problems)
     else:
@@ -309,6 +325,9 @@ def verification_report(
     files: KeptFiles,
     *,
     other_records: Sequence[CAR],
+    every_accepted_record_required: bool,
+    records_given_with_a_wrong_file: Collection[str],
+    records_not_read: Collection[str],
     reader_checks_hold: bool,
     unpackaged_paths: Mapping[str, str] | None,
     statement: bytes | None,
@@ -323,8 +342,22 @@ def verification_report(
 
     ``other_records`` are the other records the verifier was given, of any unit or run, empty when none: those of
     ``car``'s unit and run are compared with it (``verifier.unit_records_finding``), and ``unit_records`` of the report
-    says what that found, or is null when none was given. Give each other record as it was written, never in its
-    packaged form: a run statement names a record by that digest.
+    says what that found. Give each other record as it was written, never in its packaged form: a run statement names a
+    record by that digest.
+
+    ``every_accepted_record_required`` says whether the verifier is required to have compared every record the run
+    statement lists as accepted for the unit (counting or replaced; never a conflicting upload), other than ``car``.
+    When it is true and a run statement verified, ``unit_records`` is never null, ``accepted_records_not_given`` names
+    each such record not in ``other_records``, an empty list means the comparison was complete, and a record not given
+    keeps the record from ``policy_enforced`` (``other_records_not_given``). When it is false the three lists of
+    ``unit_records`` are null: the comparison was not required, which is not the same as nothing missing.
+    ``records_given_with_a_wrong_file`` are the digests of accepted records for which the reader was given a file that
+    is not that record (``audit_package.unit_records_given`` finds them); they are named, not compared, and give the
+    reason ``other_record_wrong_file``. ``records_not_read`` are the digests of accepted records the reader left
+    unread because it compares at most ``MAX_UNIT_RECORDS`` other records of a unit and run
+    (``audit_package.UnitRecordsGiven.over_the_limit``); they are named, not compared, and give the reason
+    ``other_records_not_given``. Each digest must be an accepted record of the unit, and both are used only when every
+    accepted record is required.
 
     ``files`` are the files its stages kept (``KeptFiles``). ``reader_checks_hold`` says the reader's own checks of the
     record, which need the files it cites and this function cannot make, found nothing; it never covers the problems
@@ -357,7 +390,13 @@ def verification_report(
         else f"The first file not given is the one at {not_given[0]}, which the record names by {not_given[1].digest}."
     )
     unit_records = unit_records_finding(
-        car, other_records, None if verified is None else verified.statement.predicate, unpackaged_paths
+        car,
+        other_records,
+        None if verified is None else verified.statement.predicate,
+        unpackaged_paths,
+        every_accepted_record_required=every_accepted_record_required,
+        records_given_with_a_wrong_file=records_given_with_a_wrong_file,
+        records_not_read=records_not_read,
     )
     level = _trust_level(car, integrity_holds, files_not_given, findings, unit_records)
     if findings is not None and verified is not None and level.level == "policy_enforced":

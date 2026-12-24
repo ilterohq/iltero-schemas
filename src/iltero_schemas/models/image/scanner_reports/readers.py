@@ -34,7 +34,26 @@ from iltero_schemas.models.image.sent_document_limits import KEPT_SCANNER_REPORT
 from iltero_schemas.redaction.common.policy import RedactionPolicy
 from iltero_schemas.redaction.common.problems import redaction_problems
 
-__all__ = ["IMAGE_SCANNER_REPORT_READERS", "ImageScannerReportReader", "kept_image_report", "read_kept_image_report"]
+__all__ = [
+    "IMAGE_SCANNER_REPORT_READERS",
+    "ImageScannerReportReader",
+    "KeptReportAlreadyRead",
+    "kept_image_report",
+    "read_kept_image_report",
+]
+
+
+@dataclass(frozen=True)
+class KeptReportAlreadyRead:
+    """A kept report already read, as ``check_sent_document`` gives it: the ``report``, the ``digest`` and
+    ``size_bytes`` of the register entry it was read as, and the redaction ``policy`` it was checked against. A reader
+    of a record takes it in place of the report's bytes only when all three are the record's; the caller vouches that
+    the report was read from the bytes of that digest."""
+
+    report: TrivyReport | GrypeReport
+    digest: str
+    size_bytes: int
+    policy: RedactionPolicy
 
 
 @dataclass(frozen=True)

@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: VEC.COMMON.ARTIFACT.TEST.READS_TESTS
   version: "1.0.0"
-  title: An assertion about any change, at plan about an artifact, that reads the test reports
+  title: An artifact of any change type has at least one test report
 spec:
   change_type: null
   stage: plan

@@ -246,7 +246,7 @@ def test_both_evaluation_samples_of_two_plans_that_differ_in_a_hidden_value_name
     digests = {case["redacted_plan_digest"] for case in PLAN_CASES if "feeds_a_provider_region" in case["name"]}
     assert len(digests) == 1
     cases = [
-        case for case in EVALUATION_CASES if "differing_from_the_evaluated_plan_only_in_a_hidden_value" in case["name"]
+        case for case in EVALUATION_CASES if "differing_from_the_checked_plan_only_in_a_hidden_value" in case["name"]
     ]
     assert len(cases) == 2
     for case in cases:

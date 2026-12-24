@@ -45,8 +45,10 @@ class ServedStageParts:
 
     A part is the marker ``NotSuppliedByTheServer`` when the server could not supply it, and None when the server
     served none: a stage whose input does not carry it, or a deploy with no accepted build or no accepted external
-    image. ``reference_time`` is when the reply was issued (a build's: when its token was). Nothing has a default: a
-    caller names every part."""
+    image. ``reference_time`` is when the reply was issued (a build's: when its token was). At an image deploy's
+    post-deploy and post-verify stages, the environment and the accepted build or accepted external image are the ones
+    the server served at pre-deploy, and the stage's other parts are None. Nothing has a default: a caller names every
+    part."""
 
     run_id: str
     unit: str

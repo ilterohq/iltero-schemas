@@ -43,6 +43,7 @@ from pydantic import (
 
 from iltero_schemas.canonical.common.change import change_digest
 from iltero_schemas.canonical.common.encoding import canonical_bytes
+from iltero_schemas.models.common.approval_authorship import check_authorship_against_commit_review
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.assurance import Assurance
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
@@ -347,6 +348,8 @@ class AssuranceContext(StrictModel):
                 environment.production if environment is not None else None,
                 self.change.build if isinstance(self.change, ImageChange) else None,
             )
+        if isinstance(self.approvals, list):
+            check_authorship_against_commit_review(self.approvals, self.commit_review)
         check_input_apply_job(
             self.apply_job_details,
             self.apply_job_timing,

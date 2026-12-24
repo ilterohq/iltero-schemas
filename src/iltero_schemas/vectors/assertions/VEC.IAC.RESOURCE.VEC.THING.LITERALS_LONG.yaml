@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: VEC.IAC.RESOURCE.VEC.THING.LITERALS_LONG
   version: "1.0.0"
-  title: Long literals are recorded by shape
+  title: Long values are recorded by their type and length, not in full
 spec:
   change_type: iac_change
   stage: plan

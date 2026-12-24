@@ -27,6 +27,7 @@ __all__ = [
     "DISPLAY_ONLY_AGE_LIMIT_KEYS",
     "DisplayWords",
     "ExternalImageScanNotes",
+    "KeptFileStorageNotAttestedNotes",
     "NOT_SHOWN_SOURCE",
     "NotAllFindingsListedNotes",
     "Notes",
@@ -42,6 +43,7 @@ __all__ = [
     "StatusReason",
     "THIS_RUN_SOURCE",
     "TrustLevelWords",
+    "UnsignedAuditPackageWords",
     "VULNERABILITY_DATABASE_CHANGED_DURING_SCAN",
     "VerdictWords",
     "VulnerabilityDatabaseAgeNotes",
@@ -178,6 +180,19 @@ class PlaceholderWords(StrictModel):
     """The words shown for ``{installed_version}`` when the scanner wrote no installed version."""
 
 
+class KeptFileStorageNotAttestedNotes(StrictModel):
+    """Beside a run for which nothing shows that the storage for its kept files keeps files where they cannot be deleted
+    before the retention period ends, because that storage was not attested or the organization had connected none:
+    ``no_storage`` when none was connected, otherwise ``not_attested`` with the sentence for the problem the server
+    froze when the run opened."""
+
+    no_storage: Text
+    """The sentence shown when the organization had connected no storage for the run's kept files."""
+    not_attested: dict[str, Text]
+    """The sentence shown when the storage was connected but not attested, by the problem the server froze, such as
+    ``never_attested``."""
+
+
 class Notes(StrictModel):
     """The notes a report adds to a result or a gate, each a sentence of its own.
 
@@ -200,7 +215,9 @@ class Notes(StrictModel):
     show the settings it ran with. ``external_image_not_scanned``: at an image deploy of an image accepted by its digest
     in place of an accepted build whose acceptance names no scan run, it leads the notes, with the remedy.
     ``external_image_scanned`` and ``external_image_scan``: at one whose acceptance names a scan run, what a scan shows
-    and which run the vulnerability checks read.
+    and which run the vulnerability checks read. ``kept_file_storage_not_attested``: beside a run for which nothing
+    shows that the storage for its kept files keeps files where they cannot be deleted before the retention period ends,
+    with why.
     """
 
     served_exception: Text
@@ -244,6 +261,9 @@ class Notes(StrictModel):
     shows."""
     external_image_scan: ExternalImageScanNotes
     """The notes saying which scan run of an accepted external image the vulnerability checks read."""
+    kept_file_storage_not_attested: KeptFileStorageNotAttestedNotes
+    """The notes saying that nothing shows the storage for a run's kept files keeps files where they cannot be deleted
+    before the retention period ends, and why."""
 
 
 class TrustLevelWords(StrictModel):
@@ -310,7 +330,8 @@ class AuditPackageWords(StrictModel):
     placeholders ``replaced_digest`` and ``replaced_key_id``. ``no_run``: a package that holds no run.
     ``server_file``: printed after each file the server added. ``population_checked``: the months whose run list the
     package's runs were compared with, both ways, with the placeholder ``months``. ``population_not_checked``: for
-    each month that was not, by why (``no_run_list_held`` or ``too_many_runs_to_list``), with ``month``.
+    each month that was not, by why (``no_run_list_held``, ``too_many_runs_to_list`` or
+    ``month_not_ended_when_issued``), with ``month``; ``month_not_ended_when_issued`` also takes ``issued_at``.
     ``run_without_a_statement``: a run a run list lists as ended in the period with no run statement, with ``run_id``,
     ``ended_at`` and ``reason``, the sentence of ``run_list.no_statement_reasons``. ``runs_open_after_the_period``:
     how many runs of the period's last month were open when the period ended or ended after it, with ``count`` and
@@ -351,13 +372,31 @@ class AuditPackageWords(StrictModel):
     placeholder ``{months}``."""
     population_not_checked: dict[str, Text]
     """The sentence for a month whose run list the package's runs were not compared with, by why:
-    ``no_run_list_held`` or ``too_many_runs_to_list``; with the placeholder ``{month}``."""
+    ``no_run_list_held``, ``too_many_runs_to_list`` or ``month_not_ended_when_issued``; with the placeholder
+    ``{month}``, and ``{issued_at}`` for the last."""
     run_without_a_statement: Text
     """The sentence for a run a run list says ended in the period but that has no run statement, with the
     placeholders ``{run_id}``, ``{ended_at}`` and ``{reason}``."""
     runs_open_after_the_period: Text
     """The sentence saying how many runs of the period's last month were still open when the period ended, or ended
     after it, with the placeholders ``{count}`` and ``{month}``."""
+
+
+class UnsignedAuditPackageWords(StrictModel):
+    """The sentences a reader prints when it reads an unsigned audit package, in place of ``audit_package.checks`` and
+    ``audit_package.signed_by``, which are never shown for it.
+
+    ``not_signed``: what the reader says first, with the placeholders ``package_id`` and ``issued_at``. ``checks``: what
+    reading checks. ``does_not_show``: what it does not show, one sentence each, printed after ``checks``.
+    """
+
+    not_signed: Text
+    """The sentence saying the package is not signed, with the placeholders ``{package_id}`` and ``{issued_at}``."""
+    checks: Text
+    """The sentence saying what reading an unsigned audit package checks."""
+    does_not_show: list[Text]
+    """The sentences saying what an unsigned audit package does not show, one each, printed after the checks
+    sentence."""
 
 
 class RunListWords(StrictModel):
@@ -425,10 +464,13 @@ class DisplayWords(StrictModel):
     assertion_origins: dict[str, AssertionOriginWords]
     """The words for each origin of an assertion, by origin, such as ``project_files``."""
     reissued_run_statement: dict[str, Text]
-    """Beside a run statement that verified and replaces another, the sentence for why the server re-issued it, by
-    reason, such as ``signing_key_revoked``."""
+    """Beside a run statement that verified and replaces another, why the server re-issued it, by reason."""
     run_ending_reasons: dict[str, Text]
     """The sentence for why the server ended a run, by reason, such as ``completed`` or ``idle``."""
+    scanner_results_counted: dict[str, Text]
+    """Beside an accepted record, what the run statement says of its scanner results, by value, such as ``counted``."""
+    refused_record_reasons: dict[str, Text]
+    """Why the server refused a record, by each reason the contract names; show a server's own reason by its code."""
     latest_attempt_states: dict[str, Text]
     """The sentence for each state in which the server read the latest attempt of the run's CI run, by state, such as
     ``succeeded``; every sentence but the one for ``not_read`` holds ``{read_at}``."""
@@ -449,6 +491,8 @@ class DisplayWords(StrictModel):
     ``stopped``."""
     audit_package: AuditPackageWords
     """The sentences printed when verifying an audit package."""
+    unsigned_audit_package: UnsignedAuditPackageWords
+    """The sentences printed when reading an unsigned audit package."""
     run_list: RunListWords
     """The sentences printed when verifying run lists."""
     period_report: PeriodReportWords

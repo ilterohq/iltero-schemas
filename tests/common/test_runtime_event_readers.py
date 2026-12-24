@@ -50,6 +50,7 @@ READERS_OF_EVENTS: dict[str, tuple[str, tuple[str, ...]]] = {
     "change_types/image/scan_files.py": (NOT_A_RUNTIME_CHECK, ()),
     "change_types/image/stage_rules.py": (NOT_A_RUNTIME_CHECK, ()),
     "vectors/evaluation_input_cases.py": (NOT_A_RUNTIME_CHECK, ()),
+    "vectors/vector_run_statement_cases.py": (NOT_A_RUNTIME_CHECK, ()),
     "change_types/image/vulnerability_scan_checks.py": (NOT_A_RUNTIME_CHECK, ()),
     "models/common/evaluation_batches.py": (
         f"{ROWS}: the counts of evaluations by scanner and by no evaluator are the rows' outcomes",

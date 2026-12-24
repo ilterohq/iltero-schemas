@@ -61,6 +61,7 @@ MESSAGE_FIELDS = {
     "Execution": "detail",
     "FileProblem": "message",
     "GapReason": "detail",
+    "OtherRecordProblem": "problem",
     "Issue": "message",
     "PropertyResult": "detail",
     "ReissueDifference": "problem",

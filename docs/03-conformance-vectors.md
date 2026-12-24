@@ -112,6 +112,8 @@ The table lists every folder.
 | `signing_keys/` | Public development keys that the signed vectors verify under, and a sample operator trust file. |
 | `subjects/` | Subjects with their identities, and the key, a digest, that a program must compute for each. |
 | `unit_records/` | Records of one unit cut after each stage, and where they disagree. |
+| `unsigned_audit_package_archives/` | Unsigned audit package archives, and what reading each gives or refuses. |
+| `unsigned_audit_package_statements/` | Unsigned audit package statements, read or refused with a reason. |
 | `vulnerability_exceptions/` | Vulnerability findings and exceptions, and the outcome a program gives each finding. |
 | `vulnerability_findings/` | Image scans, and the vulnerability findings a program must build from them. |
 <!-- folders:end -->

@@ -26,7 +26,7 @@
             "assertion": {
               "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
               "version": "1.0.0",
-              "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb"
+              "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2"
             },
             "assertion_source": "contract_starter",
             "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
@@ -71,7 +71,7 @@
         ],
         "files": [
           {
-            "digest": "sha256:20a959721f395fc4b2844ebbbeccb54f13717606af2a0e05c74e8d0c038e092a",
+            "digest": "sha256:f85a3fd54ad877eba26ab030176205e54cc8a03c5eb33ae2ac1999d7544b5f2e",
             "count": 1
           }
         ]
@@ -99,7 +99,7 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:1e9e178f1139c83ffac84795bcfd1defd830f736c0756132f4d97eee86eb4d0a"
+        "sha256:8f3b11627c70f0c02d71f9a0fcafae7e6cf66304d77719ff353fef62cee58663"
       ]
     ]
   },
@@ -142,7 +142,7 @@
             "assertion": {
               "id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
               "version": "1.0.0",
-              "digest": "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb"
+              "digest": "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2"
             },
             "assertion_source": "contract_starter",
             "assertion_source_digest": "sha256:26f5754482e1781b0cb672c025bb087a90c0e61072656ebec3a1f8c3c1f93adb",
@@ -211,7 +211,7 @@
         ],
         "files": [
           {
-            "digest": "sha256:5451047ad10b3e4c69a5ebb3cf61c64ebe1f886f1149084274cad1905710c3f5",
+            "digest": "sha256:bee6a872c1955fc76b161faebbd2f3243ee1d6aead5b6dd85978095c7c48e122",
             "count": 2
           }
         ]
@@ -263,14 +263,14 @@
       [
         "units/database/runtime/evaluations/001.json",
         "/checks_digest",
-        "sha256:1e9e178f1139c83ffac84795bcfd1defd830f736c0756132f4d97eee86eb4d0a"
+        "sha256:8f3b11627c70f0c02d71f9a0fcafae7e6cf66304d77719ff353fef62cee58663"
       ]
     ]
   },
   {
     "name": "runtime_check_of_a_run_the_tool_opened_listing_an_evaluation_about_a_resource_a_unit_resolves",
     "set_record": {
-      "/change/evaluations/files/0/digest": "sha256:2d446579093781e65558cb2b73f03dee08af69a93d2b0e8bbb751d9235cb6807",
+      "/change/evaluations/files/0/digest": "sha256:2dc2ec56ca6a4447fa849feceb17c629ac1a32e845994bf6c3396082d7b3bd97",
       "/change/evaluations/failed_or_undecided": [
         {
           "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",

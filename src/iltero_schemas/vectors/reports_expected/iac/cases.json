@@ -200,6 +200,26 @@
     "why": "An approval the record keeps says its approver is independent, but the run statement names that account as the run's starter or as the starter of the attempt the approval is for."
   },
   {
+    "name": "approval_identity_of_a_record_whose_approval_says_its_approver_is_not_an_author_but_the_commit_review_lists_them",
+    "record": {
+      "run_statement_case": "iac/statement_beside_an_approval_saying_its_approver_is_not_an_author_that_the_commit_review_lists"
+    },
+    "property": "approval_identity",
+    "state": "failed",
+    "reason": "not_an_author_approval_by_an_author",
+    "why": "An approval the record keeps says its approver is not an author of the change, but the stage's commit review lists that account as an author or committer of the change's commits, or the author of its pull request."
+  },
+  {
+    "name": "approval_identity_of_a_record_keeping_an_approval_by_an_author_the_run_statement_does_not_count",
+    "record": {
+      "run_statement_case": "iac/statement_not_counting_an_approval_by_an_author_beside_one_the_policy_permitted"
+    },
+    "property": "approval_identity",
+    "state": "failed",
+    "reason": "author_approval_the_settings_refuse",
+    "why": "The run statement signs that an approval by an author of the change is not counted, but the record keeps one the policy permitted."
+  },
+  {
     "name": "scanner_reports_of_a_record_with_no_scanner_report",
     "record": {
       "vector": "iac/local_run.json"
@@ -416,7 +436,7 @@
     },
     "property": "pinned_plan",
     "state": "claimed_by_record",
-    "reason": "evaluated_plan_is_pinned_plan",
+    "reason": "checked_plan_is_run_plan",
     "why": "The pre-deploy stage kept the apply job's details, and every comparison holds: the details are the server's word, and the re-plan the pipeline's, so the best result is the record's claim."
   },
   {
@@ -790,9 +810,9 @@
     "why": "The apply job reported another saved plan file than the plan stage evaluated."
   },
   {
-    "name": "rendered_plan_of_rendered_plan_other_than_the_evaluated_one_fails_its_rendered_plan_check",
+    "name": "rendered_plan_of_rendered_plan_other_than_the_checked_one_fails_its_rendered_plan_check",
     "record": {
-      "case": "rendered_plan_other_than_the_evaluated_one_fails_its_rendered_plan_check"
+      "case": "rendered_plan_other_than_the_checked_one_fails_its_rendered_plan_check"
     },
     "property": "rendered_plan",
     "state": "failed",
@@ -800,9 +820,9 @@
     "why": "The plan the apply job reports it rendered is not the evaluated plan, which decides the re-plan property first."
   },
   {
-    "name": "replan_resource_actions_of_rendered_plan_other_than_the_evaluated_one_fails_its_rendered_plan_check",
+    "name": "replan_resource_actions_of_rendered_plan_other_than_the_checked_one_fails_its_rendered_plan_check",
     "record": {
-      "case": "rendered_plan_other_than_the_evaluated_one_fails_its_rendered_plan_check"
+      "case": "rendered_plan_other_than_the_checked_one_fails_its_rendered_plan_check"
     },
     "property": "replan_resource_actions",
     "state": "failed",
@@ -840,9 +860,9 @@
     "why": "The evaluated plan is not the plan the server holds the run to."
   },
   {
-    "name": "replan_resource_actions_of_replan_acting_otherwise_than_the_evaluated_plan_fails_its_replan_check",
+    "name": "replan_resource_actions_of_replan_acting_otherwise_than_the_checked_plan_fails_its_replan_check",
     "record": {
-      "case": "replan_acting_otherwise_than_the_evaluated_plan_fails_its_replan_check"
+      "case": "replan_acting_otherwise_than_the_checked_plan_fails_its_replan_check"
     },
     "property": "replan_resource_actions",
     "state": "failed",

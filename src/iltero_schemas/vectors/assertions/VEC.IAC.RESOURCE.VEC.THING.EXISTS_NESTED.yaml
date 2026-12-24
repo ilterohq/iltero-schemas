@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: VEC.IAC.RESOURCE.VEC.THING.EXISTS_NESTED
   version: "1.0.0"
-  title: Nested collection quantifiers
+  title: Exists checks nested inside each other
 spec:
   change_type: iac_change
   stage: plan

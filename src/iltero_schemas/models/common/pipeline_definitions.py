@@ -10,7 +10,7 @@ Git reference or a commit. A job's definition matches an entry when the reposito
 entry's reference, or its commit, is the definition's. A job started by a tag also matches the branch entry the server
 names in the verified source's ``job_definition_admitted_by_protected_tag``, which must be one of the environment's
 entries. An empty list allows no definition, and the starter assertion
-``ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION`` fails a job of an environment that lists none.
+``ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE`` fails a job of an environment that lists none.
 """
 
 from __future__ import annotations
@@ -100,7 +100,7 @@ def definition_allowed(
     entries: Iterable[AllowedPipelineDefinition],
 ) -> bool:
     """Whether a job's pipeline definition is one of ``entries``, as the starter assertion
-    ``ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION`` decides it: an entry of the same repository
+    ``ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE`` decides it: an entry of the same repository
     and path whose Git reference is the definition's, or whose commit is the definition's; or, for a definition the
     server admitted by a protected tag (``admitted_by_protected_tag``, an entry of the same repository and path), an
     entry of that repository and path at the admitted entry's Git reference. An empty list allows nothing."""

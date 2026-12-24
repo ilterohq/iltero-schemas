@@ -2,10 +2,12 @@
 does not hold with the package's statement and with its own run statement.
 
 ``packaged_runs`` sorts the listed paths under ``RUNS_FOLDER`` by run folder: each folder's run statement, the listed
-record of each unit folder, and every other file of the folder, which a record of the run should cite (the run
-statement's timestamp, directly in the folder, is let off).
+record of each unit folder, the other accepted records of each unit (``layout.other_record_path``), and every other
+file of the folder, which a record of the run should cite (the run statement's timestamp, directly in the folder, is
+let off).
 ``run_list_files`` gives the files under ``RUN_LISTS_FOLDER``, one run list for each month. ``server_files`` gives the
-files outside ``RUNS_FOLDER`` and ``RUN_LISTS_FOLDER``, the files the server added. The contract defines no meaning
+files outside ``RUNS_FOLDER`` and ``RUN_LISTS_FOLDER``, the files the server added to a signed package; an unsigned
+package lists none. The contract defines no meaning
 for them, so a reader checks only their digest and size, which the archive read already did.
 
 ``run_problems`` checks one run's folder once its run statement is verified and each of its records is read. It finds
@@ -23,16 +25,24 @@ from dataclasses import dataclass
 from typing import Final
 
 from iltero_schemas.audit_package.layout import (
+    OTHER_RECORDS_FOLDER,
     RECORD_FILE_NAME,
     RUN_LISTS_FOLDER,
     RUN_STATEMENT_FILE_NAME,
     RUN_STATEMENT_TIMESTAMP_FILE_NAME,
     RUNS_FOLDER,
     UNITS_FOLDER,
+    digest_named_by_other_record_file,
 )
+from iltero_schemas.audit_package.other_record_file import record_in, why_not_that_record
+from iltero_schemas.audit_package.read_package import ReadAuditPackage
 from iltero_schemas.audit_package.reasons import (
     ACCEPTED_RECORD_NOT_PACKAGED,
     FILE_CITED_BY_NO_RECORD,
+    OTHER_RECORD_IS_THE_UNIT_SUBJECT,
+    OTHER_RECORD_NOT_LISTED_AS_ACCEPTED,
+    OTHER_RECORD_NOT_NAMED_BY_ITS_DIGEST,
+    OTHER_RECORD_WRONG_FILE_IN_THE_PACKAGE,
     RECORD_NOT_LISTED_AS_ACCEPTED,
     RECORD_NOT_READ,
     RUN_CHECK_DID_NOT_FINISH,
@@ -44,12 +54,13 @@ from iltero_schemas.audit_package.reasons import (
     UNIT_FOLDER_NOT_NAMED_BY_ITS_UNIT,
 )
 from iltero_schemas.audit_package.verify import VerifiedAuditPackageStatement
-from iltero_schemas.models.common.audit_package import AuditPackagePredicate, PackageFile
+from iltero_schemas.models.common.audit_package import AuditPackageDescription, PackageFile
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.fields import nanoseconds_between
-from iltero_schemas.models.common.run_statement import ACCEPTED_LISTINGS
+from iltero_schemas.models.common.run_statement import ACCEPTED_LISTINGS, RunStatement
 from iltero_schemas.statement.differences import RecordComparison
 from iltero_schemas.statement.verify import Key, VerifiedRunStatement
+from iltero_schemas.verifier.unit_records import accepted_records
 
 __all__ = [
     "PackagedRun",
@@ -64,19 +75,22 @@ __all__ = [
     "server_files",
 ]
 
-# The parts of the path of a unit's record inside a run folder: ``units``, the unit and the record's file name.
+# The parts of the path of a unit's record inside a run folder: ``units``, the unit and the record's file name; and of
+# another accepted record of a unit: ``other-records``, the unit and the file name.
 RECORD_PARTS = 3
 
 
 @dataclass(frozen=True)
 class PackagedRun:
     """A run's folder: the run id its folder is named by, the path of its run statement (None when it holds none), the
-    listed record of each unit folder by the unit its folder is named by, and the paths of every other file in the
+    listed record of each unit folder by the unit its folder is named by, the files of the other accepted records of
+    each unit (``layout.other_record_path``) by the unit and sorted by path, and the paths of every other file in the
     folder, which the records of the run cite."""
 
     run_id: str
     statement_path: str | None
     record_files: Mapping[str, PackageFile]
+    other_record_files: Mapping[str, tuple[PackageFile, ...]]
     other_file_paths: tuple[str, ...]
 
     @property
@@ -134,37 +148,53 @@ def server_files(verified: VerifiedAuditPackageStatement[Key]) -> list[PackageFi
     ]
 
 
-def run_list_files(verified: VerifiedAuditPackageStatement[Key]) -> list[PackageFile]:
+def run_list_files(package: ReadAuditPackage) -> list[PackageFile]:
     """The listed files under ``RUN_LISTS_FOLDER``, the run lists of the package's months, in the statement's order."""
-    return [file for file in verified.statement.subject if file.name.split("/", 1)[0] == RUN_LISTS_FOLDER]
+    return [file for file in package.statement.subject if file.name.split("/", 1)[0] == RUN_LISTS_FOLDER]
 
 
-def packaged_runs(verified: VerifiedAuditPackageStatement[Key]) -> list[PackagedRun]:
+def packaged_runs(package: ReadAuditPackage) -> list[PackagedRun]:
     """The runs the listed files make, one per folder under ``RUNS_FOLDER``, in the order of the folders' names. A run
     statement is the file ``RUN_STATEMENT_FILE_NAME`` directly in the folder; a record is the file ``RECORD_FILE_NAME``
-    in ``units/<unit>/``; every other file in the folder is one a record should cite, except the run statement's
+    in ``units/<unit>/``; another accepted record is a file named ``<64 lowercase hex digits>.json`` in
+    ``other-records/<unit>/``; every other file in the folder is one a record should cite, except the run statement's
     timestamp (``RUN_STATEMENT_TIMESTAMP_FILE_NAME``) directly in the folder, which no record cites and which is left
     out."""
     statements: dict[str, str | None] = {}
     records: dict[str, dict[str, PackageFile]] = {}
+    other_records: dict[str, dict[str, list[PackageFile]]] = {}
     others: dict[str, list[str]] = {}
-    for file in verified.statement.subject:
+    for file in package.statement.subject:
         if file.name.split("/", 1)[0] != RUNS_FOLDER:
             continue
         _, run_id, *rest = file.name.split("/")
         statements.setdefault(run_id, None)
         records.setdefault(run_id, {})
+        other_records.setdefault(run_id, {})
         others.setdefault(run_id, [])
         if rest == [RUN_STATEMENT_FILE_NAME]:
             statements[run_id] = file.name
         elif len(rest) == RECORD_PARTS and rest[0] == UNITS_FOLDER and rest[2] == RECORD_FILE_NAME:
             records[run_id][rest[1]] = file
+        elif (
+            len(rest) == RECORD_PARTS
+            and rest[0] == OTHER_RECORDS_FOLDER
+            and digest_named_by_other_record_file(rest[2]) is not None
+        ):
+            other_records[run_id].setdefault(rest[1], []).append(file)
         elif rest == [RUN_STATEMENT_TIMESTAMP_FILE_NAME]:
             continue
         else:
             others[run_id].append(file.name)
     return [
-        PackagedRun(run_id, statements[run_id], records[run_id], tuple(others[run_id])) for run_id in sorted(statements)
+        PackagedRun(
+            run_id,
+            statements[run_id],
+            records[run_id],
+            {unit: tuple(sorted(files, key=lambda file: file.name)) for unit, files in other_records[run_id].items()},
+            tuple(others[run_id]),
+        )
+        for run_id in sorted(statements)
     ]
 
 
@@ -189,11 +219,75 @@ def _unit_problems(folder: str, read: RecordRead | RecordNotRead) -> list[RunPro
     return []
 
 
+def _other_record_problems(packaged: PackagedRun, signed: RunStatement, files: Mapping[str, bytes]) -> list[RunProblem]:
+    """The problems of the files of the other accepted records ``packaged`` holds, read from ``files``: a file named by
+    another digest than the one the package lists it by, a file the run statement does not list as accepted for its
+    unit, a file that holds the unit's subject record (which the package keeps in the unit folder only), and a
+    file that is not the record its name gives. Each file has one problem at most, and only a file whose name is a
+    digest the statement accepts for its unit is read. A file the package lists that ``files`` does not hold is
+    ``RuntimeError``."""
+    found: list[RunProblem] = []
+    subjects = {subject.name: subject.record_digest for subject in signed.subject}
+    for unit, listed_files in sorted(packaged.other_record_files.items()):
+        accepted = {each.digest for each in accepted_records(signed.predicate, unit)}
+        for file in listed_files:
+            named = digest_named_by_other_record_file(file.name.rsplit("/", 1)[1])
+            if named != file.prefixed_digest:
+                found.append(
+                    RunProblem(
+                        OTHER_RECORD_NOT_NAMED_BY_ITS_DIGEST,
+                        f"the record file {file.name} is not named by its own digest: the package lists it with the "
+                        f"digest {file.prefixed_digest}",
+                    )
+                )
+            elif named not in accepted:
+                found.append(
+                    RunProblem(
+                        OTHER_RECORD_NOT_LISTED_AS_ACCEPTED,
+                        f"the record file {file.name} is not a record the run statement lists as accepted for unit "
+                        f"{unit}",
+                    )
+                )
+            elif named in (subjects.get(unit), _listed_digest(packaged, unit)):
+                found.append(
+                    RunProblem(
+                        OTHER_RECORD_IS_THE_UNIT_SUBJECT,
+                        f"the record file {file.name} holds the record the run statement names as the subject of unit "
+                        f"{unit}, which the package keeps only in the unit folder",
+                    )
+                )
+            else:
+                try:
+                    data = files[file.name]
+                except KeyError:
+                    raise RuntimeError(
+                        f"the package lists the file {file.name} but the reader does not hold it"
+                    ) from None
+                outcome = record_in(data, named)
+                if not isinstance(outcome, CAR):
+                    found.append(
+                        RunProblem(
+                            OTHER_RECORD_WRONG_FILE_IN_THE_PACKAGE,
+                            f"the record file {file.name} is not the record its name gives, because "
+                            f"{why_not_that_record(outcome)}",
+                        )
+                    )
+    return found
+
+
+def _listed_digest(packaged: PackagedRun, unit: str) -> str | None:
+    """The digest the package lists for the record file of the unit folder ``unit``, or None when it holds none."""
+    listed = packaged.record_files.get(unit)
+    return None if listed is None else listed.prefixed_digest
+
+
 def run_problems(
     packaged: PackagedRun,
     statement: VerifiedRunStatement[Key] | None,
-    predicate: AuditPackagePredicate,
+    predicate: AuditPackageDescription,
     records: Mapping[str, RecordRead | RecordNotRead],
+    *,
+    files: Mapping[str, bytes],
 ) -> list[RunProblem]:
     """The ways ``packaged``, a run's folder, does not hold with the package's ``predicate`` and the run's
     ``statement``.
@@ -213,8 +307,19 @@ def run_problems(
     that counts at the latest stage of the unit that accepted one. A unit that accepted none has none. It is checked
     against the digest the package lists for the unit folder's record file, the sha256 of the file the server signed,
     and not against a digest of the record as parsed, so a file that is not that record's canonical form is not one.
-    The files of the run folder that are not the statement or a record must each be cited by a record of the run; this
-    is checked only when every record was read, since a record not read cites nothing known.
+    The other accepted records of a unit (``packaged.other_record_files``) are checked by their names and, for each
+    whose name is a digest the run statement accepts for the unit, by their bytes in ``files``, the files of the
+    package by path, which must hold every file the package lists (``RuntimeError`` otherwise): the name of each
+    file must be the digest the package lists the file by and a digest the statement lists as accepted for the unit;
+    the file must not be the unit's subject record, which the package keeps only in the unit folder; and
+    it must be that record, read as ``unit_records_given`` reads a file (``other_record_file.record_in``), since the
+    package would hold a file its own run statement does not describe. A listed record the package does not hold is
+    not a problem here: the reader looks for it among the files given beside the package, and reports it when it
+    finds none.
+    A package holds only files that a record the reader reports on, the one in a unit folder, cites: a file that only an
+    other record cites cannot be in the package, and is a file cited by no record in a unit folder.
+    The files of the run folder that are not the statement or a record must each be cited by a record in a unit folder;
+    this is checked only when every record was read, since a record not read cites nothing known.
     """
     if set(records) != set(packaged.record_files):
         raise ValueError("a run's records are read exactly for the unit folders the run holds")
@@ -260,6 +365,7 @@ def run_problems(
         if packaged.record_files.get(subject.name) is None
         or packaged.record_files[subject.name].prefixed_digest != subject.record_digest
     ]
+    found += _other_record_problems(packaged, signed, files)
     if all(isinstance(read, RecordRead) for read in records.values()):
         cited = {
             f"{packaged.folder}/{path}"
@@ -268,7 +374,9 @@ def run_problems(
             for path in read.cited_paths
         }
         found += [
-            RunProblem(FILE_CITED_BY_NO_RECORD, f"the file {path} in the run folder is cited by no record of the run")
+            RunProblem(
+                FILE_CITED_BY_NO_RECORD, f"the file {path} in the run folder is cited by no record in a unit folder"
+            )
             for path in packaged.other_file_paths
             if path not in cited
         ]

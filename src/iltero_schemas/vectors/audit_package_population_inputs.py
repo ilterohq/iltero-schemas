@@ -6,6 +6,10 @@ A case names where its package comes from, in ``case["source"]`` under a ``kind`
 - ``archive``: an archive of ``audit_package_archives`` (``archive``), read as a reader reads it, with the cited files
   of the records taken from another archive (``given_from``) given beside it: ``given`` is ``"all"`` or the paths the
   records name.
+- ``unsigned_archive``: an archive of ``unsigned_audit_package_archives`` (``archive``), read as an unsigned audit
+  package, with the cited files of its records taken from an archive of ``audit_package_archives`` (``given_from``,
+  given as for ``archive``) or, when ``given_from`` is null, with the files the record vector of ``given_from_record``
+  keeps for its run, and the run lists named by ``given_run_lists`` (files of ``run_lists``) given beside it.
 - ``run_lists_case``: a case of ``audit_packages_with_run_lists`` (``case``), whose package holds run statements and run
   lists and whose reader was given the run lists the case names.
 - ``record_vectors``: the records of ``vectors/records`` (``runs``), each in a run folder of its own named by
@@ -15,10 +19,14 @@ A case names where its package comes from, in ``case["source"]`` under a ``kind`
   the source is ``"all"`` or the paths the records name). ``record_set`` changes the record by JSON Pointer first, as
   the run statement cases do; ``unit_folder``, when it is not null, names the unit folder the record is put in instead
   of its own unit's; ``other_files`` are paths of files in the run's folder that no record cites;
-  ``check_did_not_finish`` says the reader could not finish checking the run. The package that lists them is built for
-  the case, from the sample package's statement, changed by ``package_set`` (a map of its field names to values) and the
-  case's period (``period``), and it is not signed. ``case_package_inputs`` gives the files, the audit package statement
-  predicate and the given files of such a case, for a reader's tests that pack and sign a package of their own.
+  ``check_did_not_finish`` says the reader could not finish checking the run. ``other_records`` says where the other
+  records the run statement accepts for the record's unit are: ``in_the_package`` (each in the run's other-records
+  folder), ``not_held`` (nowhere), ``given_beside`` (given beside the package, keyed as a store keeps them) or
+  ``given_beside_with_a_changed_byte`` (as ``given_beside``, the first of them with its first byte changed). The package
+  that lists them is built for the case, from the sample package's statement, changed by ``package_set`` (a map of its
+  field names to values) and the case's period (``period``), and it is not signed. ``case_package_inputs`` gives the
+  files, the audit package statement predicate and the given files of such a case, for a reader's tests that pack and
+  sign a package of their own.
 
 ``case_inputs`` reads a case as a reader reads a package: it verifies each run statement, reads each record, finds the
 run's problems, and only then checks the records of a run that holds and writes their verification reports. It gives
@@ -32,23 +40,20 @@ from __future__ import annotations
 
 import io
 import json
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
-
-from pydantic import ValidationError
 
 from iltero_schemas.audit_package import (
     RUN_CHECK_DID_NOT_FINISH_PROBLEM,
     CitedFiles,
     PackagedRun,
+    ReadAuditPackage,
     RecordNotRead,
     RecordRead,
     RecordReading,
+    RunProblem,
     RunReading,
-    VerifiedAuditPackageStatement,
-    audit_package_payload,
-    cited_file_store_key,
     cited_files,
     packaged_runs,
     period_report_facts,
@@ -56,16 +61,24 @@ from iltero_schemas.audit_package import (
     population_csv,
     population_rows,
     read_audit_package,
+    read_unsigned_audit_package,
     record_path,
     run_problems,
     run_statement_path,
+    unit_records_given,
     verify_audit_package_statement,
 )
-from iltero_schemas.canonical import canonical_bytes, digest
-from iltero_schemas.models.common.audit_package import AuditPackagePredicate, PackageFile
-from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
+from iltero_schemas.canonical import canonical_bytes
+from iltero_schemas.models.common.audit_package import AuditPackagePredicate
+from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.run_list import PackagePopulation, RunListError, package_population, verify_run_list
+from iltero_schemas.run_list import (
+    PackagePopulation,
+    RunListError,
+    VerifiedRunList,
+    package_population,
+    verify_run_list,
+)
 from iltero_schemas.statement import (
     RecordComparison,
     RunStatementError,
@@ -75,10 +88,15 @@ from iltero_schemas.statement import (
 )
 from iltero_schemas.trust import SigningKey
 from iltero_schemas.trust.signature_check import SignatureCheck
+from iltero_schemas.vectors.audit_package_given_inputs import OpenedGiven, given_files, held_files, read_record
+from iltero_schemas.vectors.audit_package_record_vector_files import (
+    changed_record,
+    other_records_of,
+    package_read_without_checking_a_signature,
+)
 from iltero_schemas.vectors.audit_package_run_inputs import changed_byte, sample_package_statement
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.paths import VECTORS
-from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_reports import (
     REPORT_VERIFIED_AT,
@@ -105,6 +123,8 @@ __all__ = [
 POPULATION_TABLE_VECTORS = VECTORS / "audit_package_population_tables"
 PERIOD_REPORT_VECTORS = VECTORS / "audit_package_period_reports"
 _ARCHIVES = VECTORS / "audit_package_archives"
+_UNSIGNED_ARCHIVES = VECTORS / "unsigned_audit_package_archives"
+_RUN_LISTS = VECTORS / "run_lists"
 _RUN_LIST_CASES = VECTORS / "audit_packages_with_run_lists" / "cases.json"
 _RECORDS = VECTORS / "records"
 _RUN_STATEMENTS = VECTORS / "run_statements"
@@ -117,7 +137,7 @@ class PopulationInputs:
     """What a reader found for a case: the verified package, what it found in each run folder, and what comparing the
     package with its run lists gave."""
 
-    package: VerifiedAuditPackageStatement[SigningKey]
+    package: ReadAuditPackage
     runs: tuple[RunReading, ...]
     population: PackagePopulation
 
@@ -129,50 +149,6 @@ class RunFiles:
 
     files: Mapping[str, bytes]
     given: Mapping[str, bytes]
-
-
-def _read_record(data: bytes, skip_integrity: bool) -> tuple[CAR, dict[str, Any]] | None:
-    """The record in ``data`` and its document, or None when it is not a record the reader reads."""
-    try:
-        document = json.loads(data)
-        return CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True} if skip_integrity else None), document
-    except (ValueError, ValidationError):
-        return None
-
-
-class _OpenedGiven(Mapping[str, bytes]):
-    """The files given beside a package as a reader opens them: each is asked for at most once, and the bytes it was
-    given are kept for the reader's own later use, so that nothing asks for a file a second time."""
-
-    def __init__(self, given: Mapping[str, bytes]) -> None:
-        self._given = given
-        self.opened: dict[str, bytes] = {}
-
-    def __getitem__(self, key: str) -> bytes:
-        if key in self.opened:
-            raise RuntimeError("a file given beside the package is asked for once")
-        self.opened[key] = self._given[key]
-        return self.opened[key]
-
-    def __iter__(self) -> Iterator[str]:
-        return iter(self._given)
-
-    def __len__(self) -> int:
-        return len(self._given)
-
-
-def _held_files(
-    car: CAR, packaged: PackagedRun, files: Mapping[str, bytes], opened: Mapping[str, bytes], sources: Mapping[str, str]
-) -> dict[str, bytes]:
-    """The cited files the reader holds, by the path the record names them by: from the package or from what was given
-    beside it and opened, as ``sources`` says."""
-    return {
-        ref.path: files[f"{packaged.folder}/{ref.path}"]
-        if sources[ref.path] == "package"
-        else opened[cited_file_store_key(packaged.run_id, ref.digest)]
-        for ref in car.evidence_refs
-        if ref.path in sources
-    }
 
 
 @dataclass(frozen=True)
@@ -192,7 +168,7 @@ class _UnitRead:
 def _read_unit(
     packaged: PackagedRun,
     unit: str,
-    package: VerifiedAuditPackageStatement[SigningKey],
+    package: ReadAuditPackage,
     held: RunFiles,
     statement: VerifiedRunStatement[SigningKey] | None,
 ) -> _UnitRead:
@@ -200,10 +176,10 @@ def _read_unit(
     record that failed its own integrity check."""
     listed = packaged.record_files[unit].prefixed_digest
     data = held.files[packaged.record_files[unit].name]
-    read = _read_record(data, False)
+    read = read_record(data, False)
     integrity_holds = read is not None
     if read is None:
-        read = _read_record(data, True)
+        read = read_record(data, True)
     if read is None:
         return _UnitRead(listed, None, None, None, RecordNotRead())
     car, document = read
@@ -212,9 +188,9 @@ def _read_unit(
         kept = reader_kept_files(document, {})
         comparison = None if statement is None else compare_record(car, statement, keys, kept)
         return _UnitRead(listed, car, None, kept, _read_as(car, comparison))
-    given = _OpenedGiven(held.given)
+    given = OpenedGiven(held.given)
     found = cited_files(car, packaged, package, given)
-    kept = reader_kept_files(document, _held_files(car, packaged, held.files, given.opened, found.sources))
+    kept = reader_kept_files(document, held_files(car, packaged, held.files, given.opened, found.sources))
     comparison = None if statement is None else compare_record(car, statement, keys, kept)
     return _UnitRead(listed, car, found, kept, _read_as(car, comparison))
 
@@ -223,35 +199,53 @@ def _read_as(car: CAR, comparison: RecordComparison | None) -> RecordRead | Reco
     return RecordNotRead() if comparison is None else RecordRead.of(car, comparison)
 
 
+@dataclass(frozen=True)
+class _RunToCheck:
+    """What a reader holds of a run when it checks the run's records: the folder, its verified run statement (None when
+    it has none), the run's problems, the run statement's bytes, the files of the package by path and the files given
+    beside it."""
+
+    packaged: PackagedRun
+    statement: VerifiedRunStatement[SigningKey] | None
+    problems: tuple[RunProblem, ...]
+    statement_bytes: bytes | None
+    files: Mapping[str, bytes]
+    given: Mapping[str, bytes]
+
+
 def _record_reading(
     unit: str,
     read: _UnitRead,
-    relied_on: bool,
+    run: _RunToCheck,
     unfinished: bool,
-    statement_bytes: bytes | None,
     signature_check: SignatureCheck,
 ) -> RecordReading:
     """What a reader finds in the record of ``unit``, once the run's problems are known: a record of a run that is not
-    relied on is not checked, and keeps the more exact reason when it has one."""
+    relied on is not checked, and keeps the more exact reason when it has one. The other accepted records of its unit
+    are looked for among the files given beside the package, and the report requires every one of them."""
     car, kept, found = read.car, read.kept, read.found
     if car is None or kept is None:
         return RecordReading(unit, read.listed, None, None, "record_not_read", 0)
     not_held = 0 if found is None else len(found.not_held)
     if unfinished:
         return RecordReading(unit, read.listed, car, None, "check_did_not_finish", not_held)
-    if not relied_on:
+    if run.statement is None or run.problems:
         return RecordReading(unit, read.listed, car, None, "run_not_checked", not_held)
     if found is not None and found.not_held and not found.problems:
         return RecordReading(unit, read.listed, car, None, "cited_files_not_held", not_held)
+    others = unit_records_given(car, run.packaged, run.statement, files=run.files, given=run.given)
     report = verification_report(
         car,
         kept,
         reader_checks_hold=found is not None and found.complete,
         unpackaged_paths=None,
-        statement=statement_bytes,
+        statement=run.statement_bytes,
         iltero=vector_reader_trust_file(run_statement_vector_keys()),
         operator=None,
-        other_records=(),
+        other_records=others.records,
+        every_accepted_record_required=True,
+        records_given_with_a_wrong_file=others.digests_of_wrong_files,
+        records_not_read=others.over_the_limit,
         signature_check=signature_check,
         verifier_version=REPORT_VERIFIER_VERSION,
         verified_at=REPORT_VERIFIED_AT,
@@ -261,7 +255,7 @@ def _record_reading(
 
 def run_reading(
     packaged: PackagedRun,
-    package: VerifiedAuditPackageStatement[SigningKey],
+    package: ReadAuditPackage,
     held: RunFiles,
     unfinished: bool,
     signature_check: SignatureCheck,
@@ -282,44 +276,25 @@ def run_reading(
     reads = {unit: _read_unit(packaged, unit, package, held, statement) for unit in units}
     problems = (
         run_problems(
-            packaged, statement, package.statement.predicate, {unit: read.read_as for unit, read in reads.items()}
+            packaged,
+            statement,
+            package.predicate,
+            {unit: read.read_as for unit, read in reads.items()},
+            files=held.files,
         )
         if refusal is None
         else []  # a refused statement is reported by its reason, and nothing in the folder is relied on
     )
     if unfinished:
         problems.append(RUN_CHECK_DID_NOT_FINISH_PROBLEM)
-    relied_on = statement is not None and not problems
-    readings = tuple(
-        _record_reading(unit, reads[unit], relied_on, unfinished, statement_bytes, signature_check) for unit in units
-    )
+    to_check = _RunToCheck(packaged, statement, tuple(problems), statement_bytes, held.files, held.given)
+    readings = tuple(_record_reading(unit, reads[unit], to_check, unfinished, signature_check) for unit in units)
     return RunReading(packaged, statement, refusal, tuple(problems), readings)
-
-
-def _given_files(
-    runs: Sequence[PackagedRun],
-    records: Mapping[str, bytes],
-    source: Mapping[str, bytes],
-    given: Any,
-) -> dict[str, bytes]:
-    """The cited files given beside a package: for each record of ``runs``, the file the record names at each path of
-    ``given`` (``"all"``, or the paths), taken from ``source`` by its path under the run's folder."""
-    found: dict[str, bytes] = {}
-    for packaged in runs:
-        for file in packaged.record_files.values():
-            read = _read_record(records[file.name], skip_integrity=True)
-            if read is None:
-                continue
-            for ref in read[0].evidence_refs:
-                data = source.get(f"{packaged.folder}/{ref.path}")
-                if data is not None and (given == "all" or ref.path in given):
-                    found[cited_file_store_key(packaged.run_id, ref.digest)] = data
-    return found
 
 
 def archive_files(
     name: str, trust_set: str, signature_check: SignatureCheck
-) -> tuple[VerifiedAuditPackageStatement[SigningKey], dict[str, bytes]]:
+) -> tuple[ReadAuditPackage, dict[str, bytes]]:
     """The verified statement of the archive ``name`` of ``audit_package_archives``, read with the trust set
     ``trust_set``, and every file of it, by path."""
     keys = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)[trust_set]
@@ -327,7 +302,7 @@ def archive_files(
     files = {file.path: b"".join(file.chunks) for file in opened.files()}
     if not opened.complete:
         raise RuntimeError(f"the archive {name} is not complete")
-    return opened.verified_statement, files
+    return opened.package, files
 
 
 def _statements(runs: Sequence[RunReading]) -> dict[str, VerifiedRunStatement[SigningKey]]:
@@ -338,9 +313,54 @@ def _archive_inputs(source: Mapping[str, Any], signature_check: SignatureCheck) 
     package, files = archive_files(source["archive"], "development", signature_check)
     _, given_source = archive_files(source["given_from"], "development", signature_check)
     packaged = packaged_runs(package)
-    given = _given_files(packaged, files, given_source, source["given"])
+    given = given_files(packaged, files, given_source, source["given"])
     runs = tuple(run_reading(each, package, RunFiles(files, given), False, signature_check) for each in packaged)
     return PopulationInputs(package, runs, package_population(package, packaged, _statements(runs), {}))
+
+
+def _verified_lists(
+    files: Mapping[str, bytes], signature_check: SignatureCheck
+) -> dict[str, VerifiedRunList[SigningKey] | RunListError]:
+    """What a reader makes of each file under ``run-lists/``: the verified run list, or why it was refused."""
+    keys = vector_trust_sets(RUN_LIST_TRUST_SETS)["development"]
+    lists: dict[str, VerifiedRunList[SigningKey] | RunListError] = {}
+    for path in sorted(path for path in files if path.startswith("run-lists/")):
+        try:
+            lists[path] = verify_run_list(files[path], keys, signature_check)
+        except RunListError as error:
+            lists[path] = error
+    return lists
+
+
+def _cited_files_to_give(source: Mapping[str, Any], signature_check: SignatureCheck) -> dict[str, bytes]:
+    """The files the records of a case's package cite, by path: from the archive ``given_from`` or, when it is null,
+    the files the record vector ``given_from_record["record"]`` keeps, under the folder of its run."""
+    if source["given_from"] is not None:
+        return archive_files(source["given_from"], "development", signature_check)[1]
+    record = source["given_from_record"]
+    return {f"runs/{record['run_id']}/{path}": kept for path, kept in kept_files_of(record["record"]).items()}
+
+
+def _unsigned_archive_inputs(source: Mapping[str, Any], signature_check: SignatureCheck) -> PopulationInputs:
+    opened = read_unsigned_audit_package(io.BytesIO((_UNSIGNED_ARCHIVES / source["archive"]).read_bytes()))
+    files = {file.path: b"".join(file.chunks) for file in opened.files()}
+    if not opened.complete:
+        raise RuntimeError(f"the archive {source['archive']} is not complete")
+    given_source = _cited_files_to_give(source, signature_check)
+    package = opened.package
+    packaged = packaged_runs(package)
+    given = given_files(packaged, files, given_source, source["given"])
+    runs = tuple(run_reading(each, package, RunFiles(files, given), False, signature_check) for each in packaged)
+    keys = vector_trust_sets(RUN_LIST_TRUST_SETS)["development"]
+    given_lists = [
+        verify_run_list(canonical_bytes(json.loads((_RUN_LISTS / name).read_bytes())), keys, signature_check)
+        for name in source["given_run_lists"]
+    ]
+    return PopulationInputs(
+        package,
+        runs,
+        package_population(package, packaged, _statements(runs), _verified_lists(files, signature_check), given_lists),
+    )
 
 
 def _run_lists_case_inputs(source: Mapping[str, Any], signature_check: SignatureCheck) -> PopulationInputs:
@@ -349,7 +369,9 @@ def _run_lists_case_inputs(source: Mapping[str, Any], signature_check: Signature
     )
     encoded = {path: json.dumps(document).encode("utf-8") for path, document in case["files"].items()}
     keys = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)["development"]
-    package = verify_audit_package_statement(json.dumps(case["package"]).encode("utf-8"), keys, signature_check)
+    package = ReadAuditPackage(
+        verify_audit_package_statement(json.dumps(case["package"]).encode("utf-8"), keys, signature_check)
+    )
     packaged = packaged_runs(package)
     runs = tuple(run_reading(each, package, RunFiles(encoded, {}), False, signature_check) for each in packaged)
     list_keys = vector_trust_sets(RUN_LIST_TRUST_SETS)["development"]
@@ -366,51 +388,23 @@ def _run_lists_case_inputs(source: Mapping[str, Any], signature_check: Signature
     return PopulationInputs(package, runs, package_population(package, packaged, _statements(runs), lists, given))
 
 
-def _changed_record(entry: Mapping[str, Any]) -> bytes:
-    """The bytes of the record vector ``entry["record"]`` with each JSON Pointer of ``entry["record_set"]`` set; the
-    vector's own bytes when none is."""
-    data: bytes = (_RECORDS / entry["record"]).read_bytes()
-    if not entry["record_set"]:
-        return data
-    document = json.loads(data)
-    for pointer, value in entry["record_set"].items():
-        set_pointer(document, pointer, value)
-    return canonical_bytes(document)
-
-
-def _unsigned_package(
-    files: Mapping[str, bytes], predicate: AuditPackagePredicate
-) -> VerifiedAuditPackageStatement[SigningKey]:
-    """The package that lists ``files`` under ``predicate``, not signed."""
-    listed = [
-        PackageFile.model_validate(
-            {
-                "name": name,
-                "digest": {"sha256": digest(data).removeprefix("sha256:")},
-                "annotations": {"size": len(data)},
-            }
-        )
-        for name, data in sorted(files.items())
-    ]
-    payload = audit_package_payload(listed, predicate)
-    return VerifiedAuditPackageStatement(
-        payload.statement, payload.payload, payload.digest, sample_package_statement().key
-    )
-
-
 def _record_vectors_package(
     source: Mapping[str, Any],
-) -> tuple[dict[str, bytes], AuditPackagePredicate, dict[str, bytes], VerifiedAuditPackageStatement[SigningKey]]:
+) -> tuple[dict[str, bytes], AuditPackagePredicate, dict[str, bytes], ReadAuditPackage]:
     """What a ``record_vectors`` source is made of: the files of the package by path, the predicate of its audit package
     statement, the files given beside it by their store key, and the package, built once and not signed."""
     if source["kind"] != "record_vectors":
         raise RuntimeError("only a case made of record vectors gives the inputs of a package")
     files: dict[str, bytes] = {}
     given_source: dict[str, bytes] = {}
+    given_records: dict[str, bytes] = {}
     for entry in source["runs"]:
-        data = _changed_record(entry)
+        data = changed_record(entry)
         unit = entry["unit_folder"] or json.loads(data)["unit"]
         files[record_path(entry["run_id"], unit)] = data
+        held, given_beside = other_records_of(entry)
+        files |= held
+        given_records |= given_beside
         files |= {f"runs/{entry['run_id']}/{path}": _OTHER_FILE for path in entry["other_files"]}
         if entry["with_run_statement"]:
             statement = (
@@ -427,8 +421,9 @@ def _record_vectors_package(
     start, end = source["period"]
     document.update(period_start=start, period_end=end, issued_at=end, **source["package_set"])
     predicate = AuditPackagePredicate.model_validate(document)
-    package = _unsigned_package(files, predicate)
-    return files, predicate, _given_files(packaged_runs(package), files, given_source, source["given"]), package
+    package = ReadAuditPackage(package_read_without_checking_a_signature(files, predicate))
+    given = given_files(packaged_runs(package), files, given_source, source["given"]) | given_records
+    return files, predicate, given, package
 
 
 def case_package_inputs(case: Mapping[str, Any]) -> tuple[dict[str, bytes], AuditPackagePredicate, dict[str, bytes]]:
@@ -457,11 +452,14 @@ def case_inputs(case: Mapping[str, Any], signature_check: SignatureCheck) -> Pop
     source = case["source"]
     readers = {
         "archive": _archive_inputs,
+        "unsigned_archive": _unsigned_archive_inputs,
         "run_lists_case": _run_lists_case_inputs,
         "record_vectors": _record_vectors_inputs,
     }
     if source["kind"] not in readers:
-        raise RuntimeError("a population case names its source as an archive, a run lists case or record vectors")
+        raise RuntimeError(
+            "a population case names its source as an archive, an unsigned archive, a run lists case or record vectors"
+        )
     return readers[source["kind"]](source, signature_check)
 
 

@@ -1,0 +1,28 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.RESOURCE.AWS.RDS.PRODUCTION_INSTANCE_CLASS
+  version: "1.0.0"
+  title: A production RDS instance does not use the db.t3.micro or db.t3.small class
+  description: >-
+    In an environment marked production, an RDS instance the change defines passes this assertion when instance_class
+    is neither db.t3.micro nor db.t3.small, the small burstable classes that can run out of processor credits under
+    steady load. Every other class passes, including other small burstable classes such as db.t4g.micro and
+    db.t2.micro, and db.t3.medium. It does not show that the class is large enough for the instance's load, and it
+    does not cover Aurora clusters or their instances.
+  remediation: Use an instance class other than db.t3.micro or db.t3.small.
+spec:
+  change_type: iac_change
+  stage: plan
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: aws
+        resource_types: [aws_db_instance]
+  when:
+    path: organization_scope.environment.production
+    equal: true
+  assert:
+    path: resource.after.instance_class
+    not_in: [db.t3.micro, db.t3.small]

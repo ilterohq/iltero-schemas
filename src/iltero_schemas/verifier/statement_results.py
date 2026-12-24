@@ -38,8 +38,9 @@ from typing import TYPE_CHECKING
 
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
+from iltero_schemas.models.common.accepted_record import AcceptedRecord, ScannerResultsCounted
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.evaluation_batches import evaluation_counts
+from iltero_schemas.models.common.evaluation_batches import evaluation_counts, scanner_results_when_counted
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.pinned_scanner import stages_under_another_scanner_pin
 from iltero_schemas.models.common.pipeline_definitions import PipelineDefinition
@@ -61,6 +62,7 @@ from iltero_schemas.statement.reasons import (
     ANOTHER_CLOUD_ACCOUNT,
     ANOTHER_UNRESOLVED_RESOURCES,
     ASSERTIONS_OUTSIDE_THE_ACTIVITY_DIFFER,
+    AUTHOR_APPROVAL_THE_SETTINGS_REFUSE,
     BUNDLE_DIFFERS,
     BUNDLE_OF_ANOTHER_SERVER,
     CI_JOB_DIFFERS,
@@ -69,6 +71,7 @@ from iltero_schemas.statement.reasons import (
     EXCEPTION_THE_SETTINGS_REFUSE_SERVED,
     EXPECTED_STAGES_DIFFER,
     INDEPENDENT_APPROVAL_BY_THE_RUN_OR_ATTEMPT_STARTER,
+    NOT_AN_AUTHOR_APPROVAL_BY_AN_AUTHOR,
     POLICY_RESULTS_REFUSALS,
     READING_MADE_AFTER_THE_RUN_ENDED,
     READING_MADE_TOO_LONG_BEFORE_THE_TOKEN,
@@ -81,6 +84,7 @@ from iltero_schemas.statement.reasons import (
     SCANNER_REPORT_WRITTEN_AFTER_RUN_ENDED,
     SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED,
     SCANNER_REQUIREMENTS_DIFFER,
+    SCANNER_RESULTS_REFUSALS,
     STAGE_NOT_LISTED,
     VERIFIED_SOURCE_DIFFERS,
     VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS,
@@ -100,9 +104,11 @@ __all__ = [
     "held_by_run_statement",
     "pins_held_by_statement",
     "policy_results_held",
-    "policy_results_refusal",
     "refusal_detail",
+    "refusal_result",
     "scanner_pin_held",
+    "scanner_results_entry_held",
+    "scanner_results_stated",
 ]
 
 # The result of the check after deployment a later record's result replaces for a record that lacks the stage.
@@ -121,7 +127,7 @@ UPGRADED_BY_RUN_STATEMENT: Mapping[tuple[str, Result], Result] = MappingProxyTyp
         ),
         ("plan_age", ("claimed_by_record", "plan_age_within_limit")): RUN_STATEMENT,
         ("apply_job_approval_order", ("claimed_by_record", "approved_after_plan_stage_record_accepted")): RUN_STATEMENT,
-        ("pinned_plan", ("claimed_by_record", "evaluated_plan_is_pinned_plan")): (
+        ("pinned_plan", ("claimed_by_record", "checked_plan_is_run_plan")): (
             "verified",
             "pinned_and_named_by_accepted_record",
         ),
@@ -151,6 +157,8 @@ FAILED_BY_DIFFERENCE: Mapping[str, tuple[str, ...]] = MappingProxyType(
         SCANNER_PIN_DIFFERS: ("scanner_reports",),
         EXCEPTION_THE_SETTINGS_REFUSE_SERVED: ("exceptions",),
         INDEPENDENT_APPROVAL_BY_THE_RUN_OR_ATTEMPT_STARTER: ("approval_identity",),
+        NOT_AN_AUTHOR_APPROVAL_BY_AN_AUTHOR: ("approval_identity",),
+        AUTHOR_APPROVAL_THE_SETTINGS_REFUSE: ("approval_identity",),
         ANOTHER_APPLIED_IDENTITIES: ("scanner_reports",),
         ANOTHER_CLOUD_ACCOUNT: ("scanner_reports",),
         ANOTHER_UNRESOLVED_RESOURCES: ("scanner_reports",),
@@ -255,16 +263,8 @@ def policy_results_held(car: CAR, statement: RunStatement, record_digest: str) -
     policy results of that record, read in the entry the statement has for it, against what the record holds."""
     # A statement that holds lists the record, so the entry is there; a reader that finds none stays with the pipeline's
     # word.
-    unit = next((listed for listed in statement.predicate.units if listed.unit == car.unit), None)
-    entry = next(
-        (
-            accepted.policy_results_decided_again
-            for stage in (unit.stages if unit is not None else [])
-            for accepted in stage.accepted_records
-            if accepted.digest == record_digest
-        ),
-        None,
-    )
+    accepted = _accepted_entry(car, statement, record_digest)
+    entry = None if accepted is None else accepted.policy_results_decided_again
     if entry is None:
         return result("claimed_by_record", "decided_by_the_pipeline")
     held = evaluation_counts(car)[1]
@@ -287,12 +287,57 @@ def policy_results_held(car: CAR, statement: RunStatement, record_digest: str) -
     return result("claimed_by_record", "entry_does_not_match_the_record", detail)
 
 
-def policy_results_refusal(refusal: RefusedRecord | RefusedUpload) -> PropertyResult | None:
-    """``policy_results`` of a record ``refusal`` lists as refused, when the server read it and refused it for a reason
-    of ``POLICY_RESULTS_REFUSALS``; None otherwise."""
-    if not isinstance(refusal, RefusedRecord) or refusal.reason not in POLICY_RESULTS_REFUSALS:
+def refusal_result(refusal: RefusedRecord | RefusedUpload) -> tuple[str, PropertyResult] | None:
+    """The property and its result a record ``refusal`` lists as refused gives, when the server read it and refused it
+    for a reason of ``POLICY_RESULTS_REFUSALS`` (``policy_results``) or of ``SCANNER_RESULTS_REFUSALS``
+    (``scanner_reports``); None otherwise."""
+    if not isinstance(refusal, RefusedRecord):
         return None
-    return result("failed", refusal.reason, refusal_detail(refusal))
+    if refusal.reason in POLICY_RESULTS_REFUSALS:
+        return "policy_results", result("failed", refusal.reason, refusal_detail(refusal))
+    if refusal.reason in SCANNER_RESULTS_REFUSALS:
+        return "scanner_reports", result("failed", refusal.reason, refusal_detail(refusal))
+    return None
+
+
+def _accepted_entry(car: CAR, statement: RunStatement, record_digest: str) -> AcceptedRecord | None:
+    """The entry ``statement`` has for the accepted record ``record_digest`` of ``car``'s unit, or None."""
+    unit = next((listed for listed in statement.predicate.units if listed.unit == car.unit), None)
+    return next(
+        (
+            accepted
+            for stage in (unit.stages if unit is not None else [])
+            for accepted in stage.accepted_records
+            if accepted.digest == record_digest
+        ),
+        None,
+    )
+
+
+def scanner_results_stated(car: CAR, statement: RunStatement, record_digest: str) -> ScannerResultsCounted | None:
+    """What ``statement`` says of the counting of the scanner results of the record ``record_digest`` of ``car``'s unit,
+    copied from its entry for the record; None when it has no entry for it."""
+    entry = _accepted_entry(car, statement, record_digest)
+    return None if entry is None else entry.scanner_results_counted
+
+
+def scanner_results_entry_held(
+    found: PropertyResult, car: CAR, statement: RunStatement, record_digest: str, pin_held: bool
+) -> PropertyResult:
+    """``found``, the ``scanner_reports`` result, as a run statement that holds for the record leaves it: the same,
+    unless the statement says the server counted the record's scanner results differently from what the record holds
+    (``scanner_results_when_counted``) and the result has not failed. When the statement also holds a scanner pin the
+    record names (``pin_held``), the result keeps the reason ``ran_by_iltero_cli`` and says the difference in its
+    detail. Otherwise the result becomes ``claimed_by_record`` with the reason
+    ``scanner_results_entry_does_not_match_the_record``."""
+    stated = scanner_results_stated(car, statement, record_digest)
+    held = scanner_results_when_counted(car)
+    if stated is None or stated == held or found.state == "failed":
+        return found
+    detail = f"the run statement says {stated} for this record's scanner results, but the record gives {held}"
+    if pin_held:
+        return result(found.state, found.reason, detail)
+    return result("claimed_by_record", "scanner_results_entry_does_not_match_the_record", detail)
 
 
 def held_by_run_statement(
@@ -326,7 +371,11 @@ def held_by_run_statement(
         if (held["check_after_deployment"].state, held["check_after_deployment"].reason) == STAGE_PENDING:
             held["check_after_deployment"] = result(*LATER_RECORD_HOLDS_THE_LATER_STAGES, detail)
     held = {name: _upgraded(name, kept) for name, kept in held.items()}
-    held["scanner_reports"] = scanner_pin_held(held["scanner_reports"], car)
+    unpinned = held["scanner_reports"]
+    held["scanner_reports"] = scanner_pin_held(unpinned, car)
+    held["scanner_reports"] = scanner_results_entry_held(
+        held["scanner_reports"], car, statement, comparison.record_digest, held["scanner_reports"] != unpinned
+    )
     held["policy_results"] = policy_results_held(car, statement, comparison.record_digest)
     if held["source_identity"].state == "verified":
         held["source_identity"] = result(*RUN_STATEMENT, _job_definitions(car, statement))

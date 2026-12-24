@@ -26,7 +26,6 @@ from iltero_schemas.audit_package import (
     AuditPackageError,
     read_audit_package,
 )
-from iltero_schemas.models.common.archive_names import USTAR_NAME_BYTES
 from iltero_schemas.vectors.audit_package_archive_writer import (
     BLOCK,
     GNU_MAGIC,
@@ -95,19 +94,6 @@ UNLISTABLE_PATHS = {
 }
 
 
-def _ustar_member(path: str, data: bytes) -> bytes:
-    """A plain file at ``path``; a path longer than a ustar name is split at the first ``/`` that leaves a name that
-    fits, as a ustar header holds it."""
-    if len(path.encode()) <= USTAR_NAME_BYTES:
-        return member(path, data)
-    prefix, _, name = next(
-        (path[:i], "/", path[i + 1 :])
-        for i, char in enumerate(path)
-        if char == "/" and len(path[i + 1 :].encode()) <= USTAR_NAME_BYTES
-    )
-    return member(name, data, prefix=prefix)
-
-
 def _reader_view(data: bytes, keys: Any) -> dict[str, Any]:
     """What reading the archive ``data`` to its end gives: the files read with the statement's digest and key; or the
     refusal, with the files missing when that is the refusal."""
@@ -121,7 +107,7 @@ def _reader_view(data: bytes, keys: Any) -> dict[str, Any]:
         }
     except AuditPackageError as error:
         return {"refused": {"reason": error.reason, "message": str(error)}}
-    verified = opened.verified_statement
+    verified = opened.package.verified
     return {"statement_digest": verified.digest, "key_id": verified.key.key_id, "files": files}
 
 
@@ -193,7 +179,7 @@ def _cases(folder: Path) -> list[tuple[str, bytes, str, str | None]]:
                 archive(
                     [
                         member(STATEMENT_FILE_NAME, cited_statement),
-                        *[_ustar_member(path, data) for path, data in sorted(cited.items())],
+                        *[member(path, data) for path, data in sorted(cited.items())],
                     ]
                 )
             ),

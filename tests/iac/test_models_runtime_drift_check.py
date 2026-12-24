@@ -256,18 +256,26 @@ def test_a_drift_check_whose_unit_document_is_not_as_long_as_the_register_says_i
 
 def test_a_drift_check_of_a_record_resolved_against_other_documents_than_the_statement_fails_the_check_after() -> None:
     case = "iac/statement_of_a_runtime_check_with_a_drift_check_whose_applied_identities_are_not_the_records"
-    found = vector_report("iac", {"record": {"run_statement_case": case}}, verify_es256).properties
+    found = vector_report(
+        "iac", {"every_accepted_record_required": False, "record": {"run_statement_case": case}}, verify_es256
+    ).properties
     assert (found.check_after_deployment.state, found.check_after_deployment.reason) == (
         "failed",
         "another_applied_identities",
     )
     without = "iac/statement_of_a_runtime_check_whose_applied_identities_are_not_the_records"
-    other = vector_report("iac", {"record": {"run_statement_case": without}}, verify_es256).properties
+    other = vector_report(
+        "iac", {"every_accepted_record_required": False, "record": {"run_statement_case": without}}, verify_es256
+    ).properties
     assert (other.check_after_deployment.state, other.check_after_deployment.reason) == NO_DRIFT_CHECK_SUPPLIED
 
 
 def test_a_drift_check_a_run_statement_holds_for_stays_the_pipelines_claim_at_policy_enforced() -> None:
-    source = {"record": {"vector": f"{DRIFT}.json"}, "run_statement": {"vector": f"{DRIFT}.json"}}
+    source = {
+        "every_accepted_record_required": False,
+        "record": {"vector": f"{DRIFT}.json"},
+        "run_statement": {"vector": f"{DRIFT}.json"},
+    }
     report = vector_report("iac", source, verify_es256)
     assert report.trust_level.level == "policy_enforced"
     found = report.properties.check_after_deployment

@@ -887,6 +887,16 @@
           "$ref": "#/$defs/Account",
           "description": "The approver's account and its kind: an account of the CI system's namespace for a CI deployment review, an Iltero user id for a review in Iltero."
         },
+        "authorship": {
+          "description": "Whether the approver is an author of the change, as the server says: `not_an_author`, the server linked the approver to the change's authors and the approver is none of them; `author_permitted_by_policy`, the approver is one of them and the run's settings permit it; `could_not_tell`, the server did not read every author or could not link the approver, which never means the approver is not an author.",
+          "enum": [
+            "not_an_author",
+            "author_permitted_by_policy",
+            "could_not_tell"
+          ],
+          "title": "Authorship",
+          "type": "string"
+        },
         "bound_to": {
           "anyOf": [
             {
@@ -935,7 +945,7 @@
               "type": "null"
             }
           ],
-          "description": "The identifier of the policy version that permitted a self-approval; null exactly for any other approval.",
+          "description": "The identifier of the policy version that permitted a self-approval or an approval by an author; null exactly for any other approval.",
           "title": "Policy Version"
         },
         "reviewer_configuration": {
@@ -1012,6 +1022,7 @@
         "subject",
         "method",
         "independence",
+        "authorship",
         "policy_version",
         "timestamp",
         "reviewer_configuration",
@@ -3057,7 +3068,7 @@
               "$ref": "#/$defs/NotReported"
             }
           ],
-          "description": "The commit the build tool's provenance names; the not-reported marker when it names none. The check `ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT` compares it with the commit the server verified for the run.",
+          "description": "The commit the build tool's provenance names; the not-reported marker when it names none. The check `ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT` compares it with the commit the server verified for the run.",
           "title": "Build Commit"
         },
         "digest": {

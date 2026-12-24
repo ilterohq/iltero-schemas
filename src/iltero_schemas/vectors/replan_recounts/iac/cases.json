@@ -256,7 +256,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:df1f968a05bac6609d45f3815276fa8791de1aa68b066a10a20d4f7922a3dc20",
+          "digest": "sha256:c19543daa5859430064024d65cfb542b1d1113b769cfb1e1b5bc9ebdf09a3e9a",
           "media_type": "application/yaml",
           "path": "units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.yaml",
           "redaction_policy": null,
@@ -271,7 +271,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:6850bd8426c372d22b70a5cd113f18da1674419d2acc2fe46ab1d78607754c9f",
+          "digest": "sha256:89786945bfb482099dfa7f063f0fb173a102f8f92349dc3ae0a63a3bf1f0a480",
           "media_type": "application/json",
           "path": "units/root/plan/assertions/compiled.json",
           "redaction_policy": null,
@@ -286,12 +286,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:2e6d48ca2c210ca63087ed3bd3ee18fdb76324035d5d49aead0867c90d042b5c",
+          "digest": "sha256:07710e77e3a9eb3b0654482044ce976c4a71db99009bc12f45187080d01a9753",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/root/plan/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "plan/bundle.tar.gz",
-          "size_bytes": 14266,
+          "size_bytes": 14304,
           "source": null
         },
         {
@@ -301,7 +301,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:de271af72440c4d948d5880216cd3aa7efc873474034d78741e13bbc44a61e8a",
+          "digest": "sha256:d930e154363a756f432654c9a731f114cb6c71ea6d63b01934a26d78cd2582b7",
           "media_type": "application/json",
           "path": "units/root/plan/events.json",
           "redaction_policy": null,
@@ -365,11 +365,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ae831be1a7676912aa6dd519efd4654ac3c421ef6ad942dd4bc65595642c3dab",
+          "digest": "sha256:054c09ecb6f00dea42ced0ff61f2a9a07bd37842511aab3ee24e2792db54dc35",
           "media_type": "application/json",
-          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+          "ref_id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.ast.json",
           "size_bytes": 815,
           "source": null
         },
@@ -380,11 +380,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:67a7fb2d0e2b9011c6b09580013b4e7f4eb8a55abd038e587d663f7b27d2a05f",
+          "digest": "sha256:364d36865331ddedd2c8b81ea3400f60557eb9409b29d738132bc5e920027123",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+          "ref_id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.rego",
           "size_bytes": 18640,
           "source": null
         },
@@ -395,11 +395,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:1d9d7084bbe83604c1f0c6d441fb87ca23ef7ae31b9169fddfa05b5c545850bf",
+          "digest": "sha256:917dd4cb9e38580a08d2fb99685e6fada37c6e45b54222c24193ef97c42cec5a",
           "media_type": "application/yaml",
-          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+          "ref_id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.yaml",
           "size_bytes": 1058,
           "source": null
         },
@@ -410,7 +410,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:153d358e75c6bdec7b059263eeb928f0c824fd6f2b18ac6ab67e2d02d2e25ac6",
+          "digest": "sha256:9af167a22c24d70d9d950404c530bdc4b1573d8e51ced0e9c4e181d59364dc12",
           "media_type": "application/json",
           "path": "units/root/post_deploy/assertions/compiled.json",
           "redaction_policy": null,
@@ -425,12 +425,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:2e6d48ca2c210ca63087ed3bd3ee18fdb76324035d5d49aead0867c90d042b5c",
+          "digest": "sha256:07710e77e3a9eb3b0654482044ce976c4a71db99009bc12f45187080d01a9753",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/root/post_deploy/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "post_deploy/bundle.tar.gz",
-          "size_bytes": 14266,
+          "size_bytes": 14304,
           "source": null
         },
         {
@@ -440,15 +440,15 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ac8d9478d82afaef7aba428a2a0a8bc4dba7e7a4970beedbf8be6fc1ab293891",
+          "digest": "sha256:b5af494cdec943b6961ff1a845763123b2bb1005070fcad9d6d47dfa5baab4ad",
           "media_type": "application/json",
-          "path": "units/root/post_deploy/contexts/sha256-ac8d9478d82afaef7aba428a2a0a8bc4dba7e7a4970beedbf8be6fc1ab293891",
+          "path": "units/root/post_deploy/contexts/sha256-b5af494cdec943b6961ff1a845763123b2bb1005070fcad9d6d47dfa5baab4ad",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-ac8d9478d82afaef7aba428a2a0a8bc4dba7e7a4970beedbf8be6fc1ab293891",
+          "ref_id": "sha256-b5af494cdec943b6961ff1a845763123b2bb1005070fcad9d6d47dfa5baab4ad",
           "size_bytes": 5108,
           "source": null
         },
@@ -459,7 +459,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:5b00fb74057161d63f9efcea62141f1925cffe65a7d6f84930d2d2594c2578c3",
+          "digest": "sha256:1cb45f3c90d924be9024db62b90a8c8703600c525eabbba34d053d2990cbcba2",
           "media_type": "application/json",
           "path": "units/root/post_deploy/events.json",
           "redaction_policy": null,
@@ -474,12 +474,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:8d0f5364f1a55d9c5715779881a96f44d0890b0948716972f94b37ad71ed1015",
+          "digest": "sha256:06a9dda71ed0e35ec0ce98e8d3cc17e5701cc1abd51d7e80276049c0677344e4",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.ast.json",
           "redaction_policy": null,
           "ref_id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.ast.json",
-          "size_bytes": 2904,
+          "size_bytes": 3314,
           "source": null
         },
         {
@@ -489,12 +489,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:1b936551b122ab027418aeadf79fe5473a12adaf16400ef40e04debdf7eedb3f",
+          "digest": "sha256:7864b16ef4a31fc3bf1e72fad1d54b0a3a288064c403e2dd2f1519c58ded676f",
           "media_type": "application/vnd.iltero.rego",
           "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego",
           "redaction_policy": null,
           "ref_id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego",
-          "size_bytes": 19536,
+          "size_bytes": 19706,
           "source": null
         },
         {
@@ -504,12 +504,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:dbca6286723765489b8a51728b5103d82013bb2f16cdf3f8272da4dc6cbb4506",
+          "digest": "sha256:908e2161479a6ee5632a7c1a94a4b73420c536f43bfe2a871b08ae6d2d54e0b4",
           "media_type": "application/yaml",
           "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.yaml",
           "redaction_policy": null,
           "ref_id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.yaml",
-          "size_bytes": 1673,
+          "size_bytes": 1914,
           "source": null
         },
         {
@@ -549,7 +549,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:8f1cec109642167fe992de5fdbb31f8561da1a3ea899c8e65615d02a1d113491",
+          "digest": "sha256:7b7ebc9fadbfac65375fb32c94c9e46b7f86f8c527b95419493e032f187da6f0",
           "media_type": "application/yaml",
           "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.yaml",
           "redaction_policy": null,
@@ -564,11 +564,56 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:e59a9a889e879025c996f918c7b58e0e35f8561f65a10ab196473385b8d3c89b",
+          "digest": "sha256:10da211a0faaa0bad661c87e69b68a011691acb4fa38e2b0152c0c60709a6201",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.ast.json",
+          "ref_id": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.ast.json",
+          "size_bytes": 4044,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-11-25T06:42:40.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:b7ff2f322ada138ad6e498fab397d1702f06c3269eddcc3465274ae3cf0446c6",
+          "media_type": "application/vnd.iltero.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.rego",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.rego",
+          "size_bytes": 20433,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-11-25T06:42:40.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:6752ede3204673f50fa05658a5cada9e130b31ed4fa98aa33a716accf94bf40e",
+          "media_type": "application/yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.yaml",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.yaml",
+          "size_bytes": 2656,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-11-25T06:42:40.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:f70b38565c2e2ba8ec250ab655a990fdabb8f6b52a6bc514ad22562457c54fac",
+          "media_type": "application/json",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.ast.json",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.ast.json",
           "size_bytes": 1061,
           "source": null
         },
@@ -579,11 +624,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:d8f450520db6d9625700afe9716dfe5503a3bacc5c46a6b3ceac628d65cad80f",
+          "digest": "sha256:ac330d22ef98804c4bad19c276ae67142477eece526f8f9917f1d44cf406376c",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.rego",
+          "ref_id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.rego",
           "size_bytes": 18796,
           "source": null
         },
@@ -594,11 +639,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ca63896645af5b5ea538916d3f1774e90c4f8e48228894f25e731cc8a53941c0",
+          "digest": "sha256:f2a77588b48eb8bc2708ae9989f8497033b3b5e9472ae6b586713cf6f7c8f502",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.yaml",
+          "ref_id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.yaml",
           "size_bytes": 947,
           "source": null
         },
@@ -609,56 +654,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:bc4b523a2f2c0431da815c2cd7f5c48ccff03be34658c2f91447cfdf0354b758",
+          "digest": "sha256:137f6d372c603a8f2e739c0c01414758d757e1f398dec36e3a64d1ff1c47bffb",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.ast.json",
-          "size_bytes": 3634,
-          "source": null
-        },
-        {
-          "canonicalization": null,
-          "collected_at": "2026-11-25T06:42:40.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:c3eb334e8e0bfe8889d1b9647fccdebd3fb6f904590fc08216e8620de907f650",
-          "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.rego",
-          "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.rego",
-          "size_bytes": 20263,
-          "source": null
-        },
-        {
-          "canonicalization": null,
-          "collected_at": "2026-11-25T06:42:40.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:47b5b12d7123cfad78777db240f6158bcd0081050472feb1dfbb40fa4cef7631",
-          "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.yaml",
-          "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.yaml",
-          "size_bytes": 2415,
-          "source": null
-        },
-        {
-          "canonicalization": null,
-          "collected_at": "2026-11-25T06:42:40.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:6b675d6b072ff410696de358b298ce9dafcc707b050761f6e98bbe24fc7dff08",
-          "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.ast.json",
-          "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.ast.json",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.ast.json",
           "size_bytes": 409,
           "source": null
         },
@@ -669,11 +669,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:bbb57db63c4e54172392686033bb755c3a113fb1d75f1e39efa28b8b2879df6d",
+          "digest": "sha256:77b1b3cf5fcf5bc77e8693de9dc9d945b1182ad110c7eda566822e6e05f7643d",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.rego",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.rego",
           "size_bytes": 18414,
           "source": null
         },
@@ -684,11 +684,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:aed83e806f7867466b2d4a95f07e9a9c3fe247a3c3154445ce14ec4e65880c03",
+          "digest": "sha256:a0d22e3885514da7e902de0653bb7d98afa2f38ecb4e866001dce7a1a0176f72",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.yaml",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.yaml",
           "size_bytes": 455,
           "source": null
         },
@@ -699,11 +699,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:a37217b319d94fe225b26f1b91641d4d84f4252f198e1b35100d6da36d56619f",
+          "digest": "sha256:eeb3e07f926e9038a62e0f68937f62f6a0c7dcd2d1c1874cc010dd43931d8ee4",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.ast.json",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.ast.json",
           "size_bytes": 578,
           "source": null
         },
@@ -714,11 +714,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:90f6657c57cb9464fc7f58d95e788cdafd101fe87b98595901c0e07f95b0358f",
+          "digest": "sha256:5801dd8294f14aaafebc744215cae7643dd22586095c9e19e7068a4e52d0d1a4",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.rego",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.rego",
           "size_bytes": 18552,
           "source": null
         },
@@ -729,11 +729,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:9e199ae65aac609ebf7f916a17c4106fd0a59e169cb7ca92adaf33480c131bc6",
+          "digest": "sha256:30c78fbc7f58a9872a95735a76caf0eee2b71eef9365bd095e305bc0b9436095",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.yaml",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.yaml",
           "size_bytes": 597,
           "source": null
         },
@@ -744,11 +744,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:6674aaa3d808b412172b7d43705f34028e0b13d51e00cc2ae94e372bc5d5f5a3",
+          "digest": "sha256:b0e991012e252183f0f2ebea8c9212c19e33882c9dacb995ccf5f3b134fa118b",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.ast.json",
           "size_bytes": 953,
           "source": null
         },
@@ -759,11 +759,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ceb694f16ffdbd625fc9072ada49915961e87cc3109540333eb10de33e067400",
+          "digest": "sha256:a887004f714eadb41da1979042c2774f4c9da7bbdbd9fa1ee94d20caff62e93c",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.rego",
           "size_bytes": 18732,
           "source": null
         },
@@ -774,11 +774,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:f81cf581d428c2d1245451d40890b9b9e9ea00ad7c991a9e688b9313a008b330",
+          "digest": "sha256:d54ce92b0a5d5282aea2f34ae0885d59ed7e59454292178b41ba36f23b32cf2a",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.yaml",
           "size_bytes": 845,
           "source": null
         },
@@ -789,11 +789,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:85d7945142f1b9861aa20effbe476ab2f7663ec64ee4a84df77db4bcb9150d98",
+          "digest": "sha256:44f6d5b0eb7c30804d644b94a33f3f7b85bc2ca7dc8eb6596a5c39db0c625a8f",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.ast.json",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.ast.json",
           "size_bytes": 543,
           "source": null
         },
@@ -804,11 +804,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:e9126cad6d184b7931c59cd604f40ab7f5783745094fb258f277179f09d8bc91",
+          "digest": "sha256:64885d6ad272edf7e4fb2151755a82be6f2df978c17884ece5e54b3ed27e2f80",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.rego",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.rego",
           "size_bytes": 18509,
           "source": null
         },
@@ -819,11 +819,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:17e8e2a4260c304023b8f214af965bc4e9936e49446372e3a6787d97a60d4aed",
+          "digest": "sha256:af7672f193c90e93f8166e221b4751d47ddba3018ce8f019151107dfb627b696",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.yaml",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.yaml",
           "size_bytes": 600,
           "source": null
         },
@@ -864,7 +864,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ab4bd82b64239989caba65b7cf182bfd51803ea6f7bebb84de26cceb0787b53c",
+          "digest": "sha256:5cc13aa97e2edfb8244bd589af333fbd90f450304f57968c304aac9f644b5faf",
           "media_type": "application/yaml",
           "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.yaml",
           "redaction_policy": null,
@@ -879,12 +879,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:6aea039905d87f0f4b114833f727c210680b016341907e5d21e2ce53528846e6",
+          "digest": "sha256:9f556d33e207adf69c1b5523a8d6dc492cf9c8dc4107f0dde280f79b4b7d80a9",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/assertions/compiled.json",
           "redaction_policy": null,
           "ref_id": "pre_deploy/compiled.json",
-          "size_bytes": 10584,
+          "size_bytes": 10672,
           "source": null
         },
         {
@@ -894,12 +894,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:2e6d48ca2c210ca63087ed3bd3ee18fdb76324035d5d49aead0867c90d042b5c",
+          "digest": "sha256:07710e77e3a9eb3b0654482044ce976c4a71db99009bc12f45187080d01a9753",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/root/pre_deploy/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "pre_deploy/bundle.tar.gz",
-          "size_bytes": 14266,
+          "size_bytes": 14304,
           "source": null
         },
         {
@@ -909,16 +909,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:1b3953a08181539565435397eb0a5f76fd66f67dae44354fdd327cbe1294407d",
+          "digest": "sha256:253aaa3129a5bc838baf89705f05fc691efb0d9614514283183170d38e881dea",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-1b3953a08181539565435397eb0a5f76fd66f67dae44354fdd327cbe1294407d",
+          "path": "units/root/pre_deploy/contexts/sha256-253aaa3129a5bc838baf89705f05fc691efb0d9614514283183170d38e881dea",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-1b3953a08181539565435397eb0a5f76fd66f67dae44354fdd327cbe1294407d",
-          "size_bytes": 6809,
+          "ref_id": "sha256-253aaa3129a5bc838baf89705f05fc691efb0d9614514283183170d38e881dea",
+          "size_bytes": 6890,
           "source": null
         },
         {
@@ -928,16 +928,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:2ef0df4e199babf1af32495de9e62f2b0958b31443e54800995489c6aaf64bdf",
+          "digest": "sha256:26bc39d4b48ebc2bec2909cf2f76fb907c70002eb65b8898f34cea6d5dabc6f2",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-2ef0df4e199babf1af32495de9e62f2b0958b31443e54800995489c6aaf64bdf",
+          "path": "units/root/pre_deploy/contexts/sha256-26bc39d4b48ebc2bec2909cf2f76fb907c70002eb65b8898f34cea6d5dabc6f2",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-2ef0df4e199babf1af32495de9e62f2b0958b31443e54800995489c6aaf64bdf",
-          "size_bytes": 6820,
+          "ref_id": "sha256-26bc39d4b48ebc2bec2909cf2f76fb907c70002eb65b8898f34cea6d5dabc6f2",
+          "size_bytes": 6869,
           "source": null
         },
         {
@@ -947,16 +947,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:54d01981b0df52afe46e4c2062dc71ef1f78ee0f6b5aa2ad041779eac3510fd3",
+          "digest": "sha256:38375a78a4e49e7a7a91599feff8a544d20123b49ffb472be8597558219328a3",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-54d01981b0df52afe46e4c2062dc71ef1f78ee0f6b5aa2ad041779eac3510fd3",
+          "path": "units/root/pre_deploy/contexts/sha256-38375a78a4e49e7a7a91599feff8a544d20123b49ffb472be8597558219328a3",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-54d01981b0df52afe46e4c2062dc71ef1f78ee0f6b5aa2ad041779eac3510fd3",
-          "size_bytes": 6827,
+          "ref_id": "sha256-38375a78a4e49e7a7a91599feff8a544d20123b49ffb472be8597558219328a3",
+          "size_bytes": 6878,
           "source": null
         },
         {
@@ -966,16 +966,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:5ab495fffd672ff0fbbebd35baf287a77bd22001b5eaaea15b871e832f52fe3f",
+          "digest": "sha256:3a034d4f17923484257f07afa85a4c92a11565535cdd0c02ab80f4712553de32",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-5ab495fffd672ff0fbbebd35baf287a77bd22001b5eaaea15b871e832f52fe3f",
+          "path": "units/root/pre_deploy/contexts/sha256-3a034d4f17923484257f07afa85a4c92a11565535cdd0c02ab80f4712553de32",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-5ab495fffd672ff0fbbebd35baf287a77bd22001b5eaaea15b871e832f52fe3f",
-          "size_bytes": 6837,
+          "ref_id": "sha256-3a034d4f17923484257f07afa85a4c92a11565535cdd0c02ab80f4712553de32",
+          "size_bytes": 6875,
           "source": null
         },
         {
@@ -985,16 +985,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:99046d403473db97f15a33f7f04ce0b1458974f1680308eb9b1af56e41671c07",
+          "digest": "sha256:711bcf3327e4241149ed314ab802fbbd7aeb6d622a561cd90d358cb579c470ad",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-99046d403473db97f15a33f7f04ce0b1458974f1680308eb9b1af56e41671c07",
+          "path": "units/root/pre_deploy/contexts/sha256-711bcf3327e4241149ed314ab802fbbd7aeb6d622a561cd90d358cb579c470ad",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-99046d403473db97f15a33f7f04ce0b1458974f1680308eb9b1af56e41671c07",
-          "size_bytes": 6811,
+          "ref_id": "sha256-711bcf3327e4241149ed314ab802fbbd7aeb6d622a561cd90d358cb579c470ad",
+          "size_bytes": 6891,
           "source": null
         },
         {
@@ -1004,16 +1004,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:b3f07e0a92672a1704dac1a1a2644e4dfb71dbe104c906de8416fb3d690d8a39",
+          "digest": "sha256:7b3eb236f2606dee009fe23e2a34c341c4fb0015289bfaebf5279a5a9d768a6a",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-b3f07e0a92672a1704dac1a1a2644e4dfb71dbe104c906de8416fb3d690d8a39",
+          "path": "units/root/pre_deploy/contexts/sha256-7b3eb236f2606dee009fe23e2a34c341c4fb0015289bfaebf5279a5a9d768a6a",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-b3f07e0a92672a1704dac1a1a2644e4dfb71dbe104c906de8416fb3d690d8a39",
-          "size_bytes": 6817,
+          "ref_id": "sha256-7b3eb236f2606dee009fe23e2a34c341c4fb0015289bfaebf5279a5a9d768a6a",
+          "size_bytes": 6885,
           "source": null
         },
         {
@@ -1023,16 +1023,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:cd50f50f1a81f3ddd8a85ab7ed1c7a9fe747070b9991de25ca1ce9b7ac249350",
+          "digest": "sha256:e1eede3e8f164ad6d43055e36b8294f32828b50fa57d8a0490b7fd01ceeff735",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-cd50f50f1a81f3ddd8a85ab7ed1c7a9fe747070b9991de25ca1ce9b7ac249350",
+          "path": "units/root/pre_deploy/contexts/sha256-e1eede3e8f164ad6d43055e36b8294f32828b50fa57d8a0490b7fd01ceeff735",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-cd50f50f1a81f3ddd8a85ab7ed1c7a9fe747070b9991de25ca1ce9b7ac249350",
-          "size_bytes": 6833,
+          "ref_id": "sha256-e1eede3e8f164ad6d43055e36b8294f32828b50fa57d8a0490b7fd01ceeff735",
+          "size_bytes": 6872,
           "source": null
         },
         {
@@ -1042,16 +1042,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:dc0d53ac1ec09e21d23f1d030bfb1cd36bf68fd8a842a81305a6bd9840585f63",
+          "digest": "sha256:f9fd10a148038eed2a556110a527092dc1566e358b648c30ee7764c7d593da8a",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-dc0d53ac1ec09e21d23f1d030bfb1cd36bf68fd8a842a81305a6bd9840585f63",
+          "path": "units/root/pre_deploy/contexts/sha256-f9fd10a148038eed2a556110a527092dc1566e358b648c30ee7764c7d593da8a",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-dc0d53ac1ec09e21d23f1d030bfb1cd36bf68fd8a842a81305a6bd9840585f63",
-          "size_bytes": 6832,
+          "ref_id": "sha256-f9fd10a148038eed2a556110a527092dc1566e358b648c30ee7764c7d593da8a",
+          "size_bytes": 6867,
           "source": null
         },
         {
@@ -1061,16 +1061,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:e6eaf0a9a36283462d09afd0ab2cea11976a827d960f2ca78b691c8d3e1eb8e8",
+          "digest": "sha256:fc0cc3861f9573f4f7013ddadaeb75e673e2640c420e429cf6c42dd5c3cd65f6",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-e6eaf0a9a36283462d09afd0ab2cea11976a827d960f2ca78b691c8d3e1eb8e8",
+          "path": "units/root/pre_deploy/contexts/sha256-fc0cc3861f9573f4f7013ddadaeb75e673e2640c420e429cf6c42dd5c3cd65f6",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-e6eaf0a9a36283462d09afd0ab2cea11976a827d960f2ca78b691c8d3e1eb8e8",
-          "size_bytes": 6814,
+          "ref_id": "sha256-fc0cc3861f9573f4f7013ddadaeb75e673e2640c420e429cf6c42dd5c3cd65f6",
+          "size_bytes": 6895,
           "source": null
         },
         {
@@ -1080,7 +1080,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:11ec13648392e342e035c33698c3008aacf696c9c050691bf2fa673608cf66d1",
+          "digest": "sha256:944d660a039847165edf273e1ebfb3d4d50b5bf3929c7f08cd4916c712f0cfcb",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/events.json",
           "redaction_policy": null,
@@ -1215,7 +1215,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:df1f968a05bac6609d45f3815276fa8791de1aa68b066a10a20d4f7922a3dc20",
+          "digest": "sha256:c19543daa5859430064024d65cfb542b1d1113b769cfb1e1b5bc9ebdf09a3e9a",
           "media_type": "application/yaml",
           "path": "units/root/plan/assertions/ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED@1.0.0.yaml",
           "redaction_policy": null,
@@ -1230,7 +1230,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:6850bd8426c372d22b70a5cd113f18da1674419d2acc2fe46ab1d78607754c9f",
+          "digest": "sha256:89786945bfb482099dfa7f063f0fb173a102f8f92349dc3ae0a63a3bf1f0a480",
           "media_type": "application/json",
           "path": "units/root/plan/assertions/compiled.json",
           "redaction_policy": null,
@@ -1245,12 +1245,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:2e6d48ca2c210ca63087ed3bd3ee18fdb76324035d5d49aead0867c90d042b5c",
+          "digest": "sha256:07710e77e3a9eb3b0654482044ce976c4a71db99009bc12f45187080d01a9753",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/root/plan/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "plan/bundle.tar.gz",
-          "size_bytes": 14266,
+          "size_bytes": 14304,
           "source": null
         },
         {
@@ -1260,7 +1260,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:de271af72440c4d948d5880216cd3aa7efc873474034d78741e13bbc44a61e8a",
+          "digest": "sha256:d930e154363a756f432654c9a731f114cb6c71ea6d63b01934a26d78cd2582b7",
           "media_type": "application/json",
           "path": "units/root/plan/events.json",
           "redaction_policy": null,
@@ -1324,11 +1324,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ae831be1a7676912aa6dd519efd4654ac3c421ef6ad942dd4bc65595642c3dab",
+          "digest": "sha256:054c09ecb6f00dea42ced0ff61f2a9a07bd37842511aab3ee24e2792db54dc35",
           "media_type": "application/json",
-          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+          "ref_id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.ast.json",
           "size_bytes": 815,
           "source": null
         },
@@ -1339,11 +1339,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:67a7fb2d0e2b9011c6b09580013b4e7f4eb8a55abd038e587d663f7b27d2a05f",
+          "digest": "sha256:364d36865331ddedd2c8b81ea3400f60557eb9409b29d738132bc5e920027123",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+          "ref_id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.rego",
           "size_bytes": 18640,
           "source": null
         },
@@ -1354,11 +1354,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:1d9d7084bbe83604c1f0c6d441fb87ca23ef7ae31b9169fddfa05b5c545850bf",
+          "digest": "sha256:917dd4cb9e38580a08d2fb99685e6fada37c6e45b54222c24193ef97c42cec5a",
           "media_type": "application/yaml",
-          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+          "path": "units/root/post_deploy/assertions/ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+          "ref_id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0.yaml",
           "size_bytes": 1058,
           "source": null
         },
@@ -1369,7 +1369,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:153d358e75c6bdec7b059263eeb928f0c824fd6f2b18ac6ab67e2d02d2e25ac6",
+          "digest": "sha256:9af167a22c24d70d9d950404c530bdc4b1573d8e51ced0e9c4e181d59364dc12",
           "media_type": "application/json",
           "path": "units/root/post_deploy/assertions/compiled.json",
           "redaction_policy": null,
@@ -1384,12 +1384,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:2e6d48ca2c210ca63087ed3bd3ee18fdb76324035d5d49aead0867c90d042b5c",
+          "digest": "sha256:07710e77e3a9eb3b0654482044ce976c4a71db99009bc12f45187080d01a9753",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/root/post_deploy/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "post_deploy/bundle.tar.gz",
-          "size_bytes": 14266,
+          "size_bytes": 14304,
           "source": null
         },
         {
@@ -1399,15 +1399,15 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ac8d9478d82afaef7aba428a2a0a8bc4dba7e7a4970beedbf8be6fc1ab293891",
+          "digest": "sha256:b5af494cdec943b6961ff1a845763123b2bb1005070fcad9d6d47dfa5baab4ad",
           "media_type": "application/json",
-          "path": "units/root/post_deploy/contexts/sha256-ac8d9478d82afaef7aba428a2a0a8bc4dba7e7a4970beedbf8be6fc1ab293891",
+          "path": "units/root/post_deploy/contexts/sha256-b5af494cdec943b6961ff1a845763123b2bb1005070fcad9d6d47dfa5baab4ad",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-ac8d9478d82afaef7aba428a2a0a8bc4dba7e7a4970beedbf8be6fc1ab293891",
+          "ref_id": "sha256-b5af494cdec943b6961ff1a845763123b2bb1005070fcad9d6d47dfa5baab4ad",
           "size_bytes": 5108,
           "source": null
         },
@@ -1418,7 +1418,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:5b00fb74057161d63f9efcea62141f1925cffe65a7d6f84930d2d2594c2578c3",
+          "digest": "sha256:1cb45f3c90d924be9024db62b90a8c8703600c525eabbba34d053d2990cbcba2",
           "media_type": "application/json",
           "path": "units/root/post_deploy/events.json",
           "redaction_policy": null,
@@ -1433,12 +1433,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:8d0f5364f1a55d9c5715779881a96f44d0890b0948716972f94b37ad71ed1015",
+          "digest": "sha256:06a9dda71ed0e35ec0ce98e8d3cc17e5701cc1abd51d7e80276049c0677344e4",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.ast.json",
           "redaction_policy": null,
           "ref_id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.ast.json",
-          "size_bytes": 2904,
+          "size_bytes": 3314,
           "source": null
         },
         {
@@ -1448,12 +1448,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:1b936551b122ab027418aeadf79fe5473a12adaf16400ef40e04debdf7eedb3f",
+          "digest": "sha256:7864b16ef4a31fc3bf1e72fad1d54b0a3a288064c403e2dd2f1519c58ded676f",
           "media_type": "application/vnd.iltero.rego",
           "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego",
           "redaction_policy": null,
           "ref_id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.rego",
-          "size_bytes": 19536,
+          "size_bytes": 19706,
           "source": null
         },
         {
@@ -1463,12 +1463,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:dbca6286723765489b8a51728b5103d82013bb2f16cdf3f8272da4dc6cbb4506",
+          "digest": "sha256:908e2161479a6ee5632a7c1a94a4b73420c536f43bfe2a871b08ae6d2d54e0b4",
           "media_type": "application/yaml",
           "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.yaml",
           "redaction_policy": null,
           "ref_id": "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0.yaml",
-          "size_bytes": 1673,
+          "size_bytes": 1914,
           "source": null
         },
         {
@@ -1508,7 +1508,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:8f1cec109642167fe992de5fdbb31f8561da1a3ea899c8e65615d02a1d113491",
+          "digest": "sha256:7b7ebc9fadbfac65375fb32c94c9e46b7f86f8c527b95419493e032f187da6f0",
           "media_type": "application/yaml",
           "path": "units/root/pre_deploy/assertions/ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0.yaml",
           "redaction_policy": null,
@@ -1523,11 +1523,56 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:e59a9a889e879025c996f918c7b58e0e35f8561f65a10ab196473385b8d3c89b",
+          "digest": "sha256:10da211a0faaa0bad661c87e69b68a011691acb4fa38e2b0152c0c60709a6201",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.ast.json",
+          "ref_id": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.ast.json",
+          "size_bytes": 4044,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-11-25T06:42:40.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:b7ff2f322ada138ad6e498fab397d1702f06c3269eddcc3465274ae3cf0446c6",
+          "media_type": "application/vnd.iltero.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.rego",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.rego",
+          "size_bytes": 20433,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-11-25T06:42:40.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:6752ede3204673f50fa05658a5cada9e130b31ed4fa98aa33a716accf94bf40e",
+          "media_type": "application/yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.yaml",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED@1.0.0.yaml",
+          "size_bytes": 2656,
+          "source": null
+        },
+        {
+          "canonicalization": null,
+          "collected_at": "2026-11-25T06:42:40.000Z",
+          "collector": {
+            "tool": "iltero",
+            "version": "0.1.0"
+          },
+          "digest": "sha256:f70b38565c2e2ba8ec250ab655a990fdabb8f6b52a6bc514ad22562457c54fac",
+          "media_type": "application/json",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.ast.json",
+          "redaction_policy": null,
+          "ref_id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.ast.json",
           "size_bytes": 1061,
           "source": null
         },
@@ -1538,11 +1583,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:d8f450520db6d9625700afe9716dfe5503a3bacc5c46a6b3ceac628d65cad80f",
+          "digest": "sha256:ac330d22ef98804c4bad19c276ae67142477eece526f8f9917f1d44cf406376c",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.rego",
+          "ref_id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.rego",
           "size_bytes": 18796,
           "source": null
         },
@@ -1553,11 +1598,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ca63896645af5b5ea538916d3f1774e90c4f8e48228894f25e731cc8a53941c0",
+          "digest": "sha256:f2a77588b48eb8bc2708ae9989f8497033b3b5e9472ae6b586713cf6f7c8f502",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED@1.0.0.yaml",
+          "ref_id": "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK@1.0.0.yaml",
           "size_bytes": 947,
           "source": null
         },
@@ -1568,56 +1613,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:bc4b523a2f2c0431da815c2cd7f5c48ccff03be34658c2f91447cfdf0354b758",
+          "digest": "sha256:137f6d372c603a8f2e739c0c01414758d757e1f398dec36e3a64d1ff1c47bffb",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.ast.json",
-          "size_bytes": 3634,
-          "source": null
-        },
-        {
-          "canonicalization": null,
-          "collected_at": "2026-11-25T06:42:40.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:c3eb334e8e0bfe8889d1b9647fccdebd3fb6f904590fc08216e8620de907f650",
-          "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.rego",
-          "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.rego",
-          "size_bytes": 20263,
-          "source": null
-        },
-        {
-          "canonicalization": null,
-          "collected_at": "2026-11-25T06:42:40.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:47b5b12d7123cfad78777db240f6158bcd0081050472feb1dfbb40fa4cef7631",
-          "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.yaml",
-          "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.APPROVAL.SENSITIVE_CHANGE_APPROVED@1.0.0.yaml",
-          "size_bytes": 2415,
-          "source": null
-        },
-        {
-          "canonicalization": null,
-          "collected_at": "2026-11-25T06:42:40.000Z",
-          "collector": {
-            "tool": "iltero",
-            "version": "0.1.0"
-          },
-          "digest": "sha256:6b675d6b072ff410696de358b298ce9dafcc707b050761f6e98bbe24fc7dff08",
-          "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.ast.json",
-          "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.ast.json",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.ast.json",
           "size_bytes": 409,
           "source": null
         },
@@ -1628,11 +1628,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:bbb57db63c4e54172392686033bb755c3a113fb1d75f1e39efa28b8b2879df6d",
+          "digest": "sha256:77b1b3cf5fcf5bc77e8693de9dc9d945b1182ad110c7eda566822e6e05f7643d",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.rego",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.rego",
           "size_bytes": 18414,
           "source": null
         },
@@ -1643,11 +1643,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:aed83e806f7867466b2d4a95f07e9a9c3fe247a3c3154445ce14ec4e65880c03",
+          "digest": "sha256:a0d22e3885514da7e902de0653bb7d98afa2f38ecb4e866001dce7a1a0176f72",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN@1.0.0.yaml",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN@1.0.0.yaml",
           "size_bytes": 455,
           "source": null
         },
@@ -1658,11 +1658,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:a37217b319d94fe225b26f1b91641d4d84f4252f198e1b35100d6da36d56619f",
+          "digest": "sha256:eeb3e07f926e9038a62e0f68937f62f6a0c7dcd2d1c1874cc010dd43931d8ee4",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.ast.json",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.ast.json",
           "size_bytes": 578,
           "source": null
         },
@@ -1673,11 +1673,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:90f6657c57cb9464fc7f58d95e788cdafd101fe87b98595901c0e07f95b0358f",
+          "digest": "sha256:5801dd8294f14aaafebc744215cae7643dd22586095c9e19e7068a4e52d0d1a4",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.rego",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.rego",
           "size_bytes": 18552,
           "source": null
         },
@@ -1688,11 +1688,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:9e199ae65aac609ebf7f916a17c4106fd0a59e169cb7ca92adaf33480c131bc6",
+          "digest": "sha256:30c78fbc7f58a9872a95735a76caf0eee2b71eef9365bd095e305bc0b9436095",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE@1.0.0.yaml",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES@1.0.0.yaml",
           "size_bytes": 597,
           "source": null
         },
@@ -1703,11 +1703,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:6674aaa3d808b412172b7d43705f34028e0b13d51e00cc2ae94e372bc5d5f5a3",
+          "digest": "sha256:b0e991012e252183f0f2ebea8c9212c19e33882c9dacb995ccf5f3b134fa118b",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.ast.json",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.ast.json",
           "size_bytes": 953,
           "source": null
         },
@@ -1718,11 +1718,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ceb694f16ffdbd625fc9072ada49915961e87cc3109540333eb10de33e067400",
+          "digest": "sha256:a887004f714eadb41da1979042c2774f4c9da7bbdbd9fa1ee94d20caff62e93c",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.rego",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.rego",
           "size_bytes": 18732,
           "source": null
         },
@@ -1733,11 +1733,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:f81cf581d428c2d1245451d40890b9b9e9ea00ad7c991a9e688b9313a008b330",
+          "digest": "sha256:d54ce92b0a5d5282aea2f34ae0885d59ed7e59454292178b41ba36f23b32cf2a",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0.yaml",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES@1.0.0.yaml",
           "size_bytes": 845,
           "source": null
         },
@@ -1748,11 +1748,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:85d7945142f1b9861aa20effbe476ab2f7663ec64ee4a84df77db4bcb9150d98",
+          "digest": "sha256:44f6d5b0eb7c30804d644b94a33f3f7b85bc2ca7dc8eb6596a5c39db0c625a8f",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.ast.json",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.ast.json",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.ast.json",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.ast.json",
           "size_bytes": 543,
           "source": null
         },
@@ -1763,11 +1763,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:e9126cad6d184b7931c59cd604f40ab7f5783745094fb258f277179f09d8bc91",
+          "digest": "sha256:64885d6ad272edf7e4fb2151755a82be6f2df978c17884ece5e54b3ed27e2f80",
           "media_type": "application/vnd.iltero.rego",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.rego",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.rego",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.rego",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.rego",
           "size_bytes": 18509,
           "source": null
         },
@@ -1778,11 +1778,11 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:17e8e2a4260c304023b8f214af965bc4e9936e49446372e3a6787d97a60d4aed",
+          "digest": "sha256:af7672f193c90e93f8166e221b4751d47ddba3018ce8f019151107dfb627b696",
           "media_type": "application/yaml",
-          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.yaml",
+          "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.yaml",
           "redaction_policy": null,
-          "ref_id": "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN@1.0.0.yaml",
+          "ref_id": "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES@1.0.0.yaml",
           "size_bytes": 600,
           "source": null
         },
@@ -1823,7 +1823,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:ab4bd82b64239989caba65b7cf182bfd51803ea6f7bebb84de26cceb0787b53c",
+          "digest": "sha256:5cc13aa97e2edfb8244bd589af333fbd90f450304f57968c304aac9f644b5faf",
           "media_type": "application/yaml",
           "path": "units/root/pre_deploy/assertions/ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT@1.0.0.yaml",
           "redaction_policy": null,
@@ -1838,12 +1838,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:6aea039905d87f0f4b114833f727c210680b016341907e5d21e2ce53528846e6",
+          "digest": "sha256:9f556d33e207adf69c1b5523a8d6dc492cf9c8dc4107f0dde280f79b4b7d80a9",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/assertions/compiled.json",
           "redaction_policy": null,
           "ref_id": "pre_deploy/compiled.json",
-          "size_bytes": 10584,
+          "size_bytes": 10672,
           "source": null
         },
         {
@@ -1853,12 +1853,12 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:2e6d48ca2c210ca63087ed3bd3ee18fdb76324035d5d49aead0867c90d042b5c",
+          "digest": "sha256:07710e77e3a9eb3b0654482044ce976c4a71db99009bc12f45187080d01a9753",
           "media_type": "application/vnd.openpolicyagent.bundle",
           "path": "units/root/pre_deploy/bundle.tar.gz",
           "redaction_policy": null,
           "ref_id": "pre_deploy/bundle.tar.gz",
-          "size_bytes": 14266,
+          "size_bytes": 14304,
           "source": null
         },
         {
@@ -1868,16 +1868,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:1b3953a08181539565435397eb0a5f76fd66f67dae44354fdd327cbe1294407d",
+          "digest": "sha256:253aaa3129a5bc838baf89705f05fc691efb0d9614514283183170d38e881dea",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-1b3953a08181539565435397eb0a5f76fd66f67dae44354fdd327cbe1294407d",
+          "path": "units/root/pre_deploy/contexts/sha256-253aaa3129a5bc838baf89705f05fc691efb0d9614514283183170d38e881dea",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-1b3953a08181539565435397eb0a5f76fd66f67dae44354fdd327cbe1294407d",
-          "size_bytes": 6809,
+          "ref_id": "sha256-253aaa3129a5bc838baf89705f05fc691efb0d9614514283183170d38e881dea",
+          "size_bytes": 6890,
           "source": null
         },
         {
@@ -1887,16 +1887,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:2ef0df4e199babf1af32495de9e62f2b0958b31443e54800995489c6aaf64bdf",
+          "digest": "sha256:26bc39d4b48ebc2bec2909cf2f76fb907c70002eb65b8898f34cea6d5dabc6f2",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-2ef0df4e199babf1af32495de9e62f2b0958b31443e54800995489c6aaf64bdf",
+          "path": "units/root/pre_deploy/contexts/sha256-26bc39d4b48ebc2bec2909cf2f76fb907c70002eb65b8898f34cea6d5dabc6f2",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-2ef0df4e199babf1af32495de9e62f2b0958b31443e54800995489c6aaf64bdf",
-          "size_bytes": 6820,
+          "ref_id": "sha256-26bc39d4b48ebc2bec2909cf2f76fb907c70002eb65b8898f34cea6d5dabc6f2",
+          "size_bytes": 6869,
           "source": null
         },
         {
@@ -1906,16 +1906,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:54d01981b0df52afe46e4c2062dc71ef1f78ee0f6b5aa2ad041779eac3510fd3",
+          "digest": "sha256:38375a78a4e49e7a7a91599feff8a544d20123b49ffb472be8597558219328a3",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-54d01981b0df52afe46e4c2062dc71ef1f78ee0f6b5aa2ad041779eac3510fd3",
+          "path": "units/root/pre_deploy/contexts/sha256-38375a78a4e49e7a7a91599feff8a544d20123b49ffb472be8597558219328a3",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-54d01981b0df52afe46e4c2062dc71ef1f78ee0f6b5aa2ad041779eac3510fd3",
-          "size_bytes": 6827,
+          "ref_id": "sha256-38375a78a4e49e7a7a91599feff8a544d20123b49ffb472be8597558219328a3",
+          "size_bytes": 6878,
           "source": null
         },
         {
@@ -1925,16 +1925,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:5ab495fffd672ff0fbbebd35baf287a77bd22001b5eaaea15b871e832f52fe3f",
+          "digest": "sha256:3a034d4f17923484257f07afa85a4c92a11565535cdd0c02ab80f4712553de32",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-5ab495fffd672ff0fbbebd35baf287a77bd22001b5eaaea15b871e832f52fe3f",
+          "path": "units/root/pre_deploy/contexts/sha256-3a034d4f17923484257f07afa85a4c92a11565535cdd0c02ab80f4712553de32",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-5ab495fffd672ff0fbbebd35baf287a77bd22001b5eaaea15b871e832f52fe3f",
-          "size_bytes": 6837,
+          "ref_id": "sha256-3a034d4f17923484257f07afa85a4c92a11565535cdd0c02ab80f4712553de32",
+          "size_bytes": 6875,
           "source": null
         },
         {
@@ -1944,16 +1944,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:99046d403473db97f15a33f7f04ce0b1458974f1680308eb9b1af56e41671c07",
+          "digest": "sha256:711bcf3327e4241149ed314ab802fbbd7aeb6d622a561cd90d358cb579c470ad",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-99046d403473db97f15a33f7f04ce0b1458974f1680308eb9b1af56e41671c07",
+          "path": "units/root/pre_deploy/contexts/sha256-711bcf3327e4241149ed314ab802fbbd7aeb6d622a561cd90d358cb579c470ad",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-99046d403473db97f15a33f7f04ce0b1458974f1680308eb9b1af56e41671c07",
-          "size_bytes": 6811,
+          "ref_id": "sha256-711bcf3327e4241149ed314ab802fbbd7aeb6d622a561cd90d358cb579c470ad",
+          "size_bytes": 6891,
           "source": null
         },
         {
@@ -1963,16 +1963,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:b3f07e0a92672a1704dac1a1a2644e4dfb71dbe104c906de8416fb3d690d8a39",
+          "digest": "sha256:7b3eb236f2606dee009fe23e2a34c341c4fb0015289bfaebf5279a5a9d768a6a",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-b3f07e0a92672a1704dac1a1a2644e4dfb71dbe104c906de8416fb3d690d8a39",
+          "path": "units/root/pre_deploy/contexts/sha256-7b3eb236f2606dee009fe23e2a34c341c4fb0015289bfaebf5279a5a9d768a6a",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-b3f07e0a92672a1704dac1a1a2644e4dfb71dbe104c906de8416fb3d690d8a39",
-          "size_bytes": 6817,
+          "ref_id": "sha256-7b3eb236f2606dee009fe23e2a34c341c4fb0015289bfaebf5279a5a9d768a6a",
+          "size_bytes": 6885,
           "source": null
         },
         {
@@ -1982,16 +1982,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:cd50f50f1a81f3ddd8a85ab7ed1c7a9fe747070b9991de25ca1ce9b7ac249350",
+          "digest": "sha256:e1eede3e8f164ad6d43055e36b8294f32828b50fa57d8a0490b7fd01ceeff735",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-cd50f50f1a81f3ddd8a85ab7ed1c7a9fe747070b9991de25ca1ce9b7ac249350",
+          "path": "units/root/pre_deploy/contexts/sha256-e1eede3e8f164ad6d43055e36b8294f32828b50fa57d8a0490b7fd01ceeff735",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-cd50f50f1a81f3ddd8a85ab7ed1c7a9fe747070b9991de25ca1ce9b7ac249350",
-          "size_bytes": 6833,
+          "ref_id": "sha256-e1eede3e8f164ad6d43055e36b8294f32828b50fa57d8a0490b7fd01ceeff735",
+          "size_bytes": 6872,
           "source": null
         },
         {
@@ -2001,16 +2001,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:dc0d53ac1ec09e21d23f1d030bfb1cd36bf68fd8a842a81305a6bd9840585f63",
+          "digest": "sha256:f9fd10a148038eed2a556110a527092dc1566e358b648c30ee7764c7d593da8a",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-dc0d53ac1ec09e21d23f1d030bfb1cd36bf68fd8a842a81305a6bd9840585f63",
+          "path": "units/root/pre_deploy/contexts/sha256-f9fd10a148038eed2a556110a527092dc1566e358b648c30ee7764c7d593da8a",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-dc0d53ac1ec09e21d23f1d030bfb1cd36bf68fd8a842a81305a6bd9840585f63",
-          "size_bytes": 6832,
+          "ref_id": "sha256-f9fd10a148038eed2a556110a527092dc1566e358b648c30ee7764c7d593da8a",
+          "size_bytes": 6867,
           "source": null
         },
         {
@@ -2020,16 +2020,16 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:e6eaf0a9a36283462d09afd0ab2cea11976a827d960f2ca78b691c8d3e1eb8e8",
+          "digest": "sha256:fc0cc3861f9573f4f7013ddadaeb75e673e2640c420e429cf6c42dd5c3cd65f6",
           "media_type": "application/json",
-          "path": "units/root/pre_deploy/contexts/sha256-e6eaf0a9a36283462d09afd0ab2cea11976a827d960f2ca78b691c8d3e1eb8e8",
+          "path": "units/root/pre_deploy/contexts/sha256-fc0cc3861f9573f4f7013ddadaeb75e673e2640c420e429cf6c42dd5c3cd65f6",
           "redaction_policy": {
             "digest": "sha256:aca2bd0568833b611c8d0c9a22cdecdfa703a8b4ff58173b665009e83b5a77b3",
             "id": "iltero.redaction",
             "version": "1"
           },
-          "ref_id": "sha256-e6eaf0a9a36283462d09afd0ab2cea11976a827d960f2ca78b691c8d3e1eb8e8",
-          "size_bytes": 6814,
+          "ref_id": "sha256-fc0cc3861f9573f4f7013ddadaeb75e673e2640c420e429cf6c42dd5c3cd65f6",
+          "size_bytes": 6895,
           "source": null
         },
         {
@@ -2039,7 +2039,7 @@
             "tool": "iltero",
             "version": "0.1.0"
           },
-          "digest": "sha256:11ec13648392e342e035c33698c3008aacf696c9c050691bf2fa673608cf66d1",
+          "digest": "sha256:944d660a039847165edf273e1ebfb3d4d50b5bf3929c7f08cd4916c712f0cfcb",
           "media_type": "application/json",
           "path": "units/root/pre_deploy/events.json",
           "redaction_policy": null,

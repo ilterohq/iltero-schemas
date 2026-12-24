@@ -75,10 +75,10 @@ from iltero_schemas.models.common.fields import (
     parse_timestamp,
 )
 from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.run_settings import RunSettings
 from iltero_schemas.models.common.run_statement import (
     CI_JOB_OF_THE_EVALUATION_INPUTS,
     RecordListing,
-    RunSettings,
     StageStatement,
 )
 from iltero_schemas.models.common.run_statement_gaps import Gaps
@@ -392,7 +392,10 @@ def _stage_differences(
         StatementDifference(code, sentence)
         for code, sentence in served_exception_differences(stage, run.settings, run.files)
     ]
-    found += [StatementDifference(code, sentence) for code, sentence in approval_differences(stage, run.starters)]
+    found += [
+        StatementDifference(code, sentence)
+        for code, sentence in approval_differences(stage, run.starters, run.settings.change_author_approvals)
+    ]
     if signed.reply is not None and nanoseconds_between(signed.token_issued_at, signed.reply.issued_at) < 0:
         found.append(
             StatementDifference(

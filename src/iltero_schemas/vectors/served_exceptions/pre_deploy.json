@@ -13,9 +13,9 @@
         "scope": {
           "kind": "vulnerability_findings",
           "assertion": {
-            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
             "version": "1.0.0",
-            "digest": "sha256:1bb262d3ce341dcd97ada11773abb9d9317712f3bfc8314e3d5f416ff1563888"
+            "digest": "sha256:8829be93fd2c2492d50555d880687a11d6d496554949f7587359a2f63aa49905"
           },
           "images": {
             "kind": "builds",
@@ -61,9 +61,9 @@
         "scope": {
           "kind": "vulnerability_findings",
           "assertion": {
-            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
             "version": "1.0.0",
-            "digest": "sha256:1bb262d3ce341dcd97ada11773abb9d9317712f3bfc8314e3d5f416ff1563888"
+            "digest": "sha256:8829be93fd2c2492d50555d880687a11d6d496554949f7587359a2f63aa49905"
           },
           "images": {
             "kind": "builds",
@@ -104,9 +104,9 @@
         "scope": {
           "kind": "vulnerability_findings",
           "assertion": {
-            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
             "version": "1.0.0",
-            "digest": "sha256:1bb262d3ce341dcd97ada11773abb9d9317712f3bfc8314e3d5f416ff1563888"
+            "digest": "sha256:8829be93fd2c2492d50555d880687a11d6d496554949f7587359a2f63aa49905"
           },
           "images": {
             "kind": "builds",
@@ -147,9 +147,9 @@
         "scope": {
           "kind": "vulnerability_findings",
           "assertion": {
-            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE",
+            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH",
             "version": "1.0.0",
-            "digest": "sha256:a4465df751135271b488276f01b90fbcc5dfe9f884b4e92734ec0cbe9f78d27d"
+            "digest": "sha256:54d3d87275c5530fb6e8267c044f8bbc6e369ba61173e2644b0c08c4d8e48356"
           },
           "images": {
             "kind": "builds",
@@ -190,9 +190,9 @@
         "scope": {
           "kind": "vulnerability_findings",
           "assertion": {
-            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
             "version": "1.0.0",
-            "digest": "sha256:1bb262d3ce341dcd97ada11773abb9d9317712f3bfc8314e3d5f416ff1563888"
+            "digest": "sha256:8829be93fd2c2492d50555d880687a11d6d496554949f7587359a2f63aa49905"
           },
           "images": {
             "kind": "external_images",
@@ -234,9 +234,9 @@
         "scope": {
           "kind": "vulnerability_findings",
           "assertion": {
-            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
             "version": "1.0.0",
-            "digest": "sha256:1bb262d3ce341dcd97ada11773abb9d9317712f3bfc8314e3d5f416ff1563888"
+            "digest": "sha256:8829be93fd2c2492d50555d880687a11d6d496554949f7587359a2f63aa49905"
           },
           "images": {
             "kind": "external_images",

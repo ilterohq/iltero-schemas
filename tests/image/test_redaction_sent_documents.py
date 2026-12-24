@@ -19,8 +19,10 @@ from iltero_schemas.models.image.package_counts import PackageCountsError
 from iltero_schemas.models.image.platform_manifest import PlatformManifestError
 from iltero_schemas.models.image.raw_index import ImageIndexError
 from iltero_schemas.models.image.scanner_reports.common import ReportError
+from iltero_schemas.models.image.scanner_reports.readers import KeptReportAlreadyRead, read_kept_image_report
 from iltero_schemas.models.image.sent_document_limits import sent_document_limits
 from iltero_schemas.models.image.stage_files import sent_documents
+from iltero_schemas.redaction.common.policy import policy_from_document
 from iltero_schemas.redaction.image.sent_documents import check_sent_document
 from tests.conftest import VECTORS
 from tests.image.vulnerability_scan_records import COUNTS, GRYPE, INDEX, MANIFEST, TRIVY, scanned_build
@@ -299,3 +301,27 @@ def test_a_value_that_is_not_a_name_where_a_name_is_looked_up_is_refused_with_a_
     with pytest.raises(SentDocumentError, match=sentence) as refused:
         _check(ref_id, build(value))
     assert refused.value.reason == "not_a_document_of_its_kind"
+
+
+def _received(ref_id: str) -> KeptReportAlreadyRead | None:
+    car = scanned_build(tracked=True, index=True)
+    return check_sent_document(car, Stage.PLAN, _entry(car, ref_id), SENT[ref_id][1])
+
+
+@pytest.mark.parametrize("ref_id", [ref_id for ref_id, (kind, _) in SENT.items() if kind == "image_scanner_report"])
+def test_a_kept_report_is_given_back_as_the_report_read_with_its_entry_and_policy(ref_id: str) -> None:
+    car = scanned_build(tracked=True, index=True)
+    entry = _entry(car, ref_id)
+    data = SENT[ref_id][1]
+    policy = policy_from_document(car.redaction_policy)
+    assert _received(ref_id) == KeptReportAlreadyRead(
+        read_kept_image_report(data, size_bytes=entry.size_bytes, named_digest=entry.digest, policy=policy),
+        entry.digest,
+        entry.size_bytes,
+        policy,
+    )
+
+
+@pytest.mark.parametrize("ref_id", [ref_id for ref_id, (kind, _) in SENT.items() if kind != "image_scanner_report"])
+def test_the_other_kinds_of_sent_document_give_nothing_back(ref_id: str) -> None:
+    assert _received(ref_id) is None

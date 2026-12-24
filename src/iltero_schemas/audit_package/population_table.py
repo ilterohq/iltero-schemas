@@ -15,9 +15,11 @@ from dataclasses import dataclass, fields
 from typing import TYPE_CHECKING, Any, Final
 
 from iltero_schemas.audit_package.period_report_gaps import NOT_ASSIGNED
+from iltero_schemas.audit_package.read_package import ReadAuditPackage
 from iltero_schemas.audit_package.readings import RecordReading, RunReading, no_statement_reasons, require_readings_of
 from iltero_schemas.audit_package.record_facts import (
     accepted_stages,
+    approvals_by_neither_a_starter_nor_an_author_count,
     approvals_kept,
     approvers,
     commit_review_outcome,
@@ -29,9 +31,8 @@ from iltero_schemas.audit_package.record_facts import (
     project_exceptions_files,
     served_exceptions_used,
 )
-from iltero_schemas.audit_package.verify import VerifiedAuditPackageStatement
 from iltero_schemas.models.common.accounts import CiStarterNamed
-from iltero_schemas.models.common.run_list import ListedRun
+from iltero_schemas.models.common.run_list import ListedRun, month_label
 from iltero_schemas.models.common.run_statement import RunStatement
 
 if TYPE_CHECKING:
@@ -48,16 +49,28 @@ class PopulationRow:
     """One row of the population table. A field that is None is an empty cell: it does not apply to the row, or the
     package does not say. A list field that is empty says the list was kept and holds nothing.
 
-    The fields, in column order: the package's id and the digest of its statement, the same on every row (a package
-    issued again keeps its id, so the id alone does not name it); the run's id; whether the package holds its folder;
-    how the run lists list it (``listed_with_an_end``, ``not_listed``, ``month_not_checked``); what became of its run
-    statement (``verified``, ``refused``, ``missing``, ``none_issued``, ``not_in_package``), the reason, and the
-    statement's digest; the reasons its folder does not hold; the run's activity, environment, whether the environment
-    is production, when it opened and ended, and how and why it ended; the unit; what became of the unit's record
-    (``checked``, ``record_not_read``, ``cited_files_not_held``, ``run_not_checked``, ``check_did_not_finish``,
-    ``accepted_not_in_package``, ``no_record_accepted``), its digest and id, and the stages at which the run statement
-    accepted a record of the unit; the trust level the verifier gave it, or ``not_assigned``, and the reason. A record
-    has a trust level only when the run it is in is relied on (``RunReading.relied_on``).
+    The fields, in column order: the package's id and the digest of its statement, whether the package is signed
+    (``true`` only when the package's signature verified when the table was made), the period it covers and the months
+    of that period that were not checked against a run list, each as ``YYYY-MM:<reason>``
+    (``month_not_ended_when_issued``, ``no_run_list_held`` or ``too_many_runs_to_list``; the list is empty when every
+    month was checked), all the same on
+    every row (a package issued again keeps its id, so the id alone does not name it); the run's id; whether the package
+    holds its folder; how the run lists list it (``listed_with_an_end``, ``not_listed``, ``month_not_checked``); what
+    became of its run statement (``verified``, ``refused``, ``missing``, ``none_issued``, ``not_in_package``), the
+    reason, and the statement's digest; the reasons its folder does not hold; the run's activity, environment, whether
+    the environment is production, when it opened and ended, and how and why it ended; the state of the storage of the
+    run's kept files as the server froze it when the run opened (``attested``, ``not_attested`` or ``no_storage``) and,
+    for ``not_attested``, the problem; what the run's settings say to do when the storage is not attested or no storage
+    is connected (``run_refused`` or ``run_opened``), where that came from and the version of the policy that set it
+    (empty for the server's default). When the state is not ``attested``, nothing shows that the storage for the run's
+    kept files keeps files where they cannot be deleted before the retention period ends; the unit; what became of the
+    unit's record (``checked``, ``record_not_read``, ``cited_files_not_held``, ``run_not_checked``,
+    ``check_did_not_finish``, ``accepted_not_in_package``, ``no_record_accepted``), its digest and id, and the stages at
+    which the run statement accepted a record of the unit; the trust level the verifier gave it, or ``not_assigned``,
+    and the reason. A record has a trust level only when the run it is in is relied on (``RunReading.relied_on``).
+
+    The storage columns are empty for a run known only from a run list and for a run whose statement is held but not
+    relied on.
 
     A run that is not relied on has a row for each unit folder the package holds. When its folder is named by the run
     of its verified statement (``RunReading.statement_is_its_own``) it also has a row for each unit the statement names,
@@ -66,16 +79,21 @@ class PopulationRow:
 
     The next fields are what the record says of itself: its verdict, the reason for it and its evidence status; what it
     says of its approvals, how many distinct approvals there are, how many were independent, the accounts of the
-    independent approvers, the approvers; the outcome of the commit review; the served exceptions that covered a failed
-    result; and the digests of the project's exceptions files (empty when no stage ran scanners). They are filled only
-    for a record the reader read and checked, and that had no problem; for any other record they are empty, and
+    independent approvers, how many were by neither a starter nor an author, the approvers; the outcome of the commit
+    review; the served exceptions that covered a failed result; and the digests of the project's exceptions files (empty
+    when no stage ran scanners). They are filled only for a record the reader read and checked, and that had no
+    problem; for any other record they are empty, and
     ``record_check`` and ``trust_level`` say why. The verifier's results for the approvers' identity
     (``approval_identity``) and for the commit review (``commit_review_check``) are not what the record says: they are
     filled for every record that was checked, also one that had a problem. ``record_id`` is the record's own word for
     its id, kept as an identifier, so it is filled for every record the reader could read, whatever the check gave.
     ``independent_approvals`` counts approvals, not people; ``independent_approver_accounts`` counts each account once.
-    An item of ``approvers`` is ``<provider>:<id> <independence> <authority>`` for one approval; an id may hold spaces,
-    so a reader splits an item from the right, twice.
+    Both count independence from whoever started the run or the attempt only: whether an approver is an author of the
+    change is in ``approvers``. ``approvals_by_neither_a_starter_nor_an_author`` counts the distinct approvals that are
+    both ``independent`` and ``not_an_author``, so one approval passes both tests.
+    An item of ``approvers`` is ``<provider>:<id> <independence> <authorship> <authority>`` for one approval, with
+    ``authorship`` one of ``not_an_author``, ``author_permitted_by_policy`` or ``could_not_tell``; an id may hold
+    spaces, so a reader splits an item from the right, three times.
 
     The last fields say where the change could have been deployed from: the CI system, its instance, the repository and
     its id, the commit, the CI run, its attempt, the job, who started the attempt, and the window in which the change
@@ -85,10 +103,14 @@ class PopulationRow:
 
     package_id: str
     package_statement_digest: str
+    package_signed: bool
+    period_start: str
+    period_end: str
+    months_not_checked: tuple[str, ...]
     run_id: str
-    held_in_package: bool
-    run_list_listing: str
-    run_statement: str
+    held_in_package: bool | None
+    run_list_listing: str | None
+    run_statement: str | None
     run_statement_reason: str | None
     run_statement_digest: str | None
     run_problems: tuple[str, ...] | None
@@ -99,6 +121,11 @@ class PopulationRow:
     ended_at: str | None
     ending: str | None
     ending_reason: str | None
+    kept_file_storage_when_opened: str | None
+    kept_file_storage_problem_when_opened: str | None
+    when_kept_file_storage_is_not_attested: str | None
+    when_kept_file_storage_is_not_attested_source: str | None
+    when_kept_file_storage_is_not_attested_policy_version: str | None
     unit: str
     record_check: str | None
     record_digest: str | None
@@ -113,6 +140,7 @@ class PopulationRow:
     approvals: int | None
     independent_approvals: int | None
     independent_approver_accounts: tuple[str, ...] | None
+    approvals_by_neither_a_starter_nor_an_author: int | None
     approvers: tuple[str, ...] | None
     approval_identity: str | None
     commit_review: str | None
@@ -167,6 +195,8 @@ def _run_columns_of_listed(run: ListedRun) -> dict[str, Any]:
 
 def _run_columns_of_statement(statement: RunStatement) -> dict[str, Any]:
     run = statement.predicate.run
+    storage = statement.predicate.kept_file_storage
+    setting = statement.predicate.settings.when_kept_file_storage_is_not_attested
     return {
         "activity": run.activity,
         "environment": run.environment,
@@ -175,6 +205,11 @@ def _run_columns_of_statement(statement: RunStatement) -> dict[str, Any]:
         "ended_at": run.ended_at,
         "ending": run.ending,
         "ending_reason": run.ending_reason,
+        "kept_file_storage_when_opened": storage.state,
+        "kept_file_storage_problem_when_opened": storage.problem,
+        "when_kept_file_storage_is_not_attested": setting.value,
+        "when_kept_file_storage_is_not_attested_source": setting.source,
+        "when_kept_file_storage_is_not_attested_policy_version": setting.policy_version,
     }
 
 
@@ -220,6 +255,7 @@ def _record_columns(reading: RecordReading) -> dict[str, Any]:
             "approvals": len(distinct_approvals(car)),
             "independent_approvals": independent_approval_count(car),
             "independent_approver_accounts": independent_approver_accounts(car),
+            "approvals_by_neither_a_starter_nor_an_author": approvals_by_neither_a_starter_nor_an_author_count(car),
             "approvers": approvers(car),
         }
     used = served_exceptions_used(car)
@@ -267,7 +303,7 @@ def _packaged_rows(
     listed: Mapping[str, ListedRun],
     population: PackagePopulation,
     reasons: Mapping[str, str],
-    package_columns: Mapping[str, str],
+    package_columns: Mapping[str, Cell],
 ) -> list[PopulationRow]:
     statement = None if reading.statement is None else reading.statement.statement
     relied_on = statement if reading.relied_on else None
@@ -308,7 +344,7 @@ def _packaged_rows(
     ]
 
 
-def _listed_row(run: ListedRun, package_columns: Mapping[str, str]) -> PopulationRow:
+def _listed_row(run: ListedRun, package_columns: Mapping[str, Cell]) -> PopulationRow:
     reason = None if run.end is None else run.end.no_statement_reason
     return _row(
         **package_columns,
@@ -322,10 +358,14 @@ def _listed_row(run: ListedRun, package_columns: Mapping[str, str]) -> Populatio
 
 
 def population_rows(
-    package: VerifiedAuditPackageStatement[Any], runs: Sequence[RunReading], population: PackagePopulation
+    package: ReadAuditPackage, runs: Sequence[RunReading], population: PackagePopulation
 ) -> tuple[PopulationRow, ...]:
-    """The rows of the population table of the verified audit package ``package``, sorted by run id and then unit, the
-    empty unit first.
+    """The rows of the population table of the audit package ``package`` (signed or unsigned), sorted by run id and then
+    unit, the empty unit first.
+
+    When the package holds and lists no run, the table has one row that holds only the package's columns, with the run
+    columns empty (``run_id`` is empty too), so the table still says which package it comes from and which months were
+    not checked.
 
     ``runs`` are what the reader found in the package's run folders and ``population`` is what comparing the package
     with its run lists found (``run_list.package_population``; every month counts as not checked when the reader holds
@@ -334,8 +374,21 @@ def population_rows(
     require_readings_of(package, runs)
     listed = {run.run_id: run for run in population.listed_ended_runs}
     reasons = no_statement_reasons(population)
-    package_columns = {"package_id": package.statement.predicate.package_id, "package_statement_digest": package.digest}
+    predicate = package.statement.predicate
+    package_columns: dict[str, Cell] = {
+        "package_id": predicate.package_id,
+        "package_statement_digest": package.digest,
+        "package_signed": package.signed,
+        "period_start": predicate.period_start,
+        "period_end": predicate.period_end,
+        "months_not_checked": tuple(
+            f"{month_label(each.month)}:{each.reason}" for each in population.months_not_checked
+        ),
+    }
     rows = [row for reading in runs for row in _packaged_rows(reading, listed, population, reasons, package_columns)]
     held = {reading.packaged.run_id for reading in runs}
     rows += [_listed_row(run, package_columns) for run in population.listed_ended_runs if run.run_id not in held]
+    if not rows:
+        # A package that holds and lists no run still says what it is, and which months were not checked.
+        rows = [_row(**package_columns, run_id="")]
     return tuple(sorted(rows, key=lambda row: (row.run_id, row.unit)))

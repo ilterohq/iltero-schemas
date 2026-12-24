@@ -85,7 +85,7 @@ CHANGED: list[tuple[str, str, Any]] = [
     (
         "records",
         "/coverage/assertions_required/required_assertion_digest",
-        "sha256:2c332c4132e8e6014d856113b1ccf7481a503624bb0a0bf95785e29ceffe4629",
+        "sha256:cb5469c34bd4aced754a572c7dd42b74cb0f2c83dbe276ad3cb5c02c629ed4e9",
     ),
     ("records", "/coverage/gaps", [{"count": 1, "kind": "no_scanner_report", "stage": "plan"}]),
     ("records", "/coverage/status_counts/not_evaluated", 1),
@@ -93,7 +93,33 @@ CHANGED: list[tuple[str, str, Any]] = [
     (
         "records",
         "/events/3/assertion/digest",
-        "sha256:8ba9f6dc91062f531bc070c32df2d9e02ba001829c077dfb4d6397588f6950cb",
+        "sha256:2f44a01c4cbc589c7b5066bfed414d426ce99dc92f2e38b9df300af8867b1dc2",
+    ),
+    # The production instance class check refuses only the burstable classes db.t3.micro and db.t3.small, so it keeps
+    # one condition where the baseline's check held four.
+    (
+        "records",
+        "/events/2/evaluation/observations/predicates",
+        [
+            {
+                "actual": None,
+                "clause": "when",
+                "expected": True,
+                "index": 0,
+                "op": "equal",
+                "path": "organization_scope.environment.production",
+                "status": "unknown",
+            },
+            {
+                "actual": "db.t3.micro",
+                "clause": "assert",
+                "expected": ["db.t3.micro", "db.t3.small"],
+                "index": 1,
+                "op": "not_in",
+                "path": "resource.after.instance_class",
+                "status": "false",
+            },
+        ],
     ),
     ("records", "/events/3/evaluation/observations", None),
     ("records", "/events/3/evaluation/policy_reason", None),
@@ -120,26 +146,26 @@ CHANGED: list[tuple[str, str, Any]] = [
         for index in (0, 1, 2, 4)
     ),
     ("records", "/stages/plan/execution/bundle/capabilities_digest", CAPABILITIES_DIGEST),
-    ("records", "/evidence_refs/12/digest", "sha256:3ccaff8daf4966f4f1e91aaa7c136e18b69fa35ede14cd2c969448ebdcb41d95"),
-    ("records", "/evidence_refs/12/size_bytes", 1295),
+    ("records", "/evidence_refs/12/digest", "sha256:74ec0f2b09454586fac268d2f2f6289dd7bf35b70e48b25eed4785fdb8974dcb"),
+    ("records", "/evidence_refs/12/size_bytes", 1317),
     ("records", "/evidence_refs/11/digest", "sha256:55ff3a9b66468a0f71da61c8aba17e25c67d8fbe3cf6093a12c11680ef07a4a8"),
     ("records", "/evidence_refs/11/size_bytes", 18409),
     ("records", "/evidence_refs/10/digest", "sha256:ed85253c2aa5356c669c02f7757482252e6da20efe5ad9c72c2bfc5a3936043f"),
     ("records", "/evidence_refs/10/size_bytes", 462),
-    ("records", "/evidence_refs/16/digest", "sha256:f442248b85aaea7b086f7d997b83b9f092d64094d35597e0d6e0737a6f5b8eff"),
+    ("records", "/evidence_refs/16/digest", "sha256:3c260b7adeee01d69825a4f2f5ec4d6cf7b3e8d8482269759930cd20b2c787b7"),
     ("records", "/evidence_refs/16/size_bytes", 5182),
-    ("records", "/evidence_refs/22/digest", "sha256:1ad260127a6a1983204795556e7cff0adff5bc16a1cf891f4eee2db46d08ddc2"),
-    ("records", "/evidence_refs/22/size_bytes", 10932),
+    ("records", "/evidence_refs/22/digest", "sha256:30a7bcf1655fa5798adca0d0962b03c64c6ded80f60112ceee7ea92924f609fc"),
+    ("records", "/evidence_refs/22/size_bytes", 10527),
     (
         "records",
         "/stages/plan/assertions/digest",
-        "sha256:f442248b85aaea7b086f7d997b83b9f092d64094d35597e0d6e0737a6f5b8eff",
+        "sha256:3c260b7adeee01d69825a4f2f5ec4d6cf7b3e8d8482269759930cd20b2c787b7",
     ),
     ("records", "/stages/plan/coverage/assertions_evaluated", 4),
     (
         "records",
         "/stages/plan/coverage/assertions_required/required_assertion_digest",
-        "sha256:bcb249bf7f685849e93902520161b985642232afa40969f04dec3c1c616a4e6b",
+        "sha256:38f80ef2b1a1e52bc15b1dd1dc757eb84aad154140f5175a7c60f25447e048ad",
     ),
     ("records", "/stages/plan/coverage/gaps", [{"count": 1, "kind": "no_scanner_report", "stage": None}]),
     ("records", "/stages/plan/coverage/status_counts/not_evaluated", 1),
@@ -147,7 +173,7 @@ CHANGED: list[tuple[str, str, Any]] = [
     (
         "records",
         "/stages/plan/events/digest",
-        "sha256:1ad260127a6a1983204795556e7cff0adff5bc16a1cf891f4eee2db46d08ddc2",
+        "sha256:30a7bcf1655fa5798adca0d0962b03c64c6ded80f60112ceee7ea92924f609fc",
     ),
     (
         "records",
@@ -213,11 +239,11 @@ CHANGED: list[tuple[str, str, Any]] = [
         "records",
         "/stages/plan/checks_enforced_in_advisory_mode",
         [
-            "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
-            "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
-            "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
-            "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
-            "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+            "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
+            "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
+            "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
+            "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
+            "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
             "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT",
         ],
     ),
@@ -358,8 +384,10 @@ REBUILT_CASES = {
 SERVED_EXCEPTIONS_POINTERS = frozenset(
     {"/stages/plan/served_exceptions", "/stages/plan/reference_time/source", "/evidence_refs/-"}
 )
-# Cases renamed since the baseline, by their old name: none is left renamed.
-RENAMED_CASES: dict[str, str] = {}
+# Cases renamed since the baseline, by their old name: the word "evaluated" became "checked".
+RENAMED_CASES: dict[str, str] = {
+    "served_assertion_evaluated_over_a_local_bundle": "served_assertion_checked_over_a_local_bundle",
+}
 # Where the baseline's cases added a stage, its events file: a stage now names an entry of the record's register, so
 # such a stage names the plan stage's events file and assertion index, and redacts the parts the pre-deploy stage reads.
 ADDED_STAGE_EVENTS = "units/root/pre_deploy/events.json"
@@ -500,8 +528,9 @@ REMOVED_TESTS = {
     # image deploy's pre-deploy stage instead.
     "tests/test_models_stages.py::test_an_offline_record_has_no_values_from_the_server",
 }
-# The starter assertions gained ``spec.change_type``, so each digest of theirs the baseline cites, and each digest of a
-# set of them, maps to its value now; ``sizes`` gives the size of each retained file now.
+# The starter assertions gained ``spec.change_type`` and were renamed and reworded, so each digest of theirs the
+# baseline cites, and each digest of a set of them, maps to its value now; ``sizes`` gives the size of each retained
+# file now.
 STARTER_DIGESTS: dict[str, Any] = json.loads((BASELINE / "starter_assertion_digests.json").read_text(encoding="utf-8"))
 # The redaction policy changed since the baseline, and every record names the built-in policy it now writes out.
 REDACTION_POLICY_DIGESTS = {"sha256:c4c31aefa1c7afa3e0e539d237ea7e58fa719d28f42541f9218fcaadc5e9983b": BUILT_IN.digest}
@@ -599,8 +628,12 @@ def _new_change_digest(document: dict[str, Any]) -> dict[str, str]:
     }
 
 
-# Every starter assertion was renamed to the positional id form and kept its check word, the last segment of its id.
+# Every starter assertion was renamed to the positional id form. Most kept their check word, the last segment of their
+# id; the ones whose word changed since the baseline are listed, the baseline's word on the left and the new one on the
+# right.
+REWORDED_CHECK_WORDS = {"BACKUP_RETENTION": "BACKUPS_KEPT_7_DAYS", "PRODUCTION_BASELINE": "PRODUCTION_INSTANCE_CLASS"}
 STARTER_IDS = {assertion_id.rsplit(".", 1)[1]: assertion_id for assertion_id in SHIPPED_DOCUMENTS}
+STARTER_IDS |= {old: STARTER_IDS[new] for old, new in REWORDED_CHECK_WORDS.items()}
 _OLD_STARTER_ID = re.compile(r"\bILT\.[A-Z0-9_]+\.(?:[A-Z0-9_]+\.)?([A-Z0-9_]+)\b")
 
 
@@ -860,8 +893,9 @@ def _with_registered_stage(value: Any, plan: dict[str, Any]) -> Any:
 
 
 def _with_reviewer_configuration(value: Any) -> Any:
-    """``value`` with every approval in it carrying the reviewer configuration the baseline did not have: an
-    environment that required no reviewer, read when the approval was received."""
+    """``value`` with every approval in it carrying what the baseline did not have: the reviewer configuration of an
+    environment that required no reviewer, read when the approval was received, and an authorship the server could not
+    tell."""
     if isinstance(value, list):
         return [_with_reviewer_configuration(item) for item in value]
     if not isinstance(value, dict):
@@ -869,6 +903,7 @@ def _with_reviewer_configuration(value: Any) -> Any:
     moved = {key: _with_reviewer_configuration(item) for key, item in value.items()}
     if {"actor", "method", "independence", "timestamp"} <= moved.keys():
         moved["reviewer_configuration"] = {"outcome": "no_reviewers_required", "read_at": moved["timestamp"]}
+        moved["authorship"] = "could_not_tell"
     return moved
 
 

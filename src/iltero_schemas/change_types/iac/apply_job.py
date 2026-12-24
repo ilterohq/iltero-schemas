@@ -18,12 +18,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from iltero_schemas.assertions.paths import (
-    APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED_ID,
-    EVALUATED_PLAN_IS_PINNED_PLAN_ID,
+    APPROVED_AFTER_PLAN_CHECK_ID,
+    CHECKED_PLAN_IS_RUN_PLAN_ID,
     PLAN_AGE_WITHIN_LIMIT_ID,
-    RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE_ID,
-    RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-    REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID,
+    PLAN_FILE_MATCHES_ID,
+    RENDERED_PLAN_MATCHES_ID,
+    REPLAN_MATCHES_ID,
 )
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.checked_content import CheckedPlan, checked_plan
@@ -68,15 +68,15 @@ __all__ = [
 APPLY_JOB_CHECKS = frozenset(
     {
         PLAN_AGE_WITHIN_LIMIT_ID,
-        APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED_ID,
-        RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE_ID,
-        RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-        EVALUATED_PLAN_IS_PINNED_PLAN_ID,
+        APPROVED_AFTER_PLAN_CHECK_ID,
+        PLAN_FILE_MATCHES_ID,
+        RENDERED_PLAN_MATCHES_ID,
+        CHECKED_PLAN_IS_RUN_PLAN_ID,
     }
 )
 # The built-in checks of the pre-deploy stage of a run the server opened: those that read the apply job's details, and
 # the re-plan check, which reads the re-plan the apply job made (``models.iac.replan_check``).
-PRE_DEPLOY_BUILT_INS = APPLY_JOB_CHECKS | {REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID}
+PRE_DEPLOY_BUILT_INS = APPLY_JOB_CHECKS | {REPLAN_MATCHES_ID}
 # Why a stage that keeps the apply job's details is refused when it keeps no approvals to count from them.
 APPROVALS_KEPT = "the pre-deploy stage that keeps the apply job's details keeps the approvals they are counted from"
 # Where a record keeps the apply job's details.
@@ -162,32 +162,30 @@ def apply_job_check_statuses(
         PLAN_AGE_WITHIN_LIMIT_ID: (
             "unknown" if not isinstance(age, int) else "pass" if age <= details.plan_age_limit.seconds else "fail"
         ),
-        EVALUATED_PLAN_IS_PINNED_PLAN_ID: "pass" if details.pinned_plan_digest == plan.digest else "fail",
+        CHECKED_PLAN_IS_RUN_PLAN_ID: "pass" if details.pinned_plan_digest == plan.digest else "fail",
     }
     if details.flow == ONE_JOB_FLOW:
-        statuses[APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED_ID] = "not_applicable"
-        statuses[RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE_ID] = "not_applicable"
-        statuses[RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID] = "not_applicable"
+        statuses[APPROVED_AFTER_PLAN_CHECK_ID] = "not_applicable"
+        statuses[PLAN_FILE_MATCHES_ID] = "not_applicable"
+        statuses[RENDERED_PLAN_MATCHES_ID] = "not_applicable"
         return statuses
     before = timing.approvals_given_before_plan_stage_record_accepted
     after = timing.approvals_given_after_plan_stage_record_accepted
     if not details.approval_requirement.required:
-        statuses[APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED_ID] = "not_applicable"
+        statuses[APPROVED_AFTER_PLAN_CHECK_ID] = "not_applicable"
     elif isinstance(before, int) and isinstance(after, int):
-        statuses[APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED_ID] = "pass" if before == 0 and after >= 1 else "fail"
+        statuses[APPROVED_AFTER_PLAN_CHECK_ID] = "pass" if before == 0 and after >= 1 else "fail"
     else:
-        statuses[APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED_ID] = "unknown"
+        statuses[APPROVED_AFTER_PLAN_CHECK_ID] = "unknown"
     received = details.received_plan_file_digest
-    statuses[RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE_ID] = (
-        "pass" if isinstance(received, str) and received == artifact_digest else "fail"
-    )
+    statuses[PLAN_FILE_MATCHES_ID] = "pass" if isinstance(received, str) and received == artifact_digest else "fail"
     rendered = details.rendered_plan
     if not isinstance(rendered, RenderedPlan):
-        statuses[RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID] = "unknown"
+        statuses[RENDERED_PLAN_MATCHES_ID] = "unknown"
     elif rendered_plan_matches(rendered, plan.digest, plan.digest_version, plan.tool):
-        statuses[RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID] = "pass"
+        statuses[RENDERED_PLAN_MATCHES_ID] = "pass"
     else:
-        statuses[RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID] = "fail"
+        statuses[RENDERED_PLAN_MATCHES_ID] = "fail"
     return statuses
 
 
@@ -219,9 +217,7 @@ def apply_job_expected_statuses(car: CAR, change: IacChange) -> dict[str, str]:
         raise ValueError(APPROVALS_KEPT)
     plan = checked_plan(change.plan.digest, change.plan.digest_version, change.plan.tool)
     statuses = apply_job_check_statuses(stage.apply_job_details, approvals, plan, change.plan.artifact_digest)
-    statuses[REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID] = replan_check_status(
-        stage.apply_job_details, change.replan_check
-    )
+    statuses[REPLAN_MATCHES_ID] = replan_check_status(stage.apply_job_details, change.replan_check)
     return statuses
 
 

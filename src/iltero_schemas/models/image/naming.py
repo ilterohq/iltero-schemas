@@ -302,7 +302,7 @@ class ImageArtifact(StrictModel):
     each once, and empty for an image pushed as a single manifest."""
     build_commit: Commit | NotReported
     """The commit the build tool's provenance names; the not-reported marker when it names none. The check
-    ``ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT`` compares it with the commit the server verified
+    ``ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT`` compares it with the commit the server verified
     for the run."""
 
     @model_validator(mode="after")

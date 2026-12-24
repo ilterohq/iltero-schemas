@@ -43,7 +43,8 @@ from iltero_schemas.statement.reasons import (
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR, StageRecord
-    from iltero_schemas.models.common.run_statement import RunSettings, StageStatement
+    from iltero_schemas.models.common.run_settings import RunSettings
+    from iltero_schemas.models.common.run_statement import StageStatement
     from iltero_schemas.models.image.deploy import AcceptedImageScans
 
 __all__ = [

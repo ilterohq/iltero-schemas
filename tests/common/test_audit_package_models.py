@@ -14,6 +14,7 @@ from iltero_schemas.models.common.audit_package import (
     AUDIT_PACKAGE_PREDICATE_TYPE,
     MAX_AUDIT_PACKAGE_FILES,
     MAX_AUDIT_PACKAGE_PATH_BYTES,
+    MAX_AUDIT_PACKAGE_PERIOD_MONTHS,
     MAX_AUDIT_PACKAGE_UNPACKED_BYTES,
     STATEMENT_FILE_NAME,
     AuditPackageStatement,
@@ -79,6 +80,20 @@ def test_an_audit_packages_period_ends_after_it_starts() -> None:
     assert "an audit package's period ends after it starts" in _refusal(same)
     backwards = _predicate_with(period_end="2026-09-01T00:00:00Z")
     assert "an audit package's period ends after it starts" in _refusal(backwards)
+
+
+def test_an_audit_packages_period_touches_at_most_the_most_calendar_months() -> None:
+    assert MAX_AUDIT_PACKAGE_PERIOD_MONTHS == 120
+    sentence = "an audit package's period touches at most 120 calendar months"
+    # January 2016 to January 2026 touches 121 calendar months; February 2016 to January 2026 touches 120.
+    too_long = _predicate_with(
+        period_start="2016-01-01T00:00:00Z", period_end="2026-01-01T00:00:00Z", issued_at="2026-01-01T00:00:00Z"
+    )
+    assert sentence in _refusal(too_long)
+    longest = _predicate_with(
+        period_start="2016-02-01T00:00:00Z", period_end="2026-01-31T00:00:00Z", issued_at="2026-01-31T00:00:00Z"
+    )
+    AuditPackageStatement.model_validate(longest)
 
 
 def test_an_audit_package_lists_each_file_once_sorted_by_path() -> None:

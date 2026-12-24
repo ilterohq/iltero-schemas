@@ -15,7 +15,7 @@
           "assertion": {
             "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
             "version": "1.0.0",
-            "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e"
+            "digest": "sha256:0b56c6e51a80bb3e0bf7456743ed99ea69cfe5089cb68bedf1d384551bd78ee2"
           },
           "environment": "production",
           "resources": [
@@ -52,7 +52,7 @@
           "assertion": {
             "id": "ILT.IAC.RESOURCE.AWS.S3.PUBLIC_ACCESS_BLOCKED",
             "version": "1.0.0",
-            "digest": "sha256:662db1ad89b2b03393462c174da22739ed5e8a0226f13e40cbc23282d0fd0c57"
+            "digest": "sha256:2eff64352e14441e156c92638b54a17d99e04bce12dd64e36b1d88d2b31f982e"
           },
           "environment": "production",
           "resources": [

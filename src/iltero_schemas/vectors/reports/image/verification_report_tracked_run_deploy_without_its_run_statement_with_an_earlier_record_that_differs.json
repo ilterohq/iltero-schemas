@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:d55f603066ac97927ed8e2c7bbfbfb8fb4f3a09448b8ce49527fffb9d1fa6c33"
+    "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277"
   },
   "trust_level": {
     "level": "self_attested",
@@ -133,14 +133,16 @@
   "unit_records": {
     "compared": [
       {
-        "digest": "sha256:ca5fdc6169b4bb5cd34c8277d124e102e9847b65dab29a60cb0de3870d101ccf",
+        "digest": "sha256:df90f1f3ee43baa17cfd0f099e7123e061e541e1e097c3d3a96cda9d6fb5c75d",
         "under_verification": false,
-        "listed_by_the_run_statement": false
+        "listed_by_the_run_statement": false,
+        "counts_at_a_stage": false
       },
       {
-        "digest": "sha256:d55f603066ac97927ed8e2c7bbfbfb8fb4f3a09448b8ce49527fffb9d1fa6c33",
+        "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277",
         "under_verification": true,
-        "listed_by_the_run_statement": false
+        "listed_by_the_run_statement": false,
+        "counts_at_a_stage": false
       }
     ],
     "disagreements": [
@@ -148,12 +150,15 @@
         "reason": "carried_stage_differs",
         "stage": "pre_deploy",
         "part": null,
-        "record": "sha256:d55f603066ac97927ed8e2c7bbfbfb8fb4f3a09448b8ce49527fffb9d1fa6c33",
-        "reference": "sha256:ca5fdc6169b4bb5cd34c8277d124e102e9847b65dab29a60cb0de3870d101ccf",
+        "record": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277",
+        "reference": "sha256:df90f1f3ee43baa17cfd0f099e7123e061e541e1e097c3d3a96cda9d6fb5c75d",
         "affected": 1,
         "reference_counts": false,
-        "sentence": "Records sha256:d55f603066ac97927ed8e2c7bbfbfb8fb4f3a09448b8ce49527fffb9d1fa6c33 and sha256:ca5fdc6169b4bb5cd34c8277d124e102e9847b65dab29a60cb0de3870d101ccf hold the pre_deploy stage differently."
+        "sentence": "Records sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277 and sha256:df90f1f3ee43baa17cfd0f099e7123e061e541e1e097c3d3a96cda9d6fb5c75d hold the pre_deploy stage differently."
       }
-    ]
+    ],
+    "accepted_records_not_given": null,
+    "accepted_records_with_a_wrong_file": null,
+    "accepted_records_not_read": null
   }
 }

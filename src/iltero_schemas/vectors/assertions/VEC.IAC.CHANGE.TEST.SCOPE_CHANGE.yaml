@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: VEC.IAC.CHANGE.TEST.SCOPE_CHANGE
   version: "1.0.0"
-  title: A change target scoped by two selectors, with a when of its own
+  title: A production change to KMS keys or IAM roles, chosen by two resource selectors
 spec:
   change_type: iac_change
   stage: pre_deploy

@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from iltero_schemas.models.common.assertion import Stage
@@ -18,9 +19,24 @@ from iltero_schemas.verifier.unit_records import (
     unit_records_problems,
 )
 
-__all__ = ["STAGE_ORDER", "case_problems", "problems_of_case", "written_record"]
+__all__ = ["STAGE_ORDER", "case_problems", "earlier_record_variant", "problems_of_case", "written_record"]
 
+_START_OF_2027 = datetime(2027, 1, 1, tzinfo=UTC)
 STAGE_ORDER = ["plan", "pre_deploy", "post_deploy", "post_verify"]
+
+
+def earlier_record_variant(number: int) -> dict[str, Any]:
+    """The spec of the record of the image deploy sample written after its pre-deploy stage, observed ``number`` hours
+    after the start of 2027: a record of the same unit that differs from the others in nothing else."""
+    return {
+        "vector": "image/tracked_run_deploy_rolled_out.json",
+        "last_stage": "pre_deploy",
+        "set": {
+            "/stages/pre_deploy/observed_at": (_START_OF_2027 + timedelta(hours=number)).strftime(
+                "%Y-%m-%dT%H:00:00.000Z"
+            )
+        },
+    }
 
 
 def written_record(spec: Mapping[str, Any]) -> CAR:

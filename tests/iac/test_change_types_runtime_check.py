@@ -191,7 +191,9 @@ def test_the_deployed_resources_name_the_identities_documents_sorted_each_once()
     [(TRACKED, "server"), (LOCAL, "local")],
 )
 def test_a_verifier_gives_a_runtime_check_the_results_of_its_property_table(name: str, opened_by: str) -> None:
-    properties = vector_report("iac", {"record": {"vector": f"{name}.json"}}, verify_es256).properties
+    properties = vector_report(
+        "iac", {"every_accepted_record_required": False, "record": {"vector": f"{name}.json"}}, verify_es256
+    ).properties
     results = {key: (found.state, found.reason) for key, found in properties}
     not_in_activity = ("not_assessed", "not_in_activity")
     server = opened_by == "server"

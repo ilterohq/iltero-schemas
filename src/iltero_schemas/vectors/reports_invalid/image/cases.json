@@ -20,11 +20,252 @@
   },
   {
     "name": "records_of_the_unit_disagree_beside_a_run_statement_listing_the_record_as_refused",
-    "vector": "image/verification_report_tracked_run_deploy_disagreeing_with_a_record_its_run_statement_lists.json",
+    "vector": "image/verification_report_tracked_run_deploy_disagreeing_with_a_record_its_run_statement_counts.json",
     "set": {
       "/run_statement/listed_as": "refused"
     },
     "remove": [],
     "message": "a record whose trust level reason is records_of_the_unit_disagree was given no run statement, or one that verified, lists the record as accepted and has no problem"
+  },
+  {
+    "name": "unit_records_compared_record_that_counts_but_is_not_listed",
+    "vector": "image/verification_report_tracked_run_deploy_disagreeing_with_a_record_its_run_statement_counts.json",
+    "set": {
+      "/unit_records/compared/0/listed_by_the_run_statement": false
+    },
+    "remove": [],
+    "message": "a compared record counts at a stage only when the run statement lists it"
+  },
+  {
+    "name": "other_records_not_given_when_every_accepted_record_was_given",
+    "vector": "image/verification_report_tracked_run_deploy_with_every_accepted_record_of_its_unit_given.json",
+    "set": {
+      "/trust_level/level": "self_attested",
+      "/trust_level/reason": "other_records_not_given",
+      "/run_statement/settings": null
+    },
+    "remove": [],
+    "message": "a record whose trust level reason is other_records_not_given has an accepted record of its unit that was not given or not read"
+  },
+  {
+    "name": "other_records_not_given_for_a_record_read_with_no_run_statement",
+    "vector": "image/verification_report_local_run_deploy_requiring_every_accepted_record_with_no_run_statement.json",
+    "set": {
+      "/trust_level/reason": "other_records_not_given"
+    },
+    "remove": [],
+    "message": "a record whose trust level reason is other_record_wrong_file or other_records_not_given has a run statement that verified, lists the record as accepted and has no problem"
+  },
+  {
+    "name": "policy_enforced_with_an_accepted_record_of_the_unit_not_given",
+    "vector": "image/verification_report_tracked_run_deploy_with_an_accepted_record_of_its_unit_not_given.json",
+    "set": {
+      "/trust_level/level": "policy_enforced",
+      "/trust_level/reason": "run_statement"
+    },
+    "remove": [],
+    "message": "a record with an accepted record of its unit that was not given or not read is not policy_enforced, and its reason is a problem, runtime_files_not_given or other_records_not_given"
+  },
+  {
+    "name": "other_record_wrong_file_when_every_given_file_is_the_record_it_was_given_for",
+    "vector": "image/verification_report_tracked_run_deploy_with_every_accepted_record_of_its_unit_given.json",
+    "set": {
+      "/trust_level/level": "self_attested",
+      "/trust_level/reason": "other_record_wrong_file"
+    },
+    "remove": [],
+    "message": "a record whose trust level reason is other_record_wrong_file has an accepted record of its unit whose given file is not that record"
+  },
+  {
+    "name": "policy_enforced_with_a_wrong_file_given_for_an_accepted_record_of_the_unit",
+    "vector": "image/verification_report_tracked_run_deploy_with_a_wrong_file_given_for_an_accepted_record.json",
+    "set": {
+      "/trust_level/level": "policy_enforced",
+      "/trust_level/reason": "run_statement"
+    },
+    "remove": [],
+    "message": "an accepted record of a unit whose given file is not that record gives a trust level whose reason says a problem was found"
+  },
+  {
+    "name": "records_not_given_known_without_the_records_with_a_wrong_file",
+    "vector": "image/verification_report_tracked_run_deploy_with_an_accepted_record_of_its_unit_not_given.json",
+    "set": {
+      "/unit_records/accepted_records_with_a_wrong_file": null
+    },
+    "remove": [],
+    "message": "the records not given, the records with a wrong file and the records not read are known together or not at all"
+  },
+  {
+    "name": "records_not_given_listed_against_the_order_of_the_stages",
+    "vector": "image/verification_report_tracked_run_deploy_with_no_other_accepted_record_of_its_unit_given.json",
+    "set": {
+      "/unit_records/accepted_records_not_given": [
+        {
+          "stage": "post_deploy",
+          "digest": "sha256:11366e34e8f61fb88d5365c3e462899b26b9da0240c43494815c8614d00bd377"
+        },
+        {
+          "stage": "pre_deploy",
+          "digest": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "records accepted for a unit are listed by stage in the order of the lifecycle, then digest"
+  },
+  {
+    "name": "record_not_given_that_is_also_given_with_a_wrong_file",
+    "vector": "image/verification_report_tracked_run_deploy_with_an_accepted_record_of_its_unit_not_given.json",
+    "set": {
+      "/unit_records/accepted_records_with_a_wrong_file": [
+        {
+          "stage": "post_deploy",
+          "digest": "sha256:11366e34e8f61fb88d5365c3e462899b26b9da0240c43494815c8614d00bd377"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a record accepted for a unit is compared, not given, given wrongly or not read, never two of them"
+  },
+  {
+    "name": "record_not_given_that_is_the_record_under_verification",
+    "vector": "image/verification_report_tracked_run_deploy_with_an_accepted_record_of_its_unit_not_given.json",
+    "set": {
+      "/unit_records/accepted_records_not_given": [
+        {
+          "stage": "post_verify",
+          "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a record accepted for a unit is compared, not given, given wrongly or not read, never two of them"
+  },
+  {
+    "name": "unit_records_that_compare_no_record",
+    "vector": "image/verification_report_tracked_run_deploy_with_every_accepted_record_of_its_unit_given.json",
+    "set": {
+      "/unit_records/compared": []
+    },
+    "remove": [],
+    "message": "List should have at least 1 item"
+  },
+  {
+    "name": "records_of_a_unit_accepted_known_for_a_record_read_with_no_run_statement",
+    "vector": "image/verification_report_local_run_deploy_requiring_every_accepted_record_with_no_run_statement.json",
+    "set": {
+      "/unit_records": {
+        "compared": [
+          {
+            "digest": "sha256:995e523d1602db814447c35cbbdefdda5d31f7d458c0f95dee830a2d0569249a",
+            "under_verification": false,
+            "listed_by_the_run_statement": true,
+            "counts_at_a_stage": true
+          },
+          {
+            "digest": "sha256:e5f776fab7fe4598a077e0aa4ff35996f571e437872f1b00039896dbd33e4c8e",
+            "under_verification": false,
+            "listed_by_the_run_statement": true,
+            "counts_at_a_stage": true
+          },
+          {
+            "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277",
+            "under_verification": true,
+            "listed_by_the_run_statement": true,
+            "counts_at_a_stage": true
+          }
+        ],
+        "disagreements": [],
+        "accepted_records_not_given": [],
+        "accepted_records_with_a_wrong_file": [],
+        "accepted_records_not_read": []
+      }
+    },
+    "remove": [],
+    "message": "the records of a unit that were not given, given wrongly or not read are known only when a run statement verified"
+  },
+  {
+    "name": "other_records_not_given_beside_a_run_statement_that_lists_the_record_as_refused",
+    "vector": "image/verification_report_tracked_run_deploy_with_an_accepted_record_of_its_unit_not_given.json",
+    "set": {
+      "/run_statement/listed_as": "refused"
+    },
+    "remove": [],
+    "message": "a record whose trust level reason is other_record_wrong_file or other_records_not_given has a run statement that verified, lists the record as accepted and has no problem"
+  },
+  {
+    "name": "records_that_disagree_beside_a_wrong_file_given_for_another_accepted_record",
+    "vector": "image/verification_report_tracked_run_deploy_disagreeing_and_missing_an_accepted_record.json",
+    "set": {
+      "/trust_level/reason": "other_record_wrong_file",
+      "/unit_records/accepted_records_with_a_wrong_file": [
+        {
+          "stage": "pre_deploy",
+          "digest": "sha256:ed0d1d2eb7a07c15ec19e73ca061447f05ba6b3ecd1c398b7f2a62bfacfd9847"
+        },
+        {
+          "stage": "post_deploy",
+          "digest": "sha256:48d21cc3fbcfd9d5ddf771789c87e89c506c18b5482e05df3481746a6c0bf7e5"
+        }
+      ],
+      "/unit_records/accepted_records_not_given": []
+    },
+    "remove": [],
+    "message": "records of a unit that disagree give a trust level whose reason says so"
+  },
+  {
+    "name": "unit_records_that_compare_no_other_record_and_know_no_accepted_record",
+    "vector": "image/verification_report_tracked_run_deploy_with_no_other_accepted_record_of_its_unit_given.json",
+    "set": {
+      "/unit_records/accepted_records_not_given": null,
+      "/unit_records/accepted_records_with_a_wrong_file": null,
+      "/unit_records/accepted_records_not_read": null
+    },
+    "remove": [],
+    "message": "a record compared with no other record is reported only when the records accepted are known"
+  },
+  {
+    "name": "records_not_read_known_without_the_records_not_given",
+    "vector": "image/verification_report_tracked_run_deploy_with_more_accepted_records_of_its_unit_than_a_verifier_reads.json",
+    "set": {
+      "/unit_records/accepted_records_not_given": null
+    },
+    "remove": [],
+    "message": "the records not given, the records with a wrong file and the records not read are known together or not at all"
+  },
+  {
+    "name": "record_not_read_that_is_also_compared",
+    "vector": "image/verification_report_tracked_run_deploy_with_more_accepted_records_of_its_unit_than_a_verifier_reads.json",
+    "set": {
+      "/unit_records/accepted_records_not_read": [
+        {
+          "stage": "pre_deploy",
+          "digest": "sha256:0592219a43708fe0c9a43558d953a5f10d94702202e9584af605b2188578a306"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "a record accepted for a unit is compared, not given, given wrongly or not read, never two of them"
+  },
+  {
+    "name": "policy_enforced_with_accepted_records_of_the_unit_not_read",
+    "vector": "image/verification_report_tracked_run_deploy_with_more_accepted_records_of_its_unit_than_a_verifier_reads.json",
+    "set": {
+      "/trust_level/level": "policy_enforced",
+      "/trust_level/reason": "run_statement"
+    },
+    "remove": [],
+    "message": "a record with an accepted record of its unit that was not given or not read is not policy_enforced, and its reason is a problem, runtime_files_not_given or other_records_not_given"
+  },
+  {
+    "name": "other_records_not_given_when_no_accepted_record_was_left_unread_or_not_given",
+    "vector": "image/verification_report_tracked_run_deploy_with_every_accepted_record_of_its_unit_given.json",
+    "set": {
+      "/trust_level/level": "self_attested",
+      "/trust_level/reason": "other_records_not_given",
+      "/run_statement/settings": null
+    },
+    "remove": [],
+    "message": "a record whose trust level reason is other_records_not_given has an accepted record of its unit that was not given or not read"
   }
 ]

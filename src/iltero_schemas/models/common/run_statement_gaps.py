@@ -14,6 +14,7 @@ from pydantic import Field, model_validator
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.bundle import MAX_BUNDLE_ASSERTIONS
 from iltero_schemas.models.common.car import MAX_EVIDENCE_REFS
+from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY, ActivityName
 from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.fields import (
     MOST_STAGES_OF_AN_ACTIVITY,
@@ -25,6 +26,10 @@ from iltero_schemas.models.common.fields import (
     RunStage,
     Timestamp,
     UnitName,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    SCANNER_RESULTS_REFUSAL_STAGE,
+    SCANNER_RESULTS_REFUSALS,
 )
 from iltero_schemas.models.common.units_file import MAX_UNITS
 
@@ -45,6 +50,7 @@ __all__ = [
     "UploadBudgetExceeded",
     "check_gaps",
     "check_not_checked_is_not_refused_without_units",
+    "check_scanner_results_refusals",
     "in_lifecycle_order",
 ]
 
@@ -401,3 +407,25 @@ def check_not_checked_is_not_refused_without_units(gaps: Gaps) -> None:
         units = units_refused.get((entry.digest, entry.stage), set())
         if (entry.unit is None and units) or None in units:
             raise ValueError(NOT_CHECKED_IS_NOT_REFUSED)
+
+
+def check_scanner_results_refusals(activity: ActivityName, gaps: Gaps) -> None:
+    """Raise ``ValueError`` unless ``gaps`` list a record as refused for a reason of ``SCANNER_RESULTS_REFUSALS`` only
+    in a run of an ``iac_change`` activity, at the stage whose kept files the server checks, and list no upload as
+    refused for one: the server re-checks the kept files of that activity's records only, and never reads a refused
+    upload as a record."""
+    if any(refused.reason in SCANNER_RESULTS_REFUSALS for refused in gaps.refused_uploads):
+        raise ValueError("an upload the server refused before reading it is never refused for its scanner results")
+    for refused in gaps.refused_records:
+        if refused.reason not in SCANNER_RESULTS_REFUSALS:
+            continue
+        if activity != IAC_CHANGE_ACTIVITY:
+            raise ValueError(
+                f"a record of an {activity} run is never refused for its scanner results: only the kept files of a "
+                "record of an iac_change run are checked again"
+            )
+        if refused.stage != SCANNER_RESULTS_REFUSAL_STAGE:
+            raise ValueError(
+                f"a record is refused for its scanner results at the {SCANNER_RESULTS_REFUSAL_STAGE} stage only: "
+                "the server checks the kept files of that stage"
+            )

@@ -23,6 +23,10 @@ detected. The git host's setting that the most recent push needs another person'
 The account that merged is not recorded: it adds no content, and a merge that changed files after the approval is
 ``changed_after_approval``.
 
+The list holds the writers of the commits the review counted, not every author of the change: co-authors credited in a
+commit message's trailers are not listed, and commits before the review starting point are not covered. A retry or a
+promotion of one commit can count no commit at all.
+
 The list is the server's word for its completeness; a verifier checks its shape. Where the server did not judge every
 commit it counted, it holds the unknown marker in place of the list, never a partial list.
 """
@@ -63,7 +67,8 @@ WriterRole = Literal[
 NotNamedOutcome = Literal["no_account", "deleted_account", "account_of_another_kind"]
 OUTCOMES_NAMING_NO_ACCOUNT: Final[frozenset[str]] = frozenset(get_args(NotNamedOutcome))
 # The roles in which a writer who is not linked to a known, live account stops an approval counting: the merge commit's
-# own author and committer add no content beyond the approved final head.
+# own author and committer add no content beyond the approved final head. The same roles define who is an author of a
+# change when an approval says its approver is not one (``models.common.approval_authorship``).
 ROLES_OF_THE_PULL_REQUESTS_COMMITS: Final[frozenset[str]] = frozenset(
     {"pull_request_author", "commit_author", "commit_committer"}
 )

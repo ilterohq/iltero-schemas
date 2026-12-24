@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED
   version: "1.0.0"
-  title: RDS storage encryption enabled
+  title: An RDS instance has storage encryption turned on
   remediation: Set storage_encrypted to true.
 spec:
   change_type: iac_change

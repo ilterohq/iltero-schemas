@@ -103,6 +103,7 @@ KEPT = {
     "RefusedAttestation.attestation_digest",
     "ReportedRecord.digest",
     "ComparedRecord.digest",
+    "UnitRecordRef.digest",
     "UnitRecordDisagreement.record",
     "UnitRecordDisagreement.reference",
     "ScannerCheckMappingUsed.digest",

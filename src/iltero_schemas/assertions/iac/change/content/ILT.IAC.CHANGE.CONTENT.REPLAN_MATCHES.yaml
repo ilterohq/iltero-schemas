@@ -1,0 +1,25 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES
+  version: "1.0.0"
+  title: >-
+    The new plan the apply job reports has the same resource actions as the checked plan, though values are not
+    compared
+  description: >-
+    This applies when the apply job runs in its own job, separate from the plan. It passes when the re-plan the apply
+    job's pipeline reports differs from the checked plan in no resource it acts on, and in no resource's actions,
+    imports or moves. It does not compare attribute values, and it does not show that the re-plan was made in the
+    apply job or from the current state.
+  remediation: Plan the change again in a new run, review the new plan, and approve its apply job.
+spec:
+  change_type: iac_change
+  stage: pre_deploy
+  target:
+    kind: change
+  when:
+    path: apply_job_details.flow
+    not_equal: plan_and_apply_in_one_job
+  assert:
+    path: replan_check.differences_count
+    equal: 0

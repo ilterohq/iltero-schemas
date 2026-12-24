@@ -13,7 +13,8 @@ from iltero_schemas.models.common.fields import nanoseconds_between
 from iltero_schemas.models.iac.applied_identities import AppliedIdentities
 
 if TYPE_CHECKING:
-    from iltero_schemas.models.common.run_statement import RunSettings, UnitStatement
+    from iltero_schemas.models.common.run_settings import RunSettings
+    from iltero_schemas.models.common.run_statement import UnitStatement
 
 __all__ = ["check_runtime_statement", "check_unresolved_resources_digest"]
 

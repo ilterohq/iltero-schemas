@@ -67,7 +67,7 @@ def test_an_assertion_a_stage_excluded_is_one_the_signed_manifest_of_its_kept_bu
     by_name = {case["name"]: case for case in CASES}
     assert problems_of(by_name["record_whose_excluded_assertions_its_signed_manifest_lists"]) == []
     (not_listed,) = problems_of(by_name["excluded_assertion_its_signed_manifest_does_not_list"])
-    assert not_listed == ["stages.plan.excluded_assertions.25.id", EXCLUDED_NOT_IN_THE_MANIFEST]
+    assert not_listed == ["stages.plan.excluded_assertions.27.id", EXCLUDED_NOT_IN_THE_MANIFEST]
     other = problems_of(
         by_name["excluded_assertion_naming_another_version_and_document_digest_than_its_signed_manifest"]
     )

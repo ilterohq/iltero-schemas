@@ -1,13 +1,18 @@
 """Reading the archive of an audit package as a stream, checking each file against the signed statement.
 
 An audit package is one gzip stream holding a POSIX ustar archive whose records are 20 blocks (10,240 bytes). Its first
-file is the statement (``STATEMENT_FILE_NAME``); every other file is one the statement lists, in any order.
-``read_audit_package`` reads the archive in order and never seeks, and holds no whole file in memory but the statement:
+file is the statement (``STATEMENT_FILE_NAME``, or ``UNSIGNED_STATEMENT_FILE_NAME`` for an unsigned package); every
+other file is one the statement lists, in any order. ``read_audit_package`` reads a signed package and
+``read_unsigned_audit_package`` an unsigned one; each refuses an archive whose first file is the other kind's
+statement, at that file's header and before any byte of it is read (``package_not_signed``, ``package_is_signed``).
+Either reads the archive in order, never seeks, and holds no whole file in memory but the statement:
 
 1. the gzip stream is read a piece at a time, and the archive is refused once it is larger than
    ``MAX_AUDIT_PACKAGE_COMPRESSED_BYTES`` or unpacks to more than ``MAX_AUDIT_PACKAGE_ARCHIVE_BYTES``;
-2. the first file must be the statement, no larger than ``MAX_AUDIT_PACKAGE_STATEMENT_BYTES``; it is verified with
-   ``verify_audit_package_statement`` before any other file is given;
+2. the first file must be the statement, no larger than ``MAX_AUDIT_PACKAGE_STATEMENT_BYTES`` (an unsigned statement, no
+   larger than ``MAX_UNSIGNED_AUDIT_PACKAGE_PAYLOAD_BYTES``); a signed statement is verified with
+   ``verify_audit_package_statement``, and an unsigned one is read with ``read_unsigned_audit_package_statement``,
+   before any other file is given;
 3. each next file is refused at its header, before any of its bytes are given, unless it is a plain file the statement
    lists, not read before, whose header size is the listed size;
 4. while a file's bytes are given they are hashed, and a digest other than the listed one is refused when the file
@@ -36,10 +41,14 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Callable, Collection, Iterator, Mapping
 from dataclasses import dataclass
-from typing import BinaryIO, Final, Generic
+from typing import BinaryIO, Final
 
-from iltero_schemas.audit_package.envelope import MAX_AUDIT_PACKAGE_STATEMENT_BYTES
-from iltero_schemas.audit_package.layout import STATEMENT_FILE_NAME
+from iltero_schemas.audit_package.envelope import (
+    MAX_AUDIT_PACKAGE_STATEMENT_BYTES,
+    MAX_UNSIGNED_AUDIT_PACKAGE_PAYLOAD_BYTES,
+)
+from iltero_schemas.audit_package.layout import STATEMENT_FILE_NAME, UNSIGNED_STATEMENT_FILE_NAME
+from iltero_schemas.audit_package.read_package import ReadAuditPackage
 from iltero_schemas.audit_package.reasons import (
     DATA_AFTER_THE_END,
     FILE_DIGEST_DIFFERS,
@@ -47,12 +56,15 @@ from iltero_schemas.audit_package.reasons import (
     FILE_SIZE_DIFFERS,
     FIRST_FILE_NOT_THE_STATEMENT,
     LISTED_FILE_MISSING,
+    PACKAGE_IS_SIGNED,
+    PACKAGE_NOT_SIGNED,
     PADDING_NOT_ZERO,
     PATH_TWICE,
     STATEMENT_FILE_TOO_LARGE,
     AuditPackageError,
 )
 from iltero_schemas.audit_package.unpacking import OUTPUT_CHUNK_BYTES, UnpackedStream
+from iltero_schemas.audit_package.unsigned import read_unsigned_audit_package_statement
 from iltero_schemas.audit_package.ustar import (
     BLOCK_BYTES,
     END_BLOCKS,
@@ -62,7 +74,7 @@ from iltero_schemas.audit_package.ustar import (
     is_zero_block,
     parse_header,
 )
-from iltero_schemas.audit_package.verify import Key, VerifiedAuditPackageStatement, verify_audit_package_statement
+from iltero_schemas.audit_package.verify import Key, verify_audit_package_statement
 from iltero_schemas.models.common.audit_package import (
     MAX_AUDIT_PACKAGE_FILES,
     MAX_AUDIT_PACKAGE_UNPACKED_BYTES,
@@ -85,6 +97,7 @@ __all__ = [
     "STORED_BLOCK_BYTES",
     "STORED_BLOCK_OVERHEAD_BYTES",
     "read_audit_package",
+    "read_unsigned_audit_package",
 ]
 
 
@@ -178,11 +191,11 @@ class ArchiveFile:
     chunks: ArchiveChunks
 
 
-def _missing(seen: Collection[str], verified: VerifiedAuditPackageStatement[Key]) -> list[MissingFile]:
+def _missing(seen: Collection[str], package: ReadAuditPackage) -> list[MissingFile]:
     """Each file the statement lists that is not in ``seen``, in the statement's order."""
     return [
         MissingFile(file.name, file.prefixed_digest, file.size)
-        for file in verified.statement.subject
+        for file in package.statement.subject
         if file.name not in seen
     ]
 
@@ -202,14 +215,15 @@ class ArchiveFiles:
         return next(self._files)
 
 
-class AuditPackageArchive(Generic[Key]):
-    """An audit package's archive whose statement is verified, read through ``files()``. Only ``read_audit_package``
-    builds one."""
+class AuditPackageArchive:
+    """An audit package's archive whose statement is read, read through ``files()``. Only ``read_audit_package`` and
+    ``read_unsigned_audit_package`` build one: ``package`` is signed only when the first verified the statement's
+    signature."""
 
-    def __init__(self, source: UnpackedStream, verified: VerifiedAuditPackageStatement[Key]) -> None:
-        self.verified_statement = verified
+    def __init__(self, source: UnpackedStream, package: ReadAuditPackage) -> None:
+        self.package = package
         self._source = source
-        self._listing: Mapping[str, PackageFile] = {file.name: file for file in verified.statement.subject}
+        self._listing: Mapping[str, PackageFile] = {file.name: file for file in package.statement.subject}
         self._seen: set[str] = set()
         self._started = False
         self._finished = False
@@ -296,7 +310,7 @@ class AuditPackageArchive(Generic[Key]):
         if not is_zero_block(self._source.read(BLOCK_BYTES)):
             raise AuditPackageError(DATA_AFTER_THE_END, "the archive holds data after its end")
         self._source.check_only_zeros_remain()
-        missing = _missing(self._seen, self.verified_statement)
+        missing = _missing(self._seen, self.package)
         if missing:
             raise ArchiveIncompleteError(missing)
         self._finished = True
@@ -309,19 +323,23 @@ def _read_padding(source: UnpackedStream, size: int) -> None:
         raise AuditPackageError(PADDING_NOT_ZERO, "the archive holds data between a file and the next header")
 
 
-def _read_statement(source: UnpackedStream) -> bytes:
-    """The archive's first file, which must be the statement, read whole."""
+def _read_statement(
+    source: UnpackedStream, *, name: str, other: str, other_refusal: tuple[str, str], cap: int
+) -> bytes:
+    """The archive's first file, which must be the statement called ``name``, read whole. A first file called ``other``,
+    the other kind's statement, is refused with ``other_refusal`` (its reason and sentence) at its header."""
     block = source.read(BLOCK_BYTES)
     header = None if is_zero_block(block) else parse_header(block)
-    if header is None or header.name != STATEMENT_FILE_NAME:
+    if header is not None and header.name == other:
+        raise AuditPackageError(*other_refusal)
+    if header is None or header.name != name:
         raise AuditPackageError(
             FIRST_FILE_NOT_THE_STATEMENT, "the archive's first file is not the audit package's statement"
         )
-    if header.size > MAX_AUDIT_PACKAGE_STATEMENT_BYTES:
+    if header.size > cap:
         raise AuditPackageError(
             STATEMENT_FILE_TOO_LARGE,
-            f"the archive's first file is larger than the {MAX_AUDIT_PACKAGE_STATEMENT_BYTES} bytes "
-            "an audit package's statement can be",
+            f"the archive's first file is larger than the {cap} bytes an audit package's statement can be",
         )
     parts: list[bytes] = []
     remaining = header.size
@@ -333,15 +351,51 @@ def _read_statement(source: UnpackedStream) -> bytes:
     return b"".join(parts)
 
 
+_NOT_SIGNED_REFUSAL: Final = (
+    PACKAGE_NOT_SIGNED,
+    "the archive is an unsigned audit package, not a signed one: read it as an unsigned audit package to use it",
+)
+_IS_SIGNED_REFUSAL: Final = (
+    PACKAGE_IS_SIGNED,
+    "the archive is a signed audit package: verify it as a signed audit package, not as an unsigned one",
+)
+
+
 def read_audit_package(
     stream: BinaryIO, keys: Mapping[str, Key], signature_check: SignatureCheck
-) -> AuditPackageArchive[Key]:
-    """Open the audit package archive in ``stream``: read its gzip stream, read its first file, which must be the
-    statement, and verify it against the trust set ``keys`` with ``signature_check``
+) -> AuditPackageArchive:
+    """Open the signed audit package archive in ``stream``: read its gzip stream, read its first file, which must be
+    the statement, and verify it against the trust set ``keys`` with ``signature_check``
     (``verify_audit_package_statement``). Read the other files with ``files()`` (see the module's description for when
     the archive is accepted).
 
-    Raises ``AuditPackageError`` for the first rule the archive's start breaks."""
+    Raises ``AuditPackageError`` for the first rule the archive's start breaks; an archive of an unsigned package is
+    refused with ``package_not_signed`` at its first file's header."""
     source = UnpackedStream(stream, MAX_AUDIT_PACKAGE_ARCHIVE_BYTES, MAX_AUDIT_PACKAGE_COMPRESSED_BYTES)
-    verified = verify_audit_package_statement(_read_statement(source), keys, signature_check)
-    return AuditPackageArchive(source, verified)
+    first = _read_statement(
+        source,
+        name=STATEMENT_FILE_NAME,
+        other=UNSIGNED_STATEMENT_FILE_NAME,
+        other_refusal=_NOT_SIGNED_REFUSAL,
+        cap=MAX_AUDIT_PACKAGE_STATEMENT_BYTES,
+    )
+    verified = verify_audit_package_statement(first, keys, signature_check)
+    return AuditPackageArchive(source, ReadAuditPackage(verified))
+
+
+def read_unsigned_audit_package(stream: BinaryIO) -> AuditPackageArchive:
+    """Open the unsigned audit package archive in ``stream``: read its gzip stream, read its first file, which must be
+    the unsigned statement, and read it (``read_unsigned_audit_package_statement``). No signature is checked, because
+    none exists; the archive's files are checked against the statement as for a signed package.
+
+    Raises ``AuditPackageError`` for the first rule the archive's start breaks; an archive of a signed package is
+    refused with ``package_is_signed`` at its first file's header."""
+    source = UnpackedStream(stream, MAX_AUDIT_PACKAGE_ARCHIVE_BYTES, MAX_AUDIT_PACKAGE_COMPRESSED_BYTES)
+    first = _read_statement(
+        source,
+        name=UNSIGNED_STATEMENT_FILE_NAME,
+        other=STATEMENT_FILE_NAME,
+        other_refusal=_IS_SIGNED_REFUSAL,
+        cap=MAX_UNSIGNED_AUDIT_PACKAGE_PAYLOAD_BYTES,
+    )
+    return AuditPackageArchive(source, ReadAuditPackage(read_unsigned_audit_package_statement(first)))

@@ -15,8 +15,10 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, Field, model_validator
 
+from iltero_schemas.models.common.accepted_record import ScannerResultsCounted
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import RUN_STAGES, Digest, ReasonCode, RunStage, Timestamp, plain_text
+from iltero_schemas.models.common.kept_file_storage import KeptFileStorage, KeptFileStorageSetting
 from iltero_schemas.models.common.replacement import KeyId
 from iltero_schemas.models.common.run_end import (
     LatestAttemptAsRead,
@@ -24,12 +26,12 @@ from iltero_schemas.models.common.run_end import (
     RunEndingReason,
     check_ending_and_reading,
 )
+from iltero_schemas.models.common.run_settings import RunSettings
+from iltero_schemas.models.common.run_settings_values import ExceptionsApprovedByTheRunStarter
 from iltero_schemas.models.common.run_statement import (
     ACCEPTED_LISTINGS,
     CI_JOB_OF_THE_EVALUATION_INPUTS,
-    ExceptionsApprovedByTheRunStarter,
     RecordListing,
-    RunSettings,
     RunStatementReissueReason,
 )
 from iltero_schemas.models.common.run_statement_gaps import UploadBudgetExceeded
@@ -49,6 +51,7 @@ from iltero_schemas.statement.reasons import (
     RECORD_NOTES,
     RECORD_REFUSED_BY_THE_SERVER,
     RUN_STATEMENT_DOES_NOT_HOLD,
+    SCANNER_RESULTS_REFUSALS,
 )
 from iltero_schemas.trust.operator import MAX_OPERATOR_NAME_LENGTH, ListedIn
 
@@ -57,6 +60,8 @@ __all__ = [
     "COMPARED_PART_NAMES",
     "ComparedPartName",
     "NO_STATEMENT_REASONS",
+    "OTHER_RECORDS_NOT_GIVEN",
+    "OTHER_RECORD_WRONG_FILE",
     "OperatorName",
     "PartNotCompared",
     "RECORDS_OF_THE_UNIT_DISAGREE",
@@ -76,6 +81,8 @@ __all__ = [
 
 TrustLevel = Literal["policy_enforced", "self_attested"]
 RECORDS_OF_THE_UNIT_DISAGREE = "records_of_the_unit_disagree"
+OTHER_RECORD_WRONG_FILE = "other_record_wrong_file"
+OTHER_RECORDS_NOT_GIVEN = "other_records_not_given"
 # The trust level a verifier assigns a record, each with its reason. run_statement: a run statement that verified lists
 # the record as one the server accepted (the record that counts, or an earlier copy, for the stages it holds), and the
 # record differs from it in nothing. run_opened_locally: the tool opened the run, so no server signs for it.
@@ -92,12 +99,21 @@ RECORDS_OF_THE_UNIT_DISAGREE = "records_of_the_unit_disagree"
 # not_checked_by_the_server or run_statement_does_not_hold).
 # records_of_the_unit_disagree: the record disagrees with another record of its unit and run the verifier was given
 # (``unit_records`` lists where; ``UnitRecordsFinding.fails_the_record`` decides). When a run statement verified, only a
-# disagreement with a record the statement lists as accepted counts; with none, any disagreement the record is part of
-# counts. Any other disagreement stays a finding of the report. A reason that already
+# disagreement between two records that each count at a stage of the unit fails the record, and so does a fixed part
+# that differs between two records the statement accepted; with none, any disagreement the record is part of fails it.
+# Any other disagreement stays a finding of the report. A reason that already
 # says the record itself does not hold wins: integrity_failed, then the run statement's own refused_by_server,
 # not_checked_by_the_server and run_statement_does_not_hold. Otherwise this reason replaces run_statement,
 # run_opened_locally, no_statement_given and runtime_files_not_given: a disagreement that was found is a problem the
 # report states, which a file not given only leaves undecided.
+# other_record_wrong_file: the verifier was required to compare every record the run statement lists as accepted
+# for the unit, and for one of them it was given a file that is not that record (``unit_records`` names the records).
+# It is a problem like a disagreement and wins over the same reasons, but not over a reason that already says the
+# record itself does not hold or a disagreement.
+# other_records_not_given: the verifier was required to compare every accepted record, the run statement accepts the
+# record, nothing fails it, and some accepted record of the unit was not given or was left unread (``unit_records``
+# names them), so the record is not policy_enforced. It comes after runtime_files_not_given; the lists of records not
+# given and not read are filled whatever reason comes first.
 TRUST_LEVEL_RESULTS: frozenset[tuple[TrustLevel, str]] = frozenset(
     {
         ("policy_enforced", "run_statement"),
@@ -109,6 +125,8 @@ TRUST_LEVEL_RESULTS: frozenset[tuple[TrustLevel, str]] = frozenset(
         ("self_attested", "integrity_failed"),
         ("self_attested", "runtime_files_not_given"),
         ("self_attested", RECORDS_OF_THE_UNIT_DISAGREE),
+        ("self_attested", OTHER_RECORD_WRONG_FILE),
+        ("self_attested", OTHER_RECORDS_NOT_GIVEN),
     }
 )
 # Long enough for a sentence about what a comparison found.
@@ -177,12 +195,14 @@ class ReportedRunEnd(StrictModel):
     accepted record answered, how many expected stages accepted no record, how many documents its stages were to send
     beside their records the server never accepted, how many records it received and could not check, and the upload
     that exceeded the run's upload budget (its stage, unit, when the server received it and the digest of the bytes
-    received; null when no upload did). The server refused that upload and every later upload of the run, and
-    listed none of them. ``latest_attempt_as_read`` is the server's reading of the CI run's latest attempt, copied
-    from the statement; null for a run that ended without one.
-    ``exceptions_approved_by_the_run_starter`` is the run's setting for an exception approved by the person who started
-    the run, as
-    the settings the run statement signs give it; null for a run whose activity applies no served exception."""
+    received; null when no upload did). The server refused that upload and every later upload of the run, and listed
+    none of them. ``latest_attempt_as_read`` is the server's reading of the CI run's latest attempt, copied from the
+    statement; null for a run that ended without one. ``exceptions_approved_by_the_run_starter`` is the run's setting
+    for an exception approved by the person who started the run, as the settings the run statement signs give it; null
+    for a run whose activity applies no served exception. ``kept_file_storage`` is the state of the storage of the run's
+    kept files when the run opened, with its problem when it was not attested and the server's latest check of it, as
+    the statement signs it. ``when_kept_file_storage_is_not_attested`` is the run's setting for a storage that is not
+    attested or when no storage is connected, with where it came from."""
 
     ending: RunEnding
     """How the run ended: ``closed`` or ``abandoned``."""
@@ -210,6 +230,14 @@ class ReportedRunEnd(StrictModel):
     exceptions_approved_by_the_run_starter: ExceptionsApprovedByTheRunStarter | None
     """What the run's settings say the server does with a served exception approved by the person who started the
     run: ``recorded`` or ``refused``; null for a run whose activity applies no served exception."""
+    kept_file_storage: KeptFileStorage
+    """The state of the storage of the run's kept files when the run opened: ``attested``, ``not_attested`` with its
+    problem, or ``no_storage``. When it is not ``attested``, nothing shows that the storage for the run's kept
+    files keeps files where they cannot be deleted before the retention period ends; a copy of a kept file can still be
+    checked against the digest its record names."""
+    when_kept_file_storage_is_not_attested: KeptFileStorageSetting
+    """What the run's settings say to do when the storage is not attested or no storage is connected, and where that
+    came from; a run that opened under ``run_refused`` has an attested storage."""
 
     @model_validator(mode="after")
     def _ending_agrees_with_its_reason_and_reading(self) -> ReportedRunEnd:
@@ -282,6 +310,10 @@ class RunStatementFindings(StrictModel):
     listed_as: RecordListing | None
     """How the statement lists the record, such as ``subject``, ``refused`` or ``not_listed``; null when the statement
     did not verify."""
+    scanner_results_counted: ScannerResultsCounted | None
+    """What the statement says of the server's counting of the record's scanner results (``counted``,
+    ``no_scanner_results`` or ``not_counted_for_this_activity``), copied from the statement's entry for the record; null
+    when the statement did not verify or has no entry for the record."""
     run: ReportedRunEnd | None
     """How the run ended, as the statement says; null when the statement did not verify or is the statement of
     another run."""
@@ -308,6 +340,10 @@ class RunStatementFindings(StrictModel):
             raise ValueError(
                 "a run statement that verified names its digest, how it lists the record and, unless it is the "
                 "statement of another run, how the run ended"
+            )
+        if self.scanner_results_counted is not None and not verified:
+            raise ValueError(
+                "a run statement's findings say how the server counted scanner results only when it verified"
             )
         if self.replaces is not None and not verified:
             raise ValueError("a run statement's findings name what it replaces only when it verified")
@@ -337,6 +373,7 @@ WITH_A_PROBLEM_REASONS = frozenset(
         "not_checked_by_the_server",
         "integrity_failed",
         RECORDS_OF_THE_UNIT_DISAGREE,
+        OTHER_RECORD_WRONG_FILE,
     }
 )
 
@@ -346,17 +383,15 @@ def trust_level_problem(
     root: StatementTrustRoot | None,
     found: RunStatementFindings | None,
     results: Mapping[str, Result],
-    unit_disagrees: bool,
 ) -> str | None:
-    """Why the trust level, the trust root, the run statement's findings, the property ``results`` and whether the
-    records of the unit disagree (``unit_records`` lists a disagreement) of one report conflict, or None when they
-    agree."""
+    """Why the trust level, the trust root, the run statement's findings and the property ``results`` of one report
+    conflict, or None when they agree. What the report says of the other records of the unit is checked apart
+    (``report_trust_unit_records``)."""
     integrity = results["integrity"]
     reason = level.reason
     verified = found is not None and found.digest is not None
     problems = found is not None and bool(found.problems)
     policy_enforced = level.level == "policy_enforced"
-    disagree = reason == RECORDS_OF_THE_UNIT_DISAGREE
     accepted_without_problem = verified and found is not None and found.listed_as in ACCEPTED_LISTINGS and not problems
     signed = [
         name for name, result in results.items() if result[0] == "verified" and result != BUNDLE_SIGNATURE_CHECKED
@@ -368,21 +403,8 @@ def trust_level_problem(
             f"a record whose trust level reason is {reason} was given no run statement",
         ),
         (
-            not problems or reason in WITH_A_PROBLEM_REASONS - {RECORDS_OF_THE_UNIT_DISAGREE},
+            not problems or reason in WITH_A_PROBLEM_REASONS - {RECORDS_OF_THE_UNIT_DISAGREE, OTHER_RECORD_WRONG_FILE},
             "a run statement with a problem gives a trust level whose reason says so",
-        ),
-        (
-            not unit_disagrees or reason in WITH_A_PROBLEM_REASONS,
-            "records of a unit that disagree give a trust level whose reason says so",
-        ),
-        (
-            not disagree or unit_disagrees,
-            "a record whose trust level reason is records_of_the_unit_disagree has records of its unit that disagree",
-        ),
-        (
-            not disagree or found is None or accepted_without_problem,
-            "a record whose trust level reason is records_of_the_unit_disagree was given no run statement, or one that "
-            "verified, lists the record as accepted and has no problem",
         ),
         (
             reason != "run_statement_does_not_hold" or problems,
@@ -419,10 +441,11 @@ def trust_level_problem(
                 "not_checked_by_the_server",
                 "run_statement_does_not_hold",
                 RECORDS_OF_THE_UNIT_DISAGREE,
+                OTHER_RECORD_WRONG_FILE,
             ),
             "a record's integrity could not be decided for want of its files only when its trust level reason is "
-            "runtime_files_not_given, records_of_the_unit_disagree, or the run statement's own: refused_by_server, "
-            "not_checked_by_the_server or run_statement_does_not_hold",
+            "runtime_files_not_given, records_of_the_unit_disagree, other_record_wrong_file, or the run "
+            "statement's own: refused_by_server, not_checked_by_the_server or run_statement_does_not_hold",
         ),
         (
             reason != "runtime_files_not_given" or integrity == RUNTIME_FILES_NOT_GIVEN,
@@ -445,6 +468,10 @@ def trust_level_problem(
         (
             results["policy_results"][1] not in POLICY_RESULTS_REFUSALS or reason == "refused_by_server",
             "a record's policy results failed with a refusal only when its trust level reason is refused_by_server",
+        ),
+        (
+            results["scanner_reports"][1] not in SCANNER_RESULTS_REFUSALS or reason == "refused_by_server",
+            "a record's scanner reports failed with a refusal only when its trust level reason is refused_by_server",
         ),
     )
     return next((message for holds, message in rules if not holds), None)

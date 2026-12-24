@@ -171,7 +171,11 @@ def _with_a_second_unit(predicate: dict[str, Any], subjects: list[dict[str, Any]
     record = digest_of(f"the record of the unit {SECOND_UNIT}")
     second = copy.deepcopy(predicate["units"][0]) | {"unit": SECOND_UNIT}
     for stage in second["stages"]:
-        stage["accepted_records"] = [stand_in_record(record, counts=True, decided_again="same_results")]
+        stage["accepted_records"] = [
+            stand_in_record(
+                record, counts=True, decided_again="same_results", scanner_results="not_counted_for_this_activity"
+            )
+        ]
     predicate["units"].append(second)
     predicate["run"]["units"].append(SECOND_UNIT)
     subjects.append({"name": SECOND_UNIT, "digest": {"sha256": record.removeprefix("sha256:")}})
@@ -260,7 +264,9 @@ def admission_cases(
         image=local["change"]["image"]["digest"],
     )
     record_digest = digest(canonical_bytes(_document(BUILD)))
-    earlier = stand_in_record(record_digest, counts=False, decided_again="same_results")
+    earlier = stand_in_record(
+        record_digest, counts=False, decided_again="same_results", scanner_results="not_counted_for_this_activity"
+    )
     earlier_copy = signer.envelope(payload_of({"record": BUILD}, final_is(OTHER_DIGEST, also=[earlier])))
     made.add("an_earlier_copy_a_later_record_replaced", "not_the_record_that_counts", envelope=earlier_copy)
     unanswered = {"unit": made.unit, "stage": "plan", "assertion": _document(BUILD)["events"][0]["assertion"]["id"]}

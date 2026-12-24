@@ -1,0 +1,24 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION
+  version: "1.0.0"
+  title: A CloudTrail trail has log file validation turned on
+  description: >-
+    A CloudTrail trail the change defines passes this assertion when log file integrity validation is turned on for
+    it. Iltero does not check this itself; a scanner check mapped to it decides it. It does not show that anyone
+    validates the log files, only that CloudTrail is set to make validation possible.
+  remediation: Set enable_log_file_validation to true on the trail.
+spec:
+  change_type: iac_change
+  evidence:
+    stages: [plan]
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: aws
+        resource_types: [aws_cloudtrail]
+  # Iltero does not check this itself. A scanner such as Checkov does, and the
+  # scanner check mapping ILT.SCANNER_CHECKS.STARTER lists which scanner checks to use.
+  assert: null

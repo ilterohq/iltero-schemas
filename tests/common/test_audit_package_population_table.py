@@ -14,12 +14,15 @@ from iltero_schemas.audit_package import (
     RunReading,
     packaged_runs,
     population_rows,
+    record_store_key,
 )
 from iltero_schemas.audit_package.period_report_gaps import NOT_ASSIGNED
+from iltero_schemas.models.common.report_unit_records import UnitRecordsProblem
 from iltero_schemas.run_list import PackagePopulation, package_population, verify_run_list
 from iltero_schemas.vectors.audit_package_population_inputs import RunFiles, case_package_inputs, run_reading
 from iltero_schemas.vectors.audit_package_run_inputs import RUN_FOLDER, package_listing
 from iltero_schemas.vectors.vector_trust_sets import RUN_LIST_TRUST_SETS, vector_trust_sets
+from iltero_schemas.verifier.unit_records import accepted_records
 from tests.common.population_inputs import CASES, inputs
 from tests.conftest import VECTORS
 from tests.server_runs import verify_es256
@@ -44,10 +47,15 @@ NO_STATEMENT_PARTLY_CHECKED = "a_run_with_no_run_statement_in_a_period_with_one_
 NO_STATEMENT_LISTED = "a_run_with_no_run_statement_that_the_run_list_says_none_was_issued_for"
 NO_STATEMENT = "two_runs_with_no_run_statement"
 EXPECTED_COLUMNS = (
-    "package_id,package_statement_digest,run_id,held_in_package,run_list_listing,run_statement,"
-    "run_statement_reason,run_statement_digest,run_problems,activity,environment,production,opened_at,ended_at,ending,ending_reason,unit,record_check,record_digest,"
+    "package_id,package_statement_digest,package_signed,period_start,period_end,months_not_checked,run_id,"
+    "held_in_package,run_list_listing,run_statement,"
+    "run_statement_reason,run_statement_digest,run_problems,activity,environment,production,opened_at,ended_at,ending,"
+    "ending_reason,kept_file_storage_when_opened,kept_file_storage_problem_when_opened,"
+    "when_kept_file_storage_is_not_attested,when_kept_file_storage_is_not_attested_source,"
+    "when_kept_file_storage_is_not_attested_policy_version,unit,record_check,record_digest,"
     "record_id,accepted_stages,trust_level,trust_level_reason,verdict,verdict_reason,evidence_status,approvals_kept,"
-    "approvals,independent_approvals,independent_approver_accounts,approvers,approval_identity,commit_review,"
+    "approvals,independent_approvals,independent_approver_accounts,approvals_by_neither_a_starter_nor_an_author,approvers,"
+    "approval_identity,commit_review,"
     "commit_review_check,served_exceptions_used,project_exceptions_files,deploy_ci_system,deploy_ci_instance,"
     "deploy_repository,deploy_repository_id,deploy_commit,deploy_ci_run_id,deploy_ci_run_attempt,deploy_ci_job_id,"
     "deploy_attempt_started_by,deploy_window_start,deploy_window_end"
@@ -62,7 +70,7 @@ def _rows(name: str) -> tuple[PopulationRow, ...]:
 def test_the_columns_are_the_row_fields_in_order() -> None:
     assert POPULATION_COLUMNS == tuple(field.name for field in fields(PopulationRow))
     assert list(POPULATION_COLUMNS) == EXPECTED_COLUMNS
-    assert len(POPULATION_COLUMNS) == 47
+    assert len(POPULATION_COLUMNS) == 57
 
 
 def test_a_run_with_two_units_gives_one_row_per_unit_with_the_run_columns_repeated() -> None:
@@ -207,7 +215,11 @@ def test_a_record_whose_check_could_not_be_finished_says_check_did_not_finish_an
 def test_the_inputs_of_a_record_vectors_case_are_its_package_files_its_predicate_and_its_given_files() -> None:
     case = next(case for case in CASES if case["name"] == "a_deployed_run")
     files, predicate, given = case_package_inputs(case)
-    assert sorted(files) == [f"runs/{FIRST_RUN}/run-statement.json", f"runs/{FIRST_RUN}/units/root/car.json"]
+    assert [path for path in sorted(files) if "/other-records/" not in path] == [
+        f"runs/{FIRST_RUN}/run-statement.json",
+        f"runs/{FIRST_RUN}/units/root/car.json",
+    ]
+    assert len([path for path in files if f"runs/{FIRST_RUN}/other-records/root/" in path]) == 2
     assert (predicate.period_start, predicate.period_end) == tuple(case["source"]["period"])
     assert given and all(key.startswith(f"{FIRST_RUN}/") for key in given)
     archive = next(case for case in CASES if case["source"]["kind"] == "archive")
@@ -381,7 +393,15 @@ def _files_asked_for(name: str) -> list[str]:
     asked = _GivenFilesAsked(given)
     found = inputs(name)
     run_reading(found.runs[0].packaged, found.package, RunFiles(files, asked), False, verify_es256)
-    return asked.asked
+    # The records the run statement accepts for the unit are asked for too: they are not cited files.
+    statement = found.runs[0].statement
+    assert statement is not None
+    accepted = {
+        record_store_key(found.runs[0].packaged.run_id, each.digest)
+        for unit in statement.statement.predicate.units
+        for each in accepted_records(statement.statement.predicate, unit.unit)
+    }
+    return [key for key in asked.asked if key not in accepted]
 
 
 @pytest.mark.parametrize("name", [FAILED, FAILED_NO_FILES, FAILED_IN_A_BAD_RUN])
@@ -438,3 +458,75 @@ def test_a_statement_in_a_folder_named_by_another_run_says_nothing_of_the_folder
         run.run_id for run in named_by_its_run.listed_ended_runs
     ]
     assert FIRST_RUN in misnamed.listed_runs_not_packaged
+
+
+IMAGE_DEPLOY = "a_rolled_out_deploy_run_whose_package_holds_every_record_its_run_statement_accepts"
+IMAGE_DEPLOY_WITH_NONE_HELD = "a_rolled_out_deploy_run_whose_package_holds_none_of_the_other_records"
+IMAGE_DEPLOY_GIVEN_BESIDE = "a_rolled_out_deploy_run_whose_other_records_are_given_beside_the_package"
+IMAGE_DEPLOY_GIVEN_WRONG = "a_rolled_out_deploy_run_given_an_other_record_that_is_not_that_record"
+
+
+@pytest.mark.parametrize(
+    ("name", "trust"),
+    [
+        (IMAGE_DEPLOY, ("policy_enforced", "run_statement")),
+        (IMAGE_DEPLOY_WITH_NONE_HELD, ("self_attested", "other_records_not_given")),
+        (IMAGE_DEPLOY_GIVEN_BESIDE, ("policy_enforced", "run_statement")),
+        (IMAGE_DEPLOY_GIVEN_WRONG, ("self_attested", "other_record_wrong_file")),
+    ],
+)
+def test_a_rolled_out_deploy_is_policy_enforced_only_when_every_record_its_run_statement_accepts_is_held_or_given(
+    name: str, trust: tuple[str, str]
+) -> None:
+    (row,) = _rows(name)
+    assert (row.record_check, row.run_problems, row.trust_level, row.trust_level_reason) == ("checked", (), *trust)
+
+
+def test_a_package_that_holds_every_accepted_record_of_a_unit_lists_a_file_for_each_other_one() -> None:
+    (run,) = inputs(IMAGE_DEPLOY).runs
+    assert run.statement is not None
+    (unit_files,) = run.packaged.other_record_files.values()
+    others = {each.digest for each in accepted_records(run.statement.statement.predicate, "root")} - {
+        run.packaged.record_files["root"].prefixed_digest
+    }
+    assert {file.prefixed_digest for file in unit_files} == others and len(others) == 2
+
+
+REPLACED_BESIDE = "a_rolled_out_deploy_run_whose_package_holds_a_replaced_record_beside_the_records_that_count"
+REPLACED_LEFT_OUT = "a_rolled_out_deploy_run_whose_package_leaves_out_a_replaced_record"
+REPLACED_DIFFERENTLY = "a_rolled_out_deploy_run_whose_package_holds_a_replaced_record_that_holds_a_stage_differently"
+NOT_A_RECORD_FILE = "a_rolled_out_deploy_run_whose_package_holds_a_file_that_is_no_record_under_the_digest_of_its_bytes"
+
+
+@pytest.mark.parametrize(
+    ("name", "trust", "disagreements"),
+    [
+        (REPLACED_BESIDE, ("policy_enforced", "run_statement"), []),
+        (REPLACED_LEFT_OUT, ("self_attested", "other_records_not_given"), None),
+        (REPLACED_DIFFERENTLY, ("policy_enforced", "run_statement"), ["carried_stage_differs"]),
+    ],
+)
+def test_a_record_a_later_upload_replaced_is_required_and_may_differ_without_failing_the_record(
+    name: str, trust: tuple[str, str], disagreements: list[str] | None
+) -> None:
+    (row,) = _rows(name)
+    assert (row.record_check, row.run_problems, row.trust_level, row.trust_level_reason) == ("checked", (), *trust)
+    (reading,) = inputs(name).runs[0].records
+    assert reading.report is not None and reading.report.unit_records is not None
+    assert [each.reason for each in reading.report.unit_records.disagreements] == (disagreements or [])
+    # A replaced upload is held to the record that counts, never the other way round, whatever the digests sort to.
+    unit_records = reading.report.unit_records
+    counting = {each.digest for each in unit_records.compared if each.counts_at_a_stage}
+    assert all(
+        each.record not in counting
+        for each in unit_records.disagreements
+        if each.reason in (UnitRecordsProblem.evidence_entry_missing, UnitRecordsProblem.evidence_entry_differs)
+    )
+
+
+def test_a_package_that_holds_a_file_that_is_no_record_under_the_digest_of_its_bytes_leaves_the_record_unchecked() -> (
+    None
+):
+    (row,) = _rows(NOT_A_RECORD_FILE)
+    assert row.record_check == "run_not_checked" and row.trust_level == NOT_ASSIGNED
+    assert row.run_problems == ("other_record_wrong_file_in_the_package",)

@@ -8,7 +8,7 @@ assertion_version := "1.0.0"
 
 ast_version := 1
 
-assertion_source_digest := "sha256:4816e525fb8ba357b3528bd1cf7aafa1f3ccc4453749e63a6c8f69274bdb119e"
+assertion_source_digest := "sha256:d148380f2797b55896b9ee429d21e898b0f9f0c69b81d1f2a59f5da5885c2bff"
 
 _has_when := true
 
@@ -25,6 +25,7 @@ where_1(item) := all_of([
 	predicate("equal", lookup_item(item, "item.subject.digest"), lookup("change.digest")),
 	predicate("contains", lookup_item(item, "item.roles"), literal("security")),
 	predicate("equal", lookup_item(item, "item.independence"), literal("independent")),
+	predicate("equal", lookup_item(item, "item.authorship"), literal("not_an_author")),
 	predicate("equal", lookup_item(item, "item.actor.account_kind"), literal("user")),
 ])
 
@@ -33,6 +34,7 @@ where_2(item) := all_of([
 	predicate("equal", lookup_item(item, "item.subject.kind"), literal("run")),
 	predicate("equal", lookup_item(item, "item.subject.id"), lookup("run.id")),
 	predicate("equal", lookup_item(item, "item.independence"), literal("independent")),
+	predicate("equal", lookup_item(item, "item.authorship"), literal("not_an_author")),
 	predicate("equal", lookup_item(item, "item.actor.account_kind"), literal("user")),
 ])
 

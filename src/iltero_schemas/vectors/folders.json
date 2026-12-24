@@ -400,6 +400,14 @@
     "holds": "Records of one unit cut after each stage, and where they disagree."
   },
   {
+    "folder": "unsigned_audit_package_archives",
+    "holds": "Unsigned audit package archives, and what reading each gives or refuses."
+  },
+  {
+    "folder": "unsigned_audit_package_statements",
+    "holds": "Unsigned audit package statements, read or refused with a reason."
+  },
+  {
     "folder": "vulnerability_exceptions",
     "holds": "Vulnerability findings and exceptions, and the outcome a program gives each finding."
   },

@@ -53,6 +53,7 @@ def _ci_approval(configuration: dict[str, Any]) -> dict[str, Any]:
         "subject": {"kind": "run", "id": "99b4f87b-c9e7-5eeb-a02b-9849b7f6a5fb"},
         "method": "ci_deployment_review",
         "independence": "independent",
+        "authorship": "not_an_author",
         "policy_version": None,
         "timestamp": READ_AT,
         "reviewer_configuration": configuration,

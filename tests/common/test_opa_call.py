@@ -148,6 +148,22 @@ def test_a_failed_builtin_is_named_by_its_name_alone() -> None:
     )
 
 
+def test_a_failed_builtins_name_has_its_control_characters_replaced() -> None:
+    printed = b'{"errors": [{"code": "eval_builtin_error", "message": "http\\u0001send: the secret value"}]}'
+    assert _failure(standard_output=printed) == EvaluatorFailure(
+        "evaluator_crash", "the evaluator failed (exit code 2): eval_builtin_error: http?send"
+    )
+
+
+def test_a_failed_builtins_name_longer_than_the_detail_allows_is_cut_and_marked() -> None:
+    name = "x" * (DETAIL_MAX_LENGTH * 2)
+    printed = json.dumps({"errors": [{"code": "eval_builtin_error", "message": f"{name}: value"}]}).encode()
+    failure = _failure(standard_output=printed)
+    assert failure is not None and failure.detail is not None
+    assert failure.detail.endswith("...[truncated]")
+    assert len(failure.detail) <= DETAIL_MAX_LENGTH
+
+
 def test_a_crash_is_named_by_its_signal_when_one_ended_the_process() -> None:
     assert _failure(exit_code=-9, ending_signal=9, standard_error=b"first line\nsecond") == EvaluatorFailure(
         "evaluator_crash", "the evaluator failed (signal 9): first line"

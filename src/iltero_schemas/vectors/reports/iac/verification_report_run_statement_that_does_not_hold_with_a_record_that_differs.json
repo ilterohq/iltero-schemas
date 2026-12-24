@@ -9,8 +9,8 @@
     "verified_at": "2026-09-22T13:10:00.000Z"
   },
   "record": {
-    "uuid": "f56c8455-e2ac-55e9-8b0f-76c1aff04811",
-    "digest": "sha256:f714bff97438f719ab5edf43011f5ef8a36682c13d7b081e4e105ca02a64bacd"
+    "uuid": "a93d61c6-9e0e-5bb2-a745-b3a90bff63db",
+    "digest": "sha256:5b46e126cb732f06f0545ae97b4a0cb98a33695e9ab02436962f25701c1b6d1c"
   },
   "trust_level": {
     "level": "self_attested",
@@ -23,8 +23,9 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:a1ef6b4754f0c312b50544d0aa5e2ba70461d6f303024bf3a4b4f8a994b7f2b6",
+    "digest": "sha256:6b7f12acd3db650a1904fc248109510a8678c643959d6258012cea12273a5af0",
     "listed_as": "not_listed",
+    "scanner_results_counted": null,
     "run": null,
     "replaces": null,
     "settings": null,
@@ -150,14 +151,16 @@
   "unit_records": {
     "compared": [
       {
-        "digest": "sha256:abb2ca2076d0ee74f54947354133d71839a9016b751ecac1816b1b5e9066614d",
-        "under_verification": false,
-        "listed_by_the_run_statement": false
+        "digest": "sha256:5b46e126cb732f06f0545ae97b4a0cb98a33695e9ab02436962f25701c1b6d1c",
+        "under_verification": true,
+        "listed_by_the_run_statement": false,
+        "counts_at_a_stage": false
       },
       {
-        "digest": "sha256:f714bff97438f719ab5edf43011f5ef8a36682c13d7b081e4e105ca02a64bacd",
-        "under_verification": true,
-        "listed_by_the_run_statement": false
+        "digest": "sha256:6f42445563016f0211e2b8a9dad61d992f7e92c6fb723448af1a73966cbaf09e",
+        "under_verification": false,
+        "listed_by_the_run_statement": false,
+        "counts_at_a_stage": false
       }
     ],
     "disagreements": [
@@ -165,12 +168,15 @@
         "reason": "fixed_part_differs",
         "stage": "runtime",
         "part": "subject",
-        "record": "sha256:f714bff97438f719ab5edf43011f5ef8a36682c13d7b081e4e105ca02a64bacd",
-        "reference": "sha256:abb2ca2076d0ee74f54947354133d71839a9016b751ecac1816b1b5e9066614d",
+        "record": "sha256:6f42445563016f0211e2b8a9dad61d992f7e92c6fb723448af1a73966cbaf09e",
+        "reference": "sha256:5b46e126cb732f06f0545ae97b4a0cb98a33695e9ab02436962f25701c1b6d1c",
         "affected": 1,
         "reference_counts": false,
-        "sentence": "Records sha256:f714bff97438f719ab5edf43011f5ef8a36682c13d7b081e4e105ca02a64bacd and sha256:abb2ca2076d0ee74f54947354133d71839a9016b751ecac1816b1b5e9066614d hold the subject part differently, though it does not change between the records of a unit."
+        "sentence": "Records sha256:6f42445563016f0211e2b8a9dad61d992f7e92c6fb723448af1a73966cbaf09e and sha256:5b46e126cb732f06f0545ae97b4a0cb98a33695e9ab02436962f25701c1b6d1c hold the subject part differently, though it does not change between the records of a unit."
       }
-    ]
+    ],
+    "accepted_records_not_given": null,
+    "accepted_records_with_a_wrong_file": null,
+    "accepted_records_not_read": null
   }
 }

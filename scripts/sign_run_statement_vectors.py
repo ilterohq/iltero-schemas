@@ -13,10 +13,10 @@ signed with ``dev-unlisted``:
 - ``vectors/run_statements/<change type>/<record>.json``: the statement of each record of a tracked run under
   ``vectors/records``, as the server that opened the run would sign it when the run ended. Its subject is the record's
   digest, so a record that changes needs this script run again (a test finds a stale statement);
-- ``vectors/run_statements_invalid/<change type>/cases.json`` and ``payload_rule_cases.json`` (the cases whose payload
-  the model refuses), and ``run_statements_valid/<change type>/cases.json``:
-  each case of ``run_statement_vector_cases.py``, with its envelope and what reading it with its record gives. The
-  script checks that the package agrees with each case before it writes anything;
+- ``vectors/run_statements_invalid/<change type>/`` and ``run_statements_valid/<change type>/cases.json``: each case of
+  ``run_statement_vector_cases.py``, with its envelope and what reading it with its record gives, in the files that
+  ``vectors/run_statement_case_files.py`` lists. The script checks that the package agrees with each case before it
+  writes anything;
 - ``vectors/audit_packages/``: the sample audit package's files (``files/``) and the statements that list them
   (``statements/``), signed with the audit package keys (``audit_package_vector_builders.py``);
 - ``vectors/audit_package_with_cited_files/statement.json``: the statement of a package that holds the run, its record

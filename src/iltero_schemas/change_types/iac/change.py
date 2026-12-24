@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Literal
 
 from pydantic import model_validator
 
-from iltero_schemas.assertions.paths import APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID, NO_DRIFT_AFTER_APPLY_ID
+from iltero_schemas.assertions.paths import APPLIED_PLAN_MATCHES_ID, NO_DRIFT_ID
 from iltero_schemas.canonical import change_digest
 from iltero_schemas.canonical.iac.plan import check_plan_digest_version
 from iltero_schemas.change_types.common.activity import Activity, no_requirement_places
@@ -70,30 +70,48 @@ from iltero_schemas.models.iac.stage_files import SCANNER_STAGE_DOCUMENTS, check
 from iltero_schemas.models.iac.state_digests import check_change_state_digest_form
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import check_identity_against_apply
+from iltero_schemas.scanners import SCANNER_PIN_DIGEST
 from iltero_schemas.scanners.iac.runs import IAC_SCANNER_RUNS
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.event import AssuranceEvent
 
+__all__ = ["IAC_CHANGE", "IacChange", "PlanRecord", "not_supported_by"]
+
 
 class PlanRecord(StrictModel):
-    """The plan the stage evaluated, by its fingerprints and by what the IaC tool said about it."""
+    """The plan the stage evaluated, by its digests and by what the infrastructure as code (IaC) tool said about
+    it."""
 
     digest: PlanDigest
+    """The plan's digest under its tool's rule, which leaves out how the plan was rendered: in a tracked run, a
+    hash-based message authentication code (HMAC-SHA256) made with the run's digest key; in a local run, the SHA-256
+    digest of the redacted plan."""
     digest_version: Identifier
+    """The version of the tool's rule that made the plan digest: a version of the rule made with the run's digest key
+    for a digest made that way, of the rule over the redacted plan for any other."""
     artifact_digest: Digest | None
+    """The digest of the saved plan file as the pipeline gave it; null when no saved plan file was provided."""
     artifact_digest_source: ArtifactDigestSource
-    # The saved plan file's name without its directories; a path is never written.
+    """Where the saved plan file's digest comes from: ``saved_plan``, a saved plan file was given; ``not_provided``,
+    none was."""
     artifact_file_name: FileName | None
+    """The saved plan file's name without its directories, never a path; null when no saved plan file was given."""
     context_digest: Digest
-    # The IaC tool that wrote the plan, which is the tool the whole record is about.
+    """The digest of what the plan stage observed of the plan, after redaction, which the stage counted its resources
+    from."""
     tool: IacTool
+    """The infrastructure as code (IaC) tool that wrote the plan, which is the tool the whole record is about."""
     format_version: Identifier
-    # What the tool's plan says; the not-reported marker stands where it does not say.
+    """The version of the plan file format, as the plan names it."""
     tool_version: Identifier | NotReported
+    """The version of the tool that wrote the plan, or the not-reported marker when the plan does not say."""
     complete: bool | NotReported
+    """Whether the tool says the plan is complete, or the not-reported marker when the tool's plan format has no such
+    flag."""
     applyable: bool | NotReported
+    """Whether the tool says the plan can be applied, or the not-reported marker when the plan does not say."""
 
     @model_validator(mode="after")
     def _a_saved_plan_names_its_digest_and_file(self) -> PlanRecord:
@@ -111,18 +129,26 @@ class IacChange(StrictModel):
     """The plan of one unit and, once applied, its deployment, the identities it left and the drift check after it."""
 
     activity: Literal["iac_change"]
-    # The change digest (``canonical.change_digest``), which an approval binds to.
+    """Always ``iac_change``, which tells this body apart from the bodies of the other activities."""
     digest: Digest
+    """The change digest: the digest of the change type, the unit, the environment and the plan, which an approval binds
+    to."""
     plan: PlanRecord
-    # Null until the post-deploy stage has reported.
+    """The plan the plan stage evaluated, by its digests and what the infrastructure as code (IaC) tool said about
+    it."""
     deployment: Deployment | None
-    # Null until the post-deploy stage has read the unit's state, and null when the state after the apply was not read.
+    """What the pipeline reports it applied, held to the evaluated plan; set exactly when the post-deploy stage has
+    reported, null before."""
     identity: IdentityRecord | None
-    # Null until the post-verify stage has read the deployed resources back.
+    """The identities of the resources the apply left, read from the state file after the apply; set exactly when the
+    post-deploy stage has reported and the state after the apply was read, null otherwise."""
     drift_check: DriftCheck | None
-    # The re-plan check the apply job made (``models.iac.replan_check``): null until the pre-deploy stage has
-    # reported, and null when the run plans and applies in one job (``change_types.iac.replan``).
+    """What reading the deployed resources back after the deployment found; set exactly when the post-verify stage has
+    reported, null before."""
     replan_check: Replan | None
+    """The re-plan check the apply job made, a comparison of a new plan with the evaluated one or the ``not_compared``
+    marker; set once the pre-deploy stage has reported in a run that applies in a later job than it plans, null when the
+    run plans and applies in one job."""
 
     @model_validator(mode="after")
     def _deployed_from_the_plan(self) -> IacChange:
@@ -205,7 +231,10 @@ def _check_plan(car: CAR) -> None:
 
 def _recorded_scanner_runs(car: CAR) -> tuple[RecordedScannerRun, ...]:
     """Each scanner report a stage of ``car`` keeps, with the input kind it read (none for a report of the pipeline's
-    that names several or none)."""
+    that names several or none), unless the stage's scanners ran under another scanner pin than the one this package
+    ships (``SCANNER_PIN_DIGEST``): the shipped pin is not the one those ran under, so their reports are not compared
+    with it, and the ``scanner_reports`` result says so. A tracked run's pin is held by its run statement; a local run's
+    pin is the record's own claim."""
     return tuple(
         RecordedScannerRun(
             details=report,
@@ -214,7 +243,7 @@ def _recorded_scanner_runs(car: CAR) -> tuple[RecordedScannerRun, ...]:
             run_field="input_kinds",
         )
         for stage, record in car.stages.items()
-        if record.scanners is not None
+        if record.scanners is not None and record.scanners.scanner_pin_digest in (None, SCANNER_PIN_DIGEST)
         for index, report in enumerate(record.scanners.reports)
     )
 
@@ -275,9 +304,9 @@ def _expected_statuses(car: CAR) -> dict[str, str]:
             evaluated.artifact_digest,
             evaluated.artifact_digest_source,
         )
-        expected[APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID] = "pass" if same else "fail"
+        expected[APPLIED_PLAN_MATCHES_ID] = "pass" if same else "fail"
     if change.drift_check is not None:
-        expected[NO_DRIFT_AFTER_APPLY_ID] = "pass" if change.drift_check.differences_count == 0 else "fail"
+        expected[NO_DRIFT_ID] = "pass" if change.drift_check.differences_count == 0 else "fail"
     return expected
 
 
@@ -295,10 +324,8 @@ def _integrity_problems(car: CAR) -> list[tuple[str, str]]:
 
 
 def _plan_flag_problems(car: CAR) -> list[tuple[str, str]]:
-    """The plan stage lists one plan-flag gap for each plan flag that is not true, with the plan's value, in kind
-    order."""
+    """The plan stage lists one plan-flag gap for each plan flag that is not true, with the plan's value."""
     plan = _body(car).plan
-    # In kind order.
     required = [
         (kind, value)
         for kind, value in (("plan_incomplete", plan.complete), ("plan_not_applyable", plan.applyable))
@@ -307,7 +334,7 @@ def _plan_flag_problems(car: CAR) -> list[tuple[str, str]]:
     gaps = car.stages[Stage.PLAN].coverage.gaps
     if [(gap.kind, gap.value) for gap in gaps if isinstance(gap, PlanFlagGap)] != required:
         where, what = "stages.plan.coverage.gaps", "does not match change.plan.complete and change.plan.applyable"
-        return [(where, f"{what}: one gap, in kind order, for each that is not true, with its value")]
+        return [(where, f"{what}: one gap for each that is not true, with its value")]
     return []
 
 
@@ -321,7 +348,7 @@ def _state_problems(car: CAR) -> list[tuple[str, str]]:
     if stage is not None and any(isinstance(gap, StateNotReadGap) for gap in stage.coverage.gaps) != not_read:
         where, what = "stages.post_deploy.coverage.gaps", "does not match change.deployment.apply.state"
         problems.append((where, f"{what}: one state-not-read gap exactly when the state after the apply was not read"))
-    for index, event in enumerate(car.events):
+    for index, event in enumerate(car.listed_events):
         reason = event.evaluation.status_reason
         if reason == STATE_REASON and (not not_read or event.evaluation.stage is not Stage.POST_DEPLOY):
             problems.append(state_not_read_reason_problem(index))
@@ -336,11 +363,17 @@ def _stage_decided_at(event: AssuranceEvent) -> Stage:
 
 def _stated_scan_settings(car: CAR, stage: Stage) -> StatedScanSettings | None:
     """The groups of scanners the plan stage requires, which keeps the scanner reports; none for a plan stage that names
-    no scanners. No other stage says what it was held to for its scanners."""
+    no scanners, and the scanner pin the record names its scanners ran under (null when the Iltero CLI ran none of
+    them). A reader says when it is not the one it ships (the ``scanner_reports`` result) and compares the run statement
+    with the pin the server held the run to. No other stage says what it was held to for its scanners."""
     if stage is not Stage.PLAN:
         return None
     scanners = car.stages[stage].scanners
-    return StatedScanSettings(tuple(scanners.scanner_requirements) if scanners is not None else (), None)
+    return StatedScanSettings(
+        tuple(scanners.scanner_requirements) if scanners is not None else (),
+        None,
+        scanners.scanner_pin_digest if scanners is not None else None,
+    )
 
 
 IAC_CHANGE = Activity(
@@ -365,12 +398,12 @@ IAC_CHANGE = Activity(
     ),
     named_documents=named_scanner_documents,
     documents_a_stage_may_send=MappingProxyType({Stage.PLAN: frozenset(SCANNER_STAGE_DOCUMENTS)}),
-    carried_out_matches_checked=(APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID, Stage.POST_DEPLOY),
+    carried_out_matches_checked=(APPLIED_PLAN_MATCHES_ID, Stage.POST_DEPLOY),
     always_evaluated=MappingProxyType(
         {
             Stage.PRE_DEPLOY: PRE_DEPLOY_BUILT_INS,
-            Stage.POST_DEPLOY: frozenset({APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID}),
-            Stage.POST_VERIFY: frozenset({NO_DRIFT_AFTER_APPLY_ID}),
+            Stage.POST_DEPLOY: frozenset({APPLIED_PLAN_MATCHES_ID}),
+            Stage.POST_VERIFY: frozenset({NO_DRIFT_ID}),
         }
     ),
     expected_statuses=_expected_statuses,
@@ -403,5 +436,6 @@ IAC_CHANGE = Activity(
     served_exception_scope_kind="resources",
     # The plan stage takes the time the server issued its token; the pre-deploy stage the time it issued its reply.
     server_reference_times=MappingProxyType({Stage.PLAN: "token_issued_at", Stage.PRE_DEPLOY: "reply_issued_at"}),
+    inputs_the_pipeline_vouches_for=None,
     upload_tokens_name_a_unit=True,
 )

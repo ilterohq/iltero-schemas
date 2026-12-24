@@ -15,7 +15,7 @@ from iltero_schemas.redaction.common.policy import BUILT_IN_REDACTION_POLICY, Re
 from iltero_schemas.redaction.common.problems import redaction_problems
 from iltero_schemas.redaction.common.value_change import OBSERVATION_SUBJECT
 from iltero_schemas.redaction.iac.plan import redact_plan, redacted_plan_digest
-from iltero_schemas.redaction.iac.sent_documents import document_marks_and_anchors
+from iltero_schemas.redaction.iac.sent_documents import document_reading
 from iltero_schemas.redaction.iac.state import STATE_MARK_READERS, redact_state, redacted_state_digest
 
 PACKAGE = Path(__file__).resolve().parent.parent / "src" / "iltero_schemas"
@@ -30,7 +30,13 @@ def _dump(document: object) -> bytes:
 
 
 def _redacted(
-    case: dict[str, Any], tree: Any, marks: list[Mark], anchors: list[Any], *, subject: str = "vector"
+    case: dict[str, Any],
+    tree: Any,
+    marks: list[Mark],
+    anchors: list[Any],
+    *,
+    subject: str = "vector",
+    names: list[Any] | None = None,
 ) -> dict[str, Any]:
     """What ``redact`` gives for a case: the redacted tree and its report's lists, or the refusal."""
     policy = policy_of(case)
@@ -42,6 +48,7 @@ def _redacted(
             subject=subject,
             anchors=[tuple(anchor) for anchor in anchors],
             known_sensitive=case.get("known_sensitive", []),
+            names=[tuple(name) for name in names or []],
         )
     except RedactionError as error:
         return {"refused": str(error)}
@@ -87,7 +94,7 @@ def state_cases() -> list[dict[str, Any]]:
     for case in cases:
         tool, tree, policy = case["tool"], state_of(case), policy_of(case)
         try:
-            marks, anchors = STATE_MARK_READERS[tool](tree)
+            marks, anchors, _names = STATE_MARK_READERS[tool](tree)
             kept = redact_state(tool, tree, policy).tree
         except (RedactionError, CanonicalizationError) as error:
             case["refused"] = str(error)
@@ -120,10 +127,11 @@ def redaction_vectors() -> dict[Path, bytes]:
         except RedactionError as error:
             case["refused"] = str(error)
             continue
-        marks, anchors = document_marks_and_anchors("redacted_plan", case["tool"], case["plan"])
+        marks, anchors, names = document_reading("redacted_plan", case["tool"], case["plan"])
         case["marks"] = _written_marks(marks)
         case["anchors"] = [list(anchor) for anchor in anchors]
-        case.update(_redacted(case, case["plan"], marks, case["anchors"]))
+        case["names"] = [list(name) for name in names]
+        case.update(_redacted(case, case["plan"], marks, case["anchors"], names=case["names"]))
         if "refused" not in case:
             # Its digest in a run the tool opened.
             case["kept_plan"] = kept.tree
@@ -134,9 +142,9 @@ def redaction_vectors() -> dict[Path, bytes]:
         case.update(_redacted(case, case["tree"], _marks(case["marks"]), case["anchors"], subject=OBSERVATION_SUBJECT))
     problems = json.loads((REDACTION_PROBLEM_VECTORS / "inputs.json").read_text(encoding="utf-8"))["cases"]
     for case in problems:
-        marks, anchors = document_marks_and_anchors(case["document_name"], case["tool"], case["document"])
+        marks, anchors, names = document_reading(case["document_name"], case["tool"], case["document"])
         policy = policy_from_document(RedactionPolicyDocument.model_validate(case["policy"]))
-        found = redaction_problems(policy, case["document"], marks=marks, anchors=anchors)
+        found = redaction_problems(policy, case["document"], marks=marks, anchors=anchors, names=names)
         case["problems"] = [
             {"path": list(problem.path), "at": problem.at, "rule": problem.rule} for problem in found.problems
         ]

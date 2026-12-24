@@ -33,7 +33,7 @@ A record holds what was checked and how it came out. It never establishes compli
       "enforcement_mode": "enforcing",
       "events": {
         "count": 5,
-        "digest": "sha256:f7db9960a2b3e59a186bc785d62af9ba06cbaf81f6bcd4486fb028e77a469d10",
+        "digest": "sha256:8a3ebf23c5775fb18357126069c882fc68d06c76c574195bc84cba95d97bacca",
         "path": "units/root/plan/events.json"
       },
       "observed_at": "2026-09-22T00:00:00.000Z",
@@ -54,7 +54,7 @@ A record holds what was checked and how it came out. It never establishes compli
 }
 ```
 
-Trimmed from `vectors/records/iac/tracked_run.json`. `…` marks a cut.
+Trimmed from `src/iltero_schemas/vectors/records/iac/tracked_run.json`. `…` marks a cut.
 
 ## Fields
 
@@ -66,9 +66,10 @@ Trimmed from `vectors/records/iac/tracked_run.json`. `…` marks a cut.
 | `change` | What the change was, in the shape of its activity: an IaC change, a runtime check, an image build or deploy. |
 | `verdict` | What the required checks came to: `met`, `not_met`, `undecided` or `incomplete`. |
 | `evidence_status` | `whole`, or `has_gaps` with every reason for a gap. |
-| `evidence_refs` | Every file the record cites, such as a plan or a scanner report, each with its digest. |
+| `evidence_refs` | Every file the record cites, each with its digest, in order of the files' paths (UTF-8 bytes). |
 
 Sensitive values, such as credentials in a plan, are replaced by a marker that says why they were hidden.
+Fixed values a plan repeats from its configuration and variables are hidden too, whether or not they are sensitive.
 
 ## Model and checks
 

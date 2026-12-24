@@ -15,12 +15,12 @@ from typing import TYPE_CHECKING, Any
 from iltero_schemas.change_types.iac.change import IacChange
 from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.models.common.sent_documents import SentDocumentError, read_sent_document
+from iltero_schemas.models.common.sent_documents import kind_of_sent_document, read_sent_document
 from iltero_schemas.models.iac.sent_document_limits import sent_document_limits
 from iltero_schemas.models.iac.stage_files import sent_documents
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.redaction.common.apply import RedactionError
-from iltero_schemas.redaction.common.marks import Mark
+from iltero_schemas.redaction.common.marks import Reading
 from iltero_schemas.redaction.common.paths import TreePath
 from iltero_schemas.redaction.common.policy import policy_from_document
 from iltero_schemas.redaction.common.problems import RedactionProblems, redaction_problems
@@ -28,7 +28,16 @@ from iltero_schemas.redaction.iac.plan import PLAN_MARK_READERS
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.assertion import Stage
-    from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.car import CAR
+    from iltero_schemas.models.common.record_files import EvidenceRef
+
+__all__ = [
+    "MARKS_NOT_READ",
+    "NESTS_TOO_DEEP",
+    "document_reading",
+    "kept_document_redaction_problems",
+    "sent_document_problems",
+]
 
 # A kept plan whose own flags the plan reader of the record's IaC tool refuses to read, such as one with a resource that
 # names no sensitive values.
@@ -43,31 +52,35 @@ def _report_anchors(document: Any) -> list[TreePath]:
     return [(index,) for index in range(len(document))] if isinstance(document, list) else [()]
 
 
-def document_marks_and_anchors(
-    name: DocumentName, tool: IacTool | None, document: Any
-) -> tuple[list[Mark], list[TreePath]]:
-    """The marks and anchors a stage redacted a document of kind ``name`` with, read from the document itself."""
+def document_reading(name: DocumentName, tool: IacTool | None, document: Any) -> Reading:
+    """The marks, anchors and names a stage redacted a document of kind ``name`` with, read from the document itself."""
     if name == "redacted_plan":
         if tool is None:
             raise ValueError("a redacted plan is read with the IaC tool of its plan")
         return PLAN_MARK_READERS[tool](document)
     if name == "scanner_report":
-        return [], _report_anchors(document)
-    return [], []
+        return Reading([], _report_anchors(document), [])
+    return Reading([], [], [])
 
 
-def _marks_and_anchors(car: CAR, name: DocumentName, document: Any) -> tuple[list[Mark], list[TreePath]]:
-    """The marks and anchors of a document of kind ``name`` in ``car``'s run. A report and observations need no IaC
-    tool; the redacted plan is the one of a record of a change made with an IaC tool, which names the tool."""
+def _reading(car: CAR, name: DocumentName, document: Any) -> Reading:
+    """The marks, anchors and names of a document of kind ``name`` in ``car``'s run. A report and observations need no
+    IaC tool; the redacted plan is the one of a record of a change made with an IaC tool, which names the tool."""
     if name == "redacted_plan":
         if not isinstance(car.change, IacChange):
             raise ValueError("only a record of a change made with an IaC tool sends a redacted plan")
-        return document_marks_and_anchors(name, car.change.plan.tool, document)
-    return document_marks_and_anchors(name, None, document)
+        return document_reading(name, car.change.plan.tool, document)
+    return document_reading(name, None, document)
 
 
-def _checked(car: CAR, document: Any, marks: list[Mark], anchors: list[TreePath]) -> RedactionProblems:
-    return redaction_problems(policy_from_document(car.redaction_policy), document, marks=marks, anchors=anchors)
+def _checked(car: CAR, document: Any, reading: Reading) -> RedactionProblems:
+    return redaction_problems(
+        policy_from_document(car.redaction_policy),
+        document,
+        marks=reading.marks,
+        anchors=reading.anchors,
+        names=reading.names,
+    )
 
 
 def sent_document_problems(car: CAR, stage: Stage, entry: EvidenceRef, data: bytes) -> RedactionProblems:
@@ -76,16 +89,14 @@ def sent_document_problems(car: CAR, stage: Stage, entry: EvidenceRef, data: byt
     bytes are not that entry or lie outside its limits (``read_sent_document``), and ``RedactionError`` for a document
     nested deeper than a check reads, or a plan with a resource that names no sensitive values. Call only on a record
     whose structure holds (``check_structure``)."""
-    name = next((name for name, sent in sent_documents(car, stage) if sent == entry), None)
-    if name is None:
-        raise SentDocumentError("the document is not one the stage sends with its record")
+    name = kind_of_sent_document(sent_documents(car, stage), entry)
     limits = sent_document_limits(car.change.activity, stage).documents[name]
     document = read_sent_document(data, size_bytes=entry.size_bytes, named_digest=entry.digest, limits=limits)
     try:
-        marks, anchors = _marks_and_anchors(car, name, document)
+        reading = _reading(car, name, document)
     except RecursionError as error:
         raise RedactionError(f"the document {NESTS_TOO_DEEP}") from error
-    return _checked(car, document, marks, anchors)
+    return _checked(car, document, reading)
 
 
 def _kept(files: KeptFiles, name: DocumentName, entry: EvidenceRef) -> object | None:
@@ -110,7 +121,7 @@ def kept_document_redaction_problems(car: CAR, files: KeptFiles) -> list[tuple[s
                 continue
             where = f"evidence_refs.{positions[id(entry)]}"
             try:
-                marks, anchors = _marks_and_anchors(car, name, document)
+                reading = _reading(car, name, document)
             except RecursionError:
                 problems.append((where, NESTS_TOO_DEEP))
                 continue
@@ -118,7 +129,7 @@ def kept_document_redaction_problems(car: CAR, files: KeptFiles) -> list[tuple[s
                 problems.append((where, MARKS_NOT_READ))
                 continue
             try:
-                found = _checked(car, document, marks, anchors).count
+                found = _checked(car, document, reading).count
             except (RedactionError, RecursionError):
                 problems.append((where, NESTS_TOO_DEEP))
                 continue

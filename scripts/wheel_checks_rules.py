@@ -4,17 +4,22 @@ scan."""
 
 from __future__ import annotations
 
+from typing import Any
+
 from pydantic import TypeAdapter
 from wheel_check_support import NOTES, cases, read_vector, refused_with, require
 
 from iltero_schemas.ast import AssertionSyntaxError, parse
 from iltero_schemas.canonical import (
+    addresses_named_in_plan,
     canonical_assertion_set_bytes,
     canonical_bytes,
     canonical_change_bytes,
-    canonical_plan_bytes,
+    canonical_keyed_plan_bytes,
+    canonical_redacted_plan_bytes,
     change_digest,
     digest,
+    keyed_addresses_named_in_plan,
     keyed_given_file_digest,
     keyed_plan_digest,
     redacted_plan_digest_of_kept,
@@ -24,7 +29,7 @@ from iltero_schemas.models.common.redaction import RedactionPolicyDocument
 from iltero_schemas.models.image.vulnerability_findings_input import VulnerabilityFindings
 from iltero_schemas.redaction.common.policy import policy_from_document
 from iltero_schemas.redaction.common.problems import redaction_problems
-from iltero_schemas.redaction.iac.sent_documents import document_marks_and_anchors
+from iltero_schemas.redaction.iac.sent_documents import document_reading
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.run_digest_key import vector_run_digest_key
 from iltero_schemas.vectors.vulnerability_exception_cases import case_outcome
@@ -35,15 +40,29 @@ def _given_file_digest(case: dict[str, str]) -> str:
     return keyed_given_file_digest(case["plain_digest"], vector_run_digest_key())
 
 
+def _plan_address_digests(case: dict[str, Any]) -> list[str]:
+    return keyed_addresses_named_in_plan(case["tool"], case["plan"], vector_run_digest_key())
+
+
 def check_canonical() -> None:
     """Canonical bytes and digests of values, plans, given files, assertion sets and changes."""
     for path, case in cases("canonical"):
         encoded = canonical_bytes(case["value"])
         require(encoded.decode("utf-8") == case["canonical"] and digest(encoded) == case["digest"], path)
     for path, case in cases("canonical", "plan_digest_cases.json", change_types=("iac",), key="cases"):
-        require(canonical_plan_bytes(case["tool"], case["plan"]).decode("utf-8") == case["canonical"], path)
+        require(canonical_keyed_plan_bytes(case["tool"], case["plan"]).decode("utf-8") == case["keyed_canonical"], path)
+        require(
+            canonical_redacted_plan_bytes(case["tool"], case["plan"]).decode("utf-8") == case["redacted_canonical"],
+            path,
+        )
         require(keyed_plan_digest(case["tool"], case["plan"], vector_run_digest_key()) == case["keyed_digest"], path)
         require(redacted_plan_digest_of_kept(case["tool"], case["plan"]) == case["redacted_digest"], path)
+    for path, case in cases("canonical", "plan_address_cases.json", change_types=("iac",), key="cases"):
+        if "refused" in case:
+            refused_with(path, case["refused"], _plan_address_digests, case)
+        else:
+            require(addresses_named_in_plan(case["tool"], case["plan"]) == case["addresses"], path)
+            require(_plan_address_digests(case) == case["keyed_digests"], path)
     for path, case in cases("canonical", "given_file_digest_cases.json", key="cases"):
         if "refused" in case:
             refused_with(path, case["refused"], _given_file_digest, case, exact=False)
@@ -80,9 +99,9 @@ def check_assertions_invalid() -> None:
 def check_redaction_problems() -> None:
     """What a redaction policy would still hide in an already redacted document, rule by rule."""
     for path, case in cases("redaction_problems", key="cases"):
-        marks, anchors = document_marks_and_anchors(case["document_name"], case["tool"], case["document"])
+        marks, anchors, names = document_reading(case["document_name"], case["tool"], case["document"])
         policy = policy_from_document(RedactionPolicyDocument.model_validate(case["policy"]))
-        found = redaction_problems(policy, case["document"], marks=marks, anchors=anchors)
+        found = redaction_problems(policy, case["document"], marks=marks, anchors=anchors, names=names)
         shown = [{"path": list(each.path), "at": each.at, "rule": each.rule} for each in found.problems]
         require(shown == case["problems"] and found.count == case["count"], path)
 

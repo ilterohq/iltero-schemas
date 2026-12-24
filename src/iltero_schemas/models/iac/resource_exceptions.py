@@ -26,6 +26,19 @@ from iltero_schemas.models.common.subjects import ADDRESS_IDENTITY_SCHEMES
 if TYPE_CHECKING:
     from iltero_schemas.models.common.event import AssuranceEvent
 
+__all__ = [
+    "ExceptedResourceFailure",
+    "MAX_EXCEPTION_RESOURCES",
+    "NO_EXCEPTION_FOR_THE_ASSERTION_AND_RESOURCE",
+    "NoResourceExceptionReason",
+    "RESOURCES_KIND",
+    "ResourcesScope",
+    "check_an_iac_assertion",
+    "check_named_by_their_addresses",
+    "named_by_its_address",
+    "resource_scope_key",
+]
+
 # The kind of scope, and of excepted failure, about resources.
 RESOURCES_KIND: Final = "resources"
 # The most resources one exception covers.
@@ -63,7 +76,7 @@ def check_an_iac_assertion(assertion_id: str) -> None:
         )
 
 
-def resource_key(identity: Identity) -> tuple[str, str, tuple[tuple[str, str], ...] | None]:
+def _resource_key(identity: Identity) -> tuple[str, str, tuple[tuple[str, str], ...] | None]:
     """What tells one resource from another: the scheme, value and scope of the identity naming it."""
     scope = None if identity.scope is None else tuple(sorted(identity.scope.items()))
     return (identity.scheme, identity.value, scope)
@@ -72,7 +85,7 @@ def resource_key(identity: Identity) -> tuple[str, str, tuple[tuple[str, str], .
 def resource_scope_key(identity: Identity) -> ScopeKey:
     """What an exception about resources covers of the resource ``identity`` names, told apart from what an exception of
     another kind covers."""
-    return (RESOURCES_KIND, resource_key(identity))
+    return (RESOURCES_KIND, _resource_key(identity))
 
 
 class ResourcesScope(StrictModel):
@@ -83,9 +96,14 @@ class ResourcesScope(StrictModel):
     """
 
     kind: Literal["resources"]
+    """Always ``resources``, which tells this scope apart from other kinds of exception scope."""
     assertion: AssertionRef
+    """The assertion document the exception covers, by its id, version and digest; always an infrastructure as code
+    (IaC) assertion."""
     environment: Identifier
+    """The name of the environment the exception covers."""
     resources: Annotated[list[Identity], Field(min_length=1, max_length=MAX_EXCEPTION_RESOURCES)]
+    """The resources the exception covers, each named by its address scoped by its unit; at least one."""
 
     @model_validator(mode="after")
     def _named_by_their_addresses(self) -> ResourcesScope:
@@ -104,10 +122,16 @@ class ExceptedResourceFailure(StrictModel):
     evaluator that gave it (together, the one event they name) and the exception."""
 
     kind: Literal["resources"]
+    """Always ``resources``, which tells a failed result about a resource apart from other kinds."""
     assertion: AssertionRef
+    """The assertion whose result failed, by its id, version and digest."""
     resource: Identity
+    """The resource the failed result is about, named by its address scoped by its unit."""
     engine: Engine
+    """The evaluator that gave the failed result: ``opa`` for the Open Policy Agent (OPA) evaluator, or the scanner
+    that decided it."""
     exception_id: Identifier
+    """The id of the served exception that covers the failed result."""
 
     @model_validator(mode="after")
     def _named_by_its_address(self) -> ExceptedResourceFailure:
@@ -118,7 +142,7 @@ class ExceptedResourceFailure(StrictModel):
     @property
     def order(self) -> FailureOrder:
         """Where the failure stands among those a stage names: by assertion id, kind, resource, then engine."""
-        scheme, value, scope = resource_key(self.resource)
+        scheme, value, scope = _resource_key(self.resource)
         return (self.assertion.id, self.kind, (scheme, value, scope or ()), self.engine)
 
     @property
@@ -132,5 +156,5 @@ class ExceptedResourceFailure(StrictModel):
         return (
             event.assertion == self.assertion
             and event.engine == self.engine
-            and any(resource_key(identity) == resource_key(self.resource) for identity in event.subject.identities)
+            and any(_resource_key(identity) == _resource_key(self.resource) for identity in event.subject.identities)
         )

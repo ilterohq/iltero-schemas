@@ -7,9 +7,12 @@ from typing import Any
 import pytest
 
 from iltero_schemas.models.iac.identity_resolution import (
+    IDENTIFIED_KINDS,
+    KIND_OF_IDENTITY,
     MatchedByIdentifier,
     NotResolved,
     index_applied_documents,
+    kind_an_identifier_tells,
     resolve_cloud_identity,
     resolve_in_index,
 )
@@ -56,3 +59,38 @@ def test_resolving_many_identities_in_one_index_gives_the_outcomes_of_resolving_
             assert resolve_in_index(identity, index, case["read_at"]) == resolve_cloud_identity(
                 identity, documents, case["read_at"]
             )
+
+
+def _case_named(name: str) -> dict[str, Any]:
+    return next(case for case in CASES["cases"] if case["name"] == name)
+
+
+def test_a_resource_another_unit_withheld_still_resolves_to_the_unit_that_holds_it() -> None:
+    case = _case_named("identifier_the_tracked_change_bound")
+    holder = case["applied"][0]
+    other = {**holder, "unit": "second", "bound_at": "2026-11-26T10:00:00.000Z"}
+    other["withheld_addresses"] = [holder["resolved"][0]["address"]]
+    identity = AwsReadIdentity.model_validate(identity_of(case["identity_parts"]))
+    found = resolve_cloud_identity(identity, applied_documents([holder, other]), case["read_at"])
+    assert isinstance(found, MatchedByIdentifier)
+    assert (found.unit, found.address) == (holder["unit"], holder["resolved"][0]["address"])
+
+
+@pytest.mark.parametrize(
+    ("provider", "kind", "told"),
+    [
+        ("aws", "rds_instance", "rds_instance"),
+        ("aws", "iam_user", None),
+        ("aws", "rds_cluster", None),
+        ("aws", None, None),
+        ("google", "rds_instance", None),
+    ],
+)
+def test_a_kind_is_told_by_an_identifier_only_when_its_provider_has_a_rule_for_it(
+    provider: str, kind: str | None, told: str | None
+) -> None:
+    assert kind_an_identifier_tells(provider, kind) == told
+
+
+def test_every_provider_whose_identifiers_name_a_kind_lists_the_kinds_they_can_name() -> None:
+    assert IDENTIFIED_KINDS.keys() == KIND_OF_IDENTITY.keys()

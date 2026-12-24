@@ -54,6 +54,37 @@ from iltero_schemas.models.common.base import StageValue, StrictModel, sorted_un
 from iltero_schemas.models.common.fields import Digest
 from iltero_schemas.models.iac.scanner_tools import IacScannerTool
 
+__all__ = [
+    "ATTRIBUTE_PATH_PATTERN",
+    "AcceptedStatus",
+    "AssertionCite",
+    "AssertionMapping",
+    "AttributePath",
+    "InputKind",
+    "KIND",
+    "MAX_ASSERTION_MAPPINGS",
+    "MAX_PATHS_READ",
+    "MAX_RULE_IDS",
+    "MAX_SCANNER_CHECKS",
+    "MappingMetadata",
+    "MappingOrigin",
+    "RULE_ID_MAX_LENGTH",
+    "RULE_ID_PATTERN",
+    "RuleId",
+    "STAGE_INPUT_KINDS",
+    "SUBJECT_MATCHES",
+    "ScannerCheckMapping",
+    "ScannerCheckMappingSpec",
+    "ScannerChecks",
+    "SubjectMatch",
+    "TOOL_DECISIONS",
+    "TOOL_READS",
+    "VersionConstraint",
+    "check_project_mapping",
+    "checks_to_run",
+    "constraint_met",
+]
+
 KIND = "ScannerCheckMapping"
 # A tool names its checks in its own way: Checkov's ``CKV_AWS_16``, Trivy's ``AWS-0080``.
 RULE_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]*$"
@@ -165,15 +196,21 @@ class AssertionCite(StrictModel):
     """The assertion an assertion mapping decides: its id, its version and the digest of its document."""
 
     id: Annotated[str, Field(pattern=ID_PATTERN, max_length=ID_MAX_LENGTH)]
+    """The id of the assertion the mapping decides; never a built-in assertion, nor one decided from values no
+    scanner reports."""
     version: Annotated[str, Field(pattern=VERSION_PATTERN, max_length=VERSION_MAX_LENGTH)]
+    """The version of the assertion the mapping decides."""
     digest: Digest
+    """The digest of the document of the assertion the mapping decides."""
 
 
 class MappingMetadata(StrictModel):
     """Which scanner check mapping this is, and which revision of it."""
 
     id: Annotated[str, Field(pattern=ID_PATTERN, max_length=ID_MAX_LENGTH)]
+    """The id that names the scanner check mapping; a project's own mapping is never named in Iltero's namespace."""
     version: Annotated[str, Field(pattern=VERSION_PATTERN, max_length=VERSION_MAX_LENGTH)]
+    """The version of the scanner check mapping."""
 
 
 # Lifecycle order is the order ``Stage`` lists its stages in (a test pins it).
@@ -181,23 +218,33 @@ _STAGE_ORDER = list(Stage)
 
 
 class ScannerChecks(StrictModel):
-    """One scanner checks entry of an assertion mapping (an item of its ``scanner_checks``): these checks of this tool,
-    at a version the constraint admits, read from this input, together decide the assertion at this stage."""
+    """One scanner checks entry of an assertion mapping (an item of its ``scanner_checks``): the checks of one scanner,
+    at a version the constraint admits, read from one kind of input, that together decide the assertion at one
+    stage."""
 
     tool: IacScannerTool
+    """The scanner whose checks the entry lists: ``checkov``, ``prowler`` or ``trivy``."""
     stage: StageValue
-    # Sorted, each check once, compared exactly as the tool writes them; all of them together decide the assertion.
+    """The stage of the change at which the checks decide the assertion; it must be one of the assertion's
+    stages."""
     rule_ids: Annotated[list[RuleId], Field(min_length=1, max_length=MAX_RULE_IDS)]
-    # A result from a version outside this range decides nothing for this entry.
+    """The scanner's own ids of the checks that together decide the assertion, compared exactly as the scanner writes
+    them; sorted, each once."""
     tool_version_constraint: VersionConstraint
+    """The scanner versions whose results the entry accepts, as a version specifier with an upper bound, such as
+    ``>=3,<4``; a result from any other version, a pre-release or a local build decides nothing."""
     input_kind: InputKind
+    """What the scanner reads for these checks: ``plan``, the plan, or ``deployed_resources``, the resources as
+    deployed; the input the entry's stage stands for."""
     subject_match: SubjectMatch
-    # The attribute paths the checks read on the resources their results are about, with ``/`` between names and
-    # ``*`` for any list element (``ingress/*/cidr_blocks``), sorted, each once. A result that passes while one of
-    # these values is known only after the deployment does not pass, whatever keys the tool says it read. An entry that
-    # reads the plan names at least one; an entry that reads the resources as deployed names none, since they have no
-    # plan values.
+    """How a result of these checks is matched to the resource it decides: ``exact_address`` or ``plan_configures``
+    for the plan, by exact address or by what the plan configures; ``cloud_identity`` for the resources as deployed,
+    by cloud identifier."""
     paths_read: Annotated[list[AttributePath], Field(max_length=MAX_PATHS_READ)]
+    """The attribute paths the checks read on the resources their results are about, with ``/`` between names and
+    ``*`` for any list element, such as ``ingress/*/cidr_blocks``; sorted, each once. A result that passes while one
+    of these values is known only after the deployment does not pass. At least one for an entry that reads the plan;
+    none for one that reads the resources as deployed."""
 
     @model_validator(mode="after")
     def _checks_and_input(self) -> ScannerChecks:
@@ -229,7 +276,10 @@ class AssertionMapping(StrictModel):
     """One assertion and the scanner checks that decide it, one entry per tool and stage."""
 
     assertion: AssertionCite
+    """The assertion the scanner checks entries decide, by its id, version and document digest."""
     scanner_checks: Annotated[list[ScannerChecks], Field(min_length=1, max_length=MAX_SCANNER_CHECKS)]
+    """The scanner checks entries that decide the assertion, one for each tool and stage; sorted by stage in the
+    order of a change, then by tool."""
 
     @model_validator(mode="after")
     def _one_per_tool_and_stage(self) -> AssertionMapping:
@@ -255,6 +305,8 @@ class ScannerCheckMappingSpec(StrictModel):
     stage once."""
 
     assertion_mappings: Annotated[list[AssertionMapping], Field(min_length=1, max_length=MAX_ASSERTION_MAPPINGS)]
+    """The assertions the mapping decides, each with its scanner checks entries; sorted by assertion id, each once,
+    and no check of a scanner used twice at one stage."""
 
     @model_validator(mode="after")
     def _unambiguous(self) -> ScannerCheckMappingSpec:
@@ -276,9 +328,13 @@ class ScannerCheckMapping(StrictModel):
     """A list of assertion mappings, read as a whole so its rules hold before any is used."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format, always ``iltero.com/v1``."""
     kind: Literal["ScannerCheckMapping"]
+    """Always ``ScannerCheckMapping``, which tells this document apart from other kinds."""
     metadata: MappingMetadata
+    """The id and the version of the scanner check mapping."""
     spec: ScannerCheckMappingSpec
+    """The assertions the mapping decides and the scanner checks that decide each."""
 
     @cached_property
     def by_digest(self) -> Mapping[str, tuple[AssertionMapping, ScannerChecks]]:

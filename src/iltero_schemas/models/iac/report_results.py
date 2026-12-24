@@ -10,13 +10,15 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from iltero_schemas.assertions.paths import APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID
+from iltero_schemas.assertions.paths import APPLIED_PLAN_MATCHES_ID
 from iltero_schemas.change_types.iac.change import IacChange
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.verification import PropertyResult
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
+
+__all__ = ["plan_apply_match_result"]
 
 
 def plan_apply_match_result(car: CAR) -> PropertyResult:
@@ -30,8 +32,8 @@ def plan_apply_match_result(car: CAR) -> PropertyResult:
         return PropertyResult(state="not_performed", reason="no_post_deploy_stage", detail=None)
     answers = [
         event.evaluation.status
-        for event in car.events
-        if event.assertion.id == APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID and event.evaluation.stage is Stage.POST_DEPLOY
+        for event in car.listed_events
+        if event.assertion.id == APPLIED_PLAN_MATCHES_ID and event.evaluation.stage is Stage.POST_DEPLOY
     ]
     answer = answers[0] if len(answers) == 1 else None
     if answer == "pass":

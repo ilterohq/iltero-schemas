@@ -17,10 +17,11 @@ from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.change_types.image.deploy import ImageDeploy
 from iltero_schemas.change_types.image.excepted_findings import findings_failures_covered
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.car import CAR, EvidenceRef
+from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.git import GitRepository
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.provenance import check_provenance
+from iltero_schemas.models.common.record_files import EvidenceRef
 from iltero_schemas.models.common.served_exception_problems import (
     SERVED_LEFT_OUT,
     SERVED_NOT_GIVEN,
@@ -38,7 +39,7 @@ from iltero_schemas.models.image.vulnerability_exceptions import (
     NO_CRITICAL_OR_HIGH_AT_DEPLOY_ID,
     ExceptedFindingsFailure,
 )
-from iltero_schemas.vectors.vector_run_statements import case_kept_files, case_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
 from tests.conftest import VECTORS
 from tests.image.cited_scan_records import GRYPE, PLATFORM, TRIVY, cited, deploy_files, scanned_deploy, scans_of
 from tests.image.vulnerability_scan_records import entry
@@ -84,7 +85,7 @@ def _deploy(served: bytes, excepted: list[dict[str, Any]], *, unscanned: bool = 
         ),
     ]
     events = []
-    for event in car.events:
+    for event in car.events_if_listed:
         if event.evaluation.stage is Stage.PRE_DEPLOY and event.assertion.id == NO_CRITICAL_OR_HIGH_AT_DEPLOY_ID:
             evaluation = event.evaluation.model_copy(update={"status": "fail", "status_reason": None})
             event = event.model_copy(update={"evaluation": evaluation})
@@ -134,7 +135,7 @@ def test_a_failed_check_whose_every_critical_or_high_finding_an_exception_covers
 def test_a_stage_whose_every_failure_is_excepted_counts_its_failed_check_as_excepted() -> None:
     car = _deploy(_served(), [_failure()])
     record = car.stages[Stage.PRE_DEPLOY]
-    events = [event for event in car.events if event.evaluation.stage is Stage.PRE_DEPLOY]
+    events = [event for event in car.events_if_listed if event.evaluation.stage is Stage.PRE_DEPLOY]
     assert record.served_exceptions is not None
     excepted = record.served_exceptions.excepted_failures
     requirements = stage_scanner_requirements(record)
@@ -180,7 +181,7 @@ def test_an_excepted_failure_about_findings_names_a_failed_check_of_the_stage() 
         event.model_copy(update={"evaluation": event.evaluation.model_copy(update={"status": "unknown"})})
         if event.assertion.id == NO_CRITICAL_OR_HIGH_AT_DEPLOY_ID
         else event
-        for event in car.events
+        for event in car.events_if_listed
     ]
     with pytest.raises(ValueError, match="each failed check of findings a served exception covers is a failed result"):
         check_provenance(car.model_copy(update={"events": events}))
@@ -259,7 +260,7 @@ def test_an_acceptance_that_names_no_scan_run_has_nothing_covered_by_an_exceptio
         event.model_copy(update={"evaluation": event.evaluation.model_copy(update={"status": "fail"})})
         if event.assertion.id == NO_CRITICAL_OR_HIGH_AT_DEPLOY_ID
         else event
-        for event in record.events
+        for event in record.events_if_listed
     ]
     record = record.model_copy(update={"events": failed})
     assert findings_failures_covered(record, deploy, Stage.PRE_DEPLOY, exceptions, kept) == []

@@ -22,15 +22,18 @@ from typing import TYPE_CHECKING, get_args
 from iltero_schemas.assertions.paths import COMMITS_REVIEWED_ID
 from iltero_schemas.change_types.common.activity import RUN_TYPES_IN_AN_ENVIRONMENT
 from iltero_schemas.change_types.common.registry import ACTIVITIES
-from iltero_schemas.models.common.event import POLICY_STATUSES, OpaEvaluator
+from iltero_schemas.models.common.event import AssuranceEvent, OpaEvaluator
+from iltero_schemas.models.common.event_reasons import POLICY_STATUSES
 from iltero_schemas.models.common.scanners import ILTERO_CLI, RequirementPlace
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.iac.resource_exceptions import ExceptedResourceFailure
+from iltero_schemas.models.iac.runtime_record_rows import row_events
 from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 from iltero_schemas.opa.limits import (
     ANSWER_BUDGET_BYTES,
     EVALUATIONS_PER_PROCESS,
     EVALUATOR_MEMORY_BYTES,
+    EVALUATOR_MEMORY_MIN_BYTES,
     EVALUATOR_TIMEOUT_SECONDS,
     NO_MEMORY_LIMIT_KIND,
 )
@@ -39,20 +42,43 @@ from iltero_schemas.opa.output import FailureReason
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
 
+__all__ = [
+    "NO_MEMORY_LIMIT_TO_RUN_OUT_OF",
+    "OPA_ERROR_REASONS",
+    "OPA_EVALUATION_NAMES_ITS_INPUT",
+    "OPA_EVALUATION_STATES_WHAT_THE_ENGINE_GIVES",
+    "SERVER_RUN_EVALUATION_LIMITS",
+    "SERVER_RUN_MEMORY_LIMIT_BELOW_THE_MINIMUM",
+    "SERVER_RUN_SOURCE_REPOSITORY",
+    "SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE",
+    "check_provenance",
+    "recorded_requirement_places",
+]
+
 # Why a record of a run the server opened is refused when a stage names a bundle other than the server's.
 SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE = "a stage of a run the server opened that names a bundle names the server's bundle"
 
 
+# Why a record of a run the server opened is refused when it names no source repository.
+SERVER_RUN_SOURCE_REPOSITORY = "a record of a run the server opened names the repository its source comes from"
+
+
 # Why a record of a run the server opened is refused when an evaluation names other limits than the contract's.
 SERVER_RUN_EVALUATION_LIMITS = "a record of a run the server opened evaluates under the contract's evaluation limits"
+# Why a record of a run the server opened is refused when an evaluation names an enforced memory limit below the least a
+# program may ask for.
+SERVER_RUN_MEMORY_LIMIT_BELOW_THE_MINIMUM = (
+    "a record of a run the server opened names an enforced memory limit of at least "
+    f"{EVALUATOR_MEMORY_MIN_BYTES // (1024 * 1024)} MiB"
+)
 
 
 def _check_evaluation_limits(car: CAR) -> None:
     """Raise ``ValueError`` unless every OPA evaluation names the contract's limits (``opa.limits``): its timeout, its
     answer budget and its inputs for each process exactly. Its memory limit is of kind ``none`` exactly when it is not
-    enforced, and then names ``EVALUATOR_MEMORY_BYTES``; an enforced one names at most that, and more than none, since
-    a process's own limit may be lower."""
-    for event in car.events:
+    enforced, and then names ``EVALUATOR_MEMORY_BYTES``; an enforced one names a kind and at most that, since a host may
+    cap memory lower, but never less than ``EVALUATOR_MEMORY_MIN_BYTES``, the least a program may ask for."""
+    for event in car.events_if_listed:
         evaluator = event.provenance.evaluator
         if not isinstance(evaluator, OpaEvaluator):
             continue
@@ -62,11 +88,13 @@ def _check_evaluation_limits(car: CAR) -> None:
         bytes_named = memory.bytes
         if memory.enforced:
             memory_holds = memory.kind != NO_MEMORY_LIMIT_KIND and bytes_named is not None
-            memory_holds = memory_holds and 0 < (bytes_named or 0) <= EVALUATOR_MEMORY_BYTES
+            memory_holds = memory_holds and (bytes_named or 0) <= EVALUATOR_MEMORY_BYTES
         else:
             memory_holds = memory.kind == NO_MEMORY_LIMIT_KIND and bytes_named == EVALUATOR_MEMORY_BYTES
         if named != held or not memory_holds:
             raise ValueError(SERVER_RUN_EVALUATION_LIMITS)
+        if memory.enforced and (bytes_named or 0) < EVALUATOR_MEMORY_MIN_BYTES:
+            raise ValueError(SERVER_RUN_MEMORY_LIMIT_BELOW_THE_MINIMUM)
 
 
 # Why a record of a run the server opened is refused when an evaluation the policy engine ran names no input, states a
@@ -85,7 +113,7 @@ def _check_opa_evaluations(car: CAR) -> None:
     """Raise ``ValueError`` unless every evaluation the policy engine (OPA) ran names its input (but one with no subject
     in scope), states only a status a policy gives or an error its process or output gives (so a server that decides it
     again can get the same), and, under a memory limit of kind ``none``, is not a stated lack of memory."""
-    for event in car.events:
+    for event in car.events_if_listed:
         evaluator = event.provenance.evaluator
         if not isinstance(evaluator, OpaEvaluator):
             continue
@@ -134,6 +162,12 @@ def _check_requirement_sources(car: CAR, issued: bool) -> None:
             raise ValueError(f"{where}: a record of a run the tool opened has no scanner requirement from the server")
 
 
+def _events_and_rows(car: CAR) -> list[AssuranceEvent]:
+    """The events the record lists, and each check row of a runtime check's record as an event that says what the row
+    says (``runtime_record_rows.row_events``)."""
+    return [*car.events_if_listed, *row_events(car)]
+
+
 def check_provenance(car: CAR) -> None:
     """Raise ``ValueError`` unless the record's stages agree with who opened its run, and a local run claims no more."""
     issued = car.run.opened_by == "server"
@@ -153,16 +187,18 @@ def check_provenance(car: CAR) -> None:
     if issued:
         if environment is None and ACTIVITIES[car.change.activity].run_type in RUN_TYPES_IN_AN_ENVIRONMENT:
             raise ValueError("a record of a run the server opened names the environment the run was opened for")
+        if car.subject.source.repository is None:
+            raise ValueError(SERVER_RUN_SOURCE_REPOSITORY)
         if any(
             event.assertion.id == COMMITS_REVIEWED_ID
             and event.evaluation.status in ("pass", "fail")
             and event.provenance.served_by != "server"
-            for event in car.events
+            for event in car.events_if_listed
         ):
             raise ValueError(f"{COMMITS_REVIEWED_ID} passes or fails only on values read from the server")
         if any(
             isinstance(e.provenance.evaluator, ScannerEvaluator) and e.provenance.evaluator.local_exception is not None
-            for e in car.events
+            for e in car.events_if_listed
         ):
             raise ValueError("a record of a run the server opened names no exception from a project's own files")
         if any(
@@ -177,7 +213,8 @@ def check_provenance(car: CAR) -> None:
         _check_opa_evaluations(car)
         if any(r.execution.bundle is not None and r.execution.bundle.kind != "server" for r in car.stages.values()):
             raise ValueError(SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE)
-        if any(event.provenance.assertion_source != "server_bundle" for event in car.events):
+        # A runtime check's record lists no event: each check's row names where its assertion came from.
+        if any(event.provenance.assertion_source != "server_bundle" for event in _events_and_rows(car)):
             raise ValueError(
                 "a record of a run the server opened evaluates only assertions from the server's bundle: no "
                 "hand-written Rego, no project's own assertion and no copy of this package's"
@@ -210,7 +247,7 @@ def check_provenance(car: CAR) -> None:
                 "blocks on a value known only after the deployment"
             )
         return
-    bundles = [e.provenance.bundle.kind for e in car.events if e.provenance.bundle]
+    bundles = [e.provenance.bundle.kind for e in car.events_if_listed if e.provenance.bundle]
     bundles += [r.execution.bundle.kind for r in car.stages.values() if r.execution.bundle]
     if "server" in bundles:
         raise ValueError("a record of a run the tool opened names no server bundle")
@@ -221,14 +258,14 @@ def check_provenance(car: CAR) -> None:
         for used in record.scanners.scanner_check_mappings
     ):
         raise ValueError("a record of a run the tool opened applies no scanner check mapping the server served")
-    provenance = [event.provenance for event in car.events]
+    provenance = [event.provenance for event in _events_and_rows(car)]
     if any(p.assertion_source == "server_bundle" for p in provenance):
         raise ValueError("a record of a run the tool opened has no evaluations from a server bundle")
     if any(p.served_by == "server" for p in provenance):
         raise ValueError("a record of a run the tool opened has no values from the server")
     if any(record.reference_time.source == "server" for record in car.stages.values()):
         raise ValueError("a record of a run the tool opened has no time from the server")
-    reviewed = [event.evaluation for event in car.events if event.assertion.id == COMMITS_REVIEWED_ID]
+    reviewed = [event.evaluation for event in car.events_if_listed if event.assertion.id == COMMITS_REVIEWED_ID]
     if any(
         evaluation.status in ("pass", "fail", "not_applicable")
         or (evaluation.status == "unknown" and evaluation.status_reason != "not_supplied_by_the_server")
@@ -279,7 +316,9 @@ def _check_served_exceptions(car: CAR, issued: bool) -> None:
         if record.reference_time.source != "server":
             raise ValueError("a stage that applies served exceptions reads its time from the server")
         failed = [
-            event for event in car.events if event.evaluation.stage is stage and event.evaluation.status == "fail"
+            event
+            for event in car.events_if_listed
+            if event.evaluation.stage is stage and event.evaluation.status == "fail"
         ]
         for failure in record.served_exceptions.excepted_failures:
             if any(failure.names_event(event) for event in failed):

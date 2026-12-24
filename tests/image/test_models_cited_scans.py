@@ -165,7 +165,7 @@ def test_the_scans_of_an_image_pushed_as_a_single_manifest_name_the_image_itself
         check_accepted_build(UNSCANNED, build)
 
 
-def test_the_scan_settings_name_sorted_groups_each_scanner_once_and_a_bounded_age_limit() -> None:
+def test_the_scan_settings_name_sorted_groups_each_group_once_and_a_bounded_age_limit() -> None:
     settings = {"scanner_requirements": [{"any_of": ["grype"]}, {"any_of": ["trivy"]}]}
     VulnerabilityScanSettings.model_validate({**settings, "vulnerability_database_age_limit_days": 7})
     with pytest.raises(ValidationError, match="sorted by their members"):
@@ -175,13 +175,17 @@ def test_the_scan_settings_name_sorted_groups_each_scanner_once_and_a_bounded_ag
                 "vulnerability_database_age_limit_days": 7,
             }
         )
-    with pytest.raises(ValidationError, match="one scanner requirement at most"):
+    with pytest.raises(ValidationError, match="name each group once"):
         VulnerabilityScanSettings.model_validate(
             {
-                "scanner_requirements": [{"any_of": ["grype"]}, {"any_of": ["grype", "trivy"]}],
+                "scanner_requirements": [{"any_of": ["grype"]}, {"any_of": ["grype"]}],
                 "vulnerability_database_age_limit_days": 7,
             }
         )
+    overlapping = [{"any_of": ["grype"]}, {"any_of": ["grype", "trivy"]}]
+    VulnerabilityScanSettings.model_validate(
+        {"scanner_requirements": overlapping, "vulnerability_database_age_limit_days": 7}
+    )
     for limit in (0, 3651, None):
         with pytest.raises(ValidationError):
             VulnerabilityScanSettings.model_validate({**settings, "vulnerability_database_age_limit_days": limit})

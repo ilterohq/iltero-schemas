@@ -130,11 +130,14 @@ def kept_files_of_parts(**given: Any) -> KeptFiles:
         "inputs": {},
         "identities": {},
         "build_metadata": {},
+        "attestations": {},
         "served_bundles": {},
         "platform_manifests": {},
         "package_counts": {},
         "vulnerability_database_metadata": {},
         "image_indexes": {},
+        "evaluation_files": {},
+        "resolution_files": {},
     }
     return KeptFiles(**{**kinds, **given})
 

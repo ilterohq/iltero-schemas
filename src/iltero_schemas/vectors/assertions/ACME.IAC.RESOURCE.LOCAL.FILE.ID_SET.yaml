@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET
   version: "1.0.0"
-  title: The manifest file has the id of what the apply wrote
+  title: The file named manifest has the expected id, a hash of its content
 spec:
   change_type: iac_change
   stage: plan

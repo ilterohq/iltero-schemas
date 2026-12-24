@@ -17,15 +17,32 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from iltero_schemas.models.common.accepted_record import PolicyResultsDecidedAgain
+from iltero_schemas.models.common.accepted_record import (
+    NOT_COUNTED_FOR_THIS_ACTIVITY,
+    PolicyResultsDecidedAgain,
+    ScannerResultsCounted,
+)
 from iltero_schemas.models.common.assertion import Stage
+from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY
 from iltero_schemas.models.common.event import AssuranceEvent, OpaEvaluator
+from iltero_schemas.models.common.event_reasons import NO_EVALUATOR_REASONS
 from iltero_schemas.models.common.fields import RUN_STAGES
+from iltero_schemas.models.iac.runtime_record_rows import record_rows
 from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 from iltero_schemas.opa.limits import EVALUATIONS_PER_PROCESS
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
+
+__all__ = [
+    "all_evaluation_batches",
+    "decided_again_order",
+    "evaluation_batches",
+    "evaluation_counts",
+    "is_decided_again",
+    "policy_results_when_decided_again",
+    "scanner_results_when_counted",
+]
 
 
 def is_decided_again(event: AssuranceEvent) -> bool:
@@ -46,14 +63,14 @@ def _cut(indices: list[int]) -> list[list[int]]:
 
 
 def evaluation_batches(car: CAR, stage: Stage) -> list[list[int]]:
-    """The indices in ``car.events`` of the evaluations decided again at ``stage``, in groups, in the order the
+    """The indices in the record's events of the evaluations decided again at ``stage``, in groups, in the order the
     evaluator processes run (see the module's description). A stage that ran no evaluator has no group."""
     own: dict[tuple[str, str], list[int]] = {}
     settling: dict[tuple[str, str, str], list[tuple[int, int]]] = {}
     plan = car.stages.get(Stage.PLAN)
     postponed = [] if stage is not Stage.POST_VERIFY or plan is None else list(plan.postponed_checks or [])
     order = {check.key: place for place, check in enumerate(postponed)}
-    for index, event in enumerate(car.events):
+    for index, event in enumerate(car.events_if_listed):
         if event.evaluation.stage is not stage or not is_decided_again(event):
             continue
         assertion = event.assertion
@@ -68,23 +85,34 @@ def evaluation_batches(car: CAR, stage: Stage) -> list[list[int]]:
     return batches
 
 
-def decided_again_order(car: CAR) -> list[int]:
-    """The indices in ``car.events`` of every evaluation decided again, in the order the evaluator processes run: stage
-    by stage in the order of the lifecycle, each stage's groups one after the other."""
+def all_evaluation_batches(car: CAR) -> list[list[int]]:
+    """The groups of every evaluation decided again, in the order the evaluator processes run: stage by stage in the
+    order of the lifecycle, each stage's groups one after the other."""
     held = {stage.value for stage in car.stages}
-    return [
-        index
-        for name in RUN_STAGES
-        if name in held
-        for batch in evaluation_batches(car, Stage(name))
-        for index in batch
-    ]
+    return [batch for name in RUN_STAGES if name in held for batch in evaluation_batches(car, Stage(name))]
+
+
+def decided_again_order(car: CAR) -> list[int]:
+    """The indices in the record's events of every evaluation decided again, in the order evaluator processes run."""
+    return [index for batch in all_evaluation_batches(car) for index in batch]
 
 
 def evaluation_counts(car: CAR) -> tuple[int, int, int, int]:
     """How many evaluations the record holds, how many the server decides again, how many a scanner's report decided
     and how many no input was built for or no evaluator ran: in this order."""
-    events = car.events
+    rows = record_rows(car)
+    if rows is not None:
+        # A runtime check's record lists no event: each evaluation is a scanner's or none was run, and none is decided
+        # again by the server.
+        scanners = sum(
+            outcome.count
+            for row in rows
+            for outcome in row.outcomes
+            if outcome.status_reason not in NO_EVALUATOR_REASONS
+        )
+        total = sum(row.evaluations for row in rows)
+        return total, 0, scanners, total - scanners
+    events = car.events_if_listed
     again = sum(is_decided_again(event) for event in events)
     scanners = sum(isinstance(event.provenance.evaluator, ScannerEvaluator) for event in events)
     return len(events), again, scanners, len(events) - again - scanners
@@ -94,3 +122,13 @@ def policy_results_when_decided_again(car: CAR) -> PolicyResultsDecidedAgain:
     """What a server that decided again every evaluation it selects, and got the same results, states for ``car``:
     ``same_results``, or ``no_result_to_decide_again`` for a record that holds no such evaluation."""
     return "same_results" if evaluation_counts(car)[1] else "no_result_to_decide_again"
+
+
+def scanner_results_when_counted(car: CAR) -> ScannerResultsCounted:
+    """What a server that counted the scanner results of ``car``, and found them the record's, states: ``counted`` for
+    a record of an ``iac_change`` run that holds a result a scanner decided, ``no_scanner_results`` for one that holds
+    none, and ``not_counted_for_this_activity`` for a record of any other run."""
+    if car.change.activity != IAC_CHANGE_ACTIVITY:
+        return NOT_COUNTED_FOR_THIS_ACTIVITY
+    counted = any(isinstance(event.provenance.evaluator, ScannerEvaluator) for event in car.events_if_listed)
+    return "counted" if counted else "no_scanner_results"

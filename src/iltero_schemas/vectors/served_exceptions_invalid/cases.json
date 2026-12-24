@@ -36,7 +36,7 @@
     "name": "exception_covering_a_built_in",
     "vector": "plan.json",
     "set": {
-      "/spec/exceptions/0/scope/assertion/id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN"
+      "/spec/exceptions/0/scope/assertion/id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES"
     },
     "remove": [],
     "message": "an exception never covers a built-in assertion: what it records is never waived"
@@ -93,7 +93,7 @@
           "assertion": {
             "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
             "version": "1.0.0",
-            "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e"
+            "digest": "sha256:0b56c6e51a80bb3e0bf7456743ed99ea69cfe5089cb68bedf1d384551bd78ee2"
           },
           "environment": "production",
           "resources": [
@@ -182,7 +182,7 @@
     "name": "findings_exception_naming_a_built_in",
     "vector": "pre_deploy.json",
     "set": {
-      "/spec/exceptions/0/scope/assertion/id": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT"
+      "/spec/exceptions/0/scope/assertion/id": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN"
     },
     "remove": [],
     "message": "an exception about findings names one of the image deploy checks that read the findings of the deployed image"
@@ -191,7 +191,7 @@
     "name": "findings_exception_naming_a_check_of_the_built_image",
     "vector": "pre_deploy.json",
     "set": {
-      "/spec/exceptions/0/scope/assertion/id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH"
+      "/spec/exceptions/0/scope/assertion/id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD"
     },
     "remove": [],
     "message": "an exception about findings names one of the image deploy checks that read the findings of the deployed image"
@@ -300,9 +300,9 @@
         "scope": {
           "kind": "vulnerability_findings",
           "assertion": {
-            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
             "version": "1.0.0",
-            "digest": "sha256:1bb262d3ce341dcd97ada11773abb9d9317712f3bfc8314e3d5f416ff1563888"
+            "digest": "sha256:8829be93fd2c2492d50555d880687a11d6d496554949f7587359a2f63aa49905"
           },
           "images": {
             "kind": "builds",
@@ -354,7 +354,7 @@
     "name": "resources_exception_naming_an_image_assertion",
     "vector": "plan.json",
     "set": {
-      "/spec/exceptions/0/scope/assertion/id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH"
+      "/spec/exceptions/0/scope/assertion/id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY"
     },
     "remove": [],
     "message": "an exception about resources names an assertion of a change made with an IaC tool: its id's second segment is IAC"
@@ -499,9 +499,9 @@
         "scope": {
           "kind": "vulnerability_findings",
           "assertion": {
-            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+            "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
             "version": "1.0.0",
-            "digest": "sha256:1bb262d3ce341dcd97ada11773abb9d9317712f3bfc8314e3d5f416ff1563888"
+            "digest": "sha256:8829be93fd2c2492d50555d880687a11d6d496554949f7587359a2f63aa49905"
           },
           "images": {
             "kind": "external_images",

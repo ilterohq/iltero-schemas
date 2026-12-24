@@ -77,8 +77,10 @@
           },
           "for_each_expression": {
             "constant_value": {
-              "primary": "eu-west-1",
-              "secondary": "eu-central-1"
+              "__redacted": true,
+              "present": true,
+              "reason": "configuration_value",
+              "type": "object"
             }
           },
           "module": {
@@ -151,10 +153,10 @@
                     ]
                   },
                   "tags": {
-                    "__redacted": true,
-                    "present": true,
-                    "reason": "declared_sensitive",
-                    "type": "object"
+                    "references": [
+                      "var.smtp_login",
+                      "var.region"
+                    ]
                   }
                 },
                 "mode": "managed",
@@ -216,22 +218,52 @@
           "address": "aws_db_instance.payments",
           "expressions": {
             "allocated_storage": {
-              "constant_value": 20
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "number"
+              }
             },
             "backup_retention_period": {
-              "constant_value": 3
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "number"
+              }
             },
             "engine": {
-              "constant_value": "postgres"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             },
             "engine_version": {
-              "constant_value": "16"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             },
             "identifier": {
-              "constant_value": "payments"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             },
             "instance_class": {
-              "constant_value": "db.t3.micro"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             },
             "kms_key_id": {
               "references": [
@@ -240,28 +272,49 @@
               ]
             },
             "password": {
-              "__redacted": true,
-              "present": true,
-              "reason": "declared_sensitive",
-              "type": "object"
+              "references": [
+                "var.db_password"
+              ]
             },
             "publicly_accessible": {
-              "constant_value": false
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "boolean"
+              }
             },
             "skip_final_snapshot": {
-              "constant_value": true
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "boolean"
+              }
             },
             "storage_encrypted": {
-              "constant_value": true
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "boolean"
+              }
             },
             "tags": {
               "constant_value": {
-                "environment": "production",
-                "owner": "platform"
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "object"
               }
             },
             "username": {
-              "constant_value": "payments"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             }
           },
           "mode": "managed",
@@ -310,21 +363,36 @@
           "address": "aws_instance.bastion",
           "expressions": {
             "ami": {
-              "constant_value": "ami-0fixture000000000"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             },
             "instance_type": {
-              "constant_value": "t3.micro"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             },
             "tags": {
               "constant_value": {
-                "role": "bastion"
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "object"
               }
             },
             "user_data": {
-              "__redacted": true,
-              "present": true,
-              "reason": "deny_key",
-              "type": "object"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             }
           },
           "mode": "managed",
@@ -337,10 +405,20 @@
           "address": "aws_kms_key.payments",
           "expressions": {
             "description": {
-              "constant_value": "payments database key"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             },
             "enable_key_rotation": {
-              "constant_value": true
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "boolean"
+              }
             }
           },
           "mode": "managed",
@@ -353,11 +431,19 @@
           "address": "aws_s3_bucket.logs",
           "expressions": {
             "bucket": {
-              "constant_value": "fixture-payments-logs"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             },
             "tags": {
               "constant_value": {
-                "owner": "platform"
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "object"
               }
             }
           },
@@ -371,10 +457,20 @@
           "address": "aws_s3_bucket_public_access_block.logs",
           "expressions": {
             "block_public_acls": {
-              "constant_value": true
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "boolean"
+              }
             },
             "block_public_policy": {
-              "constant_value": true
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "boolean"
+              }
             },
             "bucket": {
               "references": [
@@ -383,10 +479,20 @@
               ]
             },
             "ignore_public_acls": {
-              "constant_value": true
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "boolean"
+              }
             },
             "restrict_public_buckets": {
-              "constant_value": false
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "boolean"
+              }
             }
           },
           "mode": "managed",
@@ -399,27 +505,28 @@
           "address": "aws_security_group.db",
           "expressions": {
             "description": {
-              "constant_value": "database access"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             },
             "ingress": {
-              "constant_value": [
-                {
-                  "cidr_blocks": [
-                    "10.0.0.0/16"
-                  ],
-                  "description": null,
-                  "from_port": 5432,
-                  "ipv6_cidr_blocks": null,
-                  "prefix_list_ids": null,
-                  "protocol": "tcp",
-                  "security_groups": null,
-                  "self": null,
-                  "to_port": 5432
-                }
-              ]
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "array"
+              }
             },
             "name": {
-              "constant_value": "payments-db"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             }
           },
           "mode": "managed",
@@ -432,16 +539,28 @@
           "address": "aws_ssm_parameter.connection",
           "expressions": {
             "name": {
-              "constant_value": "/payments/connection"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             },
             "type": {
-              "constant_value": "String"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             },
             "value": {
-              "__redacted": true,
-              "present": true,
-              "reason": "declared_sensitive",
-              "type": "object"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "declared_sensitive",
+                "type": "string"
+              }
             }
           },
           "mode": "managed",
@@ -453,7 +572,12 @@
         {
           "address": "aws_subnet.private",
           "count_expression": {
-            "constant_value": 2
+            "constant_value": {
+              "__redacted": true,
+              "present": true,
+              "reason": "configuration_value",
+              "type": "number"
+            }
           },
           "expressions": {
             "cidr_block": {
@@ -480,7 +604,12 @@
           "address": "aws_vpc.main",
           "expressions": {
             "cidr_block": {
-              "constant_value": "10.0.0.0/16"
+              "constant_value": {
+                "__redacted": true,
+                "present": true,
+                "reason": "configuration_value",
+                "type": "string"
+              }
             }
           },
           "mode": "managed",
@@ -492,10 +621,13 @@
       ],
       "variables": {
         "db_password": {
-          "__redacted": true,
-          "present": true,
-          "reason": "deny_key",
-          "type": "object"
+          "default": {
+            "__redacted": true,
+            "present": true,
+            "reason": "declared_sensitive",
+            "type": "string"
+          },
+          "sensitive": true
         },
         "smtp_login": {
           "default": {
@@ -3565,10 +3697,12 @@
   "timestamp": "2026-09-22T00:03:30Z",
   "variables": {
     "db_password": {
-      "__redacted": true,
-      "present": true,
-      "reason": "deny_key",
-      "type": "object"
+      "value": {
+        "__redacted": true,
+        "present": true,
+        "reason": "declared_sensitive",
+        "type": "string"
+      }
     },
     "smtp_login": {
       "value": {

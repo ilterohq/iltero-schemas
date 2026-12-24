@@ -51,11 +51,14 @@ def _plans(name: str) -> KeptFiles:
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
+        resolution_files={},
     )
 
 

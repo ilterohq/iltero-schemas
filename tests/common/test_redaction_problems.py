@@ -29,7 +29,13 @@ def _problems(
     document: Any, policy: RedactionPolicy = BUILT_IN_REDACTION_POLICY, **kwargs: Any
 ) -> list[RedactionProblem]:
     return list(
-        redaction_problems(policy, document, marks=kwargs.get("marks", []), anchors=kwargs.get("anchors", [])).problems
+        redaction_problems(
+            policy,
+            document,
+            marks=kwargs.get("marks", []),
+            anchors=kwargs.get("anchors", []),
+            names=kwargs.get("names", []),
+        ).problems
     )
 
 
@@ -38,7 +44,7 @@ def test_a_tree_redaction_left_holds_nothing_the_rules_would_hide_again(case: di
     policy = policy_from_document(RedactionPolicyDocument.model_validate(case["policy"]))
     marks = [Mark(tuple(mark["path"]), mark["reason"], mark["declared_sensitive"]) for mark in case["marks"]]
     anchors = [tuple(anchor) for anchor in case["anchors"]]
-    assert redaction_problems(policy, case["redacted"], marks=marks, anchors=anchors).count == 0
+    assert redaction_problems(policy, case["redacted"], marks=marks, anchors=anchors, names=()).count == 0
 
 
 @pytest.mark.parametrize(
@@ -105,7 +111,11 @@ def test_an_object_that_only_resembles_a_marker_is_read(resembling: dict[str, An
 
 def test_problems_are_listed_in_path_order_and_capped_with_a_count_of_all() -> None:
     found = redaction_problems(
-        BUILT_IN_REDACTION_POLICY, {"b": [URL] * (MAX_LISTED_PROBLEMS + 5), "a": URL}, marks=[], anchors=[]
+        BUILT_IN_REDACTION_POLICY,
+        {"b": [URL] * (MAX_LISTED_PROBLEMS + 5), "a": URL},
+        marks=[],
+        anchors=[],
+        names=(),
     )
     assert found.count == MAX_LISTED_PROBLEMS + 6
     assert len(found.problems) == MAX_LISTED_PROBLEMS and found.problems[0].path == ("a",)
@@ -138,12 +148,14 @@ def test_the_rules_applied_again_and_those_never_applied_again_are_named() -> No
         "provider_configuration",
         "provisioner_configuration",
         "unplanned_configuration",
+        "configuration_value",
         "configured_path",
         "deny_key",
         "value_shape",
+        "sensitive_value_reuse",
         "credential_shaped_key",
     }
-    assert set(NOT_RECHECKED_REASONS) == {"sensitive_value_reuse", "field_not_read"}
+    assert set(NOT_RECHECKED_REASONS) == {"field_not_read"}
 
 
 def test_a_value_left_where_the_tool_flags_a_value_known_only_after_the_deployment_is_read() -> None:

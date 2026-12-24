@@ -1,0 +1,244 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
+    "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277"
+  },
+  "trust_level": {
+    "level": "policy_enforced",
+    "reason": "run_statement"
+  },
+  "trust_root": {
+    "key_id": "dev-run-statements",
+    "listed_in": "iltero",
+    "operator": null,
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "run_statement": {
+    "digest": "sha256:bff5fbb8b7aa0b0e71d76cfc33350751824db9a909416d4acae7c2974185bb1f",
+    "listed_as": "subject",
+    "scanner_results_counted": "not_counted_for_this_activity",
+    "run": {
+      "ending": "closed",
+      "ending_reason": "completed",
+      "latest_attempt_as_read": null,
+      "ended_at": "2026-11-10T09:05:30.000Z",
+      "units": 1,
+      "unanswered_results": 0,
+      "stages_never_accepted": 0,
+      "documents_never_accepted": 0,
+      "records_not_checked": 0,
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "kept_file_storage": {
+        "state": "attested",
+        "problem": null,
+        "latest_check_id": "storage-attestation-7",
+        "latest_check_at": "2026-01-02T03:04:05.000Z"
+      },
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      }
+    },
+    "replaces": null,
+    "settings": {
+      "bundle_content_digest": "sha256:7e813854eb7b48ba5b08fa739281d1fc4eec4497d0b266c6aa453111539dfe44",
+      "bundle_tarball_digest": "sha256:6e0b4dd051efb1274f7a6a1204efa5dfe6675d46c572bd26b857547fef375942",
+      "scanner_check_mapping_descriptor_digest": null,
+      "scanner_pin_digest": null,
+      "required_assertion_digests": {
+        "post_deploy": "sha256:9e55634f016eff8faf71a766c0349a5ddb9dc6e1a52fc822fb88c39d427cda21",
+        "post_verify": "sha256:c836498a79c0ad9f334a161c73a9eb91b9c16947b83fcc39a5835dd2ceb95181",
+        "pre_deploy": "sha256:945d23c9d26e10f4d13b921888edbb1ae43fc9d14504daad5729dbf929db0f97"
+      },
+      "excluded_assertions": [],
+      "expected_stages": [
+        "pre_deploy",
+        "post_deploy",
+        "post_verify"
+      ],
+      "scanner_requirements": [],
+      "vulnerability_databases": [],
+      "vulnerability_database_age_limit": {
+        "days": 7,
+        "source": "server_default",
+        "policy_version": null
+      },
+      "enforcement_mode": "enforcing",
+      "checks_enforced_in_advisory_mode": [],
+      "allowed_pipeline_definitions": [
+        {
+          "repository": "acme/app",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ],
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "change_author_approvals": "not_counted",
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      },
+      "scanned_image": null,
+      "expected_cloud_accounts": [],
+      "applied_identities": [],
+      "current_units_record_digest": null,
+      "units_no_longer_current": [],
+      "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
+      "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
+    },
+    "problems": [],
+    "notes": [],
+    "not_compared": []
+  },
+  "stage_trust_data_digests": {
+    "post_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "post_verify": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "pre_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "properties": {
+    "integrity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": "the pipeline definition the CI system's identity token named for each job: acme/app/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
+    },
+    "approval_identity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "verified",
+      "reason": "bundle_signature_checked",
+      "detail": "the pre_deploy, post_deploy and post_verify stages' bundles are signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+    },
+    "bundle_used": {
+      "state": "verified",
+      "reason": "served_and_named_by_every_accepted_result",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "claimed_by_record",
+      "reason": "reported_by_pipeline",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "claimed_by_record",
+      "reason": "served_exceptions_not_relied_on",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "not_performed",
+      "reason": "runner_clock",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "claimed_by_record",
+      "reason": "pinned_binary_named",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "not_assessed",
+      "reason": "no_scanner_report",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "verified",
+      "reason": "decided_again_by_the_server",
+      "detail": "the server decided again 9 of 9 evaluations from inputs it worked out from the record and from what it served and got the same results; the pipeline's word: evaluation timestamp, source ref, source pull request, subject, reference time of post-deploy and post-verify, change image, deployment, drift check, vulnerability findings, and which assertions were evaluated; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports)"
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    }
+  },
+  "unit_records": {
+    "compared": [
+      {
+        "digest": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "under_verification": false,
+        "listed_by_the_run_statement": false,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:11366e34e8f61fb88d5365c3e462899b26b9da0240c43494815c8614d00bd377",
+        "under_verification": false,
+        "listed_by_the_run_statement": false,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277",
+        "under_verification": true,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": true
+      }
+    ],
+    "disagreements": [],
+    "accepted_records_not_given": null,
+    "accepted_records_with_a_wrong_file": null,
+    "accepted_records_not_read": null
+  }
+}

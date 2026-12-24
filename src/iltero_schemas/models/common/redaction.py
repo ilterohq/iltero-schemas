@@ -15,15 +15,9 @@ from pydantic import AfterValidator, BeforeValidator, Field, ValidationError, mo
 
 from iltero_schemas.canonical.common.encoding import INT_MAX
 from iltero_schemas.models.common.base import StrictModel
-from iltero_schemas.models.common.fields import (
-    MAX_RESOURCES,
-    Address,
-    Digest,
-    Identifier,
-    RawKey,
-    plain_text,
-)
+from iltero_schemas.models.common.fields import Address, Digest, Identifier, RawKey, plain_text
 from iltero_schemas.models.common.sent_documents import MAX_JSON_DEPTH
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.redaction.common.paths import REDACTION_PATH_PATTERN
 from iltero_schemas.redaction.common.value_change import (
     OBSERVATION_SUBJECT,
@@ -33,14 +27,56 @@ from iltero_schemas.redaction.common.value_change import (
 )
 from iltero_schemas.redaction.common.words import key_is_shaped_like_a_credential
 
-# What a tool says about a value it hides whatever the policy says: the tool declared it sensitive, or it sits in a
-# provider's, a provisioner's or an unplanned resource's configuration, or in a field the reading of a workload does not
-# use, which can hold a container's environment values, its arguments, or text another tool or the container wrote.
+__all__ = [
+    "CONFIGURED_PATH_PATTERN",
+    "ConfiguredPath",
+    "EXEMPT_REASON_MAX_LENGTH",
+    "ExemptPathRule",
+    "ExemptReason",
+    "ExemptedPath",
+    "JsonTypeName",
+    "KNOWN_AFTER_DEPLOY",
+    "MAX_POLICY_PATHS",
+    "MAX_POLICY_PATH_LENGTH",
+    "MAX_REDACTION_REASONS",
+    "MAX_REPORTED_PATHS",
+    "MAX_REPORTED_PATH_DEPTH",
+    "MaybeRedacted",
+    "MaybeRedactedAddress",
+    "PathSegment",
+    "PolicyRuleReason",
+    "RedactedInput",
+    "RedactedKind",
+    "RedactedMarker",
+    "RedactedPath",
+    "RedactedValueCount",
+    "RedactedValueCounts",
+    "RedactionPolicyDocument",
+    "RedactionPolicyRef",
+    "RedactionReason",
+    "RedactionReport",
+    "ReportedPath",
+    "SensitiveMarkReason",
+    "UnknownMarker",
+    "check_value_changes",
+    "is_redaction_marker",
+    "is_unknown_marker",
+    "path_order",
+    "redacted_value_counts",
+]
+
+# What a tool says about a value it hides whatever the policy says: the tool declared it sensitive; it sits in a
+# provider's or a provisioner's configuration, or is a fixed value in an unplanned resource's arguments; it is a fixed
+# value a plan repeats from how it was written (``configuration_value``: a constant, a variable's default or value,
+# the text of a failed check or a generated configuration, hidden whether or not it is a secret; the reason does not
+# say which); or it sits in a field the reading of a workload does not use, which can hold a container's environment
+# values, its arguments, or text another tool or the container wrote.
 SensitiveMarkReason = Literal[
     "declared_sensitive",
     "provider_configuration",
     "provisioner_configuration",
     "unplanned_configuration",
+    "configuration_value",
     "field_not_read",
 ]
 # Why a policy's own rules hid a value: it equals or holds a value a tool declared sensitive, it sits at a path the
@@ -65,9 +101,16 @@ class RedactedMarker(StrictModel):
     """What stands where a value was redacted: that one was there, why it was redacted, and its type."""
 
     redacted: Annotated[Literal[True], BeforeValidator(_true_itself)] = Field(alias="__redacted")
+    """Always true, written under the key ``__redacted``, which tells this marker apart from a value: it stands for
+    a value that was hidden."""
     reason: RedactionReason
+    """Why the value was hidden, as one of a fixed set of reason codes, such as ``declared_sensitive`` or
+    ``deny_key``."""
     present: bool
+    """Whether the hidden value was something other than null, so a rule can tell a hidden setting from a setting
+    that was null."""
     type: JsonTypeName
+    """The JSON type of the value that was hidden, such as ``string`` or ``object``."""
 
 
 class UnknownMarker(StrictModel):
@@ -75,8 +118,12 @@ class UnknownMarker(StrictModel):
     ``unknown``."""
 
     unknown: Annotated[Literal[True], BeforeValidator(_true_itself)] = Field(alias="__unknown")
+    """Always true, written under the key ``__unknown``, which tells this marker apart from a value: it stands for
+    a value the tool knows only after the deployment."""
     reason: Literal["known_after_deploy"]
+    """Always ``known_after_deploy``: the tool knows the value only after the deployment."""
     present: Literal[True]
+    """Always true: the value exists after the deployment, but the plan does not know it."""
 
 
 def is_redaction_marker(value: object) -> bool:
@@ -143,28 +190,37 @@ class RedactionPolicyRef(StrictModel):
     """The redaction policy that ran, by id, version and digest."""
 
     id: Identifier
+    """The id of the redaction policy that ran."""
     version: Identifier
+    """The version of the redaction policy that ran."""
     digest: Digest
+    """The digest of the redaction policy that ran, so a reader can tell it is the same policy."""
 
 
 class ExemptPathRule(StrictModel):
     """A path a project exempts from its redaction policy, with the reason its configuration gives in its own words."""
 
     path: ConfiguredPath
+    """The path the project exempts from the redaction policy."""
     reason: ExemptReason
+    """The reason the project's configuration gives for exempting the path, in its own words."""
 
 
 class RedactionPolicyDocument(StrictModel):
     """The redaction policy a record's stages ran, written out so a reader rebuilds it and its digest.
 
     It is the built-in policy of ``id`` and ``version`` with the project's additional paths, hidden wherever a
-    resource's values appear, and its exempt paths, kept with a reason. A run the server opened exempts none.
+    resource's values appear, and its exempt paths, kept with a reason. A tracked run exempts none.
     """
 
     id: Identifier
+    """The id of the built-in redaction policy the document extends."""
     version: Identifier
+    """The version of the built-in redaction policy the document extends."""
     additional_paths: Annotated[list[ConfiguredPath], Field(max_length=MAX_POLICY_PATHS)]
+    """The paths the project added to be hidden wherever a resource's values appear."""
     exempt_paths: Annotated[list[ExemptPathRule], Field(max_length=MAX_POLICY_PATHS)]
+    """The paths the project exempts from redaction, each with the reason it gives; a tracked run exempts none."""
 
 
 # What a stage redacted: what the plan stage observed, the parts the pre-deploy stage was given, the deployment the
@@ -178,7 +234,12 @@ class RedactedInput(StrictModel):
     """What was redacted, and the digest of the redacted tree."""
 
     kind: RedactedKind
+    """What the stage redacted: ``observation``, what the plan stage observed; ``given_parts``, the parts the
+    pre-deploy stage was given; ``deployment``, the deployment the post-deploy stage read; ``drift_check``, the drift
+    check the post-verify stage read; ``post_apply_resources``, the values after the apply the post-verify stage's
+    settled checks read; ``deployed_resources``, the deployed resources the runtime stage read."""
     digest: Digest
+    """The digest of the redacted tree."""
 
 
 # A path in a redacted tree: the object keys and list indexes from its root, as the tree writes them. A key is any
@@ -196,20 +257,27 @@ def path_order(path: Sequence[str | int]) -> tuple[tuple[int, int, str], ...]:
 
 
 class RedactedPath(StrictModel):
-    """One path the policy hid, the reason, as a token, and, in the report of what the plan stage observed, whether the
-    value there changed (``redaction.common.value_change``)."""
+    """One path the policy hid, the reason, as a token, and, for a path under a resource change's ``after`` in the
+    report of what the plan stage observed, whether the hidden value there differs from the one under ``before``."""
 
     path: ReportedPath
+    """The path of the value the policy hid, as the object keys and list indexes from the root of the tree."""
     reason: RedactionReason
-    # Null except on a path under a resource change's after in the report of what the plan stage observed.
+    """Why the value at the path was hidden, as one of a fixed set of reason codes, such as ``declared_sensitive``."""
     value_change: ValueChange | None
+    """Whether the hidden value changes in the plan: ``changed``, ``unchanged`` or ``unknown``. Set exactly on the
+    paths under a resource change's ``after`` in the report of what the plan stage observed; null on every other
+    path."""
 
 
 class ExemptedPath(StrictModel):
     """One path the project exempted, with the reason its configuration gives in its own words."""
 
     path: ReportedPath
+    """The path of the value the project exempted from redaction, as the object keys and list indexes from the root
+    of the tree."""
     reason: ExemptReason
+    """The reason the project's configuration gives for exempting the path, in its own words."""
 
 
 def _listed_in_order(keys: Sequence[tuple[object, ...]]) -> bool:
@@ -219,15 +287,24 @@ def _listed_in_order(keys: Sequence[tuple[object, ...]]) -> bool:
 class RedactionReport(StrictModel):
     """What a stage's redaction hid, left unknown or exempted, by path and reason. No value ever appears here.
 
-    Each list is in path order (``path_order``), then by reason, with no entry twice. No key on a listed path is
+    Each list is sorted by path, segment by segment (a list index before an object key, indexes by number and keys
+    by code point), then by reason, with no entry twice. No key on a listed path is
     shaped like a credential: a tool refuses to redact a tree with such a key, as no marker can stand for a key.
     """
 
     policy: RedactionPolicyRef
+    """The redaction policy the stage ran, named by its id, version and digest."""
     input: RedactedInput
+    """What the stage redacted, and the digest of the redacted tree."""
     redacted: Annotated[list[RedactedPath], Field(max_length=MAX_REPORTED_PATHS)]
+    """Every path whose value the policy hid, with the reason; in path order (segment by segment, a list index before an
+    object key, indexes by number and keys by code point), then by reason, each once."""
     unknown: Annotated[list[ReportedPath], Field(max_length=MAX_REPORTED_PATHS)]
+    """Every path whose value the tool knows only after the deployment; in path order (segment by segment, a list index
+    before an object key, indexes by number and keys by code point), each once."""
     exempted: Annotated[list[ExemptedPath], Field(max_length=MAX_REPORTED_PATHS)]
+    """Every path the project exempted from redaction, with the reason it gave; in path order (segment by segment, a
+    list index before an object key, indexes by number and keys by code point), then by reason, each once."""
 
     @model_validator(mode="after")
     def _paths_in_order_with_no_key_shaped_like_a_credential(self) -> RedactionReport:

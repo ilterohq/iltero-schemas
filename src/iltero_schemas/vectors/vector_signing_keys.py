@@ -5,6 +5,7 @@ the served bundles and whose digest every vector record's stages name. ``SCANNER
 development trust file of the key that signed the sample served scanner check mapping,
 ``signing_keys/scanner_check_mappings.json``: kept apart, so signing that mapping again never changes the records.
 ``DEVELOPMENT_SERVER`` is the server the development keys belong to.
+None of these keys is secret: anyone can sign with them, so they check the vectors only and no real document.
 ``vector_signing_keys`` reads the keys of ``signing_keys/development.json``, by key id: the keys every reader of the
 records and their served bundles trusts. ``scanner_check_mapping_keys`` reads the scanner check mapping key, which
 only the checks of the sample descriptor trust.
@@ -24,6 +25,17 @@ from iltero_schemas.canonical.common.encoding import digest
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.trust import TRUST_FILE_KIND, KeyPurpose, SigningKey, parse_signing_keys, trust_data_digest
 from iltero_schemas.vectors.paths import VECTORS
+
+__all__ = [
+    "DEVELOPMENT_SERVER",
+    "SCANNER_CHECK_MAPPING_KEYS_FILE",
+    "VECTOR_SIGNING_KEYS_FILE",
+    "active_key_entry",
+    "scanner_check_mapping_keys",
+    "scanner_check_mapping_keys_file",
+    "vector_signing_keys",
+    "vector_trust_data_digest",
+]
 
 VECTOR_SIGNING_KEYS_FILE = VECTORS / "signing_keys" / "development.json"
 SCANNER_CHECK_MAPPING_KEYS_FILE = VECTORS / "signing_keys" / "scanner_check_mappings.json"

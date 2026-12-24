@@ -1,0 +1,1117 @@
+[
+ {
+  "string": "audit_package/archive.py: read each file's chunks before asking for the next file",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/archive.py: the archive's files can be read once",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/layout.py: a stored file's digest is sha256: and 64 lowercase hex digits",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/payload.py: an audit package statement's payload",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "audit_package/period_report.py: a period report lists exactly the gaps of PERIOD_REPORT_GAPS, in order",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/readings.py: a record reading has a reason it was not checked exactly when it has no report",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/readings.py: the readings are of exactly the run folders the package holds, in the order of the package",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "canonical/common/run_digest_key.py: a run digest key does not change",
+  "kind": "argument of TypeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "canonical/common/run_digest_key.py: a run digest key is built from its text, with RunDigestKey.from_text",
+  "kind": "argument of TypeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "canonical/common/run_digest_key.py: a run digest key is not copied",
+  "kind": "argument of TypeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "canonical/common/run_digest_key.py: a run digest key is not pickled",
+  "kind": "argument of TypeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "canonical/common/run_digest_key.py: run digest keys are not compared",
+  "kind": "argument of TypeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "canonical/iac/plan_addresses.py: a previous address",
+  "kind": "argument of _address_text",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "change_types/iac/apply_job.py: what the apply job's details give",
+  "kind": "argument of one_check_reason_problems",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "change_types/iac/change.py: an iac_change rule was called on a record of …",
+  "kind": "argument of TypeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/iac/replan.py: what the record's re-plan check gives",
+  "kind": "argument of one_check_reason_problems",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "change_types/iac/runtime_check.py: only a runtime check's record has a runtime check's body",
+  "kind": "argument of TypeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/iac/runtime_check.py: the accounts and regions the reading covered",
+  "kind": "argument of check_one_entry_per_provider",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "change_types/image/build.py: an image_build rule was called on a record of …",
+  "kind": "argument of TypeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/image/build.py: build tool's metadata file",
+  "kind": "For",
+  "reason": "A label or a part of a sentence, not a message that refuses a document."
+ },
+ {
+  "string": "change_types/image/build.py: the build tool's metadata file",
+  "kind": "argument of given_file_digest",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "change_types/image/cited_scan_checks.py: the pre-deploy stage of an … record",
+  "kind": "argument of check_scanner_requirements",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "change_types/image/deploy.py: an image_deploy rule was called on a record of …",
+  "kind": "argument of TypeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/image/deploy.py: the drift check that read it",
+  "kind": "argument of _counted",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "change_types/image/evaluation_input.py: the parts the server served belong to another run, unit or stage than the record's",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/image/scan.py: an external_image_scan rule was called on a record of …",
+  "kind": "argument of TypeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/image/scan_files.py: a platform image's manifest",
+  "kind": "argument of given_file_digest",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "change_types/image/scanner_reports_results.py:  and of the required group of ",
+  "kind": "Attribute",
+  "reason": "Part of a sentence, put into the sentence a refusal gives; the sentence is the message."
+ },
+ {
+  "string": "change_types/image/vulnerability_scan_checks.py: a Trivy database's kept metadata",
+  "kind": "argument of check_kept_document",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "change_types/image/vulnerability_scan_checks.py: a package counts document",
+  "kind": "argument of check_kept_document",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "change_types/image/vulnerability_scan_checks.py: a scan's kept report",
+  "kind": "argument of check_kept_document",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "change_types/image/vulnerability_scan_checks.py: the plan stage of an … record",
+  "kind": "argument of check_scanner_requirements",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "display/words.py: the display words file",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/common/accounts.py: … for …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/common/context.py: …: missing …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/common/kept_input_reader.py: an evaluation input",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/common/numbered_files.py: a numbered file",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/common/one_check_reasons.py: is not …, …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/common/one_check_reasons.py: is …, but …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/common/run_end.py: a run statement names who started the run",
+  "kind": "argument of check_starter_provider",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/common/run_settings.py: the expected cloud accounts",
+  "kind": "argument of check_one_entry_per_provider",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/common/run_statement.py: the settings of a run statement of an … run",
+  "kind": "argument of check_scanner_requirements",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/common/run_statement_server_parts.py: a CI job names who started its attempt",
+  "kind": "argument of check_starter_provider",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/common/served_exception_problems.py: a served exceptions document",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/common/served_exceptions.py: why_not_in_force found an exception in force, so exception_in_force finds it too",
+  "kind": "argument of AssertionError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "models/common/stage_scope.py: … stage",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/common/stages.py: its own",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/common/subjects.py: a resource an IaC tool manages",
+  "kind": "argument of _one",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/common/subjects.py: a resource only the cloud knows",
+  "kind": "argument of _one",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/common/subjects.py: a … subject",
+  "kind": "argument of _one",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/apply_job_results.py: only a record of an infrastructure change reaches its apply job's details",
+  "kind": "argument of TypeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "models/iac/apply_job_results.py: … and … more",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/iac/apply_job_results.py: … at …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/iac/local_exceptions.py: a project's exceptions file",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/post_verify_identities.py: a resource identities document",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/runtime_evaluation_files.py: checks the deployed resources",
+  "kind": "argument of _refuse",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/runtime_evaluation_files.py: gives no detail, no policy reason and no observations",
+  "kind": "argument of _refuse",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/runtime_evaluation_files.py: is an evaluation of a resource at the runtime stage of a runtime check",
+  "kind": "argument of _refuse",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/runtime_evaluation_files.py: is decided by a scanner's results, never by a program this tool ran",
+  "kind": "argument of _refuse",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/runtime_evaluation_files.py: names a scanner and its checks entry exactly when a scanner's results decided it",
+  "kind": "argument of _refuse",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/runtime_evaluation_files.py: names no unknown path and no exception",
+  "kind": "argument of _refuse",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/runtime_evaluation_files.py: names the reading as its input exactly when a scanner's results decided it",
+  "kind": "argument of _refuse",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/runtime_evaluation_files.py: reads no value from the server and runs no bundle",
+  "kind": "argument of _refuse",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/runtime_evaluation_writing.py: the source commit",
+  "kind": "Dict",
+  "reason": "A label or a part of a sentence, not a message that refuses a document."
+ },
+ {
+  "string": "models/iac/runtime_evaluation_writing.py: the time it was made",
+  "kind": "Dict",
+  "reason": "A label or a part of a sentence, not a message that refuses a document."
+ },
+ {
+  "string": "models/iac/runtime_evaluations.py:  for each resource of its kind the reading names",
+  "kind": "argument of ListedEvaluationsCheck",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/runtime_evaluations.py:  for each resource of the unit its target selects",
+  "kind": "argument of ListedEvaluationsCheck",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/runtime_evaluations.py: , without a subject",
+  "kind": "argument of ListedEvaluationsCheck",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_check_mapping.py: the plan",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/iac/scanner_check_mapping.py: … input",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/iac/scanner_reports/checkov.py: a check result",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/checkov.py: a framework's results",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/checkov.py: a framework's summary",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/checkov.py: an object or a list",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/checkov.py: the keys a check read",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/checkov.py: the list of …",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/checkov.py: the other resource of a check result",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/checkov.py: the outcome of a check result",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/checkov.py: the summary's …",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/checkov.py: the whole report",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/prowler.py: a finding's resource",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/prowler.py: a finding's resources",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/prowler.py: a part of a finding",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/prowler.py: the whole report",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/prowler.py: version of the tool",
+  "kind": "argument of _one_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/trivy.py: a result's misconfigurations",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/trivy.py: one of the results",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/trivy.py: the list of results",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/trivy.py: the whole report",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/trivy.py: what a misconfiguration is about",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/scanner_reports/trivy.py: what names the tool's version",
+  "kind": "argument of unhidden_value",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/stage_scanners.py: a stage's scanners",
+  "kind": "argument of check_requirement_declared_in",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/iac/unresolved_resources.py: the unresolved resources",
+  "kind": "argument of _check_identities_sorted_once",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/attestation.py: an attestation statement's list of the build's secrets",
+  "kind": "argument of check_build_secret_ids",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/attestation.py: an attestation's envelope payload",
+  "kind": "argument of _decoded",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/attestation.py: an in-toto statement",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/buildx.py: a Buildx metadata file",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/buildx.py: a Buildx metadata file's list of the build's secrets",
+  "kind": "argument of check_build_secret_ids",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/deploy.py: the pod list read",
+  "kind": "argument of FileRead",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/deploy.py: the pod owners read",
+  "kind": "argument of FileRead",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/deploy.py: the workload read after the pods were listed",
+  "kind": "argument of FileRead",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/deploy.py: the workload read before the pods were listed",
+  "kind": "argument of FileRead",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/naming.py: an image index",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/platform_manifest.py: a platform image's manifest",
+  "kind": "argument of platform_manifest_of",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/platform_manifest.py: a staged layout's index",
+  "kind": "argument of _read",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/platform_manifest.py: … layer …",
+  "kind": "argument of _descriptor",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/common.py: a kept report",
+  "kind": "argument of replace",
+  "reason": "The words of a refusal that name a kept report, replaced by the name of the file when it is not a report; read on its own it is no message."
+ },
+ {
+  "string": "models/image/scanner_reports/common.py: a kept …",
+  "kind": "argument of replace",
+  "reason": "The words of a refusal that name a kept report, replaced by the name of the file when it is not a report; read on its own it is no message."
+ },
+ {
+  "string": "models/image/scanner_reports/common.py: is empty",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/image/scanner_reports/common.py: the …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/image/scanner_reports/common.py: … has no os",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/image/scanner_reports/common.py: … has no …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: a database provider",
+  "kind": "argument of require_object",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: a database provider's captured time",
+  "kind": "argument of utc_time",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: alert entry …",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: alert entry … alerts",
+  "kind": "argument of require_list_or_empty",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: an alert of entry …",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: an alert's metadata",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: ignored match …",
+  "kind": "argument of _suppressed",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the database's build time",
+  "kind": "argument of utc_time",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the database's providers",
+  "kind": "argument of require_object",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the database's status",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the distribution's idLike",
+  "kind": "argument of sorted_unique_strings",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the kept report's manifest",
+  "kind": "argument of decoded",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the report's configuration",
+  "kind": "argument of require_object",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the report's database",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the report's descriptor",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the report's distribution",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the report's ignored matches",
+  "kind": "argument of require_list_or_empty",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the report's image",
+  "kind": "argument of require_object",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the report's matches",
+  "kind": "argument of require_list_or_empty",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the report's source",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: the report's timestamp",
+  "kind": "argument of utc_time",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: … applied ignore rules",
+  "kind": "argument of require_list_or_empty",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: … artifact type",
+  "kind": "argument of require_string",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: … fix versions",
+  "kind": "argument of sorted_unique_strings",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: … location paths",
+  "kind": "argument of sorted_unique_strings",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: … related vulnerabilities",
+  "kind": "argument of require_list_or_empty",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: … related vulnerability",
+  "kind": "argument of require_object",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype.py: … related vulnerability ids",
+  "kind": "argument of sorted_unique_strings",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype_embedded.py: a layer of the report's image",
+  "kind": "argument of require_object",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype_embedded.py: the configuration Grype embeds",
+  "kind": "argument of platform_of",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype_embedded.py: the configuration's rootfs",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype_embedded.py: the manifest Grype embeds",
+  "kind": "argument of platform_manifest_of",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype_embedded.py: the report's image",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/grype_embedded.py: the report's layers",
+  "kind": "argument of require_list_or_empty",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/readers.py: the kept report's manifest",
+  "kind": "argument of decoded",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/readers.py: the manifest the kept Grype report holds",
+  "kind": "argument of platform_manifest_of",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/trivy.py: result …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "models/image/scanner_reports/trivy.py: the configuration's rootfs",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/trivy.py: the image's configuration",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/trivy.py: the report's CreatedAt",
+  "kind": "argument of utc_time",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/trivy.py: the report's Metadata",
+  "kind": "argument of optional_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/trivy.py: the report's Results",
+  "kind": "argument of require_list_or_empty",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/trivy.py: the report's Trivy",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/trivy.py: the report's operating system",
+  "kind": "argument of require_field",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/trivy.py: … suppressed finding …",
+  "kind": "argument of _suppressed",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/trivy.py: … suppressed findings",
+  "kind": "argument of require_list_or_empty",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/trivy.py: … vulnerability …",
+  "kind": "argument of _finding",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/scanner_reports/trivy_database.py: the trivy database metadata UpdatedAt",
+  "kind": "argument of utc_time",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "models/image/vulnerability_scans.py: an image build or scan stage",
+  "kind": "argument of check_requirement_sources",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "opa/pin.py: the OPA pin",
+  "kind": "argument of require_exact_keys",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "redaction/common/credentials.py: -----BEGIN [A-Z ]*PRIVATE KEY-----",
+  "kind": "argument of compile",
+  "reason": "A pattern the package matches text with, not a message."
+ },
+ {
+  "string": "redaction/common/paths.py: the root",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "redaction/common/planted_markers.py: at …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "redaction/common/policy.py: a fixed value in the configuration",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: a provider's settings",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: a provisioner's settings",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: a root variable's value",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: a variable's default in the configuration",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: the configuration a plan generates",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: the fixed values in the arguments of a resource the plan does not plan",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: the name of a module call",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: the name of a root variable the configuration declares, among the values a plan was run with",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: the name of a variable",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: the name of an argument of a resource or a module call",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: the name of an output",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "redaction/common/policy.py: the text of a problem a failed check lists",
+  "kind": "AnnAssign",
+  "reason": "A label that says what a part of a document is, put into the sentence of a redaction report."
+ },
+ {
+  "string": "run_list/payload.py: a run list's payload",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "scanners/common/pin.py: no release of … is pinned",
+  "kind": "argument of KeyError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "scanners/common/python_packages.py: [a-z0-9]+(?:[._-][a-z0-9]+)*==[A-Za-z0-9.+!_-]+ --hash=sha256:[0-9a-f]…  # \\S+\\.whl",
+  "kind": "argument of compile",
+  "reason": "A pattern the package matches text with, not a message."
+ },
+ {
+  "string": "scanners/common/python_packages.py: …==… --hash=sha256:…  # …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "scanners/common/runs.py: the scanner's standard output",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "scanners/image/database_publishers.py: the database publishers file",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "scanners/image/database_publishers.py: …'s …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "schema_files.py: (?<!\\n)\\n(?!\\n|[*-] ) *",
+  "kind": "argument of compile",
+  "reason": "A pattern the package matches text with, not a message."
+ },
+ {
+  "string": "schema_files.py: A document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "kind": "Assign",
+  "reason": "A text of the generated JSON Schema files, not the refusal of a document."
+ },
+ {
+  "string": "schema_files.py: The shape of the … document.",
+  "kind": "Assign",
+  "reason": "A text of the generated JSON Schema files, not the refusal of a document."
+ },
+ {
+  "string": "statement/verify.py: a run statement's payload",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "trust/keys.py: a trust file",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ },
+ {
+  "string": "trust/keys.py: … changed",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "trust/keys.py: ….key_id: …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "vectors/folder_table.py: <!-- folders:end -->",
+  "kind": "Assign",
+  "reason": "Markup or a table header of the docs page the script writes, not a message."
+ },
+ {
+  "string": "vectors/folder_table.py: <!-- folders:start -->",
+  "kind": "Assign",
+  "reason": "Markup or a table header of the docs page the script writes, not a message."
+ },
+ {
+  "string": "vectors/folder_table.py: | Folder | What it holds |",
+  "kind": "Assign",
+  "reason": "Markup or a table header of the docs page the script writes, not a message."
+ },
+ {
+  "string": "verifier/statement_results.py: closed",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "verifier/statement_results.py: commit …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "verifier/statement_results.py: … (commit …)",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "verifier/statement_results.py: …, and …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "verifier/statement_results.py: …/… at …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "verifier/unit_records.py: a verifier compares at most … other records of a unit and run, and was given …",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/image/evaluation_input.py: a run the server opened is worked out only with the assertions of the bundle it served",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/image/evaluation_input.py: the splice point of an evaluation input is not found exactly once in its serialised form",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/image/evaluation_input_scans.py: a run the server opened is worked out only with the scan settings the server holds for it when its stage cites vulnerability scans",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "change_types/image/evaluation_input_scans.py: the age limit the server holds for the vulnerability databases of a run is at least one day",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/readings.py: no record of a run whose statement or folder is not relied on has a report",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/readings.py: a run reading has one record reading for each unit folder of the run, sorted by unit",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/readings.py: a run reading has a verified run statement or the reason it was refused, never both",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "opa/call.py: out of memory|cannot allocate memory",
+  "kind": "argument of compile",
+  "reason": "A pattern the package matches text with, not a message."
+ },
+ {
+  "string": "opa/call.py: signal …",
+  "kind": "a fragment",
+  "reason": "A fragment of a message built elsewhere, not a whole message."
+ },
+ {
+  "string": "verifier/unit_records.py: a file given for a record the run statement does not list as accepted for the unit",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "verifier/unit_records.py: a record left unread is not one the run statement lists as accepted for the unit",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "verifier/unit_records.py: the record under verification is not compared with itself, given a wrong file or left unread",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "verifier/unit_records.py: files given wrongly and records left unread are named only when every accepted record is required",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "verifier/unit_records.py: a record given a wrong file is not also compared",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "verifier/unit_records.py: a record left unread is not also compared",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "verifier/unit_records.py: a record left unread is not also given a wrong file",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/layout.py: an accepted record's digest is sha256: and 64 lowercase hex digits",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/runs.py: the package lists the file … but the reader does not hold it",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/unit_records_given.py: the package lists the file … but the reader does not hold it",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/read_package.py: an audit package is read from a verified signed statement or an unsigned statement",
+  "kind": "argument of TypeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/read_package.py: an unsigned audit package has no verified statement",
+  "kind": "argument of RuntimeError",
+  "reason": "A programmer's own mistake, not a document: the error is raised when the code is used wrongly."
+ },
+ {
+  "string": "audit_package/unsigned.py: an unsigned audit package statement's payload",
+  "kind": "argument of strict_json",
+  "reason": "A name for a part of a document or file, given to a function that puts it in its own message, which is read on its own."
+ }
+]

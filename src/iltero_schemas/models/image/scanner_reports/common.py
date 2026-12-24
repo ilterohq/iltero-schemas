@@ -18,8 +18,55 @@ from pydantic import AfterValidator, Field, ValidationError, model_validator
 
 from iltero_schemas.canonical.common.encoding import CanonicalizationError, canonical_bytes
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
-from iltero_schemas.models.common.fields import ADDRESS_MAX_LENGTH, IDENTIFIER_MAX_LENGTH, Identifier, plain_text
-from iltero_schemas.models.common.sent_documents import SentDocumentError, read_json_within
+from iltero_schemas.models.common.fields import IDENTIFIER_MAX_LENGTH, Identifier, ObjectOverItsLimitsError, plain_text
+from iltero_schemas.models.common.sent_documents import (
+    DEFAULT_REFUSAL_REASON,
+    ModelProblem,
+    SentDocumentError,
+    SentDocumentReason,
+    first_model_problem,
+    read_json_within,
+)
+from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH
+
+__all__ = [
+    "EMBEDDED_MANIFEST_FIELD",
+    "ImagePlatform",
+    "KIND",
+    "KeptFinding",
+    "KeptPackageUrl",
+    "LONG_TEXT_MAX_LENGTH",
+    "LongText",
+    "LongTextOrEmpty",
+    "MAX_FINDINGS",
+    "MAX_FIXED_VERSIONS",
+    "MAX_LOCATIONS",
+    "MAX_RELATED_IDS",
+    "PACKAGE_URL_SCHEME",
+    "QUALIFIERS_MARK",
+    "REPORT",
+    "ReportError",
+    "SUBPATH_MARK",
+    "Text",
+    "TextOrEmpty",
+    "VERSION_MARK",
+    "check_findings_count",
+    "closed_keys",
+    "in_order",
+    "kept_form",
+    "optional_field",
+    "ordered",
+    "platform_of",
+    "read_given",
+    "refusal",
+    "require_field",
+    "require_list_or_empty",
+    "require_object",
+    "require_string",
+    "sorted_unique_strings",
+    "utc_time",
+    "without_qualifiers",
+]
 
 KIND = "ImageScannerReport"
 # More findings than any image holds: four times the 3,035 Trivy listed for a 2.5 GB data science image with about
@@ -43,8 +90,11 @@ PACKAGE_URL_SCHEME = "pkg:"
 _TIME = re.compile(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(\.\d{1,9})?(Z|[+-]\d{2}:\d{2})")
 
 
-class ReportError(ValueError):
-    """A report this reader cannot read whole; the message names what is wrong, never a value it holds."""
+class ReportError(SentDocumentError):
+    """A report this reader cannot read whole; the message names what is wrong, never a value or a name it holds."""
+
+    def __init__(self, message: str, reason: SentDocumentReason = DEFAULT_REFUSAL_REASON) -> None:
+        super().__init__(message, reason)
 
 
 # A word or name a scanner wrote, such as a vulnerability id or a package name: never empty, with no control character.
@@ -53,6 +103,12 @@ Text = Identifier
 TextOrEmpty = Annotated[str, Field(max_length=IDENTIFIER_MAX_LENGTH), AfterValidator(plain_text)]
 # A package URL, or a path inside the image: longer than a word, with no control character.
 LongText = Annotated[str, Field(min_length=1, max_length=LONG_TEXT_MAX_LENGTH), AfterValidator(plain_text)]
+# A package URL as a scanner wrote it: a longer text that starts with ``pkg:``.
+KeptPackageUrl = Annotated[
+    str,
+    Field(min_length=1, max_length=LONG_TEXT_MAX_LENGTH, pattern=rf"^{PACKAGE_URL_SCHEME}[\s\S]*$"),
+    AfterValidator(plain_text),
+]
 # The same, where the scanner may write an empty string, such as the text of a statement nobody wrote.
 LongTextOrEmpty = Annotated[str, Field(max_length=LONG_TEXT_MAX_LENGTH), AfterValidator(plain_text)]
 
@@ -62,34 +118,44 @@ class ImagePlatform(StrictModel):
     architecture's variant when it names one (``linux``, ``arm64``, ``v8``)."""
 
     os: Text
+    """The operating system the image's configuration names, such as ``linux``."""
     architecture: Text
+    """The processor architecture the image's configuration names, such as ``arm64``."""
     variant: Text | None
+    """The architecture's variant, such as ``v8``; null when the configuration names none."""
 
 
 class KeptFinding(StrictModel):
     """One vulnerability a scanner found in one package, as a kept report holds it."""
 
-    # The scanner's id for the vulnerability, and the other ids it names for the same one (aliases), sorted, each once.
     vulnerability_id: Text
+    """The scanner's own id for the vulnerability."""
     related_ids: Annotated[list[Text], Field(max_length=MAX_RELATED_IDS)]
-    # The scanner's word for the kind of package (Trivy's result type, such as ``alpine`` or ``jar``; Grype's package
-    # type, such as ``apk`` or ``java-archive``), and the package's name.
+    """The other ids the scanner gives the same vulnerability (Grype's related vulnerabilities, Trivy's vendor ids);
+    sorted, each once, and empty when it names none."""
     package_type: Text
+    """The scanner's word for the kind of package: Trivy's result type, such as ``alpine`` or ``jar``, or Grype's
+    package type, such as ``apk`` or ``java-archive``."""
     package_name: Text
-    # The package URL without its qualifiers, which can name an internal registry; null when the scanner wrote none.
-    package_url: LongText | None
+    """The name of the package the vulnerability was found in."""
+    package_url: KeptPackageUrl | None
+    """The package URL of the package without its qualifiers, which can name an internal registry, its subpath kept;
+    starts with ``pkg:``; null when the scanner wrote none."""
     installed_version: TextOrEmpty
-    # The versions the scanner says fix it, sorted, each once; empty when it names none.
+    """The version of the package that is installed in the image; empty when the scanner wrote none."""
     fixed_versions: Annotated[list[Text], Field(max_length=MAX_FIXED_VERSIONS)]
-    # The scanner's own words for whether a fix exists and for the severity, either empty when the scanner wrote it so,
-    # and where the severity came from.
+    """The versions the scanner says fix the vulnerability; sorted, each once, and empty when it names none."""
     tool_status: TextOrEmpty
+    """The scanner's own word for whether a fix exists; empty when the scanner wrote none."""
     tool_severity: TextOrEmpty
+    """The severity as the scanner wrote it; empty when the scanner wrote none."""
     severity_source: Text | None
-    # Where in the image the scanner found the package, sorted, each once: Grype's location paths; for Trivy, the
-    # package's path, or the result's target for a language's package with no path of its own. Empty when the scanner
-    # names no place of its own, as for a package of the operating system in a Trivy report.
+    """Where the scanner says the severity came from (Grype's vulnerability namespace, Trivy's severity source); null
+    when it names no source."""
     locations: Annotated[list[LongText], Field(max_length=MAX_LOCATIONS)]
+    """Where in the image the scanner found the package, sorted, each once: Grype's location paths; for Trivy, the
+    package's path, or the result's target for a language's package with no path of its own. Empty when the scanner
+    names no place of its own, as for a package of the operating system in a Trivy report."""
 
     @model_validator(mode="after")
     def _sorted(self) -> KeptFinding:
@@ -104,11 +170,29 @@ def ordered(items: Sequence[StrictModel]) -> bool:
     return keys == sorted(keys)
 
 
+def _holds_text_without_utf_8_form(value: object) -> bool:
+    """Whether ``value``, parsed JSON, holds a string or a key that has no UTF-8 form, such as half of a surrogate
+    pair."""
+    if isinstance(value, str):
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError:
+            return True
+        return False
+    if isinstance(value, dict):
+        return any(_holds_text_without_utf_8_form(item) for pair in value.items() for item in pair)
+    if isinstance(value, list):
+        return any(_holds_text_without_utf_8_form(item) for item in value)
+    return False
+
+
 def in_order(entries: list[dict[str, Any]], tool: str) -> list[dict[str, Any]]:
     """``entries`` sorted by their canonical JSON."""
     try:
         return sorted(entries, key=canonical_bytes)
     except CanonicalizationError:
+        if _holds_text_without_utf_8_form(entries):
+            raise ReportError(f"the {tool} report holds text that has no UTF-8 form") from None
         raise ReportError(f"the {tool} report holds a number that has no canonical form") from None
 
 
@@ -119,10 +203,10 @@ def read_given(data: bytes, what: str, *, max_bytes: int, max_values: int) -> An
     try:
         return read_json_within(data, max_bytes=max_bytes, max_values=max_values)
     except SentDocumentError as error:
-        raise ReportError(f"{what} cannot be read: {error}") from None
+        raise ReportError(f"{what} cannot be read: {error}", error.reason) from None
 
 
-def field(document: object, key: str, what: str) -> object:
+def require_field(document: object, key: str, what: str) -> object:
     """The value at ``key`` of ``document``, which must be an object that holds it."""
     if not isinstance(document, dict):
         raise ReportError(f"{what} is not an object")
@@ -131,21 +215,21 @@ def field(document: object, key: str, what: str) -> object:
     return document[key]
 
 
-def optional(document: object, key: str, what: str) -> object:
+def optional_field(document: object, key: str, what: str) -> object:
     """The value at ``key`` of the object ``document``, or None when it holds none."""
     if not isinstance(document, dict):
         raise ReportError(f"{what} is not an object")
     return document.get(key)
 
 
-def obj(value: object, what: str) -> dict[str, Any]:
+def require_object(value: object, what: str) -> dict[str, Any]:
     """``value``, which must be an object."""
     if not isinstance(value, dict):
         raise ReportError(f"{what} is not an object")
     return value
 
 
-def items(value: object, what: str) -> list[Any]:
+def require_list_or_empty(value: object, what: str) -> list[Any]:
     """``value``, which must be a list; null reads as an empty list, as both scanners write one."""
     if value is None:
         return []
@@ -154,7 +238,7 @@ def items(value: object, what: str) -> list[Any]:
     return value
 
 
-def string(value: object, what: str) -> str:
+def require_string(value: object, what: str) -> str:
     """``value``, which must be a string."""
     if not isinstance(value, str):
         raise ReportError(f"{what} is not a string")
@@ -171,47 +255,53 @@ def closed_keys(document: Mapping[str, object], known: frozenset[str], what: str
 def utc_time(value: object, what: str) -> str:
     """``value``, a time a scanner wrote with ``Z`` or an offset from UTC, written in UTC with ``Z``, its fraction of a
     second kept as written."""
-    written = string(value, what)
+    written = require_string(value, what)
     match = _TIME.fullmatch(written)
     if match is None:
         raise ReportError(f"{what} is not a time with its offset from UTC")
     whole, fraction, offset = match.groups()
     try:
-        moment = datetime.fromisoformat(whole + ("+00:00" if offset == "Z" else offset))
-    except ValueError:
+        moment = datetime.fromisoformat(whole + ("+00:00" if offset == "Z" else offset)).astimezone(UTC)
+    except (ValueError, OverflowError):
         raise ReportError(f"{what} is not a real date and time") from None
-    return moment.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%S") + (fraction or "") + "Z"
+    # Not strftime, which writes a year before 1000 with fewer than four digits on some platforms.
+    return moment.replace(tzinfo=None).isoformat() + (fraction or "") + "Z"
 
 
 def without_qualifiers(value: object, what: str) -> str | None:
     """A package URL without its qualifiers (``?arch=x86_64&distro=…``), its subpath kept; None for no package URL."""
     if value is None or value == "":
         return None
-    purl = string(value, what)
+    purl = require_string(value, what)
     if not purl.startswith(PACKAGE_URL_SCHEME):
         raise ReportError(f"{what} is not a package URL")
     head, subpath_mark, subpath = purl.partition(SUBPATH_MARK)
     return head.partition(QUALIFIERS_MARK)[0] + subpath_mark + subpath
 
 
-def words(values: object, what: str) -> list[str]:
+def sorted_unique_strings(values: object, what: str) -> list[str]:
     """A list of strings, sorted, each once."""
-    return sorted({string(value, what) for value in items(values, what)})
+    return sorted({require_string(value, what) for value in require_list_or_empty(values, what)})
 
 
 def check_findings_count(count: int, tool: str) -> None:
     """Refuse a report that lists more findings than ``MAX_FINDINGS``, found and suppressed together."""
     if count > MAX_FINDINGS:
-        raise ReportError(f"the {tool} report lists more than {MAX_FINDINGS} findings")
+        raise ReportError(f"the {tool} report lists more than {MAX_FINDINGS} findings", "over_its_limits")
 
 
+# The field of a kept Grype report that holds the manifest Grype embedded.
+EMBEDDED_MANIFEST_FIELD = "manifest"
+# What the file of a scanner's report is called.
+REPORT = "report"
 # The words a refusal uses for the kinds of problem the kept report's model finds.
 _PROBLEMS = {
+    "int_parsing": "is not a whole number",
+    "int_from_float": "is not a whole number",
     "string_too_long": "is longer than a kept report holds",
     "string_too_short": "is empty",
     "too_long": "lists more items than a kept report holds",
     "missing": "is missing",
-    "extra_forbidden": "is not a field of a kept report",
     "literal_error": "is not a value a kept report holds",
     "string_type": "is not a string",
     "bool_type": "is not true or false",
@@ -221,29 +311,56 @@ _PROBLEMS = {
 }
 
 
+# The words of a refusal for a kind of problem the table above does not name: the model's own words are never passed on.
+_OTHER_PROBLEM = "is not a value a kept report holds"
+
+
 def platform_of(configuration: Mapping[str, Any], what: str) -> dict[str, Any]:
     """The platform an image's configuration names, for a kept report."""
     return {
-        "os": field(configuration, "os", what),
-        "architecture": field(configuration, "architecture", what),
-        "variant": optional(configuration, "variant", what),
+        "os": require_field(configuration, "os", what),
+        "architecture": require_field(configuration, "architecture", what),
+        "variant": optional_field(configuration, "variant", what),
     }
 
 
-def kept_form(model: type[StrictModel], what: str, kept: Mapping[str, Any]) -> dict[str, Any]:
-    """``kept`` validated by ``model`` and written as the model dumps it, or the file named ``what`` refused."""
+def _over_its_limits(found: ModelProblem) -> bool:
+    """Whether the problem is a limit of the document: a list longer than a kept report holds, an embedded manifest
+    longer than one may be, or a free-form object nested deeper or larger than it may be."""
+    return (
+        found.type == "too_long"
+        or (found.type == "string_too_long" and found.where == EMBEDDED_MANIFEST_FIELD)
+        or isinstance(found.error, ObjectOverItsLimitsError)
+    )
+
+
+def kept_form(model: type[StrictModel], what: str, kept: Mapping[str, Any], file: str = REPORT) -> dict[str, Any]:
+    """``kept`` validated by ``model`` and written as the model dumps it, or the file named ``what``, a ``file``,
+    refused."""
     try:
         return model.model_validate(kept).model_dump(mode="json", by_alias=True)
     except ValidationError as error:
-        raise refusal(what, error) from None
+        raise refusal(what, error, file) from None
 
 
-def refusal(what: str, error: ValidationError) -> ReportError:
-    """The refusal of the file named ``what`` whose kept form its model refuses: where, and what is wrong, never the
-    value."""
-    first = error.errors(include_input=False)[0]
-    where = ".".join(str(part) for part in first["loc"]) or "the report"
-    problem = _PROBLEMS.get(first["type"])
-    if problem is None:
-        problem = str(first["msg"]).removeprefix("Value error, ")
-    return ReportError(f"{what} cannot be kept: {where} {problem}")
+def refusal(what: str, error: ValidationError, file: str = REPORT) -> ReportError:
+    """The refusal of the file named ``what``, a ``file`` (a report, or a metadata file), whose kept form its model
+    refuses: where, and what is wrong, never the value."""
+    found = first_model_problem(error)
+    where = found.where or f"the {file}"
+    if found.type == "extra_forbidden":
+        problem = "holds a field that a kept report does not have"
+    elif found.type == "value_error":
+        problem = found.message
+    else:
+        problem = _PROBLEMS.get(found.type, _OTHER_PROBLEM)
+    # A check that raised an error with a reason, such as a manifest over its limits, keeps it; so does a list longer
+    # than a kept report holds.
+    if isinstance(found.error, SentDocumentError):
+        reason: SentDocumentReason = found.error.reason
+    elif _over_its_limits(found):
+        reason = "over_its_limits"
+    else:
+        reason = DEFAULT_REFUSAL_REASON
+    problem = problem.replace("a kept report", f"a kept {file}")
+    return ReportError(f"{what} cannot be kept: {where} {problem}", reason)

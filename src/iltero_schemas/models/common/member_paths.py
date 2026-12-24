@@ -15,6 +15,16 @@ from iltero_schemas.models.common.fields import MemberPath
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
 
+__all__ = [
+    "MEMBER_PATH_CHECK",
+    "MIN_UPLOADED_PATH_PARTS",
+    "RECORD_FILE_PART",
+    "check_cited_paths",
+    "check_uploaded_paths",
+    "cited_paths",
+    "paths_differing_only_by_case",
+]
+
 # The check every path inside the record's directory is held to: a field holds it exactly when it is a ``MemberPath``.
 MEMBER_PATH_CHECK = typing.get_args(MemberPath)[-1]
 # A cited path in a record as uploaded: ``units/<unit>/``, a folder, then the file, so four parts at least.

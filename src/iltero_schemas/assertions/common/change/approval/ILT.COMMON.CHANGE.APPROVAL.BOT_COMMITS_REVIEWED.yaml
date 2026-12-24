@@ -1,0 +1,67 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED
+  version: "1.0.0"
+  title: >-
+    A change with bot or unlinked commits has every commit reviewed in a pull request, or is approved by a person who
+    did not write it or start the run
+  description: >-
+    A bot is an app, or a machine user the organization listed. This applies when a commit the review counted, or the
+    pull request's author, is a bot, or an account the git host does not link to a person. It passes when every commit
+    was reviewed through a pull request, or when a person who did not start the run and is not an author of the change
+    approved the change or the run. When an author or committer of a counted commit, or the pull request's author, has
+    no linked account, a deleted account or an account of another kind, no approval counts, because Iltero cannot tell
+    the approver is not an author, so the change passes only through pull request reviews. A machine user the
+    organization has not listed counts as a person. A commit's author is what the commit declares: Iltero does not
+    verify it, so an approval by someone who committed under another identity is not detected.
+  remediation: >-
+    Have each pull request approved before the merge by a person with write access who did not write it, or have a
+    person who did not write the change or start the run approve it or the run. When the git host does not link a
+    commit's email to an account, link it to the person's account.
+spec:
+  change_type: null
+  stage: pre_deploy
+  target:
+    kind: change
+  when:
+    exists:
+      in: commit_review.written_by
+      where:
+        any:
+          - all:
+              - path: item.outcome
+                equal: named
+              - path: item.account.account_kind
+                in: [app, machine_user]
+          - path: item.outcome
+            in: [no_account, deleted_account, account_of_another_kind]
+  assert:
+    any:
+      - path: commit_review.outcome
+        equal: reviewed
+      - exists:
+          in: approvals
+          where:
+            all:
+              - path: item.status
+                equal: approved
+              - path: item.independence
+                equal: independent
+              - path: item.authorship
+                equal: not_an_author
+              - path: item.actor.account_kind
+                equal: user
+              - any:
+                  - all:
+                      - path: item.subject.kind
+                        equal: change
+                      - path: item.subject.digest
+                        equal:
+                          path: change.digest
+                  - all:
+                      - path: item.subject.kind
+                        equal: run
+                      - path: item.subject.id
+                        equal:
+                          path: run.id

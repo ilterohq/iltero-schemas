@@ -14,10 +14,11 @@ from iltero_schemas.models.common import report_results
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.models.common.report_results import exception_results, scanner_reports_result
+from iltero_schemas.models.common.report_results import NO_PINS_HELD, exception_results, scanner_reports_result
 from iltero_schemas.models.common.verification_states import VerificationState
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
+from tests.common.scanner_reports import scanner_reports_result_of
 from tests.conftest import VECTORS
 
 BUILD = "image/local_run_build.json"
@@ -37,11 +38,11 @@ def test_an_activity_that_gives_no_scanner_reports_result_is_not_in_activity_onl
     car, kept = _vector(BUILD)
     silent = dataclasses.replace(
         ACTIVITIES["image_build"],
-        scanner_reports_results=lambda _car, _files: MappingProxyType({}),
+        scanner_reports_results=lambda _car, _problems: MappingProxyType({}),
         stages_that_keep_scanner_reports=keeps,
     )
     monkeypatch.setattr(report_results, "ACTIVITIES", {**ACTIVITIES, "image_build": silent})
-    found = scanner_reports_result(car, kept)
+    found = scanner_reports_result_of(car, kept)
     assert (found.state, found.reason, found.detail) == ("not_assessed", reason, None)
 
 
@@ -51,9 +52,9 @@ def test_the_first_result_of_the_common_order_is_taken_with_its_detail(monkeypat
         ("claimed_by_record", "ran_by_pipeline"): None,
         ("not_performed", "run_opened_locally"): "first",
     }
-    loud = dataclasses.replace(ACTIVITIES["image_build"], scanner_reports_results=lambda _car, _files: held)
+    loud = dataclasses.replace(ACTIVITIES["image_build"], scanner_reports_results=lambda _car, _problems: held)
     monkeypatch.setattr(report_results, "ACTIVITIES", {**ACTIVITIES, "image_build": loud})
-    found = scanner_reports_result(car, kept)
+    found = scanner_reports_result_of(car, kept)
     assert (found.state, found.reason, found.detail) == ("not_performed", "run_opened_locally", "first")
 
 
@@ -64,3 +65,12 @@ def test_an_image_build_applies_no_exception_and_an_image_deploy_only_those_the_
     deploy = exception_results(*_vector("image/tracked_run_deploy_rolled_out.json"), approved_by_the_run_starter=None)
     assert deploy == {("claimed_by_record", "served_exceptions_not_relied_on"): None}
     assert exception_results(*_vector("image/local_run_deploy_rolled_out.json"), approved_by_the_run_starter=None) == {}
+
+
+def test_the_scanner_reports_result_rests_on_the_problems_given_and_opens_no_file() -> None:
+    car, _ = _vector(BUILD)
+    problems = [("events.0.provenance.input_digest", "is not the digest of the part the kept scan gives")]
+    found = scanner_reports_result(car, problems, held_pins=NO_PINS_HELD)
+    assert (found.state, found.reason) == ("failed", "kept_files_do_not_give_the_verdicts")
+    assert found.detail is not None and "events.0.provenance.input_digest" in found.detail
+    assert scanner_reports_result(car, [], held_pins=NO_PINS_HELD).state != "failed"

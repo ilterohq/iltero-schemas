@@ -21,6 +21,7 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.scanners import ILTERO_CLI
 from iltero_schemas.models.common.stage_platform import check_one_platform_per_stage
+from iltero_schemas.models.iac.runtime_record_rows import row_events
 from iltero_schemas.models.iac.scanner_check_mapping import STAGE_INPUT_KINDS, TOOL_READS
 from iltero_schemas.models.iac.scanner_evaluator import SCANNER_NOT_RUN, ScannerEvaluator
 from iltero_schemas.scanner_check_mappings.iac.shipped import (
@@ -34,6 +35,8 @@ if TYPE_CHECKING:
     from iltero_schemas.change_types.common.activity import Activity
     from iltero_schemas.models.common.car import CAR, StageRecord
     from iltero_schemas.models.iac.stage_scanners import ScannerReport
+
+__all__ = ["check_scanner_results"]
 
 
 def _check_shipped(stage: Stage, record: StageRecord) -> None:
@@ -89,7 +92,7 @@ def _report_of(record: StageRecord, tool: str) -> ScannerReport | None:
     return next((r for r in record.scanners.reports if r.tool == tool), None) if record.scanners else None
 
 
-def reads_deployed_resources(stage: Stage) -> bool:
+def _reads_deployed_resources(stage: Stage) -> bool:
     """Whether the scanners of ``stage`` read the resources as deployed, which have no plan."""
     return STAGE_INPUT_KINDS.get(stage) == frozenset({"deployed_resources"})
 
@@ -111,9 +114,9 @@ def _check_stage_scanners(activity: Activity, stage: Stage, record: StageRecord)
             raise ValueError(f"{where} keeps a report of {report.tool}, which reads an input the stage does not read")
         if stage in activity.stages_whose_reports_only_the_pipeline_runs and report.ran_by == ILTERO_CLI:
             raise ValueError(f"{where} keeps only a scanner report the pipeline ran")
-    if (scanners.redacted_plan is None) != reads_deployed_resources(stage):
+    if (scanners.redacted_plan is None) != _reads_deployed_resources(stage):
         raise ValueError(f"{where} names a redacted plan exactly when its scanners read the plan")
-    if reads_deployed_resources(stage) and (len(scanners.reports) != 1 or scanners.scanner_requirements):
+    if _reads_deployed_resources(stage) and (len(scanners.reports) != 1 or scanners.scanner_requirements):
         raise ValueError(f"{where} keeps exactly one scanner report and names no scanner requirement")
     if scanners.local_exceptions is not None and stage not in activity.stages_that_apply_project_exceptions:
         raise ValueError(f"{where} applies no project's exceptions file")
@@ -130,7 +133,8 @@ def check_scanner_results(car: CAR) -> None:
     for stage, record in car.stages.items():
         _check_stage_scanners(activity, stage, record)
     from_scanner: dict[Stage, list[AssuranceEvent]] = {}
-    for event in car.events:
+    # A runtime check's record lists no event: each check a scanner decided has a row that names it the same way.
+    for event in [*car.events_if_listed, *row_events(car)]:
         evaluator = event.provenance.evaluator
         if not isinstance(evaluator, ScannerEvaluator):
             continue

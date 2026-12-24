@@ -13,6 +13,8 @@ from typing import TYPE_CHECKING, Protocol
 if TYPE_CHECKING:
     from iltero_schemas.models.image.vulnerability_scans import VulnerabilityScans
 
+__all__ = ["ScannedImage"]
+
 
 class _HasDigest(Protocol):
     """An image reference that names its image by a digest."""

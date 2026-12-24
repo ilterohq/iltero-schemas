@@ -11,7 +11,7 @@ travel inside a [record](04-record.md) and in the events file each stage keeps.
   "assertion": {
     "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
     "version": "1.0.0",
-    "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e"
+    "digest": "sha256:0b56c6e51a80bb3e0bf7456743ed99ea69cfe5089cb68bedf1d384551bd78ee2"
   },
   "subject": {
     "kind": "resource",
@@ -29,7 +29,7 @@ travel inside a [record](04-record.md) and in the events file each stage keeps.
     "input_digest": "sha256:634949b8b2ce11c8bf968dd798be85b9236901a7284637cc935df9be409e5bfe",
     "evaluator": {
       "engine": "opa",
-      "version": "1.20.2",
+      "version": "1.23.2",
       …
     },
     "assertion_source": "contract_starter",
@@ -39,7 +39,7 @@ travel inside a [record](04-record.md) and in the events file each stage keeps.
 }
 ```
 
-Trimmed from `vectors/events/iac/plan_pass.json`. `…` marks a cut.
+Trimmed from `src/iltero_schemas/vectors/events/iac/plan_pass.json`. `…` marks a cut.
 
 ## Fields
 
@@ -53,7 +53,9 @@ Trimmed from `vectors/events/iac/plan_pass.json`. `…` marks a cut.
 
 A status is `pass`, `fail`, `unknown`, `not_applicable`, `not_evaluated` or `error`. A policy gives the first four;
 only the program that ran it gives `not_evaluated` and `error`. When OPA and a scanner both decide one assertion
-about one subject, their results combine, and a failure always wins.
+about one subject, their results combine into one. A result that decided something beats one that did not: `fail`
+beats `unknown`, `unknown` beats `pass`, and `pass` beats `not_applicable`. `error` and `not_evaluated` decided nothing,
+so they stand only when no evaluator decided, and `error` beats `not_evaluated`.
 
 ## Model and checks
 

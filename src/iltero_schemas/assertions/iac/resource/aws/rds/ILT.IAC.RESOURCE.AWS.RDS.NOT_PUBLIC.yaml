@@ -1,0 +1,23 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC
+  version: "1.0.0"
+  title: An RDS instance is not publicly accessible
+  description: >-
+    An RDS instance the change defines passes this assertion when publicly_accessible is false. A scanner check mapped
+    to it can also fail it. It does not show whether the instance's security groups and subnets allow access from the
+    internet, and it does not cover Aurora clusters or their instances.
+  remediation: Set publicly_accessible to false.
+spec:
+  change_type: iac_change
+  stage: plan
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: aws
+        resource_types: [aws_db_instance]
+  assert:
+    path: resource.after.publicly_accessible
+    equal: false

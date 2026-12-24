@@ -38,6 +38,8 @@ from iltero_schemas.models.image.attached_build_record import (
 from iltero_schemas.statement.verify import VerifiedRunStatement
 from iltero_schemas.trust import OperatorSigningKeys, SignatureCheck, SigningKey, TrustedKey, trusted_keys
 
+__all__ = ["ADMISSION_REASONS", "AdmissionDecision", "AdmissionReason", "SENTENCES", "admit_image"]
+
 AdmissionReason = Literal[
     "attached_record_unreadable",
     "record_unreadable",
@@ -136,7 +138,7 @@ def _check_run(verified: VerifiedRunStatement[TrustedKey], expectations: Admissi
 def _check_gaps(car: CAR, verified: VerifiedRunStatement[TrustedKey]) -> None:
     """Check 10: for the record's unit the run left no required result unanswered and no document unaccepted. The other
     lists of gaps do not bear on an accepted record: a build has one stage, where the record that counts is the
-    subject, and refused records and uploads are other uploads."""
+    subject, and refused records, refused uploads and records not checked are other uploads."""
     gaps = verified.statement.predicate.gaps
     if any(gap.unit == car.unit for gap in gaps.unanswered_results) or any(
         gap.unit == car.unit for gap in gaps.documents_never_accepted
@@ -165,7 +167,7 @@ def _check_plan_stage(
         job.job_definition, job.job_definition_admitted_by_protected_tag, allowed
     ):
         raise _refuse("pipeline_definition_not_allowed")
-    evaluated = {event.assertion.digest for event in car.events if event.evaluation.stage is Stage.PLAN}
+    evaluated = {event.assertion.digest for event in car.listed_events if event.evaluation.stage is Stage.PLAN}
     if expectations.required_assertions is not None and not expectations.required_assertions <= evaluated:
         raise _refuse("expected_assertion_not_required")
     if expectations.require_policy_results_decided_again and counting.policy_results_decided_again != "same_results":

@@ -20,6 +20,27 @@ from iltero_schemas.models.common.declared_in import DeclaredIn
 from iltero_schemas.models.iac.scanner_tools import IacScannerTool
 from iltero_schemas.models.image.scanner_tools import ImageScannerTool
 
+__all__ = [
+    "ILTERO_CLI",
+    "INSTALLED_AS_PYTHON_PACKAGES",
+    "INTERPRETER_TAG_PATTERN",
+    "InterpreterTag",
+    "MAX_SCANNER_REQUIREMENTS",
+    "OutboundNetwork",
+    "PIPELINE",
+    "RanBy",
+    "RecordedScannerRequirement",
+    "RequirementPlace",
+    "SCANNER_TOOLS",
+    "ScannerRequirement",
+    "ScannerRequirementSource",
+    "ScannerRequirements",
+    "ScannerTool",
+    "check_requirement_declared_in",
+    "check_requirement_groups",
+    "check_requirement_sources",
+]
+
 # Every scanner some change type may name, each once: a scanner such as Trivy that serves two change types is one name.
 ScannerTool = Literal[IacScannerTool, ImageScannerTool]
 # The same names as a tuple, sorted.
@@ -43,17 +64,18 @@ InterpreterTag = Annotated[str, Field(pattern=INTERPRETER_TAG_PATTERN)]
 OutboundNetwork = Literal["not_blocked", "blocked"]
 
 
-# More groups of scanners than a stage or a run ever requires; one group per scanner at most is the rule a stage
-# enforces.
+# More groups of scanners than a stage or a run ever requires. The groups are distinct and one scanner may be in several
+# of them, so n scanners allow 2**n - 1 groups at most; no change type names enough scanners to reach this number.
 MAX_SCANNER_REQUIREMENTS = 16
 
 
 class ScannerRequirement(StrictModel):
     """A group of scanners the run requires one of; a group of one requires that scanner. Each change type has its own
-    rule for which scanners a group may name (``Activity.scanner_tools``) and for when a group is met, such as the one
-    for a change made with an IaC tool (``models.iac.stage_scanners.Scanners``)."""
+    rule for which scanners a group may name and for when a group is met, such as the one for a change made with an
+    infrastructure as code (IaC) tool."""
 
     any_of: Annotated[list[ScannerTool], Field(min_length=1, max_length=len(SCANNER_TOOLS))]
+    """The scanners of one group, any one of which meets the requirement, sorted and each named once."""
 
     @model_validator(mode="after")
     def _sorted_each_once(self) -> ScannerRequirement:
@@ -74,10 +96,13 @@ ScannerRequirementSource = Literal["project_file", "command_line", "server"]
 
 class RecordedScannerRequirement(ScannerRequirement):
     """A group of required scanners as a record states it, with where the group came from. A group from the command
-    line names exactly one scanner. The groups a run statement signs carry no source (``ScannerRequirement``): the
-    server does not say where its own groups came from."""
+    line names exactly one scanner. The groups a run statement signs carry no source: the server does not say where its
+    own groups came from."""
 
     source: ScannerRequirementSource
+    """Where the group of required scanners came from: ``project_file``, the project's configuration file (a group of
+    one scanner that the command line also named is recorded here, once); ``command_line``, an option of the command
+    that ran the stage, which names exactly one scanner; ``server``, the settings the server served."""
 
     @model_validator(mode="after")
     def _a_command_line_group_names_one_scanner(self) -> RecordedScannerRequirement:
@@ -93,6 +118,16 @@ class RequirementPlace(NamedTuple):
     where: str
     groups: Sequence[RecordedScannerRequirement]
     declared_in: DeclaredIn | None
+
+
+def check_requirement_groups(requirements: Sequence[ScannerRequirement]) -> None:
+    """Raise ``ValueError`` unless ``requirements``, groups of scanners, are sorted by their members and name each group
+    once. A scanner may be in several groups: each group is judged on its own."""
+    groups = [requirement.any_of for requirement in requirements]
+    if groups != sorted(groups):
+        raise ValueError("the scanner requirements are sorted by their members")
+    if len({tuple(group) for group in groups}) != len(groups):
+        raise ValueError("the scanner requirements name each group once")
 
 
 def check_requirement_declared_in(

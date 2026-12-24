@@ -2,16 +2,34 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from pathlib import PurePosixPath
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from iltero_schemas.canonical.common.encoding import CANONICALIZATION
 from iltero_schemas.models.common.assertion import Stage
+from iltero_schemas.models.common.numbered_files import ListedFile, NumberedFileKind, listing_problems
+from iltero_schemas.models.iac.runtime_evaluation_files import (
+    EVALUATION_FILE_REF_ID_FOLDER,
+    EVALUATION_FILES,
+    cited_files_size_problem,
+    evaluation_file_ref_id,
+)
+from iltero_schemas.models.iac.runtime_record_rows import row_events, runtime_evaluations, runtime_resolutions
+from iltero_schemas.models.iac.runtime_resolution_files import (
+    RESOLUTION_FILE_REF_ID_FOLDER,
+    RESOLUTION_FILES,
+    RUNTIME_FILE_REF_ID_FOLDERS,
+    resolution_file_ref_id,
+)
 from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 
 if TYPE_CHECKING:
-    from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.car import CAR
+    from iltero_schemas.models.common.record_files import EvidenceRef
     from iltero_schemas.models.iac.local_exceptions import LocalExceptionsUsed
+
+__all__ = ["check_register"]
 
 
 def check_register(car: CAR) -> None:
@@ -26,18 +44,27 @@ def check_register(car: CAR) -> None:
     kept = {(ref.path, ref.digest) for ref in car.evidence_refs}
     paths = {ref.path for ref in car.evidence_refs}
     digests = {ref.digest for ref in car.evidence_refs}
-    stage_files = {path for record in car.stages.values() for path in (record.events.path, record.assertions.index)}
+    stage_files = {
+        path
+        for record in car.stages.values()
+        for path in (*([record.events.path] if record.events is not None else []), record.assertions.index)
+    }
+    _check_runtime_files(car)
+    stage_files |= {ref.path for ref in car.evidence_refs if ref.ref_id.startswith(RUNTIME_FILE_REF_ID_FOLDERS)}
     scanner_files: list[str] = []
     misread: list[tuple[Stage, str]] = []
     scanner_digests: set[str] = set()
     # Only a run the server opened names the file each report was redacted from by its digest.
     compared = car.run.opened_by == "server"
     for stage, record in car.stages.items():
-        if (record.events.path, record.events.digest) not in kept:
-            raise ValueError(f"the {stage.value} stage's events file is an entry of the evidence register")
-        events_entries = [ref for ref in car.evidence_refs if ref.path == record.events.path]
-        if any(ref.canonicalization != CANONICALIZATION for ref in events_entries):
-            raise ValueError(f"the {stage.value} stage's events file is kept as canonical JSON ({CANONICALIZATION})")
+        if record.events is not None:
+            if (record.events.path, record.events.digest) not in kept:
+                raise ValueError(f"the {stage.value} stage's events file is an entry of the evidence register")
+            events_entries = [ref for ref in car.evidence_refs if ref.path == record.events.path]
+            if any(ref.canonicalization != CANONICALIZATION for ref in events_entries):
+                raise ValueError(
+                    f"the {stage.value} stage's events file is kept as canonical JSON ({CANONICALIZATION})"
+                )
         if (record.assertions.index, record.assertions.digest) not in kept:
             raise ValueError(f"the {stage.value} stage's assertion index is an entry of the evidence register")
         if record.scanners is None:
@@ -89,7 +116,7 @@ def check_register(car: CAR) -> None:
         if record.scanners.local_exceptions is not None:
             scanner_files.append(_exceptions_copy(car, stage, record.scanners.local_exceptions))
     # The input of an evaluation that stands on no scanner's result is no scanner's file.
-    other_inputs = {e.provenance.input_digest for e in car.events if e.provenance.scanner_checks is None}
+    other_inputs = {e.provenance.input_digest for e in car.events_if_listed if e.provenance.scanner_checks is None}
     if (
         len(set(scanner_files)) != len(scanner_files)
         or stage_files & set(scanner_files)
@@ -106,7 +133,7 @@ def check_register(car: CAR) -> None:
         )
     _check_served_exceptions_copy(car, stage_files | set(scanner_files))
     _check_exceptions_named(car)
-    inputs = {e.provenance.input_digest for e in car.events} - {None}
+    inputs = {e.provenance.input_digest for e in [*car.events_if_listed, *row_events(car)]} - {None}
     if not inputs <= digests:
         raise ValueError("the input every event was evaluated over is an entry of the evidence register")
     for stage in (Stage.PLAN, Stage.RUNTIME):
@@ -118,6 +145,76 @@ def check_register(car: CAR) -> None:
                 f"what the {stage.value} stage redacted is an entry of the evidence register that names the "
                 "redaction policy"
             )
+
+
+def _check_numbered_files(
+    car: CAR,
+    kind: NumberedFileKind[Any],
+    folder: str,
+    ref_id_of: Callable[[int], str],
+    listed_files: Sequence[tuple[str, int]] | None,
+    count: int,
+    name: str,
+) -> None:
+    """The ``name`` files a runtime check's body lists (each by digest and count, ``listed_files``, None for a record
+    that is not a runtime check's) and the register's entries whose names start with ``folder`` are the same files, each
+    by name and digest, kept as canonical JSON: neither lacks a file the other has. (A package moves a file's path and
+    keeps its name, so the name is what ties an entry to its place in the list.) The register gives the files' sizes,
+    which the limits of ``kind`` hold."""
+    entries = [ref for ref in car.evidence_refs if ref.ref_id.startswith(folder)]
+    if listed_files is None:
+        if entries:
+            raise ValueError(f"only a runtime check's record names {name} files in its evidence register")
+        return
+    listed = {(ref_id_of(number), digest) for number, (digest, _) in enumerate(listed_files, 1)}
+    if listed != {(ref.ref_id, ref.digest) for ref in entries} or len(entries) != len(listed):
+        raise ValueError(
+            f"the {name} files a runtime check lists and the entries of the evidence register named as {name} files "
+            "are the same files, each by name and digest"
+        )
+    if any(ref.canonicalization != CANONICALIZATION for ref in entries):
+        raise ValueError(f"the {name} files of a runtime check are kept as canonical JSON ({CANONICALIZATION})")
+    # The sizes are the register's, so a reader knows what to read before it opens a file.
+    sizes = {ref.ref_id: ref.size_bytes for ref in entries}
+    refused = listing_problems(
+        kind,
+        [
+            ListedFile(digest, each_count, sizes[ref_id_of(number)])
+            for number, (digest, each_count) in enumerate(listed_files, 1)
+        ],
+        count,
+    )
+    if refused:
+        raise ValueError(refused[0].message)
+
+
+def _check_runtime_files(car: CAR) -> None:
+    """The evaluation files and the resolution files a runtime check's body lists are the files its register names, and
+    the files it cites are within the most bytes a record may cite."""
+    evaluations = runtime_evaluations(car)
+    resolutions = runtime_resolutions(car)
+    _check_numbered_files(
+        car,
+        EVALUATION_FILES,
+        EVALUATION_FILE_REF_ID_FOLDER,
+        evaluation_file_ref_id,
+        None if evaluations is None else [(each.digest, each.count) for each in evaluations.files],
+        0 if evaluations is None else evaluations.count,
+        "evaluation",
+    )
+    _check_numbered_files(
+        car,
+        RESOLUTION_FILES,
+        RESOLUTION_FILE_REF_ID_FOLDER,
+        resolution_file_ref_id,
+        None if resolutions is None else [(each.digest, each.count) for each in resolutions.files],
+        0 if resolutions is None else resolutions.count,
+        "resolution",
+    )
+    if evaluations is not None:
+        too_large = cited_files_size_problem(ref.size_bytes for ref in car.evidence_refs)
+        if too_large is not None:
+            raise ValueError(too_large)
 
 
 def _read_from(observations: list[EvidenceRef], kept_from: set[tuple[str, str | None]], *, compared: bool) -> bool:
@@ -179,7 +276,7 @@ def _exceptions_copy(car: CAR, stage: Stage, used: LocalExceptionsUsed) -> str:
 
 def _check_exceptions_named(car: CAR) -> None:
     """Each exception a suppressed scanner result names is in the exceptions file its stage applied."""
-    for event in car.events:
+    for event in car.events_if_listed:
         evaluator = event.provenance.evaluator
         if not isinstance(evaluator, ScannerEvaluator) or evaluator.local_exception is None:
             continue

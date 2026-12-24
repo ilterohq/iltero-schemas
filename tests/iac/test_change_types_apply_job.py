@@ -11,10 +11,10 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.assertions import (
-    APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED_ID,
+    APPROVED_AFTER_PLAN_CHECK_ID,
     BUILT_IN_IDS,
-    RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-    REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID,
+    RENDERED_PLAN_MATCHES_ID,
+    REPLAN_MATCHES_ID,
 )
 from iltero_schemas.change_types import IAC_CHANGE
 from iltero_schemas.change_types.iac.apply_job import (
@@ -32,7 +32,7 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.checked_content import CheckedPlan, checked_plan
 from iltero_schemas.models.common.context import AssuranceContext
-from iltero_schemas.models.common.event import RENDERED_PLAN_NOT_SENT
+from iltero_schemas.models.common.event_reasons import RENDERED_PLAN_NOT_SENT
 from iltero_schemas.models.common.setting_sources import ENVIRONMENT_POLICY_SOURCE
 from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
 from iltero_schemas.models.iac.apply_job_details import (
@@ -122,15 +122,13 @@ def _statuses(context: AssuranceContext) -> dict[str, str]:
     statuses = apply_job_check_statuses(
         context.apply_job_details, context.approvals, plan, context.plan.artifact_digest
     )
-    statuses[REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID] = replan_check_status(
-        context.apply_job_details, context.replan_check
-    )
+    statuses[REPLAN_MATCHES_ID] = replan_check_status(context.apply_job_details, context.replan_check)
     return statuses
 
 
 def test_an_infrastructure_change_evaluates_the_six_pre_deploy_checks_and_enforces_them_in_advisory_mode() -> None:
-    assert RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID in APPLY_JOB_CHECKS and len(APPLY_JOB_CHECKS) == 5
-    assert PRE_DEPLOY_BUILT_INS == APPLY_JOB_CHECKS | {REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID}
+    assert RENDERED_PLAN_MATCHES_ID in APPLY_JOB_CHECKS and len(APPLY_JOB_CHECKS) == 5
+    assert PRE_DEPLOY_BUILT_INS == APPLY_JOB_CHECKS | {REPLAN_MATCHES_ID}
     assert IAC_CHANGE.always_evaluated[Stage.PRE_DEPLOY] == PRE_DEPLOY_BUILT_INS
     assert IAC_CHANGE.enforced_in_advisory_mode == PRE_DEPLOY_BUILT_INS
     assert PRE_DEPLOY_BUILT_INS <= BUILT_IN_IDS
@@ -170,7 +168,9 @@ def test_a_record_of_a_run_that_applies_later_holds_each_check_of_the_apply_job_
 ):
     expected = apply_job_expected_statuses(DEPLOYED, _change(DEPLOYED))
     assert expected == dict.fromkeys(PRE_DEPLOY_BUILT_INS, "pass")
-    found = {e.assertion.id: e.evaluation.status for e in DEPLOYED.events if e.assertion.id in PRE_DEPLOY_BUILT_INS}
+    found = {
+        e.assertion.id: e.evaluation.status for e in DEPLOYED.events_if_listed if e.assertion.id in PRE_DEPLOY_BUILT_INS
+    }
     assert found == expected
     assert apply_job_expected_statuses(WITHOUT_SERVER_FACTS, _change(WITHOUT_SERVER_FACTS)) == dict.fromkeys(
         PRE_DEPLOY_BUILT_INS, "unknown"
@@ -227,13 +227,11 @@ def test_the_order_check_does_not_apply_where_the_environments_policy_requires_n
         {**DEPLOYED_DOCUMENT["stages"]["pre_deploy"]["apply_job_details"], "approval_requirement": NOT_REQUIRED}
     )
     statuses = apply_job_check_statuses(details, [], ANY_PLAN, None)
-    assert statuses[APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED_ID] == "not_applicable"
+    assert statuses[APPROVED_AFTER_PLAN_CHECK_ID] == "not_applicable"
     required = details.model_copy(
         update={"approval_requirement": details.approval_requirement.model_copy(update={"required": True})}
     )
-    assert (
-        apply_job_check_statuses(required, [], ANY_PLAN, None)[APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED_ID] == "fail"
-    )
+    assert apply_job_check_statuses(required, [], ANY_PLAN, None)[APPROVED_AFTER_PLAN_CHECK_ID] == "fail"
 
 
 # The sample record's details, and the plan it evaluated, as the rendered-plan check reads them.
@@ -246,7 +244,7 @@ EVALUATED = checked_plan(
 def _rendered_status(rendered: RenderedPlan | RenderedPlanNotSent | None, flow: str = LATER_JOB_FLOW) -> str:
     details = SAMPLE_DETAILS.model_copy(update={"rendered_plan": rendered, "flow": flow})
     return apply_job_check_statuses(details, [], EVALUATED, _change(DEPLOYED).plan.artifact_digest)[
-        RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID
+        RENDERED_PLAN_MATCHES_ID
     ]
 
 
@@ -282,9 +280,9 @@ def _with_rendered_event(car: CAR, status: str, reason: str | None) -> CAR:
         event.model_copy(
             update={"evaluation": event.evaluation.model_copy(update={"status": status, "status_reason": reason})}
         )
-        if event.assertion.id == RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID
+        if event.assertion.id == RENDERED_PLAN_MATCHES_ID
         else event
-        for event in car.events
+        for event in car.events_if_listed
     ]
     return car.model_copy(update={"events": events})
 
@@ -294,7 +292,7 @@ def test_the_rendered_plan_check_names_a_rendered_plan_not_sent_exactly_when_the
         DEPLOYED,
         apply_job_details=SAMPLE_DETAILS.model_copy(update={"rendered_plan": RenderedPlanNotSent(outcome="not_sent")}),
     )
-    index = next(n for n, e in enumerate(DEPLOYED.events) if e.assertion.id == RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID)
+    index = next(n for n, e in enumerate(DEPLOYED.events_if_listed) if e.assertion.id == RENDERED_PLAN_MATCHES_ID)
     where = f"events.{index}.evaluation.status_reason"
     assert rendered_plan_reason_problems(_with_rendered_event(not_sent, "unknown", RENDERED_PLAN_NOT_SENT)) == []
     assert rendered_plan_reason_problems(_with_rendered_event(not_sent, "unknown", "path_missing")) == [

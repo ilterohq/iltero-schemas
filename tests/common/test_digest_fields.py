@@ -92,11 +92,20 @@ KEPT = {
     "PlanRecord.context_digest",
     "Provenance.assertion_source_digest",
     "Provenance.compiled_digest",
+    "ListedEvaluationFile.digest",
+    "ListedResolutionFile.digest",
+    "RuntimeCheckRow.assertion_source_digest",
+    "RuntimeCheckRow.compiled_digest",
+    "RuntimeSubject.key",
     "Provenance.input_digest",
     "RedactedInput.digest",
     "RedactionPolicyRef.digest",
     "RefusedAttestation.attestation_digest",
     "ReportedRecord.digest",
+    "ComparedRecord.digest",
+    "UnitRecordRef.digest",
+    "UnitRecordDisagreement.record",
+    "UnitRecordDisagreement.reference",
     "ScannerCheckMappingUsed.digest",
     "ScannerChecksRef.digest",
     "ScannerObservations.kept_plan_digest",
@@ -111,6 +120,7 @@ KEPT = {
 }
 # A value derived from other values: a change, a subject, an assertion set, the contract, a record.
 DERIVED = {
+    "RunSettings.current_units_record_digest",
     "AcceptedBuild.record_digest",
     "ExternalImageScanRun.record_digest",
     "ScanRunsOfTheImage.run_ids_digest",
@@ -147,6 +157,7 @@ PUBLISHED = {
     "RunSettings.scanner_check_mapping_descriptor_digest",
     "RunSettings.scanner_pin_digest",
     "ServedVulnerabilityDatabase.digest",
+    "ServedVulnerabilityDatabase.manifest_digest",
     "Bundle.content_digest",
     "Bundle.tarball_digest",
     "EvaluationLimits.capabilities_digest",
@@ -163,10 +174,11 @@ PUBLISHED = {
     "ScannerReport.scanner_digest",
     # The run details of an image build's vulnerability scan, the vulnerability database it matched against, and the
     # scanner pin it ran under.
-    "ScannerRunDetails[Literal['grype', 'trivy']].configuration_digest",
-    "ScannerRunDetails[Literal['grype', 'trivy']].scanner_digest",
+    "ImageScannerRunDetails.configuration_digest",
+    "ImageScannerRunDetails.scanner_digest",
     "VulnerabilityDatabase.digest",
     "VulnerabilityScans.scanner_pin_digest",
+    "Scanners.scanner_pin_digest",
     # The scanner pin an accepted build's vulnerability scans ran under.
     "AcceptedBuild.scanner_pin_digest",
     "ExternalImageScanRun.scanner_pin_digest",

@@ -54,7 +54,7 @@ as does a report the stage could not read in full.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, assert_never
 
@@ -74,6 +74,16 @@ from iltero_schemas.models.iac.scanner_evaluator import (
     TOOL_REPORTS_ONLY_FAILURES,
 )
 from iltero_schemas.models.iac.scanner_observations import AccountOrRegionFailure, ScannerObservations, ScannerResult
+
+__all__ = [
+    "REPORTS_ONLY_FAILURES",
+    "ScannerVerdict",
+    "deployed_resource_verdict_of",
+    "deployed_resource_verdicts",
+    "key_segments",
+    "plan_unknown_paths",
+    "scanner_verdicts",
+]
 
 # Why a result names no resource of the plan at all: it gives no address, or one the plan does not hold. A result
 # whose address several resources share is ambiguous instead, and is decided for each of them.
@@ -317,10 +327,10 @@ def _deployed_verdict(
     identity: ReadIdentity,
     checks: ScannerChecks,
     observations: ScannerObservations,
-    results: Sequence[ScannerResult],
+    about: Sequence[ScannerResult],
     failures: Sequence[AccountOrRegionFailure],
 ) -> ScannerVerdict:
-    about = [r for r in results if r.scanner_address == identity.value]
+    """The verdict about ``identity``, given ``about``, the results of the entry's checks that name its identifier."""
     resting = tuple(sorted({r.scanner_address for r in about if r.scanner_address is not None}))
     by_check = {rule: [r for r in about if r.rule_id == rule] for rule in checks.rule_ids}
     failed = tuple(rule for rule, found in by_check.items() if any(r.decision == "fail" for r in found))
@@ -345,6 +355,40 @@ def _deployed_verdict(
     return verdict("pass", None)
 
 
+def deployed_resource_verdict_of(
+    checks: ScannerChecks, observations: ScannerObservations
+) -> Callable[[ReadIdentity], ScannerVerdict]:
+    """The function that gives the verdict of ``checks`` about one cloud identity of a resource a reading names, so a
+    reader that meets the resources one at a time works out a verdict when it needs it and holds none. The results are
+    indexed once by the identifier they name, so each verdict looks only at the results about its resource. The rules
+    and the errors are those of ``deployed_resource_verdicts``, which raises them when it is called."""
+    if observations.tool != checks.tool:
+        raise ValueError("the observations are of the tool the scanner checks entry names")
+    if checks.input_kind != "deployed_resources":
+        raise ValueError("a scanner checks entry that reads the plan decides no resource as deployed")
+    if not constraint_met(checks.tool_version_constraint, observations.tool_version):
+        refused = ScannerVerdict("not_evaluated", SCANNER_VERSION_NOT_ALLOWED, (), (), (), tuple(checks.rule_ids))
+        return lambda _identity: refused
+    holds_no_finding_at_all = not (
+        observations.results
+        or observations.results_about_an_account_or_region
+        or observations.results_of_unmapped_checks
+        or observations.results_about_other_inputs
+    )
+    if observations.read_in_full and holds_no_finding_at_all:
+        empty = ScannerVerdict("not_evaluated", NO_RESULT_IN_THE_REPORT, (), (), (), tuple(checks.rule_ids))
+        return lambda _identity: empty
+    results_by_address: dict[str, list[ScannerResult]] = {}
+    for result in observations.results:
+        if result.rule_id in checks.rule_ids and result.input_kind == checks.input_kind:
+            if result.scanner_address is not None:
+                results_by_address.setdefault(result.scanner_address, []).append(result)
+    failures = [f for f in observations.failures_about_an_account_or_region if f.rule_id in checks.rule_ids]
+    return lambda identity: _deployed_verdict(
+        identity, checks, observations, results_by_address.get(identity.value, []), failures
+    )
+
+
 def deployed_resource_verdicts(
     checks: ScannerChecks, observations: ScannerObservations, subjects: Sequence[ReadIdentity]
 ) -> Mapping[tuple[str, str, str], ScannerVerdict]:
@@ -364,25 +408,5 @@ def deployed_resource_verdicts(
     here, since the subjects are the resources
     that resolve to the unit. ``ValueError`` when the observations are of another tool, or ``checks`` read the plan
     (``scanner_verdicts``)."""
-    if observations.tool != checks.tool:
-        raise ValueError("the observations are of the tool the scanner checks entry names")
-    if checks.input_kind != "deployed_resources":
-        raise ValueError("a scanner checks entry that reads the plan decides no resource as deployed")
-    if not constraint_met(checks.tool_version_constraint, observations.tool_version):
-        refused = ScannerVerdict("not_evaluated", SCANNER_VERSION_NOT_ALLOWED, (), (), (), tuple(checks.rule_ids))
-        return {identity_key(identity): refused for identity in subjects}
-    holds_no_finding_at_all = not (
-        observations.results
-        or observations.results_about_an_account_or_region
-        or observations.results_of_unmapped_checks
-        or observations.results_about_other_inputs
-    )
-    if observations.read_in_full and holds_no_finding_at_all:
-        empty = ScannerVerdict("not_evaluated", NO_RESULT_IN_THE_REPORT, (), (), (), tuple(checks.rule_ids))
-        return {identity_key(identity): empty for identity in subjects}
-    results = [r for r in observations.results if r.rule_id in checks.rule_ids and r.input_kind == checks.input_kind]
-    failures = [f for f in observations.failures_about_an_account_or_region if f.rule_id in checks.rule_ids]
-    return {
-        identity_key(identity): _deployed_verdict(identity, checks, observations, results, failures)
-        for identity in subjects
-    }
+    verdict_of = deployed_resource_verdict_of(checks, observations)
+    return {identity_key(identity): verdict_of(identity) for identity in subjects}

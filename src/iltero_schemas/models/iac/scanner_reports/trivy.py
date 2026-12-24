@@ -22,23 +22,25 @@ from iltero_schemas.models.iac.scanner_reports.common import (
     Read,
     ReportError,
     Source,
+    kept_as_true_or_false,
     kept_fields,
     kept_list,
     kept_object,
-    kept_truth,
     kept_value,
     observations,
-    opened,
+    unhidden_value,
 )
+
+__all__ = ["TOOL", "kept_trivy", "read_trivy"]
 
 TOOL = "trivy"
 
 
 def _read(entry: object, input_word: object) -> Read | None:
-    entry = opened(entry, "a misconfiguration", "an object")
+    entry = unhidden_value(entry, "a misconfiguration", "an object")
     if not isinstance(entry, dict):
         return None
-    cause = opened(entry.get("CauseMetadata"), "what a misconfiguration is about", "an object")
+    cause = unhidden_value(entry.get("CauseMetadata"), "what a misconfiguration is about", "an object")
     # What a finding is about is an object, or absent; anything else is a finding the reader cannot read.
     if cause is not None and not isinstance(cause, dict):
         return None
@@ -56,11 +58,11 @@ def _read(entry: object, input_word: object) -> Read | None:
 
 def _reads(results: list[Any]) -> Iterator[Read | None]:
     for result in results:
-        result = opened(result, "one of the results", "an object")
+        result = unhidden_value(result, "one of the results", "an object")
         if not isinstance(result, dict):
             yield None
             continue
-        entries = opened(result.get("Misconfigurations"), "a result's misconfigurations", "a list")
+        entries = unhidden_value(result.get("Misconfigurations"), "a result's misconfigurations", "a list")
         entries = [] if entries is None else entries
         if not isinstance(entries, list):
             raise ReportError("the trivy report's Misconfigurations is not a list")
@@ -70,14 +72,14 @@ def _reads(results: list[Any]) -> Iterator[Read | None]:
 
 def read_trivy(report: object, plan_addresses: list[str], source: Source) -> ScannerObservations:
     """The observations of a Trivy report, resolved against the addresses of the plan the stage evaluated."""
-    report = opened(report, "the whole report", "an object")
+    report = unhidden_value(report, "the whole report", "an object")
     if not isinstance(report, dict):
         raise ReportError("the trivy report is not an object with a list of Results")
-    results = opened(report.get("Results"), "the list of results", "a list")
+    results = unhidden_value(report.get("Results"), "the list of results", "a list")
     results = [] if results is None else results
     if not isinstance(results, list):
         raise ReportError("the trivy report is not an object with a list of Results")
-    tool = opened(report.get("Trivy"), "what names the tool's version", "an object")
+    tool = unhidden_value(report.get("Trivy"), "what names the tool's version", "an object")
     version = tool.get("Version") if isinstance(tool, dict) else None
     index = address_index(TOOL, plan_addresses)
     return observations(
@@ -125,7 +127,7 @@ def _kept_report(report: dict[str, object]) -> object:
         kept["Trivy"] = (
             kept_object(tool, lambda found: kept_fields(found, {"Version": kept_value}))
             if isinstance(tool, dict)
-            else kept_truth(tool)
+            else kept_as_true_or_false(tool)
         )
     if "Results" in report:
         kept["Results"] = kept_list(report["Results"], lambda result: kept_object(result, _kept_result))
@@ -139,4 +141,4 @@ def kept_trivy(report: object) -> object:
     written."""
     if isinstance(report, dict) and not is_redaction_marker(report):
         return _kept_report(report)
-    return report if is_redaction_marker(report) else kept_truth(report)
+    return report if is_redaction_marker(report) else kept_as_true_or_false(report)

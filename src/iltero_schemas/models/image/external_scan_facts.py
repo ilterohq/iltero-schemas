@@ -18,6 +18,8 @@ from iltero_schemas.models.image.database_age import scan_age_days
 from iltero_schemas.models.image.external_images import AcceptedExternalImage
 from iltero_schemas.models.image.vulnerability_scans import BuildTimeNotStated
 
+__all__ = ["ExternalImageScanFacts", "ScanDatabaseFacts", "external_image_scan_facts"]
+
 
 @dataclass(frozen=True)
 class ScanDatabaseFacts:

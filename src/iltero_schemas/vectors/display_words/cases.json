@@ -435,13 +435,13 @@
       "name": "audit_package_checks",
       "entry": "/audit_package/checks",
       "values": {},
-      "text": "Verifying an audit package checks that its list of files is signed by a key trusted for audit packages, that the archive holds exactly the listed files with their digests and sizes, and, for each run, that its run statement verifies, the run ended inside the package's period, its run statement names the package's server and organization, and each unit folder holds the record the statement names for that unit. A run or record is shown to hold only where its own lines report no problem."
+      "text": "Verifying an audit package checks that its list of files is signed by a key trusted for audit packages, that the archive holds exactly the listed files with their digests and sizes, and, for each run, that its run statement verifies, the run ended inside the package's period, its run statement names the package's server and organization, and each unit folder holds the record the statement names for that unit. A run or record holds only where its own lines report no problem and, for a record, its run holds."
     },
     {
       "name": "audit_package_does_not_show_every_run",
       "entry": "/audit_package/does_not_show/0",
       "values": {},
-      "text": "Verifying an audit package does not show that the package holds every run the server listed as ended in that period with a run statement. A run list shows only the runs the server says it opened."
+      "text": "Reading an audit package does not show that the package holds every run of its period. A run list shows only the runs the server says it opened, and only a month whose run list the reader holds is compared with it."
     },
     {
       "name": "audit_package_does_not_show_compliance",
@@ -453,13 +453,13 @@
       "name": "audit_package_does_not_show_earlier_records",
       "entry": "/audit_package/does_not_show/5",
       "values": {},
-      "text": "The package holds only the record that counts for each unit; earlier stage records and refused uploads appear only as digests in the run statement."
+      "text": "A package holds each unit's subject record and may hold its other accepted records. A record is policy-enforced only when every one is in the package or given beside it and no disagreement between it and another of them fails it; a disagreement between two other records, or a replaced record that differs, is listed without failing it. The files an other record cites are not checked; a package holds only files a reported record cites. Refused and conflicting uploads are not compared."
     },
     {
       "name": "audit_package_record_with_its_cited_files",
       "entry": "/audit_package/record_with_its_cited_files",
       "values": {},
-      "text": "Every file this record cites is in the audit package and is the file the record names."
+      "text": "Every file this record cites is in the audit package or among the files given beside it, and is the file the record names."
     },
     {
       "name": "audit_package_record_without_its_cited_files",
@@ -469,7 +469,7 @@
         "files": "units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12",
         "record_verify_command": "the verify command of your Iltero tool"
       },
-      "text": "This record is the one the run statement names for unit root, and it differs from the statement in nothing that could be compared without its cited files; the comparisons that need those files were not made. It was given no trust level and no properties, because these files it cites are not in the package: units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12. The package does not say whether or where they are kept. To finish the check, get them and verify this record with its run statement using the verify command of your Iltero tool."
+      "text": "This record is the one the run statement names for unit root. It differs from the statement in nothing compared without its cited files; no other comparison was made. It has no trust level and no properties, because these cited files are not in the package or given beside it: units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12. The package does not say where they are. Give them beside the package to finish the check. the verify command of your Iltero tool also makes those comparisons, but not the comparison with the unit's other records that the package requires."
     },
     {
       "name": "audit_package_record_without_its_cited_files_no_unit_refused",
@@ -488,7 +488,7 @@
         "files": "units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12",
         "record_verify_command": "the verify command of your Iltero tool"
       },
-      "text": "This record for unit root differs from its run statement in the ways listed before this sentence, and the comparisons that need its cited files were not made. It was given no trust level and no properties, because these files it cites are not in the package: units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12. The package does not say whether or where they are kept. To finish the check, get them and verify this record with its run statement using the verify command of your Iltero tool."
+      "text": "This record for unit root differs from its run statement in the ways listed before this sentence, and the comparisons that need its cited files were not made. It has no trust level and no properties, because these cited files are not in the package or given beside it: units/root/artifacts/sha256-aa sha256-aa 7, units/root/plan/bundle.tar.gz sha256-bb 12. The package does not say where they are kept. Give them beside the package to finish the check. the verify command of your Iltero tool also makes those comparisons, but not the comparison with the unit's other records that the package requires."
     },
     {
       "name": "audit_package_record_that_differs_without_its_cited_files_no_unit_refused",

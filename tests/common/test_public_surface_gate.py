@@ -9,7 +9,10 @@ gate.
 
 from __future__ import annotations
 
+import base64
+import gzip
 import io
+import json
 import os
 import shutil
 import subprocess
@@ -23,6 +26,7 @@ import pytest
 from tests.conftest import ROOT
 
 GATE = ROOT / "scripts" / "check-public-surface.sh"
+UNPACKER = ROOT / "scripts" / "public_surface_archives.py"
 ALLOWLIST = ROOT / "scripts" / "public-surface-allowlist.txt"
 CLEAN = "src/iltero_schemas/__init__.py"
 # Assembled so that this file passes the gate it tests.
@@ -31,6 +35,8 @@ HOME = "/ho" + "me/"
 # A placeholder ARN and account id, assembled for the same reason.
 ACCOUNT = "1111" + "2222" + "3333"
 ARN = "arn:" + "aws:s3:::placeholder-bucket"
+# How every signature made with the test key of the sample bundles starts: its header, then the start of its payload.
+TEST_KEY_SIGNATURE_START = "eyJhbGciOiJFUzI1NiIsImtpZCI6ImRldi1zaWduaW5nLWtleS12ZWN0b3JzIiwidHlwIjoiSldUIn0.eyJ"
 # A private vocabulary for the throwaway repository only.
 PRIVATE = "# test\nsecret_garden\nProject Nightjar\n"
 
@@ -53,6 +59,7 @@ def repo(tmp_path: Path) -> Path:
     (repo / "scripts").mkdir(parents=True)
     (repo / "src" / "iltero_schemas").mkdir(parents=True)
     shutil.copy(GATE, repo / "scripts" / GATE.name)
+    shutil.copy(UNPACKER, repo / "scripts" / UNPACKER.name)
     (repo / "scripts" / ALLOWLIST.name).write_text(f"# test constants\n{USERS}alice\n", encoding="utf-8")
     (repo / CLEAN).write_text(f'HOME = "{USERS}alice"\n', encoding="utf-8")
     _git(repo, "init", "-q")
@@ -130,6 +137,29 @@ def test_an_allowlisted_token_is_exempt_and_only_that_token(repo: Path) -> None:
     assert result.returncode == 1 and f"{USERS}bob" in result.stderr and f"{USERS}alice" not in result.stderr
 
 
+def test_the_allowlisted_signature_start_names_the_test_key_alone() -> None:
+    header, _, payload = TEST_KEY_SIGNATURE_START.partition(".")
+    assert json.loads(base64.urlsafe_b64decode(header + "=" * (-len(header) % 4))) == {
+        "alg": "ES256",
+        "kid": "dev-signing-key-vectors",
+        "typ": "JWT",
+    }
+    assert payload == "eyJ"
+    listed = ALLOWLIST.read_text(encoding="utf-8").splitlines()
+    assert [line for line in listed if line.startswith("eyJ")] == [TEST_KEY_SIGNATURE_START]
+
+
+def test_a_signature_start_of_another_key_is_refused_beside_the_allowlisted_one(repo: Path) -> None:
+    other = base64.urlsafe_b64encode(b'{"alg":"ES256","kid":"another-key"}').decode().rstrip("=") + ".eyJ"
+    with (repo / "scripts" / ALLOWLIST.name).open("a", encoding="utf-8") as handle:
+        handle.write(f"{TEST_KEY_SIGNATURE_START}\n")
+    _write(repo, "tests/x.py", f'a = "{TEST_KEY_SIGNATURE_START}"\n')
+    assert _gate(repo).returncode == 0
+    _write(repo, "tests/x.py", f'a = "{TEST_KEY_SIGNATURE_START}"\nb = "{other}"\n')
+    result = _gate(repo)
+    assert result.returncode == 1 and "line 2" in result.stderr and "line 1" not in result.stderr, result.stderr
+
+
 def test_a_file_grep_would_take_for_binary_is_still_read(repo: Path) -> None:
     _write(repo, "tests/x.py", b"\x00" + f'\np = "{USERS}bob"\n'.encode())
     result = _gate(repo)
@@ -178,6 +208,11 @@ def _arn(account: str) -> str:
         "src/iltero_schemas/vectors/scanner_verdicts/iac/runtime_cases.json",
         "src/iltero_schemas/vectors/scanner_evidence/iac/tracked_run_runtime_check/cases.json",
         "src/iltero_schemas/vectors/scanner_evidence/iac/local_run_runtime_check/cases.json",
+        "src/iltero_schemas/vectors/runtime_evaluation_files/tracked_run_runtime_check.json",
+        "src/iltero_schemas/vectors/runtime_evaluation_files_invalid/cases.json",
+        "src/iltero_schemas/vectors/runtime_resolution_files/tracked_run_runtime_check.json",
+        "src/iltero_schemas/vectors/runtime_resolution_files_invalid/cases.json",
+        "src/iltero_schemas/vectors/numbered_files/cases.json",
     ],
 )
 def test_the_placeholder_account_and_its_arns_pass_in_the_runtime_vectors(repo: Path, rel: str) -> None:
@@ -294,7 +329,7 @@ def test_the_gate_and_its_config_name_no_private_vocabulary() -> None:
     else:
         pytest.skip("no private patterns available")
     words = [w for w in text.splitlines() if w and not w.startswith("#")]
-    gate = GATE.read_bytes() + ALLOWLIST.read_bytes()
+    gate = GATE.read_bytes() + UNPACKER.read_bytes() + ALLOWLIST.read_bytes()
     env = {"LC_ALL": "C", "PATH": os.environ["PATH"]}
     codes = {
         number: subprocess.run(
@@ -531,3 +566,223 @@ def test_the_gate_scans_its_own_script_for_private_patterns(repo: Path) -> None:
     assert result.returncode == 1
     assert "scripts/check-public-surface.sh: line" in result.stderr and "matches private pattern 1" in result.stderr
     assert "secret_garden" not in result.stderr
+
+
+ARCHIVE = "src/iltero_schemas/vectors/sample.tar.gz"
+NOT_WHOLE = "tracked archive cannot be checked whole (too large, nested too deeply, damaged or with hidden gzip data)"
+SECTION_SIGN = chr(0xA7).encode()
+
+
+def _tar(files: dict[str, bytes], link: str = "", owner: str = "") -> bytes:
+    content = io.BytesIO()
+    with tarfile.open(fileobj=content, mode="w") as tar:
+        for name, data in files.items():
+            info = tarfile.TarInfo(name)
+            info.size, info.uname = len(data), owner
+            tar.addfile(info, io.BytesIO(data))
+        if link:
+            info = tarfile.TarInfo("link")
+            info.type, info.linkname = tarfile.SYMTYPE, link
+            tar.addfile(info)
+    return content.getvalue()
+
+
+def _gz(content: bytes, level: int = 9) -> bytes:
+    return gzip.compress(content, compresslevel=level, mtime=0)
+
+
+@pytest.mark.parametrize(
+    ("content", "message"),
+    [
+        (f'p = "{USERS}bob"'.encode(), f"{USERS}bob"),
+        (f'"{ACCOUNT}"'.encode(), "pattern \\b[0-9]{12}\\b"),
+        (f'"{ARN}"'.encode(), "pattern arn:aws"),
+        (b"ok\nas agreed for Project Nightjar", "line 2: matches private pattern 2"),
+    ],
+    ids=["a personal path", "an account id", "an ARN", "a private pattern"],
+)
+def test_a_file_inside_an_archive_is_checked(repo: Path, content: bytes, message: str) -> None:
+    _write(repo, ARCHIVE, _gz(_tar({"a/b.json": content})))
+    result = _gate(repo)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert f"forbidden content in {ARCHIVE}!a/b.json" in result.stderr and message in result.stderr, result.stderr
+    assert "Nightjar" not in result.stderr
+
+
+def test_a_file_inside_an_archive_inside_an_archive_is_checked(repo: Path) -> None:
+    inner = _gz(_tar({"c.json": b"# secret_garden"}))
+    _write(repo, ARCHIVE, _gz(_tar({"inner.tar.gz": inner})))
+    result = _gate(repo)
+    assert f"{ARCHIVE}!inner.tar.gz!c.json: line 1: matches private pattern 1" in result.stderr, result.stderr
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        _tar({"secret_garden.json": b"{}"}),
+        _tar({"d" * 88 + "/secret_" + "x" * 20: b"", "d" * 92 + "/secret_garden": b"{}"}),
+        _tar({}, link="secret_garden"),
+        _tar({"a.json": b"{}"}, owner="secret_garden"),
+        _tar({"a.json": b"{}"}) + b"secret_garden",
+        b"secret_garden, and not a tar archive",
+    ],
+    ids=["a name", "a long name", "a link target", "an owner", "bytes after the end", "not a tar archive"],
+)
+def test_the_bytes_around_the_files_of_an_archive_are_checked(repo: Path, content: bytes) -> None:
+    _write(repo, ARCHIVE, _gz(content))
+    result = _gate(repo)
+    assert result.returncode == 1 and "matches private pattern 1" in result.stderr, result.stderr
+    assert "secret_garden" not in result.stderr
+
+
+def test_a_chance_match_in_compressed_bytes_is_not_a_hit(repo: Path) -> None:
+    """The compressed bytes of these random-looking files hold a section sign; the files themselves do not."""
+    for seed in range(100_000):
+        archive = _gz(_tar({"a.txt": str(seed).encode() * 3}))
+        if SECTION_SIGN in archive:
+            break
+    else:
+        pytest.fail("no archive holds the byte pair")
+    _write(repo, ARCHIVE, archive)
+    result = _gate(repo)
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize("damage", ["bytes after the end", "a file name in the gzip header"])
+def test_the_compressed_bytes_of_an_archive_with_anything_beside_its_content_are_checked(
+    repo: Path, damage: str
+) -> None:
+    if damage == "bytes after the end":
+        data = _gz(_tar({"a.json": b"{}"})) + b"secret_garden"
+    else:
+        written = io.BytesIO()
+        with gzip.GzipFile(filename="secret_garden", mode="wb", fileobj=written, mtime=0) as stream:
+            stream.write(_tar({"a.json": b"{}"}))
+        data = written.getvalue()
+    _write(repo, ARCHIVE, data)
+    result = _gate(repo)
+    assert f"forbidden content in {ARCHIVE}: line" in result.stderr, result.stderr
+
+
+def test_an_archive_cut_short_is_checked_up_to_the_cut(repo: Path) -> None:
+    data = _gz(_tar({"a.json": b"# secret_garden"}))[:-20]
+    assert b"secret_garden" not in data
+    _write(repo, ARCHIVE, data)
+    result = _gate(repo)
+    assert f"{ARCHIVE}!a.json: line 1: matches private pattern 1" in result.stderr, result.stderr
+
+
+def test_an_archive_inside_one_cut_short_is_still_checked(repo: Path) -> None:
+    content = _tar({"inner.tar.gz": _gz(_tar({"c.json": b"# secret_garden"})), "z.txt": b"z" * 5000})
+    _write(repo, ARCHIVE, _gz(content[: content.index(b"zzzz") + 100]))
+    result = _gate(repo)
+    assert f"{ARCHIVE}!inner.tar.gz!c.json: line 1: matches private pattern 1" in result.stderr, result.stderr
+
+
+def test_text_compressed_twice_is_checked(repo: Path) -> None:
+    _write(repo, ARCHIVE, _gz(_gz(_tar({"a.json": b"# secret_garden"}))))
+    result = _gate(repo)
+    assert "!a.json: line 1: matches private pattern 1" in result.stderr, result.stderr
+
+
+@pytest.mark.parametrize("between", [b"", bytes(512)], ids=["nothing between", "zeros between"])
+def test_a_part_after_one_with_a_file_name_in_its_header_is_checked(repo: Path, between: bytes) -> None:
+    written = io.BytesIO()
+    with gzip.GzipFile(filename="a.txt", mode="wb", fileobj=written, mtime=0) as stream:
+        stream.write(b"first")
+    _write(repo, ARCHIVE, written.getvalue() + between + _gz(b"# secret_garden"))
+    result = _gate(repo)
+    assert f"{ARCHIVE}!(outside its files): line 1: matches private pattern 1" in result.stderr, result.stderr
+
+
+def _with_a_wrong_checksum(data: bytes) -> bytes:
+    return data[:-8] + bytes([data[-8] ^ 1]) + data[-7:]
+
+
+HIDDEN = _gz(b"# secret_garden")
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        _with_a_wrong_checksum(_gz(_tar({"a.json": b"# secret_garden"}))),
+        _gz(_tar({"a.json": b"{}"})) + b"text" + HIDDEN,
+        _gz(_tar({"a.json": b"{}"}) + _tar({"b.gz": HIDDEN})),
+        _gz(_tar({"a.json": b"text" + HIDDEN})),
+        _gz(b"not a tar archive" + HIDDEN),
+    ],
+    ids=["a wrong checksum", "after the gzip data", "in a second tar", "inside a file", "in a file that is no tar"],
+)
+def test_an_archive_with_compressed_data_the_gate_does_not_open_is_refused(repo: Path, data: bytes) -> None:
+    _write(repo, ARCHIVE, data)
+    result = _gate(repo)
+    assert result.returncode == 1 and f"{NOT_WHOLE}: {ARCHIVE}" in result.stderr, result.stderr
+
+
+def test_a_member_name_a_tar_header_splits_in_two_is_checked_whole(repo: Path) -> None:
+    name = "d" * 60 + HOME + "b" * 60
+    content = io.BytesIO()
+    with tarfile.open(fileobj=content, mode="w", format=tarfile.USTAR_FORMAT) as tar:
+        tar.addfile(tarfile.TarInfo(name))
+    assert HOME.encode() not in content.getvalue()
+    _write(repo, ARCHIVE, _gz(content.getvalue()))
+    result = _gate(repo)
+    assert result.returncode == 1 and f"{HOME}bbb" in result.stderr, result.stderr
+
+
+def test_a_member_size_past_any_file_does_not_stop_the_gate(repo: Path) -> None:
+    content = bytearray(_tar({"a.json": b"# secret_garden"}))
+    content[124:136] = b"\x80" + b"\x7f" + b"\xff" * 10
+    content[148:156] = b" " * 8
+    content[148:156] = b"%06o\0 " % sum(content[:512])
+    _write(repo, ARCHIVE, _gz(bytes(content)))
+    result = _gate(repo)
+    assert "could not be unpacked" not in result.stderr and "matches private pattern 1" in result.stderr, result.stderr
+
+
+def test_only_the_tracked_path_of_an_archive_allows_the_placeholder_account(repo: Path) -> None:
+    folder = "src/iltero_schemas/vectors/records/iac"
+    content = f'"{ACCOUNT}"'.encode()
+    _write(repo, f"{folder}/a_runtime_check.tar.gz", _gz(_tar({"a/b.json": content})))
+    assert _gate(repo).returncode == 0
+    _write(repo, f"{folder}/pre_deploy.tar.gz", _gz(_tar({"runtime_check.json": content})))
+    result = _gate(repo)
+    assert f"forbidden content in {folder}/pre_deploy.tar.gz!runtime_check.json" in result.stderr, result.stderr
+    assert "a_runtime_check.tar.gz" not in result.stderr
+
+
+def test_a_private_name_inside_an_archive_is_not_shown(repo: Path) -> None:
+    _write(repo, ARCHIVE, _gz(_tar({"secret_dir/x": f'"{USERS}bob"'.encode()})))
+    result = _gate(repo, PUBLIC_SURFACE_PRIVATE_PATTERNS="(^|/)secret_dir/")
+    assert "forbidden content in a file whose path matches a private pattern" in result.stderr, result.stderr
+    assert "secret_dir" not in result.stderr
+
+
+def test_every_part_of_an_archive_in_several_gzip_parts_is_checked(repo: Path) -> None:
+    content = _tar({"a.json": b"{}", "b.json": b"# secret_garden"})
+    _write(repo, ARCHIVE, _gz(content[:700]) + _gz(content[700:]))
+    result = _gate(repo)
+    assert f"{ARCHIVE}!b.json: line 1: matches private pattern 1" in result.stderr, result.stderr
+
+
+def test_an_archive_that_unpacks_to_too_many_bytes_is_refused(repo: Path) -> None:
+    _write(repo, ARCHIVE, _gz(bytes(32 * 1024 * 1024 + 1)))
+    result = _gate(repo)
+    assert result.returncode == 1 and f"{NOT_WHOLE}: {ARCHIVE}" in result.stderr
+
+
+def test_an_archive_nested_too_deeply_is_refused(repo: Path) -> None:
+    data = b"{}"
+    for _ in range(5):
+        data = _gz(_tar({"a.tar.gz": data}))
+    _write(repo, ARCHIVE, data)
+    result = _gate(repo)
+    assert result.returncode == 1 and f"{NOT_WHOLE}: {ARCHIVE}" in result.stderr
+
+
+def test_the_gate_fails_when_the_archives_cannot_be_unpacked(repo: Path) -> None:
+    (repo / "scripts" / UNPACKER.name).write_text("raise SystemExit(1)\n", encoding="utf-8")
+    _write(repo, "docs/x.md", "Project Nightjar\n")
+    result = _gate(repo)
+    assert result.returncode == 1 and "the tracked archives could not be unpacked" in result.stderr
+    assert "docs/x.md: line 1: matches private pattern 2" in result.stderr

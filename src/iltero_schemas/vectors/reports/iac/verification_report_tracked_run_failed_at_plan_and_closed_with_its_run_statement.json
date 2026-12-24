@@ -1,0 +1,222 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "a9fd1db0-cd07-5ecc-a1b2-b956688e371d",
+    "digest": "sha256:f4d4174422999df28f4628da278d40ef6c7e507113f799c1b86337ab8d9357aa"
+  },
+  "trust_level": {
+    "level": "policy_enforced",
+    "reason": "run_statement"
+  },
+  "trust_root": {
+    "key_id": "dev-run-statements",
+    "listed_in": "iltero",
+    "operator": null,
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "run_statement": {
+    "digest": "sha256:2e4446a65f3c5ad24a7675867799dc575de4ef8faedf8f3ce7b7b978824f36d5",
+    "listed_as": "subject",
+    "scanner_results_counted": "no_scanner_results",
+    "run": {
+      "ending": "closed",
+      "ending_reason": "completed",
+      "latest_attempt_as_read": null,
+      "ended_at": "2026-12-01T14:20:34.482Z",
+      "units": 1,
+      "unanswered_results": 0,
+      "stages_never_accepted": 3,
+      "documents_never_accepted": 0,
+      "records_not_checked": 0,
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "kept_file_storage": {
+        "state": "attested",
+        "problem": null,
+        "latest_check_id": "storage-attestation-7",
+        "latest_check_at": "2026-01-02T03:04:05.000Z"
+      },
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      }
+    },
+    "replaces": null,
+    "settings": {
+      "bundle_content_digest": "sha256:f31955ee465e8d5064eb44b49e2613b221d84b12f5c7fbd1a54091c86d735516",
+      "bundle_tarball_digest": "sha256:a222c4aeeeed3c63642e2a24d08f2b770e64f9971d9077314fcf5b4caf1d4cfe",
+      "scanner_check_mapping_descriptor_digest": null,
+      "scanner_pin_digest": null,
+      "required_assertion_digests": {
+        "plan": "sha256:6e29c4166058ebf7287a368dadd273d33d90fd9e4edcc5642e4e738d48eb70ac",
+        "post_deploy": "sha256:1aa210081e0cf458a37744e71eace3c697b01d1c79de8298d34d5af6d95653e3",
+        "post_verify": "sha256:36ac85a1f8fc800e3d7c3a61ea27fde72fdcc315a3a4cd9252cd85921b6804ca",
+        "pre_deploy": "sha256:47518013744bb192c80fa09396a8814b7525ce1700971574d2e613c0c35553ae"
+      },
+      "excluded_assertions": [],
+      "expected_stages": [
+        "plan",
+        "pre_deploy",
+        "post_deploy",
+        "post_verify"
+      ],
+      "scanner_requirements": [],
+      "vulnerability_databases": [],
+      "vulnerability_database_age_limit": null,
+      "enforcement_mode": "advisory",
+      "checks_enforced_in_advisory_mode": [
+        "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
+        "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
+        "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
+        "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
+        "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
+        "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT"
+      ],
+      "allowed_pipeline_definitions": [
+        {
+          "repository": "example/payments",
+          "path": ".github/workflows/deploy.yml",
+          "ref": "refs/heads/main",
+          "commit": null
+        }
+      ],
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "change_author_approvals": "not_counted",
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      },
+      "scanned_image": null,
+      "expected_cloud_accounts": [],
+      "applied_identities": [],
+      "current_units_record_digest": null,
+      "units_no_longer_current": [],
+      "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
+      "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
+    },
+    "problems": [],
+    "notes": [],
+    "not_compared": []
+  },
+  "stage_trust_data_digests": {
+    "plan": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "properties": {
+    "integrity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": "the pipeline definition the CI system's identity token named for each job: example/payments/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
+    },
+    "approval_identity": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "verified",
+      "reason": "bundle_signature_checked",
+      "detail": "the plan stage's bundle is signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+    },
+    "bundle_used": {
+      "state": "verified",
+      "reason": "served_and_named_by_every_accepted_result",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "failed",
+      "reason": "stage_not_reported",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_performed",
+      "reason": "no_post_deploy_stage",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "not_performed",
+      "reason": "stage_not_reported",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "claimed_by_record",
+      "reason": "served_exceptions_not_relied_on",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "verified",
+      "reason": "run_statement",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "claimed_by_record",
+      "reason": "pinned_binary_named",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "not_assessed",
+      "reason": "no_scanner_report",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "verified",
+      "reason": "decided_again_by_the_server",
+      "detail": "the server decided again 5 of 5 evaluations from the inputs the record kept and got the same results; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports); which assertions and subjects were evaluated is the pipeline's word"
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "pre_deploy_pending",
+      "detail": null
+    }
+  },
+  "unit_records": null
+}

@@ -1,19 +1,19 @@
 """What a runtime check's record keeps of resolving the cloud resources it read (``models.iac.identity_resolution``),
 and the checks a reader makes of it from the files the record kept.
 
-A record of a runtime check lists, for its own unit, each resource of the reading that resolves to the unit
-(``RuntimeResolution``), and keeps the applied identities documents it was resolved against, by the digests the run
-statement signs (``AppliedIdentities``). The resources that resolve to no unit are in the run's one document of them
-(``UnresolvedResources``), which the record keeps too. A reader works every resolution out again from those documents.
-It also counts the resources the unit's document binds that the reading did not name, and the entries it lists without
-a cloud identifier, which the stage lists as gaps (``UnreadResources``). A **selected type** is a resource type the
-target of an assertion the stage evaluated names in a tool selector: such a resource is one a required check could not
-see, so the stage is incomplete.
+A record of a runtime check lists, for its own unit, the number of resources of the reading that resolve to the unit and
+keeps them in numbered files beside it (``models.iac.runtime_resolution_files``); each is a ``RuntimeResolution`` once a
+reader puts it back together (``models.iac.runtime_resolution_reading``). The record keeps the applied identities
+documents it was resolved against, by the digests the run statement signs (``AppliedIdentities``). The resources that
+resolve to no unit are in the run's one document of them (``UnresolvedResources``), which the record keeps too. A
+reader works every resolution out again from those documents. It also counts the resources the unit's document binds
+that the reading did not name, the entries it lists without a cloud identifier and the addresses the server withheld,
+which the stage lists as gaps (``models.iac.unread_resources``).
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal
@@ -22,67 +22,83 @@ from pydantic import ValidationError
 
 from iltero_schemas.kinds.iac.addresses import RESOURCE_TYPE_OF_ADDRESS
 from iltero_schemas.kinds.iac.tables import kind_of
-from iltero_schemas.models.common.assertion import Stage, Target, TechnicalAssertion, ToolSelector
+from iltero_schemas.models.common.assertion import Stage, Target, ToolSelector
 from iltero_schemas.models.common.base import StrictModel
-from iltero_schemas.models.common.coverage_gaps import (
-    NOT_IN_THE_READING,
-    NOT_IN_THE_READING_OF_A_SELECTED_TYPE,
-    READ_BEFORE_THE_APPLIED_IDENTITIES,
-    READ_BEFORE_THE_APPLIED_IDENTITIES_OF_A_SELECTED_TYPE,
-    WITHOUT_A_CLOUD_IDENTIFIER_OF_A_SELECTED_TYPE,
-    count_of,
-)
-from iltero_schemas.models.common.event import AssuranceEvent
-from iltero_schemas.models.common.fields import Identity, nanoseconds_between, parse_timestamp
+from iltero_schemas.models.common.coverage_gaps import count_of
+from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.sent_documents import SentDocumentError, SentDocumentLimits, read_sent_document
+from iltero_schemas.models.common.size_limits import MEBIBYTE
 from iltero_schemas.models.common.subjects import CLOUD_IDENTITY_SCHEMES
-from iltero_schemas.models.iac.applied_identities import AppliedIdentities
+from iltero_schemas.models.iac.applied_identities_count import AppliedIdentitiesTally, applied_identities_count
 from iltero_schemas.models.iac.identity_resolution import (
     ACCOUNT_AND_REGION_OF_IDENTITY,
     KIND_OF_IDENTITY,
     AppliedDocument,
     AppliedIndex,
+    AppliedIndexBuilder,
     MatchedByIdentifier,
-    NotResolved,
     ReadIdentity,
-    cloud_key,
-    identity_key,
-    index_applied_documents,
-    read_identity_of,
-    resolve_in_index,
+    kind_an_identifier_tells,
 )
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
-from iltero_schemas.models.iac.stage_assertions import stage_targets
-from iltero_schemas.models.iac.tool_names import ADDRESS_SCHEMES, IacTool
-from iltero_schemas.models.iac.unresolved_resources import UnresolvedResources, check_identities_sorted_once
+from iltero_schemas.models.iac.tool_names import ADDRESS_SCHEMES
+from iltero_schemas.models.iac.unread_resources import selects_type
+from iltero_schemas.models.iac.unresolved_resources import UnresolvedResources
 
 if TYPE_CHECKING:
     from iltero_schemas.change_types.iac.runtime_check import IacRuntimeCheck
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.iac.resolved_resources import ResolvedResources
+    from iltero_schemas.models.iac.runtime_evaluation_files import RuntimeEvaluation
     from iltero_schemas.models.iac.scanner_reports.prowler_reading import ProwlerReading
 
+__all__ = [
+    "KeptApplied",
+    "KeptDocuments",
+    "NOTHING_SELECTED",
+    "NO_SIZE_LISTED",
+    "READ_DOCUMENT_LIMITS",
+    "ReadDocument",
+    "RuntimeResolution",
+    "SUBJECT_UNRESOLVED",
+    "TypedResolution",
+    "UNRESOLVED_RESOURCES_WHERE",
+    "kept_applied",
+    "length_refusal",
+    "named_of_a_selected_type",
+    "parse_kept_document",
+    "read_kept_document",
+    "read_kept_documents",
+    "reading_covers_problems",
+    "register_size_of",
+    "resolved_evaluation_check",
+    "selected_resolutions",
+    "typed_resolutions",
+]
 
-# Why a runtime stage names its lists cut short: its resolutions, or its evaluations and its resolutions. (A stage cut
-# short for its evaluations alone names ``runtime_check.CUT_SHORT_REASON``.)
-RESOLUTIONS_CUT_SHORT_REASON: Final = "resolutions_over_the_limit"
-BOTH_CUT_SHORT_REASON: Final = "evaluations_and_resolutions_over_the_limit"
-RESOLUTIONS_CUT_REASONS: Final = frozenset({RESOLUTIONS_CUT_SHORT_REASON, BOTH_CUT_SHORT_REASON})
 # The documents a reader reads to resolve a runtime check's reading again, which the stage's sent documents do not
 # include, and the limits it reads each within (checked before the document is parsed). Measured: a unit's resource
 # identities document that binds 100,000 resources (the most a list may hold), each to an ARN of 100 characters, is
 # 31 MB and holds under 1,500,000 values; the document of the 25,000 resources a reading may name, each unresolved, is
-# 6.2 MB and holds under 300,000 values.
+# 6.2 MB and holds under 300,000 values. Measured with scripts/measure_runtime_check.py in a Linux container on arm64
+# (Python 3.13): a check with documents of 40 MiB held as bytes takes a fixed part of about 476 MiB, the measuring
+# process's 57 MiB included, and one byte of memory for each byte of documents, of which the values of the one document
+# open at a time are the largest part (see ``applied_identities``).
 ReadDocument = Literal["resource_identities", "unresolved_resources"]
-_MEBIBYTE = 1024 * 1024
 READ_DOCUMENT_LIMITS: Final[Mapping[ReadDocument, SentDocumentLimits]] = MappingProxyType(
     {
-        "resource_identities": SentDocumentLimits(max_bytes=40 * _MEBIBYTE, max_values=2_000_000),
-        "unresolved_resources": SentDocumentLimits(max_bytes=16 * _MEBIBYTE, max_values=400_000),
+        "resource_identities": SentDocumentLimits(max_bytes=40 * MEBIBYTE, max_values=2_000_000),
+        "unresolved_resources": SentDocumentLimits(max_bytes=16 * MEBIBYTE, max_values=400_000),
     }
 )
-# What an evaluation of a run that resolves no resource gives a resource of a kind its assertion selects.
+# The status and reason of an evaluation the stage could not make for want of a subject: of a resource of a kind its
+# assertion selects in a run that resolves no resource, or of one the unit's document names that its checks could not
+# see.
 SUBJECT_UNRESOLVED: Final = ("not_evaluated", "subject_unresolved")
+# The status and reason of the one evaluation of an assertion that applies to nothing: no resource its target selects is
+# among the unit's.
+NOTHING_SELECTED: Final = ("not_applicable", "no_subject_in_scope")
 
 
 class RuntimeResolution(StrictModel):
@@ -90,96 +106,101 @@ class RuntimeResolution(StrictModel):
     configuration it is the identifier of."""
 
     identity: ReadIdentity
+    """The cloud identity of the resource that was read: its provider, identifier scheme and value."""
     resolution: MatchedByIdentifier
+    """How the cloud identity matched the unit: the tool, unit and address of the configuration resource it is the
+    identifier of, the run that bound it, and when the server recorded the binding."""
 
 
-def check_resolutions(resolutions: Sequence[RuntimeResolution]) -> None:
-    """Raise ``ValueError`` unless the identities of ``resolutions`` are sorted, each once, and no two resolve to one
-    address."""
-    check_identities_sorted_once([each.identity for each in resolutions], "the resolutions")
-    addresses = [(each.resolution.unit, each.resolution.address) for each in resolutions]
-    if len(set(addresses)) != len(addresses):
-        raise ValueError("no two resolutions of a record are of one resource of the configuration")
+@dataclass(frozen=True)
+class TypedResolution:
+    """A resolution of a record with the resource type of its address, read once."""
+
+    resolution: RuntimeResolution
+    resource_type: str | None
 
 
-def check_resolution_copies(
-    unit: str, resolutions: Sequence[RuntimeResolution], applied: Sequence[AppliedIdentities]
-) -> None:
-    """Raise ``ValueError`` unless each resolution is of ``unit`` and names the run and the time that ``applied``, the
-    entries the record was served, give for its unit."""
-    signed = {entry.unit: entry for entry in applied}
-    for each in resolutions:
-        found = each.resolution
-        entry = signed.get(found.unit)
-        if found.unit != unit:
-            raise ValueError("a record keeps only the resolutions to its own unit")
-        if entry is None or (entry.bound_by_run, entry.bound_at) != (found.bound_by_run, found.bound_at):
-            raise ValueError(
-                "a resolution names the run and the time of the applied identities document its unit was served"
-            )
+def typed_resolutions(resolutions: Sequence[RuntimeResolution]) -> list[TypedResolution]:
+    """``resolutions``, each with the resource type of its address, which is read once for the stage."""
+    return [
+        TypedResolution(each, RESOURCE_TYPE_OF_ADDRESS[each.resolution.tool](each.resolution.address))
+        for each in resolutions
+    ]
 
 
-def check_resolved_subjects(
-    events: Sequence[AssuranceEvent], resolutions: Sequence[RuntimeResolution], *, resolves_nothing: bool
-) -> None:
-    """Raise ``ValueError`` unless each evaluation about a resource is about one a resolution names, as that resolution
-    gives it: its address in the unit, which its key is of, and its cloud identity, and no other identity.
+def selected_resolutions(target: Target, typed: Sequence[TypedResolution]) -> list[RuntimeResolution]:
+    """The resolutions among ``typed`` whose resource ``target`` selects (``selects_type``)."""
+    return [
+        each.resolution
+        for each in typed
+        if selects_type(target, each.resolution.resolution.tool, each.resolution.identity.provider, each.resource_type)
+    ]
 
-    A run that ``resolves_nothing`` (a run the tool opened, which is served no applied identities document) has no
-    resolution, so an evaluation about a resource is about a resource only the cloud knows, by its cloud identity alone,
-    and it could not be evaluated: ``not_evaluated`` with ``subject_unresolved``."""
-    by_identity: dict[tuple[str, str], MatchedByIdentifier] = {
-        (each.identity.scheme, each.identity.value): each.resolution for each in resolutions
-    }
-    for event in events:
-        if event.subject.key is None:
-            continue
-        cloud = [identity for identity in event.subject.identities if identity.scheme in CLOUD_IDENTITY_SCHEMES]
+
+_RESOLVED_REFUSAL = (
+    "an evaluation of a runtime stage is about a resource a resolution of the record names, with the address that "
+    "resolution gives and its cloud identity"
+)
+_UNRESOLVED_REFUSAL = (
+    "an evaluation of a runtime stage of a run that resolves no resource is about a resource only the cloud knows, by "
+    "its cloud identity, and is not evaluated for want of a subject"
+)
+
+
+def _resolved_subject_check(
+    resources: ResolvedResources, *, resolves_nothing: bool
+) -> Callable[[str | None, Sequence[Identity], str, str | None], None]:
+    """The function that raises ``ValueError`` unless an evaluation with the given key, identities, status and reason
+    is about a resource a resolution names (see ``resolved_evaluation_check``)."""
+
+    def check(key: str | None, identities: Sequence[Identity], status: str, reason: str | None) -> None:
+        if key is None:
+            return
+        cloud = [identity for identity in identities if identity.scheme in CLOUD_IDENTITY_SCHEMES]
         if resolves_nothing:
-            if (
-                len(cloud) != 1
-                or len(event.subject.identities) != 1
-                or (event.evaluation.status, event.evaluation.status_reason) != SUBJECT_UNRESOLVED
-            ):
-                raise ValueError(
-                    "an evaluation of a runtime stage of a run that resolves no resource is about a resource only "
-                    "the cloud knows, by its cloud identity, and is not evaluated for want of a subject"
-                )
-            continue
-        found = by_identity.get((cloud[0].scheme, cloud[0].value)) if len(cloud) == 1 else None
+            if len(cloud) != 1 or len(identities) != 1 or (status, reason) != SUBJECT_UNRESOLVED:
+                raise ValueError(_UNRESOLVED_REFUSAL)
+            return
+        place = resources.place_of(cloud[0].scheme, cloud[0].value) if len(cloud) == 1 else None
+        found = None if place is None else resources.resolution_at(place).resolution
         expected = (
             None
             if found is None
             else Identity(scheme=ADDRESS_SCHEMES[found.tool], value=found.address, scope={"unit": found.unit})
         )
-        if expected is None or expected not in event.subject.identities or len(event.subject.identities) != 2:
-            raise ValueError(
-                "an evaluation of a runtime stage is about a resource a resolution of the record names, with the "
-                "address that resolution gives and its cloud identity"
-            )
+        if expected is None or expected not in identities or len(identities) != 2:
+            raise ValueError(_RESOLVED_REFUSAL)
+
+    return check
 
 
-def selects_resource(target: Target, tool: IacTool, provider: str | None, address: str) -> bool:
-    """Whether ``target`` selects the resource written by ``tool`` at ``address``: one of its tool selectors names the
-    tool and the address's resource type, and the cloud ``provider`` when it is given. An entry listed without a cloud
-    identifier has no provider, so its provider is not compared."""
-    resource_type = RESOURCE_TYPE_OF_ADDRESS[tool](address)
-    return resource_type is not None and any(
-        isinstance(selector, ToolSelector)
-        and selector.tool == tool
-        and (provider is None or selector.provider == provider)
-        and resource_type in selector.resource_types
-        for selector in target.resources or []
-    )
+def resolved_evaluation_check(
+    resources: ResolvedResources, *, resolves_nothing: bool
+) -> Callable[[RuntimeEvaluation], None]:
+    """The function that raises ``ValueError`` unless one short evaluation about a resource is about one a resolution
+    names, as that resolution gives it: its address in the unit, which its key is of, and its cloud identity, and no
+    other identity. The resolutions are indexed once (``ResolvedResources``), so a reader that meets the evaluations one
+    at a time checks each in constant time.
+
+    A run that ``resolves_nothing`` (a run the tool opened, which is served no applied identities document) has no
+    resolution, so an evaluation about a resource is about a resource only the cloud knows, by its cloud identity alone,
+    and it could not be evaluated: ``not_evaluated`` with ``subject_unresolved``."""
+    check = _resolved_subject_check(resources, resolves_nothing=resolves_nothing)
+
+    def of_an_evaluation(evaluation: RuntimeEvaluation) -> None:
+        check(evaluation.subject.key, evaluation.subject.identities, evaluation.status, evaluation.status_reason)
+
+    return of_an_evaluation
 
 
-def named_of_a_selected_type(assertion: TechnicalAssertion, reading: ProwlerReading) -> list[str]:
-    """The identifiers the reading names of a kind the assertion's target selects, whether or not they resolve. A type
-    the kind table does not hold has no kind: an identifier whose kind the contract does not know is then taken for one
-    of it, so the stage is never taken for complete for want of knowing."""
+def named_of_a_selected_type(target: Target, reading: ProwlerReading) -> list[str]:
+    """The identifiers the reading names of a kind ``target`` selects, whether or not they resolve. A type
+    the kind table does not hold has no kind, and neither has a kind its provider's identifiers have no rule for: an
+    identifier whose kind the contract does not know is then taken for one of it, so the stage is never taken for
+    complete for want of knowing."""
     kinds = {
-        kind_of(selector.tool, selector.provider, resource_type)
-        for selector in assertion.spec.target.resources or []
+        kind_an_identifier_tells(selector.provider, kind_of(selector.tool, selector.provider, resource_type))
+        for selector in target.resources or []
         if isinstance(selector, ToolSelector)
         for resource_type in selector.resource_types
     }
@@ -192,100 +213,155 @@ def read_kept_document(
     named: str,
     model: type[ResourceIdentities | UnresolvedResources],
     name: ReadDocument,
+    size_bytes: int,
 ) -> object | None:
     """The document of kind ``model`` the files hold under the digest ``named``, or None when it is not given as its
-    canonical JSON, with that digest, within the limits of documents called ``name`` (checked before it is parsed), and
-    a document of that kind."""
+    canonical JSON, with that digest and the ``size_bytes`` the record's register gives it, within the limits of
+    documents called ``name`` (checked before it is parsed), and a document of that kind. A document whose length is
+    not the size the register gives is refused whichever document it is: an applied identities document, the
+    unresolved resources document, or the unit's document of a drift check."""
     data = files.get(named)
     if data is None:
         return None
+    return parse_kept_document(data, named, model, name, size_bytes)
+
+
+def parse_kept_document(
+    data: bytes,
+    named: str,
+    model: type[ResourceIdentities | UnresolvedResources],
+    name: ReadDocument,
+    size_bytes: int,
+) -> object | None:
+    """``read_kept_document`` over the bytes ``data`` the files hold under the digest ``named``."""
     limits = READ_DOCUMENT_LIMITS[name]
     try:
-        document = read_sent_document(data, size_bytes=len(data), named_digest=named, limits=limits)
+        document = read_sent_document(data, size_bytes=size_bytes, named_digest=named, limits=limits)
         return model.model_validate(document)
     except (SentDocumentError, ValidationError):
         return None
 
 
 @dataclass(frozen=True)
-class UnreadResources:
-    """What a reading left unread of a unit's applied identities document: the resources it did not name, the ones it
-    could not be compared with, each split by whether an assertion of the stage selects the resource's type, and the
-    entries listed without a cloud identifier of a selected type."""
+class KeptApplied:
+    """What a reader keeps of the applied identities documents a record names once it has read each: the index over all
+    of them, and the document of the record's own unit (None when it was served none), which is the one a check reads
+    again. The others are let go of as soon as they are indexed."""
 
-    not_named: int
-    not_named_selected: int
-    read_before: int
-    read_before_selected: int
-    without_a_cloud_identifier_selected: int
-
-    def listed_kinds(self) -> tuple[tuple[str, int], ...]:
-        """Each count gap kind with the count the stage lists under it."""
-        return (
-            (NOT_IN_THE_READING, self.not_named),
-            (NOT_IN_THE_READING_OF_A_SELECTED_TYPE, self.not_named_selected),
-            (READ_BEFORE_THE_APPLIED_IDENTITIES, self.read_before),
-            (READ_BEFORE_THE_APPLIED_IDENTITIES_OF_A_SELECTED_TYPE, self.read_before_selected),
-            (WITHOUT_A_CLOUD_IDENTIFIER_OF_A_SELECTED_TYPE, self.without_a_cloud_identifier_selected),
-        )
+    unit_document: AppliedDocument | None
+    index: AppliedIndex
 
 
-def unread_resources(
-    unit_document: AppliedDocument,
-    index: AppliedIndex,
-    named: set[tuple[str, str, str]],
-    read_at: str | None,
-    targets: Sequence[Target],
-) -> UnreadResources:
-    """What the reading left unread of a unit's applied identities document (``UnreadResources``).
+@dataclass(frozen=True)
+class KeptDocuments:
+    """The documents a runtime check's record names that are not numbered files, each read once: ``document_problems``
+    is what is wrong with each applied identities document and with the unresolved resources document (``where`` and
+    ``what``, in the record's order), ``applied`` what is kept of the applied identities documents, or None when one is
+    not given as the document of its unit or the documents together name more resources or characters than
+    ``MAX_APPLIED_IDENTITIES_RESOURCES`` and ``MAX_APPLIED_IDENTITIES_CHARACTERS`` allow, and ``unresolved`` what the
+    files hold as the unresolved resources document, None when they hold none or one of another length than the
+    register says."""
 
-    A resource the reading did not name is one the document binds, that resolves to the document's unit at that address
-    (so not one the server withheld, one a later document deleted, or one another unit's later document binds), and
-    whose cloud identity is not among ``named``, the identities of every resource the reading named. A reading made
-    before the document was recorded could not have named what the document later bound, so it compares none of them:
-    they count as read before the document was recorded. An empty reading (``read_at`` None) names nothing, so every
-    such resource is not named, resolved at the latest time a served document was recorded. Each count is split by
-    whether a target of ``targets`` selects the resource's type. An entry the document lists without a cloud
-    identifier, that the server did not withhold, of a type a target selects, is counted under its own kind."""
-    unit = unit_document.entry.unit
-    bound = [entry for entry in unit_document.identities.resolved if entry.iac.address not in index.withheld[unit]]
-    tool = unit_document.identities.sources.state.tool
-    without = sum(
-        1
-        for entry in unit_document.identities.unresolved
-        if entry.address not in index.withheld[unit]
-        and any(selects_resource(target, tool, None, entry.address) for target in targets)
-    )
-    resolved_at = (
-        read_at
-        if read_at is not None
-        else max((document.entry.bound_at for document in index.documents), key=parse_timestamp)
-    )
-    before = read_at is not None and nanoseconds_between(read_at, unit_document.entry.bound_at) > 0
-    not_named = not_named_selected = read_before = read_before_selected = 0
-    for entry in bound:
-        selected = any(
-            selects_resource(target, entry.iac.tool, entry.cloud.provider, entry.iac.address) for target in targets
-        )
-        if before:
-            read_before += not selected
-            read_before_selected += selected
+    document_problems: list[tuple[str, str]]
+    applied: KeptApplied | None
+    unresolved: UnresolvedResources | None
+
+
+# The size ``register_size_of`` gives a file the register does not list: no file has it, so a file read with it is
+# never taken for the one named.
+NO_SIZE_LISTED: Final = -1
+# Where a record names its unresolved resources document.
+UNRESOLVED_RESOURCES_WHERE: Final = "change.unresolved_resources_digest"
+
+
+def register_size_of(car: CAR, named: str) -> int:
+    """The size the record's evidence register gives the file with the digest ``named``, or ``NO_SIZE_LISTED`` when it
+    lists none."""
+    return next((ref.size_bytes for ref in car.evidence_refs if ref.digest == named), NO_SIZE_LISTED)
+
+
+def length_refusal(data: bytes | None, size: int) -> str | None:
+    """Why ``data`` is refused for its length: it is not as long as the register says, ``size`` bytes. None when no file
+    is given (another message says so), when the register lists none, or when the length is the size."""
+    if data is None or size == NO_SIZE_LISTED or len(data) == size:
+        return None
+    return f"is not as long as the evidence register says: it holds {len(data)} bytes, the register gives {size}"
+
+
+def _read_applied(
+    car: CAR, change: IacRuntimeCheck, files: KeptFiles
+) -> tuple[list[tuple[str, str]], KeptApplied | None]:
+    """Each applied identities document the record names, read from ``files`` one at a time and indexed: what is wrong
+    with each, and what is kept (see ``KeptApplied``). It stops at the first document that brings the resources the
+    documents name together over ``MAX_APPLIED_IDENTITIES_RESOURCES``, or the characters of what the index keeps of them
+    over ``MAX_APPLIED_IDENTITIES_CHARACTERS``, and reads no other after it; a document that passes either limit is a
+    problem and leaves nothing kept (see ``KeptApplied``)."""
+    problems: list[tuple[str, str]] = []
+    builder = AppliedIndexBuilder()
+    unit_document: AppliedDocument | None = None
+    given = True
+    tally = AppliedIdentitiesTally()
+    for number, entry in enumerate(change.applied_identities):
+        where = f"change.applied_identities.{number}"
+        data = files.identities.get(entry.digest)
+        size = register_size_of(car, entry.digest)
+        length_problem = length_refusal(data, size)
+        if length_problem is not None:
+            problems.append((where, length_problem))
+            given = False
             continue
-        found = resolve_in_index(read_identity_of(entry), index, resolved_at)
-        if (
-            isinstance(found, MatchedByIdentifier)
-            and (found.unit, found.address) == (unit, entry.iac.address)
-            and cloud_key(entry) not in named
-        ):
-            not_named += not selected
-            not_named_selected += selected
-    return UnreadResources(
-        not_named=not_named,
-        not_named_selected=not_named_selected,
-        read_before=read_before,
-        read_before_selected=read_before_selected,
-        without_a_cloud_identifier_selected=without,
+        found = (
+            parse_kept_document(data, entry.digest, ResourceIdentities, "resource_identities", size)
+            if data is not None
+            else None
+        )
+        if not isinstance(found, ResourceIdentities):
+            problems.append((where, "is not a resource identities document the files hold with the digest it names"))
+            given = False
+            continue
+        if found.unit != entry.unit:
+            problems.append((where, "is the document of another unit than the one it names"))
+            given = False
+            continue
+        if not set(entry.withheld_addresses) <= {resolved.iac.address for resolved in found.resolved}:
+            problems.append((where, "withholds an address its document does not list as resolved"))
+        count = applied_identities_count(found)
+        too_many = tally.add(count)
+        if too_many is not None:
+            problems.append((where, too_many))
+            given = False
+            break
+        document = AppliedDocument(entry, found)
+        builder.add(document, unresolved_types=count.unresolved_types)
+        if entry.unit == car.unit:
+            unit_document = document
+    return problems, KeptApplied(unit_document, builder.index()) if given else None
+
+
+def kept_applied(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> KeptApplied | None:
+    """Each applied identities document the record names, read from the files and indexed, or None when one is not
+    given as the document of its unit or the documents together pass the limit of resources or of characters
+    (``runtime_resolution_problems`` says which)."""
+    return _read_applied(car, change, files)[1]
+
+
+def read_kept_documents(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> KeptDocuments:
+    """Each applied identities document and the unresolved resources document the record names, read once from
+    ``files``, in this order. A document whose length is not the size the register gives it is refused, the unresolved
+    resources document as well as an applied identities one."""
+    problems, applied = _read_applied(car, change, files)
+    size = register_size_of(car, change.unresolved_resources_digest)
+    data = files.identities.get(change.unresolved_resources_digest)
+    refusal = length_refusal(data, size)
+    if refusal is not None:
+        problems.append((UNRESOLVED_RESOURCES_WHERE, refusal))
+        return KeptDocuments(problems, applied, None)
+    unresolved = (
+        parse_kept_document(data, change.unresolved_resources_digest, UnresolvedResources, "unresolved_resources", size)
+        if data is not None
+        else None
     )
+    return KeptDocuments(problems, applied, unresolved if isinstance(unresolved, UnresolvedResources) else None)
 
 
 def _listed(car: CAR, kind: str) -> int:
@@ -305,143 +381,3 @@ def reading_covers_problems(change: IacRuntimeCheck, identities: Sequence[ReadId
         ):
             return "the accounts and regions a reading covered include those of each resource it named"
     return None
-
-
-def runtime_resolution_problems(car: CAR, change: IacRuntimeCheck, files: KeptFiles) -> list[tuple[str, str]]:
-    """Where a record of a runtime check is not what resolving its reading again gives, as (where, what) pairs, worked
-    out from the documents ``files`` holds by digest (``KeptFiles.identities``): each applied identities document and
-    the unresolved resources document is given, is its register entry's canonical JSON and is of the record's unit or
-    run, and the unresolved resources document is of the record's reading; each resolution of the record and each entry
-    of the unresolved resources document is what ``resolve_cloud_identity`` gives for its identity, so none is labelled
-    not managed that a document binds and none is bound to another address; no resource is in both; the reading covers
-    the account and region of each; and the stage lists each of the five counts of ``UnreadResources`` (the resources
-    its unit's document binds that the reading did not name, the ones a reading made before the document was recorded
-    could not compare, each split by whether an assertion of the stage selects the type, and the entries listed without
-    a cloud identifier of a selected type) exactly as many times as there are. A stage whose resolutions were cut short
-    lists none. When an assertion document of an evaluation is not given, the selected types are unknown, so none of
-    the counts is compared and one problem says so. Call only on a record whose structure holds."""
-    problems: list[tuple[str, str]] = []
-    documents: list[AppliedDocument] = []
-    for number, entry in enumerate(change.applied_identities):
-        where = f"change.applied_identities.{number}"
-        found = read_kept_document(files.identities, entry.digest, ResourceIdentities, "resource_identities")
-        if not isinstance(found, ResourceIdentities):
-            problems.append((where, "is not a resource identities document the files hold with the digest it names"))
-        elif found.unit != entry.unit:
-            problems.append((where, "is the document of another unit than the one it names"))
-        else:
-            documents.append(AppliedDocument(entry, found))
-    unresolved = read_kept_document(
-        files.identities, change.unresolved_resources_digest, UnresolvedResources, "unresolved_resources"
-    )
-    where = "change.unresolved_resources_digest"
-    if not isinstance(unresolved, UnresolvedResources):
-        problems.append((where, "is not an unresolved resources document the files hold with the digest it names"))
-    elif unresolved.run != car.run.id:
-        problems.append((where, "is the unresolved resources of another run"))
-    elif (unresolved.read_at, unresolved.reading_digest) != (
-        change.read_at,
-        car.stages[Stage.RUNTIME].redaction.input.digest,
-    ):
-        problems.append((where, "is the unresolved resources of another reading than the record's"))
-    if problems or not isinstance(unresolved, UnresolvedResources):
-        return problems
-    index = index_applied_documents(documents)
-    unresolved_name = "the unresolved resources document, resources"
-    against = "is not what resolving its identity against the applied identities documents gives"
-    # An empty reading (no time) names no resource, so it lists no resolution and no unresolved resource.
-    if change.read_at is not None:
-        for number, each in enumerate(change.resolutions):
-            if resolve_in_index(each.identity, index, change.read_at) != each.resolution:
-                where = f"change.resolutions.{number}"
-                problems.append((where, against))
-        for number, resource in enumerate(unresolved.resources):
-            if resolve_in_index(resource.identity, index, change.read_at) != resource.resolution:
-                where = f"{unresolved_name}.{number}"
-                problems.append((where, against))
-    named = {identity_key(each.identity) for each in change.resolutions}
-    named_unresolved = {identity_key(resource.identity) for resource in unresolved.resources}
-    if named & named_unresolved:
-        problems.append(("change.resolutions", "names a resource the unresolved resources document lists too"))
-    named_identities = [*(each.identity for each in change.resolutions), *(r.identity for r in unresolved.resources)]
-    if (uncovered := reading_covers_problems(change, named_identities)) is not None:
-        problems.append(("change.reading_covers", uncovered))
-    unit_document = next((document for document in documents if document.entry.unit == car.unit), None)
-    cut_short = car.stages[Stage.RUNTIME].coverage.truncated
-    targets, not_given = stage_targets(car, Stage.RUNTIME, files)
-    if not_given:
-        problems.append(
-            (
-                "stages.runtime.coverage.gaps",
-                "cannot be recomputed: the assertion document of an evaluation of the stage is not given",
-            )
-        )
-        return problems
-    unread = UnreadResources(
-        not_named=0, not_named_selected=0, read_before=0, read_before_selected=0, without_a_cloud_identifier_selected=0
-    )
-    if unit_document is not None and not (cut_short.value and cut_short.reason in RESOLUTIONS_CUT_REASONS):
-        unread = unread_resources(unit_document, index, named | named_unresolved, change.read_at, targets)
-    for kind, found_count in unread.listed_kinds():
-        listed = _listed(car, kind)
-        if listed != found_count:
-            problems.append(
-                (
-                    "stages.runtime.coverage.gaps",
-                    f"the count it lists as {kind} ({listed}) is not the count of resources the applied identities "
-                    f"documents leave that way ({found_count})",
-                )
-            )
-    return problems
-
-
-def reading_names_problems(
-    car: CAR, change: IacRuntimeCheck, files: KeptFiles, named: Sequence[ReadIdentity]
-) -> list[tuple[str, str]]:
-    """Where the resources of a record are not the ones the reading names, as (where, what) pairs: ``named`` are the
-    cloud identities the kept reading names. Each is recomputed against the applied identities documents the record
-    keeps (``files``): one that resolves to the record's unit is one of its resolutions, one that resolves to no
-    unit is in the unresolved resources document, and one that resolves to another unit is in neither; and every
-    resource either lists is named by the reading. A stage whose resolutions were cut short lists only some of its
-    resolutions, so it is not asked to list each, but none is listed as resolving to no unit. Documents that are not
-    given are reported by ``runtime_resolution_problems``."""
-    if change.read_at is None:
-        return []
-    documents: list[AppliedDocument] = []
-    for entry in change.applied_identities:
-        found = read_kept_document(files.identities, entry.digest, ResourceIdentities, "resource_identities")
-        if not isinstance(found, ResourceIdentities) or found.unit != entry.unit:
-            return []
-        documents.append(AppliedDocument(entry, found))
-    unresolved = read_kept_document(
-        files.identities, change.unresolved_resources_digest, UnresolvedResources, "unresolved_resources"
-    )
-    if not isinstance(unresolved, UnresolvedResources):
-        return []
-    index = index_applied_documents(documents)
-    cut_short = car.stages[Stage.RUNTIME].coverage.truncated
-    resolutions_listed_in_full = not (cut_short.value and cut_short.reason in RESOLUTIONS_CUT_REASONS)
-    here = {identity_key(each.identity) for each in change.resolutions}
-    elsewhere = {identity_key(resource.identity) for resource in unresolved.resources}
-    problems: list[tuple[str, str]] = []
-    named_keys: set[tuple[str, str, str]] = set()
-    for identity in named:
-        key = identity_key(identity)
-        named_keys.add(key)
-        found = resolve_in_index(identity, index, change.read_at)
-        if isinstance(found, NotResolved):
-            where, listed = "the unresolved resources document", key in elsewhere and key not in here
-        elif found.unit == car.unit:
-            # A stage whose resolutions were cut short lists only some of them, so it is not asked to list this one,
-            # but it never lists it as resolving to no unit.
-            where, listed = (
-                "change.resolutions",
-                (key in here or not resolutions_listed_in_full) and key not in elsewhere,
-            )
-        else:
-            where, listed = "a resource of another unit", key not in here and key not in elsewhere
-        if not listed:
-            problems.append((where, "is not where resolving a resource the reading names puts it"))
-    if not (here | elsewhere) <= named_keys:
-        problems.append(("change.resolutions", "lists a resource the reading does not name"))
-    return problems

@@ -5,7 +5,8 @@ was hidden and what type it had, so an assertion that reaches it comes out
 "unknown" rather than silently false. A value the tool knows only after
 the deployment becomes a second kind of marker. A string that equals a value a tool
 marked sensitive is hidden wherever else it appears, because providers copy
-values (a sensitive tag into ``tags_all``) without copying the mark. The
+values without copying the mark; a tag is hidden in both ``tags`` and
+``tags_all`` even when it is too short to look for elsewhere. The
 report lists every path touched and why — paths, which include map keys,
 never values — in path order, and names the bytes it describes.
 
@@ -37,7 +38,13 @@ from iltero_schemas.models.common.redaction import (
 )
 from iltero_schemas.models.common.sent_documents import MAX_JSON_DEPTH
 from iltero_schemas.redaction.common.marks import Mark
-from iltero_schemas.redaction.common.paths import PathKey, TreePath, named_path, path_before_credential_key
+from iltero_schemas.redaction.common.paths import (
+    PathKey,
+    TreePath,
+    named_path,
+    path_before_credential_key,
+    path_of_copy,
+)
 from iltero_schemas.redaction.common.policy import REUSE_MIN_CHARS, RedactionPolicy
 from iltero_schemas.redaction.common.value_change import OBSERVATION_SUBJECT, present_at, with_value_changes
 from iltero_schemas.redaction.common.words import (
@@ -47,6 +54,21 @@ from iltero_schemas.redaction.common.words import (
     matching_shape,
     names_by_value_key,
 )
+
+__all__ = [
+    "Finding",
+    "MAX_CHECKED_DEPTH",
+    "REDACTED_KEY",
+    "Redacted",
+    "RedactionError",
+    "RedactionReport",
+    "RedactionRule",
+    "UNKNOWN_KEY",
+    "redact",
+    "redacted_marker",
+    "redaction_findings",
+    "sensitive_strings",
+]
 
 REDACTED_KEY = "__redacted"
 UNKNOWN_KEY = "__unknown"
@@ -101,14 +123,16 @@ def _type_name(value: Any) -> JsonTypeName:
 
 
 def redacted_marker(reason: RedactionReason, value: Any) -> dict[str, Any]:
+    """The marker that replaces a hidden value: the reason, whether the value was present and its type."""
     return {REDACTED_KEY: True, "reason": reason, "present": value is not None, "type": _type_name(value)}
 
 
-def unknown_marker() -> dict[str, Any]:
+def _unknown_marker() -> dict[str, Any]:
+    """The marker for a value known only after the deployment."""
     return {UNKNOWN_KEY: True, "reason": KNOWN_AFTER_DEPLOY, "present": True}
 
 
-def value_at(tree: Any, path: TreePath) -> Any:
+def _value_at(tree: Any, path: TreePath) -> Any:
     """The value at ``path``, or None when the path is not in the tree."""
     return present_at(tree, path)[1]
 
@@ -141,7 +165,7 @@ def sensitive_strings(tree: Any, marks: Sequence[Mark], anchors: Sequence[TreePa
     found: set[str] = set()
     for mark in marks:
         if mark.declared_sensitive:
-            value = value_at(tree, mark.path)
+            value = _value_at(tree, mark.path)
             if isinstance(value, str) or _under(mark.path, anchor_set):
                 _strings_in(value, found)
     return found
@@ -198,10 +222,13 @@ class _Redactor:
         policy: RedactionPolicy,
         anchors: Sequence[TreePath],
         known_sensitive: Sequence[str],
+        names: Sequence[TreePath],
         *,
         checking: bool,
     ) -> None:
         self.checking = checking
+        # Paths whose last key is a name an author chose: never tested as a credential's key.
+        self.names = set(names)
         # A check keeps the first findings in path order, up to its limit, and counts them all.
         self.finding_limit = 0
         self.findings: list[tuple[tuple[Any, ...], Finding]] = []
@@ -231,8 +258,8 @@ class _Redactor:
         for path, reason in () if checking else self.sensitive_at.items():
             for length in range(len(path)):
                 self.marks_under.setdefault(path[:length], []).append((path, reason))
-        # A sensitive string is hidden wherever it appears again, whole or inside another string. A check never looks
-        # for copies: in a redacted tree the strings are hidden, and searching for many strings at once takes time
+        # A sensitive string is hidden wherever it appears again, whole or inside another string. A check never searches
+        # for those copies: in a redacted tree the strings are hidden, and searching for many strings at once takes time
         # that grows with their number.
         self.sensitive_values = set() if checking else sensitive_strings(tree, marks, anchors) | set(known_sensitive)
         longest_first = sorted(self.sensitive_values, key=lambda value: (-len(value), value))
@@ -250,9 +277,12 @@ class _Redactor:
             del self.findings[self.finding_limit :]
 
     def holds_a_string(self, value: Any) -> bool:
-        """Whether a value is a string or a container with a string somewhere inside it."""
+        """Whether a value is a string or a container with a string somewhere inside it. A whole marker holds none: it
+        stands for a value already hidden."""
         if isinstance(value, str):
             return True
+        if _is_whole_marker(value):
+            return False
         if not isinstance(value, dict | list):
             return False
         known = self.holds_a_string_at.get(id(value))
@@ -271,11 +301,16 @@ class _Redactor:
             self.redacted.append({"path": list(marked), "reason": marked_reason, "value_change": None})
         return redacted_marker(reason, value)
 
+    def copies_a_sensitive_value(self, path: TreePath, relative: TreePath | None) -> bool:
+        """Whether the tool marked sensitive the other place that holds the value at ``path``, whatever its length."""
+        copy = path_of_copy(relative) if relative else None
+        return copy is not None and (*path[: -len(copy)], *copy) in self.sensitive_at
+
     def note_unknown(self, path: TreePath) -> dict[str, Any]:
         self.unknown.append(list(path))
         if path in self.sensitive_at:
             self.redacted.append({"path": list(path), "reason": self.sensitive_at[path], "value_change": None})
-        return unknown_marker()
+        return _unknown_marker()
 
     def node(self, value: Any, path: TreePath, relative: TreePath | None, named_as_credential: bool = False) -> Any:
         """Redact one node. ``relative`` is its path under the nearest anchor, or None outside any.
@@ -291,6 +326,8 @@ class _Redactor:
             return self.note_unknown(path)
         if path in self.sensitive_at:
             return self.hide(path, self.sensitive_at[path], value)
+        if self.copies_a_sensitive_value(path, relative):
+            return self.hide(path, "sensitive_value_reuse", value)
         if isinstance(value, str) and self.sensitive_pattern is not None and self.sensitive_pattern.search(value):
             return self.hide(path, "sensitive_value_reuse", value)
         exempt_reason = self.policy.exempt_reason(relative) if relative else None
@@ -300,7 +337,10 @@ class _Redactor:
             if relative and self.policy.is_additional_path(relative):
                 return self.hide(path, "configured_path", value)
             # A credential is a string or a container holding one, never a number, a boolean or null.
-            denied = named_as_credential or (path and isinstance(path[-1], str) and key_is_denied(path[-1]))
+            named_by_author = path in self.names
+            denied = named_as_credential or (
+                path and isinstance(path[-1], str) and not named_by_author and key_is_denied(path[-1])
+            )
             if denied and self.holds_a_string(value):
                 return self.hide(path, "deny_key", value)
             if isinstance(value, str) and assigns_a_credential(value):
@@ -355,6 +395,7 @@ def redact(
     subject: str,
     anchors: Sequence[TreePath] = (),
     known_sensitive: Sequence[str] = (),
+    names: Sequence[TreePath],
 ) -> Redacted:
     """A redacted copy of ``tree``; the input is never modified. Raises ``RedactionError`` for a tree it cannot
     report on.
@@ -362,13 +403,14 @@ def redact(
     ``anchors`` are the paths at which a resource's values start, so the
     policy's configured attribute paths apply under each of them.
     ``known_sensitive`` are strings marked sensitive elsewhere in the tool's
-    output, to hide here too. ``subject`` names what the tree is
+    output, to hide here too. ``names`` are the paths of names an author chose, which are not tested as a credential's
+    key (everything below one is judged as usual). ``subject`` names what the tree is
     (``observation``, ``artifact``); the report records it with the digest of
     the redacted bytes. In the report of what the plan stage observed
     (``observation``), each entry under a resource change's ``after`` names
     whether its value changed (``value_change``); every other entry names none.
     """
-    redactor = _Redactor(tree, marks, policy, anchors, known_sensitive, checking=False)
+    redactor = _Redactor(tree, marks, policy, anchors, known_sensitive, names, checking=False)
     redacted_tree = redactor.node(tree, (), None)
     if max(len(redactor.redacted), len(redactor.unknown), len(redactor.exempted)) > MAX_REPORTED_PATHS:
         raise RedactionError(f"redaction touched more than the {MAX_REPORTED_PATHS} paths one report lists")
@@ -395,14 +437,21 @@ def redact(
 
 
 def redaction_findings(
-    tree: Any, marks: Sequence[Mark], policy: RedactionPolicy, *, anchors: Sequence[TreePath], limit: int
+    tree: Any,
+    marks: Sequence[Mark],
+    policy: RedactionPolicy,
+    *,
+    anchors: Sequence[TreePath],
+    names: Sequence[TreePath],
+    limit: int,
 ) -> tuple[list[Finding], int]:
     """What ``redact`` would do to ``tree`` under ``marks``, ``policy`` and ``anchors``, without building a copy: the
     first ``limit`` findings in path order, then by where and reason, and how many there are. A finding is a value it
     would hide, by the path and reason it would report, or an object holding a key shaped like a credential, whose
-    values are then not read. A whole marker is kept as it is and never looked inside. Copies of a marked value are not
-    looked for. Raises ``RedactionError`` for a tree nested deeper than ``MAX_CHECKED_DEPTH``."""
-    redactor = _Redactor(tree, marks, policy, anchors, (), checking=True)
+    values are then not read. A whole marker is kept as it is and never looked inside. Copies of a marked value are
+    looked for only where an attribute holds the same value a second time (``paths.COPIED_ATTRIBUTES``). Raises
+    ``RedactionError`` for a tree nested deeper than ``MAX_CHECKED_DEPTH``."""
+    redactor = _Redactor(tree, marks, policy, anchors, (), names, checking=True)
     redactor.finding_limit = limit
     redactor.node(tree, (), None)
     return [finding for _order, finding in redactor.findings], redactor.finding_count

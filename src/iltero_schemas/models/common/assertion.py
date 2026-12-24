@@ -29,10 +29,57 @@ from typing import Annotated, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from iltero_schemas.kinds.common.vocabulary import RESOURCE_KINDS
-from iltero_schemas.models.common.assertion_id import ASSERTION_ID_MAX_LENGTH, check_assertion_id
+from iltero_schemas.models.common.assertion_id import (
+    ASSERTION_ID_MAX_LENGTH,
+    check_assertion_id,
+    check_no_device_name_segment,
+)
 from iltero_schemas.models.common.change_type import IAC_CHANGE_TYPE, IMAGE_RELEASE_TYPE, ChangeTypeName
-from iltero_schemas.models.common.device_names import is_windows_device_name
 from iltero_schemas.models.iac.tool_names import RESOURCE_TYPE_PATTERNS, IacTool
+
+__all__ = [
+    "ASSERTION_TYPE_FOR_TARGET",
+    "AssertionType",
+    "CHANGE_TYPE_MISSING",
+    "COMBINATIONS",
+    "CONTROL_CHARACTERS",
+    "Combination",
+    "DESCRIPTION_MAX_LENGTH",
+    "Evidence",
+    "ID_MAX_LENGTH",
+    "ID_PATTERN",
+    "KIND",
+    "KINDS_MAX",
+    "KIND_MAX_LENGTH",
+    "KindSelector",
+    "Metadata",
+    "NAME_PATTERN",
+    "PROVIDER_MAX_LENGTH",
+    "PROVIDER_PATTERN",
+    "ProcessTarget",
+    "ProviderName",
+    "REMEDIATION_MAX_LENGTH",
+    "RESOURCE_TYPES_MAX",
+    "RESOURCE_TYPE_MAX_LENGTH",
+    "ResourceTarget",
+    "SCOPED_STAGES",
+    "SELECTORS_MAX",
+    "STAGES_WITH_SCANNER_RESULTS",
+    "Spec",
+    "Stage",
+    "TITLE_MAX_LENGTH",
+    "Target",
+    "TargetKind",
+    "TechnicalAssertion",
+    "ToolSelector",
+    "VALID_COMBINATIONS",
+    "VERSION_MAX_LENGTH",
+    "VERSION_PATTERN",
+    "assert_assertion_id",
+    "check_evidence_stages",
+    "check_target",
+    "stage_name",
+]
 
 # The document's kind. Its apiVersion is ``models.common.base.API_VERSION``, which this module cannot import: the base
 # model reads this module's stages and target kinds.
@@ -157,7 +204,7 @@ def assert_assertion_id(value: str) -> str:
 
 class _Strict(BaseModel):
     # A refusal names the field and the rule, never the value it refused.
-    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
+    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True, use_attribute_docstrings=True)
 
 
 def _title(value: str) -> str:
@@ -172,20 +219,23 @@ class Metadata(_Strict):
     """The assertion's identity, and the text a person reads about it."""
 
     id: Annotated[str, Field(pattern=ID_PATTERN, max_length=ID_MAX_LENGTH)]
+    """The assertion's id: upper-case segments of letters, digits and underscores joined by dots, such as
+    ``ILT.IAC.CHANGE.APPROVAL.ACCESS_CHANGE_APPROVED``; at most 72 characters."""
     version: Annotated[str, Field(pattern=VERSION_PATTERN, max_length=VERSION_MAX_LENGTH)]
+    """The assertion's version, three numbers separated by dots, such as ``1.0.0``."""
     title: Annotated[str, Field(max_length=TITLE_MAX_LENGTH)]
-    # What a person does to make a failing subject meet the assertion. Shown to people only: the compiler
-    # ignores it, so it is in neither the AST nor the source digest.
+    """A short title a person reads for the assertion, at most 200 characters."""
     remediation: Annotated[str, Field(max_length=REMEDIATION_MAX_LENGTH)] | None = None
-    # What is true of a subject that meets the assertion, in full. Required when the assertion has no condition of its
-    # own, since the description is then the only statement of what its scanner checks decide. Like the remediation,
-    # it is in neither the AST nor the source digest.
+    """What a person does to make a failing subject meet the assertion, at most 300 characters; left out when there is
+    none, never null. The compiler ignores it, so it changes neither the parsed assertion nor its source digest."""
     description: Annotated[str, Field(max_length=DESCRIPTION_MAX_LENGTH)] | None = None
+    """What is true of a subject that meets the assertion, in full, at most 1,000 characters; left out when there is
+    none, never null. Required when ``assert`` is null, since it is then the only statement of what the scanner checks
+    decide. The compiler ignores it, so it changes neither the parsed assertion nor its source digest."""
 
     @model_validator(mode="after")
     def _check(self) -> Metadata:
-        if is_windows_device_name(self.id):
-            raise ValueError("id must not start with a name Windows reserves for a device")
+        check_no_device_name_segment(self.id)
         _title(self.title)
         for name in ("remediation", "description"):
             value = getattr(self, name)
@@ -203,13 +253,17 @@ ProviderName = Annotated[str, Field(pattern=PROVIDER_PATTERN, max_length=PROVIDE
 
 
 class KindSelector(_Strict):
-    """Resources of one provider, by the neutral kinds that provider's list names (``kinds.common.vocabulary``)."""
+    """Resources of one provider, by neutral kinds: names for what a resource is, whichever tool declared it, from the
+    closed list the contract keeps for that provider."""
 
     provider: ProviderName
+    """The short name of the provider whose resources the selector picks, such as ``aws``; one whose resource kinds the
+    contract lists."""
     kinds: Annotated[
         list[Annotated[str, Field(pattern=NAME_PATTERN, max_length=KIND_MAX_LENGTH)]],
         Field(min_length=1, max_length=KINDS_MAX),
     ]
+    """The neutral resource kinds of the provider that the selector picks, such as s3_bucket, each named once."""
 
     @model_validator(mode="after")
     def _kinds(self) -> KindSelector:
@@ -225,7 +279,7 @@ class KindSelector(_Strict):
 
 
 class ToolSelector(_Strict):
-    """Resources of the named types, from one provider, as one IaC tool names them.
+    """Resources of the named types, from one provider, as one infrastructure as code (IaC) tool names them.
 
     The one place a target names a tool's own types: for an assertion that reads that
     tool's attributes. Each tool spells types its own way, so a type is checked
@@ -233,11 +287,15 @@ class ToolSelector(_Strict):
     """
 
     tool: IacTool
+    """The infrastructure as code (IaC) tool whose own resource type names the selector uses, such as ``terraform``."""
     provider: ProviderName
+    """The short name of the provider the resources belong to, such as ``aws``."""
     resource_types: Annotated[
         list[Annotated[str, Field(min_length=1, max_length=RESOURCE_TYPE_MAX_LENGTH)]],
         Field(min_length=1, max_length=RESOURCE_TYPES_MAX),
     ]
+    """The resource types the selector picks, spelled as the tool spells them, such as ``aws_s3_bucket``, each named
+    once."""
 
     @model_validator(mode="after")
     def _types(self) -> ToolSelector:
@@ -257,7 +315,10 @@ class ResourceTarget(_Strict):
     """A state assertion's target: the resources its one tool selector picks, whose values are that tool's own."""
 
     kind: Literal["resource"]
+    """Always ``resource``, which tells a state assertion's target, the resources it is about, apart from a process
+    assertion's."""
     resources: Annotated[list[ToolSelector], Field(min_length=1, max_length=1)]
+    """The one tool selector that picks the resources the assertion is about."""
 
 
 class ProcessTarget(_Strict):
@@ -268,7 +329,12 @@ class ProcessTarget(_Strict):
     """
 
     kind: Literal["change", "deployment", "assurance", "artifact"]
+    """What the assertion is about: ``change``, the change; ``deployment``, the deployment; ``assurance``, the assurance
+    history; ``artifact``, the built artifact."""
     resources: Annotated[list[KindSelector], Field(min_length=1, max_length=SELECTORS_MAX)] | None = None
+    """Selectors that limit a ``change`` or ``deployment`` target, in an assertion about an ``iac_change`` at the
+    ``pre_deploy`` or ``post_deploy`` stage, to changes touching a resource they pick; null puts every change in
+    scope."""
 
     @model_validator(mode="after")
     def _resources(self) -> ProcessTarget:
@@ -325,6 +391,8 @@ class Evidence(_Strict):
     """The stages whose scanner results may observe an assertion that has no condition of its own."""
 
     stages: Annotated[list[Stage], Field(min_length=1, max_length=len(Stage))]
+    """The stages whose scanner results may observe the assertion, ``plan`` or ``runtime``, in lifecycle order, each
+    once."""
 
     @model_validator(mode="after")
     def _in_order(self) -> Evidence:
@@ -342,17 +410,22 @@ class Spec(_Strict):
     ``stage``. Only a resource can be observed that way.
     """
 
-    # The change type the assertion is about, or null for an assertion about any change, which may declare any stage
-    # and target some change type allows (``VALID_COMBINATIONS``).
     change_type: ChangeTypeName | None
-    # Left out exactly when ``assert`` is null.
+    """The change type the assertion is about, ``iac_change`` or ``image_release``, or null for an assertion about any
+    change, which may declare any stage and target some change type allows."""
     stage: Stage | None = None
-    # Present exactly when ``assert`` is null.
+    """The one stage the assertion is evaluated at; left out exactly when ``assert`` is null."""
     evidence: Evidence | None = None
+    """The stages whose scanner results may observe the assertion; given exactly when ``assert`` is null."""
     target: Target
+    """What the assertion is about: resources, for a state assertion, or a change, a deployment, the assurance history
+    or a built artifact, for a process assertion."""
     when: dict[str, Any] | None = None
-    # Always written: the condition, or null for an assertion observed by scanners.
+    """A condition, written in the assertion language, that decides where the assertion applies; null or left out when
+    it applies everywhere its target is in scope."""
     assert_: dict[str, Any] | None = Field(alias="assert")
+    """The condition the assertion checks, written in the assertion language; always written, and null for an assertion
+    observed only by scanners."""
 
     @property
     def derived_type(self) -> AssertionType:
@@ -397,9 +470,13 @@ class TechnicalAssertion(_Strict):
     """The document an author writes; ``registry`` fields are never accepted from an author."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """Always ``iltero.com/v1``, the version of the document format."""
     kind: Literal["TechnicalAssertion"]
+    """Always ``TechnicalAssertion``, which tells this document apart from the contract's other documents."""
     metadata: Metadata
+    """The assertion's identity and the text a person reads about it."""
     spec: Spec
+    """What is checked, when and about what."""
 
     @model_validator(mode="after")
     def _id_names_what_it_checks(self) -> TechnicalAssertion:

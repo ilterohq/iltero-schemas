@@ -24,7 +24,29 @@ from typing import Any, Final, Literal
 
 from iltero_schemas.canonical.common.encoding import canonical_bytes
 from iltero_schemas.models.common.strict_json import strict_json
-from iltero_schemas.signing.signature import SIGNATURE_BYTES, SignatureError, check_low_s, r_and_s
+from iltero_schemas.signing.signature import SIGNATURE_BYTES, SignatureError, check_low_s, split_raw_signature
+
+__all__ = [
+    "ANOTHER_PAYLOAD_TYPE",
+    "Envelope",
+    "EnvelopeError",
+    "NOT_AN_ENVELOPE",
+    "NOT_EXACTLY_ONE_SIGNATURE",
+    "NOT_JSON",
+    "PAYLOAD_NOT_BASE64",
+    "PAYLOAD_NOT_CANONICAL",
+    "PAYLOAD_TYPE",
+    "SIGNATURE_INVALID",
+    "TOO_LARGE",
+    "check_payload_size",
+    "der_signature",
+    "dsse_signing_input",
+    "envelope",
+    "envelope_size",
+    "max_payload_bytes",
+    "raw_signature",
+    "read_envelope",
+]
 
 PAYLOAD_TYPE: Final[Literal["application/vnd.in-toto+json"]] = "application/vnd.in-toto+json"
 
@@ -85,7 +107,7 @@ def _integer(value: int) -> bytes:
 
 def der_signature(signature: bytes) -> bytes:
     """The raw 64-byte ``r‖s`` ES256 ``signature`` in ASN.1 DER form: a SEQUENCE of the two INTEGERs."""
-    r, s = r_and_s(signature)
+    r, s = split_raw_signature(signature)
     body = _integer(r) + _integer(s)
     return bytes([_SEQUENCE, len(body)]) + body
 
@@ -120,7 +142,7 @@ def raw_signature(der: bytes) -> bytes:
     if end != len(der):
         raise SignatureError("a DER signature's SEQUENCE holds two INTEGERs and nothing else")
     raw = r.to_bytes(_HALF, "big") + s.to_bytes(_HALF, "big")
-    r_and_s(raw)
+    split_raw_signature(raw)
     return raw
 
 

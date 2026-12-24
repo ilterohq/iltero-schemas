@@ -23,6 +23,27 @@ from iltero_schemas.audit_package.reasons import (
 )
 from iltero_schemas.models.common.archive_names import USTAR_NAME_BYTES, USTAR_PREFIX_BYTES
 
+__all__ = [
+    "BLOCK_BYTES",
+    "CHECKSUM_FIELD",
+    "END_BLOCKS",
+    "FIELD_FILLER",
+    "LINK_NAME_FIELD",
+    "MAGIC_AND_VERSION_FIELD",
+    "MAX_PADDING_BYTES",
+    "NAME_FIELD",
+    "OCTAL_DIGITS",
+    "PLAIN_FILE_TYPES",
+    "PREFIX_FIELD",
+    "RECORD_BYTES",
+    "SIZE_FIELD",
+    "TYPE_FLAG_FIELD",
+    "USTAR_MAGIC_AND_VERSION",
+    "UstarHeader",
+    "is_zero_block",
+    "parse_header",
+]
+
 # A ustar archive is written in blocks of this many bytes: a header is one block, and a file is padded with zeros to a
 # whole number of blocks.
 BLOCK_BYTES: Final = 512

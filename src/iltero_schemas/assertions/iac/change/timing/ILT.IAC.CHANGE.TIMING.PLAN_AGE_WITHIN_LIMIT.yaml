@@ -1,0 +1,21 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT
+  version: "1.0.0"
+  title: Iltero answered the apply job within the plan age limit after recording the plan check
+  description: >-
+    The apply job starts when Iltero answers its request. The time from when Iltero recorded the plan check, that is
+    when the server recorded the plan stage's record, to that answer must not exceed the plan age limit, which the
+    environment's policy sets, or the server's default when the policy sets none. It does not show how long ago the
+    IaC tool wrote the plan file, or that the infrastructure is unchanged since.
+  remediation: Plan the change again, and apply it within the plan age limit.
+spec:
+  change_type: iac_change
+  stage: pre_deploy
+  target:
+    kind: change
+  assert:
+    path: apply_job_timing.plan_age_seconds
+    less_than_or_equal:
+      path: apply_job_details.plan_age_limit.seconds

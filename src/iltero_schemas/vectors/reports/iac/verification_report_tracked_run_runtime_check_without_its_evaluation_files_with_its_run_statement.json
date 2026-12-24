@@ -1,0 +1,170 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "61e2f4b0-bc46-5e0a-b042-f813fc932fde",
+    "digest": "sha256:69778bcde0e18cb18a46af2835e9c4dcd8390acc2cd4817fb183c3557c0ec53c"
+  },
+  "trust_level": {
+    "level": "self_attested",
+    "reason": "runtime_files_not_given"
+  },
+  "trust_root": {
+    "key_id": "dev-run-statements",
+    "listed_in": "iltero",
+    "operator": null,
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "run_statement": {
+    "digest": "sha256:6b7f12acd3db650a1904fc248109510a8678c643959d6258012cea12273a5af0",
+    "listed_as": "subject",
+    "scanner_results_counted": "not_counted_for_this_activity",
+    "run": {
+      "ending": "closed",
+      "ending_reason": "completed",
+      "latest_attempt_as_read": null,
+      "ended_at": "2026-12-04T21:10:00.000Z",
+      "units": 2,
+      "unanswered_results": 0,
+      "stages_never_accepted": 1,
+      "documents_never_accepted": 0,
+      "records_not_checked": 0,
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": null,
+      "kept_file_storage": {
+        "state": "attested",
+        "problem": null,
+        "latest_check_id": "storage-attestation-7",
+        "latest_check_at": "2026-01-02T03:04:05.000Z"
+      },
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      }
+    },
+    "replaces": null,
+    "settings": null,
+    "problems": [],
+    "notes": [],
+    "not_compared": []
+  },
+  "stage_trust_data_digests": {
+    "runtime": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "properties": {
+    "integrity": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": "The first file not given is the one at change.evaluations.files.0, which the record names by sha256:3fb1290efe3ff25e2ac368e23e408d28c358b0f81149629ba342789ee4357351."
+    },
+    "source_identity": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "approval_identity": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "bundle_used": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "exceptions": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "could_not_decide",
+      "reason": "runtime_files_not_given",
+      "detail": null
+    }
+  },
+  "unit_records": null
+}

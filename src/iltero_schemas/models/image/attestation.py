@@ -21,8 +21,26 @@ import binascii
 import re
 from typing import Any, Literal, NamedTuple, get_args
 
+from iltero_schemas.models.common.nested_value import value_at
 from iltero_schemas.models.common.strict_json import strict_json
+from iltero_schemas.models.image.build_secrets import (
+    STATEMENT_SECRET_IDS_KEYS,
+    check_build_secret_ids,
+    is_buildkit_provenance_v0_2,
+)
 from iltero_schemas.models.image.naming import ATTESTATION_MEDIA_TYPES
+
+__all__ = [
+    "MAX_ATTESTATION_BYTES",
+    "MAX_SUBJECTS",
+    "PROVENANCE_PREDICATE_TYPES",
+    "ProvenancePredicateType",
+    "STATEMENT_TYPES",
+    "UnverifiedAttestationStatement",
+    "attestation_statement_of",
+    "attestation_statement_of_payload",
+    "check_attestation_subject",
+]
 
 # No build writes an attestation this large; a reader refuses a larger one before parsing it.
 MAX_ATTESTATION_BYTES = 1_048_576
@@ -62,7 +80,8 @@ def attestation_statement_of_payload(payload: bytes) -> UnverifiedAttestationSta
     """The subjects and predicate type of the in-toto statement ``payload``, the bytes an envelope signs.
 
     Raises ``ValueError`` for bytes that are not an in-toto statement of a build's provenance naming at least one
-    subject by its SHA-256 digest. A subject named only by another algorithm is left out.
+    subject by its SHA-256 digest, or for a statement of BuildKit's SLSA provenance 0.2 that lists the build's secrets
+    in a shape BuildKit never writes (``build_secrets``). A subject named only by another algorithm is left out.
     """
     if len(payload) > MAX_ATTESTATION_BYTES:
         raise ValueError(f"an in-toto statement is at most {MAX_ATTESTATION_BYTES} bytes")
@@ -89,6 +108,11 @@ def attestation_statement_of_payload(payload: bytes) -> UnverifiedAttestationSta
         digests.add(f"sha256:{value}")
     if not digests:
         raise ValueError("an in-toto statement names at least one subject by its sha256 digest")
+    if is_buildkit_provenance_v0_2(statement):
+        check_build_secret_ids(
+            value_at(statement, STATEMENT_SECRET_IDS_KEYS),
+            "an attestation statement's list of the build's secrets",
+        )
     return UnverifiedAttestationStatement(tuple(sorted(digests)), predicate_type)
 
 

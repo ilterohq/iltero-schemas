@@ -33,6 +33,22 @@ from typing import Literal
 from iltero_schemas.models.common.change_type import CHANGE_TYPE_SEGMENT, COMMON_SEGMENT, ChangeTypeName
 from iltero_schemas.models.common.device_names import is_windows_device_name
 
+__all__ = [
+    "ASSERTION_AREAS",
+    "ASSERTION_ID_MAX_LENGTH",
+    "ILTERO_ID_PREFIX",
+    "ILTERO_NAMESPACE",
+    "SCOPE_SEGMENTS",
+    "SEGMENT_MAX_LENGTH",
+    "TargetKindName",
+    "change_type_of_id",
+    "change_type_segment",
+    "check_assertion_id",
+    "check_no_device_name_segment",
+    "check_project_id",
+    "provider_segment",
+]
+
 # Iltero's own namespace, and the start of every one of its ids.
 ILTERO_NAMESPACE = "ILT"
 ILTERO_ID_PREFIX = f"{ILTERO_NAMESPACE}."
@@ -43,7 +59,7 @@ ASSERTION_ID_MAX_LENGTH = 72
 SEGMENT_MAX_LENGTH = 48
 # The areas of Iltero's own process assertions. A new area adds a value.
 ASSERTION_AREAS = frozenset(
-    {"APPROVAL", "SOURCE", "CONTENT", "DRIFT", "BUILD", "CHECKS", "VULNERABILITIES", "PROVENANCE", "HISTORY", "TIMING"}
+    {"APPROVAL", "SOURCE", "CONTENT", "DRIFT", "BUILD", "TESTS", "VULNERABILITIES", "PROVENANCE", "HISTORY", "TIMING"}
 )
 # Every target kind, as ``models.common.assertion.TargetKind`` lists them (a test holds the two together).
 TargetKindName = Literal["resource", "change", "deployment", "artifact", "assurance"]
@@ -88,6 +104,14 @@ def change_type_of_id(assertion_id: str) -> ChangeTypeName | None:
     return _CHANGE_TYPE_OF_SEGMENT[segment]
 
 
+def check_no_device_name_segment(assertion_id: str) -> None:
+    """Raise ``ValueError`` when any dot-separated segment of ``assertion_id`` is a name Windows reserves for a device
+    (``CON``, ``AUX``, ``COM1``, ``LPT1`` and so on, in any letter case), so that a segment a consumer uses alone as a
+    file or folder name is safe on Windows."""
+    if any(is_windows_device_name(segment) for segment in assertion_id.split(".")):
+        raise ValueError("an assertion id must not have a segment that is a name Windows reserves for a device")
+
+
 def check_assertion_id(
     assertion_id: str, change_type: ChangeTypeName | None, target_kind: TargetKindName, provider: str | None
 ) -> None:
@@ -98,8 +122,7 @@ def check_assertion_id(
     parts = assertion_id.split(".")
     if any(len(part) > SEGMENT_MAX_LENGTH for part in parts):
         raise ValueError(f"each segment of an assertion id must be at most {SEGMENT_MAX_LENGTH} characters")
-    if is_windows_device_name(parts[0]):
-        raise ValueError("an assertion id must not start with a name Windows reserves for a device")
+    check_no_device_name_segment(assertion_id)
     if parts[0] != ILTERO_NAMESPACE and parts[0].startswith(ILTERO_NAMESPACE):
         raise ValueError(
             f"an assertion id's namespace must be {ILTERO_NAMESPACE} or one not starting {ILTERO_NAMESPACE}"

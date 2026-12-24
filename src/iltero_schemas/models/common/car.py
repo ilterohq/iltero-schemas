@@ -56,13 +56,9 @@ from iltero_schemas.models.common.excluded_from_stage import ExcludedFromStageLi
 from iltero_schemas.models.common.fields import (
     MOST_STAGES_OF_AN_ACTIVITY,
     AssertionId,
-    Count,
     Digest,
     EnforcementMode,
-    FileName,
-    GivenFileDigest,
     Identifier,
-    MemberPath,
     RunOpenedBy,
     Timestamp,
     UnitName,
@@ -72,9 +68,16 @@ from iltero_schemas.models.common.fields import (
 from iltero_schemas.models.common.given_file_digests import check_given_file_digest_form
 from iltero_schemas.models.common.member_paths import check_uploaded_paths
 from iltero_schemas.models.common.provenance import check_provenance
+from iltero_schemas.models.common.record_files import AssertionIndex, EventsFile, EvidenceRef
 from iltero_schemas.models.common.record_subject import RecordSubject
-from iltero_schemas.models.common.redaction import RedactionPolicyDocument, RedactionPolicyRef, RedactionReport
+from iltero_schemas.models.common.redaction import RedactionPolicyDocument, RedactionReport
 from iltero_schemas.models.common.reference_time import ReferenceTime
+from iltero_schemas.models.common.register_order import (
+    REGISTER_OUT_OF_ORDER,
+    REGISTER_REPEATS_A_PATH,
+    has_a_repeated_path,
+    is_in_register_order,
+)
 from iltero_schemas.models.common.served_exceptions import ServedExceptionsUsed
 from iltero_schemas.models.common.server_held_parts import Approval, Approvals
 from iltero_schemas.models.common.stages import change_digest_problems, check_structure, integrity_problems
@@ -83,6 +86,29 @@ from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotS
 from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails
 from iltero_schemas.models.iac.postponed_checks import PostponedChecks
 from iltero_schemas.models.iac.stage_scanners import Scanners
+
+__all__ = [
+    "CAR",
+    "Execution",
+    "ExecutionBundle",
+    "ExecutionEvaluator",
+    "FILES_PER_EVENT",
+    "FILES_PER_STAGE",
+    "KIND",
+    "LOCAL_BUNDLE_WITH_TRUST_DATA",
+    "MAX_EVENTS",
+    "MAX_EVIDENCE_REFS",
+    "OutOfScope",
+    "OutOfScopeReason",
+    "PATH_OF_TWO_DIGESTS",
+    "PATH_OF_TWO_FILES",
+    "RUNTIME_RECORD_LISTS_NO_EVENTS",
+    "RecordMetadata",
+    "RecordRun",
+    "SERVER_BUNDLE_WITHOUT_TRUST_DATA",
+    "SKIP_INTEGRITY_CHECKS",
+    "StageRecord",
+]
 
 KIND = "ChangeAssuranceRecord"
 # Validation context key, set to True (any other value is ignored): the model skips the integrity checks, which compare
@@ -114,69 +140,31 @@ FILES_PER_STAGE = 256
 MAX_EVIDENCE_REFS = FILES_PER_EVENT * MAX_EVENTS + MOST_STAGES_OF_AN_ACTIVITY * FILES_PER_STAGE
 
 
+# Why a reader that reads a record's listed events is refused a runtime check's record.
+RUNTIME_RECORD_LISTS_NO_EVENTS = (
+    "a runtime check's record lists no events: its evaluations are in the files its body lists"
+)
+
+
 class RecordRun(StrictModel):
     """The run the record belongs to: its id, and who opened it, the server or the tool on its own."""
 
     id: Uuid
+    """The id of the run the record belongs to."""
     opened_by: RunOpenedBy
-
-
-class Collector(StrictModel):
-    tool: Identifier
-    version: Identifier
-
-
-class EvidenceSource(StrictModel):
-    """The file as the pipeline gave it, before the record kept it: its name and, where the record names one, its
-    digest.
-
-    For a file kept as the pipeline gave it, the digest is the kept file's own. For a file kept redacted, it is keyed
-    in a run the server opened and null in a run the tool opened (``models.common.given_file_digests``).
-    """
-
-    name: FileName
-    digest: GivenFileDigest | None
-
-
-class EvidenceRef(StrictModel):
-    """One file the record cites, named by its digest and by where it sits inside the record's directory."""
-
-    ref_id: Identifier
-    media_type: Identifier
-    digest: Digest
-    size_bytes: Count
-    path: MemberPath
-    collected_at: Timestamp
-    collector: Collector
-    # The file as the pipeline gave it; null for a file the tool wrote itself.
-    source: EvidenceSource | None
-    canonicalization: Identifier | None
-    # The redaction policy that ran over the file's content; null when no redaction policy ran over it.
-    redaction_policy: RedactionPolicyRef | None
-
-
-class EventsFile(StrictModel):
-    """A file a stage wrote, as the stage record names it."""
-
-    path: MemberPath
-    digest: Digest
-    count: Count
-
-
-class AssertionIndex(StrictModel):
-    """Where the assertions a stage compiled are indexed, so a reader finds them without walking the directory."""
-
-    index: MemberPath
-    digest: Digest
-    count: Count
+    """Who opened the run: ``server`` for a tracked run, ``local`` for a local run, which the Iltero CLI opened on its
+    own."""
 
 
 class ExecutionEvaluator(StrictModel):
     """The program that ran a stage's evaluations; the limits it ran each one under are on the events."""
 
     engine: Literal["opa"]
+    """Always ``opa``, Open Policy Agent (OPA), the policy engine that ran the evaluations."""
     version: Identifier
+    """The version of the Open Policy Agent (OPA) release that ran the evaluations."""
     digest: Digest
+    """The digest of the Open Policy Agent (OPA) program file that ran the evaluations."""
 
 
 # Why a record is refused when a stage that loaded the server's bundle names no trust data it checked it against.
@@ -188,17 +176,21 @@ LOCAL_BUNDLE_WITH_TRUST_DATA = (
 
 
 class ExecutionBundle(Bundle):
-    """The bundle a stage loaded, named as an event names it, the allowlist its programs were built under, and the
-    trust data the stage checked the bundle's signature against.
+    """The bundle a stage loaded, named as an event names it, the allowlist its programs were built under, and the trust
+    data the stage checked the bundle's signature against.
 
-    ``trust_data_digest`` is ``iltero_schemas.trust.trust_data_digest`` of the signing-keys files the stage read:
-    Iltero's file alone, or Iltero's and an operator's: the keys the stage checked the bundle against, and any scanner
-    check mapping descriptor it read. A verifier compares it with the trust data it holds itself. A stage that loads its
-    project's own assertions checked no signature, so it is null there.
+    ``trust_data_digest`` is the digest of the signing-keys files the stage read, which list the keys it checked the
+    bundle and any scanner check mapping descriptor it read against: the digest of Iltero's file alone, or, with an
+    operator's file too, the digest of the sorted list of the two files' digests. A verifier compares it with the trust
+    data it holds itself. A stage that loads its project's own assertions checked no signature, so it is null there.
     """
 
     capabilities_digest: Digest
+    """The digest of the Open Policy Agent (OPA) capabilities the bundle's modules were built under: the list of
+    built-in functions a module may call."""
     trust_data_digest: Digest | None
+    """The digest of the signing-key files the stage checked the bundle's signature against, Iltero's alone or Iltero's
+    and an operator's; null for a stage that loaded its project's own assertions, which checks no signature."""
 
     @model_validator(mode="after")
     def _a_server_bundle_names_its_trust_data(self) -> ExecutionBundle:
@@ -214,9 +206,15 @@ class Execution(StrictModel):
     ran, when its checks are decided by other means, such as a scanner's results."""
 
     evaluator: ExecutionEvaluator | None
+    """The program that ran the stage's evaluations; null when none ran."""
     bundle: ExecutionBundle | None
+    """The bundle of assertions the stage loaded; null when it loaded none."""
     reason: Identifier | None
+    """A short code for why nothing ran the stage's evaluations, such as ``no_evaluator_available`` or
+    ``no_assertion_required``; null when an evaluator ran."""
     detail: str | None
+    """A sentence for a person that explains the reason nothing ran, such as which platform has no evaluator; null when
+    the tool gives none."""
 
     @model_validator(mode="after")
     def _absent_together(self) -> Execution:
@@ -231,52 +229,72 @@ class StageRecord(StrictModel):
     """What one stage did: what ran it, under which limits, what it hid, what it wrote, and its own verdict."""
 
     stage: StageValue
+    """The stage of the lifecycle this stage record is about."""
     observed_at: Timestamp
+    """When the stage ran, by the clock of the machine the stage ran on."""
     reference_time: ReferenceTime
+    """The time the stage used for every expiry or ordering comparison, and where it came from."""
     execution: Execution
-    # The mode the stage's gate ran in. With advisory enforcement, a failed or undecided check does not stop the
-    # pipeline; a missing check, or a check whose evaluator failed, always does. The Iltero CLI also stops on any result
-    # other than pass or not_applicable of a check in ``checks_enforced_in_advisory_mode``. A stage after the deployment
-    # is always enforcing.
+    """What ran the stage's evaluations, or why nothing did."""
     enforcement_mode: EnforcementMode
-    # The checks the stage's gate stops on in advisory mode, by id, sorted, each once: the checks the activity always
-    # enforces there (``Activity.enforced_in_advisory_mode``) and the ones the administrator chose. In a local run,
-    # exactly the activity's. Null at a stage after the deployment.
+    """The mode the stage's gate ran in: ``enforcing``, a failed or undecided check stops the pipeline; ``advisory``,
+    the Iltero CLI lets such a check pass, but never a check that was not made, an evaluator error, or a result other
+    than ``pass`` or ``not_applicable`` of a check the stage enforces in advisory mode. Always ``enforcing`` at a stage
+    after the deployment."""
     checks_enforced_in_advisory_mode: Annotated[list[AssertionId], Field(max_length=MAX_BUNDLE_ASSERTIONS)] | None
-    # The approvals the stage's evaluations read, whatever their source, each of this record's change or run, or the
-    # unknown marker the input held in their place; null at a stage whose input carries no approvals.
+    """The ids of the checks the stage's gate stops on even in advisory mode, sorted, each once: every check the
+    activity always enforces and, in a tracked run, any other the server enforces for the run; exactly the activity's
+    in a local run; never one the stage lists as outside its activity. The same at every stage before the deployment;
+    null at a stage after it."""
     approvals: Approvals | NotSuppliedByTheServer | NotReadByTheStage | None
-    # The commit review the stage's evaluations read from the server, or the unknown marker the input held in its
-    # place; null at a stage whose input carries no commit review.
+    """The approvals the stage's evaluations read, each of the record's change or run, or the unknown marker the input
+    held in their place; null at a stage whose input carries no approvals."""
     commit_review: CommitReview | NotSuppliedByTheServer | NotReadByTheStage | None
-    # What the server said about the job that applies an infrastructure change (``models.iac.apply_job_details``), as
-    # the stage's input carried it, or the unknown marker in its place: at the pre-deploy stage of an infrastructure
-    # change in a run the server opened; null at every other stage.
+    """The commit review the stage's evaluations read from the server, or the unknown marker the input held in its
+    place; null at a stage whose input carries no commit review."""
     apply_job_details: ApplyJobDetails | NotSuppliedByTheServer | None
+    """What the server said about the job that applies an infrastructure change, as the stage's input carried it, or the
+    unknown marker in its place: set at the pre-deploy stage of an infrastructure change in a tracked run; null at every
+    other stage."""
     compiler: Compiler
+    """The compiler that built the stage's policy modules: its version, and the version and digest of the installed
+    contract package."""
     redaction: RedactionReport
-    events: EventsFile
+    """What the stage's redaction hid, left unknown or exempted, by path and reason, never the values."""
+    events: EventsFile | None
+    """The file the stage wrote its evaluations to; null at the runtime stage of a runtime check, which keeps its
+    evaluations in numbered files beside the record."""
     assertions: AssertionIndex
-    # The assertions the stage loaded that its activity does not evaluate, sorted by id, each once: the writer's claim.
-    # Empty when the stage loaded no assertions or every one is evaluated. No event of the record names one.
+    """The index file of the assertions the stage compiled: where it sits in the record's directory, its digest and how
+    many assertions it lists."""
     excluded_assertions: ExcludedFromStageList
-    # Null for a stage that was given no scanner report and requires none.
+    """The assertions the stage loaded that its activity does not evaluate, sorted by id, each once, as the tool that
+    wrote the record lists them; empty when the stage loaded none or evaluates every one. No evaluation of the record
+    names one."""
     scanners: Scanners | None
-    # The exceptions the server served the stage and the failed results they cover, at the stage of a run the server
-    # opened that its activity applies served exceptions at (``Activity.stage_that_applies_served_exceptions``), even
-    # when it served none; null at every other stage and in a run the tool opened.
+    """The scanner reports the stage was given and the scanner check mappings it read their results with; null for a
+    stage that was given no scanner report and requires none, and for a runtime stage whose pipeline said the scanner
+    wrote no report."""
     served_exceptions: ServedExceptionsUsed | None
-    # What the plan stage's gate does with a check that read a value the plan knows only after the deployment: block
-    # on it, or postpone it until after the deployment (``models.iac.postponed_checks``); null at every other stage.
+    """The exceptions the server served the stage and the failed results they cover, at the one stage of a tracked run
+    where its activity applies served exceptions, even when the server served none; null at every other stage and in a
+    local run."""
     values_known_after_deployment: Literal["block", "postpone"] | None
-    # The checks the plan stage postponed: a list exactly when it postpones, null otherwise.
+    """What the plan stage's gate does with a check that read a value the plan knows only after the deployment:
+    ``block`` stops on it, ``postpone`` postpones it until after the deployment; null at every other stage."""
     postponed_checks: PostponedChecks | None
-    # What the post-verify stage redacted of the values after the apply that the checks it settles read; null at every
-    # other stage, and at a post-verify stage that settles none.
+    """The checks the plan stage postponed until after the deployment; set exactly when the stage postpones such checks,
+    null otherwise."""
     resource_redaction: RedactionReport | None
+    """What the post-verify stage redacted of the values after the apply that the checks it settles read; null at every
+    other stage, and at a post-verify stage that settles none."""
     coverage: Coverage
+    """The counts every verdict of the stage is read against."""
     verdict: Verdict
+    """The stage's own verdict, which follows from its counts: ``met``, ``not_met``, ``undecided`` or ``incomplete``,
+    with its reason."""
     evidence_status: EvidenceStatus
+    """Whether the evidence behind the stage's verdict is whole or has gaps, with every reason it has gaps."""
 
     @model_validator(mode="after")
     def _excluded_assertions_sorted_once(self) -> StageRecord:
@@ -310,20 +328,25 @@ class OutOfScope(StrictModel):
 
     ``project_config``: the project declared it out of scope, in the file
     ``declared_in`` names.
-    ``environment_policy``: the policy of the environment the server opened the
-    run for does not require it, so only a record of a run the server opened
-    says so; the record does not name the policy, which the server holds.
-    ``not_supported``: the tool that wrote the record cannot run that stage yet.
-    ``needs_the_server``: the stage reads what only the server that opens a run supplies, and the tool opened this run
-    on its own.
+    ``environment_policy``: the policy of the environment does not require it, so only a record of a tracked run says
+    so; the record does not name the policy, which the server holds.
+    ``not_supported``: the tool that wrote the record cannot run that stage.
+    ``needs_the_server``: the stage reads what only the server supplies in a tracked run, and the record is of a local
+    run.
 
-    Which stages each reason may leave out is the record's activity's
-    declaration (``change_types``).
+    Which stages each reason may leave out is fixed by the record's activity.
     """
 
     stage: StageValue
+    """The stage of the lifecycle that the record does not expect."""
     reason: OutOfScopeReason
+    """Why the stage is not expected: ``project_config``, the project declared it out of scope; ``environment_policy``,
+    the environment's policy does not require it, in a tracked run only; ``not_supported``, the tool that wrote the
+    record does not run that stage; ``needs_the_server``, the stage reads what only the server supplies, and the run is
+    a local run."""
     declared_in: DeclaredIn | None
+    """The file in which the project declared the stage out of scope; set exactly when the reason is ``project_config``,
+    null otherwise."""
 
     @model_validator(mode="after")
     def _declared(self) -> OutOfScope:
@@ -336,41 +359,78 @@ class RecordMetadata(StrictModel):
     """The record's fixed values: its id."""
 
     uuid: Uuid
+    """The id of the record."""
 
 
 class CAR(StrictModel):
     """One record, for one unit of one run."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """Always ``iltero.com/v1``, the version of the document format."""
     kind: Literal["ChangeAssuranceRecord"]
+    """Always ``ChangeAssuranceRecord``, which tells this document apart from the contract's other documents."""
     metadata: RecordMetadata
+    """The record's fixed values, which hold the record's id."""
     run: RecordRun
+    """The run the record belongs to and who opened it."""
     unit: UnitName
+    """The name of the unit the record is for; one the project's units file declares, when the project has one."""
     subject: RecordSubject
-    # The change the record is about: the body of its activity, told apart by ``activity``.
+    """What the record is about: the change, in an environment, of one unit, from one commit, and where the project
+    sits in its repository."""
     change: Annotated[
         IacChange | IacRuntimeCheck | ImageBuild | ImageDeploy | ExternalImageScan, Field(discriminator="activity")
     ]
-    # The project's units file; null for a project that declares none.
+    """The change the record is about: the body of its activity, told apart by its ``activity`` value."""
     units_file: UnitsFile | None
-    # The redaction policy every stage ran, written out so a reader rebuilds it; each stage names it by digest.
+    """The project's units file; null for a project that declares none."""
     redaction_policy: RedactionPolicyDocument
+    """The redaction policy every stage ran, written out in full so a reader can rebuild it; each stage names it by
+    digest."""
     stages: dict[StageValue, StageRecord]
-    events: Annotated[list[AssuranceEvent], Field(max_length=MAX_EVENTS)]
+    """The record of each stage that has reported, by stage."""
+    events: Annotated[list[AssuranceEvent], Field(max_length=MAX_EVENTS)] | None
+    """Every evaluation of the record, grouped by stage in the order the stages run and, within a stage, in order of
+    assertion id, version, document digest, subject key and evaluator; null for a runtime check's record, whose
+    evaluations are in the files its body lists."""
     coverage: Coverage
+    """The counts the record's verdict is read against."""
     verdict: Verdict
+    """The record's verdict: the verdict of the stage whose verdict ranks first, such as ``not_met`` over
+    ``incomplete``, naming that stage."""
     evidence_status: EvidenceStatus
-    # Whether every stage the record expects has reported.
+    """Whether the evidence behind the record's verdict is whole or has gaps, with every reason it has gaps."""
     all_expected_stages_reported: bool
+    """Whether every stage the record expects has reported: true exactly when the reported stages are the expected
+    ones."""
     expected_stages: Annotated[list[StageValue], Field(max_length=len(Stage))]
-    # Every stage of the lifecycle the record does not expect, each with why. Expected and not in
-    # scope together name every stage of the lifecycle once.
+    """The stages the record expects to report, each once, in the order they run, starting at its activity's first
+    stage."""
     out_of_scope: Annotated[list[OutOfScope], Field(max_length=len(Stage))]
+    """Every stage of the lifecycle the record does not expect, each with the reason; with the expected stages, they
+    name every stage of the lifecycle once."""
     evidence_refs: Annotated[list[EvidenceRef], Field(max_length=MAX_EVIDENCE_REFS)]
+    """The register of every file the record keeps, sorted by path and, within one path, by name; no two entries share a
+    name, and two entries for one path name the same file."""
 
     @property
     def outcome(self) -> StageOutcome:
         return StageOutcome(coverage=self.coverage, verdict=self.verdict, evidence_status=self.evidence_status)
+
+    @property
+    def listed_events(self) -> list[AssuranceEvent]:
+        """The evaluations the record lists. A runtime check's record lists none (its ``events`` is null): its
+        evaluations are in the files its body lists, so a reader that gets here with one has missed that."""
+        if self.events is None:
+            raise ValueError(RUNTIME_RECORD_LISTS_NO_EVENTS)
+        return self.events
+
+    @property
+    def events_if_listed(self) -> list[AssuranceEvent]:
+        """The evaluations the record lists, none for a runtime check's record. Only a check that has nothing to say
+        of a runtime check's evaluations reads them this way; every other one reads its rows or its files
+        (``tests/common/test_runtime_event_readers.py`` says which, for each reader)."""
+        return [] if self.events is None else self.events
 
     @model_validator(mode="after")
     def _consistent(self, info: ValidationInfo) -> CAR:
@@ -383,6 +443,9 @@ class CAR(StrictModel):
                 raise ValueError(PATH_OF_TWO_DIGESTS)
             if known != file:
                 raise ValueError(PATH_OF_TWO_FILES)
+        paths = [ref.path for ref in self.evidence_refs]
+        if not is_in_register_order(self.evidence_refs, lambda ref: (ref.path, ref.ref_id)):
+            raise ValueError(REGISTER_OUT_OF_ORDER)
         ref_ids = [ref.ref_id for ref in self.evidence_refs]
         if len(set(ref_ids)) != len(ref_ids):
             raise ValueError("no two entries of the evidence register share a name")
@@ -402,6 +465,8 @@ class CAR(StrictModel):
         if checks_integrity:
             # A record as uploaded cites its files inside its unit's folder; a packaged one cites package-root paths.
             check_uploaded_paths(self)
+            if has_a_repeated_path(paths):
+                raise ValueError(REGISTER_REPEATS_A_PATH)
             _raise_first(integrity_problems(self))
         return self
 

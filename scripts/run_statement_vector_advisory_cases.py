@@ -17,9 +17,9 @@ SETTING = "/settings/checks_enforced_in_advisory_mode"
 DIFFERENCE = "checks_enforced_in_advisory_mode_differ"
 # A check of the plan stage no administrator needs to enforce in advisory mode, as a stand-in for the one they chose.
 CHOSEN = "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC"
-BUILD_ACCEPTED = "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT"
-EXTERNAL_IMAGE_ACCEPTED = "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT"
-ACCEPTANCE_CHECKS = sorted([BUILD_ACCEPTED, EXTERNAL_IMAGE_ACCEPTED])
+BUILT_IN_A_TRACKED_RUN = "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN"
+EXTERNAL_IMAGE_ALLOWED = "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED"
+ACCEPTANCE_CHECKS = sorted([BUILT_IN_A_TRACKED_RUN, EXTERNAL_IMAGE_ALLOWED])
 UNSORTED = "a run's settings name each check enforced in advisory mode once, sorted by id"
 
 

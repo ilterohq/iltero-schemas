@@ -1,0 +1,21 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN
+  version: "1.0.0"
+  title: The plan checked before the apply is the plan Iltero recorded for this run
+  description: >-
+    The plan this stage checked has the same digest, a fingerprint of its content, as the plan Iltero recorded for
+    this run. A re-run of the pipeline that re-plans replaces the recorded plan: the earlier plan stays readable but
+    no longer counts. It does not show that the apply job applies that plan: ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES
+    and ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES check the saved plan file and the rendered plan.
+  remediation: Apply the plan Iltero recorded for the run, or open a new run for another plan.
+spec:
+  change_type: iac_change
+  stage: pre_deploy
+  target:
+    kind: change
+  assert:
+    path: apply_job_details.pinned_plan_digest
+    equal:
+      path: plan.digest

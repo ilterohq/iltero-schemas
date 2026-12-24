@@ -18,8 +18,9 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-dist/
-build/
+# Only at the top: a folder of the package may have either name, and the build leaves out what is ignored.
+/dist/
+/build/
 coverage.xml
 .coverage
 

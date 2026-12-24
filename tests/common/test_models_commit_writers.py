@@ -13,9 +13,9 @@ from iltero_schemas.models.common.commit_review import CommitReview
 from iltero_schemas.models.common.commit_writers import MAX_WRITERS, Writer
 from iltero_schemas.vectors import VECTORS
 
-SERVED: dict[str, Any] = json.loads((VECTORS / "contexts" / "iac" / "pre_deploy_change.json").read_text())[
-    "commit_review"
-]
+SERVED: dict[str, Any] = json.loads(
+    (VECTORS / "contexts" / "iac" / "pre_deploy_change.json").read_text(encoding="utf-8")
+)["commit_review"]
 MARKER = {"__unknown": True, "reason": "not_supplied_by_the_server"}
 REVIEW: TypeAdapter[Any] = TypeAdapter(CommitReview)
 WRITER: TypeAdapter[Any] = TypeAdapter(Writer)

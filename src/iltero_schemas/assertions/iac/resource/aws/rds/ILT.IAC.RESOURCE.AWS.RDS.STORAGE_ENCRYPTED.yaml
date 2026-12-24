@@ -1,0 +1,27 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED
+  version: "1.0.0"
+  title: An RDS instance has storage encryption turned on
+  description: >-
+    An RDS instance passes this assertion when its storage encryption is on: at plan, the planned value of
+    storage_encrypted; at runtime, the deployed instance's storage encryption setting. Iltero does not check this
+    itself; a scanner check mapped to it decides it. At plan, when no scanner decides the instance (the scanner gave
+    no result, its result was suppressed, or a required scanner did not run), the check is unknown, which keeps the
+    stage from being met. At runtime, an instance of the unit that the report does not name is listed as not read. It
+    does not show which key encrypts the storage, and it does not cover Aurora clusters or their instances.
+  remediation: Set storage_encrypted to true.
+spec:
+  change_type: iac_change
+  evidence:
+    stages: [plan, runtime]
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: aws
+        resource_types: [aws_db_instance]
+  # Iltero does not check this itself. A scanner such as Checkov does, and the
+  # scanner check mapping ILT.SCANNER_CHECKS.STARTER lists which scanner checks to use.
+  assert: null

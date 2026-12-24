@@ -28,13 +28,14 @@ def _coverage(
     required: int = 5,
     per_assertion: dict[str, int] | None = None,
     truncated: bool = False,
+    truncated_reason: str | None = None,
 ) -> Coverage:
     document = copy.deepcopy(RECORD["stages"]["plan"]["coverage"])
     full = dict.fromkeys(document["status_counts"], 0) | counts
     document.update(status_counts=full, evaluations=sum(full.values()))
     document["assertions_required"]["value"] = required
     document["subjects_per_assertion"] = PER_ASSERTION if per_assertion is None else per_assertion
-    document["truncated"] = {"value": truncated, "limit": 1 if truncated else None, "reason": None}
+    document["truncated"] = {"value": truncated, "limit": 1 if truncated else None, "reason": truncated_reason}
     return Coverage.model_validate(document)
 
 

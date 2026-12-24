@@ -101,6 +101,25 @@ def test_two_scanner_requirements_gaps_are_named_together() -> None:
     )
 
 
+def test_each_of_several_overlapping_scanner_requirements_is_judged_on_its_own() -> None:
+    gap = Evaluated("checkov", "not_evaluated", "scanner_not_run")
+    trivy_passed, opa_passed = Evaluated("trivy", "pass", None), Evaluated("opa", "pass", None)
+    either: ScannerRequirements = (frozenset({"checkov", "trivy"}),)
+    both: ScannerRequirements = (frozenset({"checkov"}), frozenset({"checkov", "trivy"}))
+    assert combined_verdict([gap, trivy_passed], scanner_requirements=either) == CombinedVerdict("pass", ("trivy",))
+    assert combined_verdict([gap, trivy_passed, opa_passed], scanner_requirements=both) == CombinedVerdict(
+        "not_evaluated", ("checkov",)
+    )
+
+
+def test_a_scanner_in_two_scanner_requirements_is_named_once_in_the_gap() -> None:
+    gaps = [Evaluated(tool, "not_evaluated", "scanner_not_run") for tool in ("checkov", "trivy")]
+    overlapping: ScannerRequirements = (frozenset({"checkov"}), frozenset({"checkov", "trivy"}))
+    assert combined_verdict([Evaluated("opa", "pass", None), *gaps], scanner_requirements=overlapping) == (
+        CombinedVerdict("not_evaluated", ("checkov", "trivy"))
+    )
+
+
 def test_a_member_of_a_scanner_requirement_whose_version_is_not_allowed_is_a_gap_no_pass_fills() -> None:
     refused = Evaluated("checkov", "not_evaluated", "scanner_version_not_allowed")
     passed, failed = Evaluated("opa", "pass", None), Evaluated("opa", "fail", None)
@@ -151,7 +170,7 @@ def test_each_reason_counts_once_per_verdict_it_left_without_a_decision() -> Non
     """Two evaluators that each decided nothing, for their own reasons, give each reason one count; a decided verdict
     gives none."""
     document = json.loads((VECTORS / "records" / "iac" / "local_run_scanner_required.json").read_text(encoding="utf-8"))
-    events = CAR.model_validate(document).events
+    events = CAR.model_validate(document).listed_events
     assert no_decision_reason_counts(events, scanner_requirements=TRIVY) == {"scanner_not_run": 2}
     gap = next(e for e in events if e.evaluation.status_reason == "scanner_not_run")
     silent = gap.model_copy(
@@ -183,7 +202,7 @@ def test_a_required_checkovs_report_counting_results_it_does_not_list_leaves_a_p
 SCANNED = CAR.model_validate(json.loads((VECTORS / "records" / "iac" / "local_run_scanned.json").read_text("utf-8")))
 LOGS_EVENTS = [
     event
-    for event in SCANNED.events
+    for event in SCANNED.events_if_listed
     if event.assertion.id.endswith("S3.PUBLIC_ACCESS_BLOCKED") and event.subject.identities[0].value.endswith(".logs")
 ]
 

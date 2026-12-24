@@ -13,8 +13,8 @@ from iltero_schemas.signing.signature import (
     check_low_s,
     from_base64url,
     normalized_signature,
-    r_and_s,
     signing_input,
+    split_raw_signature,
 )
 
 # A signature whose r is 1 and whose s is 2: in range, and in its low-S form.
@@ -43,11 +43,11 @@ def test_two_scopes_never_sign_the_same_bytes() -> None:
 
 
 def test_a_signature_is_64_bytes_with_r_and_s_inside_the_curve_order() -> None:
-    assert r_and_s(LOW) == (1, 2)
+    assert split_raw_signature(LOW) == (1, 2)
     with pytest.raises(SignatureError, match="64 bytes"):
-        r_and_s(LOW[:-1])
+        split_raw_signature(LOW[:-1])
     with pytest.raises(SignatureError, match="between 0 and the curve order"):
-        r_and_s(LOW[:32] + P256_ORDER.to_bytes(32, "big"))
+        split_raw_signature(LOW[:32] + P256_ORDER.to_bytes(32, "big"))
 
 
 def test_only_the_low_s_form_is_accepted_and_normalizing_gives_it() -> None:

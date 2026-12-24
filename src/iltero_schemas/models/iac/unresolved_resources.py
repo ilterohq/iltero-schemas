@@ -21,8 +21,11 @@ from pydantic import Field, model_validator
 from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StrictModel
-from iltero_schemas.models.common.fields import MAX_RESOURCES, Digest, Timestamp, Uuid
+from iltero_schemas.models.common.fields import Digest, Timestamp, Uuid
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.iac.identity_resolution import NotResolved, ReadIdentity, identity_key
+
+__all__ = ["EMPTY_READING_DIGEST", "KIND", "UnresolvedResource", "UnresolvedResources"]
 
 KIND = "UnresolvedResources"
 # The digest of an empty reading: the kept form of a report that holds no finding, the same for any list of checks.
@@ -33,10 +36,12 @@ class UnresolvedResource(StrictModel):
     """A resource a reading named, by its cloud identity, and why it resolves to no unit."""
 
     identity: ReadIdentity
+    """The cloud identity of the resource that was read: its provider, identifier scheme and value."""
     resolution: NotResolved
+    """Always an unresolved outcome, with the reason the resource resolves to no unit."""
 
 
-def check_identities_sorted_once(identities: Sequence[ReadIdentity], name: str) -> None:
+def _check_identities_sorted_once(identities: Sequence[ReadIdentity], name: str) -> None:
     """Raise ``ValueError`` unless ``identities`` are in order of provider, scheme and value, each once."""
     keys = [identity_key(identity) for identity in identities]
     if any(earlier >= later for earlier, later in zip(keys, keys[1:], strict=False)):
@@ -47,13 +52,19 @@ class UnresolvedResources(StrictModel):
     """The unresolved resources of one run, as the pipeline wrote them when it read the environment."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format, always ``iltero.com/v1``."""
     kind: Literal["UnresolvedResources"]
+    """Always ``UnresolvedResources``, which tells this document apart from other kinds."""
     run: Uuid
-    # When the cloud was read, null for an empty reading, and the digest of the redacted reading, which every record of
-    # the run names the same.
+    """The id of the run whose reading the document lists."""
     read_at: Timestamp | None
+    """When the cloud was read; null for an empty reading."""
     reading_digest: Digest
+    """The digest of the redacted reading, which every record of the run names the same; the digest of an empty list
+    for an empty reading."""
     resources: Annotated[list[UnresolvedResource], Field(max_length=MAX_RESOURCES)]
+    """The resources the reading named that resolve to no unit; sorted by provider, scheme and value, each once;
+    empty for an empty reading."""
 
     @model_validator(mode="after")
     def _consistent(self) -> UnresolvedResources:
@@ -64,5 +75,5 @@ class UnresolvedResources(StrictModel):
                 "an unresolved resources document names the time of its reading, unless the reading is empty: then it "
                 "names no time and lists no resource"
             )
-        check_identities_sorted_once([resource.identity for resource in self.resources], "the unresolved resources")
+        _check_identities_sorted_once([resource.identity for resource in self.resources], "the unresolved resources")
         return self

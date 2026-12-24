@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from iltero_schemas.assertions.paths import COMMITS_REVIEWED_ID
 from iltero_schemas.change_types.image.deploy import ImageDeploy
+from iltero_schemas.models.common.approval_authorship import check_authorship_against_commit_review
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.change_type import IAC_CHANGE_ACTIVITY, IMAGE_DEPLOY_ACTIVITY
 from iltero_schemas.models.common.fields import parse_timestamp
@@ -20,17 +21,19 @@ if TYPE_CHECKING:
     from iltero_schemas.change_types.common.activity import Activity
     from iltero_schemas.models.common.car import CAR, StageRecord
 
+__all__ = ["check_approvals", "check_commit_review"]
+
 
 def _results_read_server_held_parts(car: CAR, stage: Stage) -> bool:
     """Whether any of a stage's results read values from the server."""
-    return any(e.evaluation.stage is stage and e.provenance.served_by == "server" for e in car.events)
+    return any(e.evaluation.stage is stage and e.provenance.served_by == "server" for e in car.events_if_listed)
 
 
 def _inputs_carry_server_held_parts(car: CAR, stage: Stage) -> bool:
     """Whether any of a stage's evaluations ran over an input that carries the server's reply, supplied or not."""
     return any(
         e.evaluation.stage is stage and e.provenance.served_by is not None and e.provenance.input_digest is not None
-        for e in car.events
+        for e in car.events_if_listed
     )
 
 
@@ -59,6 +62,7 @@ def check_approvals(car: CAR, stage: Stage, record: StageRecord) -> None:
         raise ValueError(f"the {stage.value} stage lists each approval once")
     if any(a.subject.kind == "run" and a.subject.id != car.run.id for a in approvals):
         raise ValueError(f"the {stage.value} stage lists only approvals of a change or of this record's run")
+    check_authorship_against_commit_review(approvals, record.commit_review)
 
 
 # The commit review outcome a record of each change type never keeps: the other type's commit that is not verified.
@@ -87,7 +91,11 @@ def check_commit_review(car: CAR, activity: Activity, stage: Stage, record: Stag
         )
     if review is None:
         return
-    checks = [e.evaluation for e in car.events if e.evaluation.stage is stage and e.assertion.id == COMMITS_REVIEWED_ID]
+    checks = [
+        e.evaluation
+        for e in car.events_if_listed
+        if e.evaluation.stage is stage and e.assertion.id == COMMITS_REVIEWED_ID
+    ]
     if len(checks) > 1:
         raise ValueError(
             f"the {stage.value} stage evaluates {COMMITS_REVIEWED_ID} at most once, so it keeps one reading"

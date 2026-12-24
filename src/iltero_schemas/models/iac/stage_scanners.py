@@ -29,12 +29,15 @@ from iltero_schemas.models.common.scanners import (
     MAX_SCANNER_REQUIREMENTS,
     RecordedScannerRequirement,
     check_requirement_declared_in,
+    check_requirement_groups,
 )
 from iltero_schemas.models.iac.local_exceptions import LocalExceptionsUsed
 from iltero_schemas.models.iac.scanner_check_mapping import InputKind, MappingOrigin
 from iltero_schemas.models.iac.scanner_check_mapping_descriptor import Signature
 from iltero_schemas.models.iac.scanner_tools import IacScannerTool
 from iltero_schemas.scanner_check_mappings.iac.paths import STARTER_MAPPING_ID
+
+__all__ = ["MAX_INPUT_KINDS", "MAX_SCANNER_REPORTS", "ScannerCheckMappingUsed", "ScannerReport", "Scanners"]
 
 # More reports than a stage is ever given; one per tool is the rule the model enforces.
 MAX_SCANNER_REPORTS = 16
@@ -44,34 +47,39 @@ MAX_INPUT_KINDS = 16
 
 class ScannerReport(ScannerRunDetails[IacScannerTool]):
     """One scanner report a stage was given, and what it did with it. Which scanner ran, who ran it, and what ran where
-    are the report's run details (``ScannerRunDetails``); the reviewed run the Iltero CLI ran it with is one of
-    ``scanners.iac.runs``."""
+    are the report's run details; when the Iltero CLI ran the scanner, it ran it as one of the reviewed scanner runs the
+    contract package ships for changes made with an infrastructure as code (IaC) tool."""
 
-    # What the tool was reading, in the contract's words (``models.iac.scanner_observations.TOOL_INPUT_KINDS``): when
-    # the Iltero CLI ran it, the one input it gave the tool, even when the tool found nothing; when the pipeline ran it,
-    # the inputs its results cover. A tool that reads a configuration and one that reads a plan answer different
-    # questions about the same resource, so a reader must be able to tell which produced a verdict.
     input_kinds: Annotated[list[InputKind], Field(max_length=MAX_INPUT_KINDS)]
-    # The digest of the report as the stage kept it, redacted and canonical, which is the ``input_digest`` of any
-    # verdict it stands behind; the report as the pipeline gave it is that register entry's source.
+    """What the scanner read, ``plan`` or ``deployed_resources``; sorted, each once. When the Iltero CLI ran it, the
+    one input it gave the scanner, even when the scanner found nothing; when the pipeline ran it, the inputs its
+    results cover."""
     report_digest: Digest
-    # The stage's observations of the report (``models.iac.scanner_observations``), and what they count: the results
-    # read, the results not read because a value is malformed, those not read only because a value is redacted, and
-    # those about an input no scanner checks entry reads, the results about the configuration left out, the files the
-    # tool says it could not parse (null when it does not say), and the results the tool's summary counts that its
-    # report does not list (null when the tool writes no counts).
+    """The digest of the report as the stage kept it, redacted and canonical, which is the input digest of every
+    evaluation the report's results decided."""
     observations: MemberPath
+    """The path in the record of the stage's observations of the report: every result the stage read from it, and
+    what the report was read from."""
     results_read: Count
+    """How many results of the report the stage read."""
     malformed_results: Count
+    """How many results of the report were not read because a value in them is malformed, so they decide
+    nothing."""
     redacted_results: Count
+    """How many results of the report the stage did not read for one reason alone: a value in them is a marker of
+    hidden text."""
     results_about_other_inputs: Count
+    """How many results were about an input that no scanner checks entry reads, such as a secrets scan."""
     written_configuration_results: Count
+    """How many results were about the configuration as written, which no stage reads, and were left out."""
     tool_parsing_errors: Count | None
+    """How many files the scanner itself says it could not parse; null for a scanner that writes no such count."""
     results_not_listed: Count | None
-    # How many values redaction hid in the report as the stage kept it, for each reason; {} when none. It counts what
-    # the kept file holds, not what the redaction policy did: a value hidden in a field the kept form drops is not
-    # counted.
+    """How many results the scanner's own summary counts that its report does not list; null for a scanner that
+    writes no counts."""
     redacted_values: RedactedValueCounts
+    """How many values redaction hid in the report as the stage kept it, for each reason; an empty object when none.
+    A value hidden in a field the kept report leaves out is not counted."""
 
     @model_validator(mode="after")
     def _consistent(self) -> ScannerReport:
@@ -85,31 +93,38 @@ class ScannerReport(ScannerRunDetails[IacScannerTool]):
 class ScannerCheckMappingUsed(StrictModel):
     """A scanner check mapping in force, so a reader can say which entries applied.
 
-    ``origin`` is set by the tool, never by the scanner check mapping: a file cannot claim
-    to be the mapping the contract package ships. ``digest`` is over the scanner check mapping's
-    canonical JSON as it was parsed, not the file's bytes. The stage keeps that
-    canonical copy at ``copy_path``, an entry of the evidence register under the
-    same digest, so an event's ``scanner_checks.digest`` resolves to an entry a
-    reader can see.
+    ``origin`` is set by the record's writer, never by the scanner check mapping: a file cannot claim to be the mapping
+    the contract package ships. ``digest`` is over the scanner check mapping's canonical JSON as it was parsed, not the
+    file's bytes. The stage keeps that canonical copy at ``copy_path``, an entry of the evidence register under the same
+    digest, so the ``digest`` of an event's ``scanner_checks`` resolves to an entry a reader can see.
     """
 
     id: Annotated[str, Field(pattern=ID_PATTERN, max_length=ID_MAX_LENGTH)]
+    """The id of the scanner check mapping the stage applied."""
     version: Annotated[str, Field(pattern=VERSION_PATTERN, max_length=VERSION_MAX_LENGTH)]
-    # ``shipped``: the mapping this package ships; ``file``: the project's own; ``served``: the mapping the server that
-    # opened the run served it, signed (``ScannerCheckMappingDescriptor``).
+    """The version of the scanner check mapping the stage applied."""
     origin: MappingOrigin
-    # The path, in the project, of the file it was read from; absent for the shipped and the served mapping.
+    """Where the mapping came from: ``shipped``, the mapping the contract package ships; ``file``, the project's own;
+    ``served``, a signed mapping the server served for the run."""
     file_path: ProjectPath | None
+    """The path in the project of the file the mapping was read from; null for the shipped and the served mapping."""
     digest: Digest
+    """The digest of the mapping's canonical JSON as it was parsed, not of the file's bytes."""
     copy_path: MemberPath
+    """The path in the record of the stage's canonical copy of the mapping, an entry of the evidence register under
+    the same digest."""
     assertions_mapped: Count
-    # The digest of the signed descriptor the server served the mapping in, the key that signed it and its signature:
-    # present exactly for a served mapping, which a run applies only when the server fixed it as the run's mapping when
-    # it opened the run. The kept copy, the key id and the signature rebuild the descriptor byte for byte, so a reader
-    # recomputes its digest and can verify the signature with the trust set's public key.
+    """How many assertion mappings the scanner check mapping holds, one for each assertion it maps scanner checks
+    to."""
     descriptor_digest: Digest | None
+    """The digest of the signed descriptor the server served the mapping in; null unless the mapping was served. The
+    kept copy, the key id and the signature rebuild the descriptor byte for byte, so a reader can recompute this
+    digest and verify the signature."""
     key_id: Identifier | None
+    """The id of the key that signed the served mapping's descriptor; null unless the mapping was served."""
     signature: Signature | None
+    """The signature of the served mapping's descriptor, as base64url text with no padding; null unless the mapping
+    was served."""
 
     @model_validator(mode="after")
     def _a_file_is_named(self) -> ScannerCheckMappingUsed:
@@ -129,7 +144,7 @@ class ScannerCheckMappingUsed(StrictModel):
 
 class Scanners(StrictModel):
     """The scanner reports a stage was given, and the scanner check mappings it read their results with. Each verdict a
-    scanner's results gave is an event of the stage (``models.iac.scanner_verdicts``).
+    scanner's results gave is an event of the stage.
 
     A stage always applies the scanner check mapping Iltero ships, so adding a project's own mapping never takes away
     the scanner verdicts on Iltero's starter assertions. The project's mapping can only decide the project's own
@@ -137,29 +152,29 @@ class Scanners(StrictModel):
     comes from a scanner checks entry in exactly one of the two mappings.
     """
 
-    # The scanner check mappings the stage applied: the one Iltero ships, with the project's own mapping (if any) listed
-    # before it.
     scanner_check_mappings: Annotated[list[ScannerCheckMappingUsed], Field(min_length=1)]
-    # The groups of scanners the run requires, one scanner of each, sorted, each scanner in one group at most, as the
-    # record states them: a reader does not check them against any configuration. A member of a group that gave no
-    # report gives every subject its checks are mapped to an evaluation that is not evaluated with ``scanner_not_run``.
-    # When at least one member evaluated an assertion and subject and each one that did gave a gap (no report, a report
-    # from a version its scanner checks entry does not allow: ``scanner_version_not_allowed``, a Trivy report that holds
-    # no result of the entry's checks: ``no_result_of_the_mapped_checks``, or a Checkov report that holds no result at
-    # all: ``no_result_in_the_report``), the group is a gap no other evaluator's pass fills.
+    """The scanner check mappings the stage applied: the one Iltero ships, after the project's own when there is one,
+    or only the one the server served."""
     scanner_requirements: Annotated[list[RecordedScannerRequirement], Field(max_length=MAX_SCANNER_REQUIREMENTS)]
-    # The project file the stage read its scanner requirements from, by path and digest: set when the stage read a file,
-    # even one that declares none, and null when it read none. The contract does not check the groups against the file;
-    # a reader can compare them with the file at the record's commit.
+    """The groups of scanners the run requires, one scanner of each group, as the record states them; sorted by their
+    members, each group once; a scanner may be in several groups, and each group is judged on its own. A member that
+    gave no report gives each subject its checks are mapped to an evaluation that is ``not_evaluated`` with
+    ``scanner_not_run``. When every member that evaluated an assertion and subject left a gap, the group is a gap no
+    other evaluator's pass fills."""
     scanner_requirements_declared_in: DeclaredIn | None
+    """The project file the stage read its scanner requirements from, by path and digest, even one that declares
+    none; null when the stage read none. The contract package does not check the groups against the file."""
     reports: Annotated[list[ScannerReport], Field(max_length=MAX_SCANNER_REPORTS)]
-    # Where the stage kept the redacted plan its reports were read against, in the record's directory: the path of an
-    # entry of the evidence register. A later stage may keep another plan, such as the one it applied, beside it. Null
-    # exactly at a stage whose scanners read the resources as deployed, which have no plan.
+    """The scanner reports the stage was given, at most one for each scanner, sorted by scanner."""
+    scanner_pin_digest: Digest | None
+    """The digest of the scanner pin the Iltero CLI ran the scanners under; set exactly when a kept report names a
+    scanner the Iltero CLI ran, null when the pipeline ran every scanner whose report is kept."""
     redacted_plan: MemberPath | None
-    # The project's own exceptions file the stage applied to the results the scanned source suppressed; null when the
-    # project gave none.
+    """The path in the record of the redacted plan the stage's reports were read against, an entry of the evidence
+    register; null at a stage whose scanners read the resources as deployed, which have no plan."""
     local_exceptions: LocalExceptionsUsed | None
+    """The project's own exceptions file the stage applied to the scanner results the scanned source suppressed;
+    null when the project gave none."""
 
     @model_validator(mode="after")
     def _consistent(self) -> Scanners:
@@ -170,15 +185,17 @@ class Scanners(StrictModel):
             )
         if len({report.tool for report in self.reports}) != len(self.reports):
             raise ValueError("one report per tool per stage")
+        if [report.tool for report in self.reports] != sorted(report.tool for report in self.reports):
+            raise ValueError("a stage's scanner reports are listed in order of their tool")
         check_requirement_declared_in(
             self.scanner_requirements, self.scanner_requirements_declared_in, "a stage's scanners"
         )
-        groups = [requirement.any_of for requirement in self.scanner_requirements]
-        if groups != sorted(groups):
-            raise ValueError("the scanner requirements are sorted by their members")
-        members = [tool for group in groups for tool in group]
-        if len(set(members)) != len(members):
-            raise ValueError("a scanner is a member of one scanner requirement at most")
+        check_requirement_groups(self.scanner_requirements)
+        if (self.scanner_pin_digest is None) == any(report.scanner_digest is not None for report in self.reports):
+            raise ValueError(
+                "a stage's scanners name the scanner pin they ran under exactly when the Iltero CLI ran one of the "
+                "scanners whose report they keep"
+            )
         if not self.reports and not self.scanner_requirements:
             raise ValueError("a stage's scanners keep a report or name a scanner requirement")
         return self

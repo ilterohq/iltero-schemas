@@ -5,7 +5,7 @@
       "name": "the_shipped_document_named_as_this_contracts_starter",
       "event": "iac/plan_pass.json",
       "set": {
-        "/provenance/compiled_digest": "sha256:a06ca4d8c161af811f625dbea12e177c6f1c040a2288a3546db1b2beec7e1c08"
+        "/provenance/compiled_digest": "sha256:8974165bbd75803d41229c2194834db745066216dac83386bfaf51f848184db6"
       },
       "stages_with_bundles_signed_by_iltero": [],
       "origin": "iltero"
@@ -56,7 +56,7 @@
           "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
           "key_id": "label_a"
         },
-        "/provenance/compiled_digest": "sha256:a06ca4d8c161af811f625dbea12e177c6f1c040a2288a3546db1b2beec7e1c08"
+        "/provenance/compiled_digest": "sha256:8974165bbd75803d41229c2194834db745066216dac83386bfaf51f848184db6"
       },
       "stages_with_bundles_signed_by_iltero": [],
       "origin": "iltero"
@@ -72,7 +72,7 @@
           "content_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
           "key_id": "label_a"
         },
-        "/provenance/compiled_digest": "sha256:a06ca4d8c161af811f625dbea12e177c6f1c040a2288a3546db1b2beec7e1c08"
+        "/provenance/compiled_digest": "sha256:8974165bbd75803d41229c2194834db745066216dac83386bfaf51f848184db6"
       },
       "stages_with_bundles_signed_by_iltero": [
         "plan"

@@ -32,6 +32,82 @@ from iltero_schemas.models.common.assertion import (
 )
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.device_names import is_windows_device_name
+from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH
+
+__all__ = [
+    "Action",
+    "Address",
+    "ArtifactDigestSource",
+    "AssertionId",
+    "AssertionKey",
+    "AssertionRef",
+    "BoundedObject",
+    "Commit",
+    "Count",
+    "DIGEST_PATTERN",
+    "Digest",
+    "DirectoryPath",
+    "ENVIRONMENT_KEY_PATTERN",
+    "EnforcementMode",
+    "EnvironmentKey",
+    "FILE_NAME_MAX_BYTES",
+    "FileName",
+    "GIT_OBJECT_ID_PATTERN",
+    "GitObjectId",
+    "GivenFileDigest",
+    "IDENTIFIER_MAX_LENGTH",
+    "Identifier",
+    "Identity",
+    "KEYED_DIGEST_PATTERN",
+    "KeyedDigest",
+    "LONGEST_RUN_FOLDER_PATH",
+    "MAX_DIGEST_LENGTH",
+    "MAX_PATH_COMPONENTS",
+    "MAX_PATH_LENGTH",
+    "MAX_SCOPE_KEYS",
+    "MAX_SUBJECT_IDENTITIES",
+    "MOST_STAGES_OF_AN_ACTIVITY",
+    "MemberPath",
+    "NANOSECONDS_PER_SECOND",
+    "NoToken",
+    "OPENED_BY_THE_SERVER",
+    "OUTSIDE_THE_ACTIVITY",
+    "ObjectOverItsLimitsError",
+    "OutsideTheActivity",
+    "PATH_COMPONENT_PATTERN",
+    "PLAN_DIGEST_PATTERN",
+    "PROJECT_DOCUMENT_NAME_PATTERN",
+    "PlanDigest",
+    "ProjectDocumentMetadata",
+    "ProjectPath",
+    "RAW_TEXT_MAX_BYTES",
+    "RUNNER_CLOCK_ALLOWANCE_SECONDS",
+    "RUN_ID_LENGTH",
+    "RUN_STAGES",
+    "RawKey",
+    "RawText",
+    "ReasonCode",
+    "RunOpenedBy",
+    "RunStage",
+    "SAME_DIRECTORY",
+    "STORE_KEY_DIGEST_HEX_LENGTH",
+    "STORE_KEY_MAX_BYTES",
+    "STORE_PREFIX_MAX_BYTES",
+    "StateDigest",
+    "Status",
+    "TIMESTAMP_PATTERN",
+    "Timestamp",
+    "UUID_PATTERN",
+    "UnitName",
+    "Uuid",
+    "Version",
+    "check_artifact_digest",
+    "check_artifact_file_name",
+    "check_server_bundle",
+    "nanoseconds_between",
+    "parse_timestamp",
+    "plain_text",
+]
 
 # Every digest: ``sha256:`` and 64 lowercase hex digits.
 DIGEST_PATTERN = r"^sha256:[0-9a-f]{64}$"
@@ -52,10 +128,6 @@ RUN_ID_LENGTH = 36
 # An environment's key: short, lowercase, the same in every place it is named.
 ENVIRONMENT_KEY_PATTERN = r"^[a-z0-9][a-z0-9_-]{0,49}$"
 IDENTIFIER_MAX_LENGTH = 256
-# A resource address, such as Terraform's, carries module and instance keys and can be much longer than an id.
-ADDRESS_MAX_LENGTH = 2048
-# The most resources one list of a deployment or its identities may name.
-MAX_RESOURCES = 100_000
 # A number of things counted: never negative, and no larger than the evaluator reads exactly.
 Count = Annotated[int, Field(ge=0, le=INT_MAX)]
 # Ways a managed resource is planned to change; a data source's ``read`` never reaches a record.
@@ -185,10 +257,21 @@ def _file_name(value: str) -> str:
 # under it, so the names of a record that passes fit an audit package; the zeros stand for the run id.
 LONGEST_RUN_FOLDER_PATH = f"{RUNS_FOLDER}/{'0' * RUN_ID_LENGTH}/"
 
+# An object store key is at most 1,024 bytes (Amazon S3, Google Cloud Storage and Azure Blob Storage). The store
+# prefix is at most 512 bytes, its trailing "/" included. A file kept for a run is keyed
+# ``<prefix><run id>/<hex>/<path>``.
+STORE_KEY_MAX_BYTES = 1024
+STORE_PREFIX_MAX_BYTES = 512
+# The 64 lowercase hex digits of a sha256 digest.
+STORE_KEY_DIGEST_HEX_LENGTH = 64
+
 
 def _member_path(value: str) -> str:
     """A path inside the record's directory: relative, of plain names, bounded, none a name Windows reserves for a
-    device or ending in a dot, and one that fits a ustar name once placed in an audit package."""
+    device or ending in a dot, and one that fits a ustar name once placed in an audit package.
+
+    The ustar rule keeps a path to at most 214 bytes, so a store key made of a 512-byte prefix, the longest run id, the
+    digest's hex and the path stays within ``STORE_KEY_MAX_BYTES``."""
     parts = value.split("/")
     if len(parts) > MAX_PATH_COMPONENTS:
         raise ValueError(f"must be at most {MAX_PATH_COMPONENTS} components deep")
@@ -320,8 +403,13 @@ class Identity(StrictModel):
     """One external name of a subject: a scheme, its value, and the scope the value is unique in."""
 
     scheme: Identifier
+    """The naming system the value is written in, such as ``terraform_address`` for a resource's address in its unit,
+    or ``aws_arn`` for an Amazon Resource Name (ARN)."""
     value: Address
+    """The subject's name in the naming system the scheme names."""
     scope: Annotated[dict[Identifier, Identifier], Field(max_length=MAX_SCOPE_KEYS)] | None = None
+    """Names and values that make the identity's value unique, such as ``{"unit": "root"}`` for a resource address in
+    one unit; null for a value that is unique alone, such as an Amazon Resource Name (ARN)."""
 
 
 # What an evaluation found. The runner's reason for it is kept apart, per status (see ``models.common.event``).
@@ -334,13 +422,17 @@ class AssertionKey(StrictModel):
     """An assertion by its id and version: enough for a rule to name itself, never its digest."""
 
     id: AssertionId
+    """The id of the assertion."""
     version: Version
+    """The version of the assertion."""
 
 
 class AssertionRef(AssertionKey):
     """The assertion, with the digest of its document as it was read."""
 
     digest: Digest
+    """The digest of the assertion's document as it was read, over everything the document says, its title
+    included."""
 
 
 # Why an assertion is listed as left out: the activity's input cannot decide it (``change_types.evaluates_assertion``).
@@ -364,9 +456,13 @@ def _clean(value: Any) -> bool:
     return True
 
 
+class ObjectOverItsLimitsError(ValueError):
+    """An object of no fixed shape nests deeper or is larger than ``BoundedObject`` allows."""
+
+
 def _bounded(value: dict[str, Any]) -> dict[str, Any]:
     if nesting_depth(value) > OBSERVATIONS_MAX_DEPTH:
-        raise ValueError(f"must not nest deeper than {OBSERVATIONS_MAX_DEPTH}")
+        raise ObjectOverItsLimitsError(f"must not nest deeper than {OBSERVATIONS_MAX_DEPTH}")
     if not _clean(value):
         raise ValueError("must not contain control characters")
     try:
@@ -374,7 +470,7 @@ def _bounded(value: dict[str, Any]) -> dict[str, Any]:
     except CanonicalizationError as exc:
         raise ValueError(f"has no canonical form ({type(exc).__name__})") from None
     if size > OBSERVATIONS_MAX_BYTES:
-        raise ValueError(f"must be at most {OBSERVATIONS_MAX_BYTES} bytes in canonical form")
+        raise ObjectOverItsLimitsError(f"must be at most {OBSERVATIONS_MAX_BYTES} bytes in canonical form")
     return value
 
 
@@ -392,3 +488,5 @@ class ProjectDocumentMetadata(StrictModel):
     """The metadata of a document a project writes for itself: the name the project gives it."""
 
     name: Annotated[str, Field(pattern=PROJECT_DOCUMENT_NAME_PATTERN)]
+    """The name the project gives the document: at most 63 lowercase letters, digits and hyphens, starting and ending
+    with a letter or digit."""

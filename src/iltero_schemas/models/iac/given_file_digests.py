@@ -16,8 +16,10 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.context import AssuranceContext
 
+__all__ = ["check_change_given_file_digest_form", "context_given_file_digests", "drift_check_given_file_digests"]
 
-def deployment_given_file_digests(deployment: Deployment) -> list[str | None]:
+
+def _deployment_given_file_digests(deployment: Deployment) -> list[str | None]:
     """The digest a deployment names of a file the record never keeps whole: the apply log's."""
     return [deployment.apply.source.digest]
 
@@ -32,7 +34,7 @@ def context_given_file_digests(context: AssuranceContext) -> list[str | None]:
     deployment and of the drift check of a change made with an IaC tool; none for an input of another change type."""
     named: list[str | None] = []
     if isinstance(context.deployment, Deployment):
-        named += deployment_given_file_digests(context.deployment)
+        named += _deployment_given_file_digests(context.deployment)
     if isinstance(context.drift_check, DriftCheck):
         named += drift_check_given_file_digests(context.drift_check)
     return named
@@ -43,7 +45,7 @@ def check_change_given_file_digest_form(car: CAR, change: IacChange) -> None:
     who opened the run: the deployment's apply log and the drift check's readings."""
     named: list[str | None] = []
     if change.deployment is not None:
-        named += deployment_given_file_digests(change.deployment)
+        named += _deployment_given_file_digests(change.deployment)
     if change.drift_check is not None:
         named += drift_check_given_file_digests(change.drift_check)
     problem = form_problem(named, car.run.opened_by)

@@ -29,11 +29,13 @@ from iltero_schemas.models.common.stages import REDACTED_INPUT_KIND, STAGES_THAT
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.profiles import reads_part
 from iltero_schemas.scanner_check_mappings.iac.shipped import SHIPPED_MAPPING, SHIPPED_MAPPING_DIGEST
+from iltero_schemas.scanners import SCANNER_PIN_DIGEST
 from iltero_schemas.scanners.iac.runs import iac_scanner_configuration_digest
 from iltero_schemas.vectors.kept_files import case_files_of, kept_files_of
 from iltero_schemas.vectors.record_cases import case_document, valid_case
 from iltero_schemas.vectors.run_digest_key import vector_run_digest_key
 from tests.conftest import VECTORS
+from tests.register_order import list_register_in_order
 
 # The unknown marker a stage keeps for a part its input carries when no values were read from the server.
 UNKNOWN: dict[str, Any] = {"__unknown": True, "reason": "not_supplied_by_the_server"}
@@ -205,6 +207,23 @@ def add_built_in(document: dict[str, Any], name: str) -> dict[str, Any]:
     return keep_events_files(document)
 
 
+def in_event_order(document: dict[str, Any]) -> dict[str, Any]:
+    """``document`` with its events in the order a record lists them, after a test changed some of them, so that the one
+    rule a case breaks is the one it names."""
+    stages = list(Stage)
+    document["events"].sort(
+        key=lambda event: (
+            stages.index(Stage(event["evaluation"]["stage"])),
+            event["assertion"]["id"],
+            event["assertion"]["version"],
+            event["assertion"]["digest"],
+            event["subject"]["key"] or "",
+            (event["provenance"]["evaluator"] or {}).get("engine", "none"),
+        )
+    )
+    return document
+
+
 def keep_events_files(document: dict[str, Any]) -> dict[str, Any]:
     """``document`` with each stage naming its own events file by the digest of its events, kept in the register at
     that digest and size: a stage a test added gets an entry of its own, beside the plan stage's."""
@@ -249,7 +268,7 @@ CLI_RAN_DIGEST = "sha256:" + "c" * 64
 def ran_by_the_cli(document: dict[str, Any]) -> None:
     """Make every scanner report of ``document`` one the Iltero CLI ran, as a run the server opened requires: each
     report names it, the scanner's digest, the platform its stage's policy evaluator ran on, for Checkov the Python
-    version, and that the network was not blocked."""
+    version, and that the network was not blocked; and each stage's scanners name the scanner pin they ran under."""
     # The platform each stage's policy evaluator ran on, which the scanners of the stage ran on too.
     platforms = {
         event["evaluation"]["stage"]: event["provenance"]["evaluator"]["limits"]["platform"]
@@ -257,7 +276,10 @@ def ran_by_the_cli(document: dict[str, Any]) -> None:
         if (event["provenance"].get("evaluator") or {}).get("engine") == "opa"
     }
     for name, stage in document["stages"].items():
-        for report in (stage.get("scanners") or {}).get("reports", []):
+        scanners = stage.get("scanners") or {}
+        if scanners.get("reports"):
+            scanners["scanner_pin_digest"] = SCANNER_PIN_DIGEST
+        for report in scanners.get("reports", []):
             report.update(
                 ran_by=ILTERO_CLI,
                 scanner_digest=CLI_RAN_DIGEST,
@@ -273,6 +295,7 @@ def keep_the_apply_log(document: dict[str, Any]) -> None:
     log = document["change"]["deployment"]["apply"]["source"]["digest"]
     kept = next(ref for ref in DEPLOYED["evidence_refs"] if ref["ref_id"] == "post_deploy/apply-log-reading")
     document["evidence_refs"].append({**copy.deepcopy(kept), "source": {**kept["source"], "digest": log}})
+    list_register_in_order(document)
 
 
 def with_commit_review_check(source: dict[str, Any], status: str, reason: str | None) -> dict[str, Any]:
@@ -334,6 +357,7 @@ SCANNERS: dict[str, Any] = {
     ],
     "scanner_requirements": [],
     "scanner_requirements_declared_in": None,
+    "scanner_pin_digest": None,
     "reports": [
         {
             "tool": "checkov",
@@ -358,7 +382,7 @@ SCANNERS: dict[str, Any] = {
         }
     ],
     # The base record's one plan the plan stage kept, redacted.
-    "redacted_plan": "units/root/artifacts/sha256-f5f26f89d90bf515331191c979d01c84206b4ddb44f4d2d218977be3d7073054",
+    "redacted_plan": "units/root/artifacts/sha256-0f756834d21a064f64165934e89161791cbce80053c277ae26c065caac424ff2",
     "local_exceptions": None,
 }
 
@@ -390,6 +414,7 @@ def keep_the_scanner_files(document: dict[str, Any], stage: str = "plan") -> Non
         entry = {**copy.deepcopy(template), "ref_id": name, "path": path, "digest": digest, "source": source}
         entry["collector"] = {**entry["collector"], "tool": collector}
         document["evidence_refs"].append({**entry, "redaction_policy": redaction_policy})
+        list_register_in_order(document)
 
 
 def case_record(case: dict[str, Any]) -> dict[str, Any]:

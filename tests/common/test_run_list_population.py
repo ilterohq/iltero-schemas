@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from iltero_schemas.audit_package import ReadAuditPackage
 from iltero_schemas.run_list import (
     MONTH_NOT_CHECKED_REASONS,
     POPULATION_PROBLEMS,
@@ -17,6 +18,7 @@ from iltero_schemas.run_list import (
     RunWithoutStatement,
     package_population,
 )
+from iltero_schemas.vectors.audit_package_run_inputs import sample_package_statement
 from tests.conftest import VECTORS
 from tests.run_lists import changed, compared, head, population_of, predicate, verified, verified_package
 
@@ -135,6 +137,26 @@ def test_every_population_problem_is_given_by_a_case() -> None:
     assert POPULATION_PROBLEMS <= given
 
 
+def test_a_run_list_in_the_package_issued_after_the_package_is_a_problem_and_is_still_used() -> None:
+    case = BY_NAME["package_holding_a_run_list_issued_after_it"]
+    population = population_of(case)
+    assert [problem.reason for problem in population.problems] == ["run_list_issued_after_the_package"]
+    assert population.months_checked == [OCTOBER]
+    assert [problem.problem for problem in population.problems] == [
+        "the run list for 2026-10 says it was issued at 2026-11-03T01:00:00Z, after the package, which says it was "
+        "issued at 2026-11-02T00:00:00Z"
+    ]
+
+
+def test_a_run_list_given_beside_a_package_issued_before_it_is_used_and_is_no_problem() -> None:
+    package = ReadAuditPackage(sample_package_statement())
+    given = verified(changed("2026-10"))
+    assert given.statement.predicate.issued_at > package.statement.predicate.issued_at
+    population = package_population(package, [], {}, {}, [given])
+    assert "run_list_issued_after_the_package" not in [problem.reason for problem in population.problems]
+    assert population.months_checked == [OCTOBER]
+
+
 def test_a_run_list_given_of_another_organization_is_a_problem_and_is_not_used() -> None:
     population = population_of(BY_NAME["package_and_a_given_run_list_of_another_organization"])
     assert [(each.reason, each.problem) for each in population.problems] == [
@@ -158,7 +180,10 @@ def test_a_package_inside_one_month_checks_that_month_and_counts_the_runs_open_a
 def test_a_package_period_ending_at_a_month_start_however_it_is_spelled_does_not_cover_the_next_month() -> None:
     package, runs = verified_package(BY_NAME["package_of_one_month_with_its_run_list"])
     ended = package.statement.predicate.model_copy(update={"period_end": "2026-11-01T00:00:00.000Z"})
-    spelled = dataclasses.replace(package, statement=package.statement.model_copy(update={"predicate": ended}))
+    verified_package_statement = dataclasses.replace(
+        package.verified, statement=package.statement.model_copy(update={"predicate": ended})
+    )
+    spelled = ReadAuditPackage(verified_package_statement)
     population = package_population(spelled, runs, {}, {"run-lists/2026-10.json": verified(changed("2026-10"))})
     assert (population.months_checked, population.months_not_checked) == ([OCTOBER], [])
 
@@ -176,3 +201,27 @@ def test_the_run_lists_compared_with_their_re_issues_are_given_to_the_chain_chec
         compared_lists=[compared(original)],
     )
     assert "reissued_run_list_differs" in [problem.reason for problem in population.problems]
+
+
+def test_listed_ended_runs_are_the_checked_months_runs_ended_in_the_period() -> None:
+    population = population_of(BY_NAME["package_of_one_month_with_its_run_list"])
+    assert [run.run_id for run in population.listed_ended_runs] == sorted(
+        run.run_id for run in population.listed_ended_runs
+    )
+    assert len(population.listed_ended_runs) == 5
+    assert all(run.end is not None for run in population.listed_ended_runs)
+    # The run that was still open after the period is not one of them.
+    assert population.runs_open_after_the_period is not None and population.runs_open_after_the_period.count == 1
+    assert {run.run_id for run in population.listed_ended_runs} >= {
+        run.run_id for run in population.runs_without_a_statement
+    }
+
+
+def test_listed_ended_runs_leave_out_the_runs_that_ended_outside_the_period() -> None:
+    population = population_of(BY_NAME["package_of_ten_days_inside_a_month"])
+    assert [run.run_id for run in population.listed_ended_runs] == sorted([STAGING_ID, BUILD_ID])
+
+
+def test_listed_ended_runs_are_empty_when_no_month_was_checked() -> None:
+    population = population_of(BY_NAME["package_with_a_refused_run_list_file"])
+    assert population.months_checked == [] and population.listed_ended_runs == ()

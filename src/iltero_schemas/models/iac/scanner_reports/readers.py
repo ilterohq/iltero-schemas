@@ -13,6 +13,8 @@ from iltero_schemas.models.iac.scanner_reports.prowler import kept_prowler, read
 from iltero_schemas.models.iac.scanner_reports.prowler_reading import ProwlerReading, prowler_reading
 from iltero_schemas.models.iac.scanner_reports.trivy import kept_trivy, read_trivy
 
+__all__ = ["SCANNER_REPORT_READERS", "ScannerReportReader", "TOOL_READINGS", "kept_report"]
+
 
 @dataclass(frozen=True)
 class ScannerReportReader:

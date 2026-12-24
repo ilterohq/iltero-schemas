@@ -7,7 +7,7 @@
     "stage": "post_deploy",
     "timestamp": "2026-09-16T18:40:00Z",
     "assertion": {
-      "id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN",
+      "id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES",
       "version": "1.0.0"
     }
   },

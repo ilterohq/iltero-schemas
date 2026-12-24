@@ -11,11 +11,11 @@ from pydantic import ValidationError
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
+from iltero_schemas.models.image.container_reads import MAX_PODS
 from iltero_schemas.models.image.deploy import (
     CITED_BY_THE_BUILD,
     CITED_BY_THE_SCAN_RUN,
     MAX_POD_CONTAINERS,
-    MAX_PODS,
     AcceptedBuild,
     ImageDeployment,
     ImageDriftCheck,

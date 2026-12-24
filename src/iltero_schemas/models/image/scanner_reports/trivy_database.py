@@ -21,14 +21,24 @@ from iltero_schemas.models.common.sent_documents import SentDocumentError, read_
 from iltero_schemas.models.image.scanner_reports.common import (
     ReportError,
     closed_keys,
-    field,
     kept_form,
-    obj,
     read_given,
     refusal,
+    require_field,
+    require_object,
     utc_time,
 )
 from iltero_schemas.models.image.sent_document_limits import TRIVY_DATABASE_METADATA_LIMITS
+
+__all__ = [
+    "KIND",
+    "MAX_GIVEN_BYTES",
+    "MAX_GIVEN_VALUES",
+    "MAX_SCHEMA_VERSION",
+    "TrivyDatabaseMetadata",
+    "kept_trivy_database_metadata",
+    "read_trivy_database_metadata",
+]
 
 KIND = "TrivyDatabaseMetadata"
 # The name a refusal gives the file.
@@ -46,27 +56,30 @@ class TrivyDatabaseMetadata(StrictModel):
     """The schema version and build time of one Trivy database, as a stage keeps them."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format; always ``iltero.com/v1``."""
     kind: Literal["TrivyDatabaseMetadata"]
+    """Always ``TrivyDatabaseMetadata``, which names this kind of document."""
     schema_version: int = Field(ge=1, le=MAX_SCHEMA_VERSION)
-    # When the database was built (``UpdatedAt``), in UTC.
+    """The schema version of the Trivy database, from the metadata file's ``Version``; at least 1."""
     built: Timestamp
+    """When the database was built, in UTC, from the metadata file's ``UpdatedAt``."""
 
 
 def kept_trivy_database_metadata(data: bytes) -> dict[str, Any]:
     """The kept form of ``data``, a Trivy database's ``metadata.json`` as Trivy wrote it. Raises ``ReportError`` for a
     file this reader cannot read whole."""
-    metadata = obj(read_given(data, _WHAT, max_bytes=MAX_GIVEN_BYTES, max_values=MAX_GIVEN_VALUES), _WHAT)
+    metadata = require_object(read_given(data, _WHAT, max_bytes=MAX_GIVEN_BYTES, max_values=MAX_GIVEN_VALUES), _WHAT)
     closed_keys(metadata, _METADATA_KEYS, _WHAT)
-    version = field(metadata, "Version", _WHAT)
+    version = require_field(metadata, "Version", _WHAT)
     if not isinstance(version, int) or isinstance(version, bool):
         raise ReportError(f"{_WHAT} Version is not a whole number")
     kept = {
         "apiVersion": API_VERSION,
         "kind": KIND,
         "schema_version": version,
-        "built": utc_time(field(metadata, "UpdatedAt", _WHAT), f"{_WHAT} UpdatedAt"),
+        "built": utc_time(require_field(metadata, "UpdatedAt", _WHAT), f"{_WHAT} UpdatedAt"),
     }
-    return kept_form(TrivyDatabaseMetadata, _WHAT, kept)
+    return kept_form(TrivyDatabaseMetadata, _WHAT, kept, "metadata file")
 
 
 def read_trivy_database_metadata(data: bytes, *, size_bytes: int, named_digest: str) -> TrivyDatabaseMetadata:
@@ -78,6 +91,6 @@ def read_trivy_database_metadata(data: bytes, *, size_bytes: int, named_digest: 
         )
         return TrivyDatabaseMetadata.model_validate(document)
     except SentDocumentError as error:
-        raise ReportError(str(error)) from None
+        raise ReportError(str(error), error.reason) from None
     except ValidationError as error:
-        raise refusal(_WHAT, error) from None
+        raise refusal(_WHAT, error, "metadata file") from None

@@ -24,6 +24,36 @@ from __future__ import annotations
 
 from typing import Final
 
+# The reasons a record is refused for its scanner results are defined with the models that check them for the activity.
+from iltero_schemas.models.common.scanner_results_refusals import (
+    KEPT_FILE_DIFFERS_FROM_THE_RECORD as KEPT_FILE_DIFFERS_FROM_THE_RECORD,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    KEPT_FILE_HOLDS_A_HIDDEN_VALUE as KEPT_FILE_HOLDS_A_HIDDEN_VALUE,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    KEPT_FILE_MISSING_OR_UNREADABLE as KEPT_FILE_MISSING_OR_UNREADABLE,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    NO_KEPT_FILES_FOR_SCANNER_RESULTS as NO_KEPT_FILES_FOR_SCANNER_RESULTS,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    SCANNER_RESULTS_DIFFER_FROM_THE_SERVER as SCANNER_RESULTS_DIFFER_FROM_THE_SERVER,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    SCANNER_RESULTS_REFUSAL_ORDER as SCANNER_RESULTS_REFUSAL_ORDER,
+)
+from iltero_schemas.models.common.scanner_results_refusals import SCANNER_RESULTS_REFUSALS as SCANNER_RESULTS_REFUSALS
+from iltero_schemas.models.common.scanner_results_refusals import (
+    SERVED_EXCEPTIONS_DIFFER_FROM_THE_SERVER as SERVED_EXCEPTIONS_DIFFER_FROM_THE_SERVER,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    SERVER_COULD_NOT_CHECK_KEPT_FILES as SERVER_COULD_NOT_CHECK_KEPT_FILES,
+)
+from iltero_schemas.models.common.scanner_results_refusals import (
+    first_scanner_results_refusal as first_scanner_results_refusal,
+)
+
 # The envelope's refusals keep their codes; they are defined with the envelope and re-exported here.
 from iltero_schemas.signing.envelope import ANOTHER_PAYLOAD_TYPE as ANOTHER_PAYLOAD_TYPE
 from iltero_schemas.signing.envelope import NOT_AN_ENVELOPE as NOT_AN_ENVELOPE
@@ -40,6 +70,96 @@ from iltero_schemas.signing.replaced_key import REPLACED_KEY_NOT_REVOKED as REPL
 from iltero_schemas.signing.replaced_key import REPLACED_KEY_NOT_TRUSTED as REPLACED_KEY_NOT_TRUSTED
 from iltero_schemas.signing.replaced_key import REPLACED_KEY_OF_ANOTHER_PURPOSE as REPLACED_KEY_OF_ANOTHER_PURPOSE
 from iltero_schemas.signing.replaced_key import REPLACED_KEY_OF_ANOTHER_SERVER as REPLACED_KEY_OF_ANOTHER_SERVER
+
+__all__ = [
+    "ALLOWED_PIPELINE_DEFINITIONS_DIFFER",
+    "ANOTHER_ACTIVITY",
+    "ANOTHER_APPLIED_IDENTITIES",
+    "ANOTHER_BUILD",
+    "ANOTHER_CLOUD_ACCOUNT",
+    "ANOTHER_ENVIRONMENT",
+    "ANOTHER_EXTERNAL_IMAGE",
+    "ANOTHER_PRODUCTION_FLAG",
+    "ANOTHER_RUN",
+    "ANOTHER_SCANNED_IMAGE",
+    "ANOTHER_UNIT",
+    "ANOTHER_UNRESOLVED_RESOURCES",
+    "ASSERTIONS_OUTSIDE_THE_ACTIVITY_DIFFER",
+    "ASSERTION_NOT_IN_THE_SERVED_BUNDLE",
+    "AUTHOR_APPROVAL_THE_SETTINGS_REFUSE",
+    "BUNDLE_DIFFERS",
+    "BUNDLE_OF_ANOTHER_SERVER",
+    "CHECKS_ENFORCED_IN_ADVISORY_MODE_DIFFER",
+    "CI_JOB_DIFFERS",
+    "DRIFT_READING_MADE_AFTER_THE_RUN_ENDED",
+    "DRIFT_READING_MADE_TOO_LONG_BEFORE_THE_TOKEN",
+    "ENFORCEMENT_MODE_DIFFERS",
+    "EVALUATION_INPUT_DOES_NOT_HOLD",
+    "EXCEPTION_THE_SETTINGS_REFUSE_SERVED",
+    "EXPECTED_STAGES_DIFFER",
+    "EXTERNAL_IMAGE_ACCEPTED_BY_ITS_DIGEST",
+    "EXTERNAL_IMAGE_SCANNED",
+    "INDEPENDENT_APPROVAL_BY_THE_RUN_OR_ATTEMPT_STARTER",
+    "ISSUED_BEFORE_THE_RUN_ENDED",
+    "KEPT_FILE_DIFFERS_FROM_THE_RECORD",
+    "KEPT_FILE_HOLDS_A_HIDDEN_VALUE",
+    "KEPT_FILE_MISSING_OR_UNREADABLE",
+    "KEY_NOT_TRUSTED",
+    "KEY_NOT_VALID_AT_THE_REISSUE",
+    "KEY_NOT_VALID_AT_THE_RUN_END",
+    "KEY_OF_ANOTHER_PURPOSE",
+    "KEY_OF_ANOTHER_SERVER",
+    "KEY_REVOKED",
+    "NOT_AN_AUTHOR_APPROVAL_BY_AN_AUTHOR",
+    "NOT_A_RUN_STATEMENT",
+    "NO_KEPT_FILES_FOR_SCANNER_RESULTS",
+    "PAYLOAD_NOT_A_RUN_STATEMENT",
+    "POLICY_EVALUATION_EXCEEDED_THE_SERVER_BUDGET",
+    "POLICY_RESULTS_DIFFER_FROM_THE_SERVER",
+    "POLICY_RESULTS_REFUSALS",
+    "PREDICATE_DIFFERS",
+    "READING_MADE_AFTER_THE_RUN_ENDED",
+    "READING_MADE_TOO_LONG_BEFORE_THE_TOKEN",
+    "RECORD_ALSO_LISTED_ELSEWHERE",
+    "RECORD_DIFFERENCES",
+    "RECORD_EXCEEDED_THE_UPLOAD_BUDGET",
+    "RECORD_IS_A_CONFLICTING_UPLOAD",
+    "RECORD_MAY_HAVE_BEEN_REFUSED_FOR_THE_UPLOAD_BUDGET",
+    "RECORD_NOTES",
+    "RECORD_NOT_CHECKED_BY_THE_SERVER",
+    "RECORD_NOT_LISTED",
+    "RECORD_NOT_THE_ONE_THAT_COUNTS",
+    "RECORD_REFUSED_BY_THE_SERVER",
+    "REFERENCE_TIME_DIFFERS",
+    "REISSUED_BEFORE_THE_STATEMENT_IT_REPLACES",
+    "REISSUE_DIFFERENCES",
+    "REPLACED_DIGEST_DIFFERS",
+    "REPLACED_KEY_DIFFERS",
+    "REPLACED_KEY_RETIRED_BEFORE_THE_RUN_ENDED",
+    "REPLY_ISSUED_BEFORE_TOKEN_ISSUED",
+    "REQUIRED_ASSERTIONS_DIFFER",
+    "REQUIRED_RESULTS_LEFT_OUT_NOT_LISTED",
+    "RUN_NOT_OPENED_BY_THE_SERVER",
+    "RUN_STATEMENT_DOES_NOT_HOLD",
+    "RunStatementError",
+    "SCANNER_CHECK_MAPPING_DIFFERS",
+    "SCANNER_PIN_DIFFERS",
+    "SCANNER_REPORT_WRITTEN_AFTER_RUN_ENDED",
+    "SCANNER_REPORT_WRITTEN_BEFORE_TOKEN_ISSUED",
+    "SCANNER_REQUIREMENTS_DIFFER",
+    "SCANNER_RESULTS_DIFFER_FROM_THE_SERVER",
+    "SCANNER_RESULTS_REFUSALS",
+    "SCANNER_RESULTS_REFUSAL_ORDER",
+    "SERVED_EXCEPTIONS_DIFFER_FROM_THE_SERVER",
+    "SERVED_PART_DIFFERS",
+    "SERVER_COULD_NOT_CHECK_KEPT_FILES",
+    "STAGE_NOT_LISTED",
+    "SUBJECTS_DIFFER",
+    "VERIFIED_SOURCE_DIFFERS",
+    "VULNERABILITY_DATABASE_AGE_LIMIT_DIFFERS",
+    "VULNERABILITY_DATABASE_DIFFERS",
+    "first_scanner_results_refusal",
+]
 
 PAYLOAD_NOT_A_RUN_STATEMENT: Final = "payload_not_a_run_statement"
 NOT_A_RUN_STATEMENT: Final = frozenset(
@@ -96,6 +216,7 @@ ANOTHER_EXTERNAL_IMAGE: Final = "another_external_image"
 ANOTHER_SCANNED_IMAGE: Final = "another_scanned_image"
 RECORD_NOT_LISTED: Final = "record_not_listed"
 RECORD_REFUSED_BY_THE_SERVER: Final = "record_refused_by_the_server"
+RECORD_NOT_CHECKED_BY_THE_SERVER: Final = "record_not_checked_by_the_server"
 RECORD_IS_A_CONFLICTING_UPLOAD: Final = "record_is_a_conflicting_upload"
 RUN_NOT_OPENED_BY_THE_SERVER: Final = "run_not_opened_by_the_server"
 REFERENCE_TIME_DIFFERS: Final = "reference_time_differs"
@@ -155,6 +276,12 @@ EXCEPTION_THE_SETTINGS_REFUSE_SERVED: Final = "exception_the_settings_refuse_ser
 # run statement names as the run's starter, or as the starter of the attempt the approval is for
 # (``approval_differences``).
 INDEPENDENT_APPROVAL_BY_THE_RUN_OR_ATTEMPT_STARTER: Final = "independent_approval_by_the_run_or_attempt_starter"
+# A stage's kept approvals include one that says its approver is not an author of the change, whose account is the
+# account of a writer in an author role that the stage's commit review lists (``approval_differences``).
+NOT_AN_AUTHOR_APPROVAL_BY_AN_AUTHOR: Final = "not_an_author_approval_by_an_author"
+# The run's settings do not count an approval by an author of the change, and a stage's kept approvals include one the
+# policy permitted.
+AUTHOR_APPROVAL_THE_SETTINGS_REFUSE: Final = "author_approval_the_settings_refuse"
 # Why a server refuses a record whose policy results it decided again (``AcceptedRecord.policy_results_decided_again``),
 # as it states in ``gaps.refused_records``: the results it got differ from the record's; an evaluation input is missing
 # or does not hold (it is not the evaluation's, the record's environment and change, or the server's own reply); the
@@ -184,6 +311,7 @@ RECORD_DIFFERENCES: Final = frozenset(
         ANOTHER_SCANNED_IMAGE,
         RECORD_NOT_LISTED,
         RECORD_REFUSED_BY_THE_SERVER,
+        RECORD_NOT_CHECKED_BY_THE_SERVER,
         RECORD_IS_A_CONFLICTING_UPLOAD,
         RUN_NOT_OPENED_BY_THE_SERVER,
         STAGE_NOT_LISTED,
@@ -210,6 +338,8 @@ RECORD_DIFFERENCES: Final = frozenset(
         SCANNER_PIN_DIFFERS,
         EXCEPTION_THE_SETTINGS_REFUSE_SERVED,
         INDEPENDENT_APPROVAL_BY_THE_RUN_OR_ATTEMPT_STARTER,
+        NOT_AN_AUTHOR_APPROVAL_BY_AN_AUTHOR,
+        AUTHOR_APPROVAL_THE_SETTINGS_REFUSE,
         ANOTHER_APPLIED_IDENTITIES,
         ANOTHER_CLOUD_ACCOUNT,
         ANOTHER_UNRESOLVED_RESOURCES,
@@ -225,6 +355,9 @@ RECORD_NOT_THE_ONE_THAT_COUNTS: Final = "record_not_the_one_that_counts"
 # The run exceeded its upload budget and the server refused every later upload without listing it: a record the
 # statement does not list may have been one of them.
 RECORD_MAY_HAVE_BEEN_REFUSED_FOR_THE_UPLOAD_BUDGET: Final = "record_may_have_been_refused_for_the_upload_budget"
+# The statement lists the record's bytes as refused or not checked in another entry too, beside the entry that lists
+# the record.
+RECORD_ALSO_LISTED_ELSEWHERE: Final = "record_also_listed_elsewhere"
 # The record's upload is the one that exceeded the run's upload budget.
 RECORD_EXCEEDED_THE_UPLOAD_BUDGET: Final = "record_exceeded_the_upload_budget"
 # The record's image was accepted by its digest in place of an accepted build, and no scan of it can be read.
@@ -236,6 +369,7 @@ EXTERNAL_IMAGE_SCANNED: Final = "external_image_scanned"
 RECORD_NOTES: Final = frozenset(
     {
         RECORD_NOT_THE_ONE_THAT_COUNTS,
+        RECORD_ALSO_LISTED_ELSEWHERE,
         RECORD_MAY_HAVE_BEEN_REFUSED_FOR_THE_UPLOAD_BUDGET,
         RECORD_EXCEEDED_THE_UPLOAD_BUDGET,
         EXTERNAL_IMAGE_ACCEPTED_BY_ITS_DIGEST,

@@ -11,12 +11,14 @@ import pytest
 
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import AssuranceContext
-from iltero_schemas.models.common.evaluation_batches import decided_again_order
+from iltero_schemas.models.common.evaluation_batches import all_evaluation_batches, decided_again_order
 from iltero_schemas.models.common.evaluation_fields import evaluation_fields
+from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.input_event_ties import input_event_problem
 from iltero_schemas.models.common.kept_input_reader import read_kept_input
 from iltero_schemas.models.common.policy_result_differences import ServerOutcome, policy_result_differences
 from iltero_schemas.models.common.served_input_parts import served_input_part_problems
+from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.opa.output import EvaluatorFailure, PolicyAnswer, answers_from_output
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.plans import set_pointer
@@ -46,7 +48,23 @@ def _car(case: dict[str, Any]) -> CAR:
     document = json.loads((VECTORS / "records" / case["vector"]).read_bytes())
     for pointer, value in case.get("record_set", {}).items():
         set_pointer(document, pointer, copy.deepcopy(value))
+    if "repeat_event" in case:
+        _repeat(document, case["repeat_event"]["event"], case["repeat_event"]["times"])
     return CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+
+
+def _repeat(document: dict[str, Any], index: int, times: int) -> None:
+    """The record with its evaluation ``index`` listed ``times`` times, about resources numbered ``_001`` and on, in
+    increasing order of their subject keys, as a case of ``policy_result_differences`` describes."""
+    copies = []
+    for number in range(1, times + 1):
+        event = copy.deepcopy(document["events"][index])
+        for identity in event["subject"]["identities"]:
+            identity["value"] += f"_{number:03d}"
+        identities = [Identity.model_validate(each) for each in event["subject"]["identities"]]
+        event["subject"]["key"] = subject_key(event["subject"]["kind"], identities)
+        copies.append(event)
+    document["events"][index : index + 1] = sorted(copies, key=lambda event: event["subject"]["key"])
 
 
 OUTPUT = _cases("opa_output")
@@ -77,6 +95,8 @@ def test_every_evaluation_fields_vector_gives_its_four_values(case: dict[str, An
 def test_every_policy_result_difference_vector_gives_its_differences(case: dict[str, Any]) -> None:
     car = _car(case)
     assert decided_again_order(car) == case["decided_again"]
+    assert all_evaluation_batches(car) == case["groups"]
+    assert [index for group in case["groups"] for index in group] == case["decided_again"]
     outcomes = [ServerOutcome(_read(each), each["beyond_runner_limits"]) for each in case["outcomes"]]
     if "refused" in case:
         with pytest.raises(ValueError, match=case["refused"]):
@@ -90,7 +110,7 @@ def test_every_policy_result_difference_vector_gives_its_differences(case: dict[
 
 def _input_and_event(named: dict[str, Any]) -> tuple[AssuranceContext, Any]:
     car = CAR.model_validate(json.loads((VECTORS / "records" / named["vector"]).read_bytes()))
-    event = car.events[named["event"]]
+    event = car.events_if_listed[named["event"]]
     digest = event.provenance.input_digest
     assert digest is not None
     context = read_kept_input(kept_files_by_digest(named["vector"].removesuffix(".json"))[digest], digest)
@@ -132,3 +152,9 @@ def test_the_policy_result_vectors_cover_each_field_and_the_process_failure_rule
     names = {case["name"] for case in DIFFERENCES}
     assert any("beyond_the_runners_limits" in name for name in names)
     assert any(case.get("refused") for case in DIFFERENCES)
+
+
+def test_more_inputs_of_one_assertion_than_a_process_takes_run_in_groups_of_at_most_sixty_four() -> None:
+    (case,) = [each for each in DIFFERENCES if each["name"] == "seventy_inputs_of_one_assertion_run_in_two_groups"]
+    assert [len(group) for group in case["groups"]] == [1, 1, 64, 6, 1, 1]
+    assert case["differences"] == []

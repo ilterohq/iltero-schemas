@@ -7,7 +7,7 @@
     "stage": "plan",
     "timestamp": "2026-11-01T10:05:00Z",
     "assertion": {
-      "id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
+      "id": "ILT.IMAGE.ARTIFACT.VULNERABILITIES.ALL_PLATFORMS_SCANNED_AT_BUILD",
       "version": "1.0.0"
     }
   },

@@ -18,9 +18,11 @@ from iltero_schemas.models.image.package_counts import (
     read_package_counts,
 )
 from iltero_schemas.models.image.sent_document_limits import PACKAGE_COUNTS_LIMITS
+from iltero_schemas.redaction.common.policy import BUILT_IN_REDACTION_POLICY
 from tests.conftest import VECTORS
 
 FOLDER = VECTORS / "scanner_reports" / "image"
+POLICY = BUILT_IN_REDACTION_POLICY
 
 
 def _kept(name: str) -> Any:
@@ -65,13 +67,13 @@ def test_a_type_with_no_package_is_not_listed() -> None:
 def test_a_counts_document_is_read_back_only_as_its_entry_and_within_its_limits() -> None:
     data = canonical_bytes(_kept("wolfi_base_package_counts.json"))
     with pytest.raises(PackageCountsError, match="not the file its register entry names"):
-        read_package_counts(data, size_bytes=len(data), named_digest="sha256:" + "0" * 64)
+        read_package_counts(data, size_bytes=len(data), named_digest="sha256:" + "0" * 64, policy=POLICY)
     large = b" " * (PACKAGE_COUNTS_LIMITS.max_bytes + 1)
     with pytest.raises(PackageCountsError, match="larger than documents of its kind may be"):
-        read_package_counts(large, size_bytes=len(large), named_digest=digest(large))
+        read_package_counts(large, size_bytes=len(large), named_digest=digest(large), policy=POLICY)
     other = canonical_bytes({"apiVersion": "iltero.com/v1", "kind": "PackageCounts"})
     with pytest.raises(PackageCountsError, match="not a counts document"):
-        read_package_counts(other, size_bytes=len(other), named_digest=digest(other))
+        read_package_counts(other, size_bytes=len(other), named_digest=digest(other), policy=POLICY)
 
 
 def test_a_kind_of_package_no_table_names_is_refused_in_the_cover_check() -> None:
@@ -83,3 +85,13 @@ def test_a_kind_of_package_no_table_names_is_refused_in_the_cover_check() -> Non
 def test_a_file_that_is_not_json_is_refused() -> None:
     with pytest.raises(PackageCountsError, match="cannot be read"):
         package_counts_of(b"not json")
+
+
+@pytest.mark.parametrize("document", [None, True, 0, "a", [], [1], [{}]], ids=repr)
+def test_a_counts_document_that_is_not_an_object_is_refused_with_a_sentence_of_ours(document: object) -> None:
+    data = canonical_bytes(document)
+    with pytest.raises(
+        PackageCountsError, match="the document is not a counts document: it is not a JSON object"
+    ) as refused:
+        read_package_counts(data, size_bytes=len(data), named_digest=digest(data), policy=POLICY)
+    assert refused.value.reason == "not_a_document_of_its_kind"

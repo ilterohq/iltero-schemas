@@ -25,10 +25,20 @@ Audit package vectors: the digest of every file of the sample audit package and 
 statement read as an audit package statement first and checked to list exactly the files.
 Audit package statements the model refuses: each case of ``audit_package_invalid_cases.py``, with its message. Audit
 package archives: each archive of ``audit_package_archive_cases.py`` and what reading it gives. Audit package runs: each
-case of ``audit_package_run_cases.py`` and what the run and cited file checks give. Run list vectors: the digest of
-each run list under ``vectors/run_lists``, and each case of ``run_list_invalid_cases.py`` with its message.
+case of ``audit_package_run_cases.py`` and what the run and cited file checks give. Audit package population tables and
+period reports: the CSV file and the facts each case of ``audit_package_population_cases.py`` gives. Unsigned audit
+packages: the archives of ``unsigned_audit_package_archives`` and each statement of
+``unsigned_audit_package_statements``, with what reading each gives (``unsigned_audit_package_cases.py``).
+CSV files: the file each case of ``csv_file_cases.py`` gives. Run list vectors:
+the digest of each run list under ``vectors/run_lists``, and each case of ``run_list_invalid_cases.py`` with its
+message.
 Attached build record vectors: the manifests of ``attached_build_records`` and the manifests the reader refuses, in
 ``attached_build_records_invalid``, with the message each gives (``attached_build_record_vectors.py``).
+Runtime evaluation file vectors: the sample file of each runtime check record, the files
+``runtime_evaluation_files_invalid`` refuses and the cuts and sequences of ``numbered_files``, each with what reading,
+cutting or checking it gives (``runtime_evaluation_file_cases.py``). Runtime resolution file vectors: the sample file
+of each runtime check record that lists resolutions and the files ``runtime_resolution_files_invalid`` refuses, each
+with what reading it gives (``runtime_resolution_file_cases.py``).
 Report vectors: each verification report of ``vectors.vector_reports.REPORT_VECTORS``, as
 ``verifier.verification_report`` gives it for its source. Display words vectors: what ``display.render`` gives each
 case of ``display_words/inputs.json``, its text or the message it is refused with. Image scanner report vectors: each
@@ -51,6 +61,9 @@ write is reported.
 A changed runtime changes ``RUNTIME.digest``; review the diff of the vectors
 as carefully as the code.
 
+JSON Schema files: the schema of each document kind a model reads, under ``json_schemas`` (``schema_files``).
+The table of vector folders in ``docs/03-conformance-vectors.md`` is written from ``vectors/folders.json``.
+
 Usage: python scripts/refresh_vectors.py [--check]
 """
 
@@ -60,19 +73,25 @@ import json
 import sys
 from collections.abc import Collection
 from pathlib import Path
+from typing import Any
 
 from assertion_applicability_cases import cases as assertion_applicability_cases
 from attached_build_record_vectors import attached_build_record_vectors
 from audit_package_archive_cases import audit_package_archive_vectors
+from audit_package_given_files_cases import cases as audit_package_given_files_cases
 from audit_package_invalid_cases import cases as audit_package_invalid_cases
+from audit_package_population_cases import audit_package_population_vectors
 from audit_package_run_cases import cases as audit_package_run_cases
 from audit_package_vector_builders import check_cited_files_statement, digests_of
+from csv_file_cases import csv_file_cases
 from es256 import verify_es256
 from pydantic import BaseModel
 from redaction_vector_cases import redaction_vectors
 from run_list_vector_digests import run_list_vectors
 from scanner_report_vectors import scanner_report_vectors
+from unsigned_audit_package_cases import unsigned_audit_package_vectors
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast import parse, source_digest, to_json
 from iltero_schemas.canonical import (
     KEYED_PLAN_DIGEST_VERSIONS,
@@ -80,24 +99,34 @@ from iltero_schemas.canonical import (
     canonical_assertion_set_bytes,
     canonical_bytes,
     canonical_change_bytes,
-    canonical_plan_bytes,
+    canonical_keyed_plan_bytes,
+    canonical_redacted_plan_bytes,
     digest,
     digest_of,
+    keyed_addresses_named_in_plan,
     keyed_given_file_digest,
+    keyed_plan_address_digest,
     keyed_plan_digest,
     redacted_plan_digest_of_kept,
 )
+from iltero_schemas.canonical.common.run_digest_key import PLAN_ADDRESS_DIGEST_RULE
 from iltero_schemas.compiler import COMPILER_VERSION, RUNTIME_REGO, compile
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.served_exceptions import ServedExceptions
+from iltero_schemas.models.common.size_limits import ADDRESS_MAX_LENGTH, MAX_RESOURCES
 from iltero_schemas.models.common.verification import VerificationReport
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
+from iltero_schemas.models.iac.runtime_evaluation_files import RuntimeEvaluationFile
+from iltero_schemas.models.iac.runtime_resolution_files import RuntimeResolutionFile
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.models.iac.scanner_check_mapping_descriptor import ScannerCheckMappingDescriptor
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
+from iltero_schemas.schema_files import SCHEMA_FOLDER, schema_files
 from iltero_schemas.statement import read_envelope, read_run_statement
+from iltero_schemas.vectors.csv_files import CSV_FILE_VECTORS
+from iltero_schemas.vectors.folder_table import with_folder_table
 from iltero_schemas.vectors.policy_result_cases import (
     difference_cases,
     evaluation_field_cases,
@@ -106,6 +135,33 @@ from iltero_schemas.vectors.policy_result_cases import (
     tie_cases,
 )
 from iltero_schemas.vectors.run_digest_key import vector_run_digest_key
+from iltero_schemas.vectors.runtime_evaluation_file_cases import (
+    FILES as RUNTIME_EVALUATION_FILES,
+)
+from iltero_schemas.vectors.runtime_evaluation_file_cases import (
+    INVALID_FILES as RUNTIME_EVALUATION_FILES_INVALID,
+)
+from iltero_schemas.vectors.runtime_evaluation_file_cases import (
+    NUMBERED as NUMBERED_FILES,
+)
+from iltero_schemas.vectors.runtime_evaluation_file_cases import (
+    invalid_file_cases,
+    numbered_file_cases,
+    sample_files,
+    written,
+)
+from iltero_schemas.vectors.runtime_resolution_file_cases import (
+    FILES as RUNTIME_RESOLUTION_FILES,
+)
+from iltero_schemas.vectors.runtime_resolution_file_cases import (
+    INVALID_FILES as RUNTIME_RESOLUTION_FILES_INVALID,
+)
+from iltero_schemas.vectors.runtime_resolution_file_cases import (
+    invalid_file_cases as invalid_resolution_file_cases,
+)
+from iltero_schemas.vectors.runtime_resolution_file_cases import (
+    sample_files as sample_resolution_files,
+)
 from iltero_schemas.vectors.vector_display_words import rendered_case
 from iltero_schemas.vectors.vector_reports import REPORT_VECTORS, vector_report
 from iltero_schemas.vectors.vector_run_statements import PACKAGED_RECORD
@@ -115,7 +171,6 @@ from iltero_schemas.vectors.vulnerability_findings_cases import expected_cases
 ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = ROOT / "src" / "iltero_schemas"
 VECTORS = PACKAGE / "vectors"
-ASSERTION_DIRS = [PACKAGE / "assertions", VECTORS / "assertions"]
 COMPILER_VECTORS = VECTORS / "compiler"
 CANONICAL_VECTORS = VECTORS / "canonical"
 RUN_STATEMENT_VECTORS = VECTORS / "run_statements"
@@ -124,11 +179,13 @@ AUDIT_PACKAGE_WITH_CITED_FILES_VECTORS = VECTORS / "audit_package_with_cited_fil
 AUDIT_PACKAGE_INVALID_VECTORS = VECTORS / "audit_packages_invalid"
 AUDIT_PACKAGE_ARCHIVE_VECTORS = VECTORS / "audit_package_archives"
 AUDIT_PACKAGE_RUN_VECTORS = VECTORS / "audit_package_runs"
+AUDIT_PACKAGE_GIVEN_FILES_VECTORS = VECTORS / "audit_packages_with_given_files"
 REPORT_VECTORS_FOLDER = VECTORS / "reports"
 DISPLAY_WORDS_VECTORS = VECTORS / "display_words"
 VULNERABILITY_FINDINGS_VECTORS = VECTORS / "vulnerability_findings"
 VULNERABILITY_EXCEPTION_VECTORS = VECTORS / "vulnerability_exceptions"
 ASSERTION_APPLICABILITY_VECTORS = VECTORS / "assertion_applicability"
+CONFORMANCE_DOCUMENT = ROOT / "docs" / "03-conformance-vectors.md"
 # Each folder holds one kind of document, and one digests.json that lists them all.
 DOCUMENT_VECTORS: dict[Path, type[BaseModel]] = {
     VECTORS / "scanner_check_mappings": ScannerCheckMapping,
@@ -139,12 +196,45 @@ DOCUMENT_VECTORS: dict[Path, type[BaseModel]] = {
     VECTORS / "records": CAR,
     VECTORS / "reports": VerificationReport,
     VECTORS / "scanner_observations": ScannerObservations,
+    VECTORS / RUNTIME_EVALUATION_FILES: RuntimeEvaluationFile,
+    VECTORS / RUNTIME_RESOLUTION_FILES: RuntimeResolutionFile,
     VECTORS / "served_exceptions": ServedExceptions,
 }
 
 
-def _dump(document: object) -> bytes:
-    return json.dumps(document, indent=2, ensure_ascii=False).encode("utf-8") + b"\n"
+def _dump(document: object, *, ascii_only: bool = False) -> bytes:
+    return json.dumps(document, indent=2, ensure_ascii=ascii_only).encode("utf-8") + b"\n"
+
+
+def plan_address_vectors() -> dict[str, Any]:
+    """``iac/plan_address_cases.json``: the rule, the message it keys, the limits and one worked address, then the cases
+    with the keyed digests of each case's addresses, or the sentence that refuses its plan, written from the plan; the
+    addresses a case lists are kept as written."""
+    source = CANONICAL_VECTORS / "iac" / "plan_address_cases.json"
+    cases: list[dict[str, Any]] = json.loads(source.read_text(encoding="utf-8"))["cases"]
+    for case in cases:
+        case.pop("keyed_digests", None)
+        case.pop("refused", None)
+        try:
+            case["keyed_digests"] = keyed_addresses_named_in_plan(case["tool"], case["plan"], vector_run_digest_key())
+        except ValueError as error:
+            case["refused"] = str(error)
+    worked = 'module.app.aws_s3_bucket.logs["a"]'
+    message = {"rule": PLAN_ADDRESS_DIGEST_RULE, "tool": "terraform", "address": worked}
+    return {
+        "rule": PLAN_ADDRESS_DIGEST_RULE,
+        "message": "the RFC 8785 canonical JSON of an object with the keys rule, tool and address, keyed as the other "
+        "keyed digests are: HMAC-SHA-256 under the run's digest key, written hmac-sha256:<hex>",
+        "maximum_addresses": MAX_RESOURCES,
+        "maximum_address_length": ADDRESS_MAX_LENGTH,
+        "single_address": {
+            "tool": "terraform",
+            "address": worked,
+            "canonical_message": canonical_bytes(message).decode("utf-8"),
+            "keyed_digest": keyed_plan_address_digest("terraform", worked, vector_run_digest_key()),
+        },
+        "cases": cases,
+    }
 
 
 def compiler_vectors() -> dict[str, bytes]:
@@ -152,15 +242,16 @@ def compiler_vectors() -> dict[str, bytes]:
         "COMPILER_VERSION": f"{COMPILER_VERSION}\n".encode(),
         "RUNTIME.digest": f"{digest(RUNTIME_REGO.encode('utf-8'))}\n".encode(),
     }
-    for directory in ASSERTION_DIRS:
-        for path in sorted(directory.glob("*.yaml")):
-            assertion = parse(path.read_text(encoding="utf-8"))
-            module = compile(assertion)
-            stem = path.stem
-            files[f"{stem}.ast.json"] = json.dumps(to_json(assertion), indent=2, sort_keys=True).encode() + b"\n"
-            files[f"{stem}.digest"] = f"{source_digest(assertion)}\n".encode()
-            files[f"{stem}.rego"] = module.source
-            files[f"{stem}.rego.digest"] = f"{module.digest}\n".encode()
+    for path in (*SHIPPED_DOCUMENTS.values(), *(VECTORS / "assertions").iterdir()):
+        if not path.name.endswith(".yaml"):
+            continue
+        assertion = parse(path.read_text(encoding="utf-8"))
+        module = compile(assertion)
+        name = path.name.removesuffix(".yaml")
+        files[f"{name}.ast.json"] = json.dumps(to_json(assertion), indent=2, sort_keys=True).encode() + b"\n"
+        files[f"{name}.digest"] = f"{source_digest(assertion)}\n".encode()
+        files[f"{name}.rego"] = module.source
+        files[f"{name}.rego.digest"] = f"{module.digest}\n".encode()
     return files
 
 
@@ -177,9 +268,10 @@ def canonical_vectors() -> dict[str, bytes]:
             "description": entry["description"],
             "tool": entry["tool"],
             "plan": entry["plan"],
-            "canonical": canonical_plan_bytes(entry["tool"], entry["plan"]).decode("utf-8"),
+            "keyed_canonical": canonical_keyed_plan_bytes(entry["tool"], entry["plan"]).decode("utf-8"),
             "keyed_version": KEYED_PLAN_DIGEST_VERSIONS[entry["tool"]],
             "keyed_digest": keyed_plan_digest(entry["tool"], entry["plan"], vector_run_digest_key()),
+            "redacted_canonical": canonical_redacted_plan_bytes(entry["tool"], entry["plan"]).decode("utf-8"),
             "redacted_version": REDACTED_PLAN_DIGEST_VERSIONS[entry["tool"]],
             "redacted_digest": redacted_plan_digest_of_kept(entry["tool"], entry["plan"]),
         }
@@ -206,6 +298,7 @@ def canonical_vectors() -> dict[str, bytes]:
             case["refused"] = str(error)
     return {
         "cases.json": _dump(cases),
+        "iac/plan_address_cases.json": _dump(plan_address_vectors()),
         "iac/plan_digest_cases.json": _dump(document),
         "given_file_digest_cases.json": _dump(given_files),
         "assertion_set_cases.json": _dump(sets),
@@ -283,13 +376,22 @@ def audit_package_vectors() -> dict[Path, bytes]:
     ``audit_package_archives`` with what reading each gives."""
     digests = digests_of(AUDIT_PACKAGE_VECTORS)
     with_cited_files = check_cited_files_statement(AUDIT_PACKAGE_WITH_CITED_FILES_VECTORS, AUDIT_PACKAGE_VECTORS)
-    return {
-        AUDIT_PACKAGE_VECTORS / "digests.json": json.dumps(digests, indent=2).encode("utf-8") + b"\n",
-        AUDIT_PACKAGE_WITH_CITED_FILES_VECTORS / "digests.json": json.dumps(with_cited_files, indent=2).encode("utf-8")
-        + b"\n",
-        AUDIT_PACKAGE_INVALID_VECTORS / "cases.json": _dump(audit_package_invalid_cases(AUDIT_PACKAGE_VECTORS)),
-        AUDIT_PACKAGE_RUN_VECTORS / "cases.json": _dump(audit_package_run_cases()),
-    } | audit_package_archive_vectors(AUDIT_PACKAGE_VECTORS, AUDIT_PACKAGE_ARCHIVE_VECTORS)
+    return (
+        {
+            AUDIT_PACKAGE_VECTORS / "digests.json": json.dumps(digests, indent=2).encode("utf-8") + b"\n",
+            AUDIT_PACKAGE_WITH_CITED_FILES_VECTORS / "digests.json": json.dumps(with_cited_files, indent=2).encode(
+                "utf-8"
+            )
+            + b"\n",
+            AUDIT_PACKAGE_INVALID_VECTORS / "cases.json": _dump(audit_package_invalid_cases(AUDIT_PACKAGE_VECTORS)),
+            AUDIT_PACKAGE_RUN_VECTORS / "cases.json": _dump(audit_package_run_cases()),
+            AUDIT_PACKAGE_GIVEN_FILES_VECTORS / "cases.json": _dump(audit_package_given_files_cases()),
+            Path(str(CSV_FILE_VECTORS)) / "cases.json": _dump(csv_file_cases(), ascii_only=True),
+        }
+        | audit_package_archive_vectors(AUDIT_PACKAGE_VECTORS, AUDIT_PACKAGE_ARCHIVE_VECTORS)
+        | audit_package_population_vectors()
+        | unsigned_audit_package_vectors()
+    )
 
 
 def vulnerability_findings_vectors() -> dict[Path, bytes]:
@@ -316,6 +418,33 @@ def policy_result_vectors() -> dict[Path, bytes]:
     return {VECTORS / folder / "cases.json": _dump({"cases": found}) for folder, found in cases.items()}
 
 
+def runtime_evaluation_file_vectors() -> dict[Path, bytes]:
+    """The sample file of each runtime check record, and what reading each file of ``runtime_evaluation_files_invalid``
+    and cutting and checking the lists of ``numbered_files`` give."""
+    files = sample_files()
+    return {
+        **{VECTORS / RUNTIME_EVALUATION_FILES / name: written(document) for name, document in files.items()},
+        VECTORS / RUNTIME_EVALUATION_FILES_INVALID / "cases.json": written(invalid_file_cases(files)),
+        VECTORS / NUMBERED_FILES / "cases.json": written(numbered_file_cases()),
+    }
+
+
+def runtime_resolution_file_vectors() -> dict[Path, bytes]:
+    """The sample file of each runtime check record that lists resolutions, and what reading each file of
+    ``runtime_resolution_files_invalid`` gives."""
+    files = sample_resolution_files()
+    return {
+        **{VECTORS / RUNTIME_RESOLUTION_FILES / name: written(document) for name, document in files.items()},
+        VECTORS / RUNTIME_RESOLUTION_FILES_INVALID / "cases.json": written(invalid_resolution_file_cases(files)),
+    }
+
+
+def folder_table_document() -> dict[Path, bytes]:
+    """The conformance document with the table of vector folders written between its two markers."""
+    text = CONFORMANCE_DOCUMENT.read_text(encoding="utf-8")
+    return {CONFORMANCE_DOCUMENT: with_folder_table(text).encode()}
+
+
 def unwritten_digests(vectors: Path, written: Collection[Path]) -> list[Path]:
     """Every digests.json under ``vectors`` that is not in ``written``: nothing would check it."""
     return sorted(set(vectors.rglob("digests.json")) - set(written))
@@ -329,6 +458,8 @@ def main(argv: list[str]) -> int:
     expected = {COMPILER_VECTORS / name: data for name, data in compiler_vectors().items()}
     expected.update({CANONICAL_VECTORS / name: data for name, data in canonical_vectors().items()})
     expected.update(report_vectors())
+    expected.update(runtime_evaluation_file_vectors())
+    expected.update(runtime_resolution_file_vectors())
     expected.update(document_vectors(expected))
     expected.update(redaction_vectors())
     expected.update(run_statement_vectors())
@@ -341,7 +472,9 @@ def main(argv: list[str]) -> int:
     expected.update(vulnerability_exception_vectors())
     expected.update(policy_result_vectors())
     expected[ASSERTION_APPLICABILITY_VECTORS / "cases.json"] = _dump(assertion_applicability_cases())
-    unwritten = unwritten_digests(VECTORS, expected)
+    expected.update({SCHEMA_FOLDER / name: data for name, data in schema_files().items()})
+    expected.update(folder_table_document())
+    unwritten = unwritten_digests(VECTORS, expected) + sorted(set(SCHEMA_FOLDER.glob("*")) - set(expected))
     for path in unwritten:
         print(f"not written by this script: {path.relative_to(ROOT)}", file=sys.stderr)
     stale = [path for path, data in expected.items() if not path.exists() or path.read_bytes() != data]

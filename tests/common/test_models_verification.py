@@ -24,6 +24,7 @@ from iltero_schemas.models.common.verification import (
     VerificationState,
 )
 from iltero_schemas.models.common.verification_results import COMMIT_REVIEW_RESULTS, PROPERTY_RESULTS
+from iltero_schemas.statement.reasons import SCANNER_RESULTS_REFUSALS
 from tests.conftest import VECTORS
 from tests.records import valid_case_record
 
@@ -85,6 +86,7 @@ def test_a_report_names_the_twenty_one_properties_and_no_overall_verdict() -> No
         "run_statement",
         "stage_trust_data_digests",
         "properties",
+        "unit_records",
     }
 
 
@@ -160,6 +162,54 @@ def test_a_failed_integrity_with_nothing_else_taken_is_accepted() -> None:
     VerificationReport.model_validate(document)
 
 
+def _without_the_files_a_record_cites(document: dict[str, Any]) -> None:
+    for name in document["properties"]:
+        document["properties"][name] = {
+            "state": "could_not_decide",
+            "reason": "runtime_files_not_given",
+            "detail": None,
+        }
+    document["trust_level"] = {"level": "self_attested", "reason": "runtime_files_not_given"}
+
+
+def test_a_report_of_a_record_whose_files_are_not_given_decides_nothing_and_says_so() -> None:
+    document = copy.deepcopy(REPORT)
+    _without_the_files_a_record_cites(document)
+    VerificationReport.model_validate(document)
+
+
+def test_a_report_that_decides_a_property_beside_a_file_not_given_is_refused() -> None:
+    document = copy.deepcopy(REPORT)
+    _without_the_files_a_record_cites(document)
+    document["properties"]["exceptions"] = {
+        "state": "claimed_by_record",
+        "reason": "reported_by_pipeline",
+        "detail": None,
+    }
+    with pytest.raises(
+        ValidationError, match="every property is could_not_decide with the reason runtime_files_not_given"
+    ):
+        VerificationReport.model_validate(document)
+
+
+def test_a_property_set_to_the_result_of_a_file_not_given_while_the_integrity_holds_is_refused() -> None:
+    document = copy.deepcopy(REPORT)
+    document["properties"]["exceptions"] = {
+        "state": "could_not_decide",
+        "reason": "runtime_files_not_given",
+        "detail": None,
+    }
+    with pytest.raises(ValidationError, match="exceptions is one of the results a verifier gives that property"):
+        VerificationReport.model_validate(document)
+
+
+def test_the_trust_level_reason_of_a_file_not_given_is_given_only_to_a_record_whose_files_are_not_given() -> None:
+    document = copy.deepcopy(REPORT)
+    document["trust_level"] = {"level": "self_attested", "reason": "runtime_files_not_given"}
+    with pytest.raises(ValidationError, match="has its integrity not decided for want of its files"):
+        VerificationReport.model_validate(document)
+
+
 @pytest.mark.parametrize(
     ("state", "reason"),
     [
@@ -212,9 +262,10 @@ RESULTS = [
 def _report_for(name: str, state: str, reason: str | None) -> dict[str, Any]:
     """A report vector a result fits in: a refused record's for a refusal, a policy_enforced record's for a result
     verified by its run statement, else one with no run statement."""
-    if (name, state, reason) == ("integrity", "failed", "refused_by_server") or (name, state) == (
-        "policy_results",
-        "failed",
+    if (
+        (name, state, reason) == ("integrity", "failed", "refused_by_server")
+        or (name, state) == ("policy_results", "failed")
+        or (name, state, reason) in {("scanner_reports", "failed", each) for each in SCANNER_RESULTS_REFUSALS}
     ):
         return copy.deepcopy(REFUSED_REPORT)
     if state == "verified" and (state, reason) != BUNDLE_SIGNATURE_CHECKED:
@@ -368,3 +419,40 @@ def test_a_detail_is_a_bounded_plain_sentence(detail: str, message: str) -> None
     document["properties"]["reference_time"]["detail"] = detail
     with pytest.raises(ValidationError, match=message):
         VerificationReport.model_validate(document)
+
+
+def test_a_report_whose_integrity_is_not_decided_for_want_of_files_names_no_other_reason_than_the_statements() -> None:
+    document = copy.deepcopy(REPORT)
+    _without_the_files_a_record_cites(document)
+    document["trust_level"] = {"level": "self_attested", "reason": "no_statement_given"}
+    with pytest.raises(ValidationError, match="integrity could not be decided for want of its files only when"):
+        VerificationReport.model_validate(document)
+
+
+def test_a_report_of_a_record_the_server_did_not_check_without_its_evaluation_files_is_accepted() -> None:
+    name_of_file = "verification_report_record_the_server_received_and_did_not_check.json"
+    document = json.loads((VECTORS / "reports" / "iac" / name_of_file).read_text(encoding="utf-8"))
+    for name in document["properties"]:
+        document["properties"][name] = {
+            "state": "could_not_decide",
+            "reason": "runtime_files_not_given",
+            "detail": None,
+        }
+    assert document["trust_level"]["reason"] == "not_checked_by_the_server"
+    VerificationReport.model_validate(document)
+
+
+def test_a_report_of_a_refused_record_without_its_evaluation_files_is_accepted() -> None:
+    document = json.loads(
+        (VECTORS / "reports" / "iac" / "verification_report_record_the_server_refused.json").read_text(encoding="utf-8")
+    )
+    refusal = document["properties"]["integrity"]["detail"]
+    for name in document["properties"]:
+        document["properties"][name] = {
+            "state": "could_not_decide",
+            "reason": "runtime_files_not_given",
+            "detail": None,
+        }
+    document["properties"]["integrity"]["detail"] = f"{refusal}. The first file not given is the one at a place."
+    assert document["trust_level"]["reason"] == "refused_by_server"
+    VerificationReport.model_validate(document)

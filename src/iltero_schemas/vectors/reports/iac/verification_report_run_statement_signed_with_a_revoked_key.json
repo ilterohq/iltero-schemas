@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:9fa63064b48cd1d84e3adc2cf4fb0e8df6948c9e1e2a338bc475d6f1f5b3aeda"
+    "digest": "sha256:d5039bbd7ec203553edf4e428695310395d777091e971ce09bbc861b2c9d0225"
   },
   "trust_level": {
     "level": "self_attested",
@@ -20,6 +20,7 @@
   "run_statement": {
     "digest": null,
     "listed_as": null,
+    "scanner_results_counted": null,
     "run": null,
     "replaces": null,
     "settings": null,
@@ -135,7 +136,7 @@
     },
     "pinned_plan": {
       "state": "claimed_by_record",
-      "reason": "evaluated_plan_is_pinned_plan",
+      "reason": "checked_plan_is_run_plan",
       "detail": null
     },
     "replan_resource_actions": {
@@ -143,5 +144,6 @@
       "reason": "same_resource_actions",
       "detail": null
     }
-  }
+  },
+  "unit_records": null
 }

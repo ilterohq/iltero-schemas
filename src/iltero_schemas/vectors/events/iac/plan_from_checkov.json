@@ -1,6 +1,6 @@
 {
   "assertion": {
-    "digest": "sha256:c600e013d2528c0b425972fd06db795814320709fe18cec25949e12b712c4a69",
+    "digest": "sha256:0d606cff0a0c30c22be353b3d1ffaee72d03b0b290aad1669f68b8b2eb7320d4",
     "id": "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
     "version": "1.0.0"
   },
@@ -19,7 +19,7 @@
     "assertion_source_digest": "sha256:3d306a8f9f94c29e5610ebde88004115d4a2d03f7d70767a1899bff64a93d0a2",
     "bundle": null,
     "checked_content": {
-      "digest": "sha256:f55a2f13ca1f659e2c9b0148a6dc731948d76bcbb3887eb61d087290482f60d7",
+      "digest": "sha256:bc8e5bb8b5ae02f757db62aa2f38c562b7c5ed6e8086e5dd9dfb2f38a1791157",
       "digest_version": "redacted-1",
       "kind": "plan",
       "tool": "terraform"
@@ -42,7 +42,7 @@
       "local_exception": null
     },
     "scanner_checks": {
-      "digest": "sha256:ffd49fbb71a150f47f49c8e69615a97bdffbadde620513b0532d2c32680aca41"
+      "digest": "sha256:f5622b58bc0358a51ce5c76fbe4b877f8d1dd61dc32b9480c9763afe069d01aa"
     },
     "executor": {
       "ci_run_id": null,

@@ -1,0 +1,182 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
+    "digest": "sha256:7d277200d8c8baacc463a5644c733ce4c8671a128708f76e59d8a5dacea9344f"
+  },
+  "trust_level": {
+    "level": "self_attested",
+    "reason": "run_statement_does_not_hold"
+  },
+  "trust_root": {
+    "key_id": "dev-run-statements",
+    "listed_in": "iltero",
+    "operator": null,
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "run_statement": {
+    "digest": "sha256:8168a7c3c6c54ccab9f95b8945a4df28f32c0c8517603778f279a0a9e9f3f100",
+    "listed_as": "subject",
+    "scanner_results_counted": "no_scanner_results",
+    "run": {
+      "ending": "abandoned",
+      "ending_reason": "idle",
+      "latest_attempt_as_read": {
+        "state": "failed",
+        "not_read_because": null,
+        "attempt": 1,
+        "read_at": "2026-11-25T06:45:00.000Z"
+      },
+      "ended_at": "2026-11-25T06:45:00.000Z",
+      "units": 1,
+      "unanswered_results": 0,
+      "stages_never_accepted": 1,
+      "documents_never_accepted": 0,
+      "records_not_checked": 0,
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "kept_file_storage": {
+        "state": "attested",
+        "problem": null,
+        "latest_check_id": "storage-attestation-7",
+        "latest_check_at": "2026-01-02T03:04:05.000Z"
+      },
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      }
+    },
+    "replaces": null,
+    "settings": null,
+    "problems": [
+      {
+        "reason": "author_approval_the_settings_refuse",
+        "sentence": "the run statement signs that an approval by an author of the change is not counted, but the pre_deploy stage keeps one the policy permitted"
+      }
+    ],
+    "notes": [],
+    "not_compared": []
+  },
+  "stage_trust_data_digests": {
+    "plan": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "post_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "pre_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "properties": {
+    "integrity": {
+      "state": "claimed_by_record",
+      "reason": "file_digests",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "not_assessed",
+      "reason": "ci_job_held_by_server",
+      "detail": null
+    },
+    "approval_identity": {
+      "state": "failed",
+      "reason": "author_approval_the_settings_refuse",
+      "detail": "the run statement signs that an approval by an author of the change is not counted, but the pre_deploy stage keeps one the policy permitted"
+    },
+    "bundle_signature": {
+      "state": "verified",
+      "reason": "bundle_signature_checked",
+      "detail": "the plan, pre_deploy and post_deploy stages' bundles are signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+    },
+    "bundle_used": {
+      "state": "claimed_by_record",
+      "reason": "server_bundle_named",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "not_assessed",
+      "reason": "stages_pending",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "claimed_by_record",
+      "reason": "plan_digests_compared",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "not_assessed",
+      "reason": "stage_pending",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "claimed_by_record",
+      "reason": "served_exceptions_not_relied_on",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "claimed_by_record",
+      "reason": "reviewed",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "not_performed",
+      "reason": "runner_clock",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "claimed_by_record",
+      "reason": "pinned_binary_named",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "not_assessed",
+      "reason": "no_scanner_report",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "claimed_by_record",
+      "reason": "decided_by_the_pipeline",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "claimed_by_record",
+      "reason": "plan_age_within_limit",
+      "detail": "210 seconds passed between the server receiving the plan-stage record and issuing the details; the limit is 604800 seconds"
+    },
+    "apply_job_approval_order": {
+      "state": "claimed_by_record",
+      "reason": "approved_after_plan_stage_record_accepted",
+      "detail": "approvals received at or after the plan-stage record was received at 2026-11-25T06:39:00Z: approval-2 at 2026-11-25T06:42:00Z"
+    },
+    "received_plan_file": {
+      "state": "claimed_by_record",
+      "reason": "received_plan_file_matches",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "claimed_by_record",
+      "reason": "rendered_plan_matches",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "claimed_by_record",
+      "reason": "checked_plan_is_run_plan",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "claimed_by_record",
+      "reason": "same_resource_actions",
+      "detail": null
+    }
+  },
+  "unit_records": null
+}

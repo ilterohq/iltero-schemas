@@ -48,6 +48,33 @@ from iltero_schemas.models.common.in_toto import StatementType, SubjectDigest
 from iltero_schemas.models.common.replacement import Replacement, ServerName
 from iltero_schemas.models.common.run_end import RunEnding, RunEndingReason, check_ending_and_reason
 
+__all__ = [
+    "KEYED_HASH_PATTERN",
+    "LedgerHead",
+    "ListedRun",
+    "ListedRunEnd",
+    "ListedStatement",
+    "MAX_LISTED_RUNS",
+    "MONTH_START_PATTERN",
+    "MonthStart",
+    "NOT_DECIDED_AT_THE_CUT",
+    "NoStatementReason",
+    "RUN_LIST_PREDICATE_TYPE",
+    "RunListPredicate",
+    "RunListPredicateType",
+    "RunListReference",
+    "RunListReissueReason",
+    "RunListReplacement",
+    "RunListStatement",
+    "RunListing",
+    "SECONDS_PER_HOUR",
+    "STATEMENT_DECISION_WAIT_SECONDS",
+    "month_before",
+    "month_label",
+    "month_of",
+    "next_month_start",
+]
+
 RunListPredicateType = Literal["https://iltero.com/statements/run-list/v1"]
 RUN_LIST_PREDICATE_TYPE: Final[RunListPredicateType] = "https://iltero.com/statements/run-list/v1"
 # Why a server re-issued a run list: the key that signed the run list it replaces was revoked. A month is cut once, so a
@@ -111,10 +138,14 @@ def month_of(timestamp: str) -> str:
 
 class LedgerHead(StrictModel):
     """The head of the server's evidence ledger when it cut the month: the sequence number of the newest entry and its
-    keyed hash. Only the server can check it; a reader checks that two heads it holds do not contradict each other."""
+    hash, made with a key only the server holds. Only the server can check it; a reader checks that two heads it holds
+    do not contradict each other."""
 
     sequence: Annotated[int, Field(ge=1, le=INT_MAX)]
+    """The sequence number of the newest entry in the server's evidence ledger when it cut the month."""
     keyed_hash: str
+    """The hash of the newest entry in the server's evidence ledger, made with a key only the server holds, as 64
+    lowercase hexadecimal digits; a reader cannot recompute it."""
 
     @field_validator("keyed_hash")
     @classmethod
@@ -125,12 +156,14 @@ class LedgerHead(StrictModel):
 
 
 class RunListReference(StrictModel):
-    """A run list named by its month and its content digest (``statement.run_list_content_digest``): what a run list
-    names as the month before it, and what a run statement names as the newest run list the server had cut when it
-    signed."""
+    """A run list named by its month and its content digest: what a run list names as the month before it, and what a
+    run statement names as the newest run list the server had cut when it signed."""
 
     period_start: MonthStart
+    """The first instant of the month the referenced run list covers."""
     content_digest: Digest
+    """The content digest of the run list: the digest of its canonical JSON without the time it was issued and the run
+    list it replaces, so a re-issued run list has the same content digest."""
 
 
 class ListedStatement(StrictModel):
@@ -138,18 +171,30 @@ class ListedStatement(StrictModel):
     statement's payload as it was signed when the month was cut."""
 
     name: Uuid
+    """The id of the run the run statement is about."""
     digest: SubjectDigest
+    """The SHA-256 digest of the run statement's payload as it was signed when the month was cut, as in-toto writes a
+    digest: the hexadecimal digits under the key ``sha256``."""
 
 
 class ListedRunEnd(StrictModel):
     """How a listed run ended before the month's end: when, how and why, and exactly one of the content digest of its
-    run statement (``statement.statement_content_digest``) and the reason it has none."""
+    run statement and the reason it has none."""
 
     ended_at: Timestamp
+    """When the run ended, by the server's clock."""
     ending: RunEnding
+    """How the run ended: ``closed`` or ``abandoned``."""
     ending_reason: RunEndingReason
+    """Why the run ended, such as ``completed`` or ``idle``; each reason belongs to one ending, so a closed run names a
+    reason for closing and an abandoned run a reason for abandoning."""
     statement_content_digest: Digest | None
+    """The content digest of the run's run statement: the digest of its canonical JSON without the fields a re-issue
+    changes, so the statement and every re-issue of it have the same one; null exactly when the run has no run
+    statement."""
     no_statement_reason: NoStatementReason | None
+    """Why the run that ended has no run statement, such as ``signing_failed``, or ``statement_not_decided_at_the_cut``
+    when the server had neither signed nor withheld it when it read the statements; null exactly when it has one."""
 
     @model_validator(mode="after")
     def _consistent(self) -> ListedRunEnd:
@@ -167,11 +212,21 @@ class ListedRun(StrictModel):
     end)."""
 
     run_id: Uuid
+    """The id of the listed run."""
     activity: ActivityName
+    """The run's activity: ``iac_change``, ``iac_runtime_check``, ``image_build``, ``image_deploy`` or
+    ``external_image_scan``."""
     environment: EnvironmentKey | None
+    """The key of the environment the run changes or reads; null exactly when the run's activity neither changes nor
+    reads an environment, such as an image build."""
     production: bool | None
+    """Whether the environment is production, as the server served it when the run opened; null exactly when the run
+    names no environment."""
     opened_at: Timestamp
+    """When the run opened, by the server's clock."""
     end: ListedRunEnd | None
+    """How the run ended; null for a run still open at the end of the month, even when it ended before the run list
+    was built."""
 
     @model_validator(mode="after")
     def _consistent(self) -> ListedRun:
@@ -222,18 +277,36 @@ class RunListPredicate(StrictModel):
     many there were, the runs, and the run list it replaces (null for one that replaces none)."""
 
     server: ServerName
+    """The host name of the server that signs the run list, as its signing keys name it."""
     organization_id: Uuid
+    """The id of the organization the run list is for, as the server states it."""
     first_period_start: MonthStart
+    """The first instant of the first month the server kept run lists for the organization."""
     period_start: MonthStart
+    """The first instant of the month this run list covers."""
     period_end: MonthStart
+    """The first instant after the month: the start of the next month."""
     statements_read_at: Timestamp
+    """When the server read which of the month's runs had a run statement: after the month ended, and at least 48
+    hours after it when the list names a run whose run statement was not decided."""
     issued_at: Timestamp
+    """When the server issued the run list, no earlier than it read the statements."""
     previous: RunListReference | None
+    """The month and content digest of the previous month's run list; null exactly for the organization's first
+    month."""
     ledger_head: LedgerHead
+    """The head of the server's evidence ledger when it cut the month."""
     listing: RunListing
+    """``runs_listed`` when the run list names its runs; ``too_many_runs_to_list`` when it names only how many there
+    were, because there were more than 50,000."""
     run_count: Annotated[int, Field(ge=0, le=INT_MAX)]
+    """How many runs were open at some time in the month."""
     runs: Annotated[list[ListedRun], Field(max_length=MAX_LISTED_RUNS)]
+    """The runs open at some time in the month, sorted by run id, each once; empty when there were too many to
+    list."""
     replaces: RunListReplacement | None
+    """The run list this one replaces, re-issued because the key that signed it was revoked; null for a run list that
+    replaces none."""
 
     @model_validator(mode="after")
     def _consistent(self) -> RunListPredicate:
@@ -267,16 +340,22 @@ class RunListPredicate(StrictModel):
 
 
 class RunListStatement(StrictModel):
-    """The in-toto Statement a server signs for a month (see the module's description).
+    """The in-toto Statement a server signs for a month.
 
     Its subjects are the run statements of the listed runs that ended with one, each named by its run id, sorted by it,
     each once.
     """
 
     type: StatementType = Field(alias="_type")
+    """Always ``https://in-toto.io/Statement/v1``, the in-toto Statement type of version 1."""
     subject: list[ListedStatement]
+    """The run statements of the listed runs that ended with one, each named by its run id and digest; sorted by run
+    id, each once."""
     predicate_type: RunListPredicateType = Field(alias="predicateType")
+    """Always ``https://iltero.com/statements/run-list/v1``, which names the run list document type; it is never
+    fetched."""
     predicate: RunListPredicate
+    """What the server states about the month, including its runs."""
 
     @model_validator(mode="after")
     def _consistent(self) -> RunListStatement:

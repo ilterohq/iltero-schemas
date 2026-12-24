@@ -15,8 +15,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from iltero_schemas import pin_values
 from iltero_schemas.models.common.scanners import INTERPRETER_TAG_PATTERN
-from iltero_schemas.scanners.common import pin_values
+
+__all__ = ["PythonPackageLock", "PythonPackageRelease", "parse_python_package_release"]
 
 # The interpreter tag a lock was made for, as a scanner report names it (``ScannerReport.python_version``).
 _INTERPRETER_TAG = re.compile(INTERPRETER_TAG_PATTERN)
@@ -71,7 +73,7 @@ class PythonPackageRelease:
 
 def _lock(tool: str, release: dict[str, Any], entry: Any, read: Callable[[str], bytes]) -> PythonPackageLock:
     where = f"python_packages.{tool}.locks"
-    entry = pin_values.keys(entry, _LOCK_KEYS, where)
+    entry = pin_values.require_exact_keys(entry, _LOCK_KEYS, where)
     where = f"{where} {entry['file']}"
     version, wheel = release["version"], release["wheel"]
     platform, wheel_platform, python_version = entry["platform"], entry["wheel_platform"], entry["python_version"]
@@ -83,7 +85,7 @@ def _lock(tool: str, release: dict[str, Any], entry: Any, read: Callable[[str], 
     if architecture not in _WHEEL_ARCHITECTURES or not wheel_platform.endswith(_WHEEL_ARCHITECTURES[architecture]):
         raise ValueError(f"PIN.json: {where}: the wheel platform is not one of its platform's architecture")
     data = read(entry["file"])
-    if hashlib.sha256(data).hexdigest() != pin_values.sha256(entry["sha256"], f"{where} sha256"):
+    if hashlib.sha256(data).hexdigest() != pin_values.require_sha256(entry["sha256"], f"{where} sha256"):
         raise ValueError(f"PIN.json: {where}: the file's digest is not the one the pin gives")
     lines = data.decode("utf-8").splitlines()
     if not lines or any(not _LOCK_LINE.fullmatch(line) for line in lines) or lines != sorted(lines):
@@ -104,10 +106,10 @@ def parse_python_package_release(tool: str, raw: Any, read: Callable[[str], byte
     """The release of ``tool`` that ``raw`` holds, reading its lock files with ``read``; ``ValueError`` when it is not
     one."""
     where = f"python_packages.{tool}"
-    raw = pin_values.keys(raw, _RELEASE_KEYS, where)
-    wheel = pin_values.keys(raw["wheel"], _WHEEL_KEYS, f"{where}.wheel")
-    pin_values.sha256(wheel["sha256"], f"{where}.wheel.sha256")
-    publisher = pin_values.keys(wheel["publisher"], _PUBLISHER_KEYS, f"{where}.wheel.publisher")
+    raw = pin_values.require_exact_keys(raw, _RELEASE_KEYS, where)
+    wheel = pin_values.require_exact_keys(raw["wheel"], _WHEEL_KEYS, f"{where}.wheel")
+    pin_values.require_sha256(wheel["sha256"], f"{where}.wheel.sha256")
+    publisher = pin_values.require_exact_keys(wheel["publisher"], _PUBLISHER_KEYS, f"{where}.wheel.publisher")
     if not isinstance(raw["locks"], list):
         raise ValueError(f"PIN.json: {where}.locks is a list")
     locks = tuple(_lock(tool, raw, entry, read) for entry in raw["locks"])
@@ -115,18 +117,18 @@ def parse_python_package_release(tool: str, raw: Any, read: Callable[[str], byte
     if not locks or len(set(targets)) != len(targets):
         raise ValueError(f"PIN.json: {where}.locks names each platform, wheel platform and Python version once")
     pinned_at = pin_values.pin_time(raw["pinned_at"], f"{where}.pinned_at")
-    pin_values.waited(raw["published_at"], pinned_at, None, f"{where}.published_at")
-    pin_values.waited(raw["resolved_before"], pinned_at, None, f"{where}.resolved_before")
+    pin_values.check_waiting_period(raw["published_at"], pinned_at, None, f"{where}.published_at")
+    pin_values.check_waiting_period(raw["resolved_before"], pinned_at, None, f"{where}.resolved_before")
     return PythonPackageRelease(
-        version=pin_values.text(raw["version"], f"{where}.version"),
+        version=pin_values.require_text(raw["version"], f"{where}.version"),
         published_at=raw["published_at"],
         pinned_at=raw["pinned_at"],
-        index_url=pin_values.text(raw["index_url"], f"{where}.index_url"),
+        index_url=pin_values.require_text(raw["index_url"], f"{where}.index_url"),
         resolved_before=raw["resolved_before"],
-        wheel_file=pin_values.text(wheel["file"], f"{where}.wheel.file"),
+        wheel_file=pin_values.require_text(wheel["file"], f"{where}.wheel.file"),
         wheel_sha256=wheel["sha256"],
-        publisher_repository=pin_values.text(publisher["repository"], f"{where}.wheel.publisher.repository"),
-        publisher_workflow=pin_values.text(publisher["workflow"], f"{where}.wheel.publisher.workflow"),
-        publisher_environment=pin_values.text(publisher["environment"], f"{where}.wheel.publisher.environment"),
+        publisher_repository=pin_values.require_text(publisher["repository"], f"{where}.wheel.publisher.repository"),
+        publisher_workflow=pin_values.require_text(publisher["workflow"], f"{where}.wheel.publisher.workflow"),
+        publisher_environment=pin_values.require_text(publisher["environment"], f"{where}.wheel.publisher.environment"),
         locks=locks,
     )

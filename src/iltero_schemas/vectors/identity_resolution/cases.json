@@ -417,7 +417,7 @@
       }
     },
     {
-      "name": "identifier_bound_by_one_unit_and_deleted_by_a_later_apply_of_another",
+      "name": "identifier_bound_by_one_unit_stays_bound_when_a_later_apply_of_another_deleted_it",
       "identity_parts": [
         "arn",
         "aws",
@@ -475,8 +475,12 @@
         }
       ],
       "expected": {
-        "outcome": "unresolved",
-        "reason": "deleted_by_the_latest_tracked_apply"
+        "outcome": "matched_by_identifier",
+        "tool": "terraform",
+        "unit": "root",
+        "address": "aws_db_instance.payments",
+        "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "bound_at": "2026-11-25T10:00:00.000Z"
       }
     },
     {
@@ -610,6 +614,140 @@
         "address": "aws_db_instance.payments",
         "bound_by_run": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
         "bound_at": "2026-11-26T10:00:00.000Z"
+      }
+    },
+    {
+      "name": "identifier_the_later_unit_withheld_the_earlier_unit_holds",
+      "identity_parts": [
+        "arn",
+        "aws",
+        "rds",
+        "eu-west-1",
+        "$account",
+        "db:payments"
+      ],
+      "read_at": "2026-11-27T10:00:00.000Z",
+      "applied": [
+        {
+          "unit": "root",
+          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "bound_at": "2026-11-25T10:00:00.000Z",
+          "withheld_addresses": [],
+          "resolved": [
+            {
+              "address": "aws_db_instance.payments",
+              "resource_type": "rds_instance",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "rds",
+                "eu-west-1",
+                "$account",
+                "db:payments"
+              ]
+            }
+          ],
+          "unresolved": [],
+          "removed": []
+        },
+        {
+          "unit": "network",
+          "bound_by_run": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          "bound_at": "2026-11-26T10:00:00.000Z",
+          "withheld_addresses": [
+            "aws_db_instance.payments"
+          ],
+          "resolved": [
+            {
+              "address": "aws_db_instance.payments",
+              "resource_type": "rds_instance",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "rds",
+                "eu-west-1",
+                "$account",
+                "db:payments"
+              ]
+            }
+          ],
+          "unresolved": [],
+          "removed": []
+        }
+      ],
+      "expected": {
+        "outcome": "matched_by_identifier",
+        "tool": "terraform",
+        "unit": "root",
+        "address": "aws_db_instance.payments",
+        "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "bound_at": "2026-11-25T10:00:00.000Z"
+      }
+    },
+    {
+      "name": "identifier_every_unit_withheld",
+      "identity_parts": [
+        "arn",
+        "aws",
+        "rds",
+        "eu-west-1",
+        "$account",
+        "db:payments"
+      ],
+      "read_at": "2026-11-27T10:00:00.000Z",
+      "applied": [
+        {
+          "unit": "root",
+          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "bound_at": "2026-11-25T10:00:00.000Z",
+          "withheld_addresses": [
+            "aws_db_instance.payments"
+          ],
+          "resolved": [
+            {
+              "address": "aws_db_instance.payments",
+              "resource_type": "rds_instance",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "rds",
+                "eu-west-1",
+                "$account",
+                "db:payments"
+              ]
+            }
+          ],
+          "unresolved": [],
+          "removed": []
+        },
+        {
+          "unit": "network",
+          "bound_by_run": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+          "bound_at": "2026-11-26T10:00:00.000Z",
+          "withheld_addresses": [
+            "aws_db_instance.payments"
+          ],
+          "resolved": [
+            {
+              "address": "aws_db_instance.payments",
+              "resource_type": "rds_instance",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "rds",
+                "eu-west-1",
+                "$account",
+                "db:payments"
+              ]
+            }
+          ],
+          "unresolved": [],
+          "removed": []
+        }
+      ],
+      "expected": {
+        "outcome": "unresolved",
+        "reason": "withheld_by_the_server"
       }
     },
     {
@@ -983,7 +1121,7 @@
       "listed_gap_count": 0,
       "problems": [
         [
-          "change.resolutions.0",
+          "resolutions.0",
           "is not what resolving its identity against the applied identities documents gives"
         ]
       ]
@@ -1272,7 +1410,7 @@
       "listed_gap_count": 0,
       "problems": [
         [
-          "change.resolutions.0",
+          "resolutions.0",
           "is not what resolving its identity against the applied identities documents gives"
         ]
       ]
@@ -1571,286 +1709,6 @@
       "problems": []
     },
     {
-      "name": "a_resolution_bound_to_another_run_than_its_document",
-      "applied": [
-        {
-          "unit": "root",
-          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-          "bound_at": "2026-11-25T10:00:00.000Z",
-          "withheld_addresses": [],
-          "resolved": [
-            {
-              "address": "aws_db_instance.payments",
-              "resource_type": "rds_instance",
-              "identifier_parts": [
-                "arn",
-                "aws",
-                "rds",
-                "eu-west-1",
-                "$account",
-                "db:payments"
-              ]
-            },
-            {
-              "address": "aws_s3_bucket.logs",
-              "resource_type": "s3_bucket",
-              "identifier_parts": [
-                "arn",
-                "aws",
-                "s3",
-                "",
-                "",
-                "logs-bucket"
-              ]
-            }
-          ],
-          "unresolved": [],
-          "removed": []
-        }
-      ],
-      "resolutions": [
-        {
-          "identity_parts": [
-            "arn",
-            "aws",
-            "rds",
-            "eu-west-1",
-            "$account",
-            "db:payments"
-          ],
-          "resolution": {
-            "outcome": "matched_by_identifier",
-            "tool": "terraform",
-            "unit": "root",
-            "address": "aws_db_instance.payments",
-            "bound_by_run": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-            "bound_at": "2026-11-25T10:00:00.000Z"
-          }
-        },
-        {
-          "identity_parts": [
-            "arn",
-            "aws",
-            "s3",
-            "",
-            "",
-            "logs-bucket"
-          ],
-          "resolution": {
-            "outcome": "matched_by_identifier",
-            "tool": "terraform",
-            "unit": "root",
-            "address": "aws_s3_bucket.logs",
-            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-            "bound_at": "2026-11-25T10:00:00.000Z"
-          }
-        }
-      ],
-      "unresolved": [],
-      "listed_gap_count": 0,
-      "message": "a resolution names the run and the time of the applied identities document its unit was served"
-    },
-    {
-      "name": "a_resolution_bound_at_another_time_than_its_document",
-      "applied": [
-        {
-          "unit": "root",
-          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-          "bound_at": "2026-11-25T10:00:00.000Z",
-          "withheld_addresses": [],
-          "resolved": [
-            {
-              "address": "aws_db_instance.payments",
-              "resource_type": "rds_instance",
-              "identifier_parts": [
-                "arn",
-                "aws",
-                "rds",
-                "eu-west-1",
-                "$account",
-                "db:payments"
-              ]
-            },
-            {
-              "address": "aws_s3_bucket.logs",
-              "resource_type": "s3_bucket",
-              "identifier_parts": [
-                "arn",
-                "aws",
-                "s3",
-                "",
-                "",
-                "logs-bucket"
-              ]
-            }
-          ],
-          "unresolved": [],
-          "removed": []
-        }
-      ],
-      "resolutions": [
-        {
-          "identity_parts": [
-            "arn",
-            "aws",
-            "rds",
-            "eu-west-1",
-            "$account",
-            "db:payments"
-          ],
-          "resolution": {
-            "outcome": "matched_by_identifier",
-            "tool": "terraform",
-            "unit": "root",
-            "address": "aws_db_instance.payments",
-            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-            "bound_at": "2026-11-26T10:00:00.000Z"
-          }
-        },
-        {
-          "identity_parts": [
-            "arn",
-            "aws",
-            "s3",
-            "",
-            "",
-            "logs-bucket"
-          ],
-          "resolution": {
-            "outcome": "matched_by_identifier",
-            "tool": "terraform",
-            "unit": "root",
-            "address": "aws_s3_bucket.logs",
-            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-            "bound_at": "2026-11-25T10:00:00.000Z"
-          }
-        }
-      ],
-      "unresolved": [],
-      "listed_gap_count": 0,
-      "message": "a resolution names the run and the time of the applied identities document its unit was served"
-    },
-    {
-      "name": "a_resolution_to_another_unit_than_the_records",
-      "applied": [
-        {
-          "unit": "root",
-          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-          "bound_at": "2026-11-25T10:00:00.000Z",
-          "withheld_addresses": [],
-          "resolved": [
-            {
-              "address": "aws_db_instance.payments",
-              "resource_type": "rds_instance",
-              "identifier_parts": [
-                "arn",
-                "aws",
-                "rds",
-                "eu-west-1",
-                "$account",
-                "db:payments"
-              ]
-            },
-            {
-              "address": "aws_s3_bucket.logs",
-              "resource_type": "s3_bucket",
-              "identifier_parts": [
-                "arn",
-                "aws",
-                "s3",
-                "",
-                "",
-                "logs-bucket"
-              ]
-            }
-          ],
-          "unresolved": [],
-          "removed": []
-        },
-        {
-          "unit": "network",
-          "bound_by_run": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-          "bound_at": "2026-11-26T10:00:00.000Z",
-          "withheld_addresses": [],
-          "resolved": [
-            {
-              "address": "aws_iam_role.deployer",
-              "resource_type": "iam_role",
-              "identifier_parts": [
-                "arn",
-                "aws",
-                "iam",
-                "",
-                "$account",
-                "role/service/deployer"
-              ]
-            }
-          ],
-          "unresolved": [],
-          "removed": []
-        }
-      ],
-      "resolutions": [
-        {
-          "identity_parts": [
-            "arn",
-            "aws",
-            "rds",
-            "eu-west-1",
-            "$account",
-            "db:payments"
-          ],
-          "resolution": {
-            "outcome": "matched_by_identifier",
-            "tool": "terraform",
-            "unit": "root",
-            "address": "aws_db_instance.payments",
-            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-            "bound_at": "2026-11-25T10:00:00.000Z"
-          }
-        },
-        {
-          "identity_parts": [
-            "arn",
-            "aws",
-            "s3",
-            "",
-            "",
-            "logs-bucket"
-          ],
-          "resolution": {
-            "outcome": "matched_by_identifier",
-            "tool": "terraform",
-            "unit": "root",
-            "address": "aws_s3_bucket.logs",
-            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-            "bound_at": "2026-11-25T10:00:00.000Z"
-          }
-        },
-        {
-          "identity_parts": [
-            "arn",
-            "aws",
-            "iam",
-            "",
-            "$account",
-            "role/service/deployer"
-          ],
-          "resolution": {
-            "outcome": "matched_by_identifier",
-            "tool": "terraform",
-            "unit": "network",
-            "address": "aws_iam_role.deployer",
-            "bound_by_run": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
-            "bound_at": "2026-11-26T10:00:00.000Z"
-          }
-        }
-      ],
-      "unresolved": [],
-      "listed_gap_count": 0,
-      "message": "a record keeps only the resolutions to its own unit"
-    },
-    {
       "name": "an_applied_identities_document_the_register_does_not_hold",
       "applied": [
         {
@@ -2097,6 +1955,178 @@
           "is not a resource identities document the files hold with the digest it names"
         ]
       ]
+    },
+    {
+      "name": "an_applied_identities_document_one_byte_longer_than_the_register_says",
+      "applied": [
+        {
+          "unit": "root",
+          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "bound_at": "2026-11-25T10:00:00.000Z",
+          "withheld_addresses": [],
+          "resolved": [
+            {
+              "address": "aws_db_instance.payments",
+              "resource_type": "rds_instance",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "rds",
+                "eu-west-1",
+                "$account",
+                "db:payments"
+              ]
+            },
+            {
+              "address": "aws_s3_bucket.logs",
+              "resource_type": "s3_bucket",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "s3",
+                "",
+                "",
+                "logs-bucket"
+              ]
+            }
+          ],
+          "unresolved": [],
+          "removed": []
+        }
+      ],
+      "resolutions": [
+        {
+          "identity_parts": [
+            "arn",
+            "aws",
+            "rds",
+            "eu-west-1",
+            "$account",
+            "db:payments"
+          ],
+          "resolution": {
+            "outcome": "matched_by_identifier",
+            "tool": "terraform",
+            "unit": "root",
+            "address": "aws_db_instance.payments",
+            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "bound_at": "2026-11-25T10:00:00.000Z"
+          }
+        },
+        {
+          "identity_parts": [
+            "arn",
+            "aws",
+            "s3",
+            "",
+            "",
+            "logs-bucket"
+          ],
+          "resolution": {
+            "outcome": "matched_by_identifier",
+            "tool": "terraform",
+            "unit": "root",
+            "address": "aws_s3_bucket.logs",
+            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "bound_at": "2026-11-25T10:00:00.000Z"
+          }
+        }
+      ],
+      "unresolved": [],
+      "listed_gap_count": 0,
+      "problems": [
+        [
+          "change.applied_identities.0",
+          "is not as long as the evidence register says: it holds 1219 bytes, the register gives 1218"
+        ]
+      ],
+      "register_size_off_by_for_applied": -1
+    },
+    {
+      "name": "an_unresolved_resources_document_one_byte_longer_than_the_register_says",
+      "applied": [
+        {
+          "unit": "root",
+          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "bound_at": "2026-11-25T10:00:00.000Z",
+          "withheld_addresses": [],
+          "resolved": [
+            {
+              "address": "aws_db_instance.payments",
+              "resource_type": "rds_instance",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "rds",
+                "eu-west-1",
+                "$account",
+                "db:payments"
+              ]
+            },
+            {
+              "address": "aws_s3_bucket.logs",
+              "resource_type": "s3_bucket",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "s3",
+                "",
+                "",
+                "logs-bucket"
+              ]
+            }
+          ],
+          "unresolved": [],
+          "removed": []
+        }
+      ],
+      "resolutions": [
+        {
+          "identity_parts": [
+            "arn",
+            "aws",
+            "rds",
+            "eu-west-1",
+            "$account",
+            "db:payments"
+          ],
+          "resolution": {
+            "outcome": "matched_by_identifier",
+            "tool": "terraform",
+            "unit": "root",
+            "address": "aws_db_instance.payments",
+            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "bound_at": "2026-11-25T10:00:00.000Z"
+          }
+        },
+        {
+          "identity_parts": [
+            "arn",
+            "aws",
+            "s3",
+            "",
+            "",
+            "logs-bucket"
+          ],
+          "resolution": {
+            "outcome": "matched_by_identifier",
+            "tool": "terraform",
+            "unit": "root",
+            "address": "aws_s3_bucket.logs",
+            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "bound_at": "2026-11-25T10:00:00.000Z"
+          }
+        }
+      ],
+      "unresolved": [],
+      "listed_gap_count": 0,
+      "problems": [
+        [
+          "change.unresolved_resources_digest",
+          "is not as long as the evidence register says: it holds 247 bytes, the register gives 246"
+        ]
+      ],
+      "register_size_off_by_for_unresolved": -1
     },
     {
       "name": "an_applied_identities_document_of_another_unit_than_its_entry_names",
@@ -2492,87 +2522,6 @@
       ]
     },
     {
-      "name": "resolutions_out_of_order",
-      "applied": [
-        {
-          "unit": "root",
-          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-          "bound_at": "2026-11-25T10:00:00.000Z",
-          "withheld_addresses": [],
-          "resolved": [
-            {
-              "address": "aws_db_instance.payments",
-              "resource_type": "rds_instance",
-              "identifier_parts": [
-                "arn",
-                "aws",
-                "rds",
-                "eu-west-1",
-                "$account",
-                "db:payments"
-              ]
-            },
-            {
-              "address": "aws_s3_bucket.logs",
-              "resource_type": "s3_bucket",
-              "identifier_parts": [
-                "arn",
-                "aws",
-                "s3",
-                "",
-                "",
-                "logs-bucket"
-              ]
-            }
-          ],
-          "unresolved": [],
-          "removed": []
-        }
-      ],
-      "resolutions": [
-        {
-          "identity_parts": [
-            "arn",
-            "aws",
-            "s3",
-            "",
-            "",
-            "logs-bucket"
-          ],
-          "resolution": {
-            "outcome": "matched_by_identifier",
-            "tool": "terraform",
-            "unit": "root",
-            "address": "aws_s3_bucket.logs",
-            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-            "bound_at": "2026-11-25T10:00:00.000Z"
-          }
-        },
-        {
-          "identity_parts": [
-            "arn",
-            "aws",
-            "rds",
-            "eu-west-1",
-            "$account",
-            "db:payments"
-          ],
-          "resolution": {
-            "outcome": "matched_by_identifier",
-            "tool": "terraform",
-            "unit": "root",
-            "address": "aws_db_instance.payments",
-            "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
-            "bound_at": "2026-11-25T10:00:00.000Z"
-          }
-        }
-      ],
-      "unresolved": [],
-      "listed_gap_count": 0,
-      "unsorted": true,
-      "message": "the resolutions are sorted by provider, scheme and value, each once"
-    },
-    {
       "name": "two_resolutions_of_one_resource_of_the_configuration",
       "applied": [
         {
@@ -2668,7 +2617,16 @@
       ],
       "unresolved": [],
       "listed_gap_count": 0,
-      "message": "no two resolutions of a record are of one resource of the configuration"
+      "problems": [
+        [
+          "resolutions.0",
+          "is not what resolving its identity against the applied identities documents gives"
+        ],
+        [
+          "resolutions.1",
+          "is of a resource of the unit's configuration that an earlier resolution is of too"
+        ]
+      ]
     },
     {
       "name": "a_reading_made_after_its_stage_observed",
@@ -2830,7 +2788,12 @@
       "unresolved": [],
       "listed_gap_count": 0,
       "reading_covers": [],
-      "message": "the accounts and regions a reading covered include those of each resource it named"
+      "problems": [
+        [
+          "change.reading_covers",
+          "the accounts and regions a reading covered include those of each resource it named"
+        ]
+      ]
     },
     {
       "name": "an_unresolved_resource_of_an_account_the_reading_did_not_cover",
@@ -3398,6 +3361,84 @@
           "the count it lists as without_a_cloud_identifier_of_a_selected_type (0) is not the count of resources the applied identities documents leave that way (1)"
         ]
       ]
+    },
+    {
+      "name": "a_withheld_address_the_document_does_not_list_as_resolved",
+      "keeps_the_base_evaluation": true,
+      "applied": [
+        {
+          "unit": "root",
+          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "bound_at": "2026-11-25T10:00:00.000Z",
+          "withheld_addresses": [
+            "aws_db_instance.legacy"
+          ],
+          "resolved": [
+            {
+              "address": "aws_db_instance.payments",
+              "resource_type": "rds_instance",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "rds",
+                "eu-west-1",
+                "$account",
+                "db:payments"
+              ]
+            }
+          ],
+          "unresolved": [],
+          "removed": []
+        }
+      ],
+      "resolutions": [],
+      "unresolved": [],
+      "listed_gap_count": 0,
+      "problems": [
+        [
+          "change.applied_identities.0",
+          "withholds an address its document does not list as resolved"
+        ]
+      ]
+    },
+    {
+      "name": "a_withheld_resource_of_a_selected_type_that_no_count_lists",
+      "keeps_the_base_evaluation": true,
+      "applied": [
+        {
+          "unit": "root",
+          "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "bound_at": "2026-11-25T10:00:00.000Z",
+          "withheld_addresses": [
+            "aws_db_instance.payments"
+          ],
+          "resolved": [
+            {
+              "address": "aws_db_instance.payments",
+              "resource_type": "rds_instance",
+              "identifier_parts": [
+                "arn",
+                "aws",
+                "rds",
+                "eu-west-1",
+                "$account",
+                "db:payments"
+              ]
+            }
+          ],
+          "unresolved": [],
+          "removed": []
+        }
+      ],
+      "resolutions": [],
+      "unresolved": [],
+      "listed_gap_count": 0,
+      "problems": [
+        [
+          "stages.runtime.coverage.gaps",
+          "the count it lists as withheld_by_the_server_of_a_selected_type (0) is not the count of resources the applied identities documents leave that way (1)"
+        ]
+      ]
     }
   ],
   "evaluated_subjects": [
@@ -3716,6 +3757,61 @@
         "logs-bucket"
       ],
       "valid": false
+    }
+  ],
+  "refused_documents": [
+    {
+      "name": "a_database_listed_under_the_address_of_a_security_group",
+      "applied": {
+        "unit": "root",
+        "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "bound_at": "2026-11-25T10:00:00.000Z",
+        "withheld_addresses": [],
+        "resolved": [
+          {
+            "address": "aws_security_group.payments",
+            "resource_type": "rds_instance",
+            "identifier_parts": [
+              "arn",
+              "aws",
+              "rds",
+              "eu-west-1",
+              "$account",
+              "db:payments"
+            ]
+          }
+        ],
+        "unresolved": [],
+        "removed": []
+      },
+      "message": "every resolved identity is of the cloud resource type its address's type is of"
+    },
+    {
+      "name": "a_removed_database_listed_under_the_address_of_a_security_group",
+      "applied": {
+        "unit": "root",
+        "bound_by_run": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "bound_at": "2026-11-25T10:00:00.000Z",
+        "withheld_addresses": [],
+        "resolved": [],
+        "unresolved": [],
+        "removed": [
+          {
+            "address": "aws_security_group.payments",
+            "resource_type": "rds_instance",
+            "identifier_parts": [
+              "arn",
+              "aws",
+              "rds",
+              "eu-west-1",
+              "$account",
+              "db:payments"
+            ],
+            "removal": "deleted"
+          }
+        ]
+      },
+      "message": "every resolved identity is of the cloud resource type its address's type is of"
     }
   ]
 }

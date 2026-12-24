@@ -1,0 +1,182 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "a93d61c6-9e0e-5bb2-a745-b3a90bff63db",
+    "digest": "sha256:5b46e126cb732f06f0545ae97b4a0cb98a33695e9ab02436962f25701c1b6d1c"
+  },
+  "trust_level": {
+    "level": "self_attested",
+    "reason": "run_statement_does_not_hold"
+  },
+  "trust_root": {
+    "key_id": "dev-run-statements",
+    "listed_in": "iltero",
+    "operator": null,
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "run_statement": {
+    "digest": "sha256:6b7f12acd3db650a1904fc248109510a8678c643959d6258012cea12273a5af0",
+    "listed_as": "not_listed",
+    "scanner_results_counted": null,
+    "run": null,
+    "replaces": null,
+    "settings": null,
+    "problems": [
+      {
+        "reason": "another_run",
+        "sentence": "the run statement is the statement of another run"
+      }
+    ],
+    "notes": [],
+    "not_compared": []
+  },
+  "stage_trust_data_digests": {
+    "runtime": null
+  },
+  "properties": {
+    "integrity": {
+      "state": "claimed_by_record",
+      "reason": "file_digests",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "approval_identity": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "not_performed",
+      "reason": "local_assertions",
+      "detail": null
+    },
+    "bundle_used": {
+      "state": "not_performed",
+      "reason": "local_assertions",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "claimed_by_record",
+      "reason": "expected_stages",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "not_assessed",
+      "reason": "no_drift_check_supplied",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "not_performed",
+      "reason": "runner_clock",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "not_assessed",
+      "reason": "no_opa_evaluation",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "claimed_by_record",
+      "reason": "report_of_deployed_resources",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "not_performed",
+      "reason": "run_opened_locally",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    }
+  },
+  "unit_records": {
+    "compared": [
+      {
+        "digest": "sha256:5b46e126cb732f06f0545ae97b4a0cb98a33695e9ab02436962f25701c1b6d1c",
+        "under_verification": true,
+        "listed_by_the_run_statement": false,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:6f42445563016f0211e2b8a9dad61d992f7e92c6fb723448af1a73966cbaf09e",
+        "under_verification": false,
+        "listed_by_the_run_statement": false,
+        "counts_at_a_stage": false
+      }
+    ],
+    "disagreements": [
+      {
+        "reason": "fixed_part_differs",
+        "stage": "runtime",
+        "part": "subject",
+        "record": "sha256:6f42445563016f0211e2b8a9dad61d992f7e92c6fb723448af1a73966cbaf09e",
+        "reference": "sha256:5b46e126cb732f06f0545ae97b4a0cb98a33695e9ab02436962f25701c1b6d1c",
+        "affected": 1,
+        "reference_counts": false,
+        "sentence": "Records sha256:6f42445563016f0211e2b8a9dad61d992f7e92c6fb723448af1a73966cbaf09e and sha256:5b46e126cb732f06f0545ae97b4a0cb98a33695e9ab02436962f25701c1b6d1c hold the subject part differently, though it does not change between the records of a unit."
+      }
+    ],
+    "accepted_records_not_given": null,
+    "accepted_records_with_a_wrong_file": null,
+    "accepted_records_not_read": null
+  }
+}

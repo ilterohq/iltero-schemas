@@ -5,11 +5,13 @@ from __future__ import annotations
 
 import base64
 import json
-from typing import Any
+from typing import Annotated, Any
 
 import pytest
+from pydantic import BaseModel, Field, ValidationError
 
 from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
+from iltero_schemas.compiler.limits import OBSERVATIONS_MAX_BYTES, OBSERVATIONS_MAX_DEPTH
 from iltero_schemas.models.image.distributions import DISTRIBUTIONS
 from iltero_schemas.models.image.package_counts import GRYPE_PACKAGE_URL_TYPES, LANGUAGE_PACKAGE_TYPES, PackageCounts
 from iltero_schemas.models.image.scanner_reports import grype, trivy
@@ -20,19 +22,23 @@ from iltero_schemas.models.image.scanner_reports.common import (
     MAX_RELATED_IDS,
     ReportError,
     read_given,
+    refusal,
     utc_time,
     without_qualifiers,
 )
 from iltero_schemas.models.image.scanner_reports.grype import read_grype_image_report
 from iltero_schemas.models.image.scanner_reports.grype_configuration import check_kept_configuration, kept_configuration
+from iltero_schemas.models.image.scanner_reports.grype_embedded import MAX_EMBEDDED_MANIFEST_LENGTH
 from iltero_schemas.models.image.scanner_reports.readers import (
     IMAGE_SCANNER_REPORT_READERS,
     kept_image_report,
     read_kept_image_report,
 )
 from iltero_schemas.models.image.scanner_reports.trivy import read_trivy_image_report
+from iltero_schemas.models.image.scanner_reports.trivy_database import read_trivy_database_metadata
 from iltero_schemas.models.image.scanner_tools import IMAGE_SCANNER_TOOLS
 from iltero_schemas.models.image.sent_document_limits import KEPT_SCANNER_REPORT_LIMITS
+from iltero_schemas.models.image.vulnerability_findings import finding_in_contract_words
 from iltero_schemas.redaction.common.paths import parse_path
 from iltero_schemas.redaction.common.policy import BUILT_IN_REDACTION_POLICY, RedactionPolicy
 from tests.conftest import VECTORS
@@ -105,16 +111,18 @@ def _vulnerability(**changes: Any) -> dict[str, Any]:
 def test_a_trivy_report_of_more_findings_than_the_maximum_is_refused_whole() -> None:
     at_the_maximum = [_vulnerability(VulnerabilityID=f"CVE-2026-{number}") for number in range(MAX_FINDINGS)]
     assert len(trivy.kept_trivy_image_report(_trivy_with(at_the_maximum))["findings"]) == MAX_FINDINGS
-    with pytest.raises(ReportError, match=f"lists more than {MAX_FINDINGS} findings"):
+    with pytest.raises(ReportError, match=f"lists more than {MAX_FINDINGS} findings") as refused:
         trivy.kept_trivy_image_report(_trivy_with([*at_the_maximum, _vulnerability()]))
+    assert refused.value.reason == "over_its_limits"
 
 
 def test_a_grype_report_of_more_findings_than_the_maximum_is_refused_before_it_is_read() -> None:
     report = _given("osrelease_only_grype.json")
     report["matches"] = [{}] * MAX_FINDINGS
     report["ignoredMatches"] = [{}]
-    with pytest.raises(ReportError, match=f"lists more than {MAX_FINDINGS} findings"):
+    with pytest.raises(ReportError, match=f"lists more than {MAX_FINDINGS} findings") as refused:
         grype.kept_grype_image_report(_bytes(report))
+    assert refused.value.reason == "over_its_limits"
 
 
 @pytest.mark.parametrize(
@@ -130,15 +138,19 @@ def test_a_grype_report_of_more_findings_than_the_maximum_is_refused_before_it_i
 def test_a_trivy_finding_over_a_field_cap_or_with_a_control_character_refuses_the_report(
     changes: dict[str, Any], message: str
 ) -> None:
-    with pytest.raises(ReportError, match=message):
+    with pytest.raises(ReportError, match=message) as refused:
         trivy.kept_trivy_image_report(_trivy_with([_vulnerability(**changes)]))
+    # A list longer than a kept report holds is over its limits; a text that is too long or has a control character is
+    # not a document of its kind.
+    assert refused.value.reason == ("over_its_limits" if "lists" in message else "not_a_document_of_its_kind")
 
 
 def test_a_grype_match_found_at_more_places_than_a_report_holds_refuses_it() -> None:
     report = _given("alpine310_grype.json")
     report["matches"][0]["artifact"]["locations"] = [{"path": "/lib"}] * (MAX_LOCATIONS + 1)
-    with pytest.raises(ReportError, match=f"more than {MAX_LOCATIONS} places"):
+    with pytest.raises(ReportError, match=f"more than {MAX_LOCATIONS} places") as refused:
         grype.kept_grype_image_report(_bytes(report))
+    assert refused.value.reason == "over_its_limits"
 
 
 def test_trivys_fixed_versions_are_split_sorted_and_named_once() -> None:
@@ -194,6 +206,7 @@ def test_a_kept_grype_report_keeps_the_manifest_grype_embedded_byte_for_byte() -
         ("manifest_digest", "sha256:" + "0" * 64, "manifest digest is the digest of the manifest it holds"),
         ("configuration_digest", "sha256:" + "0" * 64, "configuration digest is the one its manifest names"),
         ("manifest", "not base64!", "manifest is not base64"),
+        ("manifest", "é", "manifest is not base64"),
         ("unknown_configuration_keys", ["z", "a"], "sorted, each once"),
     ],
 )
@@ -380,3 +393,161 @@ def test_a_refused_value_of_each_type_is_never_repeated_in_the_refusal(
     with pytest.raises(ReportError) as refused:
         reader(kept)
     assert REFUSED_VALUE not in str(refused.value)
+
+
+# A key no document of the contract holds, and the words of a key that names a credential, each joined at run time.
+MARKER_KEY = "_".join(("marker", "key", "zq"))
+
+
+def test_a_trivy_databases_kept_metadata_with_a_field_it_does_not_have_is_refused_without_naming_the_field() -> None:
+    document = json.loads(
+        (VECTORS / "scanner_reports" / "image" / "kept" / "trivy_database_metadata.json").read_bytes()
+    )
+    data = canonical_bytes({**document, MARKER_KEY: 1})
+    with pytest.raises(
+        ReportError, match="the metadata file holds a field that a kept metadata file does not have"
+    ) as refused:
+        read_trivy_database_metadata(data, size_bytes=len(data), named_digest=digest(data))
+    assert MARKER_KEY not in str(refused.value) and refused.value.reason == "not_a_document_of_its_kind"
+
+
+def test_a_kept_report_with_a_field_it_does_not_have_in_its_findings_names_only_where_the_finding_is() -> None:
+    document = json.loads((VECTORS / "scanner_reports" / "image" / "kept" / "alpine310_trivy.json").read_bytes())
+    document["findings"][0][MARKER_KEY] = 1
+    with pytest.raises(ReportError, match=r"findings\.0 holds a field that a kept report does not have") as refused:
+        trivy.read_trivy_image_report(document)
+    assert MARKER_KEY not in str(refused.value)
+
+
+ODD_NOT_TEXT = [[], [[]], [{}], {}, {"a": 1}, None, 1, True]
+
+
+def _given_bytes(name: str, *changes: tuple[tuple[str | int, ...], Any]) -> bytes:
+    document = _given(name)
+    for pointer, value in changes:
+        holder = document
+        for key in pointer[:-1]:
+            holder = holder[key]
+        holder[pointer[-1]] = value
+    return _bytes(document)
+
+
+@pytest.mark.parametrize("source", [[[]], [{}], [["oci-dir"]], {}, {"a": 1}, [[], []], None, 1], ids=repr)
+def test_a_grype_report_whose_source_is_not_a_name_is_refused_as_not_read_from_a_layout_or_a_registry(
+    source: Any,
+) -> None:
+    data = _given_bytes("osrelease_only_grype.json", (("descriptor", "configuration", "from"), source))
+    with pytest.raises(ReportError, match="is not of an image read from an image layout"):
+        grype.kept_grype_image_report(data)
+    kept = _kept("osrelease_only_grype.json")
+    kept["configuration"]["from"] = source
+    with pytest.raises(ReportError, match="is not of an image read from an image layout"):
+        read_grype_image_report(kept)
+
+
+@pytest.mark.parametrize("kind", ODD_NOT_TEXT, ids=repr)
+def test_a_grype_alert_whose_kind_is_not_text_is_refused_as_a_kind_this_reader_does_not_know(kind: Any) -> None:
+    alert = {"type": kind, "message": "", "metadata": {"name": "debian", "version": "12"}}
+    data = _given_bytes("osrelease_only_grype.json", (("alertsByPackage",), [{"package": {}, "alerts": [alert]}]))
+    with pytest.raises(ReportError, match="a kind of alert this reader does not know"):
+        grype.kept_grype_image_report(data)
+
+
+@pytest.mark.parametrize("result_class", ODD_NOT_TEXT, ids=repr)
+def test_a_trivy_result_whose_class_is_not_text_is_refused_as_not_of_packages(result_class: Any) -> None:
+    data = _given_bytes("alpine310_trivy.json", (("Results", 0, "Class"), result_class))
+    with pytest.raises(ReportError, match="result 0 is not of the operating system's packages or a language's"):
+        trivy.kept_trivy_image_report(data)
+
+
+@pytest.mark.parametrize("name", ["alpine310_trivy.json", "alpine310_grype.json"])
+@pytest.mark.parametrize("package_url", ["@1", "a", "pkg", "PKG:apk/a", " pkg:apk/a"])
+def test_a_kept_finding_whose_package_url_does_not_start_with_pkg_is_refused_at_the_package_url(
+    name: str, package_url: str
+) -> None:
+    kept = _kept(name)
+    kept["findings"][0]["package_url"] = package_url
+    reader = read_trivy_image_report if kept["tool"] == "trivy" else read_grype_image_report
+    with pytest.raises(ReportError, match=r"findings\.0\.package_url is not in the form a kept report holds"):
+        reader(kept)
+
+
+@pytest.mark.parametrize("package_url", ["pkg:", "pkg:@1", "pkg:apk/a@1#b", "pkg:a/b@"])
+def test_a_kept_finding_whose_package_url_starts_with_pkg_goes_into_the_contracts_words(package_url: str) -> None:
+    kept = _kept("alpine310_trivy.json")
+    kept["findings"][0]["package_url"] = package_url
+    report = read_trivy_image_report(kept)
+    assert finding_in_contract_words(report.findings[0], report.tool).package_url
+
+
+@pytest.mark.parametrize("model", [trivy.TrivyReport, grype.GrypeReport])
+def test_the_json_schema_of_a_kept_report_says_a_package_url_starts_with_pkg(model: type[BaseModel]) -> None:
+    package_url = model.model_json_schema()["$defs"]["KeptFinding"]["properties"]["package_url"]
+    assert [form["pattern"] for form in package_url["anyOf"] if form["type"] == "string"] == [r"^pkg:[\s\S]*$"]
+
+
+def test_a_time_near_the_first_year_with_an_offset_is_refused_as_not_a_real_date_and_time() -> None:
+    with pytest.raises(ReportError, match="is not a real date and time"):
+        utc_time("0001-01-01T00:00:00+01:00", "the time")
+    assert utc_time("0001-01-01T00:00:00+00:00", "the time") == "0001-01-01T00:00:00Z"
+
+
+def test_a_report_with_text_that_has_no_utf_8_form_is_refused_as_that_and_not_as_a_number() -> None:
+    data = _given_bytes("alpine310_trivy.json", (("Results", 0, "Vulnerabilities", 0, "PkgName"), "\ud800"))
+    with pytest.raises(ReportError, match="the trivy report holds text that has no UTF-8 form") as refused:
+        trivy.kept_trivy_image_report(data)
+    assert "number" not in str(refused.value)
+
+
+class _Model(BaseModel):
+    even: Annotated[int, Field(multiple_of=2)]
+    count: Annotated[int, Field(ge=1)]
+
+
+@pytest.mark.parametrize(
+    ("document", "words"),
+    [
+        ({"even": 3, "count": 1}, "even is not a value a kept report holds"),
+        ({"even": 2, "count": 0}, "count is not a value a kept report holds"),
+        ({"even": 2, "count": "a"}, "count is not a whole number"),
+        ({"even": 2, "count": None}, "count is not a whole number"),
+    ],
+)
+def test_a_kind_of_problem_the_model_finds_is_told_in_our_words_and_the_models_own_words_never_pass_through(
+    document: dict[str, Any], words: str
+) -> None:
+    with pytest.raises(ValidationError) as found:
+        _Model.model_validate(document)
+    refused = refusal("the file", found.value)
+    assert str(refused) == f"the file cannot be kept: {words}"
+
+
+def test_a_manifest_longer_than_a_kept_grype_report_may_hold_is_over_its_limits() -> None:
+    kept = _kept("osrelease_only_grype.json")
+    kept["manifest"] = "A" * (MAX_EMBEDDED_MANIFEST_LENGTH + 1)
+    with pytest.raises(ReportError) as refused:
+        read_grype_image_report(kept)
+    assert refused.value.reason == "over_its_limits"
+
+
+def test_a_text_longer_than_a_kept_report_holds_is_not_over_its_limits() -> None:
+    kept = _kept("alpine310_trivy.json")
+    kept["findings"][0]["package_name"] = "a" * 100_000
+    with pytest.raises(ReportError, match="is longer than a kept report holds") as refused:
+        read_trivy_image_report(kept)
+    assert refused.value.reason == "not_a_document_of_its_kind"
+
+
+def test_a_setting_nested_deeper_than_a_free_form_object_may_be_is_over_its_limits() -> None:
+    kept = _kept("osrelease_only_grype.json")
+    nested: Any = "x"
+    for _ in range(OBSERVATIONS_MAX_DEPTH + 1):
+        nested = {"a": nested}
+    kept["configuration"] = {"ignore": nested}
+    with pytest.raises(ReportError, match="configuration must not nest deeper than") as refused:
+        read_grype_image_report(kept)
+    assert refused.value.reason == "over_its_limits"
+    kept["configuration"] = {"from": ["oci-dir"], "ignore": "a" * OBSERVATIONS_MAX_BYTES}
+    with pytest.raises(ReportError, match="configuration must be at most") as refused:
+        read_grype_image_report(kept)
+    assert refused.value.reason == "over_its_limits"

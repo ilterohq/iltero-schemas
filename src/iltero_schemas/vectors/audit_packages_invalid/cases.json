@@ -16,19 +16,46 @@
       "subject": [
         {
           "annotations": {
-            "size": 10834
+            "size": 66710
           },
           "digest": {
-            "sha256": "1bff1da91721dd63691fef5d5843222eeae3207ee2a917031cde792cb29a4098"
+            "sha256": "1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab.json"
+        },
+        {
+          "annotations": {
+            "size": 79883
+          },
+          "digest": {
+            "sha256": "2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a.json"
+        },
+        {
+          "annotations": {
+            "size": 19691
+          },
+          "digest": {
+            "sha256": "62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f.json"
+        },
+        {
+          "annotations": {
+            "size": 11738
+          },
+          "digest": {
+            "sha256": "5b4055fd6d70ce14311320ceb0596f15e0d32b63fd719bf4406ec20c73f57def"
           },
           "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json"
         },
         {
           "annotations": {
-            "size": 90299
+            "size": 89043
           },
           "digest": {
-            "sha256": "ae7894510558c1b1ac702ad885d54a23b9bd6cedf06141bf998fe035530ae895"
+            "sha256": "522db94f74a6f431c89a25f1fa5bdd7967cf523835a1fbc6147f48e8fb6aa268"
           },
           "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json"
         },
@@ -71,19 +98,46 @@
       "subject": [
         {
           "annotations": {
-            "size": 10834
+            "size": 66710
           },
           "digest": {
-            "sha256": "1bff1da91721dd63691fef5d5843222eeae3207ee2a917031cde792cb29a4098"
+            "sha256": "1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab.json"
+        },
+        {
+          "annotations": {
+            "size": 79883
+          },
+          "digest": {
+            "sha256": "2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a.json"
+        },
+        {
+          "annotations": {
+            "size": 19691
+          },
+          "digest": {
+            "sha256": "62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f.json"
+        },
+        {
+          "annotations": {
+            "size": 11738
+          },
+          "digest": {
+            "sha256": "5b4055fd6d70ce14311320ceb0596f15e0d32b63fd719bf4406ec20c73f57def"
           },
           "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json"
         },
         {
           "annotations": {
-            "size": 90299
+            "size": 89043
           },
           "digest": {
-            "sha256": "ae7894510558c1b1ac702ad885d54a23b9bd6cedf06141bf998fe035530ae895"
+            "sha256": "522db94f74a6f431c89a25f1fa5bdd7967cf523835a1fbc6147f48e8fb6aa268"
           },
           "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json"
         },
@@ -110,6 +164,88 @@
     "message": "an audit package's period ends after it starts"
   },
   {
+    "name": "period_of_more_calendar_months_than_a_package_covers",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-02-01T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-02-01T00:00:00Z",
+        "period_start": "2016-01-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "annotations": {
+            "size": 66710
+          },
+          "digest": {
+            "sha256": "1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab.json"
+        },
+        {
+          "annotations": {
+            "size": 79883
+          },
+          "digest": {
+            "sha256": "2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a.json"
+        },
+        {
+          "annotations": {
+            "size": 19691
+          },
+          "digest": {
+            "sha256": "62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f.json"
+        },
+        {
+          "annotations": {
+            "size": 11738
+          },
+          "digest": {
+            "sha256": "5b4055fd6d70ce14311320ceb0596f15e0d32b63fd719bf4406ec20c73f57def"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json"
+        },
+        {
+          "annotations": {
+            "size": 89043
+          },
+          "digest": {
+            "sha256": "522db94f74a6f431c89a25f1fa5bdd7967cf523835a1fbc6147f48e8fb6aa268"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json"
+        },
+        {
+          "annotations": {
+            "size": 46
+          },
+          "digest": {
+            "sha256": "0ca390300135f71eb5a27800e2e4a57b4377a84f87e9ea904746f4bbf8cacdac"
+          },
+          "name": "server-file-1.json"
+        },
+        {
+          "annotations": {
+            "size": 32
+          },
+          "digest": {
+            "sha256": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd"
+          },
+          "name": "server-file-2.bin"
+        }
+      ]
+    },
+    "message": "an audit package's period touches at most 120 calendar months"
+  },
+  {
     "name": "issued_before_the_period_ends",
     "statement": {
       "_type": "https://in-toto.io/Statement/v1",
@@ -126,19 +262,46 @@
       "subject": [
         {
           "annotations": {
-            "size": 10834
+            "size": 66710
           },
           "digest": {
-            "sha256": "1bff1da91721dd63691fef5d5843222eeae3207ee2a917031cde792cb29a4098"
+            "sha256": "1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/1d914d1ecc5627a459294b1985286414c95eb0b6d63acf6ccbbd164c3f0610ab.json"
+        },
+        {
+          "annotations": {
+            "size": 79883
+          },
+          "digest": {
+            "sha256": "2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/2ecd316b1ef17152d706f28297780301840106bc5c97fb115741d83ac97bcb5a.json"
+        },
+        {
+          "annotations": {
+            "size": 19691
+          },
+          "digest": {
+            "sha256": "62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f"
+          },
+          "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/other-records/root/62c2361ccede0b6f7adde332b30adb3391874a6b852d927c4de6a6f94b94069f.json"
+        },
+        {
+          "annotations": {
+            "size": 11738
+          },
+          "digest": {
+            "sha256": "5b4055fd6d70ce14311320ceb0596f15e0d32b63fd719bf4406ec20c73f57def"
           },
           "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/run-statement.json"
         },
         {
           "annotations": {
-            "size": 90299
+            "size": 89043
           },
           "digest": {
-            "sha256": "ae7894510558c1b1ac702ad885d54a23b9bd6cedf06141bf998fe035530ae895"
+            "sha256": "522db94f74a6f431c89a25f1fa5bdd7967cf523835a1fbc6147f48e8fb6aa268"
           },
           "name": "runs/0b9f3c52-6c1e-4d3a-9f0e-2a7d5b1c8e43/units/root/car.json"
         },
@@ -618,6 +781,34 @@
       "subject": [
         {
           "name": "audit-package-statement.json",
+          "digest": {
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "annotations": {
+            "size": 1
+          }
+        }
+      ]
+    },
+    "message": "an audit package does not list its own statement"
+  },
+  {
+    "name": "path_naming_the_unsigned_statement",
+    "statement": {
+      "_type": "https://in-toto.io/Statement/v1",
+      "predicate": {
+        "issued_at": "2026-11-02T00:00:00Z",
+        "organization_id": "c4b2a9e1-3f58-4d6a-b7c0-1e8d5a2f9c46",
+        "package_id": "6e0a1f52-9b3d-4c7e-8a41-5d2c7f9e0b13",
+        "period_end": "2026-11-01T00:00:00Z",
+        "period_start": "2026-10-01T00:00:00Z",
+        "replaces": null,
+        "server": "development"
+      },
+      "predicateType": "https://iltero.com/statements/audit-package/v1",
+      "subject": [
+        {
+          "name": "unsigned-audit-package-statement.json",
           "digest": {
             "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
           },

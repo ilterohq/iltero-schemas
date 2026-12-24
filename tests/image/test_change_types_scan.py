@@ -11,8 +11,8 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.assertions import (
-    BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID,
-    SIGNED_PROVENANCE_MATCHES_RUN_ID,
+    BUILT_FROM_RUN_COMMIT_ID,
+    SIGNED_FOR_RUN_ID,
 )
 from iltero_schemas.change_types import (
     ACTIVITIES,
@@ -30,15 +30,15 @@ from iltero_schemas.models.common.verification import PropertyResult
 from iltero_schemas.profiles import PROFILES, profile_for, reads_server_held_parts, roots_for
 from iltero_schemas.vectors import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
-from iltero_schemas.verifier.record_results import record_results
+from tests.common.scanner_reports import record_results_of
 from tests.conftest import VECTORS
 
 LOCAL = "local_run_external_scan"
 TRACKED = "tracked_run_external_scan"
 # The two vulnerability starters the sample records evaluate.
 STARTERS = {
-    "ILT.IMAGE.ARTIFACT.VULNERABILITIES.EVERY_PLATFORM_IMAGE_SCANNED",
-    "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+    "ILT.IMAGE.ARTIFACT.VULNERABILITIES.ALL_PLATFORMS_SCANNED_AT_BUILD",
+    "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD",
 }
 
 
@@ -79,7 +79,7 @@ def test_a_sample_scan_record_is_a_record_of_the_scan_activity_that_checks_the_i
     assert EXTERNAL_IMAGE_SCAN.checked_content(car) == CheckedImage(
         kind="container_image", repository=car.change.image.repository, digest=car.change.image.digest
     )
-    assert {event.assertion.id for event in car.events} == STARTERS
+    assert {event.assertion.id for event in car.events_if_listed} == STARTERS
     assert car.subject.environment is None
 
 
@@ -141,7 +141,7 @@ def test_a_scan_of_an_index_keeps_its_raw_index_and_a_scan_of_one_manifest_none(
 
 def test_a_sample_scan_record_evaluates_neither_check_that_ties_a_build_to_its_source_and_run() -> None:
     document = _record(LOCAL)
-    for assertion_id in (BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID, SIGNED_PROVENANCE_MATCHES_RUN_ID):
+    for assertion_id in (BUILT_FROM_RUN_COMMIT_ID, SIGNED_FOR_RUN_ID):
         assert assertion_id not in {event["assertion"]["id"] for event in document["events"]}
 
 
@@ -161,7 +161,7 @@ def test_an_input_of_a_scan_carries_what_a_builds_does_but_the_parts_only_a_buil
 def test_a_verifier_shows_the_binding_check_of_a_scan_as_not_applicable_and_never_as_passed(name: str) -> None:
     car = CAR.model_validate(_record(name))
     files = reader_kept_files(_record(name), dict(kept_files_of(f"image/{name}")))
-    results = record_results(car, files, finished=True)
+    results = record_results_of(car, files, finished=True)
     assert results["plan_apply_match"] == PropertyResult(state="not_assessed", reason="not_in_activity", detail=None)
     assert [key for key, result in results.items() if result.state == "verified"] == []
 

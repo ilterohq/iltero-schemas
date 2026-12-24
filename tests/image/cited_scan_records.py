@@ -14,8 +14,9 @@ from typing import Any
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.change_types import ImageDeploy
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS, EvidenceRef
+from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.record_files import EvidenceRef
 from iltero_schemas.models.image.package_counts import PackageCounts
 from iltero_schemas.models.image.platform_manifest import PlatformManifest, platform_manifest_of
 from iltero_schemas.models.image.scan_outcome import ToolScan
@@ -151,6 +152,7 @@ def scanned_deploy(
             )
             for name, (data, media_type) in FILES.items()
         ]
+        refs.sort(key=lambda ref: (ref.path.encode("utf-8"), ref.ref_id.encode("utf-8")))
     stage = car.stages[Stage.PRE_DEPLOY]
     # A tracked stage that holds scans takes its reference time from the server.
     time = stage.reference_time.model_copy(update={"value": reference_time, "source": "server"})
@@ -173,11 +175,14 @@ def deploy_files(*, inputs: dict[str, bytes] | None = None, **changed: dict[str,
         "inputs": inputs or {},
         "identities": {},
         "build_metadata": {},
+        "attestations": {},
         "served_bundles": {},
         "platform_manifests": {PLATFORM: MANIFEST},
         "package_counts": {digest(COUNTS): COUNTS},
         "vulnerability_database_metadata": {},
         "image_indexes": {},
+        "evaluation_files": {},
+        "resolution_files": {},
     }
     return KeptFiles(**{**kept, **changed})
 
@@ -197,10 +202,14 @@ def with_kept_input(car: CAR, part: Any) -> tuple[CAR, dict[str, bytes]]:
     }
     context.update(evaluations=[], approvals=[], vulnerability_findings=part)
     data = canonical_bytes(context)
-    index = next(i for i, event in enumerate(car.events) if event.evaluation.stage is Stage.PRE_DEPLOY)
-    event = car.events[index]
+    index = next(i for i, event in enumerate(car.events_if_listed) if event.evaluation.stage is Stage.PRE_DEPLOY)
+    event = car.events_if_listed[index]
     provenance = event.provenance.model_copy(update={"input_digest": digest(data)})
-    events = [*car.events[:index], event.model_copy(update={"provenance": provenance}), *car.events[index + 1 :]]
+    events = [
+        *car.events_if_listed[:index],
+        event.model_copy(update={"provenance": provenance}),
+        *car.events_if_listed[index + 1 :],
+    ]
     return car.model_copy(update={"events": events}), {digest(data): data}
 
 

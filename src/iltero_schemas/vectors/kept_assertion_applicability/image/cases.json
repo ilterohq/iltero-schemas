@@ -2,7 +2,7 @@
   {
     "name": "image_record_whose_assertions_its_activity_evaluates",
     "vector": "image/tracked_run_build.json",
-    "assertion_id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+    "assertion_id": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
     "set": {},
     "document_kept": true,
     "hand_written": null,
@@ -11,13 +11,13 @@
   {
     "name": "image_record_whose_assertion_document_is_not_given",
     "vector": "image/tracked_run_build.json",
-    "assertion_id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+    "assertion_id": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
     "set": {},
     "document_kept": false,
     "hand_written": null,
     "problems": [
       [
-        "events.0.assertion",
+        "events.1.assertion",
         "names an assertion document that is not given"
       ]
     ]
@@ -25,18 +25,18 @@
   {
     "name": "image_record_whose_hand_written_rule_its_activity_evaluates",
     "vector": "image/tracked_run_build.json",
-    "assertion_id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+    "assertion_id": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
     "set": {},
     "document_kept": true,
     "hand_written": {
       "events": [
-        0
+        1
       ],
       "event_stage": null,
       "entry": {
         "title": "The tests ran",
         "assertion": {
-          "id": "ACME.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+          "id": "ACME.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
           "version": "1.0.0"
         },
         "stage": "plan",
@@ -51,18 +51,18 @@
   {
     "name": "image_record_whose_hand_written_rule_has_no_policy_entry_given",
     "vector": "image/tracked_run_build.json",
-    "assertion_id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+    "assertion_id": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
     "set": {},
     "document_kept": false,
     "hand_written": {
       "events": [
-        0
+        1
       ],
       "event_stage": null,
       "entry": {
         "title": "The tests ran",
         "assertion": {
-          "id": "ACME.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+          "id": "ACME.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
           "version": "1.0.0"
         },
         "stage": "plan",
@@ -74,7 +74,7 @@
     },
     "problems": [
       [
-        "events.0.assertion",
+        "events.1.assertion",
         "names an assertion document that is not given"
       ]
     ]
@@ -82,12 +82,12 @@
   {
     "name": "image_record_whose_hand_written_rule_names_a_stage_its_activity_has_no_check_at",
     "vector": "image/tracked_run_build.json",
-    "assertion_id": "ILT.IMAGE.ARTIFACT.CHECKS.TESTS_RAN",
+    "assertion_id": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN",
     "set": {},
     "document_kept": true,
     "hand_written": {
       "events": [
-        0
+        1
       ],
       "event_stage": "pre_deploy",
       "entry": {
@@ -105,7 +105,7 @@
     },
     "problems": [
       [
-        "events.0.assertion.id",
+        "events.1.assertion.id",
         "names an assertion that the record's activity does not evaluate at this stage"
       ]
     ]

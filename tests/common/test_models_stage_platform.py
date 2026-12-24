@@ -44,7 +44,7 @@ def test_two_reports_of_one_stage_on_different_platforms_are_refused_with_no_pol
     changed = car.model_copy(
         update={
             "stages": {**car.stages, Stage.PLAN: plan.model_copy(update={"scanners": scanners})},
-            "events": [e for e in car.events if not isinstance(e.provenance.evaluator, OpaEvaluator)],
+            "events": [e for e in car.events_if_listed if not isinstance(e.provenance.evaluator, OpaEvaluator)],
         }
     )
     with pytest.raises(ValueError, match=SAME):

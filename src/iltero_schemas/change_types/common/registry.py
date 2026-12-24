@@ -13,6 +13,8 @@ from iltero_schemas.change_types.image.deploy import IMAGE_DEPLOY
 from iltero_schemas.change_types.image.scan import EXTERNAL_IMAGE_SCAN
 from iltero_schemas.models.common.change_type import IAC_CHANGE_TYPE, IMAGE_RELEASE_TYPE, ActivityName, ChangeTypeName
 
+__all__ = ["ACTIVITIES", "CHANGE_TYPES"]
+
 CHANGE_TYPES: Mapping[ChangeTypeName, ChangeType] = MappingProxyType(
     {
         IAC_CHANGE_TYPE: ChangeType(name=IAC_CHANGE_TYPE, activities=(IAC_CHANGE, IAC_RUNTIME_CHECK)),

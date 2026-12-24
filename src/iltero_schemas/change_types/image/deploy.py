@@ -23,10 +23,10 @@ from typing import TYPE_CHECKING, Literal
 from pydantic import model_validator
 
 from iltero_schemas.assertions.paths import (
-    BUILD_ACCEPTED_FOR_ENVIRONMENT_ID,
-    EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID,
-    REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID,
-    RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID,
+    BUILT_IN_A_TRACKED_RUN_ID,
+    DEPLOYED_IMAGE_MATCHES_ID,
+    EXTERNAL_IMAGE_ALLOWED_ID,
+    RUNNING_IMAGE_MATCHES_ID,
 )
 from iltero_schemas.canonical import change_digest
 from iltero_schemas.change_types.common.activity import (
@@ -41,13 +41,15 @@ from iltero_schemas.change_types.image.build import ImageRef
 from iltero_schemas.change_types.image.cited_scan_checks import check_cited_scans, recorded_cited_scanner_runs
 from iltero_schemas.change_types.image.cited_scan_problems import cited_scan_problems
 from iltero_schemas.change_types.image.excepted_findings import findings_failures_covered
+from iltero_schemas.change_types.image.pipelines_word import pipelines_word_in_words
 from iltero_schemas.change_types.image.scanner_reports_results import deploy_scanner_reports_results
+from iltero_schemas.change_types.image.stage_rules import check_image_stage
 from iltero_schemas.change_types.image.stated_scan_settings import deploy_stated_scan_settings
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.change_type import IMAGE_DEPLOY_ACTIVITY, IMAGE_RELEASE_TYPE
 from iltero_schemas.models.common.checked_content import CheckedImage, checked_image
-from iltero_schemas.models.common.event import EVALUATOR_FAULT_REASONS
+from iltero_schemas.models.common.event_reasons import EVALUATOR_FAULT_REASONS
 from iltero_schemas.models.common.fields import Digest
 from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
 from iltero_schemas.models.image.deploy import (
@@ -72,33 +74,38 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.verification_states import VerificationState
     from iltero_schemas.models.image.vulnerability_exceptions import ExceptedFindingsFailure
 
+__all__ = ["ACCEPTANCE_CHECK_IDS", "IMAGE_DEPLOY", "ImageDeploy", "platform_digests_of", "running_image_status"]
 
 # The two built-in checks of how the environment accepted the image: a build Iltero recorded, or an external image
 # accepted by its digest. In a run the server opened, exactly one applies.
-ACCEPTANCE_CHECK_IDS = frozenset({BUILD_ACCEPTED_FOR_ENVIRONMENT_ID, EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID})
+ACCEPTANCE_CHECK_IDS = frozenset({BUILT_IN_A_TRACKED_RUN_ID, EXTERNAL_IMAGE_ALLOWED_ID})
 
 
 class ImageDeploy(StrictModel):
     """One deployment of a built image: the image, the build the server accepted, and what the pipeline reported."""
 
     activity: Literal["image_deploy"]
-    # The change digest (``canonical.change_digest``), which an approval binds to.
+    """Always ``image_deploy``, which tells this body apart from the bodies of the other activities."""
     digest: Digest
+    """The change digest: the digest of the change type, the unit, the environment and the image deployed, which an
+    approval binds to."""
     image: ImageRef
-    # Null when no server opened the run, or the server accepted no build of the image for the environment.
+    """The image being deployed: its repository, its digest and the tag the pipeline gave, if any."""
     build: AcceptedBuild | None
-    # The acceptance of an image whose build Iltero did not record, which the server served: null when no server
-    # opened the run, or it served none, which it never does beside a build.
+    """The build of the image the server accepted for the environment, as it served it; null in a local run, or when the
+    server accepted no build of the image for the environment."""
     accepted_external_image: AcceptedExternalImage | None
-    # The scanner groups and database age limit the environment holds the deploy's vulnerability checks to, as the
-    # record states them; a reader compares them with the run statement's settings. Set exactly when the server opened
-    # the run and accepted a build of the image or an external image, whether or not it names vulnerability scans
-    # (``check_cited_scans``).
+    """The server's acceptance of an image whose build Iltero did not record, as it served it; null in a local run, when
+    the server served none, and whenever the record names an accepted build."""
     vulnerability_scan_settings: VulnerabilityScanSettings | None
-    # Null until the post-deploy stage has reported.
+    """The scanner groups and database age limit the environment holds the deploy's vulnerability checks to, as the
+    record states them; a reader compares them with the run statement's settings. Set exactly in a tracked run whose
+    server accepted a build of the image or an external image, whether or not it names vulnerability scans."""
     deployment: ImageDeployment | None
-    # Null until the post-verify stage has read the workload.
+    """What the pipeline reports it deployed; set exactly when the post-deploy stage has reported, null before."""
     drift_check: ImageDriftCheck | None
+    """What reading the workload after the deployment found; set exactly when the post-verify stage has reported, null
+    before."""
 
     @model_validator(mode="after")
     def _build_of_the_image(self) -> ImageDeploy:
@@ -193,7 +200,7 @@ def _check_accepted_build_checks(car: CAR) -> None:
     error, only for a fault of the evaluator, since they always have the change; on a run the tool opened each is
     unknown for want of the server's reply."""
     opened_by_tool = not _opened_by_server(car)
-    for event in car.events:
+    for event in car.listed_events:
         assertion_id = event.assertion.id
         if assertion_id not in ACCEPTANCE_CHECK_IDS:
             continue
@@ -213,6 +220,7 @@ def _check_accepted_build_checks(car: CAR) -> None:
 
 def _check_record(car: CAR) -> None:
     deploy = _body(car)
+    check_image_stage(car, (Stage.PRE_DEPLOY,))
     if not _opened_by_server(car) and (deploy.build is not None or deploy.accepted_external_image is not None):
         raise ValueError(
             "a run the tool opened names no build and no accepted external image: only the server accepts one for the "
@@ -239,7 +247,7 @@ def _change_digest_problems(car: CAR) -> list[tuple[str, str]]:
 
 
 def running_image_status(image_digest: str, platform_digests: list[str] | None, check: ImageDriftCheck) -> str:
-    """The status ``RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE`` must give, given the deployed image's digest and the accepted
+    """The status ``RUNNING_IMAGE_MATCHES`` must give, given the deployed image's digest and the accepted
     build's or accepted external image's platform digests (None without either).
 
     Fail when the rollout had not finished, the live pods read are not the ones it calls for, the template compares
@@ -278,20 +286,18 @@ def _expected_statuses(car: CAR) -> dict[str, str]:
     expected: dict[str, str] = {}
     if _opened_by_server(car):
         accepted = deploy.accepted_external_image is not None
-        expected[BUILD_ACCEPTED_FOR_ENVIRONMENT_ID] = (
+        expected[BUILT_IN_A_TRACKED_RUN_ID] = (
             "not_applicable" if accepted else "pass" if deploy.build is not None else "fail"
         )
-        expected[EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID] = "pass" if accepted else "not_applicable"
+        expected[EXTERNAL_IMAGE_ALLOWED_ID] = "pass" if accepted else "not_applicable"
     if deploy.deployment is not None:
         deployed = (deploy.deployment.repository, deploy.deployment.digest)
-        expected[REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID] = (
+        expected[DEPLOYED_IMAGE_MATCHES_ID] = (
             "pass" if deployed == (deploy.image.repository, deploy.image.digest) else "fail"
         )
     if deploy.drift_check is not None:
         platforms = platform_digests_of(deploy)
-        expected[RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID] = running_image_status(
-            deploy.image.digest, platforms, deploy.drift_check
-        )
+        expected[RUNNING_IMAGE_MATCHES_ID] = running_image_status(deploy.image.digest, platforms, deploy.drift_check)
     return expected
 
 
@@ -309,8 +315,10 @@ def _served_exception_coverage(
     return findings_failures_covered(car, _body(car), stage, exceptions, files)
 
 
-def _scanner_reports_results(car: CAR, files: KeptFiles) -> Mapping[tuple[VerificationState, str], str | None]:
-    return deploy_scanner_reports_results(car, _body(car), files)
+def _scanner_reports_results(
+    car: CAR, problems: list[tuple[str, str]]
+) -> Mapping[tuple[VerificationState, str], str | None]:
+    return deploy_scanner_reports_results(car, _body(car), problems)
 
 
 def _stated_scan_settings(car: CAR, stage: Stage) -> StatedScanSettings | None:
@@ -364,13 +372,14 @@ IMAGE_DEPLOY = Activity(
     project_exception_results=no_project_exception_results,
     served_exception_scope_kind="vulnerability_findings",
     server_reference_times=MappingProxyType({Stage.PRE_DEPLOY: "reply_issued_at"}),
+    inputs_the_pipeline_vouches_for=lambda stages: pipelines_word_in_words(IMAGE_DEPLOY_ACTIVITY, stages),
     upload_tokens_name_a_unit=False,
-    carried_out_matches_checked=(REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID, Stage.POST_DEPLOY),
+    carried_out_matches_checked=(DEPLOYED_IMAGE_MATCHES_ID, Stage.POST_DEPLOY),
     always_evaluated=MappingProxyType(
         {
             Stage.PRE_DEPLOY: ACCEPTANCE_CHECK_IDS,
-            Stage.POST_DEPLOY: frozenset({REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID}),
-            Stage.POST_VERIFY: frozenset({RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID}),
+            Stage.POST_DEPLOY: frozenset({DEPLOYED_IMAGE_MATCHES_ID}),
+            Stage.POST_VERIFY: frozenset({RUNNING_IMAGE_MATCHES_ID}),
         }
     ),
     expected_statuses=_expected_statuses,

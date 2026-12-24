@@ -1,0 +1,927 @@
+{
+  "rule": "iltero.plan_address_digest.v1",
+  "message": "the RFC 8785 canonical JSON of an object with the keys rule, tool and address, keyed as the other keyed digests are: HMAC-SHA-256 under the run's digest key, written hmac-sha256:<hex>",
+  "maximum_addresses": 100000,
+  "maximum_address_length": 2048,
+  "single_address": {
+    "tool": "terraform",
+    "address": "module.app.aws_s3_bucket.logs[\"a\"]",
+    "canonical_message": "{\"address\":\"module.app.aws_s3_bucket.logs[\\\"a\\\"]\",\"rule\":\"iltero.plan_address_digest.v1\",\"tool\":\"terraform\"}",
+    "keyed_digest": "hmac-sha256:e8f86734466f726f0cd9db3181470a6191ae46cb959274a5cd3930d415a480e0"
+  },
+  "cases": [
+    {
+      "name": "changes_moves_import_forget",
+      "description": "A plan of no change, create, delete, replace, import, forget and moves, also into a module and to another instance key: resource_changes names each address and each previous address (Terraform 1.14.0).",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "terraform_data.forgotten",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "forgotten",
+            "change": {
+              "actions": [
+                "forget"
+              ]
+            }
+          },
+          {
+            "address": "terraform_data.gone",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "gone",
+            "change": {
+              "actions": [
+                "delete"
+              ]
+            }
+          },
+          {
+            "address": "terraform_data.imported",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "imported",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          },
+          {
+            "address": "terraform_data.kept",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "kept",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          },
+          {
+            "address": "terraform_data.many[1]",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "many",
+            "change": {
+              "actions": [
+                "delete"
+              ]
+            }
+          },
+          {
+            "address": "terraform_data.many[\"x\"]",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "many",
+            "previous_address": "terraform_data.many[0]",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          },
+          {
+            "address": "terraform_data.new_name",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "new_name",
+            "previous_address": "terraform_data.old_name",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          },
+          {
+            "address": "terraform_data.replaced",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "replaced",
+            "change": {
+              "actions": [
+                "delete",
+                "create"
+              ]
+            }
+          },
+          {
+            "address": "module.m.terraform_data.inside",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "inside",
+            "previous_address": "terraform_data.moved_out",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          }
+        ]
+      },
+      "addresses": [
+        "module.m.terraform_data.inside",
+        "terraform_data.forgotten",
+        "terraform_data.gone",
+        "terraform_data.imported",
+        "terraform_data.kept",
+        "terraform_data.many[\"x\"]",
+        "terraform_data.many[0]",
+        "terraform_data.many[1]",
+        "terraform_data.moved_out",
+        "terraform_data.new_name",
+        "terraform_data.old_name",
+        "terraform_data.replaced"
+      ],
+      "keyed_digests": [
+        "hmac-sha256:0b059485810436ecf9bb5064a4cf1465dca8f5aad7f8480519b1f1bceb89060c",
+        "hmac-sha256:0effee31e772c60d446089cf1ad36fbf7b6300c78a2e0c4ffe51ab49d641e58c",
+        "hmac-sha256:57497697c04b84e8af4be3e8219445963aac72ecbe57f4be273e7d2768a6eee7",
+        "hmac-sha256:6b72e43846bc0e4ed77d99c1210e23bedad2df96c56bf5a78c95e7aa0e8b0470",
+        "hmac-sha256:6faa57325425dd970d2c5b82d6ab8dbc271b0614c634ad38a265e64929c94dfb",
+        "hmac-sha256:93a806a54d4f701585ad6fabe29109e1ec07666bb194f1d4de2353a6d2adc393",
+        "hmac-sha256:9f9d2fcd3bf8245f50835e0fd545521969636cb04fa6b8de73573d7ebb42d3f9",
+        "hmac-sha256:a04df7c9d399d01ba4ec3cf4b9016349115eba12bc6a11c78e774999d3b9f289",
+        "hmac-sha256:b7e97c48e7751018764979c323434fb8acd24685475464c49df9b34dd7fe46a8",
+        "hmac-sha256:d40fb6eea20600f0487ef31c5df32815f91114990e480d4d5513ab2fb66e85d8",
+        "hmac-sha256:edba6ff97b5caec95464c5d435b14beb600fe9e855575cf70c2cd02ad0701bdc",
+        "hmac-sha256:ff1971e0817842be9a47b59d57b55dc77127f34d1f294dae1f90e74080c92f4d"
+      ]
+    },
+    {
+      "name": "lost_resources_full",
+      "description": "A plan that refreshed first: resources deleted outside the tool are named in resource_drift, one of them in resource_changes too and one only there (Terraform 1.14.0).",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "local_file.kept",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "kept",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          },
+          {
+            "address": "local_file.lost_still_configured",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "lost_still_configured",
+            "change": {
+              "actions": [
+                "create"
+              ]
+            }
+          },
+          {
+            "address": "local_file.new",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "new",
+            "change": {
+              "actions": [
+                "create"
+              ]
+            }
+          },
+          {
+            "address": "local_file.renamed",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "renamed",
+            "previous_address": "local_file.lost_and_renamed",
+            "change": {
+              "actions": [
+                "create"
+              ]
+            }
+          }
+        ],
+        "resource_drift": [
+          {
+            "address": "local_file.lost_and_removed",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "lost_and_removed",
+            "change": {
+              "actions": [
+                "delete"
+              ]
+            }
+          },
+          {
+            "address": "local_file.lost_still_configured",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "lost_still_configured",
+            "change": {
+              "actions": [
+                "delete"
+              ]
+            }
+          },
+          {
+            "address": "local_file.renamed",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "renamed",
+            "previous_address": "local_file.lost_and_renamed",
+            "change": {
+              "actions": [
+                "delete"
+              ]
+            }
+          }
+        ]
+      },
+      "addresses": [
+        "local_file.kept",
+        "local_file.lost_and_removed",
+        "local_file.lost_and_renamed",
+        "local_file.lost_still_configured",
+        "local_file.new",
+        "local_file.renamed"
+      ],
+      "keyed_digests": [
+        "hmac-sha256:1b3c14591f4ba1978d858425b5c896f9de057a410769fcfd87584475696ea961",
+        "hmac-sha256:2c683bee36e2888dc5add0fbc27cfe016f1ed523a1a1eacb7fcb5ec9d2ac5070",
+        "hmac-sha256:34e3ce2ad184a173b97847e9984ae835470df375e2ee2b91ed687e51cf42c9da",
+        "hmac-sha256:50a4606fe95051eccce4cc6e430bef095ff726329e602e2b2ac3914e2d5cd25d",
+        "hmac-sha256:534b021da74446c81c9a274a3823f7a4160c932d048dc6ceac5625b15c130703",
+        "hmac-sha256:b95e780f6a97f79d8c56ff9c4d4c35107a365ee80d121cb4fbbe596259c428a2"
+      ]
+    },
+    {
+      "name": "lost_resources_without_refresh",
+      "description": "The same configuration planned without a refresh: no resource_drift, the lost resources appear in resource_changes (Terraform 1.14.0).",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "local_file.kept",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "kept",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          },
+          {
+            "address": "local_file.lost_and_removed",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "lost_and_removed",
+            "change": {
+              "actions": [
+                "delete"
+              ]
+            }
+          },
+          {
+            "address": "local_file.lost_still_configured",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "lost_still_configured",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          },
+          {
+            "address": "local_file.new",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "new",
+            "change": {
+              "actions": [
+                "create"
+              ]
+            }
+          },
+          {
+            "address": "local_file.renamed",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "renamed",
+            "previous_address": "local_file.lost_and_renamed",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          }
+        ]
+      },
+      "addresses": [
+        "local_file.kept",
+        "local_file.lost_and_removed",
+        "local_file.lost_and_renamed",
+        "local_file.lost_still_configured",
+        "local_file.new",
+        "local_file.renamed"
+      ],
+      "keyed_digests": [
+        "hmac-sha256:1b3c14591f4ba1978d858425b5c896f9de057a410769fcfd87584475696ea961",
+        "hmac-sha256:2c683bee36e2888dc5add0fbc27cfe016f1ed523a1a1eacb7fcb5ec9d2ac5070",
+        "hmac-sha256:34e3ce2ad184a173b97847e9984ae835470df375e2ee2b91ed687e51cf42c9da",
+        "hmac-sha256:50a4606fe95051eccce4cc6e430bef095ff726329e602e2b2ac3914e2d5cd25d",
+        "hmac-sha256:534b021da74446c81c9a274a3823f7a4160c932d048dc6ceac5625b15c130703",
+        "hmac-sha256:b95e780f6a97f79d8c56ff9c4d4c35107a365ee80d121cb4fbbe596259c428a2"
+      ]
+    },
+    {
+      "name": "refresh_only",
+      "description": "A refresh-only plan: no resource_changes, only what changed outside the tool is named, in resource_drift (Terraform 1.14.0).",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_drift": [
+          {
+            "address": "local_file.lost_and_removed",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "lost_and_removed",
+            "change": {
+              "actions": [
+                "delete"
+              ]
+            }
+          },
+          {
+            "address": "local_file.lost_still_configured",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "lost_still_configured",
+            "change": {
+              "actions": [
+                "delete"
+              ]
+            }
+          },
+          {
+            "address": "local_file.renamed",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "renamed",
+            "previous_address": "local_file.lost_and_renamed",
+            "change": {
+              "actions": [
+                "delete"
+              ]
+            }
+          }
+        ]
+      },
+      "addresses": [
+        "local_file.lost_and_removed",
+        "local_file.lost_and_renamed",
+        "local_file.lost_still_configured",
+        "local_file.renamed"
+      ],
+      "keyed_digests": [
+        "hmac-sha256:1b3c14591f4ba1978d858425b5c896f9de057a410769fcfd87584475696ea961",
+        "hmac-sha256:2c683bee36e2888dc5add0fbc27cfe016f1ed523a1a1eacb7fcb5ec9d2ac5070",
+        "hmac-sha256:34e3ce2ad184a173b97847e9984ae835470df375e2ee2b91ed687e51cf42c9da",
+        "hmac-sha256:b95e780f6a97f79d8c56ff9c4d4c35107a365ee80d121cb4fbbe596259c428a2"
+      ]
+    },
+    {
+      "name": "target_only",
+      "description": "A plan made with -target for one of two resources names only that resource (Terraform 1.14.0).",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "terraform_data.a",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "a",
+            "change": {
+              "actions": [
+                "create"
+              ]
+            }
+          }
+        ]
+      },
+      "addresses": [
+        "terraform_data.a"
+      ],
+      "keyed_digests": [
+        "hmac-sha256:7cf788be1b9102efd290356f7189191327d10a90d4da69946f96982a7df8100a"
+      ]
+    },
+    {
+      "name": "deposed_object",
+      "description": "A plan with a deposed object, left over by a partly failed replacement, names its address twice in resource_changes, once for the current object and once for the deposed one (Terraform 1.14.0).",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "terraform_data.a",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "a",
+            "change": {
+              "actions": [
+                "update"
+              ]
+            }
+          },
+          {
+            "address": "terraform_data.a",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "a",
+            "deposed": "00000001",
+            "change": {
+              "actions": [
+                "delete"
+              ]
+            }
+          }
+        ]
+      },
+      "addresses": [
+        "terraform_data.a"
+      ],
+      "keyed_digests": [
+        "hmac-sha256:7cf788be1b9102efd290356f7189191327d10a90d4da69946f96982a7df8100a"
+      ]
+    },
+    {
+      "name": "odd_keys",
+      "description": "Instance keys with a quote, a closing bracket and non-ASCII letters, and a module key with a quote, are named exactly as Terraform spells them (Terraform 1.14.0).",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "terraform_data.a",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "a",
+            "change": {
+              "actions": [
+                "create"
+              ]
+            }
+          },
+          {
+            "address": "terraform_data.m[\"a\\\"b\"]",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "m",
+            "index": "a\"b",
+            "change": {
+              "actions": [
+                "create"
+              ]
+            }
+          },
+          {
+            "address": "terraform_data.m[\"x]y\"]",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "m",
+            "index": "x]y",
+            "change": {
+              "actions": [
+                "create"
+              ]
+            }
+          },
+          {
+            "address": "terraform_data.m[\"é ü\"]",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "m",
+            "index": "é ü",
+            "change": {
+              "actions": [
+                "create"
+              ]
+            }
+          },
+          {
+            "address": "module.mm[\"k\\\"1\"].terraform_data.z",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "z",
+            "module_address": "module.mm[\"k\\\"1\"]",
+            "change": {
+              "actions": [
+                "create"
+              ]
+            }
+          }
+        ]
+      },
+      "addresses": [
+        "module.mm[\"k\\\"1\"].terraform_data.z",
+        "terraform_data.a",
+        "terraform_data.m[\"a\\\"b\"]",
+        "terraform_data.m[\"x]y\"]",
+        "terraform_data.m[\"é ü\"]"
+      ],
+      "keyed_digests": [
+        "hmac-sha256:3d0324de3de4cec83fb5b5b08207c4d81cfb19cc574abca02274dbdf4239813b",
+        "hmac-sha256:44825c4b5434dbc6f143483f3fd3759d80d11e0676756c7a0be0a59ad87e965f",
+        "hmac-sha256:7cf788be1b9102efd290356f7189191327d10a90d4da69946f96982a7df8100a",
+        "hmac-sha256:beaff36923f505fd50a3a1989aa04cfdd8b14ffa14ed0dde23776cea7f5a9e2b",
+        "hmac-sha256:e8b3cfbcc674f6391c6748fae989cd2a0608934203363821f18ca5ba1a5f3a86"
+      ]
+    },
+    {
+      "name": "data_sources_left_out",
+      "description": "A data source in resource_changes and in resource_drift is not a managed resource and is not named.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "terraform_data.a",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "x",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          },
+          {
+            "address": "data.terraform_remote_state.shared",
+            "mode": "data",
+            "type": "terraform_remote_state",
+            "name": "x",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          }
+        ],
+        "resource_drift": [
+          {
+            "address": "data.terraform_remote_state.old",
+            "mode": "data",
+            "type": "terraform_remote_state",
+            "name": "x",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          }
+        ]
+      },
+      "addresses": [
+        "terraform_data.a"
+      ],
+      "keyed_digests": [
+        "hmac-sha256:7cf788be1b9102efd290356f7189191327d10a90d4da69946f96982a7df8100a"
+      ]
+    },
+    {
+      "name": "deferred_changes_left_out",
+      "description": "A change the plan defers to a later apply is not named, nor is its previous address. Made by hand from the documented plan format.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "terraform_data.a",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "x",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          }
+        ],
+        "deferred_changes": [
+          {
+            "reason": "resource_config_unknown",
+            "resource_change": {
+              "address": "terraform_data.later",
+              "mode": "managed",
+              "type": "terraform_data",
+              "name": "x",
+              "change": {
+                "actions": [
+                  "no-op"
+                ]
+              },
+              "previous_address": "terraform_data.before"
+            }
+          }
+        ]
+      },
+      "addresses": [
+        "terraform_data.a"
+      ],
+      "keyed_digests": [
+        "hmac-sha256:7cf788be1b9102efd290356f7189191327d10a90d4da69946f96982a7df8100a"
+      ]
+    },
+    {
+      "name": "absent_sections_are_empty",
+      "description": "A plan with neither resource_changes nor resource_drift names no address.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2"
+      },
+      "addresses": [],
+      "keyed_digests": []
+    },
+    {
+      "name": "refused_changes_not_a_list",
+      "description": "resource_changes that is not a list.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": {}
+      },
+      "refused": "the plan's resource_changes is not a list"
+    },
+    {
+      "name": "refused_drift_not_a_list",
+      "description": "resource_drift that is not a list.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_drift": "none"
+      },
+      "refused": "the plan's resource_drift is not a list"
+    },
+    {
+      "name": "refused_entry_not_an_object",
+      "description": "An entry that is not an object.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          "terraform_data.a"
+        ]
+      },
+      "refused": "an entry of the plan's resource_changes is not an object"
+    },
+    {
+      "name": "refused_mode_missing",
+      "description": "An entry with no mode.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "terraform_data.a"
+          }
+        ]
+      },
+      "refused": "an entry of the plan's resource_changes has no mode as text"
+    },
+    {
+      "name": "refused_mode_not_text",
+      "description": "An entry whose mode is not text.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "terraform_data.a",
+            "mode": 1
+          }
+        ]
+      },
+      "refused": "an entry of the plan's resource_changes has no mode as text"
+    },
+    {
+      "name": "refused_mode_unknown",
+      "description": "An entry whose mode is neither managed nor data.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "terraform_data.a",
+            "mode": "ephemeral"
+          }
+        ]
+      },
+      "refused": "an entry of the plan's resource_changes has a mode that is neither managed nor data"
+    },
+    {
+      "name": "refused_address_missing",
+      "description": "A managed entry with no address.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_drift": [
+          {
+            "mode": "managed"
+          }
+        ]
+      },
+      "refused": "an entry of the plan's resource_drift has an address that is not text"
+    },
+    {
+      "name": "refused_address_not_text",
+      "description": "A managed entry whose address is not text.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": [
+              "terraform_data.a"
+            ],
+            "mode": "managed"
+          }
+        ]
+      },
+      "refused": "an entry of the plan's resource_changes has an address that is not text"
+    },
+    {
+      "name": "refused_previous_address_not_text",
+      "description": "An entry whose previous_address is present and not text.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "terraform_data.a",
+            "mode": "managed",
+            "previous_address": null
+          }
+        ]
+      },
+      "refused": "an entry of the plan's resource_changes has a previous address that is not text"
+    },
+    {
+      "name": "refused_plan_not_an_object",
+      "description": "A plan that is not an object.",
+      "tool": "terraform",
+      "plan": [],
+      "refused": "a plan is a JSON object"
+    },
+    {
+      "name": "refused_format_version_missing",
+      "description": "A plan with no format_version.",
+      "tool": "terraform",
+      "plan": {
+        "resource_changes": [
+          {
+            "address": "terraform_data.a",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "x",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "the plan's format version is not text starting with 1."
+    },
+    {
+      "name": "refused_format_version_of_another_major",
+      "description": "A plan whose format_version starts with 2.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "2.0",
+        "resource_changes": [
+          {
+            "address": "terraform_data.a",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "x",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "the plan's format version is not text starting with 1."
+    },
+    {
+      "name": "refused_format_version_not_text",
+      "description": "A plan whose format_version is not text.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": 1.2,
+        "resource_changes": []
+      },
+      "refused": "the plan's format version is not text starting with 1."
+    },
+    {
+      "name": "refused_address_empty",
+      "description": "A managed entry whose address is empty.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "x",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "an entry of the plan's resource_changes has an address that is not text"
+    },
+    {
+      "name": "refused_previous_address_empty",
+      "description": "An entry whose previous_address is empty.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "terraform_data.a",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "x",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            },
+            "previous_address": ""
+          }
+        ]
+      },
+      "refused": "an entry of the plan's resource_changes has a previous address that is not text"
+    },
+    {
+      "name": "refused_address_too_long",
+      "description": "A managed entry whose address is longer than 2048 characters.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "terraform_data.a[kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk]",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "x",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            }
+          }
+        ]
+      },
+      "refused": "an entry of the plan's resource_changes has an address longer than 2048 characters"
+    },
+    {
+      "name": "refused_previous_address_too_long",
+      "description": "An entry whose previous_address is longer than 2048 characters.",
+      "tool": "terraform",
+      "plan": {
+        "format_version": "1.2",
+        "resource_changes": [
+          {
+            "address": "terraform_data.a",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "x",
+            "change": {
+              "actions": [
+                "no-op"
+              ]
+            },
+            "previous_address": "terraform_data.a[kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk]"
+          }
+        ]
+      },
+      "refused": "an entry of the plan's resource_changes has a previous address longer than 2048 characters"
+    }
+  ]
+}

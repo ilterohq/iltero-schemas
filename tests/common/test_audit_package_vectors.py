@@ -12,6 +12,7 @@ from iltero_schemas.audit_package import (
     AUDIT_PACKAGE_DOES_NOT_HOLD,
     STATEMENT_FILE_NAME,
     AuditPackageError,
+    digest_named_by_other_record_file,
     read_audit_package_statement,
     read_envelope,
     record_path,
@@ -43,12 +44,17 @@ def _statement(name: str) -> AuditPackageStatement:
     return read_audit_package_statement(read_envelope((FOLDER / "statements" / f"{name}.json").read_bytes()).payload)
 
 
-def test_the_sample_package_holds_one_tracked_run_and_two_placeholder_files_of_the_server() -> None:
+def test_the_sample_package_holds_one_tracked_run_with_its_other_records_and_two_placeholder_files_of_the_server() -> (
+    None
+):
     names = sorted(path.relative_to(FILES).as_posix() for path in FILES.rglob("*") if path.is_file())
+    others = [name for name in names if name.startswith(f"runs/{RUN_ID}/other-records/root/")]
+    assert len(others) == 3 and all(digest_named_by_other_record_file(name.rsplit("/", 1)[1]) for name in others)
     assert names == sorted(
         [
             run_statement_path(RUN_ID),
             record_path(RUN_ID, "root"),
+            *others,
             "server-file-1.json",
             "server-file-2.bin",
         ]
@@ -156,7 +162,9 @@ def test_the_first_key_is_active_in_the_trust_set_the_other_statements_verify_un
 
 
 @pytest.mark.parametrize(
-    "case", json.loads((VECTORS / "audit_packages_invalid" / "cases.json").read_text()), ids=lambda c: c["name"]
+    "case",
+    json.loads((VECTORS / "audit_packages_invalid" / "cases.json").read_text(encoding="utf-8")),
+    ids=lambda c: c["name"],
 )
 def test_each_invalid_statement_is_refused_with_its_message(case: dict[str, Any]) -> None:
     with pytest.raises(ValidationError) as refused:
@@ -165,10 +173,14 @@ def test_each_invalid_statement_is_refused_with_its_message(case: dict[str, Any]
 
 
 def test_every_model_rule_but_the_file_count_has_an_invalid_statement() -> None:
-    messages = {case["message"] for case in json.loads((VECTORS / "audit_packages_invalid" / "cases.json").read_text())}
+    messages = {
+        case["message"]
+        for case in json.loads((VECTORS / "audit_packages_invalid" / "cases.json").read_text(encoding="utf-8"))
+    }
     assert {
         "an audit package's period ends after it starts",
         "an audit package is issued after its period ends",
+        "an audit package's period touches at most 120 calendar months",
         "an audit package lists each file once, sorted by path",
         "a listed path is a relative path of plain names, with no '..' and no leading '/'",
         "a listed path holds a name Windows reserves for a device, or a part that ends in a dot",

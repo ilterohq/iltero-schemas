@@ -1,21 +1,40 @@
 """The rules a run statement's settings follow that depend on the run's activity, checked with the statement
 (``run_statement.RunClosePredicate``): what they name of vulnerability databases, of exceptions approved by the run's
-starter and of the checks that stop the pipeline in advisory mode."""
+starter and of the checks that stop the pipeline in advisory mode, and the setting for a run whose kept file storage is
+not attested or has no storage connected: where it may come from, what the server's default is, and that a setting that
+refuses such a run belongs only to a run whose storage is attested."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 from iltero_schemas.change_types.common.registry import ACTIVITIES
+from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.change_type import ActivityName
 from iltero_schemas.models.common.fields import nanoseconds_between
-from iltero_schemas.models.common.setting_sources import BUILD_POLICY_SOURCE, ENVIRONMENT_POLICY_SOURCE
+from iltero_schemas.models.common.kept_file_storage import ATTESTED, RUN_OPENED, RUN_REFUSED, KeptFileStorage
+from iltero_schemas.models.common.setting_sources import (
+    BUILD_POLICY_SOURCE,
+    ENVIRONMENT_POLICY_SOURCE,
+    SERVER_DEFAULT_SOURCE,
+)
+from iltero_schemas.profiles import reads_part
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from iltero_schemas.models.common.run_statement import RunSettings
+    from iltero_schemas.models.common.run_settings import RunSettings
     from iltero_schemas.models.image.external_images import AcceptedExternalImage
+
+__all__ = [
+    "check_accepted_external_images",
+    "check_change_author_approval_setting",
+    "check_checks_enforced_in_advisory_mode",
+    "check_exception_approver_setting",
+    "check_kept_file_storage",
+    "check_scanned_image_setting",
+    "check_vulnerability_database_settings",
+]
 
 
 def check_vulnerability_database_settings(
@@ -54,6 +73,42 @@ def check_vulnerability_database_settings(
         )
 
 
+def check_kept_file_storage(
+    environment: str | None, production: bool | None, opened_at: str, settings: RunSettings, storage: KeptFileStorage
+) -> None:
+    """Raise ``ValueError`` unless the setting for a run whose kept file storage is not attested or has no storage
+    connected (``RunSettings.when_kept_file_storage_is_not_attested``) follows these rules. It came from the server's
+    default, from the build policy for a run in no environment, or from the policy of the environment a run in
+    ``environment`` (None for none) is held to. The server's default refuses a run in production
+    (``production``, None when the run is in no environment) and lets any other run open with its kept files not
+    proven. A setting that refuses a run is held by a run whose ``storage`` is attested: a run it refused never opened.
+    The server's latest check of the ``storage`` was made no later than the time the run opened (``opened_at``)."""
+    setting = settings.when_kept_file_storage_is_not_attested
+    if storage.latest_check_at is not None and nanoseconds_between(storage.latest_check_at, opened_at) < 0:
+        raise ValueError("the server's latest check of a run's kept file storage was made no later than the run opened")
+    if setting.source == (BUILD_POLICY_SOURCE if environment else ENVIRONMENT_POLICY_SOURCE):
+        raise ValueError(
+            "the setting for a run whose kept file storage is not attested or has no storage connected is set by the "
+            "server's default, by the build policy for a run of no environment, or by the environment's policy"
+        )
+    if setting.source == SERVER_DEFAULT_SOURCE:
+        if production and setting.value != RUN_REFUSED:
+            raise ValueError(
+                "the server's default refuses a run in production whose kept file storage is not attested or has no "
+                "storage connected"
+            )
+        if not production and setting.value != RUN_OPENED:
+            raise ValueError(
+                "the server's default lets a run that is not in production open when its kept file storage is not "
+                "attested or has no storage connected"
+            )
+    if setting.value == RUN_REFUSED and storage.state != ATTESTED:
+        raise ValueError(
+            "the settings of a run statement refuse a run whose kept file storage is not attested or has no storage "
+            "connected, so the kept file storage of a run that opened is attested"
+        )
+
+
 def check_exception_approver_setting(activity: ActivityName, settings: RunSettings) -> None:
     """Raise ``ValueError`` unless ``settings`` name what to do with an exception approved by the run's starter exactly
     when a run of ``activity`` applies served exceptions (``Activity.stage_that_applies_served_exceptions``)."""
@@ -68,6 +123,23 @@ def check_exception_approver_setting(activity: ActivityName, settings: RunSettin
         raise ValueError(
             f"the settings of a run statement of an {activity} run say nothing of exceptions approved by the run's "
             "starter: the run applies no served exception"
+        )
+
+
+def check_change_author_approval_setting(activity: ActivityName, settings: RunSettings) -> None:
+    """Raise ``ValueError`` unless ``settings`` name what to do with an approval by an author of the change exactly when
+    the pre-deploy stage of a run of ``activity`` reads approvals."""
+    approves = reads_part(activity, Stage.PRE_DEPLOY, "approvals")
+    named = settings.change_author_approvals is not None
+    if approves and not named:
+        raise ValueError(
+            f"the settings of a run statement of an {activity} run say whether an approval by an author of the change "
+            "counts: the run's pre-deploy stage reads approvals"
+        )
+    if named and not approves:
+        raise ValueError(
+            f"the settings of a run statement of an {activity} run say nothing of approvals by an author of the "
+            "change: the run has no pre-deploy approval"
         )
 
 

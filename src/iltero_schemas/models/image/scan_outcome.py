@@ -7,8 +7,8 @@ it found cannot be trusted to be complete or current ("cannot decide"). Rows 20 
 row; the first that matches gives the member's read. Grype's **package list** is the CycloneDX file (a standard list of
 a program's packages) of the same run, which a stage keeps as its package counts document (``package_counts``).
 
-1. Either scanner: no report: ``platform_image_not_scanned``; or a report was given that the reader refused:
-   ``scanner_report_refused``. Both "not read".
+1. Either scanner: no report, or one larger than a stage may send: ``platform_image_not_scanned``; or a report was
+   given that the reader refused: ``scanner_report_refused``. Both "not read".
 2. Either: the report is about another image (``report_matches_platform``), or Grype's package list is of another
    image than the platform image: ``scan_names_another_image``; its findings do not count.
 3. Trivy: no manifest was kept to match the report to the image: ``scanned_image_not_confirmed``; its findings do not
@@ -112,6 +112,19 @@ from iltero_schemas.models.image.vulnerability_markers import (
     VULNERABILITY_DATABASE_BUILD_TIME_AFTER_REPORT_TIME,
 )
 from iltero_schemas.scanners.image.grype_settings import holds_an_ignore_rule_of_its_own, runs_with_the_cli_settings
+
+__all__ = [
+    "END_OF_LIFE_ALERTS_SECTION",
+    "END_OF_LIFE_ALERTS_SETTING",
+    "END_OF_LIFE_PROVIDER",
+    "JAVA_PACKAGE_URL_TYPE",
+    "ScanOutcome",
+    "TRIVY_JAVA_RESULT_TYPES",
+    "TRIVY_NO_FAMILY",
+    "ToolScan",
+    "found_java_packages",
+    "scan_outcome",
+]
 
 # The types of Trivy's results of Java packages, and the package URL type a package list gives Java packages.
 TRIVY_JAVA_RESULT_TYPES = frozenset({"gradle", "jar", "pom", "sbt"})

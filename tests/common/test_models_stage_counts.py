@@ -37,7 +37,7 @@ def _coverage(gaps: list[dict[str, Any]]) -> Coverage:
 
 
 def test_an_evaluator_that_did_not_decide_beside_a_decided_verdict_is_counted_by_evaluator_and_reason() -> None:
-    events = CAR.model_validate(SCANNED).events
+    events = CAR.model_validate(SCANNED).listed_events
     assert evaluator_did_not_decide_counts(events, scanner_requirements=NONE) == {
         ("trivy", "no_result_of_the_mapped_checks"): 2
     }
@@ -56,7 +56,7 @@ def test_an_evaluator_that_did_not_decide_is_not_counted_where_no_evaluator_deci
         event["evaluation"].update(
             status="not_evaluated", status_reason=("tool_reports_only_failures" if scanner else "evaluator_unavailable")
         )
-    events = CAR.model_validate(record, context={"skip_integrity_checks": True}).events
+    events = CAR.model_validate(record, context={"skip_integrity_checks": True}).listed_events
     assert evaluator_did_not_decide_counts(events, scanner_requirements=NONE) == {}
 
 
@@ -69,7 +69,7 @@ def test_a_stage_that_leaves_out_an_evaluator_that_did_not_decide_does_not_hold(
 
 
 def test_a_stage_lists_each_evaluator_and_reason_that_did_not_decide_once() -> None:
-    with pytest.raises(ValidationError, match="lists each evaluator and reason that did not decide once"):
+    with pytest.raises(ValidationError, match="a stage lists each gap once"):
         _coverage([{**GAP, "count": 1}, {**GAP, "count": 1}])
 
 
@@ -81,7 +81,7 @@ def test_a_gap_names_a_reason_an_evaluation_is_not_evaluated_or_in_error() -> No
 def test_an_evaluator_error_outweighed_by_another_verdict_gives_the_stage_evidence_gaps_and_keeps_the_verdict() -> None:
     listed_only = stage_outcome(_coverage([{**GAP, "count": 2}]))
     outweighed = stage_outcome(
-        _coverage([{**GAP, "count": 2}, {**GAP, "engine": "opa", "reason": "evaluator_crash", "count": 1}])
+        _coverage([{**GAP, "engine": "opa", "reason": "evaluator_crash", "count": 1}, {**GAP, "count": 2}])
     )
     assert listed_only.evidence_status.value == "whole"
     assert outweighed.evidence_status.value == "has_gaps"
@@ -114,7 +114,7 @@ def test_an_evaluator_that_did_not_decide_beside_a_verdict_without_a_decision_of
         evaluator = event["provenance"]["evaluator"]
         if event["assertion"]["id"] == opa["assertion"]["id"] and evaluator and evaluator["engine"] == "checkov":
             event["evaluation"].update(status="not_evaluated", status_reason="scanner_version_not_allowed")
-    events = CAR.model_validate(record, context={"skip_integrity_checks": True}).events
+    events = CAR.model_validate(record, context={"skip_integrity_checks": True}).listed_events
     counts = evaluator_did_not_decide_counts(events, scanner_requirements=NONE)
     assert counts[("checkov", "scanner_version_not_allowed")] == 1
     assert ("opa", "evaluator_crash") not in counts
@@ -125,7 +125,7 @@ ALL_ZERO = {"pass": 0, "fail": 0, "unknown": 0, "not_applicable": 0, "not_evalua
 
 def test_each_evaluator_is_counted_by_its_own_statuses_before_they_combine() -> None:
     """OPA, Checkov and Trivy each keep their own results, adding up to the events, not to the combined verdicts."""
-    events = CAR.model_validate(SCANNED).events
+    events = CAR.model_validate(SCANNED).listed_events
     counts = evaluator_status_counts(events)
     assert counts == {
         "checkov": {**ALL_ZERO, "pass": 2, "fail": 1},

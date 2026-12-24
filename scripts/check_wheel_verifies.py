@@ -21,6 +21,7 @@ sys.path.append(str(Path(__file__).resolve().parent))
 from wheel_check_support import NOTES, NotReproducedError  # noqa: E402
 from wheel_checks_kept import (  # noqa: E402
     check_kept_assertion_applicability,
+    check_kept_attestations,
     check_kept_build_metadata,
     check_kept_bundles,
     check_kept_files,
@@ -33,6 +34,7 @@ from wheel_checks_kept import (  # noqa: E402
     check_scanner_evidence,
     check_served_exceptions_kept,
 )
+from wheel_checks_numbered_files import check_runtime_evaluation_files, check_runtime_resolution_files  # noqa: E402
 from wheel_checks_readers import (  # noqa: E402
     check_apply_job_timing,
     check_assertion_applicability,
@@ -41,8 +43,9 @@ from wheel_checks_readers import (  # noqa: E402
     check_external_scans,
     check_identity_resolution,
     check_policy_results,
-    check_runtime_cut_short_order,
+    check_scan_documents_invalid,
     check_scanner_verdicts,
+    check_sent_document_splits,
     check_sent_documents,
     check_subject_keys,
 )
@@ -65,11 +68,15 @@ from wheel_checks_signed import (  # noqa: E402
     check_audit_package_populations,
     check_audit_package_reissues,
     check_audit_package_runs,
+    check_audit_package_tables,
     check_audit_packages,
+    check_csv_files,
     check_run_lists,
     check_run_statement_reissues,
     check_run_statements,
+    check_unsigned_audit_packages,
 )
+from wheel_checks_unit_records import check_evaluation_inputs, check_unit_records  # noqa: E402
 
 import iltero_schemas  # noqa: E402
 from iltero_schemas.vectors.paths import VECTORS  # noqa: E402
@@ -99,7 +106,12 @@ CHECKS: tuple[tuple[tuple[str, ...], Callable[[], None]], ...] = (
     (("kept_plans",), check_kept_plans),
     (("replan_recounts",), check_replan_recounts),
     (("kept_sent_documents",), check_kept_sent_documents),
+    (("scan_documents_invalid",), check_scan_documents_invalid),
+    (("sent_document_splits",), check_sent_document_splits),
     (("kept_build_metadata",), check_kept_build_metadata),
+    (("evaluation_inputs",), check_evaluation_inputs),
+    (("unit_records",), check_unit_records),
+    (("kept_attestations",), check_kept_attestations),
     (("kept_files",), check_kept_files),
     (("served_exceptions_kept",), check_served_exceptions_kept),
     (("scanner_evidence",), check_scanner_evidence),
@@ -118,9 +130,15 @@ CHECKS: tuple[tuple[tuple[str, ...], Callable[[], None]], ...] = (
     (("run_lists_valid", "run_lists_invalid", "run_list_reissues", "run_list_chains"), check_run_lists),
     (("audit_packages", "audit_packages_valid", "audit_packages_invalid"), check_audit_packages),
     (("audit_package_archives",), check_audit_package_archives),
+    (("unsigned_audit_package_archives", "unsigned_audit_package_statements"), check_unsigned_audit_packages),
     (("audit_package_reissues",), check_audit_package_reissues),
-    (("audit_package_runs", "audit_package_with_cited_files"), check_audit_package_runs),
+    (
+        ("audit_package_runs", "audit_package_with_cited_files", "audit_packages_with_given_files"),
+        check_audit_package_runs,
+    ),
     (("audit_packages_with_run_lists",), check_audit_package_populations),
+    (("audit_package_population_tables", "audit_package_period_reports"), check_audit_package_tables),
+    (("csv_files",), check_csv_files),
     (("admission",), check_admission),
     (
         ("opa_output", "evaluation_fields", "policy_result_differences", "input_event_ties", "served_input_parts"),
@@ -135,7 +153,11 @@ CHECKS: tuple[tuple[tuple[str, ...], Callable[[], None]], ...] = (
     (("assertion_origins",), check_assertion_origins),
     (("assertion_applicability",), check_assertion_applicability),
     (("scanner_verdicts",), check_scanner_verdicts),
-    (("runtime_cut_short_order",), check_runtime_cut_short_order),
+    (
+        ("runtime_evaluation_files", "runtime_evaluation_files_invalid", "numbered_files"),
+        check_runtime_evaluation_files,
+    ),
+    (("runtime_resolution_files", "runtime_resolution_files_invalid"), check_runtime_resolution_files),
 )
 # Folders no case of its own reproduces, each with the checked folder whose cases read it.
 READ_THROUGH: dict[str, str] = {

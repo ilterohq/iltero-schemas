@@ -11,7 +11,7 @@ from run_statement_vector_builders import Case, differs, refused, sets
 
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.models.common.assertion import Stage
-from iltero_schemas.vectors.vector_run_statements import case_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
 
 # An external image scan, whose record lists three starters its activity does not evaluate.
 EXTERNAL_IMAGE_SCAN = "image/tracked_run_external_scan.json"
@@ -75,6 +75,6 @@ def outside_the_activity_cases(signed: Callable[..., dict[str, Any]]) -> list[Ca
         differing("statement_not_listing_an_assertion_the_record_lists_as_outside_the_activity", outside[1:]),
         differing(
             "statement_listing_an_assertion_the_record_does_not_list_as_outside_the_activity",
-            [{**outside[0], "id": UNLISTED}, *outside[1:]],
+            sorted([{**outside[0], "id": UNLISTED}, *outside[1:]], key=lambda each: each["id"]),
         ),
     ]

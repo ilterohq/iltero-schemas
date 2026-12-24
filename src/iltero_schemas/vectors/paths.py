@@ -11,6 +11,8 @@ from __future__ import annotations
 from importlib import resources
 from importlib.resources.abc import Traversable
 
+__all__ = ["HAND_MADE_RECORDS", "VECTORS"]
+
 VECTORS: Traversable = resources.files("iltero_schemas.vectors")
 
 # The record vectors made by hand, by their path under ``records/``; the Iltero CLI writes every other one, as its

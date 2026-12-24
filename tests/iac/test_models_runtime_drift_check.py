@@ -25,7 +25,7 @@ from iltero_schemas.models.iac.runtime_drift_check import (
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_reports import vector_report
-from iltero_schemas.verifier.record_results import record_results
+from tests.common.scanner_reports import record_results_of
 from tests.conftest import VECTORS
 from tests.server_runs import verify_es256
 
@@ -182,7 +182,7 @@ def test_no_drift_check_is_not_assessed_no_drift_check_supplied() -> None:
 
 def _record_results(document: dict[str, Any], name: str) -> dict[str, PropertyResult]:
     files = reader_kept_files(document, kept_files_of(name))
-    return record_results(CAR.model_validate(document), files, finished=False)
+    return record_results_of(CAR.model_validate(document), files, finished=False)
 
 
 def test_a_drift_problem_fails_check_after_deployment_and_leaves_scanner_reports() -> None:
@@ -240,20 +240,42 @@ def test_a_drift_check_whose_applied_identities_document_the_files_do_not_give_d
     }
 
 
+def test_a_drift_check_whose_unit_document_is_not_as_long_as_the_register_says_is_refused_for_its_length() -> None:
+    car, body, files = _car(DRIFT)
+    entry = next(each for each in body.applied_identities if each.unit == car.unit)
+    held = files.identities[entry.digest]
+    longer = dataclasses.replace(files, identities={**files.identities, entry.digest: held + b" "})
+    assert runtime_drift_check_problems(car, body, longer) == [
+        (
+            "change.drift_check",
+            "the unit's applied identities document is not as long as the evidence register says: "
+            f"it holds {len(held) + 1} bytes, the register gives {len(held)}",
+        )
+    ]
+
+
 def test_a_drift_check_of_a_record_resolved_against_other_documents_than_the_statement_fails_the_check_after() -> None:
     case = "iac/statement_of_a_runtime_check_with_a_drift_check_whose_applied_identities_are_not_the_records"
-    found = vector_report("iac", {"record": {"run_statement_case": case}}, verify_es256).properties
+    found = vector_report(
+        "iac", {"every_accepted_record_required": False, "record": {"run_statement_case": case}}, verify_es256
+    ).properties
     assert (found.check_after_deployment.state, found.check_after_deployment.reason) == (
         "failed",
         "another_applied_identities",
     )
     without = "iac/statement_of_a_runtime_check_whose_applied_identities_are_not_the_records"
-    other = vector_report("iac", {"record": {"run_statement_case": without}}, verify_es256).properties
+    other = vector_report(
+        "iac", {"every_accepted_record_required": False, "record": {"run_statement_case": without}}, verify_es256
+    ).properties
     assert (other.check_after_deployment.state, other.check_after_deployment.reason) == NO_DRIFT_CHECK_SUPPLIED
 
 
 def test_a_drift_check_a_run_statement_holds_for_stays_the_pipelines_claim_at_policy_enforced() -> None:
-    source = {"record": {"vector": f"{DRIFT}.json"}, "run_statement": {"vector": f"{DRIFT}.json"}}
+    source = {
+        "every_accepted_record_required": False,
+        "record": {"vector": f"{DRIFT}.json"},
+        "run_statement": {"vector": f"{DRIFT}.json"},
+    }
     report = vector_report("iac", source, verify_es256)
     assert report.trust_level.level == "policy_enforced"
     found = report.properties.check_after_deployment

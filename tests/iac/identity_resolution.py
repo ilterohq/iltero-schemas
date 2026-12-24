@@ -65,6 +65,7 @@ def applied_documents(applied: list[dict[str, Any]]) -> list[AppliedDocument]:
             bound_by_run=case["bound_by_run"],
             bound_at=case["bound_at"],
             withheld_addresses=sorted(case["withheld_addresses"]),
+            later_apply_without_a_document=None,
         )
         found.append(AppliedDocument(entry, ResourceIdentities.model_validate(document)))
     return found

@@ -44,7 +44,7 @@
     ]
   },
   {
-    "name": "plans_of_a_run_the_tool_opened_that_kept_the_plan_it_evaluated_and_the_plan_it_applied",
+    "name": "plans_of_a_run_the_tool_opened_that_kept_the_plan_it_checked_and_the_plan_it_applied",
     "vector": "iac/local_run_scanned_then_another_plan_applied.json",
     "plans": {
       "set": {}
@@ -52,12 +52,12 @@
     "problems": []
   },
   {
-    "name": "plans_of_a_run_the_tool_opened_given_only_the_plan_it_evaluated_when_it_applied_another",
+    "name": "plans_of_a_run_the_tool_opened_given_only_the_plan_it_checked_when_it_applied_another",
     "vector": "iac/local_run_scanned_then_another_plan_applied.json",
     "plans": {
       "set": {},
       "only": [
-        "sha256:f5f26f89d90bf515331191c979d01c84206b4ddb44f4d2d218977be3d7073054"
+        "sha256:0f756834d21a064f64165934e89161791cbce80053c277ae26c065caac424ff2"
       ]
     },
     "problems": [

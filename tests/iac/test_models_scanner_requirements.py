@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.models.common.assertion import TechnicalAssertion
 from iltero_schemas.models.common.scanners import ScannerRequirement
 from iltero_schemas.models.iac.scanner_requirements import MAPS_NOTHING, scanner_requirement_problems
 from iltero_schemas.scanner_check_mappings.iac.shipped import SHIPPED_MAPPING
-from tests.conftest import STARTER_ASSERTIONS
 
 ASSERTIONS = [
     TechnicalAssertion.model_validate(load_document(path.read_text(encoding="utf-8")))
-    for path in sorted(STARTER_ASSERTIONS.glob("*.yaml"))
+    for path in SHIPPED_DOCUMENTS.values()
 ]
 
 
@@ -33,8 +33,8 @@ def test_a_group_of_only_a_tool_that_reports_only_failures_cannot_be_met_where_s
             "they fail",
         )
         for assertion in (
-            "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS",
-            "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES",
+            "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS",
+            "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION",
             "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
         )
     ]

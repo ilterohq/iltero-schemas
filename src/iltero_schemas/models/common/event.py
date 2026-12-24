@@ -13,17 +13,13 @@ it and are refused if present.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
-from types import MappingProxyType
-from typing import Annotated, Final, Literal
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, Field, model_validator
 
 from iltero_schemas.assertions.built_in import BUILT_INS, SHIPPED_ASSERTIONS
 from iltero_schemas.assertions.paths import (
     NOT_DECIDED_BY_SCANNERS,
-    RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-    REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID,
 )
 from iltero_schemas.compiler.limits import REASON_MAX_BYTES
 from iltero_schemas.models.common.assertion import Stage, TargetKind
@@ -32,6 +28,16 @@ from iltero_schemas.models.common.base import StageValue, StrictModel, TargetKin
 from iltero_schemas.models.common.change_type import CHECKED_CONTENT_KIND_OF, IAC_RUNTIME_CHECK_ACTIVITY, ActivityName
 from iltero_schemas.models.common.checked_content import CheckedContent
 from iltero_schemas.models.common.ci import CiSystem
+from iltero_schemas.models.common.event_reasons import (
+    DETAIL_MAX_LENGTH,
+    MAX_TIMEOUT_SECONDS,
+    NO_ENGINE,
+    NO_EVALUATOR_REASONS,
+    NO_SUBJECT_RULE,
+    POLICY_STATUSES,
+    REASONS_OF_ONE_CHECK,
+    STATUS_REASONS,
+)
 from iltero_schemas.models.common.fields import (
     MAX_SUBJECT_IDENTITIES,
     AssertionRef,
@@ -46,132 +52,42 @@ from iltero_schemas.models.common.fields import (
     check_server_bundle,
     plain_text,
 )
-from iltero_schemas.models.common.subjects import check_subject
+from iltero_schemas.models.common.subjects import check_identities_order, check_subject
 from iltero_schemas.models.iac.scanner_evaluator import (
     NO_RESULT_IN_THE_REPORT,
     NO_RESULT_OF_THE_MAPPED_CHECKS,
-    NO_SCANNER_REPORT,
     SCANNER_NOT_RUN,
     SCANNER_ONLY_REASONS,
     SCANNER_OUTCOMES,
-    SCANNER_REPORT_INCOMPLETE,
-    SCANNER_RESULT_UNRESOLVED,
-    SCANNER_VERSION_NOT_ALLOWED,
     SUPPRESSED_IN_SOURCE,
-    TOOL_REPORTS_ONLY_FAILURES,
     ScannerChecksRef,
     ScannerEvaluator,
 )
-from iltero_schemas.models.image.vulnerability_markers import NO_BUILD_ACCEPTED, VULNERABILITY_SCAN_REASONS
 from iltero_schemas.profiles import profile_for, reads_server_held_parts
 
-# Why the rendered-plan check is unknown when the apply job reported no plan rendered from its saved plan file: the
-# runner sets it from the apply job's details.
-RENDERED_PLAN_NOT_SENT: Final = "rendered_plan_not_sent"
-# Why the re-plan check is unknown when the apply job compared no re-plan: the runner sets it from the record.
-REPLAN_NOT_COMPARED: Final = "replan_not_compared"
-# The reasons only one check gives, by reason: the runner sets each from what the check reads.
-REASONS_OF_ONE_CHECK: Mapping[str, str] = MappingProxyType(
-    {
-        RENDERED_PLAN_NOT_SENT: RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-        REPLAN_NOT_COMPARED: REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID,
-    }
-)
-# Why a status is what it is; the runner sets it, a policy never does.
-STATUS_REASONS: dict[str, frozenset[str]] = {
-    "pass": frozenset(),
-    # A failure's reason is the policy's own ``reason``; the runner adds none.
-    "fail": frozenset(),
-    "unknown": frozenset(
-        {
-            "known_after_deploy",
-            "redacted",
-            "path_missing",
-            "not_a_list",
-            "unspecified",
-            "not_supplied_by_the_server",
-            "not_reported_by_tool",
-            "deployment_log_incomplete",
-            "state_not_read",
-            "kind_unmapped",
-            RENDERED_PLAN_NOT_SENT,
-            REPLAN_NOT_COMPARED,
-            SCANNER_RESULT_UNRESOLVED,
-            SCANNER_REPORT_INCOMPLETE,
-        }
-        # Why a vulnerability scan of a platform image, or one of its findings, cannot decide, and why a deploy has no
-        # scan to read.
-        | VULNERABILITY_SCAN_REASONS
-        | {NO_BUILD_ACCEPTED}
-    ),
-    "not_applicable": frozenset({"when_guard_excluded", "no_subject_in_scope"}),
-    "not_evaluated": frozenset(
-        {
-            SCANNER_NOT_RUN,
-            "credential_denied",
-            "resource_type_unsupported",
-            SCANNER_VERSION_NOT_ALLOWED,
-            "timeout",
-            "subject_unresolved",
-            "evaluator_unavailable",
-            "identity_unverified",
-            "stage_not_run",
-            SUPPRESSED_IN_SOURCE,
-            TOOL_REPORTS_ONLY_FAILURES,
-            NO_RESULT_OF_THE_MAPPED_CHECKS,
-            NO_RESULT_IN_THE_REPORT,
-            NO_SCANNER_REPORT,
-        }
-    ),
-    "error": frozenset(
-        {
-            "evaluator_crash",
-            "evaluator_timeout",
-            "evaluator_memory_limit",
-            "output_overflow",
-            "output_contract_violation",
-            "adapter_parse_failure",
-            "bundle_verification_failed",
-            "compile_failure",
-        }
-    ),
-}
-# The reasons an evaluation did not run, or ended in an error, that blame the evaluator, never the subject or the
-# server's reply.
-EVALUATOR_FAULT_REASONS: dict[str, frozenset[str]] = {
-    "not_evaluated": frozenset({"timeout", "evaluator_unavailable"}),
-    "error": frozenset(
-        {
-            "evaluator_crash",
-            "evaluator_timeout",
-            "evaluator_memory_limit",
-            "output_overflow",
-            "output_contract_violation",
-            "bundle_verification_failed",
-            "compile_failure",
-        }
-    ),
-}
-# Every status, worst first: an evaluation that did not run is worse than an error, an error worse than an
-# unknown result, and an unknown result worse than a failure.
-# ``not_applicable`` claims less than ``pass``, so it ranks as worse.
-STATUS_SEVERITY: tuple[Status, ...] = ("not_evaluated", "error", "unknown", "fail", "not_applicable", "pass")
-# Statuses a policy answer may carry; the others come only from the runner's own observation.
-POLICY_STATUSES = frozenset({"pass", "fail", "unknown", "not_applicable"})
-# The evaluations for which no evaluator ran, so none can be named: there was none to run, or nothing to run it on.
-NO_EVALUATOR_REASONS = frozenset(
-    {"evaluator_unavailable", "no_subject_in_scope", "subject_unresolved", NO_SCANNER_REPORT}
-)
-# The runner's own words about a status (what went wrong, in one sentence): the same cap as a policy's reason.
-DETAIL_MAX_LENGTH = REASON_MAX_BYTES
-# An hour is already far longer than any evaluation this CLI starts; a record may not ask for more.
-MAX_TIMEOUT_SECONDS = 3600.0
-NO_SUBJECT_RULE: Final = (
-    "a subject has no key and no identity exactly when no subject was in scope, or, at a runtime check's runtime "
-    "stage, when the subject could not be resolved"
-)
-# The engine an event names when no evaluator ran.
-NO_ENGINE = "none"
+__all__ = [
+    "AssuranceEvent",
+    "BUILT_IN_SOURCES",
+    "Bundle",
+    "Compiler",
+    "Detail",
+    "Evaluation",
+    "EvaluationLimits",
+    "Evaluator",
+    "EventSubject",
+    "Executor",
+    "ExecutorProvider",
+    "MemoryLimit",
+    "OpaEvaluator",
+    "PROJECT_ASSERTION_SOURCES",
+    "Provenance",
+    "Reason",
+    "Run",
+    "STARTER_SOURCE",
+    "ServedBy",
+]
+
+
 Detail = Annotated[str, Field(max_length=DETAIL_MAX_LENGTH), AfterValidator(plain_text)]
 
 
@@ -188,9 +104,14 @@ class EventSubject(StrictModel):
     """What the verdict is about; no key and no identity only when the assertion had no subject in scope."""
 
     kind: TargetKindValue
-    # The digest of its kind and its local identity (``models.common.subjects``).
+    """The kind of thing the verdict is about, such as ``resource``, ``change``, ``deployment`` or ``artifact``."""
     key: Digest | None
+    """The subject's key: the digest of its kind and its local identity, such as a resource's address in its unit, so
+    one subject has one key in every record. Null when the assertion had no subject in scope, or a runtime check could
+    not resolve the subject."""
     identities: Annotated[list[Identity], Field(max_length=MAX_SUBJECT_IDENTITIES)]
+    """Every identity known for the subject: its local identity and, at runtime, its cloud identity. Empty exactly
+    when the subject has no key."""
 
 
 class Evaluation(StrictModel):
@@ -198,12 +119,23 @@ class Evaluation(StrictModel):
     itself said."""
 
     activity: ActivityName
+    """The activity the evaluation belongs to: the kind of work, such as ``iac_change`` for a change made with an
+    infrastructure as code (IaC) tool."""
     stage: StageValue
+    """The stage of the activity the evaluation belongs to, such as ``plan``."""
     status: Status
+    """The result of the evaluation: ``pass``, ``fail``, ``unknown``, ``not_applicable``, ``not_evaluated`` or
+    ``error``."""
     status_reason: Identifier | None
+    """Why the evaluation has its status, as a reason code the runner sets, never the policy, such as
+    ``known_after_deploy``; null exactly for ``pass`` and ``fail``."""
     status_detail: Detail | None
+    """A sentence from the runner that adds detail to the status reason; null when there is none."""
     policy_reason: Reason | None
+    """The reason the policy gave for its result, as it wrote it; null when it gave none."""
     observations: BoundedObject | None
+    """What the policy reported it observed, as it wrote it, held to a depth and a size; null when it reported
+    none."""
 
     @model_validator(mode="after")
     def _reason_fits_status(self) -> Evaluation:
@@ -222,35 +154,55 @@ class Run(StrictModel):
     """The run this event belongs to, and the unit of the stack it was evaluated in."""
 
     id: Identifier
+    """The id of the run the event belongs to."""
     unit: UnitName
+    """The name of the unit of the stack the event was evaluated in."""
 
 
 class MemoryLimit(StrictModel):
     """The memory cap as applied: not every platform can enforce one, and the record says which."""
 
     bytes: Annotated[int, Field(ge=0)] | None
+    """The memory cap in bytes; null when no cap is named."""
     enforced: bool
+    """Whether the platform enforced the memory cap."""
     kind: Identifier
+    """How the memory cap was applied, such as ``rlimit_data``, the operating system's limit on a process's data
+    memory; ``none`` when the platform enforced no cap."""
 
 
 class EvaluationLimits(StrictModel):
     """The limits an evaluation ran under, as applied, so the same limits can be applied again."""
 
     timeout_seconds: Annotated[float, Field(gt=0, le=MAX_TIMEOUT_SECONDS)]
+    """The longest time, in seconds, the evaluation was allowed to run."""
     memory_limit: MemoryLimit
+    """The memory cap the evaluation ran under, as applied."""
     max_output_bytes: Annotated[int, Field(ge=0)]
+    """The most bytes one answer of the evaluator may take; a process given several inputs may print that much for
+    each, plus a fixed allowance."""
     evaluations_per_process: Annotated[int, Field(ge=1)]
+    """The most inputs one evaluator process is given: the inputs of one assertion are split into groups of this
+    size, one process for each group. At least 1."""
     capabilities_digest: Digest
+    """The digest of the capabilities file: the list of built-in functions the evaluator lets policies use."""
     platform: Identifier
+    """The operating system and processor of the runner the evaluation ran on, as the pinned Open Policy Agent (OPA)
+    release names them, such as ``linux-x86_64``."""
 
 
 class OpaEvaluator(StrictModel):
-    """The program this CLI ran to produce the verdict, and the limits it ran under, as applied."""
+    """The Open Policy Agent (OPA) program the Iltero CLI ran to produce the verdict, and the limits it ran under, as
+    applied."""
 
     engine: Literal["opa"]
+    """Always ``opa``, which tells the Open Policy Agent (OPA) evaluator apart from a scanner."""
     version: Identifier
+    """The version of the Open Policy Agent (OPA) program that ran."""
     digest: Digest
+    """The digest of the Open Policy Agent (OPA) program file that ran."""
     limits: EvaluationLimits
+    """The limits the evaluation ran under, as applied, so the same limits can be applied again."""
 
 
 Evaluator = Annotated[OpaEvaluator | ScannerEvaluator, Field(discriminator="engine")]
@@ -261,9 +213,14 @@ class Bundle(StrictModel):
     the descriptor's content digest and signing key."""
 
     kind: Literal["server", "local_bundle"]
+    """Who built the bundle: ``server`` for one the server built and signed, ``local_bundle`` for one built from the
+    project's own assertions."""
     tarball_digest: Digest
+    """The SHA-256 digest of the bytes of the bundle's tarball (archive)."""
     content_digest: Digest | None
+    """The content digest the served bundle's signed descriptor names; null for a local bundle."""
     key_id: Identifier | None
+    """The id of the key that signed the served bundle; null for a local bundle."""
 
     @model_validator(mode="after")
     def _a_server_bundle_names_its_content_and_key(self) -> Bundle:
@@ -275,10 +232,14 @@ class Compiler(StrictModel):
     """The compiler that produced the module: the contract package's version and installed digest."""
 
     version: Identifier
+    """The version of the assertion compiler that produced the policy module."""
     contract_version: Identifier
+    """The version of the contract package the compiler came from."""
     contract_digest: Digest | None
-    # An installed wheel always has a digest; a source checkout of the contract has none.
+    """The digest of the installed contract package; null for a source checkout of it, which has none."""
     install: Literal["wheel", "editable"]
+    """How the contract package was installed: ``wheel``, an installed wheel, which always has a digest;
+    ``editable``, a source checkout."""
 
     @model_validator(mode="after")
     def _a_wheel_has_a_digest(self) -> Compiler:
@@ -296,8 +257,12 @@ class Executor(StrictModel):
     """Who ran the evaluation: a person on a machine, or a pipeline workload."""
 
     type: Literal["human", "workload"]
+    """Who ran the evaluation: ``human``, a person on a machine; ``workload``, a pipeline workload."""
     provider: ExecutorProvider
+    """Where the evaluation ran: ``local``, on a person's machine; ``ci``, in a job of a CI system the tool could not
+    name; or the CI system's name, such as ``github_actions``."""
     ci_run_id: Identifier | None
+    """The id of the CI run the evaluation ran in; null when it did not run in one."""
 
 
 # Where a built-in assertion may come from: this package, or the server's bundle that ships it.
@@ -315,24 +280,40 @@ class Provenance(StrictModel):
     """Everything needed to reproduce the verdict and to say who produced it."""
 
     run: Run
+    """The run the event belongs to, and the unit it was evaluated in."""
     source_commit: Commit
+    """The git commit of the project's source the run checked."""
     checked_content: CheckedContent
+    """The content the evaluation checked: the plan of an infrastructure as code (IaC) change, the image a build
+    pushed, or the deployed resources a runtime check read."""
     input_digest: Digest | None
-    # Absent only for an evaluation no evaluator ran at all (see ``NO_EVALUATOR_REASONS``).
+    """The digest of the input the evaluator was given; null when no input was built, such as when the assertion had
+    no subject in scope."""
     evaluator: Evaluator | None
-    # The bundle belongs to the evaluator this CLI ran; a scanner has none.
+    """The evaluator that produced the verdict: the Open Policy Agent (OPA) evaluator or a scanner. Null only for an
+    evaluation no evaluator ran, such as one with no subject in scope or no evaluator available."""
     bundle: Bundle | None
-    # Present exactly when the evaluator is a scanner (see ``ScannerEvaluator``).
+    """The bundle of assertions the Open Policy Agent (OPA) evaluator loaded; null exactly when that evaluator did not
+    run, as for an evaluation a scanner decided or one no evaluator ran."""
     scanner_checks: ScannerChecksRef | None
-    # Where the assertion came from: the server's bundle, the project's own files (``local``, hand-written Rego as
-    # ``custom_rego``), or a starter assertion this package ships (``contract_starter``). The writer's claim.
+    """The scanner checks whose results were read for the evaluation; set exactly when a scanner's results decided
+    it, null otherwise."""
     assertion_source: Literal["server_bundle", "local", "custom_rego", "contract_starter"]
+    """Where the assertion came from, as the writer of the event says: ``server_bundle``, the server's bundle;
+    ``local``, the project's own assertion files; ``custom_rego``, a rule the project wrote by hand in Rego;
+    ``contract_starter``, a starter assertion the contract package ships."""
     assertion_source_digest: Digest
+    """The digest of the assertion's logic: the canonical JSON of its parsed conditions, which stays the same however
+    the YAML is laid out."""
     compiled_digest: Digest | None
+    """The digest of the policy module compiled from the assertion; null when no policy ran."""
     compiler: Compiler | None
+    """The assertion compiler that produced the policy module; null when no module was compiled."""
     executor: Executor
-    # Present exactly for an evaluation whose input may carry server-held parts (``profiles.reads_server_held_parts``).
+    """The person or pipeline workload that ran the evaluation, and where it ran."""
     served_by: ServedBy | None
+    """Who served the parts of the input only the server holds: ``server`` in a tracked run, ``none`` in a local
+    run. Set exactly for an evaluation whose input may carry such parts; null otherwise."""
 
     def ran_module_of(self, shipped: str) -> bool:
         """Whether the module run is the shipped one; none counts only where no policy ran."""
@@ -352,10 +333,16 @@ class AssuranceEvent(StrictModel):
     """One verdict as submitted."""
 
     assertion: AssertionRef
+    """The assertion the verdict is about: its id, its version and the digest of its document."""
     subject: EventSubject
+    """What the verdict is about."""
     evaluation: Evaluation
+    """The verdict, with its status and the reason for it."""
     provenance: Provenance
+    """Where the verdict came from: the run, the content checked, the evaluator, the bundle, the assertion's
+    source and who ran the evaluation, so the verdict can be reproduced."""
     observed_at: Timestamp
+    """The time the verdict was observed, by the clock of the machine the stage ran on."""
 
     @property
     def engine(self) -> str:
@@ -449,6 +436,7 @@ class AssuranceEvent(StrictModel):
         if subject.key is not None:
             stage, unit = self.evaluation.stage.value, self.provenance.run.unit
             check_subject(subject.kind, subject.key, subject.identities, stage, unit)
+            check_identities_order(subject.identities)
         if no_subject and self.provenance.input_digest is not None:
             raise ValueError("no input was built when no subject was in scope")
         if self.evaluation.status in POLICY_STATUSES and not no_subject and self.provenance.input_digest is None:

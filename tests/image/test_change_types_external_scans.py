@@ -28,7 +28,7 @@ from iltero_schemas.models.image.external_images import ExternalImageScanRun
 from iltero_schemas.models.image.served_databases import served_by_accepted_scans
 from iltero_schemas.models.image.vulnerability_findings_input import accepted_image_findings
 from iltero_schemas.scanners.common.pin import SCANNER_PIN
-from iltero_schemas.vectors.vector_run_statements import case_kept_files, case_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
 from tests.conftest import VECTORS
 
 SCANNED = "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json"
@@ -57,7 +57,7 @@ def _statuses(name: str) -> dict[str, tuple[str, str | None]]:
     car = case_record({"record": name})
     return {
         event.assertion.id.rsplit(".", 1)[1]: (event.evaluation.status, event.evaluation.status_reason)
-        for event in car.events
+        for event in car.events_if_listed
     }
 
 
@@ -69,13 +69,13 @@ def test_the_cited_scans_of_a_deploy_of_an_accepted_external_image_hold_and_thei
 
 def test_the_vulnerability_checks_of_a_deploy_read_the_findings_of_the_scan_its_acceptance_names() -> None:
     statuses = _statuses(SCANNED)
-    assert statuses["NO_CRITICAL_OR_HIGH"] == ("pass", None)
-    assert statuses["NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE"] == ("pass", None)
+    assert statuses["NO_CRITICAL_OR_HIGH_AT_DEPLOY"] == ("pass", None)
+    assert statuses["NO_FIXABLE_CRITICAL_OR_HIGH"] == ("pass", None)
 
 
 def test_a_deploy_of_an_accepted_external_image_that_names_no_scan_reads_each_platform_image_as_not_scanned() -> None:
     statuses = _statuses(UNSCANNED)
-    assert statuses["NO_CRITICAL_OR_HIGH"] == ("unknown", "platform_image_not_scanned")
+    assert statuses["NO_CRITICAL_OR_HIGH_AT_DEPLOY"] == ("unknown", "platform_image_not_scanned")
     car = case_record({"record": UNSCANNED})
     assert cited_scan_problems(car, _deploy(car), case_kept_files({"record": UNSCANNED})) == []
 
@@ -98,8 +98,8 @@ def test_the_age_of_a_database_is_measured_at_the_deploys_reference_time() -> No
     }
     assert reasons == set()
     statuses = _statuses(TOO_OLD)
-    assert statuses["NO_CRITICAL_OR_HIGH"] == ("unknown", "vulnerability_database_older_than_limit")
-    assert statuses["NO_CRITICAL_OR_HIGH_WITH_FIX_AVAILABLE"] == ("unknown", "vulnerability_database_older_than_limit")
+    assert statuses["NO_CRITICAL_OR_HIGH_AT_DEPLOY"] == ("unknown", "vulnerability_database_older_than_limit")
+    assert statuses["NO_FIXABLE_CRITICAL_OR_HIGH"] == ("unknown", "vulnerability_database_older_than_limit")
     assert cited_scan_problems(car, _deploy(car), case_kept_files({"record": TOO_OLD})) == []
 
 
@@ -182,10 +182,14 @@ def test_the_runs_of_a_cited_scan_are_compared_with_the_scanner_pin_under_the_pa
 
 def test_a_deploy_of_an_accepted_external_image_is_held_to_the_environments_scanner_groups() -> None:
     car = case_record({"record": SCANNED})
-    holding = deploy_scanner_reports_results(car, _deploy(car), case_kept_files({"record": SCANNED}))
+    kept = case_kept_files({"record": SCANNED})
+    holding = deploy_scanner_reports_results(car, _deploy(car), cited_scan_problems(car, _deploy(car), kept))
     assert ("claimed_by_record", "ran_by_iltero_cli") in holding
     unscanned = case_record({"record": UNSCANNED})
-    holding = deploy_scanner_reports_results(unscanned, _deploy(unscanned), case_kept_files({"record": UNSCANNED}))
+    kept = case_kept_files({"record": UNSCANNED})
+    holding = deploy_scanner_reports_results(
+        unscanned, _deploy(unscanned), cited_scan_problems(unscanned, _deploy(unscanned), kept)
+    )
     assert ("claimed_by_record", "ran_by_iltero_cli") not in holding
 
 

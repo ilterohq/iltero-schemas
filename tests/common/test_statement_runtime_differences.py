@@ -176,12 +176,14 @@ def test_a_second_drift_reading_301_seconds_after_the_run_ended_differs() -> Non
 
 def test_a_late_drift_reading_fails_check_after_deployment_not_scanner_reports() -> None:
     late = "iac/statement_of_a_runtime_check_that_ended_before_its_drift_check_was_read_again"
-    properties = vector_report("iac", {"record": {"run_statement_case": late}}, verify_es256).properties
+    properties = vector_report(
+        "iac", {"every_accepted_record_required": False, "record": {"run_statement_case": late}}, verify_es256
+    ).properties
     assert (properties.check_after_deployment.state, properties.check_after_deployment.reason) == (
         "failed",
         "drift_reading_made_after_the_run_ended",
     )
-    held = {"record": {"vector": DRIFT}, "run_statement": {"vector": DRIFT}}
+    held = {"every_accepted_record_required": False, "record": {"vector": DRIFT}, "run_statement": {"vector": DRIFT}}
     assert properties.scanner_reports == vector_report("iac", held, verify_es256).properties.scanner_reports
 
 

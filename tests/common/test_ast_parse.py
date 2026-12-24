@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+import yaml
 
 from iltero_schemas.ast import (
     AST_VERSION,
@@ -317,3 +318,52 @@ def test_selectors_are_sorted_into_the_ast() -> None:
         "kind": "change",
         "resources": [{"provider": "aws", "kinds": ["iam_policy", "kms_key"]}],
     }
+
+
+ADDRESS_RANGE = "includes_address_range_at_least_as_wide_as"
+
+
+def test_the_address_range_operator_takes_the_two_limits_in_plain_spelling() -> None:
+    ast = parse_document(_document({"path": "resource.after.x", ADDRESS_RANGE: ["0.0.0.0/7", "::/6"]}))
+    assert ast.assert_ == Predicate(
+        Path(("resource", "after", "x")),
+        Operator.INCLUDES_ADDRESS_RANGE_AT_LEAST_AS_WIDE_AS,
+        Literal(("0.0.0.0/7", "::/6")),
+    )
+    for limits in (["0.0.0.0/0", "::/0"], ["0.0.0.0/32", "::/64"]):
+        parse_document(_document({"path": "resource.x", ADDRESS_RANGE: limits}))
+    assert to_json(ast)["assert"] == {
+        "predicate": {"path": "resource.after.x", "op": ADDRESS_RANGE, "literal": ["0.0.0.0/7", "::/6"]}
+    }
+
+
+@pytest.mark.parametrize(
+    ("limits", "says"),
+    [
+        (["0.0.0.0/7"], "exactly two"),
+        (["0.0.0.0/7", "::/6", "::/7"], "exactly two"),
+        (["::/6", "0.0.0.0/7"], "IPv4 limit comes first"),
+        (["10.0.0.0/8", "::/6"], "only the number after the slash counts"),
+        (["0.0.0.0/7", "0::/6"], "only the number after the slash counts"),
+        (["0.0.0.0/7", "fc00::/6"], "only the number after the slash counts"),
+        (["0.0.0.0/33", "::/6"], "from 0 to 32"),
+        (["0.0.0.0/7", "::/65"], "from 0 to 64"),
+        (["0.0.0.0/07", "::/6"], "only the number after the slash counts"),
+        (["0.0.0.0/7\n", "::/6"], "only the number after the slash counts"),
+        ([7, "::/6"], "each limit is a text"),
+        (["0.0.0.0/7", None], "each limit is a text"),
+        ("0.0.0.0/7", "a list"),
+        (7, "a list"),
+        (None, "a list"),
+        ({"path": "plan.limits"}, "not a reference"),
+        ([], "exactly two"),
+    ],
+)
+def test_the_address_range_operator_refuses_any_other_operand_and_says_what_to_write(limits: Any, says: str) -> None:
+    with pytest.raises(AssertionSyntaxError) as raised:
+        parse_document(_document({"path": "resource.x", ADDRESS_RANGE: limits}))
+    (issue,) = raised.value.issues
+    assert issue.path == f"spec.assert.{ADDRESS_RANGE}"
+    assert says in issue.message
+    example = issue.message.partition("for example ")[2]
+    assert yaml.safe_load(example) == ["0.0.0.0/7", "::/6"], "the example can be pasted as it is"

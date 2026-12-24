@@ -59,28 +59,68 @@
           "address": "aws_db_instance.noncompliant",
           "expressions": {
             "allocated_storage": {
-              "constant_value": 20
+              "constant_value": {
+                "__redacted": true,
+                "reason": "configuration_value",
+                "present": true,
+                "type": "number"
+              }
             },
             "engine": {
-              "constant_value": "postgres"
+              "constant_value": {
+                "__redacted": true,
+                "reason": "configuration_value",
+                "present": true,
+                "type": "string"
+              }
             },
             "identifier": {
-              "constant_value": "noncompliant"
+              "constant_value": {
+                "__redacted": true,
+                "reason": "configuration_value",
+                "present": true,
+                "type": "string"
+              }
             },
             "instance_class": {
-              "constant_value": "db.t3.micro"
+              "constant_value": {
+                "__redacted": true,
+                "reason": "configuration_value",
+                "present": true,
+                "type": "string"
+              }
             },
             "manage_master_user_password": {
-              "constant_value": true
+              "constant_value": {
+                "__redacted": true,
+                "reason": "configuration_value",
+                "present": true,
+                "type": "boolean"
+              }
             },
             "publicly_accessible": {
-              "constant_value": true
+              "constant_value": {
+                "__redacted": true,
+                "reason": "configuration_value",
+                "present": true,
+                "type": "boolean"
+              }
             },
             "storage_encrypted": {
-              "constant_value": false
+              "constant_value": {
+                "__redacted": true,
+                "reason": "configuration_value",
+                "present": true,
+                "type": "boolean"
+              }
             },
             "username": {
-              "constant_value": "u"
+              "constant_value": {
+                "__redacted": true,
+                "reason": "configuration_value",
+                "present": true,
+                "type": "string"
+              }
             }
           },
           "mode": "managed",

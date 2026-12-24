@@ -54,7 +54,26 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.scanners import ScannerRequirements
     from iltero_schemas.models.common.served_exceptions import ExceptedFailure
 
-# Every status, the one that wins first.
+__all__ = [
+    "CANCELLED_BY_AN_UNMET_SCANNER_REQUIREMENT",
+    "COMBINING_ORDER",
+    "CombinedVerdict",
+    "DECIDED_BESIDE_AN_EXCEPTED_FAILURE",
+    "Evaluated",
+    "NO_DECISION_STATUSES",
+    "SCANNER_REQUIREMENT_GAP_REASONS",
+    "combined_verdict",
+    "evaluator_did_not_decide_counts",
+    "evaluator_did_not_decide_gaps",
+    "excepted_failure_count",
+    "no_decision_reason_counts",
+    "stage_scanner_requirements",
+    "stage_verdicts",
+    "unmet_scanner_requirement",
+]
+
+# Every status, in the order verdicts are combined: of the statuses the evaluators gave, the one earliest in this list
+# is the combined status.
 COMBINING_ORDER: tuple[Status, ...] = ("fail", "unknown", "pass", "not_applicable", "error", "not_evaluated")
 # The decisions a scanner requirement's gap cancels.
 CANCELLED_BY_AN_UNMET_SCANNER_REQUIREMENT: frozenset[Status] = frozenset({"pass", "not_applicable"})
@@ -145,16 +164,18 @@ def no_decision_reason_counts(
     """For each reason, how many of one stage's combined verdicts that are ``not_evaluated`` or ``error`` it gave:
     the reasons of the evaluations that reached that verdict, each counted once per verdict."""
     given = list(events)
+    by_key: dict[tuple[str, str | None], list[AssuranceEvent]] = {}
+    for event in given:
+        by_key.setdefault((event.assertion.id, event.subject.key), []).append(event)
     counts: Counter[str] = Counter()
-    for (assertion, subject), verdict in stage_verdicts(given, scanner_requirements=scanner_requirements).items():
+    for key, verdict in stage_verdicts(given, scanner_requirements=scanner_requirements).items():
         if verdict.status not in NO_DECISION_STATUSES:
             continue
         counts.update(
             {
                 event.evaluation.status_reason
-                for event in given
-                if (event.assertion.id, event.subject.key) == (assertion, subject)
-                and event.engine in verdict.decided_by
+                for event in by_key[key]
+                if event.engine in verdict.decided_by
                 and event.evaluation.status == verdict.status
                 and event.evaluation.status_reason is not None
             }

@@ -12,6 +12,11 @@ contract defines only the files under ``runs/`` (``iltero_schemas.audit_package.
 the server added, in a format this contract does not define; it is listed, so it is signed, and a reader checks only its
 digest and size.
 
+An unsigned audit package (``UnsignedAuditPackageStatement``) is the same list of files without a signature: its
+statement is plain canonical JSON kept as ``UNSIGNED_STATEMENT_FILE_NAME``, its predicate type is
+``https://iltero.com/statements/unsigned-audit-package/v1``, and its predicate has no ``replaces``. Neither kind lists
+either statement file.
+
 The statement is read strictly: every field is required, nothing else is accepted, and the list of files is bounded
 (``MAX_AUDIT_PACKAGE_FILES``, ``MAX_AUDIT_PACKAGE_UNPACKED_BYTES``). Its envelope, signature and verification are in
 ``iltero_schemas.audit_package``.
@@ -44,6 +49,31 @@ from iltero_schemas.models.common.fields import (
 from iltero_schemas.models.common.in_toto import StatementType, SubjectDigest
 from iltero_schemas.models.common.replacement import Replacement, ServerName
 
+__all__ = [
+    "AUDIT_PACKAGE_PREDICATE_TYPE",
+    "AuditPackageDescription",
+    "AuditPackagePredicate",
+    "AuditPackagePredicateType",
+    "AuditPackageReissueReason",
+    "AuditPackageReplacement",
+    "AuditPackageStatement",
+    "FileSize",
+    "ListedPath",
+    "MAX_AUDIT_PACKAGE_FILES",
+    "MAX_AUDIT_PACKAGE_PATH_BYTES",
+    "MAX_AUDIT_PACKAGE_PERIOD_MONTHS",
+    "MAX_AUDIT_PACKAGE_UNPACKED_BYTES",
+    "MIN_RUN_PATH_PARTS",
+    "PackageFile",
+    "RUN_LIST_PATH_PARTS",
+    "STATEMENT_FILE_NAME",
+    "UNSIGNED_AUDIT_PACKAGE_PREDICATE_TYPE",
+    "UNSIGNED_STATEMENT_FILE_NAME",
+    "UnsignedAuditPackagePredicate",
+    "UnsignedAuditPackagePredicateType",
+    "UnsignedAuditPackageStatement",
+]
+
 AuditPackagePredicateType = Literal["https://iltero.com/statements/audit-package/v1"]
 AUDIT_PACKAGE_PREDICATE_TYPE: Final[AuditPackagePredicateType] = "https://iltero.com/statements/audit-package/v1"
 # Why a server re-issued an audit package: the key that signed the statement it replaces was revoked, or the server
@@ -53,8 +83,22 @@ AuditPackageReplacement = Replacement[AuditPackageReissueReason]
 
 # The name an audit package's statement is kept under: the archive's first file, and the one file it does not list.
 STATEMENT_FILE_NAME: Final = "audit-package-statement.json"
+# The same for an unsigned audit package, whose statement is plain canonical JSON that no key signed.
+UNSIGNED_STATEMENT_FILE_NAME: Final = "unsigned-audit-package-statement.json"
+UnsignedAuditPackagePredicateType = Literal["https://iltero.com/statements/unsigned-audit-package/v1"]
+UNSIGNED_AUDIT_PACKAGE_PREDICATE_TYPE: Final[UnsignedAuditPackagePredicateType] = (
+    "https://iltero.com/statements/unsigned-audit-package/v1"
+)
+# The names of the two statement files, neither of which a signed package lists, the unsigned statement's name included.
+# An unsigned package lists only files under ``runs/`` and ``run-lists/``, which no statement file is.
+_STATEMENT_FILE_NAMES: Final = frozenset({STATEMENT_FILE_NAME, UNSIGNED_STATEMENT_FILE_NAME})
 # The most files a package lists, the most bytes they come to once unpacked, and the longest path of a listed file in
 # bytes: a full prefix, the "/" and a full name. A server refuses a package past the first two before it signs.
+# The file limit fits a period of about 10,000 runs of one unit with four stages each (a run statement, a timestamp
+# and one record for each stage: six files, and one more for each record a later upload replaced), and about 1,700
+# runs when the server also adds the files each record cites (an average of 28). At the sizes of the sample records
+# (about 41 kilobytes each) the byte limit is reached at about the same time, so one limit is not raised without the
+# other. A period with more runs is issued as several packages.
 MAX_AUDIT_PACKAGE_FILES: Final = 60_000
 MAX_AUDIT_PACKAGE_UNPACKED_BYTES: Final = 2 * 1024**3
 MAX_AUDIT_PACKAGE_PATH_BYTES: Final = USTAR_PREFIX_BYTES + 1 + USTAR_NAME_BYTES
@@ -101,6 +145,7 @@ class FileSize(StrictModel):
     """The annotations of a listed file: its size in bytes."""
 
     size: Annotated[int, Field(ge=0, le=MAX_AUDIT_PACKAGE_UNPACKED_BYTES)]
+    """The file's size in bytes, at most 2 GiB."""
 
 
 class PackageFile(StrictModel):
@@ -108,8 +153,12 @@ class PackageFile(StrictModel):
     its size in bytes."""
 
     name: ListedPath
+    """The file's path inside the archive: a relative path of plain names separated by /, such as runs/<run
+    id>/run-statement.json."""
     digest: SubjectDigest
+    """The sha256 digest of the file's bytes."""
     annotations: FileSize
+    """The extra facts listed about the file: its size in bytes."""
 
     @property
     def size(self) -> int:
@@ -122,41 +171,72 @@ class PackageFile(StrictModel):
         return f"sha256:{self.digest.sha256}"
 
 
-class AuditPackagePredicate(StrictModel):
-    """What the server states about the package: its id, the server that built it (by its host name, as its keys name
-    it), the organization it was built for, the period it covers, when the server issued it by its own clock, and the
-    statement it replaces (null for one that replaces none)."""
+# The most calendar months a package's period may touch. A package is asked for one period at a time and the longest
+# period asked for is a year, so ten years leaves room for any real request; the cap bounds the months a reader
+# compares with run lists for a statement it did not build.
+MAX_AUDIT_PACKAGE_PERIOD_MONTHS: Final = 120
+_MONTHS_IN_A_YEAR = 12
+
+
+def _calendar_month_number(timestamp: str) -> int:
+    return int(timestamp[:4]) * _MONTHS_IN_A_YEAR + int(timestamp[5:7])
+
+
+class AuditPackageDescription(StrictModel):
+    """What both kinds of audit package state about the package: its id, the server it names (by its host name), the
+    organization it was built for, the period it covers, and the issue time it states. A key signs these only in a
+    signed package; in an unsigned package they are the holder's word."""
 
     package_id: Uuid
+    """The id of the audit package."""
     server: ServerName
+    """The host name of the server the package names, as its keys name it. A key signs it only in a signed package."""
     organization_id: Uuid
+    """The id of the organization the package was built for."""
     period_start: Timestamp
+    """The start of the period the package covers."""
     period_end: Timestamp
+    """The end of the period the package covers, later than the period's start."""
     issued_at: Timestamp
-    replaces: AuditPackageReplacement | None
+    """The issue time the package states, no earlier than the period's end. A key signs it only in a signed package."""
 
     @model_validator(mode="after")
-    def _period_runs_forward(self) -> AuditPackagePredicate:
+    def _period_runs_forward(self) -> AuditPackageDescription:
         if nanoseconds_between(self.period_start, self.period_end) <= 0:
             raise ValueError("an audit package's period ends after it starts")
         if nanoseconds_between(self.period_end, self.issued_at) < 0:
             raise ValueError("an audit package is issued after its period ends")
+        months = _calendar_month_number(self.period_end) - _calendar_month_number(self.period_start) + 1
+        if months > MAX_AUDIT_PACKAGE_PERIOD_MONTHS:
+            raise ValueError(
+                f"an audit package's period touches at most {MAX_AUDIT_PACKAGE_PERIOD_MONTHS} calendar months"
+            )
         return self
 
 
-class AuditPackageStatement(StrictModel):
-    """The in-toto Statement a server signs for an audit package (see the module's description).
+class AuditPackagePredicate(AuditPackageDescription):
+    """What the server states about a signed package: the fields of ``AuditPackageDescription`` and the statement it
+    replaces (null for one that replaces none)."""
 
-    Its subjects are every file of the archive but the statement, each once, sorted by path.
-    """
+    replaces: AuditPackageReplacement | None
+    """The statement the package replaces, by its digest and signing key id, and why: ``signing_key_revoked`` or
+    ``rebuilt``; null for a package that replaces none."""
 
-    type: StatementType = Field(alias="_type")
+
+class UnsignedAuditPackagePredicate(AuditPackageDescription):
+    """What is stated about an unsigned package: the fields of ``AuditPackageDescription`` and nothing else. An unsigned
+    package is never re-issued: a new one is made."""
+
+
+class _PackageFiles(StrictModel):
+    """The in-toto Statement fields both kinds of audit package share: the files the archive holds."""
+
     subject: list[PackageFile]
-    predicate_type: AuditPackagePredicateType = Field(alias="predicateType")
-    predicate: AuditPackagePredicate
+    """The files of the archive other than the statement, each once, sorted by path; at most 60,000, coming to at most 2
+    GiB."""
 
     @model_validator(mode="after")
-    def _consistent(self) -> AuditPackageStatement:
+    def _consistent(self) -> _PackageFiles:
         if len(self.subject) > MAX_AUDIT_PACKAGE_FILES:
             raise ValueError(f"an audit package lists at most {MAX_AUDIT_PACKAGE_FILES} files")
         names = [file.name for file in self.subject]
@@ -170,6 +250,42 @@ class AuditPackageStatement(StrictModel):
         paths = frozenset(folded)
         if any(is_inside_another(name, paths) for name in folded):
             raise ValueError("a listed path is the folder of another listed path")
-        if STATEMENT_FILE_NAME in {name.split("/", 1)[0] for name in folded}:
+        return self
+
+
+class AuditPackageStatement(_PackageFiles):
+    """The in-toto Statement a server signs for an audit package.
+
+    Its subjects are every file of the archive but the statement, each once, sorted by path.
+    """
+
+    type: StatementType = Field(alias="_type")
+    """Always ``https://in-toto.io/Statement/v1``, the in-toto statement type of version 1."""
+    predicate_type: AuditPackagePredicateType = Field(alias="predicateType")
+    """Always ``https://iltero.com/statements/audit-package/v1``, which names the audit package statement; it is never
+    fetched."""
+    predicate: AuditPackagePredicate
+    """What the server states about the package: its id, the server, the organization, the period, the issue time and
+    the statement it replaces."""
+
+    @model_validator(mode="after")
+    def _lists_no_statement_file(self) -> AuditPackageStatement:
+        if _STATEMENT_FILE_NAMES & {file.name.split("/", 1)[0].casefold() for file in self.subject}:
             raise ValueError("an audit package does not list its own statement")
         return self
+
+
+class UnsignedAuditPackageStatement(_PackageFiles):
+    """The in-toto Statement of an unsigned audit package, kept as plain canonical JSON: no key signs it.
+
+    Its subjects are every file of the archive but the statement, each once, sorted by path, each under ``runs/`` or
+    ``run-lists/`` (``iltero_schemas.audit_package.unsigned`` checks that layout when it reads or builds one).
+    """
+
+    type: StatementType = Field(alias="_type")
+    """Always ``https://in-toto.io/Statement/v1``, the in-toto statement type of version 1."""
+    predicate_type: UnsignedAuditPackagePredicateType = Field(alias="predicateType")
+    """Always ``https://iltero.com/statements/unsigned-audit-package/v1``, which names the unsigned audit package
+    statement; it is never fetched."""
+    predicate: UnsignedAuditPackagePredicate
+    """What is stated about the package: its id, the server, the organization, the period and the issue time."""

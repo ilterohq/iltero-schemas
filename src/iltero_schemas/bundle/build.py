@@ -47,6 +47,22 @@ from iltero_schemas.models.common.bundle import API_VERSION, BUNDLE_KIND, KIND, 
 from iltero_schemas.opa.capabilities import CAPABILITIES_DIGEST
 from iltero_schemas.signing import signature as signature_form
 
+__all__ = [
+    "BundleError",
+    "MANIFEST",
+    "Member",
+    "REGO_VERSION",
+    "SIGNATURES",
+    "UnsignedBundle",
+    "descriptor",
+    "files_signing_input",
+    "member",
+    "signatures_file",
+    "signing_input",
+    "tarball",
+    "unsigned_bundle",
+]
+
 MANIFEST = ".manifest"
 SIGNATURES = ".signatures.json"
 # The policy language version the modules are written in.

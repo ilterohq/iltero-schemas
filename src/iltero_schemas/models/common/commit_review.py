@@ -79,6 +79,27 @@ from iltero_schemas.models.common.server_held_parts import Text
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.image.deploy import AcceptedBuild
 
+__all__ = [
+    "BuildCommitNotVerifiedCommit",
+    "CommitNotReviewed",
+    "CommitReview",
+    "CommitReviewOutcome",
+    "CommitsNotReviewed",
+    "CommitsReviewed",
+    "CountedSince",
+    "EarlierReading",
+    "HeadCommitBeforeReviewStartingPoint",
+    "MAX_COMMITS_CHECKED",
+    "MAX_COMMITS_NOT_REVIEWED",
+    "NoReviewStartingPoint",
+    "NotReviewedReason",
+    "ReviewStartingPoint",
+    "ReviewStartingPointNotInHistory",
+    "SourceCommitNotVerifiedCommit",
+    "TooManyCommits",
+    "check_commit_review",
+]
+
 # The most commits not reviewed one commit review lists; the server stops listing after this many.
 MAX_COMMITS_NOT_REVIEWED = 50
 # The most commits the server checks for one change; more is too many. This is contract data, so raising it is a
@@ -109,16 +130,23 @@ class ReviewStartingPoint(StrictModel):
     Iltero user who set it, by their Iltero user id in the organization."""
 
     commit: Commit
+    """The commit an administrator recorded as the review starting point; commits before it are not checked."""
     set_by: IlteroUser
+    """The Iltero user who set the starting point, by their Iltero user id in the organization."""
     set_at: Timestamp
+    """When the administrator set the review starting point."""
     reason: Text
+    """The reason the administrator gave for the review starting point."""
 
 
 class CommitNotReviewed(StrictModel):
     """A commit on the line that was not reviewed, and why."""
 
     commit: Commit
+    """A commit on the first-parent line the review checked that was not reviewed."""
     reason: NotReviewedReason
+    """Why the commit was not reviewed, such as ``no_pull_request``, it was pushed to the branch directly, or
+    ``no_qualifying_approval``, no approval of its pull request qualifies."""
 
 
 CommitReviewOutcome = Literal[
@@ -138,8 +166,11 @@ class EarlierReading(StrictModel):
     and when its outcome was decided."""
 
     host_reading_id: Uuid
+    """The id of the earlier ``reviewed`` reading of the git host."""
     host_reading_digest: Digest
+    """The digest of the earlier ``reviewed`` reading of the git host."""
     decided_at: Timestamp
+    """When the server decided the earlier reading's outcome, after the review starting point was set."""
 
 
 class CountedSince(StrictModel):
@@ -147,10 +178,14 @@ class CountedSince(StrictModel):
     reading, null for the starting point."""
 
     commit: Commit
+    """The commit the count of commits starts after, which is itself not counted: the review starting point, or the head
+    commit of an earlier ``reviewed`` reading."""
     earlier_reading: EarlierReading | None
+    """The earlier ``reviewed`` reading whose head commit the count starts after; null when the count starts after the
+    review starting point."""
 
 
-def check_counted_since(counted_since: CountedSince, start: ReviewStartingPoint, host_reading_id: str) -> None:
+def _check_counted_since(counted_since: CountedSince, start: ReviewStartingPoint, host_reading_id: str) -> None:
     """Raise ``ValueError`` unless a count starts after the review starting point, or after another, earlier reading
     of a commit that is not the starting point, decided after the starting point was set."""
     earlier = counted_since.earlier_reading
@@ -168,7 +203,7 @@ def check_counted_since(counted_since: CountedSince, start: ReviewStartingPoint,
         raise ValueError("commit_review counts since a reading decided after its review starting point was set")
 
 
-def check_commits_counted(outcome: str, commits_counted: int) -> None:
+def _check_commits_counted(outcome: str, commits_counted: int) -> None:
     """Raise ``ValueError`` unless an outcome that checked every commit counted at most ``MAX_COMMITS_CHECKED``, and
     ``too_many_commits`` more."""
     if outcome == "too_many_commits":
@@ -182,11 +217,21 @@ class _Reading(StrictModel):
     """What every outcome names: the reading it was decided from, when, the repository and the head commit."""
 
     host_reading_id: Uuid
+    """The id of the reading of the git host the outcome was decided from."""
     host_reading_digest: Digest
+    """The digest of the reading of the git host the outcome was decided from."""
     decided_at: Timestamp
+    """When the server decided the outcome."""
     repository: GitRepository
+    """The repository the server verified, never the one the input names: for an infrastructure change, from the CI
+    system's identity for the stage's job; for an image deploy, the accepted build's."""
     head_commit: Commit
+    """The commit the server verified, where the first-parent line of commits to check ends: for an infrastructure
+    change, the input's source commit unless the outcome is ``source_commit_not_verified_commit``; for an image deploy,
+    the accepted build's verified commit."""
     written_by: WrittenBy
+    """The accounts that wrote the commits the review counted, each with its role, sorted, each once; or the unknown
+    marker where the server did not judge every commit it counted."""
     # Whether the outcome judged every commit it counted, so it may list who wrote them.
     lists_writers: ClassVar[bool] = False
 
@@ -204,6 +249,7 @@ class _FromStartingPoint(_Reading):
     """An outcome decided from a review starting point, which was set no later than the outcome was decided."""
 
     review_starting_point: ReviewStartingPoint
+    """The review starting point the outcome was decided from, set no later than the outcome was decided."""
 
     @model_validator(mode="after")
     def _set_before_it_was_used(self) -> _FromStartingPoint:
@@ -216,11 +262,15 @@ class _Counted(_FromStartingPoint):
     """An outcome that counted the commits on the line since ``counted_since.commit``."""
 
     counted_since: CountedSince
+    """The commit the count of commits starts after: the review starting point, or the head commit of an earlier
+    ``reviewed`` reading."""
     commits_counted: Count
+    """The number of commits on the first-parent line after the commit counted from; zero exactly when the head commit
+    is that commit."""
 
     @model_validator(mode="after")
     def _counted_since_its_start(self) -> _Counted:
-        check_counted_since(self.counted_since, self.review_starting_point, self.host_reading_id)
+        _check_counted_since(self.counted_since, self.review_starting_point, self.host_reading_id)
         earlier = self.counted_since.earlier_reading
         if earlier is not None and parse_timestamp(earlier.decided_at) >= parse_timestamp(self.decided_at):
             raise ValueError("commit_review counts since a reading decided before its own outcome")
@@ -237,7 +287,7 @@ class _Checked(_Counted):
 
     @model_validator(mode="after")
     def _within_the_limit(self) -> _Checked:
-        check_commits_counted("reviewed", self.commits_counted)
+        _check_commits_counted("reviewed", self.commits_counted)
         return self
 
     @model_validator(mode="after")
@@ -248,9 +298,10 @@ class _Checked(_Counted):
 
 
 class CommitsReviewed(_Checked):
-    """Every commit on the line was reviewed."""
+    """Every commit on the line was reviewed; the line holds at most 100 commits, as many as the server checks."""
 
     outcome: Literal["reviewed"]
+    """Always ``reviewed``, the outcome when every commit the review checked was reviewed."""
 
     @model_validator(mode="after")
     def _no_writer_the_git_host_does_not_link_to_a_known_account(self) -> CommitsReviewed:
@@ -260,13 +311,16 @@ class CommitsReviewed(_Checked):
 
 
 class CommitsNotReviewed(_Checked):
-    """Some commits on the line were not reviewed: each listed once, sorted, the first found walking back from the
-    head commit, up to ``MAX_COMMITS_NOT_REVIEWED``; ``commits_not_reviewed_list_complete`` says whether that is all
-    of them."""
+    """Some commits on the line, which holds at most 100, were not reviewed: each listed once, sorted, the first found
+    walking back from the head commit, up to 50; ``commits_not_reviewed_list_complete`` says whether that is all of
+    them."""
 
     outcome: Literal["not_reviewed"]
+    """Always ``not_reviewed``, the outcome when some commits the review checked were not reviewed."""
     commits_not_reviewed: Annotated[list[CommitNotReviewed], Field(min_length=1, max_length=MAX_COMMITS_NOT_REVIEWED)]
+    """The commits not reviewed, each once, sorted: the first found walking back from the head commit, at most 50."""
     commits_not_reviewed_list_complete: bool
+    """Whether the list of commits not reviewed holds every one, rather than being cut at its maximum of 50."""
 
     @model_validator(mode="after")
     def _listed_once_in_order(self) -> CommitsNotReviewed:
@@ -296,13 +350,15 @@ class CommitsNotReviewed(_Checked):
 
 
 class TooManyCommits(_Counted):
-    """More commits on the line than the server checks; the count is at least this many."""
+    """More commits on the line than the server checks: the commits counted are more than 100."""
 
     outcome: Literal["too_many_commits"]
+    """Always ``too_many_commits``, the outcome when the line holds more than 100 commits, more than the server
+    checks."""
 
     @model_validator(mode="after")
     def _over_the_limit(self) -> TooManyCommits:
-        check_commits_counted(self.outcome, self.commits_counted)
+        _check_commits_counted(self.outcome, self.commits_counted)
         return self
 
 
@@ -310,6 +366,8 @@ class NoReviewStartingPoint(_Reading):
     """No administrator recorded a review starting point for the repository."""
 
     outcome: Literal["no_review_starting_point"]
+    """Always ``no_review_starting_point``, the outcome when no administrator recorded a review starting point for the
+    repository."""
 
 
 class ReviewStartingPointNotInHistory(_FromStartingPoint):
@@ -317,6 +375,8 @@ class ReviewStartingPointNotInHistory(_FromStartingPoint):
     nothing."""
 
     outcome: Literal["review_starting_point_not_in_history"]
+    """Always ``review_starting_point_not_in_history``, the outcome when the review starting point is not in the head
+    commit's history."""
 
     @model_validator(mode="after")
     def _not_the_head(self) -> ReviewStartingPointNotInHistory:
@@ -330,6 +390,8 @@ class HeadCommitBeforeReviewStartingPoint(_FromStartingPoint):
     counts nothing."""
 
     outcome: Literal["head_commit_before_review_starting_point"]
+    """Always ``head_commit_before_review_starting_point``, the outcome when the head commit is in the review starting
+    point's history, older than it."""
 
     @model_validator(mode="after")
     def _not_the_starting_point(self) -> HeadCommitBeforeReviewStartingPoint:
@@ -343,6 +405,8 @@ class SourceCommitNotVerifiedCommit(_Reading):
     the verified commit says nothing about the change; ``head_commit`` is the verified commit."""
 
     outcome: Literal["source_commit_not_verified_commit"]
+    """Always ``source_commit_not_verified_commit``, the outcome when the infrastructure change's source commit is not
+    the commit the server verified."""
 
 
 class BuildCommitNotVerifiedCommit(_Reading):
@@ -350,6 +414,8 @@ class BuildCommitNotVerifiedCommit(_Reading):
     of the verified commit says nothing about the image."""
 
     outcome: Literal["build_commit_not_verified_commit"]
+    """Always ``build_commit_not_verified_commit``, the outcome when the image's build names no commit, or another
+    commit than the one the server verified."""
 
 
 CommitReview = Annotated[

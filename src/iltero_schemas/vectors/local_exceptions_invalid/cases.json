@@ -3,7 +3,7 @@
     "name": "exception_covering_a_built_in",
     "vector": "scanner_evidence/iac/local_run_suppressed_with_exception/local-exceptions.yaml",
     "set": {
-      "/spec/exceptions/0/scope/assertion/id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN"
+      "/spec/exceptions/0/scope/assertion/id": "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES"
     },
     "remove": [],
     "message": "an exception never covers a built-in assertion: what it records is never waived"

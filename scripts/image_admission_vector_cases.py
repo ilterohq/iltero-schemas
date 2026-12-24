@@ -8,6 +8,7 @@ thing of it, and one fails two checks to show that the first decides.
 
 from __future__ import annotations
 
+import copy
 import json
 from collections.abc import Mapping
 from typing import Any
@@ -20,7 +21,8 @@ from run_statement_vector_builders import OTHER_DIGEST, Edit, Signer, ended_for,
 from iltero_schemas.admission import admit_image
 from iltero_schemas.canonical import canonical_bytes, digest, digest_of
 from iltero_schemas.models.common.car import CAR
-from iltero_schemas.models.common.run_statement import RunClosePredicate, StatementSubject
+from iltero_schemas.models.common.run_statement import RunClosePredicate
+from iltero_schemas.models.common.run_statement_subjects import StatementSubject
 from iltero_schemas.models.image.naming import OCI_INDEX_MEDIA_TYPE
 from iltero_schemas.models.image.platform_manifest import OCI_MANIFEST_MEDIA_TYPE
 from iltero_schemas.statement import run_statement_payload
@@ -35,12 +37,15 @@ from iltero_schemas.vectors.vector_run_statements import (
     VECTOR_ORGANIZATION_ID,
     vector_run_statement_predicate,
 )
+from iltero_schemas.vectors.vector_sample_runs import CI_JOB_REPOSITORIES
 from iltero_schemas.vectors.vector_signing_keys import DEVELOPMENT_SERVER
 
 BUILD = "image/tracked_run_build.json"
 SCAN = "image/tracked_run_external_scan.json"
 DEPLOY = "image/tracked_run_deploy_rolled_out.json"
 LOCAL_BUILD = "image/local_run_build.json"
+# The second unit of the two-unit build, whose record no case holds: its statement lists it beside the build's unit.
+SECOND_UNIT = "worker"
 # What the server says of the policy results of a build it could not decide again.
 UNDECIDED = "server_could_not_evaluate"
 BASE_EXPECTATIONS: dict[str, Any] = {
@@ -50,7 +55,7 @@ BASE_EXPECTATIONS: dict[str, Any] = {
         {
             "ci_provider": CI_JOB["ci_provider"],
             "ci_instance": CI_JOB["ci_instance"],
-            "repository_id": CI_JOB["repository_id"],
+            "repository_id": CI_JOB_REPOSITORIES["image_release"]["repository_id"],
         }
     ],
     "allowed_pipeline_definitions": None,
@@ -160,6 +165,22 @@ class _Cases:
         self.cases.append(case)
 
 
+def _with_a_second_unit(predicate: dict[str, Any], subjects: list[dict[str, Any]]) -> None:
+    """The run built a second unit, ``SECOND_UNIT``, in the same job as the first: its stages are the first unit's,
+    with a record of its own (one no vector holds) that counts, and its subject names that record."""
+    record = digest_of(f"the record of the unit {SECOND_UNIT}")
+    second = copy.deepcopy(predicate["units"][0]) | {"unit": SECOND_UNIT}
+    for stage in second["stages"]:
+        stage["accepted_records"] = [
+            stand_in_record(
+                record, counts=True, decided_again="same_results", scanner_results="not_counted_for_this_activity"
+            )
+        ]
+    predicate["units"].append(second)
+    predicate["run"]["units"].append(SECOND_UNIT)
+    subjects.append({"name": SECOND_UNIT, "digest": {"sha256": record.removeprefix("sha256:")}})
+
+
 def _allowed_definition() -> dict[str, Any]:
     """The pipeline definition the build's job ran from, as an allowed entry: the file at its Git reference."""
     build = _document(BUILD)
@@ -201,6 +222,11 @@ def admission_cases(
         expectations=strict,
     )
     made.add("admitted_with_no_pipeline_definitions_or_assertions_named", "admitted")
+    made.add(
+        "admitted_from_a_run_of_two_units",
+        "admitted",
+        envelope=signer.envelope(payload_of({"record": BUILD}, _with_a_second_unit)),
+    )
     made.add("attached_record_of_another_artifact_type", "attached_record_unreadable", artifact_type="text/plain")
     gaps = build_with_gaps_in_its_evidence(_document(BUILD))
     made.add("record_that_is_not_the_layer_the_manifest_names", "record_unreadable", record=gaps, manifest_of=BUILD)
@@ -238,7 +264,9 @@ def admission_cases(
         image=local["change"]["image"]["digest"],
     )
     record_digest = digest(canonical_bytes(_document(BUILD)))
-    earlier = stand_in_record(record_digest, counts=False, decided_again="same_results")
+    earlier = stand_in_record(
+        record_digest, counts=False, decided_again="same_results", scanner_results="not_counted_for_this_activity"
+    )
     earlier_copy = signer.envelope(payload_of({"record": BUILD}, final_is(OTHER_DIGEST, also=[earlier])))
     made.add("an_earlier_copy_a_later_record_replaced", "not_the_record_that_counts", envelope=earlier_copy)
     unanswered = {"unit": made.unit, "stage": "plan", "assertion": _document(BUILD)["events"][0]["assertion"]["id"]}

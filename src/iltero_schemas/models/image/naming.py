@@ -25,8 +25,39 @@ from pydantic import AfterValidator, Field, model_validator
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.fields import DIGEST_PATTERN, Commit, Digest, plain_text
+from iltero_schemas.models.common.sent_documents import SentDocumentError
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.models.common.unknown_markers import NotReported
+
+__all__ = [
+    "ATTESTATION_MEDIA_TYPES",
+    "DEFAULT_PORT",
+    "DOCKER_HUB",
+    "IMAGE_INDEX",
+    "INDEX_MEDIA_TYPES",
+    "ImageArtifact",
+    "ImageReference",
+    "ImageRepository",
+    "ImageTag",
+    "MAX_INDEX_BYTES",
+    "MAX_PLATFORM_DIGESTS",
+    "MAX_PLATFORM_LENGTH",
+    "MAX_PORT",
+    "OCI_INDEX_MEDIA_TYPE",
+    "PlatformOfImage",
+    "REFERENCE_MAX_LENGTH",
+    "REPOSITORY_MAX_LENGTH",
+    "TAG_MAX_LENGTH",
+    "check_platform_digests",
+    "check_platform_name",
+    "check_platforms",
+    "image_index_document",
+    "image_index_entries",
+    "in_one_spelling",
+    "platform_digests_in_index",
+    "platform_digests_of",
+    "repository_of",
+]
 
 # The name of the document that lists the images of an image index.
 IMAGE_INDEX: DocumentName = "image_index"
@@ -163,6 +194,49 @@ def _is_attestation(entry: Mapping[str, Any]) -> bool:
     )
 
 
+def image_index_document(index: bytes) -> Any:
+    """The JSON document in the raw image index ``index``, parsed strictly. Raises ``ValueError`` for bytes that are not
+    JSON, and ``SentDocumentError``, with the reason ``over_its_limits``, for more than ``MAX_INDEX_BYTES``."""
+    if len(index) > MAX_INDEX_BYTES:
+        raise SentDocumentError(f"an image index is at most {MAX_INDEX_BYTES} bytes", "over_its_limits")
+    return strict_json(index, "an image index")
+
+
+def image_index_entries(document: object) -> list[dict[str, Any]]:
+    """The manifests the image index ``document``, already parsed, lists, each an object. Raises ``ValueError`` for a
+    document that is not an image index."""
+    manifests = document.get("manifests") if isinstance(document, dict) else None
+    if not isinstance(manifests, list) or not all(isinstance(entry, dict) for entry in manifests):
+        raise ValueError("an image index lists its manifests")
+    return manifests
+
+
+def platform_digests_in_index(document: object) -> list[str]:
+    """The platform digests the image index ``document``, already parsed, lists, in order, without its attestation
+    manifests (``platform_digests_of``). Raises ``ValueError`` for a document that is not an image index, or lists more
+    than ``MAX_PLATFORM_DIGESTS`` platform images (``SentDocumentError``, with the reason ``over_its_limits``)."""
+    digests = set()
+    described = set()
+    for entry in image_index_entries(document):
+        if _is_attestation(entry):
+            named = entry["annotations"].get(_REFERENCE_DIGEST)
+            if not isinstance(named, str):
+                raise ValueError("every attestation manifest of an image index names a platform image the index lists")
+            described.add(named)
+            continue
+        digest = entry.get("digest")
+        if not isinstance(digest, str) or not _DIGEST.fullmatch(digest):
+            raise ValueError("every manifest of an image index is named by its sha256 digest")
+        digests.add(digest)
+        if len(digests) > MAX_PLATFORM_DIGESTS:
+            raise SentDocumentError(
+                f"an image index lists at most {MAX_PLATFORM_DIGESTS} platform images", "over_its_limits"
+            )
+    if described - digests:
+        raise ValueError("every attestation manifest of an image index names a platform image the index lists")
+    return sorted(digests)
+
+
 def platform_digests_of(index: bytes) -> list[str]:
     """The platform digests the raw image index ``index`` lists, in order, without its attestation manifests. An
     attestation manifest is told apart by its annotation and its unknown platform, and must name, by its
@@ -172,27 +246,7 @@ def platform_digests_of(index: bytes) -> list[str]:
     Every reader of a build record computes them the same way, from the bytes the record keeps; raises ``ValueError``
     for bytes that are not an image index, or that list more than ``MAX_PLATFORM_DIGESTS`` platform images.
     """
-    if len(index) > MAX_INDEX_BYTES:
-        raise ValueError(f"an image index is at most {MAX_INDEX_BYTES} bytes")
-    document = strict_json(index, "an image index")
-    manifests = document.get("manifests") if isinstance(document, dict) else None
-    if not isinstance(manifests, list) or not all(isinstance(entry, dict) for entry in manifests):
-        raise ValueError("an image index lists its manifests")
-    digests = set()
-    described = set()
-    for entry in manifests:
-        if _is_attestation(entry):
-            described.add(entry["annotations"].get(_REFERENCE_DIGEST))
-            continue
-        digest = entry.get("digest")
-        if not isinstance(digest, str) or not _DIGEST.fullmatch(digest):
-            raise ValueError("every manifest of an image index is named by its sha256 digest")
-        digests.add(digest)
-        if len(digests) > MAX_PLATFORM_DIGESTS:
-            raise ValueError(f"an image index lists at most {MAX_PLATFORM_DIGESTS} platform images")
-    if described - digests:
-        raise ValueError("every attestation manifest of an image index names a platform image the index lists")
-    return sorted(digests)
+    return platform_digests_in_index(image_index_document(index))
 
 
 def check_platform_digests(image_digest: str, platform_digests: list[str]) -> None:
@@ -205,18 +259,26 @@ def check_platform_digests(image_digest: str, platform_digests: list[str]) -> No
 
 def check_platform_name(name: str) -> str:
     """``name``, the platform an image index names for a platform image, when it is plain text of at most
-    ``MAX_PLATFORM_LENGTH`` characters; raises ``ValueError`` otherwise."""
+    ``MAX_PLATFORM_LENGTH`` characters that has a UTF-8 form (half of a surrogate pair has none); raises ``ValueError``
+    otherwise."""
     if len(name) > MAX_PLATFORM_LENGTH:
         raise ValueError(f"a platform name is at most {MAX_PLATFORM_LENGTH} characters")
+    try:
+        name.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ValueError("a platform name is text that has a UTF-8 form") from None
     return plain_text(name)
 
 
 class PlatformOfImage(StrictModel):
-    """The platform an image index names for one platform image: ``os/architecture``, with the variant after a third
-    ``/`` when the index names one (``linux/arm/v7``). Null when the index names no platform for it."""
+    """One platform image an image index lists: its digest, and the platform the index names for it, as
+    ``os/architecture`` with the variant after a third ``/`` when there is one (``linux/arm/v7``)."""
 
     digest: Digest
+    """The digest of one platform image the image index lists."""
     platform: Annotated[str, Field(min_length=1), AfterValidator(check_platform_name)] | None
+    """The platform the image index names for the platform image, as ``os/architecture`` with the variant after a third
+    slash when there is one, such as ``linux/arm/v7``; null when the index names no platform for it."""
 
 
 def check_platforms(platform_digests: list[str], platforms: list[PlatformOfImage]) -> None:
@@ -231,14 +293,17 @@ class ImageArtifact(StrictModel):
     commit the build tool's provenance names."""
 
     repository: ImageRepository
+    """The image repository the build pushed the image to, written in full: its registry host, ``docker.io`` for Docker
+    Hub, then its path, with Docker Hub's ``library/`` namespace for an official image, in lower case."""
     digest: Digest
-    # The digests of the images the index lists, one per platform, without the build's attestation manifests;
-    # empty for an image pushed as a single manifest.
+    """The digest of the image the build produced; for an image built for several platforms, the digest of its index."""
     platform_digests: Annotated[list[Digest], Field(max_length=MAX_PLATFORM_DIGESTS)]
-    # The commit the build tool's provenance names (``ImageBuild.build_commit``); the unknown marker when it names
-    # none. ILT.IMAGE.ARTIFACT.SOURCE.BUILD_COMMIT_MATCHES_VERIFIED_COMMIT compares it with the commit the server
-    # verified for the run.
+    """The digests of the images the index lists, one per platform, without the build's attestation manifests; sorted,
+    each once, and empty for an image pushed as a single manifest."""
     build_commit: Commit | NotReported
+    """The commit the build tool's provenance names; the not-reported marker when it names none. The check
+    ``ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT`` compares it with the commit the server verified
+    for the run."""
 
     @model_validator(mode="after")
     def _platforms(self) -> ImageArtifact:

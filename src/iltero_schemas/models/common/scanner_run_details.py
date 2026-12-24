@@ -23,6 +23,8 @@ from iltero_schemas.models.common.scanners import (
     RanBy,
 )
 
+__all__ = ["RecordedScannerRun", "ScannerRunDetails", "ToolT"]
+
 # The scanners a change type's records may name, such as ``IacScannerTool``.
 ToolT = TypeVar("ToolT", bound=str)
 
@@ -31,23 +33,30 @@ class ScannerRunDetails(StrictModel, Generic[ToolT]):
     """The scanner that ran, who ran it and, when the Iltero CLI ran it, what ran and where."""
 
     tool: ToolT
-    # The version the scanner wrote in its own report; nothing checks it against the scanner that ran.
+    """The name of the scanner that ran, such as ``checkov``."""
     tool_version: Identifier
-    # Who ran the tool: the pipeline, which gave the stage the report, or the Iltero CLI on the runner.
+    """The version the scanner wrote in its own report; nothing checks it against the scanner that ran."""
     ran_by: RanBy
-    # When the Iltero CLI ran the pinned scanner: the digest of what it ran (the scanner's program, or the hash lock of
-    # its Python packages), the platform of the runner it ran on, in the policy evaluator's words
-    # (``EvaluationLimits.platform``), never the platform of an image it scanned, the Python version for a scanner
-    # installed as Python packages, as the interpreter tag its packages were locked for (``cp312``), and whether the
-    # process could reach the network. A reader compares them with the scanner pin (``pinned_scanner_problems``). Each
-    # is null when the pipeline ran the tool, and the Python version for any other scanner.
+    """Who ran the scanner: ``pipeline``, the pipeline ran it and gave the stage its report; ``iltero_cli``, the Iltero
+    CLI ran the pinned scanner on the runner."""
     scanner_digest: Digest | None
+    """The digest of what the Iltero CLI ran: the scanner's program, or the hash lock of its Python packages; null
+    when the pipeline ran the scanner."""
     scanner_platform: Identifier | None
+    """The operating system and processor of the runner the Iltero CLI ran the pinned scanner on, as the pinned Open
+    Policy Agent (OPA) release names them, such as ``linux-x86_64``; never the platform of a scanned image. Null when
+    the pipeline ran the scanner."""
     python_version: InterpreterTag | None
+    """The Python interpreter tag the scanner's packages were locked for, such as ``cp312``; null unless the Iltero
+    CLI ran a scanner installed as Python packages, such as Checkov."""
     outbound_network: OutboundNetwork | None
-    # The digest of the reviewed run the Iltero CLI ran the scanner with: its arguments, its whole environment and the
-    # files it wrote, every path a placeholder. Null when the pipeline ran the tool.
+    """``blocked`` when the operating system or a sandbox stopped every outbound connection of the scanner and of every
+    process it starts; ``not_blocked`` otherwise, even when the scanner's own options told it not to connect. Null when
+    the pipeline ran the scanner."""
     configuration_digest: Digest | None
+    """The digest of the reviewed run configuration the Iltero CLI ran the scanner with: the scanner's arguments, its
+    whole environment and the files it wrote, with each path written as a placeholder. Null when the pipeline ran the
+    scanner."""
 
     @model_validator(mode="after")
     def _named_exactly_when_the_iltero_cli_ran_it(self) -> ScannerRunDetails[ToolT]:

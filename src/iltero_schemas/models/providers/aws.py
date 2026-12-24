@@ -20,6 +20,31 @@ from pydantic import Field, model_validator
 from iltero_schemas.models.common.assertion import VERSION_MAX_LENGTH, VERSION_PATTERN
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 
+__all__ = [
+    "ARN_MAX_LENGTH",
+    "ARN_SHAPES",
+    "Arn",
+    "ArnIdentifier",
+    "AwsAccountId",
+    "AwsAccounts",
+    "AwsAccountsRead",
+    "AwsCloudSide",
+    "AwsReadIdentity",
+    "AwsRegion",
+    "AwsResolver",
+    "AwsResourceType",
+    "KMS_KEY_ID",
+    "MAX_ACCOUNTS",
+    "PARTITIONS",
+    "RESERVED_BUCKET_PREFIXES",
+    "RESERVED_BUCKET_SUFFIXES",
+    "SCHEME_AWS_ARN",
+    "account_and_region_of_arn",
+    "arn_matches",
+    "is_arn",
+    "resource_type_of_arn",
+]
+
 # The scheme a cloud identifier is written in when it is an ARN.
 SCHEME_AWS_ARN: Final = "aws_arn"
 # The AWS resource types a resolver may bind in this version.
@@ -109,18 +134,24 @@ def is_arn(value: str) -> bool:
 
 
 class ArnIdentifier(StrictModel):
-    """A cloud resource's identifier, written as an ARN."""
+    """A cloud resource's identifier, written as an Amazon Resource Name (ARN)."""
 
     scheme: Literal["aws_arn"]
+    """Always ``aws_arn``: the identifier is written as an Amazon Resource Name (ARN)."""
     value: Arn
+    """The Amazon Resource Name (ARN) that identifies the resource."""
 
 
 class AwsReadIdentity(StrictModel):
-    """A cloud resource a reading of an account names, by its ARN, whatever its service or kind."""
+    """A cloud resource a reading of an account names, by its Amazon Resource Name (ARN), whatever its service or
+    kind."""
 
     provider: Literal["aws"]
+    """Always ``aws``, which tells this identity apart from those of other cloud providers."""
     scheme: Literal["aws_arn"]
+    """Always ``aws_arn``: the identifier is written as an Amazon Resource Name (ARN)."""
     value: Arn
+    """The Amazon Resource Name (ARN) of the cloud resource the reading names, whatever its service or kind."""
 
     @model_validator(mode="after")
     def _is_an_arn(self) -> AwsReadIdentity:
@@ -130,10 +161,12 @@ class AwsReadIdentity(StrictModel):
 
 
 class AwsAccounts(StrictModel):
-    """The AWS accounts a run's environment expects its readings to cover, sorted, each once."""
+    """The Amazon Web Services (AWS) accounts a run's environment expects its readings to cover, sorted, each once."""
 
     provider: Literal["aws"]
+    """Always ``aws``, which tells these accounts apart from those of other cloud providers."""
     accounts: Annotated[list[AwsAccountId], Field(max_length=MAX_ACCOUNTS)]
+    """The 12-digit Amazon Web Services (AWS) account ids, sorted, each once."""
 
     @model_validator(mode="after")
     def _sorted_once(self) -> AwsAccounts:
@@ -143,9 +176,10 @@ class AwsAccounts(StrictModel):
 
 
 class AwsAccountsRead(AwsAccounts):
-    """The AWS accounts and regions a reading covered, each sorted and named once."""
+    """The Amazon Web Services (AWS) accounts and regions a reading covered, each sorted and named once."""
 
     regions: Annotated[list[AwsRegion], Field(max_length=MAX_ACCOUNTS)]
+    """The Amazon Web Services (AWS) regions the reading covered, such as ``eu-west-1``; sorted, each once."""
 
     @model_validator(mode="after")
     def _regions_sorted_once(self) -> AwsAccountsRead:
@@ -155,11 +189,15 @@ class AwsAccountsRead(AwsAccounts):
 
 
 class AwsCloudSide(StrictModel):
-    """An AWS resource, by the one identifier AWS guarantees is unique: its ARN."""
+    """An Amazon Web Services (AWS) resource, by the one identifier AWS guarantees is unique: its Amazon Resource Name
+    (ARN)."""
 
     provider: Literal["aws"]
+    """Always ``aws``, which tells this resource apart from those of other cloud providers."""
     resource_type: AwsResourceType
+    """The kind of Amazon Web Services (AWS) resource, such as ``s3_bucket`` or ``iam_role``."""
     identifier: ArnIdentifier
+    """The Amazon Resource Name (ARN) of the resource, in the form its resource type requires."""
 
     @model_validator(mode="after")
     def _arn_is_of_the_type(self) -> AwsCloudSide:
@@ -169,7 +207,8 @@ class AwsCloudSide(StrictModel):
 
 
 class AwsResolver(StrictModel):
-    """The AWS resolver that resolved resources: its version, and the resource types it supported at the time.
+    """The Amazon Web Services (AWS) resolver that resolved resources: its version, and the resource types it supported
+    at the time.
 
     Only a supported type is ever resolved, so the list says which resources the
     resolver could have resolved at all. An empty list means it resolved none by
@@ -177,8 +216,13 @@ class AwsResolver(StrictModel):
     """
 
     provider: Literal["aws"]
+    """Always ``aws``, which tells this resolver apart from those of other cloud providers."""
     version: Annotated[str, Field(pattern=VERSION_PATTERN, max_length=VERSION_MAX_LENGTH)]
+    """The version of the Amazon Web Services (AWS) resolver, the part of the Iltero CLI that resolves a resource to its
+    Amazon Resource Name (ARN)."""
     supported_resource_types: list[AwsResourceType]
+    """The resource types the resolver could resolve at the time, such as ``s3_bucket``; sorted, each once, and empty
+    when it resolved none by design."""
 
     @model_validator(mode="after")
     def _sorted_once(self) -> AwsResolver:

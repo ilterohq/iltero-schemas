@@ -41,6 +41,8 @@ from iltero_schemas.run_list.reasons import (
 from iltero_schemas.run_list.reissue import reissue_differences_between
 from iltero_schemas.run_list.verify import ComparedRunList, Key, VerifiedRunList
 
+__all__ = ["run_list_chain_problems"]
+
 
 def _one_per_month(
     lists: Sequence[VerifiedRunList[Key]], problems: list[RunListProblem]

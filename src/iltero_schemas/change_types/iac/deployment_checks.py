@@ -23,6 +23,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.iac.deployment import Deployment
 
+__all__ = ["check_deployment", "check_deposed", "check_drift_check"]
+
 
 def check_deployment(car: CAR, change: IacChange) -> None:
     """The post-deploy stage counts the one deployment the record describes, by that deployment's digest."""

@@ -26,6 +26,16 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR, StageRecord
     from iltero_schemas.models.common.kept_files import KeptFiles
 
+__all__ = [
+    "SERVED_ELSEWHERE",
+    "SERVED_LEFT_OUT",
+    "SERVED_NOT_GIVEN",
+    "SERVED_NOT_KEPT",
+    "SERVED_NOT_READABLE",
+    "kept_served_exceptions",
+    "served_exception_problems",
+]
+
 SERVED_NOT_KEPT = "the record does not keep, as canonical JSON, the served exceptions with the digest the stage names"
 SERVED_NOT_READABLE = "is not a served exceptions document the contract can read"
 SERVED_ELSEWHERE = (

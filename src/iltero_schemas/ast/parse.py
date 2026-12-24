@@ -19,6 +19,7 @@ from pydantic import ValidationError
 
 from iltero_schemas.ast.document import DocumentError, load_document
 from iltero_schemas.ast.nodes import (
+    ADDRESS_RANGE_OPERATOR,
     LIST_OPERATORS,
     NULL_OPERATORS,
     ORDERING_OPERATORS,
@@ -46,6 +47,20 @@ from iltero_schemas.models.common.assertion import (
     ToolSelector,
 )
 
+__all__ = [
+    "AssertionSyntaxError",
+    "Issue",
+    "MAX_ARGS",
+    "MAX_DEPTH",
+    "MAX_LIST_LITERAL",
+    "MAX_NODES",
+    "MAX_PATH_SEGMENTS",
+    "MAX_SEGMENT_LENGTH",
+    "MAX_STRING_LITERAL",
+    "parse",
+    "parse_document",
+]
+
 # Bounds on one assertion's check, so evaluation cost stays proportional to
 # what an author can read.
 MAX_DEPTH = 8
@@ -55,6 +70,16 @@ MAX_PATH_SEGMENTS = 16
 MAX_SEGMENT_LENGTH = 64
 MAX_LIST_LITERAL = 256
 MAX_STRING_LITERAL = 1024
+
+# The limits of an address range operator: the IPv4 limit, then the IPv6 limit, written plainly. Each is the narrowest
+# range that counts as wide. The narrowest IPv6 limit is /64, so a limit never reaches the block IPv4 addresses are
+# written in.
+_IPV4_LIMIT = re.compile(r"0\.0\.0\.0/(0|[1-9]|[12][0-9]|3[0-2])")
+_IPV6_LIMIT = re.compile(r"::/(0|[1-9]|[1-5][0-9]|6[0-4])")
+_ADDRESS_RANGE_OPERAND = (
+    "write two texts: the IPv4 limit, 0.0.0.0/ and a number from 0 to 32, then the IPv6 limit, ::/ and a number from "
+    '0 to 64, for example ["0.0.0.0/7", "::/6"]'
+)
 
 _SEGMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_-]*$")
 _OPERATORS = frozenset(op.value for op in Operator)
@@ -153,7 +178,41 @@ class _ExpressionParser:
             return None
         return Predicate(path, op, operand)
 
+    def address_range_limits(self, value: Any, at: str) -> Literal | None:
+        """The two limits of an address range operator: only their number after the slash counts, so the address is
+        written as 0.0.0.0 and ::, and nothing else is accepted."""
+        if not isinstance(value, list):
+            self.fail(at, f"the limits are a list, not a reference, null or one value: {_ADDRESS_RANGE_OPERAND}")
+            return None
+        if len(value) != 2:
+            self.fail(at, f"the limits are exactly two, one for each family of addresses: {_ADDRESS_RANGE_OPERAND}")
+            return None
+        first, second = value
+        if not isinstance(first, str) or not isinstance(second, str):
+            self.fail(at, f"each limit is a text: {_ADDRESS_RANGE_OPERAND}")
+            return None
+        if _IPV6_LIMIT.fullmatch(first) or _IPV4_LIMIT.fullmatch(second):
+            self.fail(at, f"the IPv4 limit comes first and the IPv6 limit second: {_ADDRESS_RANGE_OPERAND}")
+            return None
+        if not _IPV4_LIMIT.fullmatch(first):
+            self.fail(
+                at,
+                f"the first limit is not an IPv4 limit; only the number after the slash counts, so the address is "
+                f"always 0.0.0.0: {_ADDRESS_RANGE_OPERAND}",
+            )
+            return None
+        if not _IPV6_LIMIT.fullmatch(second):
+            self.fail(
+                at,
+                f"the second limit is not an IPv6 limit; only the number after the slash counts, so the address is "
+                f"always :: written plainly: {_ADDRESS_RANGE_OPERAND}",
+            )
+            return None
+        return Literal((first, second))
+
     def operand(self, value: Any, op: Operator, at: str, in_where: bool) -> Path | Literal | None:
+        if op is ADDRESS_RANGE_OPERATOR:
+            return self.address_range_limits(value, at)
         if isinstance(value, dict):
             if set(value) != {"path"}:
                 self.fail(at, "a reference is a mapping with only 'path'")

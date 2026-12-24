@@ -17,16 +17,15 @@ from typing import Any, Final
 from iltero_schemas.canonical.iac.state import redacted_state_digest_of_kept
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.redaction.common.apply import Redacted, redact
-from iltero_schemas.redaction.common.marks import Mark
-from iltero_schemas.redaction.common.paths import TreePath
+from iltero_schemas.redaction.common.marks import Reading
 from iltero_schemas.redaction.common.planted_markers import refuse_planted_markers
 from iltero_schemas.redaction.common.policy import RedactionPolicy
-from iltero_schemas.redaction.iac.terraform import state_marks_and_anchors
+from iltero_schemas.redaction.iac.terraform import state_reading
+
+__all__ = ["STATE_KEYS_NOT_READ", "STATE_MARK_READERS", "STATE_SUBJECT", "redact_state", "redacted_state_digest"]
 
 # The reader that gives the marks and anchors of each IaC tool's state.
-STATE_MARK_READERS: Mapping[IacTool, Callable[[Any], tuple[list[Mark], list[TreePath]]]] = MappingProxyType(
-    {"terraform": state_marks_and_anchors}
-)
+STATE_MARK_READERS: Mapping[IacTool, Callable[[Any], Reading]] = MappingProxyType({"terraform": state_reading})
 # The top-level keys of each tool's state its reader never reads, dropped before redaction; the digest leaves them out
 # too (``STATE_EXCLUDED_TOP_LEVEL_KEYS``). A same-named key deeper in the state is content.
 STATE_KEYS_NOT_READ: Mapping[IacTool, frozenset[str]] = MappingProxyType({"terraform": frozenset({"checks"})})
@@ -47,8 +46,8 @@ def redact_state(tool: IacTool, state: Any, policy: RedactionPolicy) -> Redacted
     if isinstance(state, dict):
         state = {key: value for key, value in state.items() if key not in STATE_KEYS_NOT_READ[tool]}
     refuse_planted_markers(state, STATE_SUBJECT)
-    marks, anchors = reader(state)
-    return redact(state, marks, policy, subject=STATE_SUBJECT, anchors=anchors)
+    reading = reader(state)
+    return redact(state, reading.marks, policy, subject=STATE_SUBJECT, anchors=reading.anchors, names=reading.names)
 
 
 def redacted_state_digest(tool: IacTool, state: dict[str, Any], policy: RedactionPolicy) -> str:

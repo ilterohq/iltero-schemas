@@ -1,0 +1,520 @@
+[
+ {
+  "file": "admission/image/decision.py",
+  "function": "_read_manifest",
+  "source": "_RefusedError('attached_record_unreadable', str(error))",
+  "count": 1,
+  "reason": "The text is the text of an error caught in _read_manifest, which is counted where that error is raised."
+ },
+ {
+  "file": "ast/parse.py",
+  "function": "__init__",
+  "source": "super().__init__('\\n'.join((str(issue) for issue in issues)))",
+  "count": 1,
+  "reason": "The text is a message from the YAML or Pydantic reader that the function passes on, so the package does not write it; the documents that cause it are read as assertion documents."
+ },
+ {
+  "file": "ast/parse.py",
+  "function": "_model_issues",
+  "source": "Issue(_key_path(document, entry['loc']), message)",
+  "count": 1,
+  "reason": "The text is a message from the YAML or Pydantic reader that the function passes on, so the package does not write it; the documents that cause it are read as assertion documents."
+ },
+ {
+  "file": "ast/parse.py",
+  "function": "parse",
+  "source": "AssertionSyntaxError([Issue('document', str(exc))])",
+  "count": 1,
+  "reason": "The text is a message from the YAML or Pydantic reader that the function passes on, so the package does not write it; the documents that cause it are read as assertion documents."
+ },
+ {
+  "file": "ast/parse.py",
+  "function": "parse",
+  "source": "Issue('document', str(exc))",
+  "count": 1,
+  "reason": "The text is a message from the YAML or Pydantic reader that the function passes on, so the package does not write it; the documents that cause it are read as assertion documents."
+ },
+ {
+  "file": "ast/parse.py",
+  "function": "parse_document",
+  "source": "AssertionSyntaxError(_model_issues(document, exc))",
+  "count": 1,
+  "reason": "The text is a message from the YAML or Pydantic reader that the function passes on, so the package does not write it; the documents that cause it are read as assertion documents."
+ },
+ {
+  "file": "ast/parse.py",
+  "function": "parse_document",
+  "source": "AssertionSyntaxError(parser.issues)",
+  "count": 1,
+  "reason": "The text is a message from the YAML or Pydantic reader that the function passes on, so the package does not write it; the documents that cause it are read as assertion documents."
+ },
+ {
+  "file": "audit_package/archive.py",
+  "function": "_finish",
+  "source": "ArchiveIncompleteError(missing)",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by _finish; that check's own messages are read on their own."
+ },
+ {
+  "file": "audit_package/envelope.py",
+  "function": "_refused_as_audit_package",
+  "source": "AuditPackageError(error.reason, str(error))",
+  "count": 1,
+  "reason": "The text is the text of an error caught in _refused_as_audit_package, which is counted where that error is raised."
+ },
+ {
+  "file": "change_types/iac/runtime_check.py",
+  "function": "_check_kept_documents",
+  "source": "ValueError(problem)",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by _check_kept_documents; that check's own messages are read on their own."
+ },
+ {
+  "file": "change_types/iac/runtime_check.py",
+  "function": "_check_record",
+  "source": "ValueError(problem)",
+  "count": 2,
+  "reason": "The text is a problem found earlier by another check and passed on by _check_record; that check's own messages are read on their own."
+ },
+ {
+  "file": "change_types/iac/runtime_check.py",
+  "function": "_check_record",
+  "source": "ValueError(refused[0])",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by _check_record; that check's own messages are read on their own."
+ },
+ {
+  "file": "change_types/image/kept_build_metadata.py",
+  "function": "kept_build_metadata_problems",
+  "source": "build_metadata_reference(build)",
+  "count": 2,
+  "reason": "The text is a problem found earlier by another check and passed on by kept_build_metadata_problems; that check's own messages are read on their own."
+ },
+ {
+  "file": "change_types/image/scan_files.py",
+  "function": "input_problems",
+  "source": "what",
+  "count": 1,
+  "reason": "The value in input_problems is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/common/car.py",
+  "function": "_raise_first",
+  "source": "ValueError(' '.join(problems[0]))",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by _raise_first; that check's own messages are read on their own."
+ },
+ {
+  "file": "models/common/coverage.py",
+  "function": "stage_outcome",
+  "source": "GapReason(reason=reason, stage=None, detail=detail)",
+  "count": 1,
+  "reason": "The call in stage_outcome builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "models/common/given_file_digests.py",
+  "function": "check_given_file_digest_form",
+  "source": "ValueError(problem)",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by check_given_file_digest_form; that check's own messages are read on their own."
+ },
+ {
+  "file": "models/common/kept_bundles.py",
+  "function": "_read_back",
+  "source": "(where, _REFUSALS.get(str(error), TARBALL_NOT_READABLE))",
+  "count": 1,
+  "reason": "The text is the text of an error caught in _read_back, which is counted where that error is raised."
+ },
+ {
+  "file": "models/common/kept_bundles.py",
+  "function": "served_bundle_results",
+  "source": "problem",
+  "count": 1,
+  "reason": "The value in served_bundle_results is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/common/kept_inputs.py",
+  "function": "kept_input_problems",
+  "source": "(f'events.{index}.provenance.input_digest', str(read[key]))",
+  "count": 1,
+  "reason": "The text is the text of an error caught in kept_input_problems, which is counted where that error is raised."
+ },
+ {
+  "file": "models/common/numbered_files.py",
+  "function": "check_sequence",
+  "source": "FileProblem(found.type, found.message, place)",
+  "count": 1,
+  "reason": "The call in check_sequence builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "models/common/numbered_files.py",
+  "function": "check_sequence",
+  "source": "found if found.place == place else FileProblem(found.type, found.message, place)",
+  "count": 1,
+  "reason": "The call in check_sequence builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "models/common/pinned_evaluator.py",
+  "function": "evaluator_binary_result",
+  "source": "PropertyResult(state='failed', reason='other_binary_named', detail=f'{where} {what}{others}')",
+  "count": 1,
+  "reason": "The call in evaluator_binary_result builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "models/common/pinned_scanner.py",
+  "function": "",
+  "source": "ValueError('; '.join(_COVERAGE_PROBLEMS))",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by this module; that check's own messages are read on their own."
+ },
+ {
+  "file": "models/common/register.py",
+  "function": "_check_numbered_files",
+  "source": "ValueError(refused[0].message)",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by _check_numbered_files; that check's own messages are read on their own."
+ },
+ {
+  "file": "models/common/register.py",
+  "function": "_check_runtime_files",
+  "source": "ValueError(too_large)",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by _check_runtime_files; that check's own messages are read on their own."
+ },
+ {
+  "file": "models/common/report_results.py",
+  "function": "scanner_reports_result",
+  "source": "PropertyResult(state=state, reason=reason, detail=holding[state, reason])",
+  "count": 1,
+  "reason": "The call in scanner_reports_result builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "models/common/served_exception_problems.py",
+  "function": "served_exception_problems",
+  "source": "(where, served)",
+  "count": 1,
+  "reason": "The pair in served_exception_problems is a place and a problem text that another function built, read where that function builds it."
+ },
+ {
+  "file": "models/common/served_exception_problems.py",
+  "function": "served_exception_problems",
+  "source": "failures",
+  "count": 2,
+  "reason": "The value in served_exception_problems is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/common/stages.py",
+  "function": "integrity_problems",
+  "source": "key",
+  "count": 1,
+  "reason": "The value in integrity_problems is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/common/verification.py",
+  "function": "_results",
+  "source": "ValueError(problem)",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by _results; that check's own messages are read on their own."
+ },
+ {
+  "file": "models/iac/apply_job_results.py",
+  "function": "apply_job_results",
+  "source": "_result((*early, None))",
+  "count": 1,
+  "reason": "The call in apply_job_results builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "models/iac/apply_job_results.py",
+  "function": "apply_job_results",
+  "source": "_result(_with_error(car, name, own[name]))",
+  "count": 1,
+  "reason": "The call in apply_job_results builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "models/iac/apply_job_results.py",
+  "function": "apply_job_results",
+  "source": "_result(_with_error(car, name, unknown))",
+  "count": 1,
+  "reason": "The call in apply_job_results builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "models/iac/given_file_digests.py",
+  "function": "check_change_given_file_digest_form",
+  "source": "ValueError(problem)",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by check_change_given_file_digest_form; that check's own messages are read on their own."
+ },
+ {
+  "file": "models/iac/postponed_checks.py",
+  "function": "postponed_check_problems",
+  "source": "AssertionSyntaxError([])",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by postponed_check_problems; that check's own messages are read on their own."
+ },
+ {
+  "file": "models/iac/runtime_drift_check.py",
+  "function": "check_runtime_drift_check",
+  "source": "ValueError(problem)",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by check_runtime_drift_check; that check's own messages are read on their own."
+ },
+ {
+  "file": "models/iac/runtime_evaluation_reading.py",
+  "function": "_of_evaluations",
+  "source": "self.unresolved",
+  "count": 1,
+  "reason": "The value in _of_evaluations is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/iac/runtime_evaluations.py",
+  "function": "problems",
+  "source": "self._not_one_each",
+  "count": 1,
+  "reason": "The value in problems is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/iac/runtime_resolution_reading.py",
+  "function": "resolution_problems_of",
+  "source": "uncovered",
+  "count": 1,
+  "reason": "The value in resolution_problems_of is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/iac/runtime_resolutions.py",
+  "function": "_read_applied",
+  "source": "(where, length_problem)",
+  "count": 1,
+  "reason": "The pair in _read_applied is a place and a problem text that another function built, read where that function builds it."
+ },
+ {
+  "file": "models/iac/runtime_resolutions.py",
+  "function": "_read_applied",
+  "source": "(where, too_many)",
+  "count": 1,
+  "reason": "The pair in _read_applied is a place and a problem text that another function built, read where that function builds it."
+ },
+ {
+  "file": "models/iac/runtime_resolutions.py",
+  "function": "_read_applied",
+  "source": "too_many",
+  "count": 1,
+  "reason": "The value in _read_applied is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/iac/runtime_resolutions.py",
+  "function": "read_kept_documents",
+  "source": "(UNRESOLVED_RESOURCES_WHERE, refusal)",
+  "count": 1,
+  "reason": "The pair in read_kept_documents is a place and a problem text that another function built, read where that function builds it."
+ },
+ {
+  "file": "models/iac/runtime_scanner_problems.py",
+  "function": "_scanner_check",
+  "source": "(f'{WHERE}.reports.0', problem or '')",
+  "count": 1,
+  "reason": "The pair in _scanner_check is a place and a problem text that another function built, read where that function builds it."
+ },
+ {
+  "file": "models/iac/runtime_scanner_problems.py",
+  "function": "_scanner_check",
+  "source": "problem or ''",
+  "count": 1,
+  "reason": "The value in _scanner_check is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/iac/runtime_scanner_problems.py",
+  "function": "problems",
+  "source": "self._issues[place]",
+  "count": 1,
+  "reason": "The value in problems is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/iac/scanner_evidence_reading.py",
+  "function": "kept_mappings",
+  "source": "(f'{where}.scanner_check_mappings.{number}', problem or '')",
+  "count": 1,
+  "reason": "The pair in kept_mappings is a place and a problem text that another function built, read where that function builds it."
+ },
+ {
+  "file": "models/iac/scanner_evidence_reading.py",
+  "function": "kept_mappings",
+  "source": "problem or ''",
+  "count": 1,
+  "reason": "The value in kept_mappings is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/iac/scanner_evidence_reading.py",
+  "function": "subject_problem",
+  "source": "(f'{place}.{index}.{issue[0]}', issue[1])",
+  "count": 1,
+  "reason": "The pair in subject_problem is a place and a problem text that another function built, read where that function builds it."
+ },
+ {
+  "file": "models/iac/scanner_result_problems.py",
+  "function": "_assertion_problems",
+  "source": "reading.where",
+  "count": 1,
+  "reason": "The value in _assertion_problems is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/iac/scanner_result_problems.py",
+  "function": "_checks_problems",
+  "source": "issue",
+  "count": 1,
+  "reason": "The value in _checks_problems is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/iac/scanner_result_problems.py",
+  "function": "_checks_problems",
+  "source": "reading.where",
+  "count": 1,
+  "reason": "The value in _checks_problems is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/iac/scanner_result_problems.py",
+  "function": "_read_reports",
+  "source": "(f'{where}.reports.{number}', problem or '')",
+  "count": 1,
+  "reason": "The pair in _read_reports is a place and a problem text that another function built, read where that function builds it."
+ },
+ {
+  "file": "models/iac/scanner_result_problems.py",
+  "function": "_read_reports",
+  "source": "problem or ''",
+  "count": 1,
+  "reason": "The value in _read_reports is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "models/iac/state_digests.py",
+  "function": "check_change_state_digest_form",
+  "source": "ValueError(problem)",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by check_change_state_digest_form; that check's own messages are read on their own."
+ },
+ {
+  "file": "run_list/envelope.py",
+  "function": "_refused_as_run_list",
+  "source": "RunListError(error.reason, str(error))",
+  "count": 1,
+  "reason": "The text is the text of an error caught in _refused_as_run_list, which is counted where that error is raised."
+ },
+ {
+  "file": "run_list/held.py",
+  "function": "run_lists_by_month",
+  "source": "problem",
+  "count": 1,
+  "reason": "The value in run_lists_by_month is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "run_list/population.py",
+  "function": "_file_problems",
+  "source": "another",
+  "count": 1,
+  "reason": "The value in _file_problems is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "run_list/statements.py",
+  "function": "listed_statement_problems",
+  "source": "older",
+  "count": 1,
+  "reason": "The value in listed_statement_problems is a problem text taken from a list another function made, read where that list is made."
+ },
+ {
+  "file": "signing/envelope.py",
+  "function": "read_envelope",
+  "source": "EnvelopeError(NOT_JSON, str(error))",
+  "count": 1,
+  "reason": "The text is the text of an error caught in read_envelope, which is counted where that error is raised."
+ },
+ {
+  "file": "signing/envelope.py",
+  "function": "read_envelope",
+  "source": "EnvelopeError(SIGNATURE_INVALID, str(error))",
+  "count": 1,
+  "reason": "The text is the text of an error caught in read_envelope, which is counted where that error is raised."
+ },
+ {
+  "file": "statement/differences.py",
+  "function": "_stage_differences",
+  "source": "StatementDifference(code, sentence)",
+  "count": 4,
+  "reason": "The call in _stage_differences builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "statement/differences.py",
+  "function": "compare_record",
+  "source": "StatementDifference(code, sentence)",
+  "count": 1,
+  "reason": "The call in compare_record builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "statement/envelope.py",
+  "function": "_refused_as_run_statement",
+  "source": "RunStatementError(error.reason, str(error))",
+  "count": 1,
+  "reason": "The text is the text of an error caught in _refused_as_run_statement, which is counted where that error is raised."
+ },
+ {
+  "file": "vectors/reader_files.py",
+  "function": "_build_metadata",
+  "source": "build_metadata_reference(record.change)",
+  "count": 2,
+  "reason": "The text is a problem found earlier by another check and passed on by _build_metadata; that check's own messages are read on their own."
+ },
+ {
+  "file": "verifier/record_results.py",
+  "function": "_check_after_deployment",
+  "source": "result(state, reason, detail)",
+  "count": 1,
+  "reason": "The call in _check_after_deployment builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "verifier/report.py",
+  "function": "_bundle_signature",
+  "source": "KeyNotHeldError(key_id)",
+  "count": 1,
+  "reason": "The text is a problem found earlier by another check and passed on by _bundle_signature; that check's own messages are read on their own."
+ },
+ {
+  "file": "verifier/report.py",
+  "function": "_bundle_signature",
+  "source": "result(state, reason, '; '.join(clauses))",
+  "count": 1,
+  "reason": "The call in _bundle_signature builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "verifier/report.py",
+  "function": "_findings",
+  "source": "StatementFinding(reason=error.reason, sentence=str(error))",
+  "count": 1,
+  "reason": "The text is the text of an error caught in _findings, which is counted where that error is raised."
+ },
+ {
+  "file": "verifier/report.py",
+  "function": "_findings",
+  "source": "StatementFinding(reason=found.reason, sentence=found.problem)",
+  "count": 1,
+  "reason": "The call in _findings builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "verifier/report.py",
+  "function": "_findings",
+  "source": "StatementFinding(reason=note.reason, sentence=note.problem)",
+  "count": 1,
+  "reason": "The call in _findings builds its record from a state or reason code and a sentence passed in, and the sentence is read where it is chosen."
+ },
+ {
+  "file": "vectors/audit_package_population_inputs.py",
+  "function": "run_reading",
+  "source": "RUN_CHECK_DID_NOT_FINISH_PROBLEM",
+  "count": 1,
+  "reason": "The text is the sentence of RUN_CHECK_DID_NOT_FINISH_PROBLEM in audit_package/runs.py, which run_reading gives; the unfinished case of the population vectors holds it in full."
+ },
+ {
+  "file": "audit_package/archive.py",
+  "function": "_read_statement",
+  "source": "AuditPackageError(*other_refusal)",
+  "count": 1,
+  "reason": "The text is one of the two fixed refusal messages that _read_statement is given by its callers, each of which is read where it is written."
+ }
+]

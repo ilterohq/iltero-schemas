@@ -7,10 +7,12 @@ into marks on paths of the tree it produces. Redaction honours every mark. Reade
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, NamedTuple
 
 from iltero_schemas.models.common.redaction import SensitiveMarkReason
 from iltero_schemas.redaction.common.paths import TreePath
+
+__all__ = ["Mark", "MarkReason", "Reading"]
 
 # A tool's word about a value: it is sensitive (or sits where sensitive values live), or not known yet.
 MarkReason = SensitiveMarkReason | Literal["known_after_deploy"]
@@ -32,3 +34,13 @@ class Mark:
         """A value the tool does not know yet holds nothing, so the tool cannot have declared it sensitive."""
         if self.declared_sensitive and self.reason == "known_after_deploy":
             raise ValueError("a value not known until the deployment cannot be declared sensitive")
+
+
+class Reading(NamedTuple):
+    """What a reader of a tool's output gives: the ``marks`` the tool put on paths, the ``anchors`` where a resource's
+    values (or a value the tool declared sensitive whole) start, and the ``names`` an author chose (a module's, a
+    variable's, an output's, an argument's), which are never tested as a credential's key."""
+
+    marks: list[Mark]
+    anchors: list[TreePath]
+    names: list[TreePath]

@@ -21,6 +21,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
 
+__all__ = ["check_plan_digest_form", "kept_plan_digest_problems"]
+
 
 def _named_plan_digests(car: CAR, change: IacChange) -> list[str]:
     """Every plan digest the record names: the evaluated plan, the applied plan, the plan its identities were read
@@ -32,7 +34,7 @@ def _named_plan_digests(car: CAR, change: IacChange) -> list[str]:
         named.append(change.identity.sources.plan.digest)
     named += [
         event.provenance.checked_content.digest
-        for event in car.events
+        for event in car.listed_events
         if isinstance(event.provenance.checked_content, CheckedPlan)
     ]
     return named

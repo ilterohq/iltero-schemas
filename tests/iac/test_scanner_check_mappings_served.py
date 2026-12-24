@@ -16,7 +16,7 @@ SERVED: dict[str, Any] = json.loads(
     (VECTORS / "scanner_check_mappings" / "iac" / "served_catalog.json").read_text(encoding="utf-8")
 )
 # A starter assertion the shipped mapping does not decide, which a scanner's result may decide.
-UNMAPPED_STARTER = "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION"
+UNMAPPED_STARTER = "ILT.IAC.RESOURCE.AWS.RDS.BACKUPS_KEPT_7_DAYS"
 # The first entry of the served sample mapping for a starter assertion.
 STARTER_INDEX = next(
     index

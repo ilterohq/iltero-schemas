@@ -11,6 +11,15 @@ from __future__ import annotations
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.event import AssuranceEvent
 
+__all__ = [
+    "ANOTHER_ACTIVITY",
+    "ANOTHER_ASSERTION",
+    "ANOTHER_ASSERTION_VERSION",
+    "ANOTHER_STAGE",
+    "ANOTHER_SUBJECT",
+    "input_event_problem",
+]
+
 ANOTHER_ASSERTION = "names an evaluation input for another assertion than the evaluation's"
 ANOTHER_ASSERTION_VERSION = "names an evaluation input for another version of the assertion than the evaluation's"
 ANOTHER_ACTIVITY = "names an evaluation input for another activity than the evaluation's"

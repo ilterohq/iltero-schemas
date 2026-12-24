@@ -55,7 +55,7 @@ it accepted. The deploy is checked against that build's record and scans, not ag
 }
 ```
 
-Trimmed from `vectors/records/image/tracked_run_deploy_rolled_out.json`. `…` marks a cut.
+Trimmed from `src/iltero_schemas/vectors/records/image/tracked_run_deploy_rolled_out.json`. `…` marks a cut.
 
 ## Fields
 

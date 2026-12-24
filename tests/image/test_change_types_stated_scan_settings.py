@@ -23,7 +23,7 @@ def load_record(change_type: str, name: str) -> CAR:
 def test_a_build_that_names_no_scan_states_no_group_and_nothing_of_vulnerability_scans() -> None:
     car = load_record("image", "local_run_build")
     assert isinstance(car.change, ImageBuild)
-    assert build_stated_scan_settings(car.change, Stage.PLAN) == StatedScanSettings((), None)
+    assert build_stated_scan_settings(car.change, Stage.PLAN) == StatedScanSettings((), None, None)
 
 
 def test_a_scanned_build_states_its_groups_age_limit_pin_and_each_database_once() -> None:

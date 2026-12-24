@@ -6,7 +6,8 @@
       "max_bytes": 32,
       "max_values": 100
     },
-    "message": "the document is larger than documents of its kind may be"
+    "message": "the document is larger than documents of its kind may be",
+    "reason": "over_its_limits"
   },
   {
     "name": "document_of_another_size_than_its_entry",
@@ -16,7 +17,8 @@
       "max_bytes": 1024,
       "max_values": 100
     },
-    "message": "the document is not the file its register entry names"
+    "message": "the document is not the file its register entry names",
+    "reason": "not_the_named_file"
   },
   {
     "name": "document_of_another_digest_than_its_entry",
@@ -26,7 +28,8 @@
       "max_bytes": 1024,
       "max_values": 100
     },
-    "message": "the document is not the file its register entry names"
+    "message": "the document is not the file its register entry names",
+    "reason": "not_the_named_file"
   },
   {
     "name": "document_nested_past_the_depth_limit",
@@ -35,7 +38,8 @@
       "max_bytes": 1024,
       "max_values": 1000
     },
-    "message": "the document nests deeper or holds more values than documents of its kind may"
+    "message": "the document nests deeper or holds more values than documents of its kind may",
+    "reason": "over_its_limits"
   },
   {
     "name": "document_holding_more_values_than_its_limit",
@@ -44,7 +48,8 @@
       "max_bytes": 1024,
       "max_values": 10
     },
-    "message": "the document nests deeper or holds more values than documents of its kind may"
+    "message": "the document nests deeper or holds more values than documents of its kind may",
+    "reason": "over_its_limits"
   },
   {
     "name": "document_not_in_canonical_form",
@@ -53,7 +58,8 @@
       "max_bytes": 1024,
       "max_values": 100
     },
-    "message": "the document is not kept as canonical JSON (RFC 8785)"
+    "message": "the document is not kept as canonical JSON (RFC 8785)",
+    "reason": "not_a_document_of_its_kind"
   },
   {
     "name": "document_with_spaces",
@@ -62,7 +68,8 @@
       "max_bytes": 1024,
       "max_values": 100
     },
-    "message": "the document is not kept as canonical JSON (RFC 8785)"
+    "message": "the document is not kept as canonical JSON (RFC 8785)",
+    "reason": "not_a_document_of_its_kind"
   },
   {
     "name": "document_naming_a_key_twice",
@@ -71,7 +78,8 @@
       "max_bytes": 1024,
       "max_values": 100
     },
-    "message": "the document is not strict JSON with a canonical form"
+    "message": "the document is not strict JSON with a canonical form",
+    "reason": "not_a_document_of_its_kind"
   },
   {
     "name": "document_holding_a_number_with_no_canonical_form",
@@ -80,7 +88,8 @@
       "max_bytes": 1024,
       "max_values": 100
     },
-    "message": "the document is not strict JSON with a canonical form"
+    "message": "the document is not strict JSON with a canonical form",
+    "reason": "not_a_document_of_its_kind"
   },
   {
     "name": "document_with_a_lone_surrogate_in_a_key",
@@ -89,7 +98,8 @@
       "max_bytes": 1024,
       "max_values": 100
     },
-    "message": "the document is not strict JSON with a canonical form"
+    "message": "the document is not strict JSON with a canonical form",
+    "reason": "not_a_document_of_its_kind"
   },
   {
     "name": "document_that_is_not_json",
@@ -98,7 +108,8 @@
       "max_bytes": 1024,
       "max_values": 100
     },
-    "message": "the document is not strict JSON with a canonical form"
+    "message": "the document is not strict JSON with a canonical form",
+    "reason": "not_a_document_of_its_kind"
   },
   {
     "name": "document_of_empty_lists_counted_past_its_value_limit",
@@ -107,7 +118,8 @@
       "max_bytes": 1024,
       "max_values": 4
     },
-    "message": "the document nests deeper or holds more values than documents of its kind may"
+    "message": "the document nests deeper or holds more values than documents of its kind may",
+    "reason": "over_its_limits"
   },
   {
     "name": "document_holding_an_integer_of_too_many_digits",
@@ -116,7 +128,8 @@
       "max_bytes": 8192,
       "max_values": 100
     },
-    "message": "the document is not strict JSON with a canonical form"
+    "message": "the document is not strict JSON with a canonical form",
+    "reason": "not_a_document_of_its_kind"
   },
   {
     "name": "document_whose_string_never_closes",
@@ -125,6 +138,7 @@
       "max_bytes": 200000,
       "max_values": 100
     },
-    "message": "the document nests deeper or holds more values than documents of its kind may"
+    "message": "the document holds a string that never closes, so it is not JSON",
+    "reason": "not_a_document_of_its_kind"
   }
 ]

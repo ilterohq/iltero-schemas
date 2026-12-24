@@ -16,8 +16,9 @@ For a release tag:
   new key; the next release that adds a key lists two again. A server whose keys are all retired or revoked is not
   asked for more;
 - no value of a closed list that an earlier release shipped is gone from ``tests/common/shipped_vocabularies.json``;
-- the scanner pin holds no release pinned before its waiting period (a ``pinned_early_reason``): a pin made early to
-  build a check is replaced by a release past the waiting period first.
+- neither the scanner pin nor the Open Policy Agent (OPA) pin holds a release pinned before its waiting period (a
+  ``pinned_early_reason``): once the period has passed, the pin is written again with no reason, or names an older
+  release.
 
 With ``--keys BASE``, a change is checked before it merges. The working tree's
 keys must keep the history of the newest release, and a key change must raise
@@ -44,12 +45,14 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import get_args
 
+from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.trust import KeyPurpose, SigningKey, TrustFileError, key_history_problems, parse_signing_keys
 
 ROOT = Path(__file__).resolve().parent.parent
 TRUST_DIR = "src/iltero_schemas/trust"
 TRUST_FILE = f"{TRUST_DIR}/signing-keys.json"
 PIN_FILE = "src/iltero_schemas/scanners/common/PIN.json"
+OPA_PIN_FILE = "src/iltero_schemas/opa/PIN.json"
 VOCABULARIES_FILE = "tests/common/shipped_vocabularies.json"
 # How many active keys each server lists for each purpose: the key in use and a standby.
 ACTIVE_KEYS_PER_PURPOSE = 2
@@ -195,11 +198,14 @@ def _key_problems(repo: Path, previous: str | None, new: bytes, new_tag: str | N
         return [str(exc)]
 
 
-def early_pin_problems(pin: bytes) -> list[str]:
-    """A sentence for each scanner release of the scanner pin document ``pin`` that was pinned before its waiting
-    period, which a release does not accept."""
+def early_pin_problems(pin: bytes, opa_pin: bytes) -> list[str]:
+    """A sentence for each release of the scanner pin document ``pin`` and of the OPA pin document ``opa_pin`` that was
+    pinned before its waiting period, which a release does not accept."""
     problems = []
-    for kind, releases in json.loads(pin).items():
+    opa = strict_json(opa_pin, "the OPA pin")
+    if opa["pinned_early_reason"] is not None:
+        problems.append(f"the OPA pin holds OPA {opa['version']} pinned early")
+    for kind, releases in strict_json(pin, "the scanner pin").items():
         for tool, release in releases.items():
             if release.get("pinned_early_reason") is not None:
                 problems.append(f"the scanner pin holds {tool} {release['version']} pinned early ({kind})")
@@ -212,7 +218,7 @@ def release_problems(repo: Path, tag: str, main_ref: str) -> list[str]:
     problems = version_problems(
         tag, _show(repo, tag, "pyproject.toml").decode(), _show(repo, tag, "CHANGELOG.md").decode()
     )
-    problems += early_pin_problems(_show(repo, tag, PIN_FILE))
+    problems += early_pin_problems(_show(repo, tag, PIN_FILE), _show(repo, tag, OPA_PIN_FILE))
     if not _ancestor(repo, tag, main_ref):
         problems.append(f"{tag} is not on {main_ref}")
     previous = newest_release(repo, before=tag, on=main_ref)

@@ -34,11 +34,14 @@ def _problems(record: dict[str, Any], exceptions: dict[str, bytes]) -> list[tupl
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
+        resolution_files={},
     )
     return local_exception_problems(car, files)
 
@@ -141,10 +144,10 @@ def test_a_result_whose_subject_has_no_address_is_given_no_exception() -> None:
     event = suppressed(record)
     car = CAR.model_validate(record, context={SKIP_INTEGRITY_CHECKS: True})
     index = record["events"].index(event)
-    identity = car.events[index].subject.identities[0].model_copy(update={"scheme": "aws_arn", "scope": None})
-    subject = car.events[index].subject.model_copy(update={"identities": [identity]})
-    events = list(car.events)
-    events[index] = car.events[index].model_copy(update={"subject": subject})
+    identity = car.events_if_listed[index].subject.identities[0].model_copy(update={"scheme": "aws_arn", "scope": None})
+    subject = car.events_if_listed[index].subject.model_copy(update={"identities": [identity]})
+    events = list(car.events_if_listed)
+    events[index] = car.events_if_listed[index].model_copy(update={"subject": subject})
     files = KeptFiles(
         scanner_check_mappings={},
         observations={},
@@ -156,10 +159,13 @@ def test_a_result_whose_subject_has_no_address_is_given_no_exception() -> None:
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
+        resolution_files={},
     )
     assert local_exception_problems(car.model_copy(update={"events": events}), files) == [(_at(record), NOT_GIVEN)]

@@ -8,3 +8,5 @@ src/iltero_schemas/scanners/common/*.txt -text
 src/iltero_schemas/scanners/common/locks/** -text
 # A saved plan file is a zip archive, kept byte for byte so its digest is the one its record names.
 src/iltero_schemas/vectors/saved_plans/** -text
+# A population table is CSV with CRLF line endings, kept byte for byte.
+src/iltero_schemas/vectors/audit_package_population_tables/*.csv -text

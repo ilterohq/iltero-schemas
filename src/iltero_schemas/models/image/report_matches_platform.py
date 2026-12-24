@@ -17,11 +17,23 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Literal
 
-from iltero_schemas.models.common.strict_json import strict_json
-from iltero_schemas.models.image.naming import check_platform_name, platform_digests_of
+from iltero_schemas.models.image.naming import (
+    check_platform_name,
+    image_index_document,
+    image_index_entries,
+    platform_digests_in_index,
+)
 from iltero_schemas.models.image.platform_manifest import PlatformManifest
 from iltero_schemas.models.image.scanner_reports.grype import GrypeReport
 from iltero_schemas.models.image.scanner_reports.trivy import TrivyReport
+
+__all__ = [
+    "PlatformImage",
+    "ReportMatch",
+    "platform_images_in_index",
+    "platform_images_of",
+    "report_matches_platform_image",
+]
 
 # The report matches; the report or the manifest names another image; or no manifest was kept to check a Trivy report.
 ReportMatch = Literal["matches", "names_another_image", "not_confirmed"]
@@ -66,6 +78,21 @@ def _platform(entry: object) -> str | None:
     return check_platform_name(_PLATFORM_SEPARATOR.join(part for part in parts if isinstance(part, str)))
 
 
+def platform_images_in_index(document: object) -> list[PlatformImage]:
+    """The platform images, sorted by digest, that ``document``, a raw image index already parsed, lists
+    (``platform_images_of``). Raises ``ValueError`` as that function does."""
+    digests = platform_digests_in_index(document)
+    platforms: dict[str, str | None] = {}
+    for entry in image_index_entries(document):
+        digest = entry["digest"] if isinstance(entry.get("digest"), str) else None
+        if digest not in digests:
+            continue
+        platform = _platform(entry)
+        if platforms.setdefault(digest, platform) != platform:
+            raise ValueError("an image index names each platform image with one platform")
+    return [PlatformImage(digest, platforms[digest]) for digest in digests]
+
+
 def platform_images_of(image_digest: str, index: bytes | None) -> list[PlatformImage]:
     """The platform images of the image of ``image_digest``, sorted by digest: those its raw image index ``index``
     lists, without its attestation manifests (``platform_digests_of``), each with the platform the index names for it;
@@ -74,13 +101,4 @@ def platform_images_of(image_digest: str, index: bytes | None) -> list[PlatformI
     platforms, and for a platform whose name is not plain text of at most ``MAX_PLATFORM_LENGTH`` characters."""
     if index is None:
         return [PlatformImage(image_digest, None)]
-    digests = platform_digests_of(index)
-    platforms: dict[str, str | None] = {}
-    for entry in strict_json(index, "an image index")["manifests"]:
-        digest = entry["digest"] if isinstance(entry.get("digest"), str) else None
-        if digest not in digests:
-            continue
-        platform = _platform(entry)
-        if platforms.setdefault(digest, platform) != platform:
-            raise ValueError("an image index names each platform image with one platform")
-    return [PlatformImage(digest, platforms[digest]) for digest in digests]
+    return platform_images_in_index(image_index_document(index))

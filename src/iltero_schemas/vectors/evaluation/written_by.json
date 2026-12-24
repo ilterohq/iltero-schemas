@@ -3,8 +3,8 @@
   "context": "iac/pre_deploy_approvals.json",
   "cases": [
     {
-      "name": "every_writer_a_named_user",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "name": "every_author_a_named_user",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -70,7 +70,7 @@
     },
     {
       "name": "app_pull_request_author_reviewed",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "reviewed",
@@ -138,7 +138,7 @@
     },
     {
       "name": "app_author_not_reviewed_run_approved_by_a_person_who_did_not_start_the_run",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -211,11 +211,27 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583232"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -228,7 +244,7 @@
     },
     {
       "name": "app_author_not_reviewed_change_approved_by_a_person_who_did_not_start_the_run",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -303,7 +319,23 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
-            "bound_to": null
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "iltero_user_id",
+                    "id": "9b1e4c7a-2d58-4a6f-8c03-5e7f1a2b3d46"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
+            "bound_to": null,
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -316,7 +348,7 @@
     },
     {
       "name": "app_author_not_reviewed_run_approved_by_a_listed_machine_user",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -389,11 +421,27 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583232"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -406,7 +454,7 @@
     },
     {
       "name": "app_author_not_reviewed_run_approved_by_an_app",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -479,11 +527,27 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583232"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -496,7 +560,7 @@
     },
     {
       "name": "app_author_not_reviewed_run_self_approval",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -569,11 +633,27 @@
             "independence": "self_permitted_by_policy",
             "policy_version": "5e6f7a8b-9c0d-4e1f-8a2b-3c4d5e6f7a8b",
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583232"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": true
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "could_not_tell"
           }
         ]
       },
@@ -586,7 +666,7 @@
     },
     {
       "name": "app_author_not_reviewed_approval_iltero_could_not_tell_apart_from_the_starter",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -659,11 +739,27 @@
             "independence": "could_not_tell",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583232"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "could_not_tell"
           }
         ]
       },
@@ -676,7 +772,7 @@
     },
     {
       "name": "app_author_not_reviewed_approval_of_another_run",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -749,11 +845,27 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583232"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "not_an_author"
           }
         ]
       },
@@ -766,7 +878,7 @@
     },
     {
       "name": "merge_commit_author_app_changed_after_approval_with_no_approval",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -841,7 +953,7 @@
     },
     {
       "name": "commit_author_with_no_account_with_no_approval",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -901,8 +1013,8 @@
       }
     },
     {
-      "name": "commit_author_with_no_account_with_an_approval_of_the_run_by_a_person_who_did_not_start_it",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "name": "commit_author_with_no_account_with_an_approval_of_the_run_by_a_person_who_did_not_start_it_does_not_count",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -970,24 +1082,40 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583232"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "could_not_tell"
           }
         ]
       },
       "expected": {
-        "status": "pass",
-        "reason": "assert: true",
+        "status": "fail",
+        "reason": "assert: false; commit_review.outcome equal is false",
         "unknown": null,
         "when": "true"
       }
     },
     {
-      "name": "deleted_account_writer_with_no_approval",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "name": "deleted_account_author_with_no_approval",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -1047,8 +1175,8 @@
       }
     },
     {
-      "name": "account_of_another_kind_writer_with_no_approval",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "name": "account_of_another_kind_author_with_no_approval",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -1108,8 +1236,8 @@
       }
     },
     {
-      "name": "listed_machine_user_writer_with_no_approval",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "name": "listed_machine_user_author_with_no_approval",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -1174,8 +1302,8 @@
       }
     },
     {
-      "name": "app_writer_reviewed_approvals_not_supplied_by_the_server",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "name": "app_author_reviewed_approvals_not_supplied_by_the_server",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "reviewed",
@@ -1245,8 +1373,8 @@
       }
     },
     {
-      "name": "app_writer_not_reviewed_approvals_not_supplied_by_the_server",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "name": "app_author_not_reviewed_approvals_not_supplied_by_the_server",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -1317,8 +1445,8 @@
       }
     },
     {
-      "name": "writers_not_supplied_by_the_server_because_the_list_of_commits_not_reviewed_is_incomplete",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "name": "authors_not_supplied_by_the_server_because_the_list_of_commits_not_reviewed_is_incomplete",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "not_reviewed",
@@ -1370,8 +1498,8 @@
       }
     },
     {
-      "name": "writers_not_supplied_by_the_server_because_the_commits_are_too_many",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "name": "authors_not_supplied_by_the_server_because_the_commits_are_too_many",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "too_many_commits",
@@ -1417,7 +1545,7 @@
     },
     {
       "name": "commit_review_not_supplied_by_the_server",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "__unknown": true,
@@ -1441,11 +1569,27 @@
             "independence": "independent",
             "policy_version": null,
             "timestamp": "2026-09-22T13:05:30.000Z",
+            "reviewer_configuration": {
+              "outcome": "reviewers_required",
+              "read_at": "2026-09-22T13:05:30.000Z",
+              "reviewers": [
+                {
+                  "kind": "account",
+                  "account": {
+                    "provider": "github",
+                    "id": "583232"
+                  }
+                }
+              ],
+              "approvals_required": 1,
+              "self_review_allowed": false
+            },
             "bound_to": {
               "ci_run_id": "11223344",
               "ci_run_attempt": 1,
               "ci_job_id": "31400000001"
-            }
+            },
+            "authorship": "could_not_tell"
           }
         ]
       },
@@ -1529,7 +1673,7 @@
     },
     {
       "name": "named_app_wrote_the_commits_and_a_person_approved_the_pull_request",
-      "assertion": "ILT.COMMON.CHANGE.APPROVAL.WRITER_NOT_A_USER_APPROVED_BY_A_USER",
+      "assertion": "ILT.COMMON.CHANGE.APPROVAL.BOT_COMMITS_REVIEWED",
       "set": {
         "commit_review": {
           "outcome": "reviewed",

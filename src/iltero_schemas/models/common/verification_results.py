@@ -15,7 +15,19 @@ from iltero_schemas.models.common.verification_states import (
     SERVED_PART_DIFFERS,
     VerificationState,
 )
-from iltero_schemas.statement.reasons import POLICY_RESULTS_REFUSALS
+from iltero_schemas.statement.reasons import POLICY_RESULTS_REFUSALS, SCANNER_RESULTS_REFUSALS
+
+__all__ = [
+    "APPLY_JOB_RESULT_ORDER",
+    "CHECK_AFTER_DEPLOYMENT_RESULTS",
+    "COMMIT_REVIEW_RESULTS",
+    "EVALUATOR_BINARY_RESULTS",
+    "POLICY_RESULTS_RESULTS",
+    "PRE_DEPLOY_RESULT_ORDER",
+    "PROPERTY_RESULTS",
+    "REFERENCE_TIME_RESULTS",
+    "first_that_holds",
+]
 
 # The results a verifier gives the check after deployment, each a state and its reason. reported_by_pipeline: the
 # pipeline reported its post-verify stage, which only the pipeline's word supports. stage_pending: the record expects
@@ -177,7 +189,7 @@ APPLY_JOB_RESULT_ORDER: MappingProxyType[str, tuple[tuple[VerificationState, str
         ),
         "pinned_plan": (
             ("failed", "plan_differs_from_pinned_plan"),
-            ("claimed_by_record", "evaluated_plan_is_pinned_plan"),
+            ("claimed_by_record", "checked_plan_is_run_plan"),
         ),
         "replan_resource_actions": (
             _ONE_JOB_FLOW,
@@ -209,9 +221,13 @@ EVALUATOR_BINARY_RESULTS: frozenset[tuple[VerificationState, str | None]] = froz
 # The results a verifier gives the policy results (``models.common.evaluation_batches``): the evaluations of the
 # record that the Open Policy Agent (OPA) ran over an input, whatever their status. decided_again_by_the_server: a run
 # statement that holds for the record says the server decided each of them again from the inputs the record keeps and
-# got the same results. decided_by_the_pipeline: the record holds some, and no run statement that holds says the server
-# decided them again. server_could_not_evaluate: the statement says a fault of the server left one undecided and it
-# found no difference. entry_does_not_match_the_record: the statement says the record holds none, and it holds some.
+# got the same results. decided_by_the_pipeline: the record holds some, and no run statement relied on for this record
+# says the server decided them again (a statement that says ``not_decided_again`` for a record that holds some reads
+# this way too, and so does a statement that holds for a record whose unit's records disagree: it is not relied on for
+# that record). For a record that holds none, any entry but ``no_result_to_decide_again`` reads
+# no_result_to_decide_again, with a detail. server_could_not_evaluate: the statement says a fault of the server left one
+# undecided and it found no difference. entry_does_not_match_the_record: the statement says the record holds none, and
+# it holds some.
 # no_result_to_decide_again: the record holds none (or the statement says same_results for a record that holds none:
 # the detail names the mismatch). run_opened_locally: the tool opened the run, so no server decided anything again.
 # Each refusal of ``statement.reasons.POLICY_RESULTS_REFUSALS`` is a result of the record the statement lists as
@@ -254,7 +270,11 @@ COMMIT_REVIEW_RESULTS: MappingProxyType[str, tuple[VerificationState, str]] = Ma
 # served_part_differs: a stage's copy of a part the server served, or of the apply job's details, is not the one the run
 # statement signs. independent_approval_by_the_run_or_attempt_starter: an approval a stage keeps says its approver is
 # independent, but the run statement names that account as the run's starter or as the starter of the attempt the
-# approval is for. The ``exceptions`` and ``scanner_reports`` results are described where they are listed.
+# approval is for. not_an_author_approval_by_an_author: an approval a stage keeps says its approver is not an author of
+# the change, but the stage's commit review lists that account as an author or committer of the change's commits, or the
+# author of its pull request. author_approval_the_settings_refuse: the run statement signs that an approval by an
+# author of the change is not counted, but a stage keeps one the policy permitted. The ``exceptions`` and
+# ``scanner_reports`` results are described where they are listed.
 # bundle_signature_checked: every stage that names the server's bundle kept its tarball, and it read back under a key of
 # the reader's trust set, its signature verified; its detail names each key, its stages, the trust file that lists it
 # and the server that file lists it for. local_assertions: the checks were the project's own.
@@ -321,6 +341,8 @@ PROPERTY_RESULTS: MappingProxyType[str, frozenset[tuple[VerificationState, str |
             RUN_STATEMENT,
             SERVED_PART_DIFFERS,
             ("failed", "independent_approval_by_the_run_or_attempt_starter"),
+            ("failed", "not_an_author_approval_by_an_author"),
+            ("failed", "author_approval_the_settings_refuse"),
         },
         "bundle_signature": frozenset(
             {
@@ -392,6 +414,11 @@ PROPERTY_RESULTS: MappingProxyType[str, frozenset[tuple[VerificationState, str |
             ("failed", "another_unresolved_resources"),
             ("failed", "reading_made_too_long_before_the_token"),
             ("failed", "reading_made_after_the_run_ended"),
+            # Each reason for which the statement lists the record as refused because the server could not count its
+            # scanner results.
+            *(("failed", reason) for reason in SCANNER_RESULTS_REFUSALS),
+            # The run statement says the server counted the record's scanner results otherwise than the record holds.
+            ("claimed_by_record", "scanner_results_entry_does_not_match_the_record"),
         },
         **{
             name: _PRE_DEPLOY_RESULTS

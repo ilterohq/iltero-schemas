@@ -140,5 +140,47 @@
     },
     "remove": [],
     "message": "String should match pattern"
+  },
+  {
+    "name": "an_address_in_unresolved_that_names_no_managed_resource_type",
+    "vector": "resource_identities.json",
+    "set": {
+      "/unresolved": [
+        {
+          "address": "aws_db_instance.payments",
+          "reason": "identifier_sensitive"
+        },
+        {
+          "address": "aws_lambda_function.worker",
+          "reason": "no_resolver"
+        },
+        {
+          "address": "aws_zz_unclosed.name[\"key",
+          "reason": "no_resolver"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "every address of the document names a managed resource of its tool"
+  },
+  {
+    "name": "an_address_in_removed_unresolved_that_names_no_managed_resource_type",
+    "vector": "resource_identities.json",
+    "set": {
+      "/removed_unresolved": [
+        {
+          "address": "aws_kms_key.old",
+          "reason": "identifier_missing",
+          "removal": "forgotten"
+        },
+        {
+          "address": "aws_zz_unclosed.name[\"key",
+          "reason": "no_resolver",
+          "removal": "forgotten"
+        }
+      ]
+    },
+    "remove": [],
+    "message": "every address of the document names a managed resource of its tool"
   }
 ]

@@ -200,6 +200,26 @@
     "why": "An approval the record keeps says its approver is independent, but the run statement names that account as the run's starter or as the starter of the attempt the approval is for."
   },
   {
+    "name": "approval_identity_of_a_record_whose_approval_says_its_approver_is_not_an_author_but_the_commit_review_lists_them",
+    "record": {
+      "run_statement_case": "iac/statement_beside_an_approval_saying_its_approver_is_not_an_author_that_the_commit_review_lists"
+    },
+    "property": "approval_identity",
+    "state": "failed",
+    "reason": "not_an_author_approval_by_an_author",
+    "why": "An approval the record keeps says its approver is not an author of the change, but the stage's commit review lists that account as an author or committer of the change's commits, or the author of its pull request."
+  },
+  {
+    "name": "approval_identity_of_a_record_keeping_an_approval_by_an_author_the_run_statement_does_not_count",
+    "record": {
+      "run_statement_case": "iac/statement_not_counting_an_approval_by_an_author_beside_one_the_policy_permitted"
+    },
+    "property": "approval_identity",
+    "state": "failed",
+    "reason": "author_approval_the_settings_refuse",
+    "why": "The run statement signs that an approval by an author of the change is not counted, but the record keeps one the policy permitted."
+  },
+  {
     "name": "scanner_reports_of_a_record_with_no_scanner_report",
     "record": {
       "vector": "iac/local_run.json"
@@ -416,7 +436,7 @@
     },
     "property": "pinned_plan",
     "state": "claimed_by_record",
-    "reason": "evaluated_plan_is_pinned_plan",
+    "reason": "checked_plan_is_run_plan",
     "why": "The pre-deploy stage kept the apply job's details, and every comparison holds: the details are the server's word, and the re-plan the pipeline's, so the best result is the record's claim."
   },
   {
@@ -790,9 +810,9 @@
     "why": "The apply job reported another saved plan file than the plan stage evaluated."
   },
   {
-    "name": "rendered_plan_of_rendered_plan_other_than_the_evaluated_one_fails_its_rendered_plan_check",
+    "name": "rendered_plan_of_rendered_plan_other_than_the_checked_one_fails_its_rendered_plan_check",
     "record": {
-      "case": "rendered_plan_other_than_the_evaluated_one_fails_its_rendered_plan_check"
+      "case": "rendered_plan_other_than_the_checked_one_fails_its_rendered_plan_check"
     },
     "property": "rendered_plan",
     "state": "failed",
@@ -800,9 +820,9 @@
     "why": "The plan the apply job reports it rendered is not the evaluated plan, which decides the re-plan property first."
   },
   {
-    "name": "replan_resource_actions_of_rendered_plan_other_than_the_evaluated_one_fails_its_rendered_plan_check",
+    "name": "replan_resource_actions_of_rendered_plan_other_than_the_checked_one_fails_its_rendered_plan_check",
     "record": {
-      "case": "rendered_plan_other_than_the_evaluated_one_fails_its_rendered_plan_check"
+      "case": "rendered_plan_other_than_the_checked_one_fails_its_rendered_plan_check"
     },
     "property": "replan_resource_actions",
     "state": "failed",
@@ -840,9 +860,9 @@
     "why": "The evaluated plan is not the plan the server holds the run to."
   },
   {
-    "name": "replan_resource_actions_of_replan_acting_otherwise_than_the_evaluated_plan_fails_its_replan_check",
+    "name": "replan_resource_actions_of_replan_acting_otherwise_than_the_checked_plan_fails_its_replan_check",
     "record": {
-      "case": "replan_acting_otherwise_than_the_evaluated_plan_fails_its_replan_check"
+      "case": "replan_acting_otherwise_than_the_checked_plan_fails_its_replan_check"
     },
     "property": "replan_resource_actions",
     "state": "failed",
@@ -1490,14 +1510,44 @@
     "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. A resource the unit lists without a cloud identifier, of a type a check selects, is a check the stage could not make."
   },
   {
-    "name": "scanner_reports_of_a_runtime_check_withheld_without_a_cloud_identifier",
+    "name": "scanner_reports_of_a_runtime_check_withheld_beside_a_passing_resource",
     "record": {
-      "vector": "iac/tracked_run_runtime_check_withheld_without_a_cloud_identifier.json"
+      "vector": "iac/tracked_run_runtime_check_withheld_beside_a_passing_resource.json"
     },
     "property": "scanner_reports",
     "state": "claimed_by_record",
     "reason": "report_of_deployed_resources",
-    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. A resource the server withheld is not the unit's, so it is no check the stage could not make."
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. A resource the server withheld because another stack, environment or unit claims it is one the stage could not check: the stage lists it as not checked."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_no_applied_identities",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_no_applied_identities.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. The unit was served no applied identities document, so no resource of the reading could be matched to it and each of its checks was not made."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_applied_identities_older_than_the_latest_apply",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_applied_identities_older_than_the_latest_apply.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. The server accepted a later deployment record of the unit but no applied identities document from that run, so a resource that run added or replaced could not be matched to the unit."
+  },
+  {
+    "name": "scanner_reports_of_a_runtime_check_assertion_without_a_scanner_check",
+    "record": {
+      "vector": "iac/tracked_run_runtime_check_assertion_without_a_scanner_check.json"
+    },
+    "property": "scanner_reports",
+    "state": "claimed_by_record",
+    "reason": "report_of_deployed_resources",
+    "why": "A runtime check keeps the report of the deployed resources the pipeline supplied, and every check it decided from that report follows from it: the record's word. No scanner check of the served mapping decides the assertion at runtime, so each of its resources is listed as not evaluated."
   },
   {
     "name": "scanner_reports_of_a_runtime_check_empty_reading",
@@ -1701,5 +1751,15 @@
     "state": "failed",
     "reason": "another_applied_identities",
     "why": "The record carries a drift check but was resolved against other applied identities documents than the run statement signs."
+  },
+  {
+    "name": "scanner_reports_of_a_record_naming_an_unknown_scanner_pin",
+    "record": {
+      "case": "iac_record_whose_plan_stage_names_an_unknown_scanner_pin"
+    },
+    "property": "scanner_reports",
+    "state": "failed",
+    "reason": "unknown_scanner_pin",
+    "why": "The plan stage names a scanner pin that neither this release of the contract nor an earlier one shipped, and no run statement holds it, so its scanner runs are not compared with any pin."
   }
 ]

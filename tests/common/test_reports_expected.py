@@ -40,9 +40,9 @@ from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 from iltero_schemas.statement.reasons import RECORD_DIFFERENCES
 from iltero_schemas.vectors.paths import HAND_MADE_RECORDS
 from iltero_schemas.vectors.vector_reports import report_source, run_statement_case, vector_report
-from iltero_schemas.vectors.vector_run_statements import case_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_record
 from iltero_schemas.verifier import FAILED_BY_DIFFERENCE, UPGRADED_BY_RUN_STATEMENT
-from iltero_schemas.verifier.record_results import record_results
+from tests.common.scanner_reports import record_results_of
 from tests.conftest import VECTORS
 from tests.records import (
     valid_case_record,
@@ -125,7 +125,7 @@ def _the_value_its_reason_rests_on_holds(car: CAR, property_name: str, state: st
     if reason == "project_exception_relied_on":
         assert any(
             isinstance(event.provenance.evaluator, ScannerEvaluator) and event.provenance.evaluator.local_exception
-            for event in car.events
+            for event in car.events_if_listed
         )
     if reason == "served_exceptions_not_relied_on":
         assert car.run.opened_by == "server"
@@ -241,7 +241,7 @@ def _the_apply_job_detail_holds(car: CAR, reason: str | None) -> None:
             details.rendered_plan, plan.digest, plan.digest_version, plan.tool
         ),
         "plan_differs_from_pinned_plan": details.pinned_plan_digest != plan.digest,
-        "evaluated_plan_is_pinned_plan": details.pinned_plan_digest == plan.digest,
+        "checked_plan_is_run_plan": details.pinned_plan_digest == plan.digest,
         "replan_not_compared": not isinstance(replan, ReplanCheck),
         "resource_actions_differ": isinstance(replan, ReplanCheck) and replan.differences_count > 0,
         "same_resource_actions": isinstance(replan, ReplanCheck) and replan.differences_count == 0,
@@ -259,7 +259,10 @@ def test_the_expected_apply_job_result_is_the_one_the_contract_gives(case: dict[
 
 
 def _source(case: dict[str, Any]) -> dict[str, Any]:
-    return {key: case[key] for key in ("record", "run_statement", "operator_trust_file") if key in case}
+    return {
+        "every_accepted_record_required": False,
+        **{key: case[key] for key in ("record", "run_statement", "operator_trust_file") if key in case},
+    }
 
 
 @pytest.mark.parametrize(
@@ -280,7 +283,7 @@ def test_the_record_alone_gives_each_expected_result_of_a_records_valid_case(cas
     """A ``records_valid`` case keeps only the files the checks of its rule read, so its result is the one the record
     and those files give, read with no run statement."""
     given = report_source(case["change_type"], _source(case))
-    found = record_results(given.record, given.files, finished=False)[case["property"]]
+    found = record_results_of(given.record, given.files, finished=False)[case["property"]]
     assert (found.state, found.reason) == (case["state"], case["reason"])
 
 

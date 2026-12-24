@@ -20,6 +20,16 @@ from typing import Any
 
 import yaml
 
+__all__ = [
+    "DocumentError",
+    "MAX_CACHED_DOCUMENTS",
+    "MAX_CACHED_DOCUMENT_BYTES",
+    "MAX_DOCUMENT_BYTES",
+    "MAX_NESTING",
+    "clear_document_cache",
+    "load_document",
+]
+
 # An assertion is a few hundred bytes; this leaves room for a long list literal.
 MAX_DOCUMENT_BYTES = 256 * 1024
 # Deeper than any assertion the language allows; checked before the

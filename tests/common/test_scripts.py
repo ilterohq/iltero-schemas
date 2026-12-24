@@ -256,13 +256,15 @@ def test_the_scanner_pin_validator_fills_a_run_as_the_vector_says(case: dict[str
         assert Path(path).read_text(encoding="utf-8") == contents
 
 
-def test_signing_the_sample_served_mapping_again_writes_its_own_key_file_and_never_the_development_keys(
+def test_signing_the_sample_served_mapping_again_writes_the_same_files_and_never_the_development_keys(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     signer = _load("sign_descriptor_vectors.py")
-    written: list[Path] = []
-    monkeypatch.setattr(signer, "_write", lambda path, document: written.append(path))
+    written: dict[Path, Any] = {}
+    monkeypatch.setattr(signer, "_write", written.__setitem__)
     assert signer.main() == 0
     signing_keys = signer.VECTORS / "signing_keys"
     assert signing_keys / "development.json" not in written
     assert set(written) == {signing_keys / "scanner_check_mappings.json", signer.DESCRIPTOR, signer.CASES}
+    for path, document in written.items():
+        assert document == json.loads(path.read_text(encoding="utf-8")), path.name

@@ -1,0 +1,336 @@
+[
+  {
+    "name": "a_field_with_a_comma",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "x,y"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"x,y\"\r\n"
+  },
+  {
+    "name": "a_field_with_a_semicolon",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "x;y"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"x;y\"\r\n"
+  },
+  {
+    "name": "a_field_with_a_double_quote",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "say \"hi\""
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"say \"\"hi\"\"\"\r\n"
+  },
+  {
+    "name": "a_field_with_a_line_feed",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "one\ntwo"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"one\ntwo\"\r\n"
+  },
+  {
+    "name": "a_field_with_a_carriage_return",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "one\rtwo"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"one\rtwo\"\r\n"
+  },
+  {
+    "name": "a_field_that_starts_with_an_equals_sign",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "=1+1"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"\"\"=1+1\"\"\"\r\n"
+  },
+  {
+    "name": "a_field_that_starts_with_a_plus_sign",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "+1"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"\"\"+1\"\"\"\r\n"
+  },
+  {
+    "name": "a_field_that_starts_with_a_minus_sign",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "-1"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"\"\"-1\"\"\"\r\n"
+  },
+  {
+    "name": "a_field_that_starts_with_an_at_sign",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "@SUM(A1)"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"\"\"@SUM(A1)\"\"\"\r\n"
+  },
+  {
+    "name": "a_field_that_starts_with_a_tab",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "\tx"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"\"\"\\tx\"\"\"\r\n"
+  },
+  {
+    "name": "a_field_that_starts_with_a_carriage_return",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "\rx"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"\"\"\\rx\"\"\"\r\n"
+  },
+  {
+    "name": "a_field_that_starts_with_a_double_quote",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "\"x"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"\"\"\\\"\"x\"\"\"\r\n"
+  },
+  {
+    "name": "a_formula_after_a_semicolon",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "a;=1+1"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"a;=1+1\"\r\n"
+  },
+  {
+    "name": "a_formula_after_a_comma",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "a,=1+1"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"a,=1+1\"\r\n"
+  },
+  {
+    "name": "non_ascii_text",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        "\u00e9"
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\u00e9\r\n"
+  },
+  {
+    "name": "a_list_of_text",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        [
+          "b",
+          "a"
+        ]
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\"[\"\"b\"\",\"\"a\"\"]\"\r\n"
+  },
+  {
+    "name": "an_empty_list",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        []
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,[]\r\n"
+  },
+  {
+    "name": "a_flag_that_is_true",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        true
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,true\r\n"
+  },
+  {
+    "name": "a_flag_that_is_false",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        false
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,false\r\n"
+  },
+  {
+    "name": "a_whole_number",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        7
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,7\r\n"
+  },
+  {
+    "name": "an_empty_cell",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        null
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\r\n"
+  },
+  {
+    "name": "an_empty_string",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "row",
+        ""
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\nrow,\r\n"
+  },
+  {
+    "name": "an_empty_string_beside_an_empty_cell",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [
+      [
+        "",
+        null
+      ]
+    ],
+    "csv": "\ufefffirst,second\r\n,\r\n"
+  },
+  {
+    "name": "a_file_with_a_header_and_no_row",
+    "header": [
+      "first",
+      "second"
+    ],
+    "rows": [],
+    "csv": "\ufefffirst,second\r\n"
+  }
+]

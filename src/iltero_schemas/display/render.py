@@ -8,7 +8,9 @@ from html import escape
 from typing import Final, Literal
 
 from iltero_schemas.models.common.assertion import CONTROL_CHARACTERS
-from iltero_schemas.models.common.display_words import PLACEHOLDER, Text
+from iltero_schemas.models.common.display_text import PLACEHOLDER, Text
+
+__all__ = ["CodeMarkup", "render", "render_with_code_values"]
 
 # How a value is delimited so it never reads as the sentence's own words: a Markdown code span or an HTML code element.
 CodeMarkup = Literal["markdown", "html"]

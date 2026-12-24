@@ -12,10 +12,10 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.assertions import (
-    BUILD_ACCEPTED_FOR_ENVIRONMENT_ID,
-    EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID,
-    REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID,
-    RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID,
+    BUILT_IN_A_TRACKED_RUN_ID,
+    DEPLOYED_IMAGE_MATCHES_ID,
+    EXTERNAL_IMAGE_ALLOWED_ID,
+    RUNNING_IMAGE_MATCHES_ID,
 )
 from iltero_schemas.canonical import change_digest
 from iltero_schemas.change_types import IMAGE_DEPLOY, ImageDeploy
@@ -33,7 +33,7 @@ DEPLOY: dict[str, Any] = json.loads(
 READING_CASES = [
     case
     for case in json.loads((VECTORS / "evaluation" / "cases.json").read_text(encoding="utf-8"))
-    if case["assertion"] == RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID
+    if case["assertion"] == RUNNING_IMAGE_MATCHES_ID
 ]
 
 
@@ -48,11 +48,11 @@ def test_a_deploy_keeps_its_record_at_every_stage_and_evaluates_its_builtin_asse
     assert {stage: list(documents) for stage, documents in IMAGE_DEPLOY.required_documents.items()} == {
         stage: ["record"] for stage in IMAGE_DEPLOY.stages
     }
-    assert IMAGE_DEPLOY.carried_out_matches_checked == (REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID, Stage.POST_DEPLOY)
+    assert IMAGE_DEPLOY.carried_out_matches_checked == (DEPLOYED_IMAGE_MATCHES_ID, Stage.POST_DEPLOY)
     assert dict(IMAGE_DEPLOY.always_evaluated) == {
-        Stage.PRE_DEPLOY: {BUILD_ACCEPTED_FOR_ENVIRONMENT_ID, EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT_ID},
-        Stage.POST_DEPLOY: {REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID},
-        Stage.POST_VERIFY: {RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID},
+        Stage.PRE_DEPLOY: {BUILT_IN_A_TRACKED_RUN_ID, EXTERNAL_IMAGE_ALLOWED_ID},
+        Stage.POST_DEPLOY: {DEPLOYED_IMAGE_MATCHES_ID},
+        Stage.POST_VERIFY: {RUNNING_IMAGE_MATCHES_ID},
     }
     assert IMAGE_DEPLOY.enforced_in_advisory_mode == frozenset()
 
@@ -70,10 +70,8 @@ def test_the_change_digest_of_a_deploy_is_of_its_image_in_its_unit_and_environme
 def test_a_local_deploy_names_no_build_and_its_reading_matches_the_deployed_image() -> None:
     car = CAR.model_validate(DEPLOY)
     assert isinstance(car.change, ImageDeploy) and car.change.build is None and car.all_expected_stages_reported
-    statuses = {event.assertion.id: event.evaluation.status for event in car.events}
-    assert (
-        statuses[REPORTED_IMAGE_MATCHES_CHECKED_IMAGE_ID] == statuses[RUNNING_IMAGE_MATCHES_DEPLOYED_IMAGE_ID] == "pass"
-    )
+    statuses = {event.assertion.id: event.evaluation.status for event in car.events_if_listed}
+    assert statuses[DEPLOYED_IMAGE_MATCHES_ID] == statuses[RUNNING_IMAGE_MATCHES_ID] == "pass"
 
 
 def test_a_deploy_rule_called_on_a_record_of_another_activity_says_so() -> None:

@@ -17,6 +17,7 @@ index, the reports' own times, and what each scan showed at its reference time (
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from iltero_schemas.change_types.image.cited_scan_checks import NOT_IN_THE_REGISTER, register_entry
@@ -31,13 +32,21 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.image.cited_scans import cited_scans
 from iltero_schemas.models.image.deploy import accepted_image_scans, accepted_of
 from iltero_schemas.models.image.scan_outcome import ToolScan
-from iltero_schemas.models.image.vulnerability_findings_input import accepted_image_findings
+from iltero_schemas.models.image.vulnerability_findings_input import (
+    FindingsMarker,
+    PlatformImageFindings,
+    accepted_image_findings,
+)
 
 if TYPE_CHECKING:
     from iltero_schemas.change_types.image.deploy import ImageDeploy
-    from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.common.record_files import EvidenceRef
+    from iltero_schemas.models.common.scanners import ScannerRequirement
     from iltero_schemas.models.image.cited_scans import CitedFile, CitedScan
+
+__all__ = ["OTHER_DEPLOY_FINDINGS_PART", "cited_scan_findings", "cited_scan_problems", "cited_tool_scans"]
 
 OTHER_DEPLOY_FINDINGS_PART = (
     "carries a vulnerability_findings part that is not what the files the accepted build's or scan run's scans cite "
@@ -100,24 +109,57 @@ def cited_tool_scans(
     return None if unread else scans
 
 
+def cited_scan_findings(
+    car: CAR,
+    deploy: ImageDeploy,
+    files: KeptFiles,
+    *,
+    reference_time: str,
+    age_limit_days: int | None,
+    scanner_requirements: Sequence[ScannerRequirement],
+) -> tuple[list[PlatformImageFindings] | FindingsMarker | None, Problems]:
+    """The part ``vulnerability_findings`` the files the scans ``deploy``'s accepted build or scan run cites give at the
+    pre-deploy stage of ``car``, worked out at ``reference_time`` against ``age_limit_days`` (None: no limit) and
+    ``scanner_requirements`` and nothing the record states of them, and every way those files do not hold as (where,
+    what) pairs. The findings are None when a cited file does not hold. The part of an acceptance that names no scan is
+    what ``accepted_image_findings`` gives without one."""
+    problems: Problems = []
+    scans = cited_tool_scans(car, deploy, files, problems)
+    accepted = accepted_image_scans(deploy)
+    if scans is None and accepted is not None and accepted.vulnerability_scans is not None:
+        return None, problems
+    return (
+        accepted_image_findings(
+            deploy.image.digest,
+            accepted_of(deploy),
+            scans or {},
+            reference_time=reference_time,
+            age_limit_days=age_limit_days,
+            scanner_requirements=scanner_requirements,
+        ),
+        problems,
+    )
+
+
 def cited_scan_problems(car: CAR, deploy: ImageDeploy, files: KeptFiles) -> Problems:
     """Every way the scans ``deploy``'s accepted build or scan run cites, the body of ``car``, do not follow from the
-    ``files`` its pre-deploy stage kept, as (where, what) pairs (see the module docstring). Call only on a record whose
-    structure holds (``check_structure``)."""
+    ``files`` its pre-deploy stage kept, as (where, what) pairs (see the module docstring): the findings the files give
+    (``cited_scan_findings``, against the settings the record states) compared with the part
+    ``vulnerability_findings`` of each evaluation input the stage kept. An input that is not given is not listed, so an
+    empty result does not show that the evaluations read these findings. Call only on a record whose structure holds
+    (``check_structure``)."""
     accepted = accepted_image_scans(deploy)
     settings = deploy.vulnerability_scan_settings
     if accepted is None or accepted.vulnerability_scans is None or settings is None:
         return []
-    problems: Problems = []
-    scans = cited_tool_scans(car, deploy, files, problems)
-    if scans is None:
-        return problems
-    expected = accepted_image_findings(
-        deploy.image.digest,
-        accepted_of(deploy),
-        scans,
+    found, problems = cited_scan_findings(
+        car,
+        deploy,
+        files,
         reference_time=car.stages[Stage.PRE_DEPLOY].reference_time.value,
         age_limit_days=settings.vulnerability_database_age_limit_days,
         scanner_requirements=settings.scanner_requirements,
     )
-    return problems + input_problems(car, files, expected, Stage.PRE_DEPLOY, OTHER_DEPLOY_FINDINGS_PART)
+    if found is None:
+        return problems
+    return problems + input_problems(car, files, found, Stage.PRE_DEPLOY, OTHER_DEPLOY_FINDINGS_PART)

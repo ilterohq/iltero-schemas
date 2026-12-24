@@ -100,11 +100,11 @@ def test_seventy_inputs_of_one_assertion_make_two_processes() -> None:
 
 def test_a_batch_never_spans_assertions() -> None:
     car = _with_events([*_copies(3), *_copies(2, of=PRE_DEPLOY_EVENT + 1)])
-    ids = {event.assertion.id for event in car.events}
+    ids = {event.assertion.id for event in car.events_if_listed}
     assert len(ids) == 2
     batches = evaluation_batches(car, Stage.PRE_DEPLOY)
     assert [len(batch) for batch in batches] == [3, 2]
-    assert all(len({car.events[index].assertion.id for index in batch}) == 1 for batch in batches)
+    assert all(len({car.events_if_listed[index].assertion.id for index in batch}) == 1 for batch in batches)
 
 
 def test_assertions_run_sorted_by_id_and_version() -> None:
@@ -122,7 +122,7 @@ def test_assertions_with_no_subject_or_only_scanners_run_no_process() -> None:
     assert evaluation_batches(car, Stage.PLAN) == []
     scanned = _record(SCANNED)
     decided = decided_again_order(scanned)
-    assert len(decided) == evaluation_counts(scanned)[1] < len(scanned.events)
+    assert len(decided) == evaluation_counts(scanned)[1] < len(scanned.events_if_listed)
 
 
 def test_an_assertion_with_no_subject_keeps_its_place_in_event_order() -> None:
@@ -140,10 +140,11 @@ def test_a_stage_with_no_evaluator_runs_no_process() -> None:
 def test_postponed_checks_run_after_the_post_verify_stages_own_in_their_listed_order() -> None:
     document = json.loads((RECORDS / "iac" / "local_run_postponed_settled.json").read_bytes())
     car = _record(document)
-    own, settled = (index for index, event in enumerate(car.events) if event.evaluation.stage is Stage.POST_VERIFY)
+    verify = [index for index, event in enumerate(car.events_if_listed) if event.evaluation.stage is Stage.POST_VERIFY]
     listed = car.stages[Stage.PLAN].postponed_checks
     assert listed is not None and len(listed) == 1
-    assert car.events[settled].subject.key == listed[0].subject_key
+    (settled,) = (index for index in verify if car.events_if_listed[index].subject.key == listed[0].subject_key)
+    (own,) = (index for index in verify if index != settled)
     assert evaluation_batches(car, Stage.POST_VERIFY) == [[own], [settled]]
 
 
@@ -154,14 +155,16 @@ def test_a_postponed_checks_inputs_follow_the_order_the_plan_stage_lists_them() 
     assert plan.postponed_checks is not None
     settled_id = plan.postponed_checks[0].assertion.id
     first = next(
-        i for i, e in enumerate(car.events) if e.assertion.id == settled_id and e.evaluation.stage is Stage.POST_VERIFY
+        i
+        for i, e in enumerate(car.events_if_listed)
+        if e.assertion.id == settled_id and e.evaluation.stage is Stage.POST_VERIFY
     )
     second_event = copy.deepcopy(document["events"][first])
     other = Identity(scheme="terraform_address", scope={"unit": "root"}, value="local_file.other")
     second_event["subject"].update(key=subject_key("resource", [other]), identities=[other.model_dump(mode="json")])
     second_check = plan.postponed_checks[0].model_copy(update={"subject_key": second_event["subject"]["key"]})
     listed = [second_check, plan.postponed_checks[0]]
-    held = [*car.events, AssuranceEvent.model_validate(second_event)]
+    held = [*car.listed_events, AssuranceEvent.model_validate(second_event)]
     stages = {**car.stages, Stage.PLAN: plan.model_copy(update={"postponed_checks": listed})}
     changed = car.model_copy(update={"events": held, "stages": stages})
     assert evaluation_batches(changed, Stage.POST_VERIFY)[-1] == [len(held) - 1, first]

@@ -15,6 +15,8 @@ from iltero_schemas.assertions.built_in import SHIPPED_ASSERTIONS
 from iltero_schemas.models.common.assertion_id import ILTERO_ID_PREFIX
 from iltero_schemas.models.common.event import PROJECT_ASSERTION_SOURCES, STARTER_SOURCE, AssuranceEvent
 
+__all__ = ["AssertionOrigin", "assertion_origin"]
+
 # iltero: the document this contract ships, or an assertion in Iltero's namespace from a bundle signed with a key of
 # Iltero's own. iltero_namespace_served: an assertion in Iltero's namespace from a served bundle that is neither, which
 # a reader never takes for Iltero's. organization: any other namespace, from a served bundle. project_files: read from

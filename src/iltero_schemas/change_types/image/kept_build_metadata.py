@@ -18,6 +18,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
 
+__all__ = ["METADATA_NOT_GIVEN", "build_metadata_reference", "kept_build_metadata_problems"]
+
 METADATA_NOT_GIVEN = "names a build tool's metadata file that is not given, or one whose bytes have another digest"
 
 

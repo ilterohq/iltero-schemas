@@ -3,6 +3,7 @@ in the order the function documents, the notes, and the served parts not compare
 
 from __future__ import annotations
 
+import dataclasses
 import json
 from typing import Any
 
@@ -12,11 +13,14 @@ from iltero_schemas.canonical import canonical_bytes, digest, digest_of
 from iltero_schemas.change_types import ACTIVITIES
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.run_statement import CI_JOB_OF_THE_EVALUATION_INPUTS, ServedPartDigests
+from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.run_statement import CI_JOB_OF_THE_EVALUATION_INPUTS, RunStatement
+from iltero_schemas.models.common.run_statement_server_parts import ServedPartDigests
 from iltero_schemas.statement import (
     ServedPartDiffers,
     kept_served_parts,
 )
+from iltero_schemas.statement.served_input_parts import served_input_part_digests
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.vector_accepted_records import CONTRACT_VERSION
 from iltero_schemas.vectors.vector_run_statements import (
@@ -32,6 +36,7 @@ from tests.statements import (
     differences_of,
     record_of,
     sets_in_predicate,
+    statement_document,
     statement_files,
     statement_parts,
 )
@@ -43,7 +48,7 @@ LATER = "2026-11-25T06:50:00Z"
 POST_VERIFY = "iac/tracked_run_post_verify.json"
 # Assertions the post-verify stage of POST_VERIFY holds no evaluation of, and the one it evaluates.
 NOT_EVALUATED = ("ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC", "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED")
-EVALUATED_AT_POST_VERIFY = "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT_AFTER_APPLY"
+EVALUATED_AT_POST_VERIFY = "ILT.IAC.DEPLOYMENT.DRIFT.NO_DRIFT"
 IMAGE_BUILD_RECORD = "image/tracked_run_build.json"
 
 
@@ -114,6 +119,9 @@ def test_a_statement_of_another_activity_or_environment_lists_each() -> None:
         predicate["settings"]["required_assertion_digests"].pop("plan")
         predicate["settings"]["expected_stages"].remove("plan")
         predicate["units"][0]["stages"] = [s for s in predicate["units"][0]["stages"] if s["stage"] != "plan"]
+        for stage in predicate["units"][0]["stages"]:
+            for accepted in stage["accepted_records"]:
+                accepted["scanner_results_counted"] = "not_counted_for_this_activity"
 
     assert differences_of(image_deploy) == ["another_activity", "expected_stages_differ", "stage_not_listed"]
 
@@ -144,6 +152,70 @@ def test_a_record_the_statement_lists_as_refused_is_refused_by_the_server() -> N
 
     found = compare_with_statement(refused)
     assert (found.listed_as, [d.reason for d in found.differences]) == ("refused", ["record_refused_by_the_server"])
+
+
+@pytest.mark.parametrize(
+    ("reason", "why"),
+    [
+        ("check_did_not_finish", "its check did not finish"),
+        ("run_ended_before_check", "the run ended before it was checked"),
+    ],
+)
+def test_a_record_the_statement_lists_as_not_checked_says_the_statements_own_reason(reason: str, why: str) -> None:
+    def not_checked(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        digest = "sha256:" + subjects.pop()["digest"]["sha256"]
+        for stage in predicate["units"][0]["stages"]:
+            stage["accepted_records"] = []
+        expected = predicate["settings"]["expected_stages"]
+        predicate["gaps"]["stages_never_accepted"] = [{"unit": "root", "stage": stage} for stage in expected]
+        predicate["gaps"]["records_not_checked"] = [
+            {"unit": "root", "stage": "plan", "digest": digest, "reason": reason}
+        ]
+
+    found = compare_with_statement(not_checked)
+    assert found.listed_as == "not_checked"
+    assert [(d.reason, d.problem) for d in found.differences] == [
+        (
+            "record_not_checked_by_the_server",
+            f"the run statement lists this record as received but not checked: {why}",
+        )
+    ]
+    assert found.notes == []
+
+
+def _not_checked_and_refused(not_checked_stage: str, refused_stage: str) -> Edit:
+    """The record not checked at one stage of its unit and the same bytes refused at another."""
+
+    def edit(subjects: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
+        digest = "sha256:" + subjects.pop()["digest"]["sha256"]
+        for stage in predicate["units"][0]["stages"]:
+            stage["accepted_records"] = []
+        expected = predicate["settings"]["expected_stages"]
+        predicate["gaps"]["stages_never_accepted"] = [{"unit": "root", "stage": stage} for stage in expected]
+        not_checked = {"unit": "root", "stage": not_checked_stage, "digest": digest, "reason": "check_did_not_finish"}
+        predicate["gaps"]["records_not_checked"] = [not_checked]
+        refusal = {"unit": "root", "stage": refused_stage, "digest": digest, "reason": "record_not_accepted"}
+        predicate["gaps"]["refused_records"] = [{**refusal, "contract_version": CONTRACT_VERSION}]
+
+    return edit
+
+
+def test_a_record_not_checked_where_it_was_sent_is_listed_so_though_its_bytes_were_refused_elsewhere() -> None:
+    # The deployed record was sent for its latest stage, post_deploy.
+    found = compare_with_statement(_not_checked_and_refused("post_deploy", "plan"))
+    assert found.listed_as == "not_checked"
+    assert [d.reason for d in found.differences] == ["record_not_checked_by_the_server"]
+
+
+def test_a_record_refused_where_it_was_sent_is_listed_so_though_its_bytes_were_not_checked_elsewhere() -> None:
+    found = compare_with_statement(_not_checked_and_refused("plan", "post_deploy"))
+    assert found.listed_as == "refused"
+    assert [d.reason for d in found.differences] == ["record_refused_by_the_server"]
+
+
+def test_a_record_listed_at_neither_of_its_own_unit_and_stage_is_listed_as_refused_before_not_checked() -> None:
+    found = compare_with_statement(_not_checked_and_refused("plan", "pre_deploy"))
+    assert found.listed_as == "refused"
 
 
 def test_a_record_the_statement_lists_as_a_conflicting_upload_is_not_listed_as_accepted() -> None:
@@ -214,7 +286,7 @@ def test_a_differing_input_before_a_missing_one_still_leaves_the_ci_job_not_comp
     car, _ = record_of()
     last = max(
         event.provenance.input_digest
-        for event in car.events
+        for event in car.events_if_listed
         if event.evaluation.stage.value == "pre_deploy"
         and event.provenance.input_digest is not None
         and event.provenance.scanner_checks is None
@@ -259,10 +331,18 @@ def test_who_started_the_attempt_is_not_compared_with_an_evaluation_input() -> N
     assert found.not_compared == []
 
 
-def test_the_repository_is_compared_only_when_the_record_names_one() -> None:
+def test_the_repository_of_the_record_is_compared_with_the_one_each_ci_job_ran_in() -> None:
     car = _changed(DEPLOYED, ["subject", "source", "repository"], {"name": "example/another"})
-    assert record_of(DEPLOYED)[0].subject.source.repository is None
-    assert differences_of(lambda _s, _p: None, car=car)[-3:] == ["ci_job_differs"] * 3
+    assert "ci_job_differs" not in differences_of(lambda _s, _p: None)
+    assert differences_of(lambda _s, _p: None, car=car).count("ci_job_differs") == 3
+
+
+def test_a_record_that_names_no_repository_is_not_compared_with_the_one_the_ci_job_ran_in() -> None:
+    car, _ = record_of(DEPLOYED)
+    source = car.subject.source.model_copy(update={"repository": None})
+    nameless = car.model_copy(update={"subject": car.subject.model_copy(update={"source": source})})
+    assert "ci_job_differs" not in differences_of(lambda _s, _p: None, car=nameless)
+    assert "ci_job_differs" not in differences_of(lambda _s, _p: None, "iac/local_run.json")
 
 
 def test_required_assertions_and_expected_stages_are_compared_with_the_settings() -> None:
@@ -301,7 +381,7 @@ def test_a_kept_input_naming_another_job_definition_than_the_signed_ci_job_diffe
     fails the record's source identity: that property rests on the input's verified source."""
     car, _ = record_of(DEPLOYED)
     kept = kept_files_by_digest(DEPLOYED)
-    named = {e.provenance.input_digest for e in car.events if e.evaluation.stage is Stage.PRE_DEPLOY}
+    named = {e.provenance.input_digest for e in car.events_if_listed if e.evaluation.stage is Stage.PRE_DEPLOY}
     inputs = dict(kept)
     document = car.model_dump(mode="json", by_alias=True)
     for old in sorted(d for d in named if d is not None):
@@ -582,15 +662,16 @@ def _outside_the_activity(ids: list[str]) -> list[dict[str, Any]]:
 def test_the_assertions_a_stage_that_loaded_the_servers_bundle_lists_as_outside_its_activity_are_the_settings() -> None:
     scan = "image/tracked_run_external_scan.json"
     listed = sorted(each.id for each in record_of(scan)[0].stages[Stage.PLAN].excluded_assertions)
-    assert len(listed) == 3
+    assert listed
     excluded: list[str | int] = ["settings", "excluded_assertions"]
     assert differences_of(sets_in_predicate(excluded, _outside_the_activity(listed)), scan) == []
-    for another in (listed[1:], [*listed, "ILT.IMAGE.CHANGE.A.B"]):
+    for another in (listed[1:], sorted([*listed, "ILT.IMAGE.CHANGE.A.B"])):
         found = differences_of(sets_in_predicate(excluded, _outside_the_activity(another)), scan)
         assert found == ["assertions_outside_the_activity_differ"]
     # A policy exclusion is another reason, which this comparison leaves aside.
     policy = [{**each, "reason": "excluded_by_policy"} for each in _outside_the_activity(["ILT.IAC.CHANGE.A.B"])]
-    assert differences_of(sets_in_predicate(excluded, [*policy, *_outside_the_activity(listed)]), scan) == []
+    both = sorted([*policy, *_outside_the_activity(listed)], key=lambda each: each["id"])
+    assert differences_of(sets_in_predicate(excluded, both), scan) == []
 
 
 def test_a_stage_that_did_not_load_the_servers_bundle_is_not_compared_for_the_assertions_outside_its_activity() -> None:
@@ -607,6 +688,62 @@ def test_a_stage_that_did_not_load_the_servers_bundle_is_not_compared_for_the_as
             }
         }
     )
-    assert len(car.stages[Stage.PLAN].excluded_assertions) == 3
+    assert car.stages[Stage.PLAN].excluded_assertions
     found = differences_of(sets_in_predicate(["settings", "excluded_assertions"], []), scan, car)
     assert "assertions_outside_the_activity_differ" not in found
+
+
+def _inputs_with_earlier_evaluations_as(value: Any) -> tuple[CAR, KeptFiles]:
+    """The image deploy record and its kept files with each pre-deploy input holding ``value`` as its earlier
+    evaluations, each evaluation naming the changed input."""
+    car, _ = record_of(IMAGE_DEPLOY)
+    files = statement_files(IMAGE_DEPLOY)
+    inputs = dict(files.inputs)
+    renamed: dict[str, str] = {}
+    for named in {e.provenance.input_digest for e in car.listed_events if e.evaluation.stage == Stage.PRE_DEPLOY}:
+        if named is None or named not in inputs:
+            continue
+        context = json.loads(inputs[named])
+        if context.get("evaluations") is None:
+            continue
+        context["evaluations"] = value
+        data = canonical_bytes(context)
+        inputs[digest(data)] = data
+        renamed[named] = digest(data)
+    events = [
+        e.model_copy(
+            update={"provenance": e.provenance.model_copy(update={"input_digest": renamed[e.provenance.input_digest]})}
+        )
+        if e.provenance.input_digest in renamed
+        else e
+        for e in car.listed_events
+    ]
+    assert renamed
+    return car.model_copy(update={"events": events}), dataclasses.replace(files, inputs=inputs)
+
+
+def _pre_deploy_statement() -> Any:
+    subjects, predicate = statement_parts(IMAGE_DEPLOY)
+    statement = RunStatement.model_validate(statement_document(subjects, predicate))
+    return next(each for each in statement.predicate.units[0].stages if each.stage == "pre_deploy")
+
+
+def test_a_kept_input_holding_the_marker_for_a_part_the_statement_signs_a_digest_of_is_marked() -> None:
+    car, files = _inputs_with_earlier_evaluations_as({"__unknown": True, "reason": "not_supplied_by_the_server"})
+    signed = _pre_deploy_statement()
+    assert signed.served_parts.evaluations is not None
+    found = served_input_part_digests(car, signed, files.inputs)
+    assert (found.marked["evaluations"], found.digests["evaluations"], found.unread) == (True, set(), False)
+
+
+def test_an_empty_list_of_earlier_evaluations_is_a_value_with_the_digest_of_an_empty_list() -> None:
+    car, files = _inputs_with_earlier_evaluations_as([])
+    found = served_input_part_digests(car, _pre_deploy_statement(), files.inputs)
+    assert (found.marked["evaluations"], found.digests["evaluations"]) == (False, {digest_of([])})
+
+
+def test_an_input_that_cannot_be_read_is_reported_as_not_compared_not_dropped() -> None:
+    car, _ = record_of(IMAGE_DEPLOY)
+    files = statement_files(IMAGE_DEPLOY, inputs={})
+    found = compare_with_statement(lambda _s, _p: None, IMAGE_DEPLOY, car, files=files)
+    assert ("pre_deploy", "evaluations") in {(each.stage, each.part) for each in found.not_compared}

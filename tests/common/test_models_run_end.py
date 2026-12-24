@@ -265,8 +265,20 @@ def _reported(**changes: Any) -> dict[str, Any]:
         "unanswered_results": 0,
         "stages_never_accepted": 0,
         "documents_never_accepted": 0,
+        "records_not_checked": 0,
         "upload_budget_exceeded": None,
         "exceptions_approved_by_the_run_starter": None,
+        "kept_file_storage": {
+            "state": "attested",
+            "problem": None,
+            "latest_check_id": "storage-attestation-7",
+            "latest_check_at": "2026-01-02T03:04:05.000Z",
+        },
+        "when_kept_file_storage_is_not_attested": {
+            "value": "run_refused",
+            "source": "environment_policy",
+            "policy_version": "policy-v3",
+        },
     }
     return {**ended, **changes}
 

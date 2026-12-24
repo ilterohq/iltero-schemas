@@ -21,19 +21,29 @@ from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.git import GitRepository
 from iltero_schemas.models.image.naming import ImageRepository
 
+__all__ = ["BuildsOfASourceRepository", "ExternalImagesOfAnImageRepository", "ImagesAnExceptionCovers", "images_key"]
+
 
 class BuildsOfASourceRepository(StrictModel):
     """The builds the server accepted from one source repository, whichever image each pushed."""
 
     kind: Literal["builds"]
+    """Always ``builds``, which tells coverage of a source repository's builds apart from coverage of external
+    images."""
     source_repository: GitRepository
+    """The git repository whose accepted builds the exception covers, whichever image each build pushed."""
 
 
 class ExternalImagesOfAnImageRepository(StrictModel):
     """The external images the server accepted from one image repository, whichever digest each has."""
 
     kind: Literal["external_images"]
+    """Always ``external_images``, which tells coverage of an image repository's external images apart from coverage of
+    builds."""
     image_repository: ImageRepository
+    """The image repository whose accepted external images the exception covers, whatever their digest;
+    written in full: its registry host, ``docker.io`` for Docker Hub, then its path, with Docker Hub's
+    ``library/`` namespace for an official image, in lower case; matched exactly."""
 
 
 ImagesAnExceptionCovers = Annotated[

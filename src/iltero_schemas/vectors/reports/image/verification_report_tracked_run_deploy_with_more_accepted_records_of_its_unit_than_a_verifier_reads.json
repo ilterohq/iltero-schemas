@@ -1,0 +1,1203 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "kind": "VerificationReport",
+  "metadata": {
+    "verifier": {
+      "name": "iltero",
+      "version": "0.1.0"
+    },
+    "verified_at": "2026-09-22T13:10:00.000Z"
+  },
+  "record": {
+    "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
+    "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277"
+  },
+  "trust_level": {
+    "level": "self_attested",
+    "reason": "other_records_not_given"
+  },
+  "trust_root": {
+    "key_id": "dev-run-statements",
+    "listed_in": "iltero",
+    "operator": null,
+    "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "run_statement": {
+    "digest": "sha256:6477bbdc5c701f6a733b43811655915c7253ae05c413af8181724cf6ecc21c74",
+    "listed_as": "subject",
+    "scanner_results_counted": "not_counted_for_this_activity",
+    "run": {
+      "ending": "closed",
+      "ending_reason": "completed",
+      "latest_attempt_as_read": null,
+      "ended_at": "2026-11-10T09:05:30.000Z",
+      "units": 1,
+      "unanswered_results": 0,
+      "stages_never_accepted": 0,
+      "documents_never_accepted": 0,
+      "records_not_checked": 0,
+      "upload_budget_exceeded": null,
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "kept_file_storage": {
+        "state": "attested",
+        "problem": null,
+        "latest_check_id": "storage-attestation-7",
+        "latest_check_at": "2026-01-02T03:04:05.000Z"
+      },
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      }
+    },
+    "replaces": null,
+    "settings": null,
+    "problems": [],
+    "notes": [],
+    "not_compared": []
+  },
+  "stage_trust_data_digests": {
+    "post_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "post_verify": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597",
+    "pre_deploy": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
+  },
+  "properties": {
+    "integrity": {
+      "state": "claimed_by_record",
+      "reason": "file_digests",
+      "detail": null
+    },
+    "source_identity": {
+      "state": "not_assessed",
+      "reason": "ci_job_held_by_server",
+      "detail": null
+    },
+    "approval_identity": {
+      "state": "claimed_by_record",
+      "reason": "approvals_listed",
+      "detail": null
+    },
+    "bundle_signature": {
+      "state": "verified",
+      "reason": "bundle_signature_checked",
+      "detail": "the pre_deploy, post_deploy and post_verify stages' bundles are signed by key dev-signing-key-vectors, which Iltero's trust file lists for the server development"
+    },
+    "bundle_used": {
+      "state": "claimed_by_record",
+      "reason": "server_bundle_named",
+      "detail": null
+    },
+    "stage_completeness": {
+      "state": "claimed_by_record",
+      "reason": "expected_stages",
+      "detail": null
+    },
+    "plan_apply_match": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "check_after_deployment": {
+      "state": "claimed_by_record",
+      "reason": "reported_by_pipeline",
+      "detail": null
+    },
+    "deployment_coverage": {
+      "state": "not_assessed",
+      "reason": null,
+      "detail": null
+    },
+    "exceptions": {
+      "state": "claimed_by_record",
+      "reason": "served_exceptions_not_relied_on",
+      "detail": null
+    },
+    "commit_review": {
+      "state": "claimed_by_record",
+      "reason": "reviewed",
+      "detail": null
+    },
+    "reference_time": {
+      "state": "not_performed",
+      "reason": "runner_clock",
+      "detail": null
+    },
+    "evaluator_binary": {
+      "state": "claimed_by_record",
+      "reason": "pinned_binary_named",
+      "detail": null
+    },
+    "scanner_reports": {
+      "state": "not_assessed",
+      "reason": "no_scanner_report",
+      "detail": null
+    },
+    "policy_results": {
+      "state": "claimed_by_record",
+      "reason": "decided_by_the_pipeline",
+      "detail": null
+    },
+    "plan_age": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "apply_job_approval_order": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "received_plan_file": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "rendered_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "pinned_plan": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    },
+    "replan_resource_actions": {
+      "state": "not_assessed",
+      "reason": "not_in_activity",
+      "detail": null
+    }
+  },
+  "unit_records": {
+    "compared": [
+      {
+        "digest": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": true
+      },
+      {
+        "digest": "sha256:0592219a43708fe0c9a43558d953a5f10d94702202e9584af605b2188578a306",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:0674076fbcdcbd7373d968a5ba74da73b894f8341059d8a4335ae85f2cb35524",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:086df730d5cbc99c99f073c9a2ca97fc9a7d454249f89315104be367c40e657c",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:0a7a8a9c6adceb85600417d3a89599beb6659f89ebf167b98e01ff0fcadeba46",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:0ca3cd37b8aaf619cb1262790f72baba3189983d8df64eeed20390950bc33174",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:1508c88868d0514ccf0d505ab008648c016d03bd11370f1dc292bfd2c67333d2",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:1cf9e81f51512a8e96b245b270b8c294de09b0fd99aacfcb62b2b0a117d3bf17",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:1f444ab7d8b9724e82294c2dd50ee151292973ec38621ebbfffb2f8473da90ce",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:23bf59199dc1bba082abd78d02d2dee58ed4fb16609c818772715ff271448ad8",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:2598536ba643c91b63b127193c69368ae92e6ad0ab40072435846d1f6e713d3e",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:2631dea645dc0d80b2f3f73c61cbf4622124691ca4c1cd6afa1307b7fcaec5d8",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:2ada5bc37ee6259726cb62e0f83f174094eea2d510a059b16620a20b70231ee8",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:2b5add6061c0a98073197a4e98feaa552f9afa01b05989389f788654758dad2e",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:3250de31e586be25baf3e22d6048b032e3b339e0232b4a847440570b3e7435ed",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:39953e6c740ba8fb5cd4a3c1891948574e321a411ad4b42b1c5c779bfcc0b8db",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:3b25ebba259667cd0e8702bd57163d858bab0bf456b0c6962284127e9fb1f091",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:3ba1cac572273d092d63265e8b8dca8c06f1effc58c18669b55a77307d22119c",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:3c2e5194c8160575391486dfb0342cd7d0c80d472074c2064c668864c0f9f9b0",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:3d180f01b972878fdc50d33f85d64fc90ac4b2b22b7f63fce3446c86df63d300",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:41e5a4dd823d3941fafe5b7209dceaf0ff75771046c4152da09edcd54c549eb2",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:4479399b50bffe223f3f5e4cfc7e5f104fdba41f002f4ee0cc0722f5371bbe40",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:45c2a9241c577e726a43cb7ae7efdad5e84d71bd91713c75e1629550511bc276",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:466d34e7f4ee26798329b6922a6486b98284cce27f1865ade9e406e967058121",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:479224bb685f4600fa088131a11cb8a3fd4550f8ff915d6733464115acea6716",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:4951030d31a33dac857b473908456345f93eb1b2070a918c01deeb0569b1ce84",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:5914a2a69928219fb86486a314cc01bbb4d96a57d4b32ea43b1749e035e512f1",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:64ec90086217fc673cf518bf419d64755a52b35c7c882b89fe63c32f26796d6e",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:66c29ba6d3d56fb57fed839af34a75ed1dcf7b23cff08f49ae3895e73d9c04fd",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:70dfc866f43af4a4db3d22ad65e9bce55aa5ff52a07717d1ab9e3c70cfeed5d4",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:7886d9b1350ab17526e4da6cb32c41fb53a5b75a56cdb4e1bc33ad14532f191b",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:870d9eb14a4e48efa50c25ae5484b60a41a79a3017872c6f3d150a140e6ef668",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:90db6f06b05b7d80d00ab885f56d62f54e09f41143d3fa843b9b2b421ead835f",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:916562f2abc4602c010e05606e891d1413519a93308c708e2da5cc18a5304f96",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:95383543ba2ced33d8ac047101e9fc0ebb7ca806803dbce5961f86ef0c0baa5a",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:9618e2b43bac1d0e0f4f2c8f87f2f8ce8a287505bcadadf17b0254eeaccff2b6",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:a17f5a6e2f74cb8ac1aa5e45e69e4b76a80adf5aea58be509dd01ae43ac905b2",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:a23742e426d2a85fc1a445d321ca8ef35ea1c6f7039f5d3ca66465f630a8f446",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:a42f78c47d57b8872f3a0eb686baa249208b4b730e921868543250d8fbeafd7f",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:a65db0d08e66b1f4df72ed93ece05ecbd00e4f2ff4577dc30de17850935c4d14",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:a7125c434ab3785be781e5d4d70be769e3ac6c6a5e41beb41d77e2bf3675acff",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:a827c22029ef66fc406b734dd8583d0970af2217f78739364410f8d0e44bfcb5",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:abcd253d8dcc53881a19f626eb48ea6f9b1d88700b3fb52d1299a74662d5b8dd",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:af1bfa4488363c56e013558938349551612c742883253808ffc62c950d6fca69",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:af1fa5da94ead2028c01ff26846b500953626a3e8a0912b6e4a167777ea2b784",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:afd049a65800d66b739463c000904b2023e034fc42f31e8f2c4e2b85820e1aeb",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:b2a63bc7ef4d8b596f5c066871e05b722814cf5e4b3bf4d3c029a1c5faaf2e46",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:b57d281e2193180ce5fedddd5303cbbfedbb3aba6f056b21cf9cb647c943657b",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:cb630ff76efa207c0d0dde58ca9ccac35f489ae691aaf83cb2fa3ad9c2756121",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:d06fae8566bd3960b8a0a04dedd4ef9666714a693b37b08e94d58256f0647996",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:d26020819a7c734b93041ed83feb4d5324ff3f3fd9486ffaf74a2d09547c6d4d",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:d72cedb60ad20d4f8dc59526bc9ac12af0faa14c93ce0dfc853825f295c2e4a2",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:de7b028fba0775027a7f590c7b78af6b9864b547573840e4ebefb5038b9d1349",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:dee26b1af71e3d09718cdf770d5774e0568ed0548d67241714eee54bcb20c337",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:e22c47b48da42a89a5f7ff89e5ddba8136cefc447af09464bb5b8f687d7ca781",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:ec44afcac1414443758bba3bd02d8731dc9fa3dca2e22202e5c3563f8777b632",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:ece458d0406cbfe199604a15a4089661f0e390905a57d9ddec2359298328152b",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:eec55e536f6749b4b85b1a0e1d45b47dc8b3ad123d60aa121e8165b3e01c4313",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:f060712db0cbf33fbcadbdd12001128b4bb66abdfc06a669d908ee0079689d66",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:f55843bc964a38f7e1721867aeaa07cd247634e497baaa75f9c70079ff74525b",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:fda618fff15b3e64fe9fd4fdbe632d0f24b37b04c7ace7243e994fa43c03e3ae",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:ff21f8196591230a603f9052301bd3a1824d4d6cb4de9a4fbbeac3d968cae6e5",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:ff3af95b9a517e43388b0ddad36a9c86bf7f569c7f50f14e18d22bc596f638fc",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": false
+      },
+      {
+        "digest": "sha256:11366e34e8f61fb88d5365c3e462899b26b9da0240c43494815c8614d00bd377",
+        "under_verification": false,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": true
+      },
+      {
+        "digest": "sha256:d0d6e726766f1b702f1f1d358fb633579d2a2fa18a35840e7ceeea77fd556277",
+        "under_verification": true,
+        "listed_by_the_run_statement": true,
+        "counts_at_a_stage": true
+      }
+    ],
+    "disagreements": [
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:0592219a43708fe0c9a43558d953a5f10d94702202e9584af605b2188578a306",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:0592219a43708fe0c9a43558d953a5f10d94702202e9584af605b2188578a306 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:0674076fbcdcbd7373d968a5ba74da73b894f8341059d8a4335ae85f2cb35524",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:0674076fbcdcbd7373d968a5ba74da73b894f8341059d8a4335ae85f2cb35524 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:086df730d5cbc99c99f073c9a2ca97fc9a7d454249f89315104be367c40e657c",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:086df730d5cbc99c99f073c9a2ca97fc9a7d454249f89315104be367c40e657c and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:0a7a8a9c6adceb85600417d3a89599beb6659f89ebf167b98e01ff0fcadeba46",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:0a7a8a9c6adceb85600417d3a89599beb6659f89ebf167b98e01ff0fcadeba46 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:0ca3cd37b8aaf619cb1262790f72baba3189983d8df64eeed20390950bc33174",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:0ca3cd37b8aaf619cb1262790f72baba3189983d8df64eeed20390950bc33174 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:1508c88868d0514ccf0d505ab008648c016d03bd11370f1dc292bfd2c67333d2",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:1508c88868d0514ccf0d505ab008648c016d03bd11370f1dc292bfd2c67333d2 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:1cf9e81f51512a8e96b245b270b8c294de09b0fd99aacfcb62b2b0a117d3bf17",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:1cf9e81f51512a8e96b245b270b8c294de09b0fd99aacfcb62b2b0a117d3bf17 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:1f444ab7d8b9724e82294c2dd50ee151292973ec38621ebbfffb2f8473da90ce",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:1f444ab7d8b9724e82294c2dd50ee151292973ec38621ebbfffb2f8473da90ce and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:23bf59199dc1bba082abd78d02d2dee58ed4fb16609c818772715ff271448ad8",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:23bf59199dc1bba082abd78d02d2dee58ed4fb16609c818772715ff271448ad8 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:2598536ba643c91b63b127193c69368ae92e6ad0ab40072435846d1f6e713d3e",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:2598536ba643c91b63b127193c69368ae92e6ad0ab40072435846d1f6e713d3e and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:2631dea645dc0d80b2f3f73c61cbf4622124691ca4c1cd6afa1307b7fcaec5d8",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:2631dea645dc0d80b2f3f73c61cbf4622124691ca4c1cd6afa1307b7fcaec5d8 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:2ada5bc37ee6259726cb62e0f83f174094eea2d510a059b16620a20b70231ee8",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:2ada5bc37ee6259726cb62e0f83f174094eea2d510a059b16620a20b70231ee8 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:2b5add6061c0a98073197a4e98feaa552f9afa01b05989389f788654758dad2e",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:2b5add6061c0a98073197a4e98feaa552f9afa01b05989389f788654758dad2e and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:3250de31e586be25baf3e22d6048b032e3b339e0232b4a847440570b3e7435ed",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:3250de31e586be25baf3e22d6048b032e3b339e0232b4a847440570b3e7435ed and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:39953e6c740ba8fb5cd4a3c1891948574e321a411ad4b42b1c5c779bfcc0b8db",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:39953e6c740ba8fb5cd4a3c1891948574e321a411ad4b42b1c5c779bfcc0b8db and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:3b25ebba259667cd0e8702bd57163d858bab0bf456b0c6962284127e9fb1f091",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:3b25ebba259667cd0e8702bd57163d858bab0bf456b0c6962284127e9fb1f091 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:3ba1cac572273d092d63265e8b8dca8c06f1effc58c18669b55a77307d22119c",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:3ba1cac572273d092d63265e8b8dca8c06f1effc58c18669b55a77307d22119c and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:3c2e5194c8160575391486dfb0342cd7d0c80d472074c2064c668864c0f9f9b0",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:3c2e5194c8160575391486dfb0342cd7d0c80d472074c2064c668864c0f9f9b0 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:3d180f01b972878fdc50d33f85d64fc90ac4b2b22b7f63fce3446c86df63d300",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:3d180f01b972878fdc50d33f85d64fc90ac4b2b22b7f63fce3446c86df63d300 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:41e5a4dd823d3941fafe5b7209dceaf0ff75771046c4152da09edcd54c549eb2",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:41e5a4dd823d3941fafe5b7209dceaf0ff75771046c4152da09edcd54c549eb2 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:4479399b50bffe223f3f5e4cfc7e5f104fdba41f002f4ee0cc0722f5371bbe40",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:4479399b50bffe223f3f5e4cfc7e5f104fdba41f002f4ee0cc0722f5371bbe40 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:45c2a9241c577e726a43cb7ae7efdad5e84d71bd91713c75e1629550511bc276",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:45c2a9241c577e726a43cb7ae7efdad5e84d71bd91713c75e1629550511bc276 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:466d34e7f4ee26798329b6922a6486b98284cce27f1865ade9e406e967058121",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:466d34e7f4ee26798329b6922a6486b98284cce27f1865ade9e406e967058121 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:479224bb685f4600fa088131a11cb8a3fd4550f8ff915d6733464115acea6716",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:479224bb685f4600fa088131a11cb8a3fd4550f8ff915d6733464115acea6716 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:4951030d31a33dac857b473908456345f93eb1b2070a918c01deeb0569b1ce84",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:4951030d31a33dac857b473908456345f93eb1b2070a918c01deeb0569b1ce84 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:5914a2a69928219fb86486a314cc01bbb4d96a57d4b32ea43b1749e035e512f1",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:5914a2a69928219fb86486a314cc01bbb4d96a57d4b32ea43b1749e035e512f1 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:64ec90086217fc673cf518bf419d64755a52b35c7c882b89fe63c32f26796d6e",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:64ec90086217fc673cf518bf419d64755a52b35c7c882b89fe63c32f26796d6e and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:66c29ba6d3d56fb57fed839af34a75ed1dcf7b23cff08f49ae3895e73d9c04fd",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:66c29ba6d3d56fb57fed839af34a75ed1dcf7b23cff08f49ae3895e73d9c04fd and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:70dfc866f43af4a4db3d22ad65e9bce55aa5ff52a07717d1ab9e3c70cfeed5d4",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:70dfc866f43af4a4db3d22ad65e9bce55aa5ff52a07717d1ab9e3c70cfeed5d4 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:7886d9b1350ab17526e4da6cb32c41fb53a5b75a56cdb4e1bc33ad14532f191b",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:7886d9b1350ab17526e4da6cb32c41fb53a5b75a56cdb4e1bc33ad14532f191b and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:870d9eb14a4e48efa50c25ae5484b60a41a79a3017872c6f3d150a140e6ef668",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:870d9eb14a4e48efa50c25ae5484b60a41a79a3017872c6f3d150a140e6ef668 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:90db6f06b05b7d80d00ab885f56d62f54e09f41143d3fa843b9b2b421ead835f",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:90db6f06b05b7d80d00ab885f56d62f54e09f41143d3fa843b9b2b421ead835f and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:916562f2abc4602c010e05606e891d1413519a93308c708e2da5cc18a5304f96",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:916562f2abc4602c010e05606e891d1413519a93308c708e2da5cc18a5304f96 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:95383543ba2ced33d8ac047101e9fc0ebb7ca806803dbce5961f86ef0c0baa5a",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:95383543ba2ced33d8ac047101e9fc0ebb7ca806803dbce5961f86ef0c0baa5a and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:9618e2b43bac1d0e0f4f2c8f87f2f8ce8a287505bcadadf17b0254eeaccff2b6",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:9618e2b43bac1d0e0f4f2c8f87f2f8ce8a287505bcadadf17b0254eeaccff2b6 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:a17f5a6e2f74cb8ac1aa5e45e69e4b76a80adf5aea58be509dd01ae43ac905b2",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:a17f5a6e2f74cb8ac1aa5e45e69e4b76a80adf5aea58be509dd01ae43ac905b2 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:a23742e426d2a85fc1a445d321ca8ef35ea1c6f7039f5d3ca66465f630a8f446",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:a23742e426d2a85fc1a445d321ca8ef35ea1c6f7039f5d3ca66465f630a8f446 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:a42f78c47d57b8872f3a0eb686baa249208b4b730e921868543250d8fbeafd7f",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:a42f78c47d57b8872f3a0eb686baa249208b4b730e921868543250d8fbeafd7f and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:a65db0d08e66b1f4df72ed93ece05ecbd00e4f2ff4577dc30de17850935c4d14",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:a65db0d08e66b1f4df72ed93ece05ecbd00e4f2ff4577dc30de17850935c4d14 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:a7125c434ab3785be781e5d4d70be769e3ac6c6a5e41beb41d77e2bf3675acff",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:a7125c434ab3785be781e5d4d70be769e3ac6c6a5e41beb41d77e2bf3675acff and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:a827c22029ef66fc406b734dd8583d0970af2217f78739364410f8d0e44bfcb5",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:a827c22029ef66fc406b734dd8583d0970af2217f78739364410f8d0e44bfcb5 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:abcd253d8dcc53881a19f626eb48ea6f9b1d88700b3fb52d1299a74662d5b8dd",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:abcd253d8dcc53881a19f626eb48ea6f9b1d88700b3fb52d1299a74662d5b8dd and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:af1bfa4488363c56e013558938349551612c742883253808ffc62c950d6fca69",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:af1bfa4488363c56e013558938349551612c742883253808ffc62c950d6fca69 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:af1fa5da94ead2028c01ff26846b500953626a3e8a0912b6e4a167777ea2b784",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:af1fa5da94ead2028c01ff26846b500953626a3e8a0912b6e4a167777ea2b784 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:afd049a65800d66b739463c000904b2023e034fc42f31e8f2c4e2b85820e1aeb",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:afd049a65800d66b739463c000904b2023e034fc42f31e8f2c4e2b85820e1aeb and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:b2a63bc7ef4d8b596f5c066871e05b722814cf5e4b3bf4d3c029a1c5faaf2e46",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:b2a63bc7ef4d8b596f5c066871e05b722814cf5e4b3bf4d3c029a1c5faaf2e46 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:b57d281e2193180ce5fedddd5303cbbfedbb3aba6f056b21cf9cb647c943657b",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:b57d281e2193180ce5fedddd5303cbbfedbb3aba6f056b21cf9cb647c943657b and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:cb630ff76efa207c0d0dde58ca9ccac35f489ae691aaf83cb2fa3ad9c2756121",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:cb630ff76efa207c0d0dde58ca9ccac35f489ae691aaf83cb2fa3ad9c2756121 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:d06fae8566bd3960b8a0a04dedd4ef9666714a693b37b08e94d58256f0647996",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:d06fae8566bd3960b8a0a04dedd4ef9666714a693b37b08e94d58256f0647996 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:d26020819a7c734b93041ed83feb4d5324ff3f3fd9486ffaf74a2d09547c6d4d",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:d26020819a7c734b93041ed83feb4d5324ff3f3fd9486ffaf74a2d09547c6d4d and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:d72cedb60ad20d4f8dc59526bc9ac12af0faa14c93ce0dfc853825f295c2e4a2",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:d72cedb60ad20d4f8dc59526bc9ac12af0faa14c93ce0dfc853825f295c2e4a2 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:de7b028fba0775027a7f590c7b78af6b9864b547573840e4ebefb5038b9d1349",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:de7b028fba0775027a7f590c7b78af6b9864b547573840e4ebefb5038b9d1349 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:dee26b1af71e3d09718cdf770d5774e0568ed0548d67241714eee54bcb20c337",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:dee26b1af71e3d09718cdf770d5774e0568ed0548d67241714eee54bcb20c337 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:e22c47b48da42a89a5f7ff89e5ddba8136cefc447af09464bb5b8f687d7ca781",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:e22c47b48da42a89a5f7ff89e5ddba8136cefc447af09464bb5b8f687d7ca781 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:ec44afcac1414443758bba3bd02d8731dc9fa3dca2e22202e5c3563f8777b632",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:ec44afcac1414443758bba3bd02d8731dc9fa3dca2e22202e5c3563f8777b632 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:ece458d0406cbfe199604a15a4089661f0e390905a57d9ddec2359298328152b",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:ece458d0406cbfe199604a15a4089661f0e390905a57d9ddec2359298328152b and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:eec55e536f6749b4b85b1a0e1d45b47dc8b3ad123d60aa121e8165b3e01c4313",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:eec55e536f6749b4b85b1a0e1d45b47dc8b3ad123d60aa121e8165b3e01c4313 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:f060712db0cbf33fbcadbdd12001128b4bb66abdfc06a669d908ee0079689d66",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:f060712db0cbf33fbcadbdd12001128b4bb66abdfc06a669d908ee0079689d66 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:f55843bc964a38f7e1721867aeaa07cd247634e497baaa75f9c70079ff74525b",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:f55843bc964a38f7e1721867aeaa07cd247634e497baaa75f9c70079ff74525b and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:fda618fff15b3e64fe9fd4fdbe632d0f24b37b04c7ace7243e994fa43c03e3ae",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:fda618fff15b3e64fe9fd4fdbe632d0f24b37b04c7ace7243e994fa43c03e3ae and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:ff21f8196591230a603f9052301bd3a1824d4d6cb4de9a4fbbeac3d968cae6e5",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:ff21f8196591230a603f9052301bd3a1824d4d6cb4de9a4fbbeac3d968cae6e5 and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      },
+      {
+        "reason": "carried_stage_differs",
+        "stage": "pre_deploy",
+        "part": null,
+        "record": "sha256:ff3af95b9a517e43388b0ddad36a9c86bf7f569c7f50f14e18d22bc596f638fc",
+        "reference": "sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c",
+        "affected": 1,
+        "reference_counts": true,
+        "sentence": "Records sha256:ff3af95b9a517e43388b0ddad36a9c86bf7f569c7f50f14e18d22bc596f638fc and sha256:8825023bc6895e8c9e6d001fabcfe23cc970e29fa76eebb2c0270420caae5b3c hold the pre_deploy stage differently."
+      }
+    ],
+    "accepted_records_not_given": [],
+    "accepted_records_with_a_wrong_file": [],
+    "accepted_records_not_read": [
+      {
+        "stage": "post_deploy",
+        "digest": "sha256:0c51834b40fcbb97628fd08d732b4fe723f33052394ecf094374812bc0960b20"
+      },
+      {
+        "stage": "post_deploy",
+        "digest": "sha256:1fcf430d4ad24cb6520f870d00b175d34ea03bf100e1bde303b6ef5293f8063e"
+      },
+      {
+        "stage": "post_deploy",
+        "digest": "sha256:87afbfae5924a422b2c4c1961fa97fa713fbf011b9a124d592731da50bec6863"
+      }
+    ]
+  }
+}

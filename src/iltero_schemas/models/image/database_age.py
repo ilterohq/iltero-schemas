@@ -37,6 +37,16 @@ from iltero_schemas.models.image.vulnerability_scans import (
     VulnerabilityDatabase,
 )
 
+__all__ = [
+    "OldestDatabase",
+    "SECONDS_PER_DAY",
+    "ScanDatabases",
+    "database_age_days",
+    "database_age_reasons",
+    "oldest_counted_database_age",
+    "scan_age_days",
+]
+
 SECONDS_PER_DAY = 86_400
 _NANOSECONDS_PER_DAY = SECONDS_PER_DAY * NANOSECONDS_PER_SECOND
 

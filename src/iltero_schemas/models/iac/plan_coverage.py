@@ -19,8 +19,8 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 from iltero_schemas.kinds.common.vocabulary import RESOURCE_KINDS
-from iltero_schemas.models.common.coverage import Excluded
 from iltero_schemas.models.common.coverage_gaps import ProviderSourceGap, ProviderSourceGapKind
+from iltero_schemas.models.common.coverage_parts import Excluded
 from iltero_schemas.models.iac.plan_exclusions import NamedTypes, exclusion_reason, leaves_scope
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import PLAN_NAMING
@@ -28,6 +28,15 @@ from iltero_schemas.models.iac.tools.variants import PLAN_NAMING
 if TYPE_CHECKING:
     from iltero_schemas.models.common.assertion import Stage
     from iltero_schemas.models.common.car import CAR
+
+__all__ = [
+    "GAP_WORDS",
+    "check_provider_source_gaps",
+    "plan_coverage_problems",
+    "plan_exclusions",
+    "provider_source_gap_kind",
+    "provider_source_gaps",
+]
 
 
 def _changes(plan: Any) -> list[Any]:

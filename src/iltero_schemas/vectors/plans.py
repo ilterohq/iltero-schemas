@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from typing import Any
 
+__all__ = ["APPEND", "remove_pointer", "set_pointer"]
+
 # The last token of a JSON Pointer that names the place after a list's last item (RFC 6901): setting it appends.
 APPEND = "-"
 

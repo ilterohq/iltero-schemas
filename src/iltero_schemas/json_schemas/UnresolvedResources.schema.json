@@ -1,0 +1,159 @@
+{
+  "$defs": {
+    "AwsReadIdentity": {
+      "additionalProperties": false,
+      "description": "A cloud resource a reading of an account names, by its Amazon Resource Name (ARN), whatever its service or kind.",
+      "properties": {
+        "provider": {
+          "const": "aws",
+          "description": "Always `aws`, which tells this identity apart from those of other cloud providers.",
+          "title": "Provider",
+          "type": "string"
+        },
+        "scheme": {
+          "const": "aws_arn",
+          "description": "Always `aws_arn`: the identifier is written as an Amazon Resource Name (ARN).",
+          "title": "Scheme",
+          "type": "string"
+        },
+        "value": {
+          "description": "The Amazon Resource Name (ARN) of the cloud resource the reading names, whatever its service or kind.",
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "scheme",
+        "value"
+      ],
+      "title": "AwsReadIdentity",
+      "type": "object"
+    },
+    "NotResolved": {
+      "additionalProperties": false,
+      "description": "The read identity resolves to no unit, and why.",
+      "properties": {
+        "outcome": {
+          "const": "unresolved",
+          "description": "Always `unresolved`, which tells this resolution apart from a match.",
+          "title": "Outcome",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why the read identity resolves to no unit, such as `withheld_by_the_server` or `not_in_any_applied_identities_served`.",
+          "enum": [
+            "no_applied_identities_served",
+            "withheld_by_the_server",
+            "read_before_the_binding_was_recorded",
+            "deleted_by_the_latest_tracked_apply",
+            "possibly_managed_identity_unknown",
+            "not_in_any_applied_identities_served"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "outcome",
+        "reason"
+      ],
+      "title": "NotResolved",
+      "type": "object"
+    },
+    "UnresolvedResource": {
+      "additionalProperties": false,
+      "description": "A resource a reading named, by its cloud identity, and why it resolves to no unit.",
+      "properties": {
+        "identity": {
+          "description": "The cloud identity of the resource that was read: its provider, identifier scheme and value.",
+          "discriminator": {
+            "mapping": {
+              "aws": "#/$defs/AwsReadIdentity"
+            },
+            "propertyName": "provider"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AwsReadIdentity"
+            }
+          ],
+          "title": "Identity"
+        },
+        "resolution": {
+          "$ref": "#/$defs/NotResolved",
+          "description": "Always an unresolved outcome, with the reason the resource resolves to no unit."
+        }
+      },
+      "required": [
+        "identity",
+        "resolution"
+      ],
+      "title": "UnresolvedResource",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the UnresolvedResources document.\n\nThe unresolved resources of one run, as the pipeline wrote them when it read the environment.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "The version of the document format, always `iltero.com/v1`.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "kind": {
+      "const": "UnresolvedResources",
+      "description": "Always `UnresolvedResources`, which tells this document apart from other kinds.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "read_at": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "When the cloud was read; null for an empty reading.",
+      "title": "Read At"
+    },
+    "reading_digest": {
+      "description": "The digest of the redacted reading, which every record of the run names the same; the digest of an empty list for an empty reading.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Reading Digest",
+      "type": "string"
+    },
+    "resources": {
+      "description": "The resources the reading named that resolve to no unit; sorted by provider, scheme and value, each once; empty for an empty reading.",
+      "items": {
+        "$ref": "#/$defs/UnresolvedResource"
+      },
+      "maxItems": 100000,
+      "title": "Resources",
+      "type": "array"
+    },
+    "run": {
+      "description": "The id of the run whose reading the document lists.",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "title": "Run",
+      "type": "string"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "run",
+    "read_at",
+    "reading_digest",
+    "resources"
+  ],
+  "title": "UnresolvedResources",
+  "type": "object"
+}

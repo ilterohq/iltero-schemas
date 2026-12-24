@@ -27,6 +27,13 @@ from iltero_schemas.canonical.common.encoding import canonical_bytes
 from iltero_schemas.models.image.scanner_reports.grype import TOOL as GRYPE
 from iltero_schemas.scanners.image.runs import CONTAINER_IMAGE_RUN, IMAGE_SCANNER_RUNS, REQUIRED_SCANNER_SETTINGS
 
+__all__ = [
+    "BUILT_IN_IGNORE_RULES",
+    "REVIEWED_GRYPE_SETTINGS",
+    "holds_an_ignore_rule_of_its_own",
+    "runs_with_the_cli_settings",
+]
+
 # The settings the run sets by environment variable, by their section and key in the echo, and how a variable's value
 # reads as the setting's.
 _SET_BY_VARIABLE: Mapping[tuple[str, str], str] = MappingProxyType(

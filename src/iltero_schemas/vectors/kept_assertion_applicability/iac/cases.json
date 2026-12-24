@@ -9,7 +9,7 @@
     "hand_written": null
   },
   {
-    "name": "iac_record_that_evaluated_an_assertion_for_a_stage_its_activity_has_no_check_at",
+    "name": "iac_record_that_checked_an_assertion_for_a_stage_its_activity_has_no_check_at",
     "vector": "iac/local_run_postponed_settled.json",
     "assertion_id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
     "set": {
@@ -22,7 +22,7 @@
         "names an assertion that the record's activity does not evaluate at this stage"
       ],
       [
-        "events.3.assertion.id",
+        "events.2.assertion.id",
         "names an assertion that the record's activity does not evaluate at this stage"
       ]
     ],
@@ -40,7 +40,7 @@
         "names an assertion document that is not given"
       ],
       [
-        "events.3.assertion",
+        "events.2.assertion",
         "names an assertion document that is not given"
       ]
     ],
@@ -63,7 +63,7 @@
         "names an assertion document the contract cannot read"
       ],
       [
-        "events.3.assertion",
+        "events.2.assertion",
         "names an assertion document the contract cannot read"
       ]
     ],
@@ -143,21 +143,21 @@
         "names an assertion document that is not given"
       ],
       [
-        "events.3.assertion",
+        "events.2.assertion",
         "names an assertion document that is not given"
       ]
     ]
   },
   {
-    "name": "iac_record_whose_hand_written_rule_names_a_stage_its_activity_has_no_check_at",
+    "name": "iac_record_whose_hand_written_rule_has_a_policy_entry_for_the_runtime_stage",
     "vector": "iac/local_run_postponed_settled.json",
     "assertion_id": "ACME.IAC.RESOURCE.LOCAL.FILE.ID_SET",
     "set": {},
     "document_kept": true,
     "problems": [
       [
-        "events.0.assertion.id",
-        "names an assertion that the record's activity does not evaluate at this stage"
+        "events.0.assertion",
+        "names an assertion document that is not given"
       ]
     ],
     "hand_written": {

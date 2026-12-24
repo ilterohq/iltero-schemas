@@ -26,7 +26,7 @@ from iltero_schemas.change_types.common.pre_deploy_given_parts import (
     pre_deploy_given_parts_of,
 )
 from iltero_schemas.change_types.common.registry import ACTIVITIES
-from iltero_schemas.change_types.image.build import ImageBuild, reports_named_by_the_build
+from iltero_schemas.change_types.image.build import ImageBuild, reports_of_the_build
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.context import AssuranceContext
 from iltero_schemas.models.common.given_file_digests import form_problem
@@ -37,7 +37,23 @@ from iltero_schemas.profiles.stage import pre_deploy_given_parts
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
-    from iltero_schemas.models.image.build_reports import TestReport
+
+__all__ = [
+    "ANOTHER_APPLY_JOB",
+    "ANOTHER_CHANGE",
+    "ANOTHER_COMMIT_REVIEW",
+    "ANOTHER_DEPLOYMENT",
+    "ANOTHER_DRIFT_CHECK",
+    "ANOTHER_ENVIRONMENT",
+    "ANOTHER_REPLAN_CHECK",
+    "GIVEN_FILE_DIGESTS_OF_ANOTHER_RUN",
+    "PRE_DEPLOY_GIVEN_PARTS_DIGEST_NOT_OF_THE_INPUTS",
+    "PRE_DEPLOY_INPUTS_HOLD_DIFFERENT_GIVEN_PARTS",
+    "PRE_DEPLOY_INPUT_LACKS_A_GIVEN_PART",
+    "REPORT_NOT_KEPT",
+    "STATE_DIGEST_OF_ANOTHER_RUN",
+    "kept_input_problems",
+]
 
 ANOTHER_ENVIRONMENT = "names an evaluation input about another environment than the record's"
 ANOTHER_CHANGE = "names an evaluation input about another change than the record's"
@@ -63,7 +79,9 @@ PRE_DEPLOY_GIVEN_PARTS_DIGEST_NOT_OF_THE_INPUTS = (
 PRE_DEPLOY_INPUT_LACKS_A_GIVEN_PART = (
     "names an evaluation input that does not hold every part a pre-deploy stage is given"
 )
-REPORT_NOT_KEPT = "names an evaluation input that names a test report the record's build does not name"
+REPORT_NOT_KEPT = (
+    "names an evaluation input whose test reports are not the ones the record's build names, in the order it names them"
+)
 
 
 def _problem(car: CAR, stage: Stage, context: AssuranceContext) -> str | None:
@@ -96,8 +114,9 @@ def _problem(car: CAR, stage: Stage, context: AssuranceContext) -> str | None:
     held = ACTIVITIES[car.change.activity].input_parts_of_the_record(car, stage)
     if any(getattr(context, part) != value for part, value in held.items()):
         return ANOTHER_REPLAN_CHECK
-    reports: list[TestReport] = list(context.tests or [])
-    if reports and not (isinstance(car.change, ImageBuild) and reports_named_by_the_build(car, car.change, reports)):
+    if context.tests is not None and not (
+        isinstance(car.change, ImageBuild) and list(context.tests) == reports_of_the_build(car, car.change)
+    ):
         return REPORT_NOT_KEPT
     return None
 
@@ -128,7 +147,7 @@ def kept_input_problems(car: CAR, inputs: Mapping[str, bytes]) -> list[tuple[str
     read: dict[tuple[str, Stage], str | None] = {}
     inputs_given_parts: list[dict[str, Any]] = []
     problems: list[tuple[str, str]] = []
-    for index, event in enumerate(car.events):
+    for index, event in enumerate(car.events_if_listed):
         named = event.provenance.input_digest
         if named is None or event.provenance.scanner_checks is not None:
             continue

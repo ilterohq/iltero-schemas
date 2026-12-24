@@ -18,6 +18,7 @@ from typing import Any
 import pytest
 from pydantic import BaseModel, TypeAdapter
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast import AssertionSyntaxError, parse, source_digest, to_json
 from iltero_schemas.ast.parse import parse_document
 from iltero_schemas.bundle.build import member
@@ -28,7 +29,8 @@ from iltero_schemas.canonical import (
     canonical_assertion_set_bytes,
     canonical_bytes,
     canonical_change_bytes,
-    canonical_plan_bytes,
+    canonical_keyed_plan_bytes,
+    canonical_redacted_plan_bytes,
     change_digest,
     digest,
     digest_of,
@@ -48,6 +50,8 @@ from iltero_schemas.models.common.reference_time import ReferenceTime
 from iltero_schemas.models.common.served_exceptions import ServedExceptions
 from iltero_schemas.models.common.verification import VerificationReport
 from iltero_schemas.models.iac.resource_identities import ResourceIdentities
+from iltero_schemas.models.iac.runtime_evaluation_files import RuntimeEvaluationFile
+from iltero_schemas.models.iac.runtime_resolution_files import RuntimeResolutionFile
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.models.iac.scanner_check_mapping_descriptor import ScannerCheckMappingDescriptor
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
@@ -61,7 +65,6 @@ from iltero_schemas.vectors.vector_run_statements import PACKAGED_RECORD
 from tests.conftest import (
     CHANGE_TYPES,
     SPLIT_CASE_FOLDERS,
-    STARTER_ASSERTIONS,
     VECTORS,
     documents,
     evaluate_with_opa,
@@ -74,7 +77,9 @@ from tests.records import (
 from tests.server_runs import verify_es256
 
 COMPILER = VECTORS / "compiler"
-ASSERTION_FILES = sorted(STARTER_ASSERTIONS.glob("*.yaml")) + sorted((VECTORS / "assertions").glob("*.yaml"))
+ASSERTION_FILES = [Path(str(path)) for path in SHIPPED_DOCUMENTS.values()] + sorted(
+    (VECTORS / "assertions").glob("*.yaml")
+)
 CANONICAL_CASES = json.loads((VECTORS / "canonical" / "cases.json").read_text(encoding="utf-8"))
 PLAN_DIGEST_DOCUMENT = json.loads(
     (VECTORS / "canonical" / "iac" / "plan_digest_cases.json").read_text(encoding="utf-8")
@@ -101,6 +106,8 @@ DOCUMENT_MODELS: dict[str, type[BaseModel]] = {
     "reports": VerificationReport,
     "scanner_observations": ScannerObservations,
     "served_exceptions": ServedExceptions,
+    "runtime_evaluation_files": RuntimeEvaluationFile,
+    "runtime_resolution_files": RuntimeResolutionFile,
 }
 # Every document folder but scanner check mappings and identities, and every folder of their cases, holds one subfolder
 # per change type it has documents of; events are of IaC changes only. A document folder also holds its one
@@ -157,7 +164,7 @@ DOCUMENT_FILES = sorted(
 CONTEXT_SCENARIO = (
     "ACME.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
     "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
-    "ILT.IAC.RESOURCE.AWS.RDS.BACKUP_RETENTION",
+    "ILT.IAC.RESOURCE.AWS.RDS.BACKUPS_KEPT_7_DAYS",
 )
 
 
@@ -174,7 +181,8 @@ def test_canonical_vector_is_reproduced(case: dict[str, Any]) -> None:
 
 @pytest.mark.parametrize("case", PLAN_DIGEST_DOCUMENT["cases"], ids=[c["name"] for c in PLAN_DIGEST_DOCUMENT["cases"]])
 def test_plan_digest_vector_is_reproduced(case: dict[str, Any]) -> None:
-    assert canonical_plan_bytes(case["tool"], case["plan"]).decode("utf-8") == case["canonical"]
+    assert canonical_keyed_plan_bytes(case["tool"], case["plan"]).decode("utf-8") == case["keyed_canonical"]
+    assert canonical_redacted_plan_bytes(case["tool"], case["plan"]).decode("utf-8") == case["redacted_canonical"]
     assert keyed_plan_digest(case["tool"], case["plan"], vector_run_digest_key()) == case["keyed_digest"]
     assert redacted_plan_digest_of_kept(case["tool"], case["plan"]) == case["redacted_digest"]
 
@@ -224,7 +232,7 @@ def test_the_starter_set_vector_holds_every_starter_assertion() -> None:
     starter = next(c for c in ASSERTION_SET_CASES["cases"] if c["name"] == "starter_set")
     assert sorted(tuple(triple) for triple in starter["assertions"]) == sorted(
         (shipped.id, shipped.version, shipped.digest)
-        for shipped in (member(path.read_text(encoding="utf-8")) for path in STARTER_ASSERTIONS.glob("*.yaml"))
+        for shipped in (member(path.read_text(encoding="utf-8")) for path in SHIPPED_DOCUMENTS.values())
     )
 
 
@@ -336,7 +344,11 @@ def test_a_report_vector_names_its_record_by_id_and_digest(report: str, source: 
 @pytest.mark.parametrize(("report", "source"), REPORT_VECTORS.items(), ids=list(REPORT_VECTORS))
 def test_a_report_vectors_evaluator_binary_is_the_one_its_record_gives(report: str, source: dict[str, Any]) -> None:
     result = json.loads((VECTORS / "reports" / report).read_text(encoding="utf-8"))["properties"]["evaluator_binary"]
-    events = report_source(report.split("/")[0], source).record.events
+    if source.get("without_evaluation_files") or source.get("without_resolution_files"):
+        # A record whose files are not given decides no property.
+        assert (result["state"], result["reason"]) == ("could_not_decide", "runtime_files_not_given")
+        return
+    events = report_source(report.split("/")[0], source).record.events_if_listed
     assert result == evaluator_binary_result(events).model_dump(mode="json")
 
 
@@ -345,7 +357,11 @@ def test_each_stage_names_its_events_file_by_the_digest_of_its_events(path: Path
     record = CAR.model_validate(json.loads(path.read_text(encoding="utf-8")), context=_context(path.name))
     register = {ref.path: ref for ref in record.evidence_refs}
     for stage, kept in record.stages.items():
-        data = events_file_bytes([event for event in record.events if event.evaluation.stage is stage])
+        if kept.events is None:
+            # A runtime check keeps its evaluations in files its body lists, and no events file.
+            assert record.events is None
+            continue
+        data = events_file_bytes([event for event in record.events_if_listed if event.evaluation.stage is stage])
         entry = register[kept.events.path]
         assert kept.events.digest == entry.digest == digest(data), stage
         assert (entry.size_bytes, entry.canonicalization) == (len(data), CANONICALIZATION), stage
@@ -366,17 +382,22 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "apply_job_timing",
         "assertion_applicability",
         "assertion_origins",
-        "runtime_cut_short_order",
         "identity_resolution",
         "external_scans",
         "scanner_run_fills",
         "audit_package_archives",
+        "unsigned_audit_package_archives",
+        "unsigned_audit_package_statements",
+        "audit_package_period_reports",
+        "audit_package_population_tables",
         "audit_package_reissues",
         "audit_package_runs",
         "audit_package_with_cited_files",
+        "csv_files",
         "audit_packages",
         "audit_packages_invalid",
         "audit_packages_valid",
+        "audit_packages_with_given_files",
         "audit_packages_with_run_lists",
         "run_list_chains",
         "run_list_reissues",
@@ -389,6 +410,8 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "scanner_check_mappings_invalid",
         "scanner_check_mappings_project_invalid",
         "scanner_check_mappings_served_invalid",
+        "scan_documents_invalid",
+        "sent_document_splits",
         "sent_documents_invalid",
         "sent_documents_valid",
         "scanner_check_mapping_descriptors",
@@ -410,7 +433,10 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "served_exceptions_invalid",
         "served_exceptions_kept",
         "kept_assertion_applicability",
+        "kept_attestations",
         "kept_build_metadata",
+        "evaluation_inputs",
+        "unit_records",
         "kept_bundles",
         "kept_identities",
         "kept_inputs",
@@ -441,6 +467,9 @@ def test_the_vectors_hold_exactly_the_known_folders() -> None:
         "policy_result_differences",
         "input_event_ties",
         "served_input_parts",
+        "runtime_evaluation_files_invalid",
+        "runtime_resolution_files_invalid",
+        "numbered_files",
     }
     assert folders == known | set(DOCUMENT_MODELS)
 
@@ -687,9 +716,9 @@ def test_plan_binding_decides_on_the_post_deploy_vector(
         "--capabilities",
         str(capabilities),
         "--data",
-        str(COMPILER / "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN.rego"),
+        str(COMPILER / "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES.rego"),
         "--stdin-input",
-        f"data.{package_of('ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN')}.evaluate",
+        f"data.{package_of('ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES')}.evaluate",
         stdin=json.dumps(context),
     )
     assert evaluated.returncode == 0, evaluated.stderr
@@ -726,12 +755,12 @@ def test_a_value_the_apply_log_lost_is_unknown_to_a_check_that_reads_it_and_noth
     path.write_bytes(module.source)
     reads = evaluate_with_opa(opa, capabilities, path, module.package, context)
     assert reads["status"] == "unknown" and "deployment_log_incomplete" in json.dumps(reads)
-    entry = COMPILER / "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN.rego"
+    entry = COMPILER / "ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES.rego"
     ignores = evaluate_with_opa(
         opa,
         capabilities,
         entry,
-        package_of("ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN"),
+        package_of("ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES"),
         context,
     )
     assert ignores["status"] == "pass"

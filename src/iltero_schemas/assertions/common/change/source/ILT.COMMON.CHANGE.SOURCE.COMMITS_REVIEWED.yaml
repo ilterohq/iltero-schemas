@@ -1,0 +1,24 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED
+  version: "1.0.0"
+  title: Every commit was merged through a pull request approved by a person who did not write it
+  description: >-
+    An administrator sets a starting commit; commits before it are not checked. Each commit after it must have reached
+    the branch through a merged pull request whose final head had an approval that was not dismissed or replaced by a
+    request for changes, given before the merge by a person with write access to the repository who is neither the
+    pull request's author nor an author or committer of any of its commits. A person is a git host user account the
+    organization has not listed as a machine user, so an unlisted machine user counts as a person. It does not show
+    that the reviewer read the change, and who pushed to a pull request's branch is not checked.
+  remediation: >-
+    Merge every commit through a pull request that a person with write access who did not write it approves on its
+    final head before the merge. Have an administrator set a starting commit when none fits.
+spec:
+  change_type: null
+  stage: pre_deploy
+  target:
+    kind: change
+  assert:
+    path: commit_review.outcome
+    equal: reviewed

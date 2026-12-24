@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from iltero_schemas.models.iac.identity_resolution import identity_key
+from iltero_schemas.models.iac.plan_relations import plan_configures
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerChecks
 from iltero_schemas.models.iac.scanner_observations import ScannerObservations
 from iltero_schemas.models.iac.scanner_reports.checkov import read_checkov
@@ -22,6 +23,8 @@ from iltero_schemas.models.iac.scanner_verdicts import (
     scanner_verdicts,
 )
 from iltero_schemas.models.providers.aws import AwsReadIdentity
+from iltero_schemas.redaction.common.policy import BUILT_IN_REDACTION_POLICY
+from iltero_schemas.redaction.iac.plan import redact_plan
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.prowler_report_cases import MAPPED_CHECKS, captured_report, source_of
 from tests.conftest import VECTORS
@@ -62,7 +65,7 @@ def _result(rule: str, word: str, address: str, keys: list[str] | None = None, *
     }
 
 
-def _checkov(*results: dict[str, Any], version: str = "3.3.8") -> ScannerObservations:
+def _checkov(*results: dict[str, Any], version: str = "3.3.8", plan: list[str] = PLAN) -> ScannerObservations:
     lists: dict[str, list[dict[str, Any]]] = {"passed_checks": [], "failed_checks": [], "skipped_checks": []}
     for result in results:
         lists[
@@ -73,7 +76,7 @@ def _checkov(*results: dict[str, Any], version: str = "3.3.8") -> ScannerObserva
     counts = {"passed": len(lists["passed_checks"]), "failed": len(lists["failed_checks"])}
     summary = {"checkov_version": version, "parsing_errors": 0, **counts, "skipped": len(lists["skipped_checks"])}
     report = {"check_type": "terraform_plan", "summary": summary, "results": lists}
-    return read_checkov(report, PLAN, SOURCE)
+    return read_checkov(report, plan, SOURCE)
 
 
 def _trivy(*findings: tuple[str, str, str | None]) -> ScannerObservations:
@@ -168,6 +171,56 @@ def test_a_result_about_a_resource_that_configures_the_subject_decides_it() -> N
     observed = _checkov(_result("CKV_AWS_16", "FAILED", block))
     assert _of(checks, observed, configures={DB: [block]}).status == "fail"
     assert _of(checks, observed).status_reason == "not_reported_by_tool"
+
+
+@pytest.mark.parametrize("name", ["constant_value", "secrets"])
+def test_a_failure_inside_a_module_named_like_a_value_or_a_credential_is_a_failure_by_the_plan_as_kept(
+    name: str,
+) -> None:
+    """The name a module has never hides the module from a kept plan, so a scanner's failure inside it stays one."""
+    bucket = f"module.{name}.aws_s3_bucket.logs"
+    block = f"module.{name}.aws_s3_bucket_public_access_block.logs"
+    resources = [
+        {"address": "aws_s3_bucket.logs", "mode": "managed", "expressions": {"bucket": {"constant_value": "logs"}}},
+        {
+            "address": "aws_s3_bucket_public_access_block.logs",
+            "mode": "managed",
+            "expressions": {"bucket": {"references": ["aws_s3_bucket.logs.id", "aws_s3_bucket.logs"]}},
+        },
+    ]
+    change: dict[str, Any] = {"actions": ["create"], "before": None, "after": {}}
+    plan = {
+        "format_version": "1.2",
+        "resource_changes": [{"address": a, "mode": "managed", "change": change} for a in (bucket, block)],
+        "configuration": {"root_module": {"module_calls": {name: {"module": {"resources": resources}}}}},
+    }
+    kept = redact_plan("terraform", plan, BUILT_IN_REDACTION_POLICY).tree
+    observed = _checkov(_result("CKV_AWS_16", "FAILED", block), plan=[bucket, block])
+    checks = _checks(subject_match="plan_configures")
+    assert _of(checks, observed, bucket, configures=plan_configures(kept)).status == "fail"
+
+
+def test_a_failure_about_a_resource_with_a_flagged_argument_is_still_a_failure_by_the_plan_as_kept() -> None:
+    """A flagged argument keeps what it refers to, so the resource that configures the subject is still found."""
+    bucket, block = "aws_s3_bucket.logs", "aws_s3_bucket_public_access_block.logs"
+    resources = [
+        {"address": bucket, "mode": "managed", "expressions": {}},
+        {
+            "address": block,
+            "mode": "managed",
+            "expressions": {"bucket": {"references": [f"{bucket}.id", bucket]}},
+        },
+    ]
+    flagged: dict[str, Any] = {"actions": ["create"], "before": None, "after": {}, "after_sensitive": {"bucket": True}}
+    plan = {
+        "format_version": "1.2",
+        "resource_changes": [{"address": a, "mode": "managed", "change": flagged} for a in (bucket, block)],
+        "configuration": {"root_module": {"resources": resources}},
+    }
+    kept = redact_plan("terraform", plan, BUILT_IN_REDACTION_POLICY).tree
+    observed = _checkov(_result("CKV_AWS_16", "FAILED", block), plan=[bucket, block])
+    checks = _checks(subject_match="plan_configures")
+    assert _of(checks, observed, bucket, configures=plan_configures(kept)).status == "fail"
 
 
 def test_trivy_silence_is_no_result_and_never_a_pass() -> None:

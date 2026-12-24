@@ -11,6 +11,8 @@ if TYPE_CHECKING:
     from iltero_schemas.change_types.common.activity import Activity
     from iltero_schemas.models.common.car import CAR
 
+__all__ = ["ADVISORY_STAGES", "check_checks_enforced_in_advisory_mode"]
+
 # The stages whose gate can run in advisory mode: every stage after the deployment enforces.
 ADVISORY_STAGES = (Stage.PLAN, Stage.PRE_DEPLOY)
 

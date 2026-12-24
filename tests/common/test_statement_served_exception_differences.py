@@ -13,7 +13,7 @@ from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.statement import RecordComparison
 from iltero_schemas.vectors.paths import VECTORS
-from iltero_schemas.vectors.vector_run_statements import case_kept_files, case_record
+from iltero_schemas.vectors.vector_run_statement_cases import case_kept_files, case_record
 from tests.statements import IMAGE_DEPLOY, Edit, compare_with_statement
 
 EXCEPTED = "iac/tracked_run_every_failure_excepted.json"

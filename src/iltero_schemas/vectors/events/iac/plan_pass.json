@@ -2,7 +2,7 @@
   "assertion": {
     "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
     "version": "1.0.0",
-    "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e"
+    "digest": "sha256:0b56c6e51a80bb3e0bf7456743ed99ea69cfe5089cb68bedf1d384551bd78ee2"
   },
   "subject": {
     "kind": "resource",
@@ -58,7 +58,7 @@
     "input_digest": "sha256:634949b8b2ce11c8bf968dd798be85b9236901a7284637cc935df9be409e5bfe",
     "evaluator": {
       "engine": "opa",
-      "version": "1.20.2",
+      "version": "1.23.2",
       "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
       "limits": {
         "timeout_seconds": 30.0,
@@ -82,7 +82,7 @@
     "scanner_checks": null,
     "assertion_source": "contract_starter",
     "assertion_source_digest": "sha256:21d16d3264d41c50115499847e4f6a29a25894c87926b5c6f38a256ec5523af1",
-    "compiled_digest": "sha256:a06ca4d8c161af811f625dbea12e177c6f1c040a2288a3546db1b2beec7e1c08",
+    "compiled_digest": "sha256:8974165bbd75803d41229c2194834db745066216dac83386bfaf51f848184db6",
     "compiler": {
       "version": "1",
       "contract_version": "0.1.0",

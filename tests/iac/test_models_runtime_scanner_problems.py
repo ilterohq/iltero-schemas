@@ -6,26 +6,35 @@ from __future__ import annotations
 import copy
 import dataclasses
 import json
+from collections.abc import Callable
 from typing import Any
 
 import pytest
 from pydantic import ValidationError
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.canonical import canonical_bytes, digest, digest_of
+from iltero_schemas.change_types.common.kept_file_problems import only_runtime_files_not_given
 from iltero_schemas.change_types.common.registry import ACTIVITIES
 from iltero_schemas.change_types.iac.runtime_check import IAC_RUNTIME_CHECK, IacRuntimeCheck
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.coverage import stage_outcome
+from iltero_schemas.models.common.numbered_files import FileNotGiven
 from iltero_schemas.models.common.redaction import ExemptedPath
 from iltero_schemas.models.iac import runtime_scanner_problems as runtime_scanner_problems_module
 from iltero_schemas.models.iac.identity_resolution import read_identity_named
-from iltero_schemas.models.iac.runtime_resolutions import reading_names_problems
+from iltero_schemas.models.iac.resolved_resources import ResolvedResources
+from iltero_schemas.models.iac.runtime_evaluation_files import evaluation_file_path
+from iltero_schemas.models.iac.runtime_resolution_files import resolution_file_path
+from iltero_schemas.models.iac.runtime_resolution_reading import read_resolutions, reading_names_problems
+from iltero_schemas.models.iac.runtime_resolutions import read_kept_documents
 from iltero_schemas.models.iac.runtime_scanner_problems import (
-    _assertion_problems as _runtime_assertion_problems,
+    _check_decided,
+    _SharedFacts,
+    reading_resource_problems,
+    runtime_scanner_problems,
 )
-from iltero_schemas.models.iac.runtime_scanner_problems import reading_resource_problems, runtime_scanner_problems
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.models.iac.scanner_reports.common import ReportError
 from iltero_schemas.models.iac.scanner_reports.prowler import read_prowler
@@ -36,15 +45,18 @@ from iltero_schemas.models.iac.scanner_scope import PlanScope
 from iltero_schemas.models.iac.stage_files import check_stage_files
 from iltero_schemas.redaction.iac.sent_documents import kept_document_redaction_problems
 from iltero_schemas.scanner_check_mappings.iac.shipped import SHIPPED_MAPPING
+from iltero_schemas.scanners import SCANNER_PIN_DIGEST
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.prowler_report_cases import case_report, source_of
 from iltero_schemas.vectors.reader_files import reader_kept_files
+from tests.common.scanner_reports import scanner_report_problems_of
 from tests.conftest import ACCOUNT, VECTORS
-from tests.conftest import STARTER_ASSERTIONS as ASSERTIONS
+from tests.iac.runtime_records import keep_events, read_evaluations, resolutions_of, with_events, with_resolutions
 
 TRACKED = "iac/tracked_run_runtime_check"
 LOCAL = "iac/local_run_runtime_check"
+NO_SCANNER_CHECK = "iac/tracked_run_runtime_check_assertion_without_a_scanner_check"
 
 
 def _record(name: str) -> dict[str, Any]:
@@ -75,7 +87,7 @@ def test_a_record_the_kept_report_gives_has_the_report_of_deployed_resources_res
     document = _record(name)
     car = CAR.model_validate(document)
     files = reader_kept_files(document, dict(kept_files_of(name)))
-    assert dict(IAC_RUNTIME_CHECK.scanner_reports_results(car, files)) == {
+    assert dict(IAC_RUNTIME_CHECK.scanner_reports_results(car, scanner_report_problems_of(car, files))) == {
         ("claimed_by_record", "report_of_deployed_resources"): None
     }
 
@@ -92,8 +104,35 @@ def test_reading_covers_is_what_the_mapped_findings_name() -> None:
     assert [where for where, _ in _problems(wider)] == ["change.reading_covers"]
     narrower = _record(TRACKED)
     narrower["change"]["reading_covers"][0]["regions"] = []
-    with pytest.raises(ValidationError, match="the accounts and regions a reading covered include"):
-        CAR.model_validate(narrower, context={SKIP_INTEGRITY_CHECKS: True})
+    assert (
+        "change.reading_covers",
+        "the accounts and regions a reading covered include those of each resource it named",
+    ) in _problems(narrower)
+
+
+def test_a_resolution_file_not_given_beside_a_tampered_mapping_is_a_problem_that_is_not_only_a_file_not_given() -> None:
+    document = _record(TRACKED)
+    files = dict(kept_files_of(TRACKED))
+    used = document["stages"]["runtime"]["scanners"]["scanner_check_mappings"][0]
+    mapping = json.loads(files[used["copy_path"]])
+    for entry in mapping["spec"]["assertion_mappings"]:
+        entry["scanner_checks"] = [checks for checks in entry["scanner_checks"] if checks["tool"] != "prowler"]
+    files[used["copy_path"]] = canonical_bytes(mapping)
+    del files[resolution_file_path(document["unit"], 1)]
+    problems = _problems(document, files)
+    assert any(isinstance(what, FileNotGiven) for _, what in problems)
+    assert problems[-1][0] == "stages.runtime.scanners.scanner_check_mappings.0"
+    assert not only_runtime_files_not_given(problems)
+
+
+def test_a_resolution_file_not_given_does_not_hide_a_reading_time_the_report_does_not_give() -> None:
+    document = _record(TRACKED)
+    files = dict(kept_files_of(TRACKED))
+    del files[resolution_file_path(document["unit"], 1)]
+    document["change"]["read_at"] = "2026-12-04T21:06:50.000Z"
+    problems = _problems(document, files)
+    assert ("change.read_at", "is not the time the kept report names for its findings") in problems
+    assert not only_runtime_files_not_given(problems)
 
 
 def test_the_mapped_list_comes_from_the_kept_mappings() -> None:
@@ -108,41 +147,60 @@ def test_the_mapped_list_comes_from_the_kept_mappings() -> None:
     assert problems and problems[0][0] == "stages.runtime.scanners.scanner_check_mappings.0"
 
 
+def _edited(name: str, edit: Callable[[list[dict[str, Any]]], None]) -> list[tuple[str, str]]:
+    """The problems of the sample ``name`` after ``edit`` changes its evaluations, written again as its files."""
+    document = with_events(name)
+    edit(document["events"])
+    document, files = keep_events(document, dict(kept_files_of(name)))
+    return _problems(document, files)
+
+
 def test_a_removed_fail_event_is_refused() -> None:
-    document = _record(TRACKED)
-    document["events"] = [e for e in document["events"] if e["evaluation"]["status"] != "fail"]
-    assert any("gives an evaluation the record lacks" in what for _, what in _problems(document))
+    def remove(events: list[dict[str, Any]]) -> None:
+        events[:] = [e for e in events if e["evaluation"]["status"] != "fail"]
+
+    assert any("does not count the resources the files' evaluations" in what for _, what in _edited(TRACKED, remove))
 
 
 def test_a_changed_status_is_refused() -> None:
-    document = _record(TRACKED)
-    fail = next(e for e in document["events"] if e["evaluation"]["status"] == "fail")
-    fail["evaluation"]["status"] = "pass"
-    assert any(what == "is not the verdict its scanner's results give" for _, what in _problems(document))
+    def change(events: list[dict[str, Any]]) -> None:
+        fail = next(e for e in events if e["evaluation"]["status"] == "fail")
+        fail["evaluation"]["status"] = "pass"
+
+    with pytest.raises(ValidationError, match="an evaluation fails exactly when a check failed"):
+        _edited(TRACKED, change)
 
 
 def test_an_event_about_an_unresolved_identity_is_refused() -> None:
-    document = _record(TRACKED)
-    changed = copy.deepcopy(document["events"][0])
-    cloud = next(i for i in changed["subject"]["identities"] if i["scheme"] == "aws_arn")
-    cloud["value"] = cloud["value"].replace("passes", "unmanaged").replace("fails", "unmanaged")
-    document["events"][0] = changed
-    with pytest.raises(ValidationError, match="about a resource a resolution of the record names"):
-        CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    def rename(events: list[dict[str, Any]]) -> None:
+        cloud = next(i for i in events[0]["subject"]["identities"] if i["scheme"] == "aws_arn")
+        cloud["value"] = cloud["value"].replace("passes", "unmanaged").replace("fails", "unmanaged")
+        evaluator = events[0]["provenance"]["evaluator"]
+        evaluator["result_addresses"] = [cloud["value"]]
+
+    problems = _edited(TRACKED, rename)
+    assert any("about a resource a resolution of the record names" in what for _, what in problems)
 
 
 def test_a_resolution_changed_to_another_resource_than_its_evaluation_names_is_refused() -> None:
     document = _record(TRACKED)
-    document["change"]["resolutions"][0]["identity"]["value"] = ":".join(
-        ["arn", "aws", "rds", "us-east-1", ACCOUNT, "db:never-named"]
+    files = dict(kept_files_of(TRACKED))
+    entries = resolutions_of(document, files)
+    other = ":".join(["arn", "aws", "rds", "us-east-1", ACCOUNT, "db:never-named"])
+    entries[0] = entries[0].model_copy(update={"identity": read_identity_named("aws", other)})
+    document, files = with_resolutions(document, files, entries)
+    problems = _problems(document, files)
+    assert any(
+        where.startswith("resolutions.")
+        and what == "is not what resolving its identity against the applied identities documents gives"
+        for where, what in problems
     )
-    with pytest.raises(ValidationError, match="with the address that resolution gives"):
-        CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
 
 def test_a_resolution_left_out_beside_the_count_of_resources_in_scope_is_refused() -> None:
     document = _record(TRACKED)
-    del document["change"]["resolutions"][0]
+    document["change"]["resolutions"]["count"] = 1
+    document["change"]["resolutions"]["files"][0]["count"] = 1
     with pytest.raises(ValidationError, match="counts the resources that resolve to its unit"):
         CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
@@ -152,7 +210,9 @@ def test_another_reading_digest_is_refused() -> None:
     other = "sha256:" + "1" * 64
     document["stages"]["runtime"]["scanners"]["reports"][0]["report_digest"] = other
     document["stages"]["runtime"]["redaction"]["input"]["digest"] = other
-    with pytest.raises(ValidationError, match="names the content the record's change checked"):
+    with pytest.raises(
+        ValidationError, match="the prowler report the runtime stage kept is an entry of the evidence register"
+    ):
         CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
 
@@ -196,31 +256,13 @@ def test_a_report_kept_with_a_wider_list_than_the_stages_is_listed() -> None:
     for ref in document["evidence_refs"]:
         if ref["path"] in (path, obs_path):
             ref["digest"], ref["size_bytes"] = digest(files[ref["path"]]), len(files[ref["path"]])
+    document["events"] = json.loads(json.dumps(with_events(TRACKED)["events"]).replace(old, new))
+    document, files = with_resolutions(document, files, resolutions_of(document, files))
+    document, files = keep_events(document, files)
     assert (
         "stages.runtime.scanners.reports.0",
         "keeps more of its scanner's report than the contract keeps",
     ) in _problems(document, files)
-
-
-def test_a_local_runtime_check_decides_no_assertion_about_a_resource() -> None:
-    document = _record(LOCAL)
-    assert document["change"]["resolutions"] == [] and document["change"]["applied_identities"] == []
-    statuses = {(e["evaluation"]["status"], e["evaluation"]["status_reason"]) for e in document["events"]}
-    assert statuses == {("not_evaluated", "subject_unresolved")}
-    assert all(len(e["subject"]["identities"]) == 1 for e in document["events"])
-
-
-def test_a_local_runtime_check_naming_a_resource_of_a_required_kind_is_incomplete() -> None:
-    car = CAR.model_validate(_record(LOCAL))
-    outcome = stage_outcome(car.stages[Stage.RUNTIME].coverage)
-    assert (outcome.verdict.value, outcome.verdict.reason) == ("incomplete", "not_evaluated")
-
-
-def test_a_local_check_with_fewer_evaluations_than_resources_the_reading_names_is_listed() -> None:
-    document = _record(LOCAL)
-    document["events"] = [document["events"][0]]
-    problems = _problems(document)
-    assert any("for each resource of its kind the reading names" in what for _, what in problems)
 
 
 def test_the_runtime_stage_keeps_a_scanners_block() -> None:
@@ -239,6 +281,7 @@ def test_a_runtime_report_the_cli_ran_is_refused() -> None:
         outbound_network="blocked",
         configuration_digest="sha256:" + "f" * 64,
     )
+    document["stages"]["runtime"]["scanners"]["scanner_pin_digest"] = SCANNER_PIN_DIGEST
     with pytest.raises(ValidationError, match="keeps only a scanner report the pipeline ran"):
         CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
@@ -289,9 +332,10 @@ CASES = [
 def test_what_does_not_follow_from_the_report_a_runtime_check_kept_is_listed_as_the_vector_says(
     name: str, case: dict[str, Any]
 ) -> None:
-    record = _record(f"iac/{name}")
-    document = copy.deepcopy(record)
-    files = dict(kept_files_of(f"iac/{name}"))
+    # A case changes the record of its folder unless it names another record of the vectors.
+    vector = f"iac/{case.get('vector', name)}"
+    document = _record(vector)
+    files = dict(kept_files_of(vector))
     for pointer, value in case.get("set_record", {}).items():
         set_pointer(document, pointer, copy.deepcopy(value))
     for path, pointer, value in case.get("edit_file", []):
@@ -327,7 +371,9 @@ def test_a_tracked_runtime_record_keeps_a_report_the_pipeline_ran() -> None:
 
 
 def test_a_tracked_change_still_keeps_only_reports_the_cli_ran() -> None:
-    document = json.loads((VECTORS / "records/iac/tracked_run_scanned_with_the_served_mapping.json").read_text())
+    document = json.loads(
+        (VECTORS / "records/iac/tracked_run_scanned_with_the_served_mapping.json").read_text(encoding="utf-8")
+    )
     assert {report["ran_by"] for report in document["stages"]["plan"]["scanners"]["reports"]} == {"iltero_cli"}
     document["stages"]["plan"]["scanners"]["reports"][0].update(
         ran_by="pipeline",
@@ -337,6 +383,9 @@ def test_a_tracked_change_still_keeps_only_reports_the_cli_ran() -> None:
         configuration_digest=None,
         python_version=None,
     )
+    reports = document["stages"]["plan"]["scanners"]["reports"]
+    if not any(report["scanner_digest"] for report in reports):
+        document["stages"]["plan"]["scanners"]["scanner_pin_digest"] = None
     with pytest.raises(ValidationError, match="keeps only scanner reports the Iltero CLI ran"):
         CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
@@ -367,38 +416,40 @@ def test_a_tracked_runtime_stage_exempts_no_path_from_its_redaction_policy() -> 
 
 
 def test_a_tracked_runtime_stage_listing_a_resource_the_unit_does_not_select_names_no_subject() -> None:
-    document = _record(TRACKED)
-    nothing = copy.deepcopy(document["events"][0])
-    nothing["evaluation"].update(status="not_applicable", status_reason="no_subject_in_scope")
-    nothing["subject"] = {"identities": [], "key": None, "kind": "resource"}
-    nothing["provenance"].update(evaluator=None, scanner_checks=None, input_digest=None)
-    document["events"].append(nothing)
-    assert ("events.2.subject", "names no resource although the target selects some") in _problems(document)
+    def add(events: list[dict[str, Any]]) -> None:
+        nothing = copy.deepcopy(events[0])
+        nothing["evaluation"].update(status="not_applicable", status_reason="no_subject_in_scope")
+        nothing["subject"] = {"identities": [], "key": None, "kind": "resource"}
+        events.append(nothing)
+
+    # An evaluation with no subject is listed before the evaluations of the assertion's resources.
+    problems = _edited(NO_SCANNER_CHECK, add)
+    assert any("for each resource of the unit its target selects" in what for _, what in problems)
 
 
-def test_a_stage_whose_resolutions_were_cut_short_lists_none_as_resolving_to_no_unit() -> None:
+def test_a_resolution_also_listed_as_resolving_to_no_unit_is_never_accepted() -> None:
     document = _record(TRACKED)
     files = dict(kept_files_of(TRACKED))
     car = CAR.model_validate(document)
     assert isinstance(car.change, IacRuntimeCheck)
-    stage = car.stages[Stage.RUNTIME]
-    cut = stage.coverage.truncated.model_copy(update={"value": True, "reason": "resolutions_over_the_limit"})
-    short = stage.model_copy(update={"coverage": stage.coverage.model_copy(update={"truncated": cut})})
     kept = reader_kept_files(document, files)
+    resolved = read_resolutions(car, car.change, kept)
+    assert resolved.files_read == "complete"
     reading = json.loads(
         files[next(r["path"] for r in document["evidence_refs"] if r["ref_id"] == "runtime/unresolved-resources.json")]
     )
-    values = [r["identity"]["value"] for r in [*document["change"]["resolutions"], *reading["resources"]]]
+    values = [r.identity.value for r in resolved.resolutions] + [r["identity"]["value"] for r in reading["resources"]]
     named = [read_identity_named("aws", value) for value in values]
-    car = car.model_copy(update={"stages": {Stage.RUNTIME: short}})
-    assert isinstance(car.change, IacRuntimeCheck)
-    assert reading_names_problems(car, car.change, kept, named) == []
-    # The resolution the stage lists is also listed as resolving to no unit: never accepted, cut short or not.
+    documents = read_kept_documents(car, car.change, kept)
+    assert (
+        reading_names_problems(car, car.change, documents.unresolved, documents.applied, named, resolved.resolutions)
+        == []
+    )
     unresolved_ref = next(r for r in document["evidence_refs"] if r["ref_id"] == "runtime/unresolved-resources.json")
     unresolved = json.loads(files[unresolved_ref["path"]])
     unresolved["resources"].append(
         {
-            "identity": document["change"]["resolutions"][0]["identity"],
+            "identity": resolved.resolutions[0].identity.model_dump(mode="json"),
             "resolution": {"outcome": "unresolved", "reason": "not_in_any_applied_identities_served"},
         }
     )
@@ -406,7 +457,16 @@ def test_a_stage_whose_resolutions_were_cut_short_lists_none_as_resolving_to_no_
     data = canonical_bytes(unresolved)
     identities = {**kept.identities, digest(data): data}
     change = car.change.model_copy(update={"unresolved_resources_digest": digest(data)})
-    problems = reading_names_problems(car, change, dataclasses.replace(kept, identities=identities), named)
+    changed = dataclasses.replace(kept, identities=identities)
+    refs = [
+        ref.model_copy(update={"digest": digest(data), "size_bytes": len(data)})
+        if ref.ref_id == "runtime/unresolved-resources.json"
+        else ref
+        for ref in car.evidence_refs
+    ]
+    car = car.model_copy(update={"evidence_refs": refs})
+    documents = read_kept_documents(car, change, changed)
+    problems = reading_names_problems(car, change, documents.unresolved, documents.applied, named, resolved.resolutions)
     assert ("change.resolutions", "is not where resolving a resource the reading names puts it") in problems
 
 
@@ -437,8 +497,8 @@ def test_a_runtime_stage_with_no_scanners_block_never_reaches_the_reader() -> No
 def test_an_evaluation_that_stands_on_a_scanner_cannot_be_not_evaluated_for_want_of_a_subject() -> None:
     """The reader does not check that the evaluations of a run the tool opened name no evaluator: the model refuses
     one that does."""
-    document = _record(LOCAL)
-    tracked = _record(TRACKED)["events"][0]["provenance"]
+    document = with_events(LOCAL)
+    tracked = with_events(TRACKED)["events"][0]["provenance"]
     provenance = document["events"][0]["provenance"]
     provenance.update(
         evaluator=tracked["evaluator"],
@@ -448,7 +508,7 @@ def test_an_evaluation_that_stands_on_a_scanner_cannot_be_not_evaluated_for_want
         input_digest=tracked["input_digest"],
     )
     with pytest.raises(ValidationError, match="an evaluation from a scanner's results is one of"):
-        CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+        keep_events(document, dict(kept_files_of(LOCAL)))
 
 
 def test_a_name_in_the_reading_that_is_no_identifier_of_its_provider_is_listed() -> None:
@@ -463,9 +523,15 @@ def test_a_name_in_the_reading_that_is_no_identifier_of_its_provider_is_listed()
         }
     )
     kept = reader_kept_files(document, dict(kept_files_of(TRACKED)))
-    assert reading_resource_problems(car, car.change, kept, reading) == [
-        ("the reading", "names a resource that is no identifier of its cloud provider")
-    ]
+    documents = read_kept_documents(car, car.change, kept)
+    assert reading_resource_problems(
+        car,
+        car.change,
+        documents.unresolved,
+        documents.applied,
+        reading,
+        read_resolutions(car, car.change, kept).resolutions,
+    ) == [("the reading", "names a resource that is no identifier of its cloud provider")]
 
 
 def test_scanner_check_mappings_that_name_no_check_of_the_reports_scanner_for_the_runtime_stage_are_listed(
@@ -491,7 +557,7 @@ def test_scanner_check_mappings_that_name_no_check_of_the_reports_scanner_for_th
 def _assertion_document(stages: list[str]) -> dict[str, Any]:
     """The starter that RDS storage encryption is on, changed to be evaluated at ``stages`` alone."""
     document = load_document(
-        (ASSERTIONS / "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED.yaml").read_text(encoding="utf-8")
+        SHIPPED_DOCUMENTS["ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED"].read_text(encoding="utf-8")
     )
     document["spec"]["evidence"]["stages"] = stages
     return document
@@ -503,8 +569,9 @@ def test_an_assertion_a_mapping_maps_at_runtime_that_is_not_evaluated_at_runtime
     assert isinstance(car.change, IacRuntimeCheck)
     plan_only = _assertion_document(["plan"])
     named = digest_of(plan_only)
-    event = car.events[0].model_copy(update={"assertion": car.events[0].assertion.model_copy(update={"digest": named})})
     kept = reader_kept_files(document, dict(kept_files_of(TRACKED)))
+    first = read_evaluations(car, car.change, kept).events[0]
+    event = first.model_copy(update={"assertion": first.assertion.model_copy(update={"digest": named})})
     files = dataclasses.replace(kept, assertions={named: plan_only})
     mapping = SHIPPED_MAPPING
     entry = next(each for each in mapping.spec.assertion_mappings if each.assertion.id == event.assertion.id)
@@ -513,9 +580,10 @@ def test_an_assertion_a_mapping_maps_at_runtime_that_is_not_evaluated_at_runtime
     mapped = ["rds_instance_storage_encrypted"]
     reading = prowler_reading(report, mapped)
     observed = read_prowler(report, mapped, source_of(report, mapped))
-    problems = _runtime_assertion_problems(
-        car, car.change, reading, entry, checks, [(0, event)], (files, {}, observed), set()
-    )
+    shared = _SharedFacts(car, car.change, reading, files, {}, observed, None, ResolvedResources(()))
+    check = _check_decided(shared, entry, checks, event)
+    check.see(0, event)
+    problems = check.problems(all_seen=True)
     assert problems == [("stages.runtime.scanners", "maps an assertion at a stage it is not evaluated at")]
 
 
@@ -524,7 +592,7 @@ def test_an_assertion_a_mapping_maps_at_plan_that_is_not_evaluated_at_plan_is_li
     car = CAR.model_validate(document)
     runtime_only = _assertion_document(["runtime"])
     named = digest_of(runtime_only)
-    event = next(each for each in car.events if each.assertion.id.endswith("RDS.STORAGE_ENCRYPTED"))
+    event = next(each for each in car.events_if_listed if each.assertion.id.endswith("RDS.STORAGE_ENCRYPTED"))
     event = event.model_copy(update={"assertion": event.assertion.model_copy(update={"digest": named})})
     kept = reader_kept_files(document, dict(kept_files_of("iac/local_run_scanned")))
     files = dataclasses.replace(kept, assertions={named: runtime_only})
@@ -550,13 +618,40 @@ def test_no_scanners_block_is_a_problem_unless_the_reading_is_empty() -> None:
     assert isinstance(car.change, IacRuntimeCheck)
     files = reader_kept_files(empty, dict(kept_files_of(name)))
     assert runtime_scanner_problems(car, car.change, files) == []
-    # The same stage naming another reading is one that is not empty, and keeps no scanners block.
+    other_reading = "sha256:" + "1" * 64
+    document, kept = keep_events(with_events(name), dict(kept_files_of(name)))
+    # The evaluation files name the other reading, as the body that lists them and the register that names them say.
+    path = evaluation_file_path(document["unit"], 1)
+    written = json.loads(kept[path])
+    written["reading_digest"] = other_reading
+    kept[path] = canonical_bytes(written)
+    document["change"]["evaluations"]["files"][0]["digest"] = digest(kept[path])
+    for ref in document["evidence_refs"]:
+        if ref["path"] == path:
+            ref["digest"], ref["size_bytes"] = digest(kept[path]), len(kept[path])
+    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
     stage = car.stages[Stage.RUNTIME]
     redaction = stage.redaction.model_copy(
-        update={"input": stage.redaction.input.model_copy(update={"digest": "sha256:" + "1" * 64})}
+        update={"input": stage.redaction.input.model_copy(update={"digest": other_reading})}
     )
     other = car.model_copy(update={"stages": {Stage.RUNTIME: stage.model_copy(update={"redaction": redaction})}})
     assert isinstance(other.change, IacRuntimeCheck)
-    assert runtime_scanner_problems(other, other.change, files) == [
+    assert runtime_scanner_problems(other, other.change, reader_kept_files(document, kept)) == [
         ("stages.runtime.scanners", "is missing although the reading is not empty")
     ]
+
+
+def test_a_runtime_evaluation_that_names_the_policy_engine_is_refused_from_the_record_alone() -> None:
+    document = _record(TRACKED)
+    document["change"]["evaluations"]["checks"][0]["scanner"]["engine"] = "opa"
+    with pytest.raises(ValidationError, match="Input should be 'checkov', 'prowler' or 'trivy'"):
+        CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+
+
+def test_a_runtime_stage_that_names_a_policy_engine_as_its_evaluator_is_refused_from_the_record_alone() -> None:
+    document = _record(TRACKED)
+    reference = _record("iac/local_run_scanned")["stages"]["plan"]["execution"]
+    assert reference["evaluator"] is not None
+    document["stages"]["runtime"]["execution"].update(evaluator=reference["evaluator"], reason=None, detail=None)
+    with pytest.raises(ValidationError, match="the runtime stage ran no policy engine, so it names no evaluator"):
+        CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})

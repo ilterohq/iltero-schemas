@@ -16,6 +16,8 @@ from typing import Any
 
 from iltero_schemas.canonical.common.encoding import digest_of
 
+__all__ = ["pre_deploy_given_parts_digest", "pre_deploy_given_parts_of"]
+
 
 def pre_deploy_given_parts_of(document: Mapping[str, Any], parts: Iterable[str]) -> dict[str, Any]:
     """The given parts an input's canonical JSON ``document`` holds, as one object keyed by the names in ``parts``."""

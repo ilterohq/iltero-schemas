@@ -9,6 +9,8 @@ from __future__ import annotations
 from iltero_schemas.models.common.sent_documents import SentDocumentError, read_json_within
 from iltero_schemas.models.iac.scanner_reports.common import ReportError
 
+__all__ = ["MAX_GIVEN_BYTES", "MAX_GIVEN_VALUES", "read_given_prowler_report"]
+
 # The largest report a reader reads, in bytes, checked before anything is parsed.
 MAX_GIVEN_BYTES = 256 * 1024 * 1024
 # The most JSON values a report may hold, counted from its bytes before anything is parsed. A finding Prowler wrote for

@@ -9,7 +9,8 @@ a signed wrapper.
 
 ## Example
 
-The envelope, from `vectors/run_statements/iac/tracked_run.json`, with its base64 `payload` and its signature cut:
+The envelope, from `src/iltero_schemas/vectors/run_statements/iac/tracked_run.json`, with its base64 `payload` and
+its signature cut:
 
 ```json
 {
@@ -43,7 +44,7 @@ Its payload, decoded and trimmed:
             "accepted_records": [
               {
                 "counts": true,
-                "digest": "sha256:4c4f564ec662cff4513666621e37dcf94e25f959f861ebdc288b352a2f68bfca",
+                "digest": "sha256:477e6f75fe5b3859a973414ab1e1b75d3a2eed6e481394de114abba92c22cc58",
                 …
               }
             ],
@@ -60,7 +61,7 @@ Its payload, decoded and trimmed:
   "subject": [
     {
       "digest": {
-        "sha256": "4c4f564ec662cff4513666621e37dcf94e25f959f861ebdc288b352a2f68bfca"
+        "sha256": "477e6f75fe5b3859a973414ab1e1b75d3a2eed6e481394de114abba92c22cc58"
       },
       "name": "root"
     }
@@ -78,8 +79,13 @@ the [README example](../../../README.md#read-a-record) prints for `records/iac/t
 | `subject` | The records accepted, one per unit, each by its SHA-256 digest. |
 | `predicate.run` | The run: its id, activity, environment, who started it, and how and when it ended. |
 | `predicate.units` | For each unit and stage, the records accepted and what Iltero Platform served the stage. |
-| `predicate.settings` | The settings the run was held to, such as the allowed pipeline definitions. |
-| `predicate.gaps` | What the run left unanswered or refused, such as a stage that never reported. |
+| `predicate.settings` | The settings the run was held to, such as the allowed pipeline definitions, and what to do when the kept files' storage is not attested or none is connected (`run_refused` or `run_opened`). |
+| `predicate.kept_file_storage` | The state of the storage of the run's kept files when the run opened (`attested`, `not_attested` or `no_storage`), why it was not attested, and the server's latest check of it by id and time. |
+| `predicate.gaps` | What the run left unanswered or refused, and the records it received but could not check. |
+
+Attestation shows that, when the run opened, the storage this run's kept files go to kept files where they cannot be
+deleted before the retention period ends. It does not show this run's files were written there. A copy of a kept file
+can still be checked against the digest its signed record names.
 
 ## Model and checks
 

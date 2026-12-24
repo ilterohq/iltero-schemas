@@ -15,17 +15,16 @@ from wheel_check_support import NotReproducedError, cases, read_vector, refused_
 from wheel_checks_kept import bundle_case_inputs
 
 from iltero_schemas.assertions.built_in import SHIPPED_ASSERTIONS
-from iltero_schemas.assertions.paths import ASSERTIONS
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast import parse
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.change_types import ACTIVITIES, evaluates_assertion, evaluates_assertion_at
-from iltero_schemas.change_types.iac.runtime_check import cut_short_order
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.assertion_origin import assertion_origin
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.context import AssuranceContext
-from iltero_schemas.models.common.evaluation_batches import decided_again_order
+from iltero_schemas.models.common.evaluation_batches import all_evaluation_batches, decided_again_order
 from iltero_schemas.models.common.evaluation_fields import evaluation_fields
 from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.fields import Identity
@@ -33,9 +32,10 @@ from iltero_schemas.models.common.input_event_ties import input_event_problem
 from iltero_schemas.models.common.kept_bundles import stages_with_bundles_signed_by_iltero
 from iltero_schemas.models.common.kept_input_reader import read_kept_input
 from iltero_schemas.models.common.policy_result_differences import ServerOutcome, policy_result_differences
-from iltero_schemas.models.common.sent_documents import SentDocumentLimits, read_sent_document
+from iltero_schemas.models.common.sent_documents import SentDocumentError, SentDocumentLimits, read_sent_document
 from iltero_schemas.models.common.served_input_parts import served_input_part_problems
 from iltero_schemas.models.common.server_held_parts import Approval
+from iltero_schemas.models.common.stage_sent_limits import StageSentLimits, split_by_limits
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.iac.applied_identities import AppliedIdentities
@@ -63,6 +63,8 @@ from iltero_schemas.trust.operator import ListedIn, TrustedKey
 from iltero_schemas.vectors.kept_files import kept_files_by_digest
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import set_pointer
+from iltero_schemas.vectors.policy_result_cases import repeat_event
+from iltero_schemas.vectors.scan_document_cases import REFUSAL_KEYS, refusal_of
 
 # The documentation account AWS reserves and the stand-in identifiers of the resource identity vectors, built from
 # parts so that no line holds a cloud identifier.
@@ -101,6 +103,8 @@ def _record_of(case: dict[str, Any]) -> CAR:
     document = json.loads((VECTORS / "records" / case["vector"]).read_bytes())
     for pointer, value in case.get("record_set", {}).items():
         set_pointer(document, pointer, copy.deepcopy(value))
+    if "repeat_event" in case:
+        repeat_event(document, case["repeat_event"]["event"], case["repeat_event"]["times"])
     return CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
 
@@ -112,7 +116,7 @@ def change_of_context(context: object, path: str) -> AssuranceContext:
 
 def _input_and_event(named: dict[str, Any]) -> tuple[AssuranceContext, Any]:
     car = CAR.model_validate(json.loads((VECTORS / "records" / named["vector"]).read_bytes()))
-    event = car.events[named["event"]]
+    event = car.listed_events[named["event"]]
     input_digest = event.provenance.input_digest
     kept = kept_files_by_digest(named["vector"].removesuffix(".json"))[str(input_digest)]
     context = read_kept_input(kept, str(input_digest))
@@ -137,6 +141,7 @@ def check_policy_results() -> None:
     for path, case in _policy_cases("policy_result_differences"):
         car = _record_of(case)
         require(decided_again_order(car) == case["decided_again"], path)
+        require(all_evaluation_batches(car) == case["groups"], path)
         outcomes = [ServerOutcome(_read(each), each["beyond_runner_limits"]) for each in case["outcomes"]]
         if "refused" in case:
             refused_with(path, case["refused"], partial(policy_result_differences, car), outcomes, exact=False)
@@ -223,6 +228,7 @@ def _applied_documents(applied: list[dict[str, Any]]) -> list[AppliedDocument]:
             bound_by_run=case["bound_by_run"],
             bound_at=case["bound_at"],
             withheld_addresses=sorted(case["withheld_addresses"]),
+            later_apply_without_a_document=None,
         )
         found.append(AppliedDocument(entry, ResourceIdentities.model_validate(document)))
     return found
@@ -268,8 +274,12 @@ def check_attestations_and_build_metadata() -> None:
             require(list(statement.subject_digests) == case["subject_digests"], path)
             require(statement.predicate_type == case["predicate_type"], path)
     for path, case in cases("buildx", key="cases"):
-        metadata = build_metadata_of((VECTORS / "buildx" / case["file"]).read_bytes())
-        require((metadata.image_digest, metadata.commit) == (case["image_digest"], case["commit"]), path)
+        data = (VECTORS / "buildx" / case["file"]).read_bytes()
+        if "message" in case:
+            refused_with(path, case["message"], build_metadata_of, data)
+        else:
+            metadata = build_metadata_of(data)
+            require((metadata.image_digest, metadata.commit) == (case["image_digest"], case["commit"]), path)
 
 
 def _read_sent(case: dict[str, Any]) -> Any:
@@ -282,11 +292,35 @@ def _read_sent(case: dict[str, Any]) -> Any:
     )
 
 
+def _reason_of_refusal(case: dict[str, Any]) -> str | None:
+    try:
+        _read_sent(case)
+    except SentDocumentError as refused:
+        return refused.reason
+    return None
+
+
 def check_sent_documents() -> None:
     for path, case in cases("sent_documents_invalid"):
         refused_with(path, case["message"], _read_sent, case)
+        require(_reason_of_refusal(case) == case["reason"], path)
     for path, case in cases("sent_documents_valid"):
         require(_read_sent(case) == json.loads(case["text"]), path)
+
+
+def check_sent_document_splits() -> None:
+    for path, case in cases("sent_document_splits"):
+        limits = StageSentLimits(
+            documents={name: SentDocumentLimits(**each) for name, each in case["limits"]["documents"].items()},
+            max_stage_bytes=case["limits"]["max_stage_bytes"],
+        )
+        files = [(each["kind"], each["key"], each["size_bytes"]) for each in case["files"]]
+        require(split_by_limits(limits, files) == (tuple(case["within"]), tuple(case["over"])), path)
+
+
+def check_scan_documents_invalid() -> None:
+    for path, case in cases("scan_documents_invalid", change_types=("image",)):
+        require(refusal_of(case) == {key: case[key] for key in REFUSAL_KEYS if key in case}, path)
 
 
 def _vector_identity(identity: dict[str, Any]) -> Identity:
@@ -383,36 +417,6 @@ def check_scanner_verdicts() -> None:
         require((found.status, found.status_reason) == (case["status"], case["status_reason"]), path)
 
 
-def check_runtime_cut_short_order() -> None:
-    """The order a runtime stage cut short keeps its evaluations in, over the runtime events of a sample record."""
-    record = CAR.model_validate(read_vector("records", "iac", "local_run_runtime_check.json"))
-    base = next(event for event in record.events if event.evaluation.stage.value == "runtime")
-    # An evaluation by the policy evaluator, from a sample record that ran one: the order reads its engine and digest.
-    evaluated = CAR.model_validate(read_vector("records", "iac", "local_run.json"))
-    evaluator_of = next(e.provenance.evaluator for e in evaluated.events if e.provenance.evaluator is not None)
-
-    def event_of(description: dict[str, Any]) -> AssuranceEvent:
-        named = description["evaluator"]
-        evaluator = None
-        if named is not None:
-            evaluator = evaluator_of.model_copy(
-                update={"engine": named["engine"], "version": named["version"], "digest": named["digest"]}
-            )
-        return base.model_copy(
-            update={
-                "assertion": base.assertion.model_copy(update={"id": description["assertion_id"]}),
-                "subject": base.subject.model_copy(update={"key": description["subject_key"]}),
-                "evaluation": base.evaluation.model_copy(update={"status": description["status"]}),
-                "provenance": base.provenance.model_copy(update={"evaluator": evaluator}),
-            }
-        )
-
-    for path, case in cases("runtime_cut_short_order", key="cases"):
-        named = {each["name"]: event_of(each) for each in case["events"]}
-        kept = sorted(named, key=lambda name: cut_short_order(named[name]))
-        require(kept == case["kept_order"], path)
-
-
 def check_assertion_applicability() -> None:
     """Which activities evaluate each starter and vector assertion, and at which stages."""
     found = read_vector("assertion_applicability", "cases.json")["cases"]
@@ -424,8 +428,8 @@ def check_assertion_applicability() -> None:
         [(case["assertion"], case["activity"]) for case in found] == [(i, n) for i in ids for n in ACTIVITIES], path
     )
     for case in found:
-        folder = ASSERTIONS if case["assertion"] in SHIPPED_ASSERTIONS else VECTORS / "assertions"
-        assertion = parse((folder / f"{case['assertion']}.yaml").read_text(encoding="utf-8"))
+        document = SHIPPED_DOCUMENTS.get(case["assertion"], VECTORS / "assertions" / f"{case['assertion']}.yaml")
+        assertion = parse(document.read_text(encoding="utf-8"))
         applies_at = {stage.value: evaluates_assertion_at(case["activity"], assertion, stage) for stage in Stage}
         where = f"{path} ({case['assertion']}, {case['activity']})"
         require(case["applies"] == evaluates_assertion(case["activity"], assertion), where)

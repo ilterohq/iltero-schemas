@@ -536,6 +536,1444 @@
           }
         ]
       }
+    },
+    {
+      "name": "terraform_plan_with_tags_listed_in_two_places",
+      "description": "A bucket whose tags the plan lists in tags and again in tags_all. The policy hides tags.owner and the plan marks tags.pin sensitive: both are hidden in both places, although the marked value is too short to look for elsewhere.",
+      "tool": "terraform",
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [
+          "tags.owner"
+        ],
+        "exempt_paths": []
+      },
+      "plan": {
+        "format_version": "1.2",
+        "terraform_version": "1.14.0",
+        "resource_changes": [
+          {
+            "address": "aws_s3_bucket.logs",
+            "mode": "managed",
+            "type": "aws_s3_bucket",
+            "name": "logs",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "bucket": "acme-logs",
+                "tags": {
+                  "owner": "Jane",
+                  "pin": "4711",
+                  "team": "web"
+                },
+                "tags_all": {
+                  "owner": "Jane",
+                  "pin": "4711",
+                  "team": "web"
+                }
+              },
+              "after_unknown": {},
+              "before_sensitive": false,
+              "after_sensitive": {
+                "tags": {
+                  "pin": true
+                },
+                "tags_all": {}
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "terraform_plan_repeating_each_fixed_value_where_it_was_written",
+      "description": "A plan captured from Terraform 1.14.0 that repeats fixed values in each place its configuration is written: a resource's constants, a module's input and default, a for_each map, a count, an output, a variable's default, the value a run gave a variable, and the message of a failed check. A policy that hides input.tags.owner hides it in the planned values; every fixed value in the places that repeat how the plan was written is hidden whatever the policy says, and the references stay.",
+      "tool": "terraform",
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [
+          "input.tags.owner"
+        ],
+        "exempt_paths": []
+      },
+      "plan": {
+        "format_version": "1.2",
+        "terraform_version": "1.14.0",
+        "variables": {
+          "note": {
+            "value": "owner-run-value"
+          },
+          "owner": {
+            "value": "owner-from-default"
+          }
+        },
+        "planned_values": {
+          "outputs": {
+            "o": {
+              "sensitive": false,
+              "type": "string",
+              "value": "owner-output"
+            }
+          },
+          "root_module": {
+            "resources": [
+              {
+                "address": "terraform_data.by_local",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "by_local",
+                "provider_name": "terraform.io/builtin/terraform",
+                "schema_version": 0,
+                "values": {
+                  "input": {
+                    "tags": {
+                      "owner": "owner-from-local"
+                    }
+                  },
+                  "triggers_replace": null
+                },
+                "sensitive_values": {
+                  "input": {
+                    "tags": {}
+                  },
+                  "output": {}
+                }
+              },
+              {
+                "address": "terraform_data.by_variable",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "by_variable",
+                "provider_name": "terraform.io/builtin/terraform",
+                "schema_version": 0,
+                "values": {
+                  "input": {
+                    "note": "owner-run-value",
+                    "tags": {
+                      "owner": "owner-from-default"
+                    }
+                  },
+                  "triggers_replace": null
+                },
+                "sensitive_values": {
+                  "input": {
+                    "tags": {}
+                  },
+                  "output": {}
+                }
+              },
+              {
+                "address": "terraform_data.counted[0]",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "counted",
+                "index": 0,
+                "provider_name": "terraform.io/builtin/terraform",
+                "schema_version": 0,
+                "values": {
+                  "input": "x",
+                  "triggers_replace": null
+                },
+                "sensitive_values": {}
+              },
+              {
+                "address": "terraform_data.counted[1]",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "counted",
+                "index": 1,
+                "provider_name": "terraform.io/builtin/terraform",
+                "schema_version": 0,
+                "values": {
+                  "input": "x",
+                  "triggers_replace": null
+                },
+                "sensitive_values": {}
+              },
+              {
+                "address": "terraform_data.each[\"a\"]",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "each",
+                "index": "a",
+                "provider_name": "terraform.io/builtin/terraform",
+                "schema_version": 0,
+                "values": {
+                  "input": "owner-for-each",
+                  "triggers_replace": null
+                },
+                "sensitive_values": {}
+              },
+              {
+                "address": "terraform_data.ignored",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "ignored",
+                "provider_name": "terraform.io/builtin/terraform",
+                "schema_version": 0,
+                "values": {
+                  "input": "owner-ignored",
+                  "triggers_replace": null
+                },
+                "sensitive_values": {}
+              },
+              {
+                "address": "terraform_data.literal",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "literal",
+                "provider_name": "terraform.io/builtin/terraform",
+                "schema_version": 0,
+                "values": {
+                  "input": {
+                    "region": "eu-west-1",
+                    "tags": {
+                      "owner": "owner-literal"
+                    }
+                  },
+                  "triggers_replace": null
+                },
+                "sensitive_values": {
+                  "input": {
+                    "tags": {}
+                  },
+                  "output": {}
+                }
+              }
+            ],
+            "child_modules": [
+              {
+                "resources": [
+                  {
+                    "address": "module.m.terraform_data.in",
+                    "mode": "managed",
+                    "type": "terraform_data",
+                    "name": "in",
+                    "provider_name": "terraform.io/builtin/terraform",
+                    "schema_version": 0,
+                    "values": {
+                      "input": {
+                        "tags": {
+                          "owner": "owner-module-input"
+                        }
+                      },
+                      "triggers_replace": null
+                    },
+                    "sensitive_values": {
+                      "input": {
+                        "tags": {}
+                      },
+                      "output": {}
+                    }
+                  }
+                ],
+                "address": "module.m"
+              }
+            ]
+          }
+        },
+        "resource_changes": [
+          {
+            "address": "terraform_data.by_local",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "by_local",
+            "provider_name": "terraform.io/builtin/terraform",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "input": {
+                  "tags": {
+                    "owner": "owner-from-local"
+                  }
+                },
+                "triggers_replace": null
+              },
+              "after_unknown": {
+                "id": true,
+                "input": {
+                  "tags": {}
+                },
+                "output": true
+              },
+              "before_sensitive": false,
+              "after_sensitive": {
+                "input": {
+                  "tags": {}
+                },
+                "output": {}
+              }
+            }
+          },
+          {
+            "address": "terraform_data.by_variable",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "by_variable",
+            "provider_name": "terraform.io/builtin/terraform",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "input": {
+                  "note": "owner-run-value",
+                  "tags": {
+                    "owner": "owner-from-default"
+                  }
+                },
+                "triggers_replace": null
+              },
+              "after_unknown": {
+                "id": true,
+                "input": {
+                  "tags": {}
+                },
+                "output": true
+              },
+              "before_sensitive": false,
+              "after_sensitive": {
+                "input": {
+                  "tags": {}
+                },
+                "output": {}
+              }
+            }
+          },
+          {
+            "address": "terraform_data.counted[0]",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "counted",
+            "index": 0,
+            "provider_name": "terraform.io/builtin/terraform",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "input": "x",
+                "triggers_replace": null
+              },
+              "after_unknown": {
+                "id": true,
+                "output": true
+              },
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          },
+          {
+            "address": "terraform_data.counted[1]",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "counted",
+            "index": 1,
+            "provider_name": "terraform.io/builtin/terraform",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "input": "x",
+                "triggers_replace": null
+              },
+              "after_unknown": {
+                "id": true,
+                "output": true
+              },
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          },
+          {
+            "address": "terraform_data.each[\"a\"]",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "each",
+            "index": "a",
+            "provider_name": "terraform.io/builtin/terraform",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "input": "owner-for-each",
+                "triggers_replace": null
+              },
+              "after_unknown": {
+                "id": true,
+                "output": true
+              },
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          },
+          {
+            "address": "terraform_data.ignored",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "ignored",
+            "provider_name": "terraform.io/builtin/terraform",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "input": "owner-ignored",
+                "triggers_replace": null
+              },
+              "after_unknown": {
+                "id": true,
+                "output": true
+              },
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          },
+          {
+            "address": "terraform_data.literal",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "literal",
+            "provider_name": "terraform.io/builtin/terraform",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "input": {
+                  "region": "eu-west-1",
+                  "tags": {
+                    "owner": "owner-literal"
+                  }
+                },
+                "triggers_replace": null
+              },
+              "after_unknown": {
+                "id": true,
+                "input": {
+                  "tags": {}
+                },
+                "output": true
+              },
+              "before_sensitive": false,
+              "after_sensitive": {
+                "input": {
+                  "tags": {}
+                },
+                "output": {}
+              }
+            }
+          },
+          {
+            "address": "module.m.terraform_data.in",
+            "module_address": "module.m",
+            "mode": "managed",
+            "type": "terraform_data",
+            "name": "in",
+            "provider_name": "terraform.io/builtin/terraform",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "input": {
+                  "tags": {
+                    "owner": "owner-module-input"
+                  }
+                },
+                "triggers_replace": null
+              },
+              "after_unknown": {
+                "id": true,
+                "input": {
+                  "tags": {}
+                },
+                "output": true
+              },
+              "before_sensitive": false,
+              "after_sensitive": {
+                "input": {
+                  "tags": {}
+                },
+                "output": {}
+              }
+            }
+          }
+        ],
+        "output_changes": {
+          "o": {
+            "actions": [
+              "create"
+            ],
+            "before": null,
+            "after": "owner-output",
+            "after_unknown": false,
+            "before_sensitive": false,
+            "after_sensitive": false
+          }
+        },
+        "prior_state": {
+          "format_version": "1.0",
+          "terraform_version": "1.14.0",
+          "values": {
+            "outputs": {
+              "o": {
+                "sensitive": false,
+                "value": "owner-output",
+                "type": "string"
+              }
+            },
+            "root_module": {}
+          }
+        },
+        "configuration": {
+          "provider_config": {
+            "terraform": {
+              "name": "terraform",
+              "full_name": "terraform.io/builtin/terraform"
+            }
+          },
+          "root_module": {
+            "outputs": {
+              "o": {
+                "expression": {
+                  "constant_value": "owner-output"
+                }
+              }
+            },
+            "resources": [
+              {
+                "address": "terraform_data.by_local",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "by_local",
+                "provider_config_key": "terraform",
+                "expressions": {
+                  "input": {
+                    "references": [
+                      "local.from_local"
+                    ]
+                  }
+                },
+                "schema_version": 0
+              },
+              {
+                "address": "terraform_data.by_variable",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "by_variable",
+                "provider_config_key": "terraform",
+                "expressions": {
+                  "input": {
+                    "references": [
+                      "var.owner",
+                      "var.note"
+                    ]
+                  }
+                },
+                "schema_version": 0
+              },
+              {
+                "address": "terraform_data.counted",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "counted",
+                "provider_config_key": "terraform",
+                "expressions": {
+                  "input": {
+                    "constant_value": "x"
+                  }
+                },
+                "schema_version": 0,
+                "count_expression": {
+                  "constant_value": 2
+                }
+              },
+              {
+                "address": "terraform_data.each",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "each",
+                "provider_config_key": "terraform",
+                "expressions": {
+                  "input": {
+                    "references": [
+                      "each.value"
+                    ]
+                  }
+                },
+                "schema_version": 0,
+                "for_each_expression": {
+                  "constant_value": {
+                    "a": "owner-for-each"
+                  }
+                }
+              },
+              {
+                "address": "terraform_data.ignored",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "ignored",
+                "provider_config_key": "terraform",
+                "expressions": {
+                  "input": {
+                    "constant_value": "owner-ignored"
+                  }
+                },
+                "schema_version": 0
+              },
+              {
+                "address": "terraform_data.literal",
+                "mode": "managed",
+                "type": "terraform_data",
+                "name": "literal",
+                "provider_config_key": "terraform",
+                "expressions": {
+                  "input": {
+                    "constant_value": {
+                      "region": "eu-west-1",
+                      "tags": {
+                        "owner": "owner-literal"
+                      }
+                    }
+                  }
+                },
+                "schema_version": 0
+              }
+            ],
+            "module_calls": {
+              "m": {
+                "source": "./m",
+                "expressions": {
+                  "who": {
+                    "constant_value": "owner-module-input"
+                  }
+                },
+                "module": {
+                  "outputs": {
+                    "w": {
+                      "expression": {
+                        "constant_value": "owner-module-output"
+                      }
+                    }
+                  },
+                  "resources": [
+                    {
+                      "address": "terraform_data.in",
+                      "mode": "managed",
+                      "type": "terraform_data",
+                      "name": "in",
+                      "provider_config_key": "terraform",
+                      "expressions": {
+                        "input": {
+                          "references": [
+                            "var.who"
+                          ]
+                        }
+                      },
+                      "schema_version": 0
+                    }
+                  ],
+                  "variables": {
+                    "who": {
+                      "default": "owner-module-default"
+                    }
+                  }
+                }
+              }
+            },
+            "variables": {
+              "note": {},
+              "owner": {
+                "default": "owner-from-default"
+              }
+            }
+          }
+        },
+        "checks": [
+          {
+            "address": {
+              "kind": "check",
+              "name": "c",
+              "to_display": "check.c"
+            },
+            "status": "fail",
+            "instances": [
+              {
+                "address": {
+                  "to_display": "check.c"
+                },
+                "status": "fail",
+                "problems": [
+                  {
+                    "message": "the owner is owner-literal"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "address": {
+              "kind": "resource",
+              "mode": "managed",
+              "name": "counted",
+              "to_display": "terraform_data.counted",
+              "type": "terraform_data"
+            },
+            "status": "pass",
+            "instances": [
+              {
+                "address": {
+                  "instance_key": 0,
+                  "to_display": "terraform_data.counted[0]"
+                },
+                "status": "pass"
+              },
+              {
+                "address": {
+                  "instance_key": 1,
+                  "to_display": "terraform_data.counted[1]"
+                },
+                "status": "pass"
+              }
+            ]
+          }
+        ],
+        "timestamp": "2026-12-10T14:51:21Z",
+        "applyable": true,
+        "complete": true,
+        "errored": false
+      }
+    },
+    {
+      "name": "terraform_plan_with_generated_configuration_and_identities",
+      "description": "A plan whose changes, drifted resources and deferred changes list generated configuration, the identity of a resource and an import by id and identity. The generated configuration is hidden whole; a policy's paths apply under each identity; the id an import names stays readable. A deferred action invocation hides what it flags sensitive.",
+      "tool": "terraform",
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [
+          "bucket"
+        ],
+        "exempt_paths": []
+      },
+      "plan": {
+        "format_version": "1.2",
+        "terraform_version": "1.14.0",
+        "planned_values": {
+          "root_module": {
+            "resources": [
+              {
+                "address": "aws_s3_bucket.logs",
+                "mode": "managed",
+                "type": "aws_s3_bucket",
+                "name": "logs",
+                "provider_name": "registry.terraform.io/hashicorp/aws",
+                "values": {
+                  "bucket": "acme-logs"
+                },
+                "sensitive_values": {},
+                "identity": {
+                  "bucket": "acme-logs"
+                }
+              }
+            ]
+          }
+        },
+        "resource_changes": [
+          {
+            "address": "aws_s3_bucket.logs",
+            "mode": "managed",
+            "type": "aws_s3_bucket",
+            "name": "logs",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "no-op"
+              ],
+              "before": {
+                "bucket": "acme-logs"
+              },
+              "after": {
+                "bucket": "acme-logs"
+              },
+              "after_unknown": {},
+              "before_sensitive": {},
+              "after_sensitive": {},
+              "before_identity": {
+                "bucket": "acme-logs"
+              },
+              "after_identity": {
+                "bucket": "acme-logs"
+              },
+              "importing": {
+                "id": "acme-logs",
+                "identity": {
+                  "bucket": "acme-logs"
+                }
+              },
+              "generated_config": "resource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"acme-logs\"\n}\n"
+            }
+          }
+        ],
+        "configuration": {
+          "root_module": {
+            "resources": []
+          }
+        },
+        "resource_drift": [
+          {
+            "address": "aws_s3_bucket.logs",
+            "mode": "managed",
+            "type": "aws_s3_bucket",
+            "name": "logs",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "no-op"
+              ],
+              "before": {
+                "bucket": "acme-logs"
+              },
+              "after": {
+                "bucket": "acme-logs"
+              },
+              "after_unknown": {},
+              "before_sensitive": {},
+              "after_sensitive": {},
+              "before_identity": {
+                "bucket": "acme-logs"
+              },
+              "after_identity": {
+                "bucket": "acme-logs"
+              },
+              "importing": {
+                "id": "acme-logs",
+                "identity": {
+                  "bucket": "acme-logs"
+                }
+              },
+              "generated_config": "resource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"acme-logs-drifted\"\n}\n"
+            }
+          }
+        ],
+        "deferred_changes": [
+          {
+            "reason": "provider_config_unknown",
+            "resource_change": {
+              "address": "aws_s3_bucket.deferred",
+              "mode": "managed",
+              "type": "aws_s3_bucket",
+              "name": "deferred",
+              "provider_name": "registry.terraform.io/hashicorp/aws",
+              "change": {
+                "actions": [
+                  "no-op"
+                ],
+                "before": {
+                  "bucket": "acme-logs"
+                },
+                "after": {
+                  "bucket": "acme-logs"
+                },
+                "after_unknown": {},
+                "before_sensitive": {},
+                "after_sensitive": {},
+                "before_identity": {
+                  "bucket": "acme-logs"
+                },
+                "after_identity": {
+                  "bucket": "acme-logs"
+                },
+                "importing": {
+                  "id": "acme-logs",
+                  "identity": {
+                    "bucket": "acme-logs"
+                  }
+                },
+                "generated_config": "resource \"aws_s3_bucket\" \"logs\" {\n  bucket = \"acme-logs\"\n}\n"
+              }
+            }
+          }
+        ],
+        "deferred_action_invocations": [
+          {
+            "reason": "provider_config_unknown",
+            "action_invocation": {
+              "address": "action.aws_lambda_invoke.notify",
+              "type": "aws_lambda_invoke",
+              "name": "notify",
+              "config_values": {
+                "payload": "notify-payload-value"
+              },
+              "config_sensitive": {
+                "payload": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "terraform_plan_whose_root_variable_feeds_a_provider_region",
+      "description": "A plan whose provider's region comes from a root variable that a run set to eu-west-1. Its twin below sets another region: the two have one redacted plan digest, because the value a run gave a variable is hidden.",
+      "tool": "terraform",
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "plan": {
+        "format_version": "1.2",
+        "terraform_version": "1.14.0",
+        "variables": {
+          "region": {
+            "value": "eu-west-1"
+          }
+        },
+        "planned_values": {
+          "root_module": {
+            "resources": [
+              {
+                "address": "aws_s3_bucket.logs",
+                "mode": "managed",
+                "type": "aws_s3_bucket",
+                "name": "logs",
+                "provider_name": "registry.terraform.io/hashicorp/aws",
+                "values": {
+                  "bucket": "acme-logs"
+                },
+                "sensitive_values": {}
+              }
+            ]
+          }
+        },
+        "resource_changes": [
+          {
+            "address": "aws_s3_bucket.logs",
+            "mode": "managed",
+            "type": "aws_s3_bucket",
+            "name": "logs",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "bucket": "acme-logs"
+              },
+              "after_unknown": {
+                "arn": true
+              },
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          }
+        ],
+        "configuration": {
+          "provider_config": {
+            "aws": {
+              "name": "aws",
+              "expressions": {
+                "region": {
+                  "references": [
+                    "var.region"
+                  ]
+                }
+              }
+            }
+          },
+          "root_module": {
+            "variables": {
+              "region": {}
+            },
+            "resources": [
+              {
+                "address": "aws_s3_bucket.logs",
+                "mode": "managed",
+                "type": "aws_s3_bucket",
+                "name": "logs",
+                "expressions": {
+                  "bucket": {
+                    "constant_value": "acme-logs"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "terraform_plan_whose_root_variable_feeds_a_provider_region_set_to_another_value",
+      "description": "The plan above with another region as the value of the root variable, and no other difference.",
+      "tool": "terraform",
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "plan": {
+        "format_version": "1.2",
+        "terraform_version": "1.14.0",
+        "variables": {
+          "region": {
+            "value": "us-east-1"
+          }
+        },
+        "planned_values": {
+          "root_module": {
+            "resources": [
+              {
+                "address": "aws_s3_bucket.logs",
+                "mode": "managed",
+                "type": "aws_s3_bucket",
+                "name": "logs",
+                "provider_name": "registry.terraform.io/hashicorp/aws",
+                "values": {
+                  "bucket": "acme-logs"
+                },
+                "sensitive_values": {}
+              }
+            ]
+          }
+        },
+        "resource_changes": [
+          {
+            "address": "aws_s3_bucket.logs",
+            "mode": "managed",
+            "type": "aws_s3_bucket",
+            "name": "logs",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "bucket": "acme-logs"
+              },
+              "after_unknown": {
+                "arn": true
+              },
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          }
+        ],
+        "configuration": {
+          "provider_config": {
+            "aws": {
+              "name": "aws",
+              "expressions": {
+                "region": {
+                  "references": [
+                    "var.region"
+                  ]
+                }
+              }
+            }
+          },
+          "root_module": {
+            "variables": {
+              "region": {}
+            },
+            "resources": [
+              {
+                "address": "aws_s3_bucket.logs",
+                "mode": "managed",
+                "type": "aws_s3_bucket",
+                "name": "logs",
+                "expressions": {
+                  "bucket": {
+                    "constant_value": "acme-logs"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "terraform_plan_whose_fixed_value_looks_like_a_credential",
+      "description": "A plan whose configuration holds a fixed value shaped like an access key id (the example key from the provider's own documentation). It is hidden because it is a fixed value, whatever it looks like: its reason is configuration_value, not a rule about credentials.",
+      "tool": "terraform",
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "plan": {
+        "format_version": "1.2",
+        "terraform_version": "1.14.0",
+        "planned_values": {
+          "root_module": {
+            "resources": [
+              {
+                "address": "aws_s3_bucket.logs",
+                "mode": "managed",
+                "type": "aws_s3_bucket",
+                "name": "logs",
+                "provider_name": "registry.terraform.io/hashicorp/aws",
+                "values": {
+                  "bucket": "acme-logs"
+                },
+                "sensitive_values": {}
+              }
+            ]
+          }
+        },
+        "resource_changes": [
+          {
+            "address": "aws_s3_bucket.logs",
+            "mode": "managed",
+            "type": "aws_s3_bucket",
+            "name": "logs",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "bucket": "acme-logs"
+              },
+              "after_unknown": {},
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          }
+        ],
+        "configuration": {
+          "root_module": {
+            "resources": [
+              {
+                "address": "aws_s3_bucket.logs",
+                "mode": "managed",
+                "type": "aws_s3_bucket",
+                "name": "logs",
+                "expressions": {
+                  "bucket": {
+                    "constant_value": "acme-logs"
+                  },
+                  "note": {
+                    "constant_value": "AKIAIOSFODNN7EXAMPLE"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "terraform_plan_with_a_module_named_secrets",
+      "description": "A plan whose module, variable, output and an argument are named like credentials (secrets, token, secret_id). A name is never read as a credential's key, so the module and the references to the resources in it stay and the one resource configures the other; the fixed values and the default below the names are hidden.",
+      "tool": "terraform",
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "plan": {
+        "format_version": "1.2",
+        "terraform_version": "1.14.0",
+        "resource_changes": [
+          {
+            "address": "module.secrets.aws_s3_bucket.logs",
+            "mode": "managed",
+            "type": "aws_s3_bucket",
+            "name": "logs",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {},
+              "after_unknown": {},
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          },
+          {
+            "address": "module.secrets.aws_s3_bucket_public_access_block.logs",
+            "mode": "managed",
+            "type": "aws_s3_bucket_public_access_block",
+            "name": "logs",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {},
+              "after_unknown": {},
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          }
+        ],
+        "configuration": {
+          "root_module": {
+            "module_calls": {
+              "secrets": {
+                "source": "./module",
+                "expressions": {
+                  "token": {
+                    "constant_value": "an-input-value"
+                  }
+                },
+                "module": {
+                  "variables": {
+                    "token": {
+                      "default": "a-default-value",
+                      "description": "The token name"
+                    }
+                  },
+                  "outputs": {
+                    "secrets": {
+                      "expression": {
+                        "references": [
+                          "aws_s3_bucket.logs.arn"
+                        ]
+                      },
+                      "description": "The bucket"
+                    }
+                  },
+                  "resources": [
+                    {
+                      "address": "aws_s3_bucket.logs",
+                      "mode": "managed",
+                      "type": "aws_s3_bucket",
+                      "name": "logs",
+                      "expressions": {
+                        "bucket": {
+                          "constant_value": "logs"
+                        },
+                        "secret_id": {
+                          "constant_value": "an-argument-value"
+                        }
+                      }
+                    },
+                    {
+                      "address": "aws_s3_bucket_public_access_block.logs",
+                      "mode": "managed",
+                      "type": "aws_s3_bucket_public_access_block",
+                      "name": "logs",
+                      "expressions": {
+                        "bucket": {
+                          "references": [
+                            "aws_s3_bucket.logs.id",
+                            "aws_s3_bucket.logs"
+                          ]
+                        },
+                        "secret_id": {
+                          "references": [
+                            "var.token"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "terraform_plan_with_an_argument_flagged_sensitive_as_a_whole",
+      "description": "A plan whose argument is written with sensitive(...) around a reference to the bucket, as in bucket = sensitive(aws_s3_bucket.logs.id). The tool flags the whole argument, so the references stay readable and the block still configures the bucket; the fixed values inside a flagged argument are hidden as declared sensitive.",
+      "tool": "terraform",
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "plan": {
+        "format_version": "1.2",
+        "terraform_version": "1.14.0",
+        "resource_changes": [
+          {
+            "address": "aws_s3_bucket.logs",
+            "mode": "managed",
+            "type": "aws_s3_bucket",
+            "name": "logs",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "bucket": "acme-logs"
+              },
+              "after_unknown": {},
+              "before_sensitive": false,
+              "after_sensitive": {}
+            }
+          },
+          {
+            "address": "aws_s3_bucket_public_access_block.logs",
+            "mode": "managed",
+            "type": "aws_s3_bucket_public_access_block",
+            "name": "logs",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "bucket": "acme-logs",
+                "block_public_acls": true
+              },
+              "after_unknown": {},
+              "before_sensitive": false,
+              "after_sensitive": {
+                "bucket": true
+              }
+            }
+          }
+        ],
+        "configuration": {
+          "root_module": {
+            "resources": [
+              {
+                "address": "aws_s3_bucket.logs",
+                "mode": "managed",
+                "type": "aws_s3_bucket",
+                "name": "logs",
+                "expressions": {
+                  "bucket": {
+                    "constant_value": "acme-logs"
+                  }
+                }
+              },
+              {
+                "address": "aws_s3_bucket_public_access_block.logs",
+                "mode": "managed",
+                "type": "aws_s3_bucket_public_access_block",
+                "name": "logs",
+                "expressions": {
+                  "bucket": {
+                    "references": [
+                      "aws_s3_bucket.logs.id",
+                      "aws_s3_bucket.logs"
+                    ]
+                  },
+                  "block_public_acls": {
+                    "constant_value": true
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "terraform_plan_whose_resource_address_is_hidden_and_whose_configuration_has_an_unplanned_resource",
+      "description": "A plan whose resource address holds a key that is also a sensitive string, so the address is hidden, and whose configuration holds a resource the plan does not plan. The unplanned resource keeps what its arguments refer to and hides its fixed values.",
+      "tool": "terraform",
+      "policy": {
+        "id": "iltero.redaction",
+        "version": "1",
+        "additional_paths": [],
+        "exempt_paths": []
+      },
+      "plan": {
+        "format_version": "1.2",
+        "terraform_version": "1.14.0",
+        "resource_changes": [
+          {
+            "address": "aws_s3_bucket.logs[\"tenant-reference-value\"]",
+            "mode": "managed",
+            "type": "aws_s3_bucket",
+            "name": "logs",
+            "provider_name": "registry.terraform.io/hashicorp/aws",
+            "change": {
+              "actions": [
+                "create"
+              ],
+              "before": null,
+              "after": {
+                "bucket": "tenant-reference-value"
+              },
+              "after_unknown": {},
+              "before_sensitive": false,
+              "after_sensitive": {
+                "bucket": true
+              }
+            }
+          }
+        ],
+        "configuration": {
+          "root_module": {
+            "resources": [
+              {
+                "address": "aws_s3_bucket.logs",
+                "mode": "managed",
+                "type": "aws_s3_bucket",
+                "name": "logs",
+                "expressions": {
+                  "bucket": {
+                    "references": [
+                      "var.bucket"
+                    ]
+                  }
+                }
+              },
+              {
+                "address": "aws_s3_bucket.spare",
+                "mode": "managed",
+                "type": "aws_s3_bucket",
+                "name": "spare",
+                "count_expression": {
+                  "constant_value": 0
+                },
+                "expressions": {
+                  "bucket": {
+                    "references": [
+                      "var.bucket"
+                    ]
+                  },
+                  "force_destroy": {
+                    "constant_value": false
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
     }
   ]
 }

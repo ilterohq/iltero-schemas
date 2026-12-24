@@ -20,6 +20,7 @@ from iltero_schemas.models.common.audit_package import (
     MAX_AUDIT_PACKAGE_FILES,
     MAX_AUDIT_PACKAGE_PATH_BYTES,
     MAX_AUDIT_PACKAGE_UNPACKED_BYTES,
+    UNSIGNED_AUDIT_PACKAGE_PREDICATE_TYPE,
     AuditPackageReissueReason,
 )
 from iltero_schemas.models.common.in_toto import STATEMENT_TYPE
@@ -28,11 +29,14 @@ from iltero_schemas.signing.envelope import Envelope, EnvelopeError, envelope_si
 from iltero_schemas.trust.keys import MAX_SERVER_NAME_LENGTH
 
 __all__ = [
+    "Envelope",
     "MAX_AUDIT_PACKAGE_PAYLOAD_BYTES",
     "MAX_AUDIT_PACKAGE_STATEMENT_BYTES",
-    "Envelope",
+    "MAX_UNSIGNED_AUDIT_PACKAGE_PAYLOAD_BYTES",
     "check_payload_size",
     "envelope",
+    "largest_payload_bytes",
+    "largest_unsigned_payload_bytes",
     "read_envelope",
 ]
 
@@ -43,10 +47,10 @@ _TIMESTAMP = "2026-01-01T00:00:00.123456789Z"
 _KEY_ID = "k" * 128
 
 
-def largest_payload_bytes() -> int:
-    """The size of the payload of a statement that lists ``MAX_AUDIT_PACKAGE_FILES`` files, each at the longest path
-    and the largest size, with the largest predicate: the canonical JSON of one file, once per file, joined by commas,
-    in a statement whose list of files is empty."""
+def _largest_payload_bytes(predicate_type: str, predicate: dict[str, object]) -> int:
+    """The size of the payload of a statement of ``predicate_type`` with ``predicate`` that lists
+    ``MAX_AUDIT_PACKAGE_FILES`` files, each at the longest path and the largest size: the canonical JSON of one file,
+    once per file, joined by commas, in a statement whose list of files is empty."""
     file = canonical_bytes(
         {
             "annotations": {"size": MAX_AUDIT_PACKAGE_UNPACKED_BYTES},
@@ -55,26 +59,38 @@ def largest_payload_bytes() -> int:
         }
     )
     empty = canonical_bytes(
-        {
-            "_type": STATEMENT_TYPE,
-            "subject": [],
-            "predicateType": AUDIT_PACKAGE_PREDICATE_TYPE,
-            "predicate": {
-                "package_id": _UUID,
-                "server": "s" * MAX_SERVER_NAME_LENGTH,
-                "organization_id": _UUID,
-                "period_start": _TIMESTAMP,
-                "period_end": _TIMESTAMP,
-                "issued_at": _TIMESTAMP,
-                "replaces": {
-                    "digest": "sha256:" + "0" * 64,
-                    "key_id": _KEY_ID,
-                    "reason": max(get_args(AuditPackageReissueReason), key=len),
-                },
-            },
-        }
+        {"_type": STATEMENT_TYPE, "subject": [], "predicateType": predicate_type, "predicate": predicate}
     )
     return len(empty) + MAX_AUDIT_PACKAGE_FILES * len(file) + MAX_AUDIT_PACKAGE_FILES - 1
+
+
+def _largest_period() -> dict[str, object]:
+    """The largest predicate fields every audit package has."""
+    return {
+        "package_id": _UUID,
+        "server": "s" * MAX_SERVER_NAME_LENGTH,
+        "organization_id": _UUID,
+        "period_start": _TIMESTAMP,
+        "period_end": _TIMESTAMP,
+        "issued_at": _TIMESTAMP,
+    }
+
+
+def largest_payload_bytes() -> int:
+    """The size of the payload of a signed statement that lists ``MAX_AUDIT_PACKAGE_FILES`` files, each at the longest
+    path and the largest size, with the largest predicate."""
+    replaces = {
+        "digest": "sha256:" + "0" * 64,
+        "key_id": _KEY_ID,
+        "reason": max(get_args(AuditPackageReissueReason), key=len),
+    }
+    return _largest_payload_bytes(AUDIT_PACKAGE_PREDICATE_TYPE, {**_largest_period(), "replaces": replaces})
+
+
+def largest_unsigned_payload_bytes() -> int:
+    """The size of the payload of an unsigned statement that lists ``MAX_AUDIT_PACKAGE_FILES`` files, each at the
+    longest path and the largest size, with the largest predicate, which has no ``replaces``."""
+    return _largest_payload_bytes(UNSIGNED_AUDIT_PACKAGE_PREDICATE_TYPE, _largest_period())
 
 
 # The largest audit package statement a reader reads: the envelope of the largest payload a statement can have.
@@ -82,6 +98,8 @@ MAX_AUDIT_PACKAGE_STATEMENT_BYTES: Final = envelope_size(largest_payload_bytes()
 # The largest payload whose envelope a reader reads: its base64 and the envelope around it fit
 # ``MAX_AUDIT_PACKAGE_STATEMENT_BYTES``.
 MAX_AUDIT_PACKAGE_PAYLOAD_BYTES: Final = max_payload_bytes(MAX_AUDIT_PACKAGE_STATEMENT_BYTES)
+# The largest payload of an unsigned statement a reader reads: the statement itself, with no envelope around it.
+MAX_UNSIGNED_AUDIT_PACKAGE_PAYLOAD_BYTES: Final = largest_unsigned_payload_bytes()
 # How each refusal names an audit package statement.
 _WHAT: Final = "an audit package statement"
 

@@ -20,6 +20,8 @@ from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.reader_files import reader_kept_files
 
+__all__ = ["edited_assertion_case"]
+
 
 def edited_assertion_case(case: Mapping[str, Any]) -> tuple[CAR, KeptFiles]:
     """The record ``case`` names and the files a reader is given for it, with the case's values set (by JSON Pointer)
@@ -50,7 +52,7 @@ def edited_assertion_case(case: Mapping[str, Any]) -> tuple[CAR, KeptFiles]:
     if hand_written is not None:
         entry = hand_written["entry"]
         car = car.model_copy(
-            update={"events": [_hand_written(event, i, hand_written) for i, event in enumerate(car.events)]}
+            update={"events": [_hand_written(event, i, hand_written) for i, event in enumerate(car.events_if_listed)]}
         )
         if case["document_kept"]:
             kept[digest_of(entry)] = entry

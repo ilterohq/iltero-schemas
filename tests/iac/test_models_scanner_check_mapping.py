@@ -12,11 +12,12 @@ import pytest
 import yaml
 from pydantic import ValidationError
 
-from iltero_schemas.assertions.paths import ASSERTIONS, NOT_DECIDED_BY_SCANNERS
+from iltero_schemas.assertions.paths import NOT_DECIDED_BY_SCANNERS, SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import DocumentError, load_document
 from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.assertion import Stage, TechnicalAssertion
-from iltero_schemas.models.common.event import POLICY_STATUSES, Evaluation
+from iltero_schemas.models.common.event import Evaluation
+from iltero_schemas.models.common.event_reasons import POLICY_STATUSES
 from iltero_schemas.models.iac.scanner_check_mapping import (
     MAX_ASSERTION_MAPPINGS,
     MAX_RULE_IDS,
@@ -81,12 +82,12 @@ def test_the_starter_mapping_maps_each_check_verified_against_the_pinned_scanner
     assert {
         b.assertion.id: {e.tool: e.rule_ids for e in b.scanner_checks} for b in shipped.spec.assertion_mappings
     } == {
-        "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.RECORDS_ALL_REGIONS": {"checkov": ["CKV_AWS_67"], "trivy": ["AWS-0014"]},
-        "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.VALIDATES_LOG_FILES": {"checkov": ["CKV_AWS_36"], "trivy": ["AWS-0016"]},
+        "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.ALL_REGIONS": {"checkov": ["CKV_AWS_67"], "trivy": ["AWS-0014"]},
+        "ILT.IAC.RESOURCE.AWS.CLOUDTRAIL.LOG_VALIDATION": {"checkov": ["CKV_AWS_36"], "trivy": ["AWS-0016"]},
         "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_ENABLED": {"checkov": ["CKV2_AWS_45"]},
-        "ILT.IAC.RESOURCE.AWS.CONFIG.RECORDER_RECORDS_GLOBAL_RESOURCES": {"checkov": ["CKV2_AWS_48"]},
-        "ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET": {"trivy": ["AWS-0107"]},
-        "ILT.IAC.RESOURCE.AWS.IAM.NO_POLICY_ALLOWS_ALL_ACTIONS_ON_ALL_RESOURCES": {"checkov": ["CKV_AWS_62"]},
+        "ILT.IAC.RESOURCE.AWS.CONFIG.GLOBAL_RESOURCES_RECORDED": {"checkov": ["CKV2_AWS_48"]},
+        "ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP": {"trivy": ["AWS-0107"]},
+        "ILT.IAC.RESOURCE.AWS.IAM.NO_FULL_ADMIN_POLICY": {"checkov": ["CKV_AWS_62"]},
         "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC": {"checkov": ["CKV_AWS_17"], "trivy": ["AWS-0180"]},
         "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED": {
             "checkov": ["CKV_AWS_16"],
@@ -101,11 +102,8 @@ def test_the_starter_mapping_maps_each_check_verified_against_the_pinned_scanner
 
 def _shipped_documents() -> dict[str, TechnicalAssertion]:
     return {
-        path.name.removesuffix(".yaml"): TechnicalAssertion.model_validate(
-            load_document(path.read_text(encoding="utf-8"))
-        )
-        for path in ASSERTIONS.iterdir()
-        if path.name.endswith(".yaml")
+        assertion_id: TechnicalAssertion.model_validate(load_document(path.read_text(encoding="utf-8")))
+        for assertion_id, path in SHIPPED_DOCUMENTS.items()
     }
 
 
@@ -128,7 +126,7 @@ def test_every_shipped_scanner_checks_entry_cites_the_document_this_package_ship
     """A scanner checks entry cites the assertion by the digest of its document as written, which covers its
     description."""
     for entry in starter_mapping().spec.assertion_mappings:
-        document = load_document((ASSERTIONS / f"{entry.assertion.id}.yaml").read_text(encoding="utf-8"))
+        document = load_document(SHIPPED_DOCUMENTS[entry.assertion.id].read_text(encoding="utf-8"))
         assertion = TechnicalAssertion.model_validate(document)
         assert (entry.assertion.version, entry.assertion.digest) == (
             assertion.metadata.version,
@@ -146,8 +144,10 @@ def test_every_scanner_check_mapping_vector_cites_the_document_of_each_assertion
     for entry in ScannerCheckMapping.model_validate(
         json.loads(path.read_text(encoding="utf-8"))
     ).spec.assertion_mappings:
-        folder = ASSERTIONS if entry.assertion.id.startswith("ILT.") else VECTORS / "assertions"
-        document = load_document((folder / f"{entry.assertion.id}.yaml").read_text(encoding="utf-8"))
+        assertion_id = entry.assertion.id
+        shipped = assertion_id.startswith("ILT.")
+        source = SHIPPED_DOCUMENTS[assertion_id] if shipped else VECTORS / "assertions" / f"{assertion_id}.yaml"
+        document = load_document(source.read_text(encoding="utf-8"))
         assert (entry.assertion.version, entry.assertion.digest) == (
             document["metadata"]["version"],
             digest_of(document),

@@ -6,6 +6,19 @@ from __future__ import annotations
 
 from typing import Final
 
+__all__ = [
+    "MONTH_LABEL_PATTERN",
+    "OTHER_RECORDS_FOLDER",
+    "RECORD_FILE_NAME",
+    "RUNS_FOLDER",
+    "RUN_LISTS_FOLDER",
+    "UNITS_FOLDER",
+    "USTAR_NAME_BYTES",
+    "USTAR_PREFIX_BYTES",
+    "fits_ustar_name",
+    "is_inside_another",
+]
+
 # The folder of the files the contract defines in an audit package (``iltero_schemas.audit_package.layout``).
 RUNS_FOLDER: Final = "runs"
 # The folder of the run lists of an audit package's months, one file for each month: ``run-lists/<YYYY-MM>.json``.
@@ -15,6 +28,9 @@ MONTH_LABEL_PATTERN: Final = r"[0-9]{4}-(0[1-9]|1[0-2])"
 # The folder of a run holding one folder per unit, and the name a record is kept under in its unit's folder.
 UNITS_FOLDER: Final = "units"
 RECORD_FILE_NAME: Final = "car.json"
+# The folder of a run holding, for each unit, the other records the run statement accepts for it, each in a file named
+# by its digest: ``other-records/<unit>/<hex>.json`` (``iltero_schemas.audit_package.layout.other_record_path``).
+OTHER_RECORDS_FOLDER: Final = "other-records"
 # A ustar archive names a file in two fields: a name of at most USTAR_NAME_BYTES bytes, and a prefix of at most
 # USTAR_PREFIX_BYTES bytes before a "/" that joins them. A path that fits neither way cannot be archived.
 USTAR_NAME_BYTES: Final = 100

@@ -74,6 +74,27 @@ from iltero_schemas.models.image.vulnerability_exceptions import (
     VulnerabilityFindingsScope,
 )
 
+__all__ = [
+    "ExceptedFailure",
+    "KIND",
+    "MAX_EXCEPTED_FAILURES",
+    "MAX_SERVED_EXCEPTIONS_BYTES",
+    "NoServedException",
+    "NoServedExceptionReason",
+    "SameAsRunStarter",
+    "ServedException",
+    "ServedExceptionScope",
+    "ServedExceptions",
+    "ServedExceptionsMetadata",
+    "ServedExceptionsSpec",
+    "ServedExceptionsUsed",
+    "TRACKING_REFERENCE_MAX_LENGTH",
+    "TrackingReference",
+    "served_exception_for",
+    "served_exception_or_near_miss",
+    "sorted_excepted_failures",
+]
+
 KIND = "ServedExceptions"
 # The most failed results a stage names as excepted: each is one failed event of the stage, so no more than a record
 # holds events (``car.MAX_EVENTS``, which cannot be imported here).
@@ -121,27 +142,38 @@ class ServedException(StrictModel):
     times, why, who asked for it, who approved it and when, and the requester's own reference, if they gave one."""
 
     id: Identifier
+    """The identifier of the exception, each once in the document."""
     status: Literal["approved"]
+    """Always ``approved``: the server serves only approved exceptions."""
     scope: ServedExceptionScope
+    """What the exception covers: an assertion, never a built-in one, in one environment, for named resources or for
+    findings of vulnerability scans, told apart by ``kind``."""
     valid_from: Timestamp
+    """The time from which the exception is in force."""
     expires_at: Timestamp
+    """The time at which the exception stops being in force: after it starts, and at most 365 days later."""
     requested_by: IlteroUser
+    """The Iltero user who asked for the exception."""
     approved_by: IlteroUser
+    """The Iltero user who approved the exception, never the Iltero user who asked for it."""
     approved_at: Timestamp
-    # Whether the requester is the run's starter, as the server found: ``same_user``; ``different_users``,
-    # only when the server linked both to Iltero users and they differ, which shows two Iltero users, not two people;
-    # or ``could_not_tell``, when it could not link them, which never means they differ. The requester is never judged:
-    # the person who asks is often the one who runs the change.
+    """The time at which the exception was approved, no later than it expires."""
     requester_and_run_starter: SameAsRunStarter
-    # The same for the approver. What the server does with an approver who is the run's starter, or whom it could not
-    # tell from the run's starter, is the run's setting (``RunSettings.exceptions_approved_by_the_run_starter``):
-    # ``recorded``, it serves the exception and a reader judges it; ``refused``, it serves none.
+    """Whether the requester is the run's starter, as the server found: ``same_user``; ``different_users``, only when
+    the server linked both to Iltero users and they differ, which shows two Iltero users, not two people; or
+    ``could_not_tell``, when it could not link them, which never means they differ. The requester is never judged:
+    the person who asks is often the one who runs the change."""
     approver_and_run_starter: SameAsRunStarter
+    """Whether the approver is the run's starter, as the server found: ``same_user``; ``different_users``, only when
+    the server linked both to Iltero users and they differ, which shows two Iltero users, not two people; or
+    ``could_not_tell``, when it could not link them, which never means they differ. The run's settings say whether the
+    server serves an exception whose approver is the run's starter or could not be told apart from them."""
     reason: Text
-    # The reference the requester gave, to their own ticket or change request, with the request the approver approved;
-    # null when they gave none. Iltero does not check it against any ticketing system. It is kept in records, so it
-    # should hold no personal data. A reader shows it as given, as plain text, never as a link.
+    """The reason the exception was granted, as plain text a person wrote."""
     tracking_reference: TrackingReference | None
+    """The reference the requester gave, to their own ticket or change request, with the request the approver
+    approved; null when they gave none. Iltero does not check it against any ticketing system. It is kept in records,
+    so it should hold no personal data. A reader shows it as given, as plain text, never as a link."""
 
     @model_validator(mode="after")
     def _follows_the_rules_of_a_served_exception(self) -> ServedException:
@@ -157,7 +189,9 @@ class ServedExceptionsMetadata(StrictModel):
     """The run and the stage the exceptions were served to."""
 
     run_id: Uuid
+    """The identifier of the run the exceptions were served to."""
     stage: StageValue
+    """The stage of the run the exceptions were served to."""
 
 
 class ServedExceptionsSpec(StrictModel):
@@ -165,6 +199,8 @@ class ServedExceptionsSpec(StrictModel):
     or finding at any time, so the one that covers a result is never a choice. Empty when none is."""
 
     exceptions: Annotated[list[ServedException], Field(max_length=MAX_SERVED_ITEMS)]
+    """The exceptions in force for the stage, each identifier once, and at most one covering an assertion, environment
+    and resource or finding at any time; empty when none is."""
 
     @model_validator(mode="after")
     def _one_exception_at_a_time(self) -> ServedExceptionsSpec:
@@ -189,9 +225,13 @@ class ServedExceptions(StrictModel):
     """The exceptions the server served one stage of a run."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """Always ``iltero.com/v1``, the version of the document format."""
     kind: Literal["ServedExceptions"]
+    """Always ``ServedExceptions``, which tells this document apart from the other kinds."""
     metadata: ServedExceptionsMetadata
+    """The run and the stage the server served the exceptions to."""
     spec: ServedExceptionsSpec
+    """The exceptions the server served the stage."""
 
 
 @dataclass(frozen=True)
@@ -255,8 +295,13 @@ class ServedExceptionsUsed(StrictModel):
     """
 
     digest: Digest
+    """The digest of the canonical JSON of the served exceptions document the stage applied."""
     copy_path: MemberPath
+    """The path, relative to the record's directory, of the stage's copy of the served exceptions document, kept as
+    its canonical JSON bytes."""
     excepted_failures: Annotated[list[ExceptedFailure], Field(max_length=MAX_EXCEPTED_FAILURES)]
+    """The failed results a served exception covers, sorted by assertion id, kind, resource and engine, each once;
+    empty when none is covered."""
 
     @model_validator(mode="after")
     def _sorted_each_once(self) -> ServedExceptionsUsed:

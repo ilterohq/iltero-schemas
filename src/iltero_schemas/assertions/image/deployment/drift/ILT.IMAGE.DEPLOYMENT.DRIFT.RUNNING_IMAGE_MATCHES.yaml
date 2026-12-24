@@ -1,0 +1,54 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES
+  version: "1.0.0"
+  title: >-
+    After the rollout, every compared container in the workload's running pods runs the image Iltero checked
+  description: >-
+    This passes when the rollout is complete, every running pod the rollout expects was read, at least one running
+    container was compared, and every compared running container runs the image Iltero checked or one of its platform
+    versions. A running pod is one in the live state. A compared container is one whose image comes from the same
+    repository as the image Iltero checked. It does not show containers the check did not compare, or pods that were
+    not live.
+  remediation: Finish the rollout of the checked image, or find what replaced it in the workload.
+spec:
+  change_type: image_release
+  stage: post_verify
+  target:
+    kind: deployment
+  assert:
+    all:
+      - path: drift_check.rollout.complete
+        equal: true
+      - path: drift_check.live_pods_read
+        equal:
+          path: drift_check.rollout.expected_live_pods
+      - exists:
+          in: drift_check.template_containers
+          where:
+            path: item.compared
+            equal: true
+      - exists:
+          in: drift_check.containers_read
+          where:
+            all:
+              - path: item.pod_state
+                equal: live
+              - path: item.compared
+                equal: true
+      - not:
+          exists:
+            in: drift_check.containers_read
+            where:
+              all:
+                - path: item.pod_state
+                  equal: live
+                - path: item.compared
+                  equal: true
+                - path: item.digest
+                  not_equal:
+                    path: change.image.digest
+                - path: item.digest
+                  not_in:
+                    path: change.platform_digests

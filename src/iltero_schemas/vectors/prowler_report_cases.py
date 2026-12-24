@@ -21,6 +21,8 @@ from iltero_schemas.models.iac.scanner_reports.prowler_reading import prowler_re
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import remove_pointer, set_pointer
 
+__all__ = ["FOLDER", "MAPPED_CHECKS", "captured_report", "case_report", "outcome", "prowler_vectors", "source_of"]
+
 FOLDER = VECTORS.joinpath("scanner_reports", "iac", "prowler")
 # The checks the scanner checks mapping names, for the vectors: the one check the captured report holds.
 MAPPED_CHECKS = ["rds_instance_storage_encrypted"]

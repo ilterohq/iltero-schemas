@@ -13,6 +13,8 @@ from iltero_schemas.assertions.built_in import SHIPPED_ASSERTIONS
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.scanner_check_mappings.iac.shipped import SHIPPED_MAPPING
 
+__all__ = ["served_mapping_problems"]
+
 
 def served_mapping_problems(mapping: ScannerCheckMapping) -> list[tuple[str, str]]:
     """Each way ``mapping``, a mapping the server serves, does not decide the starter assertions as the shipped

@@ -1,0 +1,68 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.RESOURCE.AWS.S3.KMS_ENCRYPTED
+  version: "1.0.0"
+  title: >-
+    An S3 bucket encrypts new objects by default with a KMS key, which may be a key AWS manages
+  description: >-
+    An S3 bucket passes this assertion when its default server-side encryption algorithm is aws:kms or aws:kms:dsse,
+    set on the aws_s3_bucket_server_side_encryption_configuration resource for it or, when there is none, on the
+    bucket itself. A KMS key AWS manages, such as aws/s3, passes. Amazon S3 managed keys (SSE-S3) fail. When the plan
+    has no such configuration for a bucket the change creates, the bucket's algorithm is known only after the
+    deployment: the check is unknown at plan, and if it is checked again after the deployment, a bucket left on the
+    Amazon S3 managed keys every new bucket gets by default fails. It does not show which KMS key is used, or how
+    objects uploaded with their own encryption settings are encrypted.
+  remediation: >-
+    Add an aws_s3_bucket_server_side_encryption_configuration for the bucket that uses aws:kms or aws:kms:dsse with a
+    KMS key.
+spec:
+  change_type: iac_change
+  stage: plan
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: aws
+        resource_types: [aws_s3_bucket]
+  assert:
+    any:
+      # An encryption configuration resource for the bucket decides when there is one.
+      - exists:
+          in: resource.related
+          where:
+            all:
+              - path: item.relation
+                equal: configures
+              - path: item.type
+                equal: aws_s3_bucket_server_side_encryption_configuration
+              - exists:
+                  in: item.resource.after.rule
+                  where:
+                    exists:
+                      in: item.apply_server_side_encryption_by_default
+                      where:
+                        path: item.sse_algorithm
+                        in: [aws:kms, aws:kms:dsse]
+      # Otherwise the bucket's own encryption setting decides.
+      - all:
+          - not:
+              exists:
+                in: resource.related
+                where:
+                  all:
+                    - path: item.relation
+                      equal: configures
+                    - path: item.type
+                      equal: aws_s3_bucket_server_side_encryption_configuration
+          - exists:
+              in: resource.after.server_side_encryption_configuration
+              where:
+                exists:
+                  in: item.rule
+                  where:
+                    exists:
+                      in: item.apply_server_side_encryption_by_default
+                      where:
+                        path: item.sse_algorithm
+                        in: [aws:kms, aws:kms:dsse]

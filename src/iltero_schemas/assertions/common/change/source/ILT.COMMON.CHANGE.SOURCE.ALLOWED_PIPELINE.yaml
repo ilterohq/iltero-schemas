@@ -1,0 +1,63 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE
+  version: "1.0.0"
+  title: The deploy job ran from a pipeline definition the environment allows
+  description: >-
+    The deploy job is the CI job that deploys the change. The environment lists the pipeline definitions it allows,
+    the files that define CI jobs, each by repository and path with a ref or a commit. This passes when the definition
+    the server verified for the job matches an entry, or when a protected tag that an allowed entry names admitted it.
+    An environment that lists none fails. It does not show that the job's steps did what the definition says, only
+    which definition the job ran from.
+  remediation: >-
+    Add the pipeline definition the job runs from to the environment's allowed list, by repository and path with a ref
+    or a commit, and run the change from it.
+spec:
+  change_type: null
+  stage: pre_deploy
+  target:
+    kind: change
+  assert:
+    exists:
+      in: organization_scope.environment.allowed_pipeline_definitions
+      where:
+        any:
+          - all:
+              - path: item.repository
+                equal:
+                  path: verified_source.job_definition.repository
+              - path: item.path
+                equal:
+                  path: verified_source.job_definition.path
+              - any:
+                  - all:
+                      - path: item.ref
+                        not_equal: null
+                      - path: item.ref
+                        equal:
+                          path: verified_source.job_definition.ref
+                  - all:
+                      - path: item.commit
+                        not_equal: null
+                      - path: item.commit
+                        equal:
+                          path: verified_source.job_definition.commit
+          - all:
+              - path: verified_source.job_definition_admitted_by_protected_tag
+                not_equal: null
+              - path: verified_source.job_definition_admitted_by_protected_tag.repository
+                equal:
+                  path: verified_source.job_definition.repository
+              - path: verified_source.job_definition_admitted_by_protected_tag.path
+                equal:
+                  path: verified_source.job_definition.path
+              - path: item.repository
+                equal:
+                  path: verified_source.job_definition.repository
+              - path: item.path
+                equal:
+                  path: verified_source.job_definition.path
+              - path: item.ref
+                equal:
+                  path: verified_source.job_definition_admitted_by_protected_tag.ref

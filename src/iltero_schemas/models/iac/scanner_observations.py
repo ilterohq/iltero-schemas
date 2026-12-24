@@ -39,6 +39,20 @@ from iltero_schemas.models.iac.scanner_check_mapping import (
 )
 from iltero_schemas.models.iac.scanner_tools import IacScannerTool
 
+__all__ = [
+    "AccountOrRegionFailure",
+    "KIND",
+    "MAX_EVALUATED_KEYS",
+    "MAX_RESULTS",
+    "ScannerObservations",
+    "ScannerResult",
+    "TOOLS_THAT_WRITE_NO_COUNTS",
+    "TOOL_CONFIGURATION_WORDS",
+    "TOOL_INPUT_KINDS",
+    "UnresolvedReason",
+    "input_kind_of",
+]
+
 KIND = "ScannerObservations"
 # Far more results than one report holds, whether of a plan of the largest size or of a reading of the largest
 # environment; the bound keeps a reader's work finite.
@@ -77,27 +91,38 @@ class ScannerResult(StrictModel):
     """One result of one check, as the tool reported it and as the stage resolved it."""
 
     rule_id: RuleId
-    # The tool's own word for the outcome, and the decision it names
-    # (``models.iac.scanner_check_mapping.TOOL_DECISIONS``), or null for a word that is not a decision, such as a check
-    # the tool skipped.
+    """The scanner's own id of the check the result is about."""
     tool_status: Identifier
+    """The scanner's own word for the result's outcome, such as Checkov's ``PASSED``, ``FAILED`` or ``SKIPPED``."""
     decision: AcceptedStatus | None
-    # The tool reported the check as skipped because the scanned source asked it to.
+    """The decision the scanner's word for the outcome names, ``pass`` or ``fail``; null when the word is not a
+    decision, such as for a skipped check, and always null for a suppressed result."""
     suppressed: bool
+    """Whether the tool skipped the check because the scanned source asked it to."""
     input_kind: InputKind
-    # The resource address exactly as the tool wrote it; null when it wrote none. For a result about the resources as
-    # deployed, the cloud's own identifier of the resource (an ARN for AWS), which a result always has.
+    """What the tool read for this result: ``plan``, the plan, or ``deployed_resources``, the resources as
+    deployed."""
     scanner_address: Address | None
-    # The address of the plan's resource it resolves to, or null with the reason it resolves to none. A result about
-    # the resources as deployed resolves against no plan: both are null.
+    """The resource address exactly as the tool wrote it; null when it wrote none. For a result about the resources
+    as deployed, the cloud's own identifier of the resource, such as an Amazon Resource Name (ARN), which such a
+    result always has."""
     plan_address: Address | None
+    """The address of the plan's resource the result resolves to; null when it resolves to none, and always null for
+    a result about the resources as deployed."""
     unresolved_reason: UnresolvedReason | None
-    # The address of another resource the tool read for this result, as the tool wrote it, when the check relates two
-    # resources (such as a recorder status and its recorder).
+    """Why the result's address resolves to no resource of the plan: ``not_in_plan``, it names none; ``ambiguous``, it
+    could name more than one; ``no_address``, the tool wrote none. Null when it resolves to a plan address, and for a
+    result about the resources as deployed."""
     connected_scanner_address: Address | None
+    """The address of another resource the tool read for this result, as the tool wrote it, when the check relates
+    two resources, such as a recorder status and its recorder; null otherwise, and always null for a result about the
+    resources as deployed."""
     connected_plan_address: Address | None
-    # The attribute paths the tool says it read, sorted, each once; empty when the tool says none.
+    """The plan address that the connected resource's address resolves to; null when there is no connected address or
+    it did not resolve."""
     evaluated_keys: Annotated[list[Identifier], Field(max_length=MAX_EVALUATED_KEYS)]
+    """The attribute paths the tool says it read for the result; sorted, each once; empty when the tool names
+    none."""
 
     @property
     def key(self) -> tuple[str, str, str]:
@@ -130,8 +155,12 @@ class AccountOrRegionFailure(StrictModel):
     region of the account)."""
 
     rule_id: RuleId
+    """The scanner's own id of the check that failed."""
     account: Identifier
+    """The cloud account that the failed check's identifier names."""
     region: Identifier | None
+    """The cloud region that the failed check's identifier names; null when it names none, so the failure covers
+    every region of the account."""
 
     @property
     def order(self) -> tuple[str, str, bool, str]:
@@ -143,67 +172,68 @@ class ScannerObservations(StrictModel):
     """Every result a stage read from one scanner's report, and what it was read from."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format, always ``iltero.com/v1``."""
     kind: Literal["ScannerObservations"]
-    # The scanner, its version and who ran it are named here as well as on the report (``ScannerRunDetails``):
-    # observations are a document of their own, read and digested without the record, so they name what they were
-    # read from. The rest of the run details stay on the report alone.
+    """Always ``ScannerObservations``, which tells this document apart from other kinds."""
     tool: IacScannerTool
-    # The version the scanner wrote in its own report; nothing checks it against the scanner that ran.
+    """The scanner whose report the observations were read from: ``checkov``, ``prowler`` or ``trivy``."""
     tool_version: Identifier
-    # Who ran the tool: the pipeline, which gave the stage the report, or the Iltero CLI on the runner; the record's
-    # own word, as on the report this was read from.
+    """The scanner's version, as it wrote it in its own report; nothing checks it against the scanner that ran."""
     ran_by: RanBy
-    # The digests of what fixes the tool's checks and how it ran. When the Iltero CLI ran it, no separately downloaded
-    # checks were used, only those built into the pinned release, so ``rules_digest`` is null, and
-    # ``configuration_digest`` is the digest of the reviewed run it ran the scanner with (``scanners.iac.runs``), the
-    # one its report names. When the pipeline ran it, the report names no configuration, so ``configuration_digest``
-    # is null, and ``rules_digest`` is the digest of its separately downloaded checks (Trivy's checks bundle), where
-    # null means the stage was not given them, never that none was used.
+    """Who ran the scanner: ``pipeline``, the pipeline, which gave the stage the report, or ``iltero_cli``, the
+    Iltero CLI on the runner; the same as on the report the observations were read from."""
     rules_digest: Digest | None
+    """The digest of the separately downloaded checks the pipeline ran the scanner with, such as Trivy's checks
+    bundle; always null when the Iltero CLI ran it, which uses only the checks built into the pinned release. When the
+    pipeline ran it, null means the stage was not given them, never that none was used."""
     configuration_digest: Digest | None
+    """The digest of the reviewed run configuration the Iltero CLI ran the scanner with, the one its report names;
+    null exactly when the pipeline ran the scanner."""
     report_digest: Digest
-    # The redacted plan the stage kept, by the digest of the kept copy; null exactly for a scanner of the resources as
-    # deployed, whose report is read against no plan.
+    """The digest of the scanner's report as the stage kept it."""
     kept_plan_digest: Digest | None
-    # What the tool read, sorted, each once: when the Iltero CLI ran it, the one input it gave the tool, even when the
-    # tool found nothing; when the pipeline ran it, the tool's words for the inputs its results cover, translated
-    # (``TOOL_INPUT_KINDS``).
+    """The digest of the stage's kept copy of the redacted plan the report was read against; null exactly for a
+    scanner of the resources as deployed, whose report is read against no plan."""
     input_kinds: Annotated[list[InputKind], Field(max_length=len(get_args(InputKind)))]
-    # Results of the report this reader did not read, so that decide nothing, in three counts. A result about another
-    # input names, in the tool's own words, an input no scanner checks entry reads, such as a secrets scan; the tool
-    # wrote it as it should. Of the rest, a malformed result is one the reader could not read for a reason other than
-    # hidden text: a value of the wrong type, a redaction marker of anything but text, a status that disagrees with the
-    # list it came from, more evaluated keys than ``MAX_EVALUATED_KEYS``, a value a result's fields refuse, or a result
-    # the reader could not take apart. A redacted result is one whose every unreadable value is a marker of hidden text.
-    # A result with both is malformed, so a redaction never hides a defect.
+    """What the scanner read; sorted, each once. When the Iltero CLI ran it, the one input it gave the scanner, even
+    when the scanner found nothing; when the pipeline ran it, the inputs its results cover, from the scanner's own
+    words for them."""
     malformed_results: Count
+    """How many results of the report the stage could not read for a reason other than hidden text, so they decide
+    nothing: such as a value of the wrong type, a redaction marker of anything but text, a status that disagrees with
+    the list it came from, or more than 32 evaluated keys. A result that is also redacted is counted here."""
     redacted_results: Count
+    """How many results of the report the stage did not read for one reason alone: a value in them is a marker of
+    hidden text."""
     results_about_other_inputs: Count
-    # Results of a scanner of the resources as deployed that the reader counted and left out, neither read nor
-    # malformed; 0 for a scanner of the plan. A result about an account or a region as a whole is about no resource
-    # (Prowler writes one, with an ARN-shaped identifier that names no resource, for a check of the account's
-    # settings). A result of a check the scanner checks mapping does not name decides nothing, so it is counted, and
-    # neither its resource nor its account is read or kept, whatever it says. Neither count is part of
-    # ``read_in_full``: each is a result the report holds that no verdict rests on.
+    """How many results were about an input that no scanner checks entry reads, such as a secrets scan; the scanner
+    wrote them as it should, and they decide nothing."""
     results_about_an_account_or_region: Count
+    """How many results of a scanner of the resources as deployed were about an account or a region as a whole, so
+    about no resource, and were counted and left out; 0 for a scanner of the plan. Prowler writes such a result, with
+    an identifier shaped like an Amazon Resource Name (ARN) that names no resource, for a check of an account's
+    settings."""
     results_of_unmapped_checks: Count
-    # The failed results among those about an account or a region, one for each check, account and region, sorted by
-    # check, then account, then region with a failure that names none first; empty for a scanner of the plan. A failure
-    # of a mapped check about an account or a region, which names no resource, may be about any resource of that
-    # account and region, so no resource there passes the check. A failure with no region covers every region of its
-    # account. Not part of ``read_in_full``.
+    """How many results of a scanner of the resources as deployed were counted and left out because the scanner
+    check mapping does not name their check, so they decide nothing; 0 for a scanner of the plan."""
     failures_about_an_account_or_region: Annotated[list[AccountOrRegionFailure], Field(max_length=MAX_RESULTS)]
-    # Results about the configuration as written, which no stage reads, counted and left out.
+    """The failed results among those about an account or a region, one for each check, account and region; sorted
+    by check, then account, then region, a failure that names no region first; empty for a scanner of the plan. Such
+    a failure of a mapped check may be about any resource of that account and region, so no resource there passes
+    the check; one with no region covers every region of the account."""
     written_configuration_results: Count
-    # The files the tool itself says it could not parse, so whose resources it never scanned, or null when the tool
-    # does not say.
+    """How many results were about the configuration as written, which no stage reads, so were counted and left
+    out."""
     tool_parsing_errors: Count | None
-    # Results the tool's own summary counts that its report does not list, such as the passes Checkov leaves out when
-    # run with ``--quiet``; null when the tool writes no counts (Trivy). The tool's own word: 0 does not show that every
-    # check ran, only that every result it counts is listed.
+    """How many files the scanner itself says it could not parse, so whose resources it never scanned; null for a
+    scanner that writes no such count, Prowler and Trivy."""
     results_not_listed: Count | None
-    # Sorted by check, then by input kind, then by the tool's address (a result with no address first), each once.
+    """How many results the scanner's own summary counts that its report does not list, such as the passes Checkov
+    leaves out when run with ``--quiet``; null for a scanner that writes no counts, Prowler and Trivy. The scanner's
+    own word: 0 shows only that every result it counts is listed, not that every check ran."""
     results: Annotated[list[ScannerResult], Field(max_length=MAX_RESULTS)]
+    """The results the stage read from the report; sorted by check, then input kind, then the address the scanner
+    wrote, a result with no address first; each once."""
 
     @property
     def read_in_full(self) -> bool:

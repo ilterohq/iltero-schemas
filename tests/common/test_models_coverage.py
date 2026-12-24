@@ -25,8 +25,9 @@ from iltero_schemas.models.common.evidence_status import (
     STATE_REASON,
     SUBSTITUTED_REASON,
 )
-from iltero_schemas.models.common.fields import MAX_RESOURCES, RAW_TEXT_MAX_BYTES
+from iltero_schemas.models.common.fields import RAW_TEXT_MAX_BYTES
 from iltero_schemas.models.common.record_coverage import combine
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from tests.conftest import VECTORS
 
 RECORD: dict[str, Any] = json.loads((VECTORS / "records" / "iac" / "local_run.json").read_text(encoding="utf-8"))
@@ -56,7 +57,7 @@ DEPLOYED_STAGE: dict[str, Any] = _outcome(
         "coverage.assertions_required.value": 1,
         "coverage.assertions_required.required_assertion_digest": "sha256:" + "d" * 64,
         "coverage.assertions_evaluated": 1,
-        "coverage.subjects_per_assertion": {"ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES_EVALUATED_PLAN@1.0.0": 1},
+        "coverage.subjects_per_assertion": {"ILT.IAC.DEPLOYMENT.CONTENT.APPLIED_PLAN_MATCHES@1.0.0": 1},
         "coverage.status_counts": dict.fromkeys(PLAN.coverage.status_counts, 0) | {"pass": 1},
         "coverage.evaluations": 1,
         "coverage.gaps": [{"kind": "timeout", "count": 1}],
@@ -248,9 +249,8 @@ def test_a_resource_excluded_for_its_identity_is_also_a_gap() -> None:
         ([HIDDEN], []),
         ([HIDDEN], [{**HIDDEN_GAP, "kind": "identity_unnameable"}]),
         ([HIDDEN], [{**HIDDEN_GAP, "plan_index": 4}]),
-        ([HIDDEN], [HIDDEN_GAP, HIDDEN_GAP]),
     ],
-    ids=["gap-not-excluded", "excluded-no-gap", "other-reason", "other-resource", "gap-twice"],
+    ids=["gap-not-excluded", "excluded-no-gap", "other-reason", "other-resource"],
 )
 def test_the_identity_gaps_name_the_resources_excluded_for_their_identity(
     excluded: list[dict[str, Any]], gaps: list[dict[str, Any]]
@@ -313,7 +313,7 @@ def test_the_excluded_resources_are_bounded(excluded: list[dict[str, Any]]) -> N
 def test_a_plan_resource_is_excluded_once_for_one_reason(reasons: list[str]) -> None:
     excluded = [{"plan_index": 3, "id": None, "reason": reason} for reason in reasons]
     scope = {**PLAN_STAGE["coverage"]["subjects_in_scope"], "excluded": excluded}
-    with pytest.raises(ValidationError, match="a plan resource is excluded once, for one reason"):
+    with pytest.raises(ValidationError, match="a plan resource is excluded once, for one reason, in the plan's order"):
         Coverage.model_validate({**PLAN_STAGE["coverage"], "subjects_in_scope": scope})
 
 
@@ -351,7 +351,7 @@ def test_the_state_not_read_outranks_placeholders() -> None:
 
 
 def test_a_stage_lists_the_state_not_read_once() -> None:
-    with pytest.raises(ValidationError, match="lists the state not read once"):
+    with pytest.raises(ValidationError, match="a stage lists each gap once"):
         Coverage.model_validate({**PLAN_STAGE["coverage"], "gaps": [STATE_GAP, STATE_GAP]})
 
 

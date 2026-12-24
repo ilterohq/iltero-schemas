@@ -16,6 +16,28 @@ from iltero_schemas.models.common.assertion import AssertionType, Stage, TargetK
 from iltero_schemas.models.common.change_type import ChangeTypeName
 from iltero_schemas.models.iac.tool_names import IacTool
 
+__all__ = [
+    "ADDRESS_RANGE_OPERATOR",
+    "AST_VERSION",
+    "All",
+    "AnyOf",
+    "Assertion",
+    "Exists",
+    "Expr",
+    "LIST_OPERATORS",
+    "Literal",
+    "NULL_OPERATORS",
+    "Not",
+    "ORDERING_OPERATORS",
+    "Operator",
+    "Path",
+    "Predicate",
+    "Scalar",
+    "Selector",
+    "Target",
+    "to_json",
+]
+
 # Bumped when the JSON form below changes shape; part of every digest.
 AST_VERSION = 1
 
@@ -34,12 +56,15 @@ class Operator(StrEnum):
     IN = "in"
     NOT_IN = "not_in"
     CONTAINS = "contains"
+    INCLUDES_ADDRESS_RANGE_AT_LEAST_AS_WIDE_AS = "includes_address_range_at_least_as_wide_as"
 
 
 ORDERING_OPERATORS = frozenset(
     {Operator.GREATER_THAN, Operator.GREATER_THAN_OR_EQUAL, Operator.LESS_THAN, Operator.LESS_THAN_OR_EQUAL}
 )
 LIST_OPERATORS = frozenset({Operator.IN, Operator.NOT_IN})
+# The operator whose operand is the two limits of an address range, IPv4 first, then IPv6.
+ADDRESS_RANGE_OPERATOR = Operator.INCLUDES_ADDRESS_RANGE_AT_LEAST_AS_WIDE_AS
 # The operators that may compare with null: whether a value is null, or is not.
 NULL_OPERATORS = frozenset({Operator.EQUAL, Operator.NOT_EQUAL})
 
@@ -60,14 +85,16 @@ class Path:
 
 @dataclass(frozen=True)
 class Literal:
-    """A constant operand: one scalar, null for ``equal`` / ``not_equal``, or a list of scalars for ``in`` /
-    ``not_in``."""
+    """A constant operand: one scalar, null for ``equal`` / ``not_equal``, a list of scalars for ``in`` / ``not_in``,
+    or the two limits of ``includes_address_range_at_least_as_wide_as``."""
 
     value: Scalar | tuple[Scalar, ...] | None
 
 
 @dataclass(frozen=True)
 class Predicate:
+    """A comparison: the value at ``path`` against ``operand`` with ``op``."""
+
     path: Path
     op: Operator
     operand: Path | Literal
@@ -75,16 +102,22 @@ class Predicate:
 
 @dataclass(frozen=True)
 class All:
+    """Holds when every expression in ``args`` holds."""
+
     args: tuple[Expr, ...]
 
 
 @dataclass(frozen=True)
 class AnyOf:
+    """Holds when at least one expression in ``args`` holds."""
+
     args: tuple[Expr, ...]
 
 
 @dataclass(frozen=True)
 class Not:
+    """Holds when the expression ``arg`` does not hold."""
+
     arg: Expr
 
 
@@ -111,6 +144,8 @@ class Selector:
 
 @dataclass(frozen=True)
 class Target:
+    """What an assertion is about: its kind and the selectors that pick the subjects."""
+
     kind: TargetKind
     selectors: tuple[Selector, ...]
 

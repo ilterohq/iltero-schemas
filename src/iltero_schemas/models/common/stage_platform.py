@@ -14,12 +14,14 @@ from iltero_schemas.models.common.event import OpaEvaluator
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
 
+__all__ = ["check_one_platform_per_stage"]
+
 
 def check_one_platform_per_stage(car: CAR) -> None:
     """Raise ``ValueError`` unless, in each stage where a scanner's report names the platform it ran on, every report
     and evaluation that names a platform names that one."""
     evaluators: dict[str, set[str]] = {}
-    for event in car.events:
+    for event in car.events_if_listed:
         evaluator = event.provenance.evaluator
         if isinstance(evaluator, OpaEvaluator):
             evaluators.setdefault(event.evaluation.stage.value, set()).add(evaluator.limits.platform)

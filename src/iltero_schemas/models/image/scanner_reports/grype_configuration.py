@@ -16,6 +16,18 @@ from typing import Any
 
 from iltero_schemas.models.image.scanner_reports.common import ReportError
 
+__all__ = [
+    "KEPT_SECTION_KEYS",
+    "KEPT_TOP_LEVEL_KEYS",
+    "KEY_SEPARATOR",
+    "KNOWN_SECTION_KEYS",
+    "KNOWN_TOP_LEVEL_KEYS",
+    "SOURCES_WITH_THE_IMAGES_OWN_MANIFEST",
+    "check_kept_configuration",
+    "check_source",
+    "kept_configuration",
+]
+
 # The settings whose values a kept report holds, by their place in the echo: a top-level key, or a key of one of the
 # sections the next table names. Each can change what Grype matches, the fix state it gives, what it hides or reports,
 # or what it read: the outputs and the file it wrote, the distribution or platform it was told to assume, the
@@ -95,7 +107,11 @@ KEY_SEPARATOR = "."
 
 def check_source(sources: object) -> None:
     """Refuse a report unless the echo's ``from`` names exactly one source whose manifest is the image's own."""
-    if not isinstance(sources, list) or len(sources) != 1 or sources[0] not in SOURCES_WITH_THE_IMAGES_OWN_MANIFEST:
+    if not isinstance(sources, list) or len(sources) != 1:
+        refused = True
+    else:
+        refused = not isinstance(sources[0], str) or sources[0] not in SOURCES_WITH_THE_IMAGES_OWN_MANIFEST
+    if refused:
         raise ReportError(
             "the grype report is not of an image read from an image layout, an archive of one or a registry: "
             "Grype makes its own manifest for an image a container engine holds; pass --from oci-dir"

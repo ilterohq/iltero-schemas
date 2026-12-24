@@ -67,7 +67,7 @@ def test_an_empty_list_of_allowed_pipeline_definitions_is_read_and_the_list_is_b
         ALLOWED_LIST.validate_python(many)
 
 
-STARTER = "ILT.COMMON.CHANGE.SOURCE.JOB_RAN_FROM_AN_ALLOWED_PIPELINE_DEFINITION"
+STARTER = "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE"
 STARTER_CASES = [
     case
     for case in json.loads((VECTORS / "evaluation" / "cases.json").read_text(encoding="utf-8"))

@@ -25,8 +25,34 @@ from pydantic import Field, ValidationError, model_validator
 
 from iltero_schemas.models.common.base import API_VERSION, StrictModel
 from iltero_schemas.models.common.fields import Digest, Identifier
-from iltero_schemas.models.common.sent_documents import SentDocumentError, read_json_within, read_sent_document
+from iltero_schemas.models.common.sent_documents import (
+    DEFAULT_REFUSAL_REASON,
+    ModelProblem,
+    SentDocumentError,
+    SentDocumentReason,
+    first_model_problem,
+    read_json_within,
+    read_sent_document,
+)
 from iltero_schemas.models.image.sent_document_limits import PACKAGE_COUNTS_LIMITS
+from iltero_schemas.redaction.common.policy import RedactionPolicy
+from iltero_schemas.redaction.common.problems import redaction_problems
+
+__all__ = [
+    "GRYPE_PACKAGE_URL_TYPES",
+    "KIND",
+    "LANGUAGE_PACKAGE_TYPES",
+    "MAX_GIVEN_BYTES",
+    "MAX_GIVEN_VALUES",
+    "MAX_PACKAGE_URL_TYPES",
+    "OperatingSystem",
+    "PackageCount",
+    "PackageCounts",
+    "PackageCountsError",
+    "check_counts_cover_report",
+    "package_counts_of",
+    "read_package_counts",
+]
 
 KIND = "PackageCounts"
 # The largest CycloneDX file a reader reads, four times the 22.2 MB Grype wrote for the largest image captured, and the
@@ -89,36 +115,56 @@ GRYPE_PACKAGE_URL_TYPES: Mapping[str, str] = MappingProxyType(
 )
 
 
-class PackageCountsError(ValueError):
+class PackageCountsError(SentDocumentError):
     """A CycloneDX file or a counts document this reader cannot read whole, or counts that do not cover a report; the
-    message names what is wrong, never a value it holds."""
+    message names what is wrong, never a value or a name it holds."""
+
+    def __init__(self, message: str, reason: SentDocumentReason = DEFAULT_REFUSAL_REASON) -> None:
+        super().__init__(message, reason)
+
+
+def _refusal_reason(problem: ModelProblem) -> SentDocumentReason:
+    """Why a counts document the model refuses is refused: a list longer than the model holds is over its limits."""
+    return "over_its_limits" if problem.type == "too_long" else DEFAULT_REFUSAL_REASON
 
 
 class PackageCount(StrictModel):
     """How many components of the CycloneDX file carry a package URL of one type."""
 
     package_url_type: Identifier
+    """The package URL type the counted components carry, such as ``deb`` or ``maven``."""
     count: Annotated[int, Field(ge=1)]
+    """How many components of the file carry a package URL of that type; at least 1."""
 
 
 class OperatingSystem(StrictModel):
-    """The distribution the CycloneDX file's ``operating-system`` component names: the ``ID`` and ``VERSION_ID`` of the
-    image's ``os-release`` file, the version id null when the file names none."""
+    """The distribution the CycloneDX file's ``operating-system`` component names: the values of ``ID`` and
+    ``VERSION_ID`` in the image's ``os-release`` file, the version id null when the file names none."""
 
     id: Identifier
+    """The distribution's ``ID`` from its os-release file, as the CycloneDX file's operating-system component names
+    it."""
     version_id: Identifier | None
+    """The distribution's ``VERSION_ID`` from its os-release file, as the operating-system component names it; null when
+    the component names none."""
 
 
 class PackageCounts(StrictModel):
     """The package counts of one platform image."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format; always ``iltero.com/v1``."""
     kind: Literal["PackageCounts"]
-    # The digest of the manifest the CycloneDX file names as its subject (``metadata.component.version``).
+    """Always ``PackageCounts``, which names this kind of document."""
     subject: Digest
+    """The digest of the manifest Grype read, which the CycloneDX file names as its subject
+    (``metadata.component.version``)."""
     operating_system: OperatingSystem | None
-    # Sorted by type, each once; a type with no package is not listed.
+    """The distribution the CycloneDX file's operating-system component names; null when the file holds no such
+    component."""
     counts: Annotated[list[PackageCount], Field(max_length=MAX_PACKAGE_URL_TYPES)]
+    """How many components carry a package URL of each type; sorted by type, each type once, and a type with no package
+    is not listed."""
 
     @model_validator(mode="after")
     def _sorted(self) -> PackageCounts:
@@ -160,7 +206,7 @@ def package_counts_of(cyclonedx: bytes) -> dict[str, Any]:
     try:
         document: Any = read_json_within(cyclonedx, max_bytes=MAX_GIVEN_BYTES, max_values=MAX_GIVEN_VALUES)
     except SentDocumentError as error:
-        raise PackageCountsError(f"the CycloneDX file cannot be read: {error}") from None
+        raise PackageCountsError(f"the CycloneDX file cannot be read: {error}", error.reason) from None
     if not isinstance(document, dict) or document.get("bomFormat") != _BOM_FORMAT:
         raise PackageCountsError("the file is not a CycloneDX document")
     metadata = document.get("metadata")
@@ -191,25 +237,49 @@ def package_counts_of(cyclonedx: bytes) -> dict[str, Any]:
     try:
         return PackageCounts.model_validate(kept).model_dump(mode="json", by_alias=True)
     except ValidationError as error:
-        where = ".".join(str(part) for part in error.errors(include_input=False)[0]["loc"])
+        problem = first_model_problem(error)
         raise PackageCountsError(
-            f"the CycloneDX file gives no counts document: {where} is not as one holds it"
+            f"the CycloneDX file gives no counts document: {problem.where} is not as one holds it",
+            _refusal_reason(problem),
         ) from None
 
 
-def read_package_counts(data: bytes, *, size_bytes: int, named_digest: str) -> PackageCounts:
+def read_package_counts(data: bytes, *, size_bytes: int, named_digest: str, policy: RedactionPolicy) -> PackageCounts:
     """The counts document in ``data``, sent as the register entry of ``size_bytes`` and ``named_digest``, read within
-    ``PACKAGE_COUNTS_LIMITS``. Raises ``PackageCountsError`` otherwise."""
+    ``PACKAGE_COUNTS_LIMITS``. Raises ``PackageCountsError`` otherwise, and for a document in which the record's
+    redaction ``policy`` would hide a value or a key."""
     try:
         document = read_sent_document(
             data, size_bytes=size_bytes, named_digest=named_digest, limits=PACKAGE_COUNTS_LIMITS
         )
-        return PackageCounts.model_validate(document)
     except SentDocumentError as error:
-        raise PackageCountsError(str(error)) from None
+        raise PackageCountsError(str(error), error.reason) from None
+    if redaction_problems(policy, document, marks=[], anchors=[()], names=()).count:
+        raise PackageCountsError(
+            "the package counts hold a value or a key the record's redaction policy would hide",
+            "holds_a_redacted_value",
+        )
+    if not isinstance(document, dict):
+        raise PackageCountsError("the document is not a counts document: it is not a JSON object")
+    try:
+        return PackageCounts.model_validate(document)
     except ValidationError as error:
-        where = ".".join(str(part) for part in error.errors(include_input=False)[0]["loc"])
-        raise PackageCountsError(f"the document is not a counts document: {where} is not as one holds it") from None
+        problem = first_model_problem(error)
+        if problem.type == "extra_forbidden" and not problem.where:
+            raise PackageCountsError(
+                "the document is not a counts document: it holds a field that a counts document does not have"
+            ) from None
+        if problem.type == "extra_forbidden":
+            raise PackageCountsError(
+                f"the document is not a counts document: {problem.where} holds a field that a counts document does "
+                "not have"
+            ) from None
+        if not problem.where:
+            raise PackageCountsError(f"the document is not a counts document: {problem.message}") from None
+        raise PackageCountsError(
+            f"the document is not a counts document: {problem.where} is not as one holds it",
+            _refusal_reason(problem),
+        ) from None
 
 
 def check_counts_cover_report(counts: PackageCounts, *, manifest_digest: str, package_types: Iterable[str]) -> None:

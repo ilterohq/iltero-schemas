@@ -52,11 +52,14 @@ def _served_problems(record: dict[str, Any], kept: dict[str, bytes]) -> list[tup
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
+        resolution_files={},
     )
     return served_exception_problems(car, files)
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from iltero_schemas.compiler.limits import OBSERVATIONS_MAX_BYTES, REASON_MAX_BYTES
-from iltero_schemas.models.common.event import MAX_TIMEOUT_SECONDS
+from iltero_schemas.models.common.event_reasons import MAX_TIMEOUT_SECONDS
 from iltero_schemas.opa.limits import (
     ANSWER_BUDGET_BYTES,
     EVALUATOR_MEMORY_BYTES,

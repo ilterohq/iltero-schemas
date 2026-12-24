@@ -9,21 +9,29 @@ from typing import Any
 
 from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
 from iltero_schemas.change_types.common.kept_assertion_applicability import kept_assertion_applicability_problems
-from iltero_schemas.change_types.common.kept_file_problems import kept_file_problems
+from iltero_schemas.change_types.common.kept_file_problems import (
+    first_runtime_file_not_given,
+    kept_file_problems,
+    only_runtime_files_not_given,
+)
 from iltero_schemas.change_types.image.build import ImageBuild
+from iltero_schemas.change_types.image.kept_attestation import ATTESTATION_NOT_GIVEN, kept_attestation_problems
 from iltero_schemas.change_types.image.kept_build_metadata import METADATA_NOT_GIVEN, kept_build_metadata_problems
 from iltero_schemas.change_types.image.vulnerability_scan_problems import INDEX_NOT_GIVEN
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
 from iltero_schemas.models.common.kept_assertions import ASSERTION_NOT_GIVEN
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.kept_inputs import kept_input_problems
+from iltero_schemas.models.common.numbered_files import ABSENT, NOT_THE_NAMED_FILE, FileNotGiven
 from iltero_schemas.models.common.served_exception_problems import SERVED_NOT_GIVEN
+from iltero_schemas.models.iac.runtime_evaluation_files import EVALUATIONS_PER_FILE
 from iltero_schemas.models.iac.scanner_result_problems import scanner_evidence_problems
 from iltero_schemas.vectors.kept_assertion_applicability_cases import edited_assertion_case
 from iltero_schemas.vectors.kept_files import kept_files_of, kept_files_of_case, kept_served_bundles
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.vector_signing_keys import vector_signing_keys
 from tests.conftest import VECTORS, documents
+from tests.iac.runtime_records import local_record_of_many_evaluations
 from tests.records import every_kept_copy, valid_case_record
 from tests.server_runs import verify_es256
 
@@ -64,11 +72,14 @@ def _files(case: str | None = None) -> KeptFiles:
         inputs=inputs,
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles=bundles,
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
+        resolution_files={},
     )
 
 
@@ -101,26 +112,28 @@ def test_a_verdict_the_counts_do_not_give_is_listed_even_when_the_model_skipped_
 
 def test_a_cases_kept_inputs_are_exactly_the_inputs_its_evaluations_name() -> None:
     car = CAR.model_validate(valid_case_record("iac", NOTHING_ELSE_OPEN), context={SKIP_INTEGRITY_CHECKS: True})
-    named = {event.provenance.input_digest for event in car.events if event.provenance.scanner_checks is None}
+    named = {event.provenance.input_digest for event in car.events_if_listed if event.provenance.scanner_checks is None}
     assert set(_files(NOTHING_ELSE_OPEN).inputs) == named - {None}
 
 
-def test_an_image_build_gets_every_common_check_and_its_build_metadata_check_but_not_the_plan_digest_check() -> None:
+def test_an_image_build_gets_every_common_check_and_its_file_checks_but_not_the_plan_digest_check() -> None:
     record = json.loads((VECTORS / "records" / "image" / "local_run_build.json").read_text(encoding="utf-8"))
     car, files = CAR.model_validate(record), _files()
     # The files given keep none of the record's evaluation inputs, not its raw index and not its build tool's metadata
-    # file, so the vulnerability scan check lists the index it reads each input's findings against, the common checks
-    # list each input, and the build metadata check lists the file.
+    # file or its attestation, so the vulnerability scan check lists the index it reads each input's findings against,
+    # the common checks list each input, and the build metadata and attestation checks list their files.
     problems = kept_input_problems(car, files.inputs)
     assert problems
     assert isinstance(car.change, ImageBuild)
     metadata = kept_build_metadata_problems(car, car.change, files)
     assert metadata == [("change.image.tag_resolution.read_from_evidence_ref", METADATA_NOT_GIVEN)]
+    attestation = kept_attestation_problems(car, car.change, files)
+    assert attestation == [("change.attestation.evidence_ref", ATTESTATION_NOT_GIVEN)]
     index = [("change.index_evidence_ref", INDEX_NOT_GIVEN)]
     # It keeps no assertion documents either, so each non-built-in event lists its missing document first.
     assertions = kept_assertion_applicability_problems(car, files)
     assert assertions
-    assert kept_file_problems(car, files, KEYS, verify_es256) == assertions + index + problems + metadata
+    assert kept_file_problems(car, files, KEYS, verify_es256) == assertions + index + problems + metadata + attestation
 
 
 def test_a_problem_the_assertion_check_lists_is_among_the_problems_a_reader_lists() -> None:
@@ -137,11 +150,79 @@ def test_a_problem_two_checks_both_find_is_listed_once() -> None:
     record = json.loads((VECTORS / "records" / vector).read_text(encoding="utf-8"))
     files = reader_kept_files(record, kept_files_of(vector))
     car = CAR.model_validate(record)
-    scanned = next(event for event in car.events if event.provenance.scanner_checks is not None)
+    scanned = next(event for event in car.events_if_listed if event.provenance.scanner_checks is not None)
     kept = {key: value for key, value in files.assertions.items() if key != scanned.assertion.digest}
     files = dataclasses.replace(files, assertions=kept)
-    where = (f"events.{car.events.index(scanned)}.assertion", ASSERTION_NOT_GIVEN)
+    where = (f"events.{car.events_if_listed.index(scanned)}.assertion", ASSERTION_NOT_GIVEN)
     # The scanner evaluation check and the assertion check each list the event's missing document.
     assert where in scanner_evidence_problems(car, files)
     assert where in kept_assertion_applicability_problems(car, files)
     assert kept_file_problems(car, files, KEYS, verify_es256).count(where) == 1
+
+
+LOCAL_RUNTIME_CHECK = "iac/local_run_runtime_check"
+
+
+def _local_runtime_check_problems(**changes: Any) -> list[tuple[str, str]]:
+    document = json.loads((VECTORS / "records" / f"{LOCAL_RUNTIME_CHECK}.json").read_text(encoding="utf-8"))
+    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    files = dataclasses.replace(reader_kept_files(document, kept_files_of(LOCAL_RUNTIME_CHECK)), **changes)
+    return kept_file_problems(car, files, KEYS, verify_es256)
+
+
+def test_a_record_whose_files_are_all_given_lists_no_problem_and_no_file_not_given() -> None:
+    problems = _local_runtime_check_problems()
+    assert problems == [] and not only_runtime_files_not_given(problems)
+
+
+def test_an_evaluation_file_that_is_not_given_is_a_problem_of_its_own_type() -> None:
+    problems = _local_runtime_check_problems(evaluation_files={})
+    assert [where for where, _ in problems] == ["change.evaluations.files.0"]
+    assert isinstance(problems[0][1], FileNotGiven) and problems[0][1].digest
+    assert only_runtime_files_not_given(problems)
+
+
+def test_an_evaluation_file_that_differs_from_the_one_the_record_names_is_not_a_file_not_given() -> None:
+    files = reader_kept_files(
+        json.loads((VECTORS / "records" / f"{LOCAL_RUNTIME_CHECK}.json").read_text(encoding="utf-8")),
+        kept_files_of(LOCAL_RUNTIME_CHECK),
+    )
+    changed = {key: value + b" " for key, value in files.evaluation_files.items()}
+    problems = _local_runtime_check_problems(evaluation_files=changed)
+    assert [where for where, _ in problems] == ["change.evaluations.files.0"]
+    assert not only_runtime_files_not_given(problems)
+
+
+def test_a_file_not_given_beside_a_problem_of_another_kind_is_not_only_a_file_not_given() -> None:
+    assert only_runtime_files_not_given(
+        [
+            ("a", FileNotGiven(ABSENT, "d", "runtime/evaluations/001.json")),
+            ("b", FileNotGiven(ABSENT, "e", "runtime/evaluations/002.json")),
+        ]
+    )
+    # The type is the problem's own, not its wording.
+    assert not only_runtime_files_not_given([("a", ABSENT)])
+    assert first_runtime_file_not_given(
+        [("a", ABSENT), ("b", FileNotGiven(ABSENT, "e", "runtime/evaluations/002.json"))]
+    ) == ("b", ABSENT)
+    assert not only_runtime_files_not_given(
+        [
+            ("a", FileNotGiven(ABSENT, "d", "runtime/evaluations/001.json")),
+            ("b", "names an assertion document that is not given"),
+        ]
+    )
+    assert not only_runtime_files_not_given([("a", "names an assertion document that is not given")])
+    assert not only_runtime_files_not_given([])
+
+
+def test_a_file_not_given_beside_a_file_that_changed_is_not_only_a_file_not_given() -> None:
+    car, change, files = local_record_of_many_evaluations(EVALUATIONS_PER_FILE + 1)
+    first, second = (each.digest for each in change.evaluations.files)
+    given = {
+        key: value + b" " if key == second else value for key, value in files.evaluation_files.items() if key != first
+    }
+    problems = kept_file_problems(car, dataclasses.replace(files, evaluation_files=given), KEYS, verify_es256)
+    assert ("change.evaluations.files.0", ABSENT) in problems
+    assert ("change.evaluations.files.1", NOT_THE_NAMED_FILE) in problems
+    assert not only_runtime_files_not_given(problems)
+    assert first_runtime_file_not_given(problems) == ("change.evaluations.files.0", ABSENT)

@@ -3,7 +3,8 @@
 # published. The gate fails when a file that must stay internal is tracked,
 # when tracked text carries a credential shape, a personal path, an account
 # id or a reference to internal material, or when a built distribution would
-# ship any of those.
+# ship any of those. A tracked gzip archive is unpacked first, the archives
+# inside it included, and the text rules are applied to what it holds.
 #
 # The rules written here are generic. The words that would themselves reveal
 # internal material — names of private repositories, directories, documents
@@ -73,7 +74,13 @@ matches_private() {  # $1 = text; true when any valid private pattern matches it
   (( ${#private_args[@]} > 0 )) && grep -qE "${private_args[@]}" <<<"$1" 2>/dev/null
 }
 shown() {  # $1 = path; the path, unless the path itself matches a private pattern
-  if matches_private "$1"; then echo "a file whose path matches a private pattern"; else echo "$1"; fi
+  local name newline=$'\n'
+  name=$(name_of "$1")
+  # Each part of an unpacked piece's name is also tested alone, so a pattern that starts at the start of a path matches.
+  if matches_private "$name" || matches_private "${name//!/$newline}"; then echo "a file whose path matches a private pattern"; else echo "$name"; fi
+}
+name_of() {  # $1 = path; for a piece unpacked from an archive, "archive!file inside it"; else the path
+  if [[ "$1" == "$work/inside/"* ]]; then cat "$1.name"; else echo "$1"; fi
 }
 private_numbers() {  # $1 = text; prints the number of every private pattern that matches it
   local k
@@ -187,7 +194,7 @@ cloud_id_patterns=(
 # identifiers. Only the prefix is removed: the ARN's resource part is still scanned. Every other account id and ARN in
 # those paths, and that account anywhere else, still fails.
 placeholder_account='111122223333'
-placeholder_paths='^src/iltero_schemas/vectors/((records|kept_files|run_statements|reports)/iac/[^/]*runtime_check[^/]*|scanner_reports/iac/prowler/.+|scanner_evidence/iac/[^/]*runtime_check/cases\.json|scanner_verdicts/iac/runtime_cases\.json)$'
+placeholder_paths='^src/iltero_schemas/vectors/((records|kept_files|run_statements|reports)/iac/[^/]*runtime_check[^/]*|scanner_reports/iac/prowler/.+|scanner_evidence/iac/[^/]*runtime_check/cases\.json|scanner_verdicts/iac/runtime_cases\.json|(runtime_evaluation_files|runtime_evaluation_files_invalid|runtime_resolution_files|runtime_resolution_files_invalid|numbered_files)/.+)$'
 without_placeholder() {  # $1 = path; prints the file with the placeholder account and its ARNs' prefixes removed
   perl -pe "s/arn:aws[a-z-]*:[a-z0-9-]+:(?:[a-z]{2}(?:-[a-z]+)+-[0-9]{1,2})?:(?:${placeholder_account})?://g; s/(?<![0-9])${placeholder_account}(?![0-9])//g" "$1"
 }
@@ -229,6 +236,17 @@ scan_private() {  # $1 = list file, $2 = pattern number, $3 = pattern; prints on
     fail "forbidden content in $(shown "$hit_path"): line ${hit%%:*}: matches private pattern $2"
   done < "$work/hits"
 }
+# Each archive is replaced in the list by the pieces unpacked from it. When that fails, the tracked files are searched as
+# they are, and the gate still fails.
+mkdir "$work/inside"
+if ! python3 -I scripts/public_surface_archives.py "$work/tracked" "$work/inside" "$work/searched" "$work/refused"; then
+  fail "the tracked archives could not be unpacked"
+  cp "$work/tracked" "$work/searched"
+  : > "$work/refused"
+fi
+while IFS= read -r -d '' path; do
+  fail "tracked archive cannot be checked whole (too large, nested too deeply, damaged or with hidden gzip data): $(shown "$path")"
+done < "$work/refused"
 exec 3>"$work/all" 4>"$work/cloud" 5>"$work/private" 6>"$work/placeholder"
 while IFS= read -r -d '' path; do
   # A symbolic link is never followed: only the text of its target is checked.
@@ -253,9 +271,15 @@ while IFS= read -r -d '' path; do
   fi
   case "$path" in *.png|*.jpg|*.gif|*.ico|*.woff*) continue ;; esac
   printf '%s\0' "$path" >&3
-  if [[ "$path" =~ $placeholder_paths ]]; then printf '%s\0' "$path" >&6; else printf '%s\0' "$path" >&4; fi
+  # A piece of an archive is judged by the archive's own tracked path: a name inside it never grants the exception.
+  named="$path"
+  if [[ "$path" == "$work/inside/"* ]]; then
+    named=$(name_of "$path")
+    named="${named%%!*}"
+  fi
+  if [[ "$named" =~ $placeholder_paths ]]; then printf '%s\0' "$path" >&6; else printf '%s\0' "$path" >&4; fi
   if ! [[ "$path" =~ $private_exempt ]]; then printf '%s\0' "$path" >&5; fi
-done < "$work/tracked"
+done < "$work/searched"
 exec 3>&- 4>&- 5>&- 6>&-
 for pattern in "${generic_patterns[@]}"; do scan_generic "$work/all" "$pattern" yes; done
 for pattern in "${cloud_id_patterns[@]}"; do scan_generic "$work/cloud" "$pattern" no; done

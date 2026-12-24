@@ -12,7 +12,7 @@ from iltero_schemas.compiler.limits import (
     REASON_MAX_BYTES,
     SUBJECT_FIELD_MAX_CHARS,
 )
-from iltero_schemas.models.common.event import POLICY_STATUSES, STATUS_REASONS
+from iltero_schemas.models.common.event_reasons import POLICY_STATUSES, STATUS_REASONS
 from iltero_schemas.opa.output import (
     EvaluatorFailure,
     FailureReason,

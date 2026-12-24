@@ -39,7 +39,7 @@
     "problems": [
       [
         "spec.assertion_mappings",
-        "leaves out the shipped entry for ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET"
+        "leaves out the shipped entry for ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP"
       ]
     ]
   },
@@ -57,7 +57,7 @@
     "problems": [
       [
         "spec.assertion_mappings",
-        "leaves out the shipped entry for ILT.IAC.RESOURCE.AWS.EC2.NO_SSH_OR_RDP_OPEN_TO_THE_INTERNET"
+        "leaves out the shipped entry for ILT.IAC.RESOURCE.AWS.EC2.NO_OPEN_SSH_OR_RDP"
       ],
       [
         "spec.assertion_mappings.3",

@@ -34,6 +34,11 @@ def test_a_signature_is_86_base64url_characters(signature: str) -> None:
         ScannerCheckMappingDescriptor.model_validate({**SERVED, "signature": signature})
 
 
+def test_a_signature_ending_in_a_newline_is_refused() -> None:
+    with pytest.raises(ValidationError, match="signature"):
+        ScannerCheckMappingDescriptor.model_validate({**SERVED, "signature": SERVED["signature"][:-1] + "\n"})
+
+
 def test_a_mapping_larger_than_a_served_mapping_may_be_is_refused() -> None:
     oversized = {**SERVED["mapping"], "padding": "x" * MAX_SERVED_SCANNER_CHECK_MAPPING_BYTES}
     with pytest.raises(ValidationError, match="bytes of canonical JSON"):

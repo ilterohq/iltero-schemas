@@ -63,6 +63,10 @@
     "path": "metadata",
     "message": "reserves for a device"
   },
+  "reserved_device_name_in_a_later_segment": {
+    "path": "metadata",
+    "message": "reserves for a device"
+  },
   "observed_without_description": {
     "path": "document",
     "message": "has a metadata.description saying exactly what it checks"
@@ -114,5 +118,61 @@
   "observed_at_pre_deploy": {
     "path": "spec.evidence",
     "message": "evidence.stages may name only plan, runtime: Iltero reads scanner results at no other stage"
+  },
+  "address_range_limit_one_only": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "exactly two"
+  },
+  "address_range_limit_three": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "exactly two"
+  },
+  "address_range_limits_in_the_wrong_order": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "IPv4 limit comes first"
+  },
+  "address_range_limit_with_an_address": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "only the number after the slash counts"
+  },
+  "address_range_limit_written_zero_zero": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "only the number after the slash counts"
+  },
+  "address_range_limit_ipv4_over_32": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "from 0 to 32"
+  },
+  "address_range_limit_ipv6_over_64": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "from 0 to 64"
+  },
+  "address_range_limit_with_a_leading_zero": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "only the number after the slash counts"
+  },
+  "address_range_limit_a_number": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "each limit is a text"
+  },
+  "address_range_limit_null_in_the_list": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "each limit is a text"
+  },
+  "address_range_limits_one_text": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "the limits are a list"
+  },
+  "address_range_limits_a_number": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "the limits are a list"
+  },
+  "address_range_limits_null": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "the limits are a list"
+  },
+  "address_range_limits_a_reference": {
+    "path": "spec.assert.includes_address_range_at_least_as_wide_as",
+    "message": "not a reference"
   }
 }

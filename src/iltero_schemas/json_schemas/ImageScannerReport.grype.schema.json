@@ -1,0 +1,474 @@
+{
+  "$defs": {
+    "GrypeAlert": {
+      "additionalProperties": false,
+      "description": "One kind of alert Grype gave, with the distribution it names; a report lists each once, without its packages.",
+      "properties": {
+        "name": {
+          "description": "The name of the distribution the alert is about.",
+          "maxLength": 256,
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "const": "distro-eol",
+          "description": "The kind of alert: always `distro-eol`, a warning that the distribution is past its end of life; a report with another kind is refused.",
+          "title": "Type",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the distribution the alert is about.",
+          "maxLength": 256,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "name",
+        "version"
+      ],
+      "title": "GrypeAlert",
+      "type": "object"
+    },
+    "GrypeDatabase": {
+      "additionalProperties": false,
+      "description": "The vulnerability database Grype matched against: its schema version and build time as its status names them, where Grype says it was loaded from (`manual import` for a database Grype imported from an archive), and the providers whose data it holds, sorted by name. The database's age is its build time's; each provider's captured time says how old that provider's data was when it was built. Grype reads only a valid database, so a kept report names only one.",
+      "properties": {
+        "built": {
+          "description": "When the database was built, in UTC.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Built",
+          "type": "string"
+        },
+        "loaded_from": {
+          "description": "Where Grype says the database was loaded from, such as `manual import` for one imported from an archive.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Loaded From",
+          "type": "string"
+        },
+        "providers": {
+          "description": "The providers whose data the database holds, sorted by name, each once.",
+          "items": {
+            "$ref": "#/$defs/GrypeProvider"
+          },
+          "maxItems": 256,
+          "title": "Providers",
+          "type": "array"
+        },
+        "schema_version": {
+          "description": "The schema version of the vulnerability database, as Grype's status names it.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "valid": {
+          "const": true,
+          "description": "Always true: Grype found the database valid, and a report that names a database Grype did not find valid is refused.",
+          "title": "Valid",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "schema_version",
+        "built",
+        "valid",
+        "loaded_from",
+        "providers"
+      ],
+      "title": "GrypeDatabase",
+      "type": "object"
+    },
+    "GrypeDistribution": {
+      "additionalProperties": false,
+      "description": "The distribution Grype detected: its name and version, empty when it detected none, and the distributions it says this one is like (its report's `idLike` list), null when Grype gave no such list.",
+      "properties": {
+        "id_like": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 256,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 32,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The names of the distributions Grype says this one is like, from its report's `idLike` list, sorted, each once; null when Grype gave no such list.",
+          "title": "Id Like"
+        },
+        "name": {
+          "description": "The name of the distribution Grype detected; empty when it detected none.",
+          "maxLength": 256,
+          "title": "Name",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the distribution Grype detected; empty when it detected none.",
+          "maxLength": 256,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "id_like"
+      ],
+      "title": "GrypeDistribution",
+      "type": "object"
+    },
+    "GrypeProvider": {
+      "additionalProperties": false,
+      "description": "One provider whose data the database holds, and when the database's build captured that data, in UTC.",
+      "properties": {
+        "captured": {
+          "description": "When the database's build captured this provider's data, in UTC.",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+          "title": "Captured",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name of the provider whose vulnerability data the database holds.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "captured"
+      ],
+      "title": "GrypeProvider",
+      "type": "object"
+    },
+    "GrypeSuppressedFinding": {
+      "additionalProperties": false,
+      "description": "A finding an ignore rule hid, with the rules Grype says it matched, as Grype wrote them.",
+      "properties": {
+        "applied_ignore_rules": {
+          "description": "The ignore rules Grype says matched the finding, as Grype wrote them; at least one.",
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Applied Ignore Rules",
+          "type": "array"
+        },
+        "finding": {
+          "$ref": "#/$defs/KeptFinding",
+          "description": "The finding that an ignore rule hid."
+        }
+      },
+      "required": [
+        "finding",
+        "applied_ignore_rules"
+      ],
+      "title": "GrypeSuppressedFinding",
+      "type": "object"
+    },
+    "ImagePlatform": {
+      "additionalProperties": false,
+      "description": "The platform an image's configuration names: its operating system and processor architecture, and the architecture's variant when it names one (`linux`, `arm64`, `v8`).",
+      "properties": {
+        "architecture": {
+          "description": "The processor architecture the image's configuration names, such as `arm64`.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Architecture",
+          "type": "string"
+        },
+        "os": {
+          "description": "The operating system the image's configuration names, such as `linux`.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Os",
+          "type": "string"
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The architecture's variant, such as `v8`; null when the configuration names none.",
+          "title": "Variant"
+        }
+      },
+      "required": [
+        "os",
+        "architecture",
+        "variant"
+      ],
+      "title": "ImagePlatform",
+      "type": "object"
+    },
+    "KeptFinding": {
+      "additionalProperties": false,
+      "description": "One vulnerability a scanner found in one package, as a kept report holds it.",
+      "properties": {
+        "fixed_versions": {
+          "description": "The versions the scanner says fix the vulnerability; sorted, each once, and empty when it names none.",
+          "items": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Fixed Versions",
+          "type": "array"
+        },
+        "installed_version": {
+          "description": "The version of the package that is installed in the image; empty when the scanner wrote none.",
+          "maxLength": 256,
+          "title": "Installed Version",
+          "type": "string"
+        },
+        "locations": {
+          "description": "Where in the image the scanner found the package, sorted, each once: Grype's location paths; for Trivy, the package's path, or the result's target for a language's package with no path of its own. Empty when the scanner names no place of its own, as for a package of the operating system in a Trivy report.",
+          "items": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 256,
+          "title": "Locations",
+          "type": "array"
+        },
+        "package_name": {
+          "description": "The name of the package the vulnerability was found in.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Package Name",
+          "type": "string"
+        },
+        "package_type": {
+          "description": "The scanner's word for the kind of package: Trivy's result type, such as `alpine` or `jar`, or Grype's package type, such as `apk` or `java-archive`.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Package Type",
+          "type": "string"
+        },
+        "package_url": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "minLength": 1,
+              "pattern": "^pkg:[\\s\\S]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The package URL of the package without its qualifiers, which can name an internal registry, its subpath kept; starts with `pkg:`; null when the scanner wrote none.",
+          "title": "Package Url"
+        },
+        "related_ids": {
+          "description": "The other ids the scanner gives the same vulnerability (Grype's related vulnerabilities, Trivy's vendor ids); sorted, each once, and empty when it names none.",
+          "items": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Related Ids",
+          "type": "array"
+        },
+        "severity_source": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Where the scanner says the severity came from (Grype's vulnerability namespace, Trivy's severity source); null when it names no source.",
+          "title": "Severity Source"
+        },
+        "tool_severity": {
+          "description": "The severity as the scanner wrote it; empty when the scanner wrote none.",
+          "maxLength": 256,
+          "title": "Tool Severity",
+          "type": "string"
+        },
+        "tool_status": {
+          "description": "The scanner's own word for whether a fix exists; empty when the scanner wrote none.",
+          "maxLength": 256,
+          "title": "Tool Status",
+          "type": "string"
+        },
+        "vulnerability_id": {
+          "description": "The scanner's own id for the vulnerability.",
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Vulnerability Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vulnerability_id",
+        "related_ids",
+        "package_type",
+        "package_name",
+        "package_url",
+        "installed_version",
+        "fixed_versions",
+        "tool_status",
+        "tool_severity",
+        "severity_source",
+        "locations"
+      ],
+      "title": "KeptFinding",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the ImageScannerReport document.\n\nA Grype report of one platform image, as a stage keeps it.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "alerts": {
+      "description": "The distinct alerts Grype gave, without the packages they were about; each once, in the order of their canonical JSON.",
+      "items": {
+        "$ref": "#/$defs/GrypeAlert"
+      },
+      "maxItems": 64,
+      "title": "Alerts",
+      "type": "array"
+    },
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "The version of the document format; always `iltero.com/v1`.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "configuration": {
+      "additionalProperties": true,
+      "description": "The values of the settings Grype ran with that can change what it matches, reports, hides or reads, such as `only-fixed`, `ignore`, `vex-documents` and `from`, in Grype's spelling, as the report's configuration gives them. Settings that change none of these, such as how Grype prints or where it keeps its database, are not kept.",
+      "title": "Configuration",
+      "type": "object"
+    },
+    "configuration_digest": {
+      "description": "The digest of the image configuration that the manifest names.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Configuration Digest",
+      "type": "string"
+    },
+    "database": {
+      "$ref": "#/$defs/GrypeDatabase",
+      "description": "The vulnerability database Grype matched against."
+    },
+    "distribution": {
+      "$ref": "#/$defs/GrypeDistribution",
+      "description": "The distribution Grype detected in the image."
+    },
+    "findings": {
+      "description": "The vulnerabilities Grype found, each in one package, in the order of their canonical JSON.",
+      "items": {
+        "$ref": "#/$defs/KeptFinding"
+      },
+      "maxItems": 15000,
+      "title": "Findings",
+      "type": "array"
+    },
+    "kind": {
+      "const": "ImageScannerReport",
+      "description": "Always `ImageScannerReport`, which names this kind of document.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "manifest": {
+      "description": "The image manifest Grype read, as Grype embedded it (base64 of its bytes).",
+      "maxLength": 87384,
+      "minLength": 1,
+      "title": "Manifest",
+      "type": "string"
+    },
+    "manifest_digest": {
+      "description": "The digest of the image manifest Grype read.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Manifest Digest",
+      "type": "string"
+    },
+    "platform": {
+      "$ref": "#/$defs/ImagePlatform",
+      "description": "The platform the image's configuration names."
+    },
+    "report_time": {
+      "description": "When Grype says it wrote the report, in UTC.",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,9})?Z$",
+      "title": "Report Time",
+      "type": "string"
+    },
+    "suppressed_findings": {
+      "description": "The findings an ignore rule hid, each with the rules that hid it, in the order of their canonical JSON.",
+      "items": {
+        "$ref": "#/$defs/GrypeSuppressedFinding"
+      },
+      "maxItems": 15000,
+      "title": "Suppressed Findings",
+      "type": "array"
+    },
+    "tool": {
+      "const": "grype",
+      "description": "Always `grype`, the scanner that wrote the report.",
+      "title": "Tool",
+      "type": "string"
+    },
+    "tool_version": {
+      "description": "The version of Grype that wrote the report.",
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Tool Version",
+      "type": "string"
+    },
+    "unknown_configuration_keys": {
+      "description": "The names of the settings in the report's configuration that the contract package does not know; sorted, each once.",
+      "items": {
+        "maxLength": 256,
+        "minLength": 1,
+        "type": "string"
+      },
+      "maxItems": 256,
+      "title": "Unknown Configuration Keys",
+      "type": "array"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "tool",
+    "tool_version",
+    "report_time",
+    "manifest",
+    "manifest_digest",
+    "configuration_digest",
+    "platform",
+    "distribution",
+    "alerts",
+    "database",
+    "configuration",
+    "unknown_configuration_keys",
+    "findings",
+    "suppressed_findings"
+  ],
+  "title": "GrypeReport",
+  "type": "object"
+}

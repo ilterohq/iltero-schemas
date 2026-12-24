@@ -6,6 +6,7 @@ from __future__ import annotations
 import copy
 import dataclasses
 import json
+import re
 import typing
 from collections.abc import Mapping
 from pathlib import PurePosixPath
@@ -32,6 +33,7 @@ from tests.common.test_kept_files_vectors import (
 )
 from tests.conftest import VECTORS
 from tests.kept_bundle_cases import case_inputs
+from tests.register_order import list_register_in_order
 from tests.server_runs import verify_es256
 
 # Where a record package keeps each file: its assertion files under their own names, every other file by its digest.
@@ -121,8 +123,10 @@ def packaged(document: dict[str, Any], by_path: Mapping[str, bytes]) -> tuple[di
     record = copy.deepcopy(document)
     for ref in record["evidence_refs"]:
         ref["path"] = moved[ref["path"]]
+    list_register_in_order(record)
     for stage in record["stages"].values():
-        stage["events"]["path"] = moved[stage["events"]["path"]]
+        if stage["events"] is not None:
+            stage["events"]["path"] = moved[stage["events"]["path"]]
         stage["assertions"]["index"] = moved[stage["assertions"]["index"]]
         scanners = stage.get("scanners")
         if scanners:
@@ -195,8 +199,17 @@ def test_a_packaged_valid_case_with_kept_files_of_its_own_passes_every_check_a_r
     "case", KEPT_BUNDLE_CASES, ids=[f"{case['vector'].split('/')[0]}:{case['name']}" for case in KEPT_BUNDLE_CASES]
 )
 def test_a_packaged_kept_bundle_case_lists_the_problems_its_record_lists(case: dict[str, Any]) -> None:
-    """A damaged package fails as the damaged record does: the problems name the same entries and events, which a
-    package keeps in their order."""
+    """A damaged package fails as the damaged record does: the problems name the same entries and events. A package
+    lists its entries in order of its own paths, so each entry is named by its place there."""
     record, bundles, keys = case_inputs(case)
     package, _ = packaged(record, kept_files_of(case["vector"]))
-    assert problems_over(package, bundles, keys) == case["problems"]
+    place = {ref["ref_id"]: index for index, ref in enumerate(package["evidence_refs"])}
+
+    def moved(where: str) -> str:
+        found = re.fullmatch(r"evidence_refs\.(\d+)(.*)", where)
+        if found is None:
+            return where
+        return f"evidence_refs.{place[record['evidence_refs'][int(found.group(1))]['ref_id']]}{found.group(2)}"
+
+    expected = [[moved(where), message] for where, message in case["problems"]]
+    assert problems_over(package, bundles, keys) == expected

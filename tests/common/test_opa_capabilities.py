@@ -10,6 +10,7 @@ from iltero_schemas.canonical import digest
 from iltero_schemas.opa import CAPABILITIES, CAPABILITIES_DIGEST
 from tests.conftest import ROOT
 
+SHIPPED = ROOT / "src" / "iltero_schemas"
 DOCUMENT = json.loads(CAPABILITIES)
 NAMES = [b["name"] for b in DOCUMENT["builtins"]]
 # Families that reach the network, the clock, randomness, the host or a
@@ -38,6 +39,9 @@ FORBIDDEN_PREFIXES = (
     "graph.",
     "cast_",
 )
+# The only two names of the ``net.`` family a policy may call: each is a pure function of two short texts that
+# reaches no network, clock or host, and gives the same answer everywhere.
+ALLOWED_NET_NAMES = {"net.cidr_contains", "net.cidr_is_valid"}
 FORBIDDEN_NAMES = {
     "trace",
     "print",
@@ -55,7 +59,22 @@ FORBIDDEN_NAMES = {
 
 
 def test_the_allowlist_names_no_forbidden_builtin() -> None:
-    assert not [n for n in NAMES if n.startswith(FORBIDDEN_PREFIXES) or n in FORBIDDEN_NAMES]
+    assert not [
+        n for n in NAMES if (n.startswith(FORBIDDEN_PREFIXES) and n not in ALLOWED_NET_NAMES) or n in FORBIDDEN_NAMES
+    ]
+
+
+def test_the_allowlist_names_two_network_address_builtins_and_refuses_the_others() -> None:
+    assert {n for n in NAMES if n.startswith("net.")} == ALLOWED_NET_NAMES
+    refused = (SHIPPED / "vectors" / "opa" / "not_allowed.txt").read_text(encoding="utf-8").split()
+    assert {
+        "net.lookup_ip_addr",
+        "net.cidr_expand",
+        "net.cidr_merge",
+        "net.cidr_contains_matches",
+        "net.cidr_intersects",
+        "net.cidr_overlap",
+    } <= set(refused)
 
 
 def test_the_allowlist_is_sorted_unique_and_declares_each_builtin() -> None:

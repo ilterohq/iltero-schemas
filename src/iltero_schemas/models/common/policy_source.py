@@ -32,6 +32,7 @@ from iltero_schemas.models.common.assertion import (
     VERSION_PATTERN,
     ProcessTarget,
     ResourceTarget,
+    Stage,
     Target,
     check_target,
 )
@@ -39,6 +40,18 @@ from iltero_schemas.models.common.assertion_id import change_type_of_id, check_a
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StageValue, StrictModel
 from iltero_schemas.models.common.fields import ProjectDocumentMetadata
+
+__all__ = [
+    "FILE_MAX_LENGTH",
+    "FILE_PATTERN",
+    "KIND",
+    "MAX_POLICIES",
+    "PolicyAssertion",
+    "PolicyEntry",
+    "PolicyFile",
+    "PolicySource",
+    "PolicySourceSpec",
+]
 
 KIND = "PolicySource"
 # A file name inside the source directory: a plain name, no directory part, no escape.
@@ -63,21 +76,26 @@ class PolicyAssertion(StrictModel):
     """Which assertion the policy decides, and which version of it this code is."""
 
     id: Annotated[str, Field(pattern=ID_PATTERN, max_length=ID_MAX_LENGTH)]
+    """The id of the assertion the hand-written policy decides."""
     version: Annotated[str, Field(pattern=VERSION_PATTERN, max_length=VERSION_MAX_LENGTH)]
+    """The version of the assertion the hand-written policy's code is."""
 
 
 class PolicyEntry(StrictModel):
     """One policy: what it claims, what it decides, when, about what, and which files it is written in."""
 
-    # What this policy claims, in words, the way an assertion's title does.
     title: Annotated[str, Field(max_length=TITLE_MAX_LENGTH), AfterValidator(_plain_title)]
+    """What the policy claims, in words, the way an assertion's title does."""
     assertion: PolicyAssertion
+    """The assertion the policy decides, by id and version; the id is the project's own, never in Iltero's
+    namespace."""
     stage: StageValue
+    """The stage of the run at which the policy is evaluated, such as ``plan``; never ``runtime``."""
     target: Target
-    # The one file this policy is written in. A policy's code is scoped to the
-    # assertion it decides and cannot be used by another, so splitting it across
-    # files would buy nothing but a second way to write the same thing.
+    """What the policy is about: the kind of subject it checks, such as a resource or a change."""
     file: PolicyFile
+    """The name of the one ``.rego`` file in the source directory the policy is written in, with no directory
+    part."""
 
     @model_validator(mode="after")
     def _the_combination_is_one_that_exists(self) -> PolicyEntry:
@@ -86,6 +104,10 @@ class PolicyEntry(StrictModel):
             raise ValueError("a hand-written policy names no resources: no compiler writes its scope guard")
         # A hand-written policy is a project's own: its assertion is never one of Iltero's.
         check_project_id(self.assertion.id)
+        if self.stage is Stage.RUNTIME:
+            raise ValueError(
+                "a hand-written policy is never for the runtime stage: a runtime check runs no policy engine"
+            )
         change_type = change_type_of_id(self.assertion.id)
         provider = self.target.resources[0].provider if isinstance(self.target, ResourceTarget) else None
         check_assertion_id(self.assertion.id, change_type, self.target.kind, provider)
@@ -97,6 +119,8 @@ class PolicySourceSpec(StrictModel):
     """The policies of the directory, each assertion decided once per stage and each file written once."""
 
     policies: Annotated[list[PolicyEntry], Field(min_length=1, max_length=MAX_POLICIES)]
+    """The policies of the source directory, at least one; each assertion is decided once per stage and each file is
+    used once."""
 
     @model_validator(mode="after")
     def _each_assertion_is_decided_once(self) -> PolicySourceSpec:
@@ -113,6 +137,10 @@ class PolicySource(StrictModel):
     """A directory of hand-written policy, read as a whole so its rules hold before any of it is loaded."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """Always ``iltero.com/v1``, the version of the document format; written under the key ``apiVersion``."""
     kind: Literal["PolicySource"]
+    """Always ``PolicySource``, which tells this document apart from the other kinds."""
     metadata: ProjectDocumentMetadata
+    """The name the project gives the policy source."""
     spec: PolicySourceSpec
+    """The policies the source directory holds."""

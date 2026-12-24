@@ -7,7 +7,7 @@ import pytest
 
 from iltero_schemas.audit_package import AuditPackageError
 from iltero_schemas.audit_package.ustar import is_zero_block, parse_header
-from iltero_schemas.vectors.audit_package_archive_writer import BLOCK, GNU_MAGIC, header
+from iltero_schemas.vectors.audit_package_archive_writer import BLOCK, GNU_MAGIC, header, member
 
 
 def _refusal(block: bytes) -> AuditPackageError:
@@ -86,3 +86,8 @@ def test_a_type_other_than_a_plain_file_is_refused_after_its_magic_is_checked() 
 def test_only_a_block_of_zeros_is_a_zero_block() -> None:
     assert is_zero_block(bytes(BLOCK))
     assert not is_zero_block(header("x", 0))
+
+
+def test_a_path_that_fits_no_split_into_a_prefix_and_a_name_is_a_runtime_error() -> None:
+    with pytest.raises(RuntimeError, match="has no split into a prefix and a name"):
+        member("a" * 120 + "/" + "b" * 120, b"")

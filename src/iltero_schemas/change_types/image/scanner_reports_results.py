@@ -24,8 +24,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from iltero_schemas.change_types.image.cited_scan_problems import cited_scan_problems
-from iltero_schemas.change_types.image.vulnerability_scan_problems import image_scan_problems
 from iltero_schemas.models.common.fields import OPENED_BY_THE_SERVER
 from iltero_schemas.models.common.scanners import PIPELINE
 from iltero_schemas.models.common.verification_states import first_problem_detail
@@ -37,9 +35,17 @@ if TYPE_CHECKING:
     from iltero_schemas.change_types.image.deploy import ImageDeploy
     from iltero_schemas.change_types.image.scan_body import ScannedImage
     from iltero_schemas.models.common.car import CAR
-    from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.common.scanners import ScannerRequirement
     from iltero_schemas.models.common.verification_states import VerificationState
+
+__all__ = [
+    "DATABASES_STATED_TOO",
+    "KEPT_FILES_DO_NOT_GIVE_THE_FINDINGS",
+    "NO_SCANNER_REPORT",
+    "REQUIREMENT_NOT_MET",
+    "build_scanner_reports_results",
+    "deploy_scanner_reports_results",
+]
 
 KEPT_FILES_DO_NOT_GIVE_THE_FINDINGS: tuple[VerificationState, str] = ("failed", "kept_files_do_not_give_the_verdicts")
 REQUIREMENT_NOT_MET: tuple[VerificationState, str] = (
@@ -59,24 +65,24 @@ def _findings_detail(problems: list[tuple[str, str]]) -> str:
 
 
 def _unmet_requirement(requirements: Sequence[ScannerRequirement], read: dict[str, set[str]]) -> str | None:
-    """The detail of the first platform image, of ``read``, the scanners that read each, by digest, that a group of
-    ``requirements`` has no member that read; None when every group read every platform image."""
+    """The detail of the first platform image, of ``read``, the scanners that read each, by digest, that some group of
+    ``requirements`` has no member that read, naming every group that has none; None when every group read every
+    platform image."""
     for platform_digest, scanners in read.items():
-        for requirement in requirements:
-            if not set(requirement.any_of) & scanners:
-                group = ", ".join(requirement.any_of)
-                return f"no scanner of the required group of {group} read the platform image {platform_digest}"
+        unmet = [", ".join(group.any_of) for group in requirements if not set(group.any_of) & scanners]
+        if unmet:
+            groups = " and of the required group of ".join(unmet)
+            return f"no scanner of the required group of {groups} read the platform image {platform_digest}"
     return None
 
 
 def build_scanner_reports_results(
-    car: CAR, scanned: ScannedImage, files: KeptFiles
+    car: CAR, scanned: ScannedImage, problems: list[tuple[str, str]]
 ) -> dict[tuple[VerificationState, str], str | None]:
     """Every ``scanner_reports`` result that holds for ``car``, an image build or an external image scan whose body is
-    ``scanned``, and the
-    ``files`` its plan stage kept, with its detail (see the module docstring)."""
+    ``scanned``, given the ``problems`` its plan stage's kept files show
+    (``vulnerability_scan_problems.image_scan_problems``), with its detail (see the module docstring)."""
     holding: dict[tuple[VerificationState, str], str | None] = {}
-    problems = image_scan_problems(car, scanned, files)
     if problems:
         holding[KEPT_FILES_DO_NOT_GIVE_THE_FINDINGS] = _findings_detail(problems)
     scans = scanned.vulnerability_scans
@@ -123,12 +129,12 @@ def _read_by(platform_images: Sequence[PlatformImageScans] | None, deploy: Image
 
 
 def deploy_scanner_reports_results(
-    car: CAR, deploy: ImageDeploy, files: KeptFiles
+    car: CAR, deploy: ImageDeploy, problems: list[tuple[str, str]]
 ) -> dict[tuple[VerificationState, str], str | None]:
-    """Every ``scanner_reports`` result that holds for ``car``, an image deploy whose body is ``deploy``, and the
-    ``files`` its pre-deploy stage kept, with its detail (see the module docstring)."""
+    """Every ``scanner_reports`` result that holds for ``car``, an image deploy whose body is ``deploy``, given the
+    ``problems`` its pre-deploy stage's kept files show (``cited_scan_problems.cited_scan_problems``), with its detail
+    (see the module docstring)."""
     holding: dict[tuple[VerificationState, str], str | None] = {}
-    problems = cited_scan_problems(car, deploy, files)
     if problems:
         holding[KEPT_FILES_DO_NOT_GIVE_THE_FINDINGS] = _findings_detail(problems)
     if car.run.opened_by != OPENED_BY_THE_SERVER:

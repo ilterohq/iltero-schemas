@@ -1,0 +1,1284 @@
+[
+  {
+    "name": "tracked_build_plan_stage_rebuilt",
+    "vector": "image/tracked_run_build.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "input_digests_match_the_record": true,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "artifact.build_commit",
+        "artifact.digest",
+        "artifact.repository",
+        "evaluation.timestamp",
+        "source.pull_request",
+        "source.ref",
+        "subject",
+        "tests",
+        "vulnerability_findings"
+      ],
+      "input_digests": {
+        "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT@1.0.0": "sha256:f2755cc510813d6d38ae93ffec4e06f2fa1263f5e9bc28aaa8abda45be310de2",
+        "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN@1.0.0": "sha256:d34442f438d8469ad6ab7c4de34d0eae9a1f436e3d5d926e73591ff2c6f1261f"
+      }
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "this_function"
+  },
+  {
+    "name": "tracked_build_scanned_by_both_scanners_plan_stage_rebuilt",
+    "vector": "image/tracked_run_build_scanned_by_both_scanners.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "input_digests_match_the_record": true,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "artifact.build_commit",
+        "artifact.digest",
+        "artifact.repository",
+        "evaluation.timestamp",
+        "source.pull_request",
+        "source.ref",
+        "subject",
+        "tests",
+        "vulnerability_findings"
+      ],
+      "input_digests": {
+        "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT@1.0.0": "sha256:db79f7b28c90cce9277def2bbfa176d4d111a712edb223a466940fb0ab1da2b8",
+        "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN@1.0.0": "sha256:26ce8da65852d734a1525ef110cba7ac179e80eaf0ac84b540b0ed8ee8cc1ddb"
+      }
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "this_function",
+    "note": "A scan names the image digest it scanned, so this sample cannot be the plain tracked build with only its scans changed: it is a build sent without an attestation, on the scanned image index."
+  },
+  {
+    "name": "tracked_build_with_two_test_reports_plan_stage_rebuilt",
+    "vector": "image/tracked_run_build_with_two_test_reports.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "input_digests_match_the_record": true,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "artifact.build_commit",
+        "artifact.digest",
+        "artifact.repository",
+        "evaluation.timestamp",
+        "source.pull_request",
+        "source.ref",
+        "subject",
+        "tests",
+        "vulnerability_findings"
+      ],
+      "input_digests": {
+        "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT@1.0.0": "sha256:64275f3aa7ccd84aede017569f8bebf8472e304fb57259936d72593e6ce642aa",
+        "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN@1.0.0": "sha256:efc574ab814b90bde21964c79ead404a597bba17999a4500b175c3b3a3d070b2"
+      }
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "this_function",
+    "note": "The Iltero CLI did not write this sample, so its inputs were worked out by the function under test."
+  },
+  {
+    "name": "tracked_build_with_other_test_counts_plan_stage_rebuilt",
+    "vector": "image/tracked_run_build_with_other_test_counts.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "input_digests_match_the_record": true,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "artifact.build_commit",
+        "artifact.digest",
+        "artifact.repository",
+        "evaluation.timestamp",
+        "source.pull_request",
+        "source.ref",
+        "subject",
+        "tests",
+        "vulnerability_findings"
+      ],
+      "input_digests": {
+        "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT@1.0.0": "sha256:61ba36a89cf59bfc8757609e51b4d658d738266c81912b2f95e04081331aba1a",
+        "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN@1.0.0": "sha256:3e64f847bb2fb529cc1dfa9e831d60ae2c64600370c6a0d77575739a654ce19f"
+      }
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "this_function",
+    "note": "The Iltero CLI did not write this sample, so its inputs were worked out by the function under test."
+  },
+  {
+    "name": "local_build_plan_stage_rebuilt",
+    "vector": "image/local_run_build_scanned.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "input_digests_match_the_record": true,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "artifact.build_commit",
+        "artifact.digest",
+        "artifact.repository",
+        "evaluation.timestamp",
+        "source.pull_request",
+        "source.ref",
+        "subject",
+        "tests",
+        "vulnerability_findings"
+      ],
+      "input_digests": {
+        "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT@1.0.0": "sha256:47e5d7597df3dbc8404086ec8baafb3ef47c28388be2dad2d5bdd6e019851ffb",
+        "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN@1.0.0": "sha256:3b5734864a887800ca1d4b17a3b138f04b52702d0c30044349d93fefd2e0fe28",
+        "ILT.IMAGE.ARTIFACT.VULNERABILITIES.ALL_PLATFORMS_SCANNED_AT_BUILD@1.0.0": "sha256:2652cd49f2cd2ba121b60cd44648cf9e1476ef103bb380d43d8e682a12b0f1f8",
+        "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD@1.0.0": "sha256:0a99e118c6b2b544f2e029cd384a67eaaadb8c0c05b60b38714ca19a635ffaae"
+      }
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "not_checked",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "tracked_deploy_pre_deploy_stage_rebuilt",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "input_digests_match_the_record": true,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "change.image",
+        "evaluation.timestamp",
+        "source.pull_request",
+        "source.ref",
+        "subject",
+        "vulnerability_findings"
+      ],
+      "input_digests": {
+        "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0": "sha256:9f1110415e0d5b02fb19028629691c67d90af9bbde85f9285a0238684c12d108",
+        "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE@1.0.0": "sha256:028a449b64c24f3d0919f00102cabde4ab33ea0bbf7cfe660a10cd885aaed9c8",
+        "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0": "sha256:3b682b6f9782852215873e93b49061132bac4b41114e0fddec2f92fd59eafda9",
+        "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN@1.0.0": "sha256:ba51becd126f1dacb39ef69c88a5244c3450374710b76085568353d9eafb80b9",
+        "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED@1.0.0": "sha256:d35815b88d7b114f4f81928f640ee11d08abb7c6291ff29f8bb79aefb8f9ed7a",
+        "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY@1.0.0": "sha256:46b20887bd2e45eb15b5faa275f518ce4f51ba13ff538580703e72a7efaa238e",
+        "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH@1.0.0": "sha256:5bfc8e21f6f5e7924973d2c132ad9bfdf5a16e624a60aee0e4843eef175231fc"
+      }
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "tracked_deploy_that_cites_scans_rebuilt",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "input_digests_match_the_record": true,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "change.image",
+        "evaluation.timestamp",
+        "source.pull_request",
+        "source.ref",
+        "subject",
+        "vulnerability_findings"
+      ],
+      "input_digests": {
+        "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0": "sha256:c27b66e44f8a492093bb61d7445e19b2a582a9c92cc2d02d1aa58d9ed58c2923",
+        "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE@1.0.0": "sha256:f5335a7aab71163975941b14e95e3bdaa74d4bd596fb819086b20f9d9e9b4457",
+        "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0": "sha256:86234b3c54c016a9d7b14034af4972e2b7d3adb38a7d2adce3408b323c245dd7",
+        "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN@1.0.0": "sha256:561024814a2a49012a6d2707d44fbc3c97977720e3bd46d1ebdd32e24242421e",
+        "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED@1.0.0": "sha256:59b01d7e14c3f38f9274dc1f2f46d5a59d3c13e4e5efac821ed6f70d0aaf0483",
+        "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY@1.0.0": "sha256:8ca57747d37a878655858c76a62548a156f5400ff1ef56c606bc5d11b33348d9",
+        "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH@1.0.0": "sha256:1b0b55d2b6ae53bfc9be772c5ea341f7af74150e6e054d333cb7b0f4d66b1f76"
+      }
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "tracked_deploy_post_verify_stage_rebuilt",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "post_verify",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "input_digests_match_the_record": true,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "change.image",
+        "deployment",
+        "drift_check",
+        "evaluation.timestamp",
+        "reference_time",
+        "source.pull_request",
+        "source.ref",
+        "subject"
+      ],
+      "input_digests": {
+        "ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES@1.0.0": "sha256:71465c4e8a3e1cfe5654d5d5a192491e9b00eed767a30778903811a1ab424ed5"
+      }
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "local_deploy_pre_deploy_stage_rebuilt",
+    "vector": "image/local_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "input_digests_match_the_record": true,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "change.image",
+        "evaluation.timestamp",
+        "source.pull_request",
+        "source.ref",
+        "subject",
+        "vulnerability_findings"
+      ],
+      "input_digests": {
+        "ACME.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0": "sha256:8d699b291f047002f38107a979dbf8c77b4b6529e12d6f4a3a548024bba7ec8e",
+        "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN@1.0.0": "sha256:ca3f7606182e2de237343699c2020abc6c54d211ed81e29719c03ec4e2958b25",
+        "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED@1.0.0": "sha256:5f1ab284e999437790ff17a58eff0be3c713bec092b2e5dc41c765965c6416c7"
+      }
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "not_checked",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "served_part_differs_from_the_record",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {
+      "/approvals": []
+    },
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "served_part_differs_from_the_record",
+      "where": "stages.pre_deploy.approvals"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "attestation_outcome_of_another_attestation",
+    "vector": "image/tracked_run_build.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {
+      "/attestation_outcome/attestation_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "attestation_outcome_of_another_attestation",
+      "where": "change.attestation"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "this_function"
+  },
+  {
+    "name": "image_index_not_given",
+    "vector": "image/local_run_build_scanned.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {
+      "image_indexes": "remove"
+    },
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "image_index_not_given",
+      "where": "change.index_evidence_ref"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "not_checked",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "image_index_does_not_hold",
+    "vector": "image/local_run_build_scanned.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {
+      "image_indexes": "change"
+    },
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "image_index_does_not_hold",
+      "where": "change.index_evidence_ref"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "not_checked",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "scan_file_not_given",
+    "vector": "image/local_run_build_scanned.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {
+      "reports": "remove"
+    },
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "scan_file_not_given",
+      "where": "change.vulnerability_scans.scans.0.report_evidence_ref"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "not_checked",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "scan_file_does_not_hold",
+    "vector": "image/local_run_build_scanned.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {
+      "reports": "change"
+    },
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "scan_file_does_not_hold",
+      "where": "change.vulnerability_scans.scans.0.report_evidence_ref"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "not_checked",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "evaluation_time_differs_from_its_stage",
+    "vector": "image/local_run_build_scanned.json",
+    "stage": "plan",
+    "record_set": {
+      "/events/0/observed_at": "2026-11-10T08:31:00.000Z"
+    },
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "evaluation_time_differs_from_its_stage",
+      "where": "stages.plan.observed_at"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "not_checked",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "reference_time_of_no_reply",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "none",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "reference_time_of_no_reply",
+      "where": "stages.pre_deploy.reference_time"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "no_reply_was_served",
+    "vector": "image/tracked_run_build.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "none",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "no_reply_was_served",
+      "where": "stages.plan"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "this_function"
+  },
+  {
+    "name": "cited_scan_file_never_accepted",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {
+      "reports": "change"
+    },
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "cited_scan_file_never_accepted",
+      "where": "change.accepted_external_image.scan.vulnerability_scans.0.scans.0.report"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "input_too_large",
+    "vector": "image/local_run_build_scanned.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": 100,
+    "expect": {
+      "reason": "input_too_large",
+      "where": "stages.plan"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "not_checked",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "input_not_valid",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "post_deploy",
+    "record_set": {
+      "/change/digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "input_not_valid",
+      "where": "stages.post_deploy"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "served_reply_not_held",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {
+      "/evaluations": null
+    },
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "served_reply_not_held",
+      "where": "stages.pre_deploy.evaluations"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "cited_scan_file_no_longer_held",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {
+      "reports": "remove"
+    },
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "cited_scan_file_no_longer_held",
+      "where": "change.accepted_external_image.scan.vulnerability_scans.0.scans.0.report"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "served_parts_of_another_run",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": "run_id",
+    "max_input_bytes": null,
+    "expect": {
+      "error": "the parts the server served belong to another run, unit or stage than the record's"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "served_parts_of_another_unit",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": "unit",
+    "max_input_bytes": null,
+    "expect": {
+      "error": "the parts the server served belong to another run, unit or stage than the record's"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "served_parts_of_another_stage",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": "stage",
+    "max_input_bytes": null,
+    "expect": {
+      "error": "the parts the server served belong to another run, unit or stage than the record's"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "assertion_not_in_the_served_bundle",
+    "vector": "image/tracked_run_build.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "no_assertions",
+    "inputs_written_by": "this_function",
+    "expect": {
+      "reason": "assertion_not_in_the_served_bundle",
+      "where": "stages.plan.events.0.assertion"
+    }
+  },
+  {
+    "name": "served_environment_differs_from_the_record",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {
+      "/organization_scope/environment/production": false
+    },
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli",
+    "expect": {
+      "reason": "served_part_differs_from_the_record",
+      "where": "subject.environment"
+    }
+  },
+  {
+    "name": "served_accepted_build_differs_from_the_record",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {
+      "/change/build/record_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli",
+    "expect": {
+      "reason": "served_part_differs_from_the_record",
+      "where": "change.build"
+    }
+  },
+  {
+    "name": "served_reference_time_differs_from_the_record",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {
+      "/reference_time/value": "2026-11-10T09:00:01.000Z"
+    },
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli",
+    "expect": {
+      "reason": "served_part_differs_from_the_record",
+      "where": "stages.pre_deploy.reference_time"
+    }
+  },
+  {
+    "name": "served_commit_differs_from_the_record",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {
+      "/verified_source/commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli",
+    "expect": {
+      "reason": "served_part_differs_from_the_record",
+      "where": "subject.source"
+    }
+  },
+  {
+    "name": "served_evaluations_not_held_in_a_tracked_run",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {
+      "/evaluations": null
+    },
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli",
+    "expect": {
+      "reason": "served_reply_not_held",
+      "where": "stages.pre_deploy.evaluations"
+    }
+  },
+  {
+    "name": "served_approvals_not_held_in_a_tracked_run",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {
+      "/approvals": null
+    },
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli",
+    "expect": {
+      "reason": "served_reply_not_held",
+      "where": "stages.pre_deploy.approvals"
+    }
+  },
+  {
+    "name": "served_commit_review_not_held_in_a_tracked_run",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {
+      "/commit_review": null
+    },
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli",
+    "expect": {
+      "reason": "served_reply_not_held",
+      "where": "stages.pre_deploy.commit_review"
+    }
+  },
+  {
+    "name": "served_environment_not_held_for_a_deploy",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {
+      "/organization_scope/environment": null
+    },
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli",
+    "expect": {
+      "reason": "served_reply_not_held",
+      "where": "subject.environment"
+    }
+  },
+  {
+    "name": "deploy_citing_scans_without_scan_settings",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "none",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli",
+    "expect": {
+      "error": "a run the server opened is worked out only with the scan settings the server holds for it when its stage cites vulnerability scans"
+    }
+  },
+  {
+    "name": "deploy_citing_scans_with_an_age_limit_below_one_day",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {
+      "age_limit_days": 0
+    },
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli",
+    "expect": {
+      "error": "the age limit the server holds for the vulnerability databases of a run is at least one day"
+    }
+  },
+  {
+    "name": "deploy_citing_scans_with_no_age_limit",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {
+      "age_limit_days": null
+    },
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli",
+    "expect": {
+      "input_digests_match_the_record": false,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "change.image",
+        "evaluation.timestamp",
+        "source.pull_request",
+        "source.ref",
+        "subject",
+        "vulnerability_findings"
+      ],
+      "input_digests": {
+        "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0": "sha256:c27b66e44f8a492093bb61d7445e19b2a582a9c92cc2d02d1aa58d9ed58c2923",
+        "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE@1.0.0": "sha256:f5335a7aab71163975941b14e95e3bdaa74d4bd596fb819086b20f9d9e9b4457",
+        "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0": "sha256:86234b3c54c016a9d7b14034af4972e2b7d3adb38a7d2adce3408b323c245dd7",
+        "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN@1.0.0": "sha256:561024814a2a49012a6d2707d44fbc3c97977720e3bd46d1ebdd32e24242421e",
+        "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED@1.0.0": "sha256:59b01d7e14c3f38f9274dc1f2f46d5a59d3c13e4e5efac821ed6f70d0aaf0483",
+        "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY@1.0.0": "sha256:8ca57747d37a878655858c76a62548a156f5400ff1ef56c606bc5d11b33348d9",
+        "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH@1.0.0": "sha256:1b0b55d2b6ae53bfc9be772c5ea341f7af74150e6e054d333cb7b0f4d66b1f76"
+      }
+    }
+  },
+  {
+    "name": "build_with_scans_without_scan_settings",
+    "vector": "image/local_run_build_scanned.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "none",
+    "scan_settings_set": {},
+    "served_assertions": "not_checked",
+    "inputs_written_by": "cli",
+    "expect": {
+      "reason": "input_not_valid",
+      "where": "stages.plan.scan_settings"
+    }
+  },
+  {
+    "name": "stage_with_no_evaluations",
+    "vector": "image/tracked_run_build.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "this_function",
+    "expect": {
+      "reason": "input_not_valid",
+      "where": "stages.pre_deploy.events"
+    }
+  },
+  {
+    "name": "test_counts_changed_in_the_record_only",
+    "vector": "image/tracked_run_build_with_two_test_reports.json",
+    "stage": "plan",
+    "record_set": {
+      "/change/reports/0/counts/tests": 9,
+      "/stages/plan/coverage/subjects_in_scope/source_digest": "sha256:00ddab92d5799437ed8b9ad5388eb82f2ab25fb07264c37be1db813327ef2fef"
+    },
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "this_function",
+    "expect": {
+      "input_digests_match_the_record": false,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "artifact.build_commit",
+        "artifact.digest",
+        "artifact.repository",
+        "evaluation.timestamp",
+        "source.pull_request",
+        "source.ref",
+        "subject",
+        "tests",
+        "vulnerability_findings"
+      ],
+      "input_digests": {
+        "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT@1.0.0": "sha256:64275f3aa7ccd84aede017569f8bebf8472e304fb57259936d72593e6ce642aa",
+        "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN@1.0.0": "sha256:efc574ab814b90bde21964c79ead404a597bba17999a4500b175c3b3a3d070b2"
+      }
+    },
+    "note": "Only the record states the test counts, so changing them changes the input and its digest."
+  },
+  {
+    "name": "deploy_citing_scans_with_a_shorter_age_limit",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "input_digests_match_the_record": false,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "change.image",
+        "evaluation.timestamp",
+        "source.pull_request",
+        "source.ref",
+        "subject",
+        "vulnerability_findings"
+      ],
+      "input_digests": {
+        "ILT.COMMON.CHANGE.APPROVAL.PRODUCTION_APPROVED@1.0.0": "sha256:c27b66e44f8a492093bb61d7445e19b2a582a9c92cc2d02d1aa58d9ed58c2923",
+        "ILT.COMMON.CHANGE.SOURCE.ALLOWED_PIPELINE@1.0.0": "sha256:f5335a7aab71163975941b14e95e3bdaa74d4bd596fb819086b20f9d9e9b4457",
+        "ILT.COMMON.CHANGE.SOURCE.COMMITS_REVIEWED@1.0.0": "sha256:86234b3c54c016a9d7b14034af4972e2b7d3adb38a7d2adce3408b323c245dd7",
+        "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN@1.0.0": "sha256:561024814a2a49012a6d2707d44fbc3c97977720e3bd46d1ebdd32e24242421e",
+        "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED@1.0.0": "sha256:59b01d7e14c3f38f9274dc1f2f46d5a59d3c13e4e5efac821ed6f70d0aaf0483",
+        "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY@1.0.0": "sha256:8ca57747d37a878655858c76a62548a156f5400ff1ef56c606bc5d11b33348d9",
+        "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_FIXABLE_CRITICAL_OR_HIGH@1.0.0": "sha256:1b0b55d2b6ae53bfc9be772c5ea341f7af74150e6e054d333cb7b0f4d66b1f76"
+      }
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {
+      "age_limit_days": 1
+    },
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "local_build_pushed_as_a_single_manifest_plan_stage_rebuilt",
+    "vector": "image/local_run_build_pushed_as_a_single_manifest.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "input_digests_match_the_record": true,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "artifact.build_commit",
+        "artifact.digest",
+        "artifact.repository",
+        "evaluation.timestamp",
+        "source.pull_request",
+        "source.ref",
+        "subject",
+        "tests",
+        "vulnerability_findings"
+      ],
+      "input_digests": {
+        "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT@1.0.0": "sha256:c6e8524c06cdf56668b449e18c4469639e489e26797b365fda3bc0f9d842f48a",
+        "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN@1.0.0": "sha256:53bb50266eefc2a82a8e1feb3a03f8cd308ba1916a2fff4f20c2858e105e65ad"
+      }
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "not_checked",
+    "inputs_written_by": "this_function",
+    "note": "A local run: the Iltero CLI did not write this sample, so its inputs were worked out by the function under test."
+  },
+  {
+    "name": "local_build_with_a_scanner_in_several_groups_plan_stage_rebuilt",
+    "vector": "image/local_run_build_with_a_scanner_in_several_groups.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "input_digests_match_the_record": true,
+      "built": true,
+      "parts_by_the_pipelines_word": [
+        "artifact.build_commit",
+        "artifact.digest",
+        "artifact.repository",
+        "evaluation.timestamp",
+        "source.pull_request",
+        "source.ref",
+        "subject",
+        "tests",
+        "vulnerability_findings"
+      ],
+      "input_digests": {
+        "ILT.IMAGE.ARTIFACT.SOURCE.BUILT_FROM_RUN_COMMIT@1.0.0": "sha256:47e5d7597df3dbc8404086ec8baafb3ef47c28388be2dad2d5bdd6e019851ffb",
+        "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN@1.0.0": "sha256:3b5734864a887800ca1d4b17a3b138f04b52702d0c30044349d93fefd2e0fe28",
+        "ILT.IMAGE.ARTIFACT.VULNERABILITIES.ALL_PLATFORMS_SCANNED_AT_BUILD@1.0.0": "sha256:2652cd49f2cd2ba121b60cd44648cf9e1476ef103bb380d43d8e682a12b0f1f8",
+        "ILT.IMAGE.ARTIFACT.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_BUILD@1.0.0": "sha256:0a99e118c6b2b544f2e029cd384a67eaaadb8c0c05b60b38714ca19a635ffaae"
+      }
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "not_checked",
+    "inputs_written_by": "this_function",
+    "note": "A local run: the Iltero CLI did not write this sample, so its inputs were worked out by the function under test."
+  },
+  {
+    "name": "pre_deploy_given_parts_not_the_ones_the_redaction_names",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {
+      "/stages/pre_deploy/redaction/input/digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+    },
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli",
+    "expect": {
+      "reason": "served_part_differs_from_the_record",
+      "where": "stages.pre_deploy.redaction.input.digest"
+    }
+  },
+  {
+    "name": "tracked_build_without_the_assertions_of_the_served_bundle",
+    "vector": "image/tracked_run_build.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "error": "a run the server opened is worked out only with the assertions of the bundle it served"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "not_checked",
+    "inputs_written_by": "this_function"
+  },
+  {
+    "name": "deploy_citing_scans_with_other_required_scanner_groups",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "served_part_differs_from_the_record",
+      "where": "stages.pre_deploy.scan_settings"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "grype"
+          ]
+        }
+      ]
+    },
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "build_whose_scans_match_databases_the_served_settings_do_not_name",
+    "vector": "image/tracked_run_build_scanned_by_both_scanners.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "served_part_differs_from_the_record",
+      "where": "stages.plan.scan_settings"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {
+      "databases": []
+    },
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "this_function",
+    "note": "A scan names the image digest it scanned, so this sample cannot be the plain tracked build with only its scans changed: it is a build sent without an attestation, on the scanned image index."
+  },
+  {
+    "name": "served_part_not_held_and_a_changed_report",
+    "vector": "image/tracked_run_deploy_accepted_by_its_digest_with_a_scan.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {
+      "reports": "change"
+    },
+    "served": "kept",
+    "served_set": {
+      "/evaluations": null
+    },
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "cited_scan_file_never_accepted",
+      "where": "change.accepted_external_image.scan.vulnerability_scans.0.scans.0.report"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli"
+  },
+  {
+    "name": "served_environment_not_held_and_the_accepted_build_forged",
+    "vector": "image/tracked_run_deploy_rolled_out.json",
+    "stage": "pre_deploy",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {
+      "/organization_scope/environment": null,
+      "/change/build/record_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "served_of": null,
+    "max_input_bytes": null,
+    "scan_settings": "recorded",
+    "scan_settings_set": {},
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "cli",
+    "expect": {
+      "reason": "served_part_differs_from_the_record",
+      "where": "change.build"
+    }
+  },
+  {
+    "name": "tracked_build_stating_no_scans_while_the_served_groups_are_not_empty",
+    "vector": "image/tracked_run_build.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "reason": "served_part_differs_from_the_record",
+      "where": "stages.plan.scan_settings"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {
+      "scanner_requirements": [
+        {
+          "any_of": [
+            "grype"
+          ]
+        }
+      ]
+    },
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "this_function"
+  },
+  {
+    "name": "tracked_build_whose_served_age_limit_is_below_one_day",
+    "vector": "image/tracked_run_build.json",
+    "stage": "plan",
+    "record_set": {},
+    "files": {},
+    "served": "kept",
+    "served_set": {},
+    "served_of": null,
+    "max_input_bytes": null,
+    "expect": {
+      "error": "the age limit the server holds for the vulnerability databases of a run is at least one day"
+    },
+    "scan_settings": "recorded",
+    "scan_settings_set": {
+      "age_limit_days": 0
+    },
+    "served_assertions": "the_records_assertions",
+    "inputs_written_by": "this_function"
+  }
+]

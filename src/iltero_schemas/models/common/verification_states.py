@@ -4,6 +4,20 @@ from __future__ import annotations
 
 from typing import Literal
 
+__all__ = [
+    "BUNDLE_SIGNATURE_CHECKED",
+    "COULD_NOT_DECIDE",
+    "INTEGRITY_FAILED",
+    "LATER_RECORD_HOLDS_THE_LATER_STAGES",
+    "REFUSED_BY_SERVER",
+    "RUNTIME_FILES_NOT_GIVEN",
+    "RUN_STATEMENT",
+    "Result",
+    "SERVED_PART_DIFFERS",
+    "VerificationState",
+    "first_problem_detail",
+]
+
 # verified: the verifier checked the property, a signature it checked covers the values it rests on, and it holds.
 # failed: it checked it and it does not hold. could_not_decide: it looked and could not decide. not_assessed: it did
 # not assess the property for this record, for example because the step it reads is pending or out of scope.
@@ -39,6 +53,10 @@ REFUSED_BY_SERVER: tuple[VerificationState, str] = ("failed", "refused_by_server
 # decide any other property, since a record that does not hold together says nothing a verifier can take about itself.
 INTEGRITY_FAILED: tuple[VerificationState, str] = ("failed", "file_digests")
 COULD_NOT_DECIDE: tuple[VerificationState, str] = ("could_not_decide", "integrity_failed")
+# A record some of whose runtime files (evaluation or resolution files) are not given, whose given files and statement
+# (if any) show no problem: the verifier could not decide any property, since a file not given may be one that would
+# have shown a problem. It is the result of every property, the integrity property included.
+RUNTIME_FILES_NOT_GIVEN: tuple[VerificationState, str] = ("could_not_decide", "runtime_files_not_given")
 
 
 def first_problem_detail(problems: list[tuple[str, str]]) -> str:

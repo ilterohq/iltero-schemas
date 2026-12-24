@@ -26,6 +26,8 @@ from iltero_schemas.canonical.common.encoding import digest
 from iltero_schemas.models.common.audit_package import AuditPackageStatement
 from iltero_schemas.models.common.fields import nanoseconds_between
 
+__all__ = ["AuditPackageReissueDifference", "KEPT_FIELDS", "audit_package_reissue_differences"]
+
 # The fields of the predicate a re-issue keeps, in the predicate's order.
 KEPT_FIELDS = ("package_id", "server", "organization_id", "period_start", "period_end")
 

@@ -17,13 +17,13 @@ in ``vulnerability_scans`` (``models.image.vulnerability_scans``).
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from iltero_schemas.assertions.paths import BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID, SIGNED_PROVENANCE_MATCHES_RUN_ID
+from iltero_schemas.assertions.paths import BUILT_FROM_RUN_COMMIT_ID, SIGNED_FOR_RUN_ID
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.change_types.common.activity import (
     Activity,
@@ -31,8 +31,10 @@ from iltero_schemas.change_types.common.activity import (
     no_project_exception_results,
 )
 from iltero_schemas.change_types.common.evidence import JSON_MEDIA_TYPE, given_file_digest
+from iltero_schemas.change_types.image.pipelines_word import pipelines_word_in_words
 from iltero_schemas.change_types.image.scan_files import check_raw_index
 from iltero_schemas.change_types.image.scanner_reports_results import build_scanner_reports_results
+from iltero_schemas.change_types.image.stage_rules import check_image_stage
 from iltero_schemas.change_types.image.stated_scan_settings import (
     build_stated_scan_settings,
     scanned_requirement_places,
@@ -50,10 +52,15 @@ from iltero_schemas.models.common.change_type import IMAGE_BUILD_ACTIVITY, IMAGE
 from iltero_schemas.models.common.checked_content import CheckedImage, checked_image
 from iltero_schemas.models.common.document_names import DocumentName
 from iltero_schemas.models.common.fields import Commit, Digest, Identifier
-from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
 from iltero_schemas.models.common.scanners import RequirementPlace
 from iltero_schemas.models.common.server_held_parts import AttestationNotSent, AttestationOutcome
-from iltero_schemas.models.image.build_reports import MAX_REPORTS, REPORT_MEDIA_TYPES_OF, ReportFormat, TestReport
+from iltero_schemas.models.image.build_reports import (
+    MAX_REPORTS,
+    REPORT_MEDIA_TYPES_OF,
+    ReportFormat,
+    TestCounts,
+    TestReport,
+)
 from iltero_schemas.models.image.buildx import build_metadata_of
 from iltero_schemas.models.image.naming import (
     ATTESTATION_MEDIA_TYPES,
@@ -70,10 +77,24 @@ from iltero_schemas.models.image.vulnerability_scans import VulnerabilityScans
 from iltero_schemas.scanners.image.runs import IMAGE_SCANNER_RUNS
 
 if TYPE_CHECKING:
-    from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.common.record_files import EvidenceRef
     from iltero_schemas.models.common.stated_scan_settings import StatedScanSettings
     from iltero_schemas.models.common.verification_states import VerificationState
+
+__all__ = [
+    "AttestationRef",
+    "BuildCommit",
+    "IMAGE_BUILD",
+    "ImageBuild",
+    "ImageRef",
+    "ReportRef",
+    "TagResolution",
+    "check_attestation_outcome",
+    "check_build_metadata",
+    "reports_of_the_build",
+]
 
 
 class TagResolution(StrictModel):
@@ -83,18 +104,26 @@ class TagResolution(StrictModel):
     """
 
     tag: ImageTag
+    """The tag the pipeline gave the image."""
     read_from: Literal["pipeline_metadata_file"]
-    # The evidence file the link was read from, by its name in the record's evidence register. No registry was asked.
+    """Always ``pipeline_metadata_file``: the link from the tag to the image digest was read from the build tool's
+    metadata file, which the pipeline gave."""
     read_from_evidence_ref: Identifier
+    """The name, in the record's evidence register, of the build tool's metadata file the link was read from; no
+    registry was asked."""
 
 
 class ImageRef(StrictModel):
     """An image: the repository it was pushed to, its digest, and the tag the pipeline gave, if any."""
 
     repository: ImageRepository
-    # The image's digest: the index digest for an image built for several platforms.
+    """The repository the image is in."""
     digest: Digest
+    """The image's digest: the index digest for an image built for several platforms, the manifest digest for an image
+    pushed as a single manifest."""
     tag_resolution: TagResolution | None
+    """The tag the pipeline gave the image and where its link to the digest was read; null when the pipeline gave no
+    tag."""
 
 
 class AttestationRef(StrictModel):
@@ -105,53 +134,71 @@ class AttestationRef(StrictModel):
     """
 
     evidence_ref: Identifier
+    """The name, in the record's evidence register, of the build's attestation file."""
     verification: Literal["not_verified"]
-    # Whether the file was sent to the server for checking, whatever its answer: false on a run the tool opened.
+    """Always ``not_verified``: the Iltero CLI never checks the attestation's signature itself."""
     sent_to_server: bool
+    """Whether the attestation file was sent to the server for checking, whatever its answer; always false in a local
+    run."""
 
 
 class BuildCommit(StrictModel):
     """The commit the build tool's own provenance says the image was built from, and the file it was read from.
 
     The file is the build tool's metadata file, which the pipeline gave and the record keeps as given; the commit is
-    what the build tool wrote there (``iltero_schemas.models.image.buildx``), not a commit anyone verified.
+    what the build tool wrote there, not a commit anyone verified.
     """
 
     commit: Commit
+    """The commit the build tool's own provenance says the image was built from; it is not verified."""
     read_from: Literal["buildx_provenance"]
+    """Always ``buildx_provenance``: the commit was read from the build tool's provenance in its metadata file."""
     evidence_ref: Identifier
+    """The name, in the record's evidence register, of the build tool's metadata file the commit was read from."""
     verification: Literal["not_verified"]
+    """Always ``not_verified``: the commit is only what the build tool wrote."""
 
 
 class ReportRef(StrictModel):
-    """One test report the build was given: its file, its format, and the image the pipeline says it is about."""
+    """One test report the build was given: its file, format, the image it is about and the counts the pipeline read."""
 
     evidence_ref: Identifier
+    """The name, in the record's evidence register, of the test report file."""
     format: ReportFormat
-    # The image's digest, or one of its platform digests.
+    """The format of the test report file: ``junit``."""
     image_digest: Digest
+    """The digest of the image the report is about: the image's own digest, or one of its platform digests."""
+    counts: TestCounts
+    """The test counts as the pipeline gave them: the pipeline's own word, read from the report named by
+    ``evidence_ref``. Anyone holding that file can count again. The counts are of the report's ``<testcase>`` elements:
+    the totals a ``<testsuite>`` states are ignored, a test case nested inside another is ignored, and each test case
+    ends one way only, checked in the order error, then failure, then skipped."""
 
 
 class ImageBuild(StrictModel):
     """The image one build of a unit pushed, the commit its provenance names, and the files that describe it."""
 
     activity: Literal["image_build"]
+    """Always ``image_build``, which tells this body apart from the bodies of the other activities."""
     image: ImageRef
-    # The digest of each platform's image the index lists, without the build's attestation manifests; empty exactly
-    # for an image pushed as a single manifest.
+    """The image the build pushed: its repository, its digest and the tag the pipeline gave, if any."""
     platform_digests: Annotated[list[Digest], Field(max_length=MAX_PLATFORM_DIGESTS)]
-    # The raw index the pipeline pushed, whose digest is the image's; null for an image pushed as a single manifest.
+    """The digest of each platform's image the index lists, without the build's attestation manifests; empty exactly
+    for an image pushed as a single manifest."""
     index_evidence_ref: Identifier | None
-    # The test reports the build was given, sorted by their names in the record's evidence register; each report an
-    # evaluation reads is one of them, by the digest of the file as the pipeline gave it.
+    """The name, in the record's evidence register, of the raw index the pipeline pushed, whose digest is the image's;
+    null exactly for an image pushed as a single manifest."""
     reports: Annotated[list[ReportRef], Field(max_length=MAX_REPORTS)]
-    # Null when the build tool's provenance names no commit; the commit the run's checkout was at is the record's
-    # source commit, which says nothing of the image.
+    """The test reports the build was given, sorted by their names in the record's evidence register, each once; each
+    report an evaluation reads is one of them, by the digest of the file as the pipeline gave it."""
     build_commit: BuildCommit | None
+    """The commit the build tool's provenance says the image was built from, and the file it was read from; null when
+    the provenance names no commit."""
     attestation: AttestationRef | None
-    # The vulnerability scans the plan stage kept, one per scanner and platform image; null for a stage that kept no
-    # scan and requires none.
+    """The build's attestation file as the pipeline gave it; null when the pipeline gave none."""
     vulnerability_scans: VulnerabilityScans | None
+    """The vulnerability scans the plan stage kept, one per scanner and platform image; null for a stage that kept no
+    scan and requires none."""
 
     @model_validator(mode="after")
     def _platforms_come_from_the_index(self) -> ImageBuild:
@@ -248,17 +295,19 @@ def _check_reports(build: ImageBuild, refs: Mapping[str, EvidenceRef]) -> None:
         read.add(source)
 
 
-def reports_named_by_the_build(car: CAR, build: ImageBuild, reports: Sequence[TestReport]) -> bool:
-    """Whether every one of ``reports``, as an evaluation input carries them, is a report ``build`` names: the same
-    file as the pipeline gave it (``file_digest``, the ``source.digest`` of the report's entry), of the same format,
-    about the same image."""
+def reports_of_the_build(car: CAR, build: ImageBuild) -> list[TestReport]:
+    """The test reports of ``build`` as its evaluation inputs carry them, in the record's order: the file as the
+    pipeline gave it (as kept, when redacted in a run the tool opened), its format, image and counts."""
     refs = {ref.ref_id: ref for ref in car.evidence_refs}
-    named: set[tuple[str | None, str, str]] = set()
-    for report in build.reports:
-        ref = refs.get(report.evidence_ref)
-        if ref is not None and ref.source is not None:
-            named.add((ref.source.digest, report.format, report.image_digest))
-    return all((report.file_digest, report.format, report.image_digest) in named for report in reports)
+    return [
+        TestReport(
+            format=report.format,
+            file_digest=given_file_digest(refs[report.evidence_ref], "a report") or refs[report.evidence_ref].digest,
+            image_digest=report.image_digest,
+            counts=report.counts,
+        )
+        for report in build.reports
+    ]
 
 
 def _check_served_by(car: CAR, build: ImageBuild) -> None:
@@ -270,26 +319,25 @@ def _check_served_by(car: CAR, build: ImageBuild) -> None:
     unknown for want of the build commit, or of the server's reply."""
     opened_by = car.run.opened_by
     expected_source = "server" if opened_by == "server" else "none"
-    if any(event.provenance.served_by != expected_source for event in car.events):
+    if any(event.provenance.served_by != expected_source for event in car.listed_events):
         raise ValueError(
             f"every evaluation of a build whose run was opened by {opened_by} names served_by {expected_source}"
         )
     if expected_source == "none" and _sent_to_server(build):
         raise ValueError("a run the tool opened sent the server no attestation")
-    provenance = [event for event in car.events if event.assertion.id == SIGNED_PROVENANCE_MATCHES_RUN_ID]
+    provenance = [event for event in car.listed_events if event.assertion.id == SIGNED_FOR_RUN_ID]
     if expected_source == "none" and any(
         event.evaluation.status in ("pass", "fail", "not_applicable")
         or (event.evaluation.status == "unknown" and event.evaluation.status_reason != "not_supplied_by_the_server")
         for event in provenance
     ):
         raise ValueError(
-            f"{SIGNED_PROVENANCE_MATCHES_RUN_ID} is unknown with reason not_supplied_by_the_server, never pass, "
+            f"{SIGNED_FOR_RUN_ID} is unknown with reason not_supplied_by_the_server, never pass, "
             "fail or not_applicable, on a run the tool opened: only the server checks an attestation"
         )
     if not _sent_to_server(build) and any(event.evaluation.status == "pass" for event in provenance):
         raise ValueError(
-            f"{SIGNED_PROVENANCE_MATCHES_RUN_ID} passes only for a build whose record keeps the attestation it sent "
-            "the server"
+            f"{SIGNED_FOR_RUN_ID} passes only for a build whose record keeps the attestation it sent the server"
         )
     if build.build_commit is None:
         reason, why = "not_reported_by_tool", "when the build names no commit"
@@ -300,12 +348,10 @@ def _check_served_by(car: CAR, build: ImageBuild) -> None:
     if any(
         event.evaluation.status in ("pass", "fail")
         or (event.evaluation.status == "unknown" and event.evaluation.status_reason != reason)
-        for event in car.events
-        if event.assertion.id == BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID
+        for event in car.listed_events
+        if event.assertion.id == BUILT_FROM_RUN_COMMIT_ID
     ):
-        raise ValueError(
-            f"{BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID} is unknown with reason {reason}, never pass or fail, {why}"
-        )
+        raise ValueError(f"{BUILT_FROM_RUN_COMMIT_ID} is unknown with reason {reason}, never pass or fail, {why}")
 
 
 def _repository_and_tag(name: str) -> tuple[str, str] | None:
@@ -358,8 +404,8 @@ def check_attestation_outcome(car: CAR, outcome: AttestationOutcome) -> None:
 
 
 def _named_documents(car: CAR) -> Mapping[Stage, Mapping[DocumentName, tuple[str, ...]]]:
-    """The raw index the build names, which its plan stage must keep: the one file a reader checks the record against
-    when it receives it (``platform_digests_of``); and, in a tracked run, the files of its vulnerability scans
+    """The raw index the build names, which its plan stage must keep: the one file a reader checks the record's platform
+    images against (``read_image_index``); and, in a tracked run, the files of its vulnerability scans
     (``named_scan_documents``)."""
     build = _body(car)
     index = {IMAGE_INDEX: (build.index_evidence_ref,)} if build.index_evidence_ref else {}
@@ -369,6 +415,7 @@ def _named_documents(car: CAR) -> Mapping[Stage, Mapping[DocumentName, tuple[str
 def _check_record(car: CAR) -> None:
     """A build is of no environment, and its plan stage counts the one image it built."""
     build = _body(car)
+    check_image_stage(car, (Stage.PLAN,))
     if car.subject.environment is not None:
         raise ValueError("a build belongs to no environment")
     _check_evidence(car, build)
@@ -379,16 +426,14 @@ def _check_record(car: CAR) -> None:
     check_vulnerability_scans(car, build, IMAGE_BUILD)
 
 
-def _recorded_scanner_runs(car: CAR) -> tuple[RecordedScannerRun, ...]:
-    return recorded_image_scanner_runs(_body(car))
-
-
 def _kept_scanner_report_problems(car: CAR, files: KeptFiles) -> list[tuple[str, str]]:
     return image_scan_problems(car, _body(car), files)
 
 
-def _scanner_reports_results(car: CAR, files: KeptFiles) -> Mapping[tuple[VerificationState, str], str | None]:
-    return build_scanner_reports_results(car, _body(car), files)
+def _scanner_reports_results(
+    car: CAR, problems: list[tuple[str, str]]
+) -> Mapping[tuple[VerificationState, str], str | None]:
+    return build_scanner_reports_results(car, _body(car), problems)
 
 
 def _requirement_places(car: CAR) -> list[RequirementPlace]:
@@ -415,8 +460,8 @@ IMAGE_BUILD = Activity(
     required_documents=MappingProxyType({Stage.PLAN: ("record",)}),
     named_documents=_named_documents,
     documents_a_stage_may_send=MappingProxyType({Stage.PLAN: frozenset({IMAGE_INDEX, *SCAN_DOCUMENTS})}),
-    carried_out_matches_checked=(BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID, Stage.PLAN),
-    always_evaluated=MappingProxyType({Stage.PLAN: frozenset({BUILD_COMMIT_MATCHES_VERIFIED_COMMIT_ID})}),
+    carried_out_matches_checked=(BUILT_FROM_RUN_COMMIT_ID, Stage.PLAN),
+    always_evaluated=MappingProxyType({Stage.PLAN: frozenset({BUILT_FROM_RUN_COMMIT_ID})}),
     # The build's commit check is held to its status by the build's own rules, not by an expected status.
     expected_statuses=lambda _car: MappingProxyType({}),
     enforced_in_advisory_mode=frozenset(),
@@ -428,7 +473,7 @@ IMAGE_BUILD = Activity(
     reads_a_state_after_the_apply=False,
     scanner_tools=frozenset(IMAGE_SCANNER_TOOLS),
     scanner_runs=IMAGE_SCANNER_RUNS,
-    recorded_scanner_runs=_recorded_scanner_runs,
+    recorded_scanner_runs=lambda car: recorded_image_scanner_runs(_body(car)),
     stages_that_keep_scanner_reports=frozenset({Stage.PLAN}),
     kept_scanner_report_problems=_kept_scanner_report_problems,
     scanner_reports_results=_scanner_reports_results,
@@ -445,5 +490,6 @@ IMAGE_BUILD = Activity(
     project_exception_results=no_project_exception_results,
     served_exception_scope_kind=None,
     server_reference_times=MappingProxyType({Stage.PLAN: "token_issued_at"}),
+    inputs_the_pipeline_vouches_for=lambda stages: pipelines_word_in_words(IMAGE_BUILD_ACTIVITY, stages),
     upload_tokens_name_a_unit=False,
 )

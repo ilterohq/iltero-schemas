@@ -128,7 +128,8 @@ def test_a_resource_of_a_selected_type_not_in_the_reading_makes_the_stage_incomp
     assert (outcome.verdict.value, outcome.verdict.reason) == ("incomplete", "not_evaluated")
     assert _details(outcome, REQUIRED_CHECKS_REASON) == [
         "1 resource of a type an assertion of the stage selects was not checked: 1 not named by the reading, 0 bound "
-        "after the reading was made, 0 without a cloud identifier"
+        "after the reading was made, 0 without a cloud identifier, 0 withheld by the server because "
+        "another stack, environment or unit claims them"
     ]
 
 
@@ -137,7 +138,8 @@ def test_a_resource_of_a_selected_type_read_before_the_applied_identities_makes_
     assert outcome.verdict.value == "incomplete"
     assert _details(outcome, REQUIRED_CHECKS_REASON) == [
         "2 resources of a type an assertion of the stage selects were not checked: 0 not named by the reading, 2 bound "
-        "after the reading was made, 0 without a cloud identifier"
+        "after the reading was made, 0 without a cloud identifier, 0 withheld by the server because "
+        "another stack, environment or unit claims them"
     ]
 
 
@@ -145,8 +147,8 @@ def test_a_resource_of_a_selected_type_without_a_cloud_identifier_makes_the_stag
     outcome = _gaps(WITHOUT_AN_IDENTIFIER_OF_A_TYPE)
     assert outcome.verdict.value == "incomplete"
     assert (
-        "0 bound after the reading was made, 1 without a cloud identifier"
-        in _details(outcome, REQUIRED_CHECKS_REASON)[0]
+        "0 bound after the reading was made, 1 without a cloud identifier, 0 withheld by the server because "
+        "another stack, environment or unit claims them" in _details(outcome, REQUIRED_CHECKS_REASON)[0]
     )
 
 

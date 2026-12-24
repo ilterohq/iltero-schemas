@@ -4,6 +4,7 @@ it was packaged from, whose digest a run statement names."""
 from __future__ import annotations
 
 import json
+from typing import Any
 
 import pytest
 
@@ -26,8 +27,8 @@ from tests.conftest import VECTORS, documents
 PACKAGED = {SKIP_INTEGRITY_CHECKS: True}
 
 
-def _document(name: str) -> dict[str, object]:
-    document: dict[str, object] = json.loads((VECTORS / "records" / name).read_text(encoding="utf-8"))
+def _document(name: str) -> dict[str, Any]:
+    document: dict[str, Any] = json.loads((VECTORS / "records" / name).read_text(encoding="utf-8"))
     return document
 
 
@@ -35,8 +36,16 @@ def _moved(name: str) -> dict[str, str]:
     """Where the test packager keeps each file of the record vector ``name``, by the path the record names."""
     document = _document(name)
     packaged_document, _ = packaged(document, kept_files_of(name.removesuffix(".json")))
-    before, after = (record_path_fields(CAR.model_validate(d, context=PACKAGED)) for d in (document, packaged_document))
-    return {before[pointer]: after[pointer] for pointer in before}
+    before, after = (CAR.model_validate(d, context=PACKAGED) for d in (document, packaged_document))
+    # Each register lists its entries in order of its own paths, so an entry is at another place in each: it is found by
+    # its name.
+    packaged_path = {ref.ref_id: ref.path for ref in after.evidence_refs}
+    moved = {ref.path: packaged_path[ref.ref_id] for ref in before.evidence_refs}
+    fields_before, fields_after = record_path_fields(before), record_path_fields(after)
+    moved.update(
+        {fields_before[pointer]: fields_after[pointer] for pointer in fields_before if "evidence_refs" not in pointer}
+    )
+    return moved
 
 
 def test_the_path_fields_are_every_field_a_record_package_rewrites() -> None:
@@ -56,7 +65,8 @@ def test_packaging_a_record_gives_the_packaged_record_the_cli_writes_and_the_pat
     car = CAR.model_validate(_document(UNPACKAGED_RECORD))
     result = package_record(car, _moved(UNPACKAGED_RECORD))
     assert digest_of(result.record.model_dump(mode="json", by_alias=True)) == digest_of(_document(PACKAGED_RECORD))
-    assert dict(result.unpackaged_paths) == record_path_fields(car)
+    assert set(result.unpackaged_paths) == set(record_path_fields(result.record))
+    assert sorted(result.unpackaged_paths.values()) == sorted(record_path_fields(car).values())
 
 
 def test_the_packaged_record_with_its_paths_before_is_the_record_it_was_packaged_from() -> None:

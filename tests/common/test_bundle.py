@@ -15,6 +15,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import Prehashed, encode_dss_signature
 
 import iltero_schemas.bundle.build as build_module
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.bundle import (
     BUNDLE_SIGNING_SCOPE,
     BundleError,
@@ -50,14 +51,14 @@ from tests.bundles import (
     serving,
     signed_files,
 )
-from tests.conftest import STARTER_ASSERTIONS, VECTORS
+from tests.conftest import VECTORS
 
 # --- building -------------------------------------------------------------
 
 
 def test_the_manifest_names_every_assertion_and_its_revision_is_the_content_digest_of_the_metadata() -> None:
     manifest = json.loads(BUNDLE.files[MANIFEST])
-    ids = sorted(path.stem for path in STARTER_ASSERTIONS.glob("*.yaml"))
+    ids = sorted(SHIPPED_DOCUMENTS)
     assert manifest["roots"] == [f"iltero/assertions/{assertion_id}" for assertion_id in ids]
     assert manifest["rego_version"] == 1
     assert manifest["revision"] == BUNDLE.content_digest == digest_of(manifest["metadata"]["iltero"])
@@ -206,7 +207,7 @@ def test_a_bundle_made_for_another_allowlist_is_refused() -> None:
 
 
 def test_a_source_that_is_not_the_one_the_digests_name_is_refused() -> None:
-    edited = DESCRIPTOR.assertions[0].source.replace("remediation: ", "remediation: Edited. ")
+    edited = DESCRIPTOR.assertions[0].source.replace("title: ", "title: A ", 1)
     assert edited != DESCRIPTOR.assertions[0].source
     with pytest.raises(BundleError, match="not those of its sources"):
         check_descriptor(_with_source(0, edited), bundle_keys())

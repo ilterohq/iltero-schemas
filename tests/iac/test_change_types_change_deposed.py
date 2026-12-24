@@ -29,9 +29,11 @@ def _with(excluded: list[tuple[str | None, str]], deposed: list[tuple[str, str]]
     added = [{"plan_index": first + i, "id": a, "reason": r} for i, (a, r) in enumerate(excluded)]
     scope["excluded"] = kept + added
     gaps = [{"kind": e["reason"], "plan_index": e["plan_index"]} for e in added if e["reason"] in IDENTITY_REASONS]
-    document["stages"]["plan"]["coverage"]["gaps"] += gaps
+    # The identity gaps come before the provider source gaps the record lists.
+    plan = document["stages"]["plan"]["coverage"]
+    plan["gaps"] = gaps + plan["gaps"]
     document["coverage"]["subjects_in_scope"]["excluded"] = copy.deepcopy(scope["excluded"])
-    document["coverage"]["gaps"] += [{**gap, "stage": "plan"} for gap in gaps]
+    document["coverage"]["gaps"] = [{**gap, "stage": "plan"} for gap in gaps] + document["coverage"]["gaps"]
     apply = document["change"]["deployment"]["apply"]
     apply["tool_data"]["deposed"] = [{"address": a, "key": k, "outcome": NOT_READ} for a, k in sorted(deposed)]
     count_by_digest(document["stages"]["post_deploy"], digest_of(document["change"]["deployment"]))

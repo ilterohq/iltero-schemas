@@ -4,8 +4,8 @@
     "tool": "terraform",
     "plan": {}
   },
-  "only_excluded_keys": {
-    "description": "A plan that holds only the keys the digest ignores is digested as an empty object.",
+  "only_keys_the_redacted_rule_excludes": {
+    "description": "A plan that holds only the keys the redacted rule ignores: that digest is of an empty object, and the keyed digest keeps resource_drift, the changes made outside Terraform.",
     "tool": "terraform",
     "plan": {
       "timestamp": "2026-06-25T00:00:00Z",
@@ -30,7 +30,7 @@
     }
   },
   "excluded_keys_stripped_around_content": {
-    "description": "The keys the digest ignores are dropped; resource_changes is kept with its order.",
+    "description": "The rendering keys are dropped; resource_changes is kept with its order, and the keyed digest keeps resource_drift.",
     "tool": "terraform",
     "plan": {
       "format_version": "1.2",

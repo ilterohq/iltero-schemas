@@ -19,7 +19,11 @@ from iltero_schemas.models.common.change_type import (
     IMAGE_BUILD_ACTIVITY,
     IMAGE_DEPLOY_ACTIVITY,
 )
-from iltero_schemas.models.common.provenance import SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE, recorded_requirement_places
+from iltero_schemas.models.common.provenance import (
+    SERVER_RUN_SOURCE_REPOSITORY,
+    SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE,
+    recorded_requirement_places,
+)
 from iltero_schemas.models.common.scanners import RecordedScannerRequirement
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.vectors.vector_signing_keys import vector_trust_data_digest
@@ -41,6 +45,7 @@ from tests.server_runs import (
     SERVED_ALLOWED_PIPELINE_DEFINITIONS,
     SERVED_MAPPING_USED,
     SERVED_PRODUCTION,
+    SERVED_REPOSITORY,
     expecting_the_stages_that_need_the_server,
     from_the_servers_bundle,
     keep_no_served_exceptions,
@@ -67,6 +72,7 @@ def _opened_by_the_server() -> dict[str, Any]:
     document = record(
         **{
             "run.opened_by": "server",
+            "subject.source.repository": SERVED_REPOSITORY,
             "stages.plan.coverage.assertions_required.origin": "server_pinned",
             "coverage.assertions_required.origin": "server_pinned",
         }
@@ -123,6 +129,20 @@ def test_a_stage_of_a_run_the_server_opened_that_names_a_bundle_names_the_server
     )
     with pytest.raises(ValidationError, match=SERVER_RUN_STAGE_OF_ANOTHER_BUNDLE):
         CAR.model_validate(document, context=_READER)
+
+
+def test_a_record_of_a_run_the_server_opened_names_the_repository_its_source_comes_from() -> None:
+    document = _opened_by_the_server()
+    CAR.model_validate(document, context=_READER)
+    document["subject"]["source"]["repository"] = None
+    with pytest.raises(ValidationError, match=SERVER_RUN_SOURCE_REPOSITORY):
+        CAR.model_validate(document, context=_READER)
+
+
+def test_a_record_of_a_run_the_tool_opened_may_name_no_repository() -> None:
+    document = record()
+    assert document["subject"]["source"]["repository"] is None
+    CAR.model_validate(document, context=_READER)
 
 
 def test_a_record_of_a_run_the_tool_opened_has_no_evaluations_from_a_server_bundle() -> None:
@@ -436,19 +456,21 @@ def test_an_evaluation_run_under_no_memory_limit_does_not_state_that_it_ran_out_
         CAR.model_validate(document, context=_READER)
 
 
-def test_an_enforced_memory_limit_may_be_lower_than_the_contracts_but_not_higher_or_none() -> None:
+def test_an_enforced_memory_limit_is_between_the_minimum_and_the_contracts_and_names_a_kind() -> None:
     enforced = {"memory_limit.enforced": True, "memory_limit.kind": "rlimit_data"}
-    CAR.model_validate(
-        _tracked_run_with_limits(**enforced, **{"memory_limit.bytes": 256 * 1024 * 1024}), context=_READER
-    )
-    CAR.model_validate(
-        _tracked_run_with_limits(**enforced, **{"memory_limit.bytes": 512 * 1024 * 1024}), context=_READER
-    )
-    for bytes_named in (0, 512 * 1024 * 1024 + 1):
-        with pytest.raises(ValidationError, match="evaluates under the contract's evaluation limits"):
-            CAR.model_validate(
-                _tracked_run_with_limits(**enforced, **{"memory_limit.bytes": bytes_named}), context=_READER
-            )
+    for bytes_named in (128 * 1024 * 1024, 256 * 1024 * 1024, 512 * 1024 * 1024):
+        CAR.model_validate(_tracked_run_with_limits(**enforced, **{"memory_limit.bytes": bytes_named}), context=_READER)
+    with pytest.raises(ValidationError, match="evaluates under the contract's evaluation limits"):
+        CAR.model_validate(
+            _tracked_run_with_limits(**enforced, **{"memory_limit.bytes": 512 * 1024 * 1024 + 1}), context=_READER
+        )
+
+
+@pytest.mark.parametrize("bytes_named", [0, 1, 64 * 1024 * 1024, 128 * 1024 * 1024 - 1])
+def test_a_server_run_names_no_enforced_memory_limit_below_the_least_a_program_may_ask_for(bytes_named: int) -> None:
+    enforced = {"memory_limit.enforced": True, "memory_limit.kind": "rlimit_data", "memory_limit.bytes": bytes_named}
+    with pytest.raises(ValidationError, match="names an enforced memory limit of at least 128 MiB"):
+        CAR.model_validate(_tracked_run_with_limits(**enforced), context=_READER)
 
 
 TRACKED_SCANNED = "iac/tracked_run_scanned_with_the_served_mapping.json"

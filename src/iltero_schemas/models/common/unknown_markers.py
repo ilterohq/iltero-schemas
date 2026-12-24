@@ -22,6 +22,8 @@ from pydantic import ConfigDict, Field
 
 from iltero_schemas.models.common.base import StrictModel
 
+__all__ = ["NotReadByTheStage", "NotReported", "NotSuppliedByTheServer", "UnknownReason"]
+
 # Why a value is missing; the evaluator's runtime copies it into the result.
 UnknownReason = Literal["not_supplied_by_the_server"]
 
@@ -36,7 +38,10 @@ class NotSuppliedByTheServer(StrictModel):
     model_config = ConfigDict(serialize_by_alias=True)
 
     unknown: Literal[True] = Field(alias="__unknown")
+    """Always true, written under the key ``__unknown``, which tells this marker apart from a value: it stands for
+    a value the server did not supply."""
     reason: UnknownReason
+    """Always ``not_supplied_by_the_server``: the server did not supply the value."""
 
 
 class NotReadByTheStage(StrictModel):
@@ -49,7 +54,10 @@ class NotReadByTheStage(StrictModel):
     model_config = ConfigDict(serialize_by_alias=True)
 
     unknown: Literal[True] = Field(alias="__unknown")
+    """Always true, written under the key ``__unknown``, which tells this marker apart from a value: it stands for
+    a part of the server's reply that no evaluation of the stage read."""
     reason: Literal["not_read_by_the_stage"]
+    """Always ``not_read_by_the_stage``: no result of the stage read the part, so the stage keeps no copy of it."""
 
 
 class NotReported(StrictModel):
@@ -58,4 +66,7 @@ class NotReported(StrictModel):
     model_config = ConfigDict(serialize_by_alias=True)
 
     unknown: Literal[True] = Field(alias="__unknown")
+    """Always true, written under the key ``__unknown``, which tells this marker apart from a value: it stands for
+    a value the tool did not report."""
     reason: Literal["not_reported_by_tool"]
+    """Always ``not_reported_by_tool``: the tool did not report the value."""

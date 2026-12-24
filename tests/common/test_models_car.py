@@ -44,7 +44,9 @@ from tests.records import (
     top_level,
 )
 from tests.records import record as _record
+from tests.register_order import list_register_in_order
 from tests.server_runs import (
+    SERVED_REPOSITORY,
     expecting_the_stages_that_need_the_server,
     keep_no_served_exceptions,
     with_keyed_digests,
@@ -55,7 +57,7 @@ def test_a_record_a_run_wrote_validates() -> None:
     car = CAR.model_validate(RECORD)
     assert car.run.opened_by == "local" and car.all_expected_stages_reported is False
     assert iac_change(car).plan.tool == "terraform"
-    assert len(car.events) == car.coverage.evaluations == 5
+    assert len(car.events_if_listed) == car.coverage.evaluations == 5
     assert car.evidence_refs and all(not ref.path.startswith("/") for ref in car.evidence_refs)
 
 
@@ -238,12 +240,16 @@ def test_limits_a_record_names_must_be_limits(path: str, value: Any, message: st
 
 def test_the_evidence_register_names_each_file_by_one_digest_and_each_entry_once() -> None:
     document = _record()
-    document["evidence_refs"].append(copy.deepcopy(document["evidence_refs"][0]))
-    document["evidence_refs"][-1].update(ref_id="elsewhere.json", digest="sha256:" + "0" * 64)
+    first_name = document["evidence_refs"][0]["ref_id"]
+    entry = copy.deepcopy(document["evidence_refs"][0])
+    entry.update(ref_id="elsewhere.json", digest="sha256:" + "0" * 64)
+    document["evidence_refs"].append(entry)
+    list_register_in_order(document)
     with pytest.raises(ValidationError, match=PATH_OF_TWO_DIGESTS):
         CAR.model_validate(document)
-    document["evidence_refs"][-1]["path"] = "units/root/elsewhere.json"
-    document["evidence_refs"][-1]["ref_id"] = document["evidence_refs"][0]["ref_id"]
+    entry["path"] = "units/root/elsewhere.json"
+    entry["ref_id"] = first_name
+    list_register_in_order(document)
     with pytest.raises(ValidationError, match="share a name"):
         CAR.model_validate(document)
 
@@ -260,6 +266,7 @@ def test_two_entries_naming_one_file_name_it_by_one_size_media_type_and_canonica
     entry["ref_id"] = "a-second-name.json"
     entry[field] = value if entry[field] != value else "application/json"
     document["evidence_refs"].append(entry)
+    list_register_in_order(document)
     with pytest.raises(ValidationError, match=PATH_OF_TWO_FILES):
         CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
 
@@ -269,7 +276,9 @@ def test_two_entries_of_one_digest_may_name_one_file_as_a_record_package_keeps_t
     entry = copy.deepcopy(document["evidence_refs"][0])
     entry["ref_id"] = "a-second-name.json"
     document["evidence_refs"].append(entry)
-    assert CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True}).evidence_refs[-1].path == entry["path"]
+    list_register_in_order(document)
+    car = CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})
+    assert [ref.path for ref in car.evidence_refs].count(entry["path"]) == 2
 
 
 def test_a_stage_given_no_scanner_report_says_so() -> None:
@@ -295,12 +304,12 @@ def test_a_scanner_block_keeps_a_report_or_names_a_scanner_requirement() -> None
     ("groups", "message"),
     [
         ([{"any_of": ["trivy"]}, {"any_of": ["checkov"]}], "the scanner requirements are sorted by their members"),
-        ([{"any_of": ["checkov"]}, {"any_of": ["checkov", "trivy"]}], "a member of one scanner requirement at most"),
+        ([{"any_of": ["checkov"]}, {"any_of": ["checkov"]}], "name each group once"),
         ([{"any_of": ["trivy", "checkov"]}], "names its scanners sorted, each once"),
         ([{"any_of": ["checkov", "checkov"]}], "names its scanners sorted, each once"),
         ([{"any_of": []}], "at least 1 item"),
     ],
-    ids=["groups unsorted", "a scanner in two groups", "members unsorted", "member repeated", "empty group"],
+    ids=["groups unsorted", "a group twice", "members unsorted", "member repeated", "empty group"],
 )
 def test_the_scanner_requirements_are_canonical(groups: list[dict[str, list[str]]], message: str) -> None:
     recorded = [{**group, "source": "project_file"} for group in groups]
@@ -449,7 +458,7 @@ def test_a_record_carries_the_identities_of_its_own_unit() -> None:
     document["change"]["identity"].update(resolved=bindings, unresolved=unresolved)
     identity = iac_change(CAR.model_validate(document)).identity
     assert identity is not None and len(identity.resolved) == 2
-    document["change"]["identity"].update(resolved=[binding("a.x", unit="network")], unresolved=[])
+    document["change"]["identity"].update(resolved=[binding("aws_db_instance.x", unit="network")], unresolved=[])
     with pytest.raises(ValidationError, match="belongs to the unit"):
         CAR.model_validate(document)
 
@@ -606,7 +615,15 @@ def test_a_change_digest_is_the_digest_of_its_unit() -> None:
 
 def test_a_record_of_a_run_the_server_opened_names_its_environment() -> None:
     document = expecting_the_stages_that_need_the_server(
-        with_keyed_digests(_record(**{"run.opened_by": "server", "subject.environment": None}))
+        with_keyed_digests(
+            _record(
+                **{
+                    "run.opened_by": "server",
+                    "subject.environment": None,
+                    "subject.source.repository": SERVED_REPOSITORY,
+                }
+            )
+        )
     )
     for coverage in (document["coverage"], document["stages"]["plan"]["coverage"]):
         coverage["assertions_required"]["origin"] = "server_pinned"

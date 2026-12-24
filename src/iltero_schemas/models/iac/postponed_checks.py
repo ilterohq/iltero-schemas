@@ -42,9 +42,10 @@ from iltero_schemas.models.common.change_type import ActivityName
 from iltero_schemas.models.common.checked_content import content_digest
 from iltero_schemas.models.common.coverage_gaps import CHECKED_AFTER_DEPLOYMENT, postponed_count
 from iltero_schemas.models.common.event import AssuranceEvent, OpaEvaluator
-from iltero_schemas.models.common.fields import MAX_RESOURCES, AssertionRef, Digest, PlanDigest
+from iltero_schemas.models.common.fields import AssertionRef, Digest, PlanDigest
 from iltero_schemas.models.common.kept_files import KeptFiles
 from iltero_schemas.models.common.redaction import check_value_changes
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.common.subjects import local_identity
 from iltero_schemas.models.iac.scanner_evaluator import POSTPONED_REASON
 from iltero_schemas.models.iac.scanner_verdicts import plan_unknown_paths
@@ -52,6 +53,21 @@ from iltero_schemas.profiles import profile_for
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
+
+__all__ = [
+    "CheckKey",
+    "MAX_PATH_LENGTH",
+    "PostponedCheck",
+    "PostponedChecks",
+    "SETTLED_ROOT",
+    "check_postponed_checks",
+    "open_postponed_checks",
+    "postponable",
+    "postponable_checks",
+    "postponed_check_problems",
+    "settles_a_postponed_check",
+    "sorted_postponed_checks",
+]
 
 # The longest path a postponed check names.
 MAX_PATH_LENGTH = 1024
@@ -67,10 +83,15 @@ class PostponedCheck(StrictModel):
     """One plan-stage check postponed until after the deployment."""
 
     assertion: AssertionRef
+    """The assertion whose check is postponed, by its id, version and document digest."""
     subject_key: Digest
-    # The path the condition could not settle, as the condition names it (``resource.after.storage_encrypted``).
+    """The key of the subject the check is about: the digest of the subject's kind and its local identity."""
     path: Annotated[str, Field(pattern=r"^resource\.after\.[A-Za-z0-9_.-]+$", max_length=MAX_PATH_LENGTH)]
+    """The path of the value the assertion's condition could not settle at plan, as the condition names it, such as
+    ``resource.after.storage_encrypted``."""
     plan_digest: PlanDigest
+    """The digest of the plan the check was evaluated over at the plan stage; the post-verify evaluation that settles
+    the check names the same plan."""
 
     @property
     def key(self) -> CheckKey:
@@ -78,6 +99,12 @@ class PostponedCheck(StrictModel):
 
 
 PostponedChecks = Annotated[list[PostponedCheck], Field(max_length=MAX_RESOURCES)]
+
+
+def sorted_postponed_checks(checks: Iterable[PostponedCheck]) -> list[PostponedCheck]:
+    """``checks`` in the order a plan stage lists them: by assertion id, version, document digest and subject key,
+    each compared as text."""
+    return sorted(checks, key=lambda check: check.key)
 
 
 def postponable(assertion: Assertion, activity: ActivityName) -> bool:
@@ -132,7 +159,7 @@ def settles_a_postponed_check(event: AssuranceEvent) -> bool:
 
 
 def _settling(car: CAR) -> list[AssuranceEvent]:
-    return [event for event in car.events if settles_a_postponed_check(event)]
+    return [event for event in car.events_if_listed if settles_a_postponed_check(event)]
 
 
 def check_postponed_checks(car: CAR) -> None:
@@ -157,10 +184,14 @@ def check_postponed_checks(car: CAR) -> None:
     listed = plan.postponed_checks if plan is not None and plan.postponed_checks is not None else []
     counted = postponed_count(plan.coverage.gaps) if plan is not None else 0
     if plan is not None and plan.postponed_checks is not None:
-        found = postponable_checks(e for e in car.events if e.evaluation.stage is Stage.PLAN)
+        found = postponable_checks(e for e in car.events_if_listed if e.evaluation.stage is Stage.PLAN)
         # A check left off the list stays unknown at plan and holds its gate: the list may be shorter, never longer.
         if not {check.key for check in listed} <= set(found) or len({check.key for check in listed}) != len(listed):
             raise ValueError("the plan stage lists, once each, only checks it may postpone")
+        if listed != sorted_postponed_checks(listed):
+            raise ValueError(
+                "the plan stage lists its postponed checks in order of assertion id, version, digest and subject"
+            )
         for check in listed:
             event, path = found[check.key]
             if check.plan_digest != content_digest(event.provenance.checked_content) or check.path != path:
@@ -228,7 +259,7 @@ def postponed_check_problems(car: CAR, files: KeptFiles) -> list[tuple[str, str]
             unknown[change["address"]] = plan_unknown_paths(body.get("after_unknown"))
     subjects = {
         e.subject.key: local_identity(e.subject.kind, e.subject.identities).value
-        for e in car.events
+        for e in car.events_if_listed
         if e.evaluation.stage is Stage.PLAN and e.subject.key is not None
     }
     problems = []

@@ -9,6 +9,7 @@ from typing import Any
 from iltero_schemas.canonical.common.encoding import digest
 from tests.conftest import VECTORS
 from tests.records import keep_events_files
+from tests.register_order import list_register_in_order
 
 EXCEPTION: dict[str, Any] = {
     "id": "exc_0001",
@@ -98,6 +99,7 @@ def applying_exceptions(named: bool = True) -> dict[str, Any]:
             "redaction_policy": None,
         }
     )
+    list_register_in_order(record)
     event = suppressed(record)
     event["evaluation"].update(status="not_evaluated", status_reason="suppressed_in_source")
     if named:

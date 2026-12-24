@@ -1,0 +1,304 @@
+{
+  "cases": [
+    {
+      "name": "a_file_of_the_list_is_read",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {},
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "a_file_that_is_not_given_is_absent",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {},
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": false,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "a_file_that_is_not_the_one_named_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {},
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "another",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "a_file_not_written_in_canonical_form_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {},
+      "remove": [],
+      "bytes": "indented",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "a_file_of_another_run_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {
+        "/run": "00000000-0000-4000-8000-0000000000ff"
+      },
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "a_file_of_another_reading_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {
+        "/reading_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "a_file_of_another_applied_identities_document_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {
+        "/identities_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "a_file_of_another_unit_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {},
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": "another-unit",
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "a_file_at_another_place_in_the_list_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {},
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 2,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "a_file_numbered_above_the_files_a_list_may_have_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {
+        "/number": 121
+      },
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 121,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "a_file_with_a_key_of_its_own_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {
+        "/spare": 1
+      },
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "a_file_larger_than_a_file_may_be_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {},
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": 100
+    },
+    {
+      "name": "a_file_with_more_entries_than_a_file_may_hold_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {},
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": 1,
+      "bytes_per_file": null
+    },
+    {
+      "name": "a_file_with_no_entry_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {
+        "/resolutions": []
+      },
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "an_entry_with_a_missing_field_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {},
+      "remove": [
+        "/resolutions/0/address"
+      ],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "an_entry_with_a_key_of_its_own_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {
+        "/resolutions/0/spare": 1
+      },
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "an_entry_of_a_tool_the_contract_does_not_know_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {
+        "/resolutions/0/tool": "another_tool"
+      },
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "an_entry_whose_identity_is_not_one_of_its_provider_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {
+        "/resolutions/0/identity/scheme": "another_scheme"
+      },
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "entries_out_of_order_are_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {
+        "/resolutions/-": {
+          "address": "aws_db_instance.first",
+          "identity": {
+            "provider": "aws",
+            "scheme": "aws_arn",
+            "value": "arn:aws:rds:us-east-1:111122223333:db:a-first-database"
+          },
+          "tool": "terraform"
+        }
+      },
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    },
+    {
+      "name": "an_identity_twice_in_one_file_is_refused",
+      "vector": "tracked_run_runtime_check.json",
+      "set": {
+        "/resolutions/1": {
+          "address": "aws_db_instance.again",
+          "identity": {
+            "provider": "aws",
+            "scheme": "aws_arn",
+            "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+          },
+          "tool": "terraform"
+        }
+      },
+      "remove": [],
+      "bytes": "canonical",
+      "named_digest": "own",
+      "given": true,
+      "number": 1,
+      "reader_unit": null,
+      "entries_per_file": null,
+      "bytes_per_file": null
+    }
+  ]
+}

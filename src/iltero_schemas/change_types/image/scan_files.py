@@ -9,7 +9,7 @@ lists each kept evaluation input of a stage whose part ``vulnerability_findings`
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from iltero_schemas.canonical.common.encoding import CANONICALIZATION, canonical_bytes
@@ -28,7 +28,7 @@ from iltero_schemas.models.image.platform_manifest import (
 from iltero_schemas.models.image.scan_outcome import ToolScan
 from iltero_schemas.models.image.scanner_reports.common import ReportError
 from iltero_schemas.models.image.scanner_reports.grype import GrypeReport
-from iltero_schemas.models.image.scanner_reports.readers import read_kept_image_report
+from iltero_schemas.models.image.scanner_reports.readers import KeptReportAlreadyRead, read_kept_image_report
 from iltero_schemas.models.image.scanner_reports.trivy import TrivyReport
 from iltero_schemas.models.image.scanner_reports.trivy_database import read_trivy_database_metadata
 from iltero_schemas.models.image.scanner_tools import TRIVY, ImageScannerTool
@@ -42,8 +42,23 @@ from iltero_schemas.models.image.vulnerability_scans import (
 from iltero_schemas.redaction.common.policy import RedactionPolicy, policy_from_document
 
 if TYPE_CHECKING:
-    from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.kept_files import KeptFiles
+    from iltero_schemas.models.common.record_files import EvidenceRef
+
+__all__ = [
+    "NOT_GIVEN",
+    "OTHER_DATABASE",
+    "OTHER_SCANNER",
+    "Problems",
+    "ScanReader",
+    "check_kept_document",
+    "check_kept_manifest",
+    "check_raw_index",
+    "input_problems",
+    "same_time",
+    "tool_scan_of",
+]
 
 NOT_GIVEN = "names a file that is not given, or one whose bytes are not its register entry's"
 OTHER_DATABASE = "names a database whose schema version or build time is not the one the scan's kept files name"
@@ -80,10 +95,14 @@ def check_kept_manifest(ref: EvidenceRef, platform_digest: str) -> None:
         raise ValueError("a scan names the manifest of the platform image it scanned, whose digest is the image's own")
 
 
-def kept_bytes(files: Mapping[str, object], ref: EvidenceRef) -> bytes | None:
-    """The bytes ``files`` hold of the register entry ``ref``: None when they hold none of its size."""
-    data = files.get(ref.digest)
-    return data if isinstance(data, bytes) and len(data) == ref.size_bytes else None
+def _is_read_as(held: object, ref: EvidenceRef, policy: RedactionPolicy) -> bool:
+    """Whether ``held`` is a report already read as the register entry ``ref`` under ``policy``."""
+    return (
+        isinstance(held, KeptReportAlreadyRead)
+        and held.digest == ref.digest
+        and held.size_bytes == ref.size_bytes
+        and held.policy == policy
+    )
 
 
 def same_time(first: str, second: str) -> bool:
@@ -123,10 +142,32 @@ class ScanReader:
         self.files = files
         self.tracked = car.run.opened_by == OPENED_BY_THE_SERVER
         self.problems = problems
+        self._read: dict[tuple[str, str], object] = {}
+
+    def _held(self, field: str, ref: EvidenceRef) -> object:
+        """What the kept files ``field`` hold under the digest of ``ref``; each is looked up once, however many scans
+        name it."""
+        key = (field, ref.digest)
+        if key not in self._read:
+            self._read[key] = getattr(self.files, field).get(ref.digest)
+        return self._read[key]
+
+    def _given(self, field: str, ref: EvidenceRef) -> bytes | None:
+        """The bytes the kept files ``field`` hold of ``ref``: None when they hold none of its size."""
+        held = self._held(field, ref)
+        return held if isinstance(held, bytes) and len(held) == ref.size_bytes else None
 
     def report(self, ref: EvidenceRef, where: str) -> TrivyReport | GrypeReport | None:
-        """The kept report of ``ref``, read; None, noting why, when it is not given or does not read."""
-        data = kept_bytes(self.files.reports, ref)
+        """The kept report of ``ref``, read; None, noting why, when it is not given or does not read. The kept files
+        may hold it as the ``KeptReportAlreadyRead`` that ``check_sent_document`` gave, which counts only when its
+        digest, size and policy are the entry's and the record's; any other is not given."""
+        held = self._held("reports", ref)
+        if isinstance(held, KeptReportAlreadyRead):
+            if _is_read_as(held, ref, self.policy):
+                return held.report
+            self.problems.append((where, NOT_GIVEN))
+            return None
+        data = self._given("reports", ref)
         if data is None:
             self.problems.append((where, NOT_GIVEN))
             return None
@@ -138,7 +179,7 @@ class ScanReader:
 
     def manifest(self, ref: EvidenceRef, where: str) -> PlatformManifest | None:
         """The platform image's manifest of ``ref``, read; None, noting why, when it is not given or does not read."""
-        data = kept_bytes(self.files.platform_manifests, ref)
+        data = self._given("platform_manifests", ref)
         if data is None:
             self.problems.append((where, NOT_GIVEN))
             return None
@@ -150,12 +191,12 @@ class ScanReader:
 
     def counts(self, ref: EvidenceRef, where: str) -> PackageCounts | None:
         """The package counts document of ``ref``, read; None, noting why, when it is not given or does not read."""
-        data = kept_bytes(self.files.package_counts, ref)
+        data = self._given("package_counts", ref)
         if data is None:
             self.problems.append((where, NOT_GIVEN))
             return None
         try:
-            return read_package_counts(data, size_bytes=ref.size_bytes, named_digest=ref.digest)
+            return read_package_counts(data, size_bytes=ref.size_bytes, named_digest=ref.digest, policy=self.policy)
         except PackageCountsError as error:
             self.problems.append((where, str(error)))
             return None
@@ -172,7 +213,7 @@ class ScanReader:
                 stated = (report.database.schema_version, report.database.built)
             elif database.metadata_evidence_ref is not None:
                 ref = self.refs[database.metadata_evidence_ref]
-                data = kept_bytes(self.files.vulnerability_database_metadata, ref)
+                data = self._given("vulnerability_database_metadata", ref)
                 if data is None:
                     self.problems.append((f"{at}.metadata_evidence_ref", NOT_GIVEN))
                     held = False
@@ -199,7 +240,7 @@ def input_problems(
     the part, is that check's to list."""
     written = canonical_bytes(part_dump(expected))
     problems: Problems = []
-    for index, event in enumerate(car.events):
+    for index, event in enumerate(car.listed_events):
         named = event.provenance.input_digest
         if named is None or event.evaluation.stage is not stage or event.provenance.scanner_checks is not None:
             continue

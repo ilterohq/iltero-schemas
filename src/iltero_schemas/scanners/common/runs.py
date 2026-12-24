@@ -57,6 +57,8 @@ from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.common.scanners import OutboundNetwork
 from iltero_schemas.models.common.strict_json import strict_json
 
+__all__ = ["REPORT_ON_STANDARD_OUTPUT", "ScannerRun", "StandardOutput", "parse_scanner_run", "report_of_scanner_run"]
+
 # A placeholder: ``{name}`` for the value, ``{name!r}`` for its Python repr.
 _PLACEHOLDER = re.compile(r"\{([a-z][a-z_]*)(!r)?\}")
 _ENVIRONMENT_NAME = re.compile(r"[A-Z][A-Z0-9_]*")

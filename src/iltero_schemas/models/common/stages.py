@@ -25,8 +25,14 @@ from iltero_schemas.models.common.advisory_mode_checks import ADVISORY_STAGES, c
 from iltero_schemas.models.common.assertion import COMBINATIONS, Stage, TargetKind
 from iltero_schemas.models.common.change_type import IAC_RUNTIME_CHECK_ACTIVITY, IMAGE_RELEASE_TYPE
 from iltero_schemas.models.common.coverage import StageOutcome, stage_outcome, state_not_read_reason_problem
-from iltero_schemas.models.common.coverage_gaps import SELECTED_TYPE_GAP_KINDS, StateNotReadGap, count_of
+from iltero_schemas.models.common.coverage_gaps import (
+    SELECTED_TYPE_GAP_KINDS,
+    StateNotReadGap,
+    UnitDocumentGap,
+    count_of,
+)
 from iltero_schemas.models.common.event import OpaEvaluator
+from iltero_schemas.models.common.event_order import check_event_order
 from iltero_schemas.models.common.events_file import events_file_bytes
 from iltero_schemas.models.common.evidence_status import STATE_REASON
 from iltero_schemas.models.common.member_paths import check_cited_paths
@@ -39,12 +45,27 @@ from iltero_schemas.models.common.stage_scope import check_scope
 from iltero_schemas.models.common.stage_server_held_parts import check_approvals, check_commit_review
 from iltero_schemas.models.common.verdicts import stage_scanner_requirements
 from iltero_schemas.models.iac.postponed_checks import check_postponed_checks, open_postponed_checks
+from iltero_schemas.models.iac.runtime_record_rows import record_rows, row_count_problems
 from iltero_schemas.models.iac.scanner_results import check_scanner_results
 from iltero_schemas.profiles import reads_part
 
 if TYPE_CHECKING:
     from iltero_schemas.change_types.common.activity import Activity
     from iltero_schemas.models.common.car import CAR, StageRecord
+
+__all__ = [
+    "RECORD_LISTS_NO_EVENTS",
+    "REDACTED_INPUT_KIND",
+    "RUNTIME_READING",
+    "RUNTIME_RECORD_LISTS_EVENTS",
+    "SCOPE_COUNTED_FROM",
+    "STAGES_THAT_REDACT_NOTHING",
+    "change_digest_problems",
+    "check_structure",
+    "integrity_problems",
+    "record_outcome",
+    "scope_counted_from",
+]
 
 # How a stage counts its subjects, by their kind: resources by enumerating the plan, a change, a deployment or a
 # built artifact as its one unit. Only the plan stage enumerates the plan's resources.
@@ -56,6 +77,12 @@ SCOPE_COUNTED_FROM: dict[TargetKind, str] = {
 }
 # How the runtime stage counts its subjects, whatever their kind: each resource its reading of the environment names.
 RUNTIME_READING: Final = "runtime_reading"
+# Why a runtime check's record is refused when it lists events, or any other record is refused when it lists none.
+RUNTIME_RECORD_LISTS_EVENTS: Final = (
+    "a runtime check's record lists no events and its stages name no events file: its evaluations are in the files "
+    "its body lists"
+)
+RECORD_LISTS_NO_EVENTS: Final = "a record lists its events and each of its stages names its events file"
 
 
 def scope_counted_from(activity: Activity, stage: Stage, kinds: set[TargetKind]) -> str | None:
@@ -104,13 +131,24 @@ def _settled_at_post_verify(car: CAR) -> set[str]:
     """The assertions a post-verify stage evaluates to settle checks the plan stage postponed."""
     return {
         f"{e.assertion.id}@{e.assertion.version}"
-        for e in car.events
+        for e in car.events_if_listed
         if e.evaluation.stage is Stage.POST_VERIFY and TargetKind(e.subject.kind) is TargetKind.RESOURCE
     }
 
 
 def _assertions_of(car: CAR, stage: Stage) -> set[str]:
-    return {f"{e.assertion.id}@{e.assertion.version}" for e in car.events if e.evaluation.stage is stage}
+    """The assertions ``stage`` evaluates, each as ``<id>@<version>``: those of its events, or, at a runtime check's
+    runtime stage, which lists none, of its rows."""
+    rows = record_rows(car)
+    if rows is not None:
+        return {f"{row.assertion.id}@{row.assertion.version}" for row in rows} if stage is Stage.RUNTIME else set()
+    return {f"{e.assertion.id}@{e.assertion.version}" for e in car.listed_events if e.evaluation.stage is stage}
+
+
+def _evaluated_ids(car: CAR) -> set[str]:
+    """The ids of the assertions the record evaluates: those of its events, or of its rows for a runtime check's."""
+    rows = record_rows(car)
+    return {row.assertion.id for row in rows} if rows is not None else {e.assertion.id for e in car.listed_events}
 
 
 def _check_excluded_not_evaluated(stage: Stage, record: StageRecord, evaluated_ids: set[str]) -> None:
@@ -146,29 +184,31 @@ def _check_order(car: CAR, activity: Activity) -> None:
 def _check_checked_content_of_events(car: CAR, activity: Activity) -> None:
     """Every event names the content the record's change checked, whichever stage it came from."""
     checked = activity.checked_content(car)
-    if any(event.provenance.checked_content != checked for event in car.events):
+    if any(event.provenance.checked_content != checked for event in car.events_if_listed):
         raise ValueError("every event names the content the record's change checked")
 
 
 def _check_run_of_events(car: CAR) -> None:
     """Every event belongs to the record's run, unit and activity, so no evaluation from another run can be added."""
     own = (car.run.id, car.unit)
-    if any((e.provenance.run.id, e.provenance.run.unit) != own for e in car.events):
+    if any((e.provenance.run.id, e.provenance.run.unit) != own for e in car.events_if_listed):
         raise ValueError("every event names the record's run, how that run was opened, and the record's unit")
-    if any(event.evaluation.activity != car.change.activity for event in car.events):
+    if any(event.evaluation.activity != car.change.activity for event in car.events_if_listed):
         raise ValueError("every event names the record's activity")
 
 
 def _check_always_evaluated(car: CAR, activity: Activity) -> None:
     """Each built-in assertion of the activity is evaluated once, at its own stage, once that stage has reported, and
     found to apply to the stage's one subject, unless the status the record gives it is not_applicable."""
-    foreign = {e.assertion.id for e in car.events if e.assertion.id in BUILT_INS} - activity.built_in_ids
+    foreign = {
+        assertion_id for assertion_id in _evaluated_ids(car) if assertion_id in BUILT_INS
+    } - activity.built_in_ids
     if foreign:
         raise ValueError(f"{min(foreign)} is a built-in assertion of another activity, not of {activity.name}")
     expected = activity.expected_statuses(car)
     for stage, ids in activity.always_evaluated.items():
         for assertion_id in sorted(ids):
-            found = [e for e in car.events if e.assertion.id == assertion_id]
+            found = [e for e in car.events_if_listed if e.assertion.id == assertion_id]
             if any(e.evaluation.stage is not stage for e in found) or len(found) != (stage in car.stages):
                 raise ValueError(f"{assertion_id} is evaluated once, at the {stage.value} stage, once it has reported")
             not_applicable = bool(found) and found[0].evaluation.status == "not_applicable"
@@ -199,7 +239,9 @@ def _check_execution_and_events(car: CAR, activity: Activity, stage: Stage, reco
     if not (stage is Stage.RUNTIME and activity.name == IAC_RUNTIME_CHECK_ACTIVITY):
         raise ValueError("only a runtime check's runtime stage may name the bundle it loaded although no evaluator ran")
     if any(
-        isinstance(event.provenance.evaluator, OpaEvaluator) for event in car.events if event.evaluation.stage is stage
+        isinstance(event.provenance.evaluator, OpaEvaluator)
+        for event in car.events_if_listed
+        if event.evaluation.stage is stage
     ):
         raise ValueError(
             f"the {stage.value} stage ran no evaluator, so it lists no evaluation a policy evaluator "
@@ -207,8 +249,19 @@ def _check_execution_and_events(car: CAR, activity: Activity, stage: Stage, reco
         )
 
 
+def _check_events_listed_or_in_files(car: CAR) -> None:
+    """A runtime check's record lists no event and its stage names no events file (both null), since its evaluations
+    are in the files its body lists; every other record lists its events and each stage names its events file."""
+    keeps_files = record_rows(car) is not None
+    if keeps_files and (car.events is not None or any(record.events is not None for record in car.stages.values())):
+        raise ValueError(RUNTIME_RECORD_LISTS_EVENTS)
+    if not keeps_files and (car.events is None or any(record.events is None for record in car.stages.values())):
+        raise ValueError(RECORD_LISTS_NO_EVENTS)
+
+
 def check_structure(car: CAR) -> None:
     """Raise ``ValueError`` unless the stages hold together, whatever values they carry."""
+    _check_events_listed_or_in_files(car)
     activity = ACTIVITIES[car.change.activity]
     _check_order(car, activity)
     check_scope(car, activity)
@@ -226,13 +279,20 @@ def check_structure(car: CAR) -> None:
     for stage, record in car.stages.items():
         if record.stage is not stage:
             raise ValueError(f"the {stage.value} stage record names itself {record.stage.value}")
+        if any(entry.stage is not None for entry in (*record.coverage.gaps, *record.coverage.substituted_inputs)):
+            raise ValueError(
+                f"the {stage.value} stage's gaps and substituted inputs name no stage: only the record's coverage, "
+                "which combines its stages, names the stage of each"
+            )
         counted_from = scope_counted_from(
-            activity, stage, {TargetKind(e.subject.kind) for e in car.events if e.evaluation.stage is stage}
+            activity, stage, {TargetKind(e.subject.kind) for e in car.events_if_listed if e.evaluation.stage is stage}
         )
         scope = record.coverage.subjects_in_scope.counted_from
         enumerates = scope == SCOPE_COUNTED_FROM[TargetKind.RESOURCE]
         if stage is not Stage.RUNTIME and count_of(record.coverage.gaps, *SELECTED_TYPE_GAP_KINDS):
             raise ValueError("only a runtime stage counts the resources of a selected type its checks could not see")
+        if stage is not Stage.RUNTIME and any(isinstance(gap, UnitDocumentGap) for gap in record.coverage.gaps):
+            raise ValueError("only a runtime stage lists a gap in the applied identities document of its unit")
         if scope == RUNTIME_READING and stage is not Stage.RUNTIME:
             raise ValueError(f"only the runtime stage counts its scope as {RUNTIME_READING}")
         if (counted_from is not None and scope != counted_from) or (stage is not Stage.PLAN and enumerates):
@@ -260,18 +320,19 @@ def check_structure(car: CAR) -> None:
             )
         check_approvals(car, stage, record)
         check_commit_review(car, activity, stage, record)
-    stages_of_events = [event.evaluation.stage for event in car.events]
+    stages_of_events = [event.evaluation.stage for event in car.events_if_listed]
     if not set(stages_of_events) <= set(car.stages):
         raise ValueError("every event belongs to a stage the record has")
-    evaluated = Counter((e.evaluation.stage, e.assertion.id, e.subject.key, e.engine) for e in car.events)
+    evaluated = Counter((e.evaluation.stage, e.assertion.id, e.subject.key, e.engine) for e in car.events_if_listed)
     if any(times > 1 for times in evaluated.values()):
         raise ValueError("a stage evaluates an assertion once per subject and evaluator")
     check_scanner_results(car)
     check_postponed_checks(car)
     if stages_of_events != sorted(stages_of_events, key=_ORDER.index):
         raise ValueError("the events are grouped by stage, in the order the stages run")
+    check_event_order(car)
     seen: set[str] = set()
-    evaluated_ids = {e.assertion.id for e in car.events}
+    evaluated_ids = _evaluated_ids(car)
     for stage, record in car.stages.items():
         assertions = _assertions_of(car, stage)
         if seen & assertions - _settled_at_post_verify(car):
@@ -311,11 +372,16 @@ def _required_set_problems(car: CAR, stage: Stage, record: StageRecord) -> list[
     if not record.coverage.truncated.value:
         # A check the plan stage postponed is required of the plan stage, even where post-verify settles it.
         settling = _settled_at_post_verify(car) if stage is Stage.POST_VERIFY else set()
-        required = {
-            (e.assertion.id, e.assertion.version, e.assertion.digest)
-            for e in car.events
-            if e.evaluation.stage is stage and f"{e.assertion.id}@{e.assertion.version}" not in settling
-        }
+        rows = record_rows(car)
+        required = (
+            {(row.assertion.id, row.assertion.version, row.assertion.digest) for row in rows}
+            if rows is not None
+            else {
+                (e.assertion.id, e.assertion.version, e.assertion.digest)
+                for e in car.listed_events
+                if e.evaluation.stage is stage and f"{e.assertion.id}@{e.assertion.version}" not in settling
+            }
+        )
         if required_set.value != len(required) or required_set.required_assertion_digest != required_assertion_digest(
             required
         ):
@@ -337,20 +403,26 @@ def integrity_problems(car: CAR) -> list[tuple[str, str]]:
     for stage, record in car.stages.items():
         where = f"stages.{stage.value}"
         coverage = record.coverage
-        events = [event for event in car.events if event.evaluation.stage is stage]
-        settling = _settled_at_post_verify(car) if stage is Stage.POST_VERIFY else set()
-        required = _assertions_of(car, stage) - settling
-        problems.extend(
-            count_problems(
-                where,
-                record.events.count,
-                coverage,
-                events,
-                required=required,
-                scanner_requirements=stage_scanner_requirements(record),
-                excepted_failures=record.served_exceptions.excepted_failures if record.served_exceptions else [],
+        rows = record_rows(car)
+        if rows is not None:
+            problems.extend(row_count_problems(where, coverage, rows))
+        else:
+            if record.events is None:
+                raise ValueError("a record that lists events names the events file of each of its stages")
+            events = [event for event in car.listed_events if event.evaluation.stage is stage]
+            settling = _settled_at_post_verify(car) if stage is Stage.POST_VERIFY else set()
+            required = _assertions_of(car, stage) - settling
+            problems.extend(
+                count_problems(
+                    where,
+                    record.events.count,
+                    coverage,
+                    events,
+                    required=required,
+                    scanner_requirements=stage_scanner_requirements(record),
+                    excepted_failures=record.served_exceptions.excepted_failures if record.served_exceptions else [],
+                )
             )
-        )
         problems.extend(_required_set_problems(car, stage, record))
         recomputed = stage_outcome(coverage)
         if record.verdict != recomputed.verdict:
@@ -361,7 +433,7 @@ def integrity_problems(car: CAR) -> list[tuple[str, str]]:
     if not activity.reads_a_state_after_the_apply:
         problems.extend(
             state_not_read_reason_problem(index)
-            for index, event in enumerate(car.events)
+            for index, event in enumerate(car.events_if_listed)
             if event.evaluation.status_reason == STATE_REASON
         )
     problems.extend(activity.integrity_problems(car))
@@ -392,7 +464,9 @@ def _events_file_problems(car: CAR) -> list[tuple[str, str]]:
     entry give. Listed last, after the problems of the values the events give."""
     problems = []
     for stage, record in car.stages.items():
-        data = events_file_bytes([event for event in car.events if event.evaluation.stage is stage])
+        if record.events is None:
+            continue
+        data = events_file_bytes([event for event in car.listed_events if event.evaluation.stage is stage])
         if record.events.digest != digest(data):
             problems.append((f"stages.{stage.value}.events.digest", "is not the digest of the stage's events"))
         elif any(ref.path == record.events.path and ref.size_bytes != len(data) for ref in car.evidence_refs):

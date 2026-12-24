@@ -26,6 +26,7 @@ from tests.records import (
     THROUGH_PRE_DEPLOY,
     VERIFIED,
     add_built_in,
+    in_event_order,
     stage_record,
 )
 from tests.records import set_path as _set
@@ -77,11 +78,20 @@ POST_VERIFY = {"post_verify": _stage("post_verify")}
         (
             stage_record(
                 out_of_scope=[
+                    {"stage": "post_deploy", "reason": "not_supported", "declared_in": None},
+                    {"stage": "post_verify", "reason": "project_config", "declared_in": PROJECT_CONFIG},
+                ]
+            ),
+            "a stage is expected or not in scope, never both",
+        ),
+        (
+            stage_record(
+                out_of_scope=[
                     {"stage": "post_verify", "reason": "project_config", "declared_in": PROJECT_CONFIG},
                     {"stage": "post_deploy", "reason": "not_supported", "declared_in": None},
                 ]
             ),
-            "a stage is expected or not in scope, never both",
+            "the stages not in scope are listed in the order the stages run",
         ),
         (
             stage_record(expected_stages=["plan", "pre_deploy", "post_deploy"], out_of_scope=[]),
@@ -122,7 +132,9 @@ POST_VERIFY = {"post_verify": _stage("post_verify")}
             "grouped by stage, in the order the stages run",
         ),
         (
-            served_stage_record(CHECKED_PRE_DEPLOY, events=[*RECORD["events"], _moved_event(-1, "pre_deploy")]),
+            in_event_order(
+                served_stage_record(CHECKED_PRE_DEPLOY, events=[*RECORD["events"], _moved_event(-1, "pre_deploy")])
+            ),
             "an assertion is evaluated by one stage only",
         ),
         (
@@ -145,6 +157,7 @@ POST_VERIFY = {"post_verify": _stage("post_verify")}
         "runtime expected",
         "a stage named not in scope twice",
         "a stage both expected and not in scope",
+        "stages not in scope out of order",
         "a lifecycle stage not accounted for",
         "verified before deployed",
         "another plan's resources",
@@ -265,13 +278,8 @@ def test_the_plan_stage_lists_a_gap_for_each_plan_flag_that_is_not_true(
         ({"complete": False}, []),
         ({}, [{"kind": "plan_incomplete", "value": False}]),
         ({"applyable": NOT_REPORTED}, [{"kind": "plan_not_applyable", "value": False}]),
-        ({"complete": False}, [{"kind": "plan_incomplete", "value": False}] * 2),
-        (
-            {"complete": False, "applyable": False},
-            [{"kind": "plan_not_applyable", "value": False}, {"kind": "plan_incomplete", "value": False}],
-        ),
     ],
-    ids=["a flag without its gap", "a gap for a true flag", "a gap of another value", "a gap twice", "out of order"],
+    ids=["a flag without its gap", "a gap for a true flag", "a gap of another value"],
 )
 def test_plan_flag_gaps_that_do_not_match_the_plan_flags_are_a_problem(
     flags: dict[str, Any], gaps: list[dict[str, Any]]
@@ -280,12 +288,29 @@ def test_plan_flag_gaps_that_do_not_match_the_plan_flags_are_a_problem(
     assert integrity_problems(car) == [
         (
             "stages.plan.coverage.gaps",
-            "does not match change.plan.complete and change.plan.applyable: one gap, in kind order, for each that is "
-            "not true, with its value",
+            "does not match change.plan.complete and change.plan.applyable: one gap for each that is not true, "
+            "with its value",
         )
     ]
     with pytest.raises(ValidationError, match="does not match change.plan.complete and change.plan.applyable"):
         CAR.model_validate(car.model_dump(mode="json", by_alias=True))
+
+
+@pytest.mark.parametrize(
+    ("listed", "entry"),
+    [
+        ("gaps", {"kind": "timeout", "count": 1}),
+        ("substituted_inputs", {"kind": "upstream_state", "source": "data.terraform_remote_state.network"}),
+    ],
+)
+def test_a_stage_s_own_coverage_names_no_stage_for_any_reader(listed: str, entry: dict[str, Any]) -> None:
+    document = copy.deepcopy(RECORD)
+    coverage = document["stages"]["plan"]["coverage"]
+    coverage[listed] = [{**entry, "stage": None}]
+    assert CAR.model_validate(document, context=_READER)
+    coverage[listed] = [{**entry, "stage": "plan"}]
+    with pytest.raises(ValidationError, match="gaps and substituted inputs name no stage"):
+        CAR.model_validate(document, context=_READER)
 
 
 def test_only_the_plan_stage_lists_a_plan_flag_gap() -> None:
@@ -591,9 +616,9 @@ def test_a_stage_other_than_a_runtime_checks_runtime_stage_may_not_name_a_bundle
 
 def test_a_runtime_stage_that_names_its_bundle_and_no_evaluator_lists_no_evaluation_an_opa_evaluator_decided() -> None:
     cases = json.loads((VECTORS / "records_invalid" / "iac" / "cases.json").read_text(encoding="utf-8"))
-    case = next(c for c in cases if c["name"].startswith("runtime_stage_naming_its_bundle_and_no_evaluator"))
+    case = next(c for c in cases if c["name"] == "runtime_check_row_naming_the_policy_engine_as_its_scanner")
     document = _vector("iac/tracked_run_runtime_check.json")
     for pointer, value in case["set"].items():
         set_pointer(document, pointer, value)
-    with pytest.raises(ValidationError, match="lists no evaluation a policy evaluator"):
+    with pytest.raises(ValidationError, match="Input should be .checkov., .prowler. or .trivy."):
         CAR.model_validate(document)

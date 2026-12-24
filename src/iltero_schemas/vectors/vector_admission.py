@@ -17,6 +17,8 @@ from iltero_schemas.admission import AdmissionExpectations
 from iltero_schemas.canonical import canonical_bytes
 from iltero_schemas.vectors.paths import VECTORS
 
+__all__ = ["ADMISSION_CASES", "case_inputs", "expectations_of"]
+
 ADMISSION_CASES = VECTORS / "admission" / "image" / "cases.json"
 
 

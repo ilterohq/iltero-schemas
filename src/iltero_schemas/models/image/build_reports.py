@@ -19,6 +19,8 @@ from pydantic import Field, model_validator
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Count, Digest
 
+__all__ = ["MAX_REPORTS", "REPORT_MEDIA_TYPES_OF", "ReportFormat", "TestCounts", "TestReport", "TestReports"]
+
 # More test reports than a build is given.
 MAX_REPORTS = 64
 # The report formats a reader exists for: JUnit XML test reports.
@@ -36,9 +38,13 @@ class TestCounts(StrictModel):
     __test__: ClassVar[bool] = False
 
     tests: Count
+    """How many test cases the report lists."""
     failures: Count
+    """How many of the listed test cases failed."""
     errors: Count
+    """How many of the listed test cases ended in an error."""
     skipped: Count
+    """How many of the listed test cases were skipped."""
 
     @model_validator(mode="after")
     def _within_the_tests(self) -> TestCounts:
@@ -54,9 +60,14 @@ class TestReport(StrictModel):
     __test__: ClassVar[bool] = False
 
     format: Literal["junit"]
+    """Always ``junit``: the report is a JUnit XML test report."""
     file_digest: Digest
+    """The digest of the report file."""
     image_digest: Digest
+    """The digest of the image the pipeline says the report is about; the report file itself names no image."""
     counts: TestCounts
+    """The report's own counts of its test cases and how they ended; failures, errors and skipped tests together are
+    at most the number of tests."""
 
 
 TestReports = Annotated[list[TestReport], Field(max_length=MAX_REPORTS)]

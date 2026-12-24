@@ -9,21 +9,21 @@ Initiative (OCI) manifest: the attached build record. It has two layers, the rec
 
 ## Example
 
-The attached build record, trimmed from `vectors/attached_build_records/tracked_run_build.json`:
+The attached build record, trimmed from `src/iltero_schemas/vectors/attached_build_records/tracked_run_build.json`:
 
 ```json
 {
   "artifactType": "application/vnd.iltero.build-record.v1+json",
   "layers": [
     {
-      "digest": "sha256:e51373d8b02f3b779de140dc9b786056f5d3041d92e445a97c44bf7dd8b53a54",
+      "digest": "sha256:15878663c14207b50b6e391d28b4211d504b1a400ee76bbe5ecd4a5b4dc9f6e3",
       "mediaType": "application/vnd.iltero.change-assurance-record.v1+json",
-      "size": 18518
+      "size": 18533
     },
     {
-      "digest": "sha256:a5e8d4044fd7e6a3c22bc114f760a70a4686dc2edfd9eea53c1d697efb19a208",
+      "digest": "sha256:715afcbf4c2d6d080338513bb11ba1042c75e3ce067b9351fdd92f887b03989f",
       "mediaType": "application/vnd.dsse.envelope.v1+json",
-      "size": 4918
+      "size": 5034
     }
   ],
   "mediaType": "application/vnd.oci.image.manifest.v1+json",
@@ -37,7 +37,7 @@ The attached build record, trimmed from `vectors/attached_build_records/tracked_
 }
 ```
 
-A decision, from the first case of `vectors/admission/image/cases.json`:
+A decision, from the first case of `src/iltero_schemas/vectors/admission/image/cases.json`:
 
 ```json
 {

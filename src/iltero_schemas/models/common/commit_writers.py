@@ -23,6 +23,10 @@ detected. The git host's setting that the most recent push needs another person'
 The account that merged is not recorded: it adds no content, and a merge that changed files after the approval is
 ``changed_after_approval``.
 
+The list holds the writers of the commits the review counted, not every author of the change: co-authors credited in a
+commit message's trailers are not listed, and commits before the review starting point are not covered. A retry or a
+promotion of one commit can count no commit at all.
+
 The list is the server's word for its completeness; a verifier checks its shape. Where the server did not judge every
 commit it counted, it holds the unknown marker in place of the list, never a partial list.
 """
@@ -38,6 +42,21 @@ from iltero_schemas.models.common.accounts import Account
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 
+__all__ = [
+    "MAX_WRITERS",
+    "NotNamedOutcome",
+    "OUTCOMES_NAMING_NO_ACCOUNT",
+    "ROLES_OF_AN_AUTHOR",
+    "ROLES_OF_THE_PULL_REQUESTS_COMMITS",
+    "Writer",
+    "WriterNamed",
+    "WriterNotNamed",
+    "WriterRole",
+    "WrittenBy",
+    "check_reviewed_writers",
+    "check_written_by",
+]
+
 # The most writers one commit review lists; with more, the server serves the unknown marker in their place.
 MAX_WRITERS = 256
 WriterRole = Literal[
@@ -48,7 +67,8 @@ WriterRole = Literal[
 NotNamedOutcome = Literal["no_account", "deleted_account", "account_of_another_kind"]
 OUTCOMES_NAMING_NO_ACCOUNT: Final[frozenset[str]] = frozenset(get_args(NotNamedOutcome))
 # The roles in which a writer who is not linked to a known, live account stops an approval counting: the merge commit's
-# own author and committer add no content beyond the approved final head.
+# own author and committer add no content beyond the approved final head. The same roles define who is an author of a
+# change when an approval says its approver is not one (``models.common.approval_authorship``).
 ROLES_OF_THE_PULL_REQUESTS_COMMITS: Final[frozenset[str]] = frozenset(
     {"pull_request_author", "commit_author", "commit_committer"}
 )
@@ -59,15 +79,24 @@ class WriterNamed(StrictModel):
     """A writer the git host linked to an account."""
 
     role: WriterRole
+    """The part the account had in the change: ``pull_request_author``, ``commit_author``, ``commit_committer``,
+    ``merge_commit_author`` or ``merge_commit_committer``."""
     outcome: Literal["named"]
+    """Always ``named``, which tells a writer the git host linked to an account apart from one it did not."""
     account: Account
+    """The account the git host linked the writer to."""
 
 
 class WriterNotNamed(StrictModel):
     """A writer the git host did not link to an account the contract can compare."""
 
     role: WriterRole
+    """The part the writer had in the change: ``pull_request_author``, ``commit_author``, ``commit_committer``,
+    ``merge_commit_author`` or ``merge_commit_committer``."""
     outcome: NotNamedOutcome
+    """Why no account is named: ``no_account``, the git host linked the commit's author or committer details to no
+    account; ``deleted_account``, it names its placeholder for a deleted account; ``account_of_another_kind``, it names
+    an account of a kind the contract does not know, such as an organization."""
 
 
 Writer = Annotated[WriterNamed | WriterNotNamed, Field(discriminator="outcome")]

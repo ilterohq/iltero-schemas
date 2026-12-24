@@ -15,6 +15,8 @@ from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Digest
 from iltero_schemas.trust.keys import KEY_ID_PATTERN, MAX_SERVER_NAME_LENGTH, SERVER_NAME_PATTERN
 
+__all__ = ["KeyId", "Reason", "Replacement", "ServerName"]
+
 # A server, by its host name, as the keys that sign for it name it (``trust.keys.SERVER_NAME_PATTERN``).
 ServerName = Annotated[str, Field(pattern=SERVER_NAME_PATTERN, max_length=MAX_SERVER_NAME_LENGTH)]
 # A signing key, by its id (``trust.keys.KEY_ID_PATTERN``).
@@ -28,5 +30,8 @@ class Replacement(StrictModel, Generic[Reason]):
     re-issued it, as one of the reasons of the kind of statement."""
 
     digest: Digest
+    """The digest of the replaced statement: the sha256 digest of its payload."""
     key_id: KeyId
+    """The id of the key that signed the replaced statement."""
     reason: Reason
+    """Why the server re-issued the statement, as one of the reasons defined for its kind of statement."""

@@ -21,6 +21,7 @@ from tests.records import (
 from tests.server_runs import (
     SERVED_ALLOWED_PIPELINE_DEFINITIONS,
     SERVED_PRODUCTION,
+    SERVED_REPOSITORY,
     from_the_servers_bundle,
     keep_no_served_exceptions,
     leaving_out_the_stages_that_need_the_server,
@@ -117,7 +118,10 @@ def _left_out_by_the_servers_policy(
     left_out: dict[str, Any], *, production: bool = SERVED_PRODUCTION
 ) -> dict[str, Any]:
     """A record of a run the server opened whose environment's policy left out ``left_out``'s stages."""
-    scoped = with_the_servers_production(stage_record(**left_out, **{"run.opened_by": "server"}), production=production)
+    scoped = with_the_servers_production(
+        stage_record(**left_out, **{"run.opened_by": "server", "subject.source.repository": SERVED_REPOSITORY}),
+        production=production,
+    )
     for coverage in (scoped["coverage"], scoped["stages"]["plan"]["coverage"]):
         coverage["assertions_required"]["origin"] = "server_pinned"
     keep_no_served_exceptions(scoped)

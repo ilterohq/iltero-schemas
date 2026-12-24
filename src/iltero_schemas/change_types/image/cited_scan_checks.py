@@ -31,7 +31,10 @@ from iltero_schemas.scanners.image.runs import CONTAINER_IMAGE_RUN
 if TYPE_CHECKING:
     from iltero_schemas.change_types.common.activity import Activity
     from iltero_schemas.change_types.image.deploy import ImageDeploy
-    from iltero_schemas.models.common.car import CAR, EvidenceRef
+    from iltero_schemas.models.common.car import CAR
+    from iltero_schemas.models.common.record_files import EvidenceRef
+
+__all__ = ["NOT_IN_THE_REGISTER", "check_cited_scans", "recorded_cited_scanner_runs", "register_entry"]
 
 NOT_IN_THE_REGISTER = (
     "every file the vulnerability scans of the accepted build or scan run cite is an entry of the record's evidence "

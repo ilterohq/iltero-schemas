@@ -10,9 +10,9 @@ from typing import Any
 import pytest
 
 from iltero_schemas.display import DISPLAY_WORDS
-from iltero_schemas.display.complete import named, near_miss_reasons, reported_results
+from iltero_schemas.display.complete import near_miss_reasons, reported_results, result_in_words
 from iltero_schemas.models.common.coverage import VERDICT_RANKING
-from iltero_schemas.models.common.event import STATUS_REASONS
+from iltero_schemas.models.common.event_reasons import STATUS_REASONS
 from iltero_schemas.models.common.report_trust import TRUST_LEVEL_RESULTS
 from iltero_schemas.models.common.verification import COULD_NOT_DECIDE, INTEGRITY_FAILED, Properties
 from iltero_schemas.models.common.verification_results import PROPERTY_RESULTS
@@ -110,6 +110,21 @@ MISSING: list[tuple[str, Change, str]] = [
         "run_ending_reasons has no entry for idle",
     ),
     (
+        "scanner_results_counted",
+        lambda d: d["scanner_results_counted"].pop("no_scanner_results"),
+        "scanner_results_counted has no entry for no_scanner_results",
+    ),
+    (
+        "refused_record_reason",
+        lambda d: d["refused_record_reasons"].pop("kept_file_missing_or_unreadable"),
+        "refused_record_reasons has no entry for kept_file_missing_or_unreadable",
+    ),
+    (
+        "policy_refused_record_reason",
+        lambda d: d["refused_record_reasons"].pop("policy_results_differ_from_the_server"),
+        "refused_record_reasons has no entry for policy_results_differ_from_the_server",
+    ),
+    (
         "latest_attempt_state",
         lambda d: d["latest_attempt_states"].pop("not_read"),
         "latest_attempt_states has no entry for not_read",
@@ -118,6 +133,16 @@ MISSING: list[tuple[str, Change, str]] = [
         "latest_attempt_not_read_because",
         lambda d: d["latest_attempt_not_read_because"].pop("ci_system_not_asked"),
         "latest_attempt_not_read_because has no entry for ci_system_not_asked",
+    ),
+    (
+        "evidence_status",
+        lambda d: d["evidence_statuses"].pop("has_gaps"),
+        "evidence_statuses has no entry for has_gaps",
+    ),
+    (
+        "period_report_gap",
+        lambda d: d["period_report"]["gaps"].pop("months_not_checked"),
+        "period_report.gaps has no entry for months_not_checked",
     ),
     (
         "verification_state",
@@ -240,6 +265,16 @@ EXTRA: list[tuple[str, Change, str]] = [
         "reissued_run_statement has an entry for rebuilt",
     ),
     (
+        "scanner_results_counted",
+        lambda d: d["scanner_results_counted"].update(stray=SENTENCE),
+        "scanner_results_counted has an entry for stray",
+    ),
+    (
+        "refused_record_reason",
+        lambda d: d["refused_record_reasons"].update(stray=SENTENCE),
+        "refused_record_reasons has an entry for stray",
+    ),
+    (
         "run_ending_reason",
         lambda d: d["run_ending_reasons"].update(stray=SENTENCE),
         "run_ending_reasons has an entry for stray",
@@ -280,9 +315,9 @@ def test_a_words_file_with_an_entry_the_contract_does_not_define_is_refused(chan
 
 
 def test_a_result_is_named_inwords_document() -> None:
-    assert named(("verified", "run_statement")) == "state verified with reason run_statement"
-    assert named(("not_assessed", None)) == "state not_assessed with no reason"
-    assert named("stopped") == "stopped"
+    assert result_in_words(("verified", "run_statement")) == "state verified with reason run_statement"
+    assert result_in_words(("not_assessed", None)) == "state not_assessed with no reason"
+    assert result_in_words("stopped") == "stopped"
 
 
 def test_every_status_reason_has_exactly_one_entry() -> None:

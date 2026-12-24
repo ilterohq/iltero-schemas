@@ -28,6 +28,8 @@ if TYPE_CHECKING:
     from iltero_schemas.change_types.image.deploy import ImageDeploy
     from iltero_schemas.change_types.image.scan_body import ScannedImage
 
+__all__ = ["build_stated_scan_settings", "deploy_stated_scan_settings", "scanned_requirement_places"]
+
 
 def build_stated_scan_settings(scanned: ScannedImage, stage: Stage) -> StatedScanSettings | None:
     """What the plan stage of the image build or external image scan ``scanned`` says it was held to for its scanners;
@@ -36,13 +38,14 @@ def build_stated_scan_settings(scanned: ScannedImage, stage: Stage) -> StatedSca
         return None
     scans = scanned.vulnerability_scans
     if scans is None:
-        return StatedScanSettings((), None)
+        return StatedScanSettings((), None, None)
     databases = [StatedDatabase(scan.tool, database) for scan in scans.scans for database in scan.databases]
     return StatedScanSettings(
         tuple(scans.scanner_requirements),
         StatedVulnerabilityScanSettings(
             scans.vulnerability_database_age_limit_days, stated_databases(databases), scans.scanner_pin_digest
         ),
+        None,
     )
 
 
@@ -62,6 +65,7 @@ def deploy_stated_scan_settings(deploy: ImageDeploy, stage: Stage) -> StatedScan
         StatedVulnerabilityScanSettings(
             settings.vulnerability_database_age_limit_days, stated_databases(databases), accepted.scanner_pin_digest
         ),
+        None,
     )
 
 

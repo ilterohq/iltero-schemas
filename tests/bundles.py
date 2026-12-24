@@ -13,15 +13,15 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.bundle import descriptor, signing_input, unsigned_bundle
 from iltero_schemas.bundle.build import SIGNATURES, signatures_file, tarball
 from iltero_schemas.canonical import digest
 from iltero_schemas.models.common.bundle import BundleDescriptor
 from iltero_schemas.signing.signature import P256_ORDER
 from iltero_schemas.trust import SigningKey, parse_signing_keys
-from tests.conftest import STARTER_ASSERTIONS
 
-SOURCES = [path.read_text(encoding="utf-8") for path in sorted(STARTER_ASSERTIONS.glob("*.yaml"))]
+SOURCES = [path.read_text(encoding="utf-8") for path in SHIPPED_DOCUMENTS.values()]
 KEY_ID = "iltero-signing-test"
 MINIMUM_CLI_VERSION = "0.2.0"
 # One key for every bundle test: nothing here depends on which key it is.

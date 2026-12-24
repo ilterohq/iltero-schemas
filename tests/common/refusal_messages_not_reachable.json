@@ -1,0 +1,894 @@
+[
+ {
+  "message": "audit_package/unsigned.py: an unsigned audit package statement's payload holds no …: it is plain JSON",
+  "reason": "The reader catches the error and refuses with the fixed message of payload_not_an_unsigned_audit_package, so no document shows this text."
+ },
+ {
+  "message": "audit_package/unsigned.py: an unsigned audit package statement's payload is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "reason": "The reader catches the error and refuses with the fixed message of payload_not_an_unsigned_audit_package, so no document shows this text."
+ },
+ {
+  "message": "audit_package/unsigned.py: an unsigned audit package statement's payload is a JSON document in UTF-8, with no byte order mark",
+  "reason": "The reader catches the error and refuses with the fixed message of payload_not_an_unsigned_audit_package, so no document shows this text."
+ },
+ {
+  "message": "audit_package/unsigned.py: an unsigned audit package statement's payload names each key once",
+  "reason": "The reader catches the error and refuses with the fixed message of payload_not_an_unsigned_audit_package, so no document shows this text."
+ },
+ {
+  "message": "canonical/common/run_digest_key.py: only the published vector key is read for the vectors",
+  "reason": "The caller chooses which key to read, so no document can reach it."
+ },
+ {
+  "message": "canonical/common/run_digest_key.py: the vector key is a test key, never a run key",
+  "reason": "The caller chooses which key to use for a run, so no document can reach it."
+ },
+ {
+  "message": "canonical/iac/plan.py: no plan digest rule for this tool",
+  "reason": "The tool is one of a closed list the caller has already checked, so no document can name another."
+ },
+ {
+  "message": "canonical/iac/plan_addresses.py: no plan address reader for this tool",
+  "reason": "The tool is one of a closed list the caller has already checked, so no document can name another."
+ },
+ {
+  "message": "canonical/iac/state.py: no state digest rule for this tool",
+  "reason": "The tool is one of a closed list the caller has already checked, so no document can name another."
+ },
+ {
+  "message": "display/words.py: the display words give no property named …",
+  "reason": "The caller names the property and the result it asks a sentence for, so no document can name one the words lack."
+ },
+ {
+  "message": "display/words.py: the display words give … no result in …",
+  "reason": "The caller names the property and the result it asks a sentence for, so no document can name one the words lack."
+ },
+ {
+  "message": "models/common/scanner_results_refusals.py: no reason applies to the record, so it is not refused for its scanner results",
+  "reason": "The caller chooses which reasons apply and no document names them, so no document can reach it."
+ },
+ {
+  "message": "models/common/scanner_results_refusals.py: … is not a reason for refusing a record whose scanner results could not be counted",
+  "reason": "The caller chooses which reasons apply and no document names them, so no document can reach it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json holds no …: it is plain JSON",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json is a JSON document in UTF-8, with no byte order mark",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json names each key once",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json: binaries names the binary of at least one platform",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json: binaries.… holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json: pinned_at is a UTC time, such as 2026-11-19T14:59:52Z",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json: pinned_early_reason is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json: published_at is less than … days before pinned_at, and no reason is recorded",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json: release_tag is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json: the OPA pin holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json: version is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json: ….asset is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "opa/pin.py: PIN.json: ….sha256 is not 64 lowercase hex characters",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "pin_values.py: PIN.json: … holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "pin_values.py: PIN.json: … is a UTC time, such as 2026-11-19T14:59:52Z",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "pin_values.py: PIN.json: … is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "pin_values.py: PIN.json: … is a whole number, not negative",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "pin_values.py: PIN.json: … is less than … days before pinned_at, and no reason is recorded",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "pin_values.py: PIN.json: … is not 64 lowercase hex characters",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "redaction/iac/plan.py: no plan reader for this tool",
+  "reason": "The tool is one of a closed list the caller has already checked, so no document can name another."
+ },
+ {
+  "message": "redaction/iac/state.py: no state reader for this tool",
+  "reason": "The tool is one of a closed list the caller has already checked, so no document can name another."
+ },
+ {
+  "message": "scanners/common/earlier_pins.py: EARLIER_PINS.json does not name the scanner pin this package ships",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/earlier_pins.py: EARLIER_PINS.json holds no …: it is plain JSON",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/earlier_pins.py: EARLIER_PINS.json holds only digests of the form sha256: and 64 lowercase hexadecimal characters",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/earlier_pins.py: EARLIER_PINS.json is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/earlier_pins.py: EARLIER_PINS.json is a JSON document in UTF-8, with no byte order mark",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/earlier_pins.py: EARLIER_PINS.json is a list of scanner pin digests",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/earlier_pins.py: EARLIER_PINS.json names each key once",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/earlier_pins.py: EARLIER_PINS.json names each scanner pin digest once",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json holds no …: it is plain JSON",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json is a JSON document in UTF-8, with no byte order mark",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json names each key once",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json pins only scanners some change type may name, …, not …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: programs.… holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: python_packages holds the scanners installed as Python packages, …, and programs holds none of them",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: the pin holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: … holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: … holds one release by scanner",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….archive_format is not one of …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….archive_sha256 is not 64 lowercase hex characters",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….archive_sha256 is not the digest the signed checksums file gives",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….archive_size_bytes is a whole number, not negative",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….bundle_file is not a Sigstore bundle with a transparency log entry",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….checksums_file is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….download_url is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….pinned_at is a UTC time, such as 2026-11-19T14:59:52Z",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….pinned_early_reason is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….platforms names the program of at least one platform",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….platforms.… holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….program is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….program_sha256 is not 64 lowercase hex characters",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….program_size_bytes is a whole number, not negative",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….published_at is less than … days before pinned_at, and no reason is recorded",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….release_commit is a commit id, 40 lowercase hex characters",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….release_tag is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….signature.bundle_file is not a Sigstore bundle with a transparency log entry",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….signature.transparency_log_index is not the one the kept bundle gives",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….signature.… is the numeric id the certificate states",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….signature: the certificate identity is a workflow of the source repository at the source ref",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….signature: the source commit and the signing workflow's digest are the commit the release tag names",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….transparency_log_index is a whole number, not negative",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….transparency_log_index is not the one the kept bundle gives",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….version is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….… is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: ….… is the numeric id the certificate states",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: …: the certificate identity is a workflow of the source repository at the source ref",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: PIN.json: …: the source commit and the signing workflow's digest are the commit the release tag names",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: … holds no …: it is plain JSON",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: … is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: … is a JSON document in UTF-8, with no byte order mark",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: … names each key once",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin.py: …: each line is a digest, two spaces and a file named once",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin_digest.py: … holds no …: it is plain JSON",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin_digest.py: … is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin_digest.py: … is a JSON document in UTF-8, with no byte order mark",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/pin_digest.py: … names each key once",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: python_packages.… holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: python_packages.….locks holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: … sha256 is not 64 lowercase hex characters",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: … … holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….index_url is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….locks is a list",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….locks names each platform, wheel platform and Python version once",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….pinned_at is a UTC time, such as 2026-11-19T14:59:52Z",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….published_at is less than … days before pinned_at, and no reason is recorded",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….resolved_before is less than … days before pinned_at, and no reason is recorded",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….version is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….wheel holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….wheel.file is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….wheel.publisher holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….wheel.publisher.environment is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….wheel.publisher.repository is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….wheel.publisher.workflow is a string, not empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: ….wheel.sha256 is not 64 lowercase hex characters",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: …: a lock names one wheel per package, a line each, sorted",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: …: a lock names …==… with the release wheel's digest",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: …: python_version is an interpreter tag, such as cp312",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: …: the file is named for its release, wheel platform and Python version",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: …: the file's digest is not the one the pin gives",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/python_packages.py: PIN.json: …: the wheel platform is not one of its platform's architecture",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: … holds a brace that is not part of a placeholder",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: … holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: … is a list of file names",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: … maps names to strings",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: … names each environment variable once on each system, in capitals",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: … names each file of the working folder once, by a fixed name with no folder",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….arguments is a list of strings, none empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….arguments puts a placeholder only as a whole argument or a repr",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….database_files is a list of file names",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….database_files names each file once, by its path in the stage folder",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….environment maps names to strings",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….files maps names to strings",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….files names only placeholders that are whole arguments, not a repr",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….network is one of …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….optional_environment gives each variable one placeholder as its value",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….optional_environment maps names to strings",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….output_files is a list of file names",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….output_files names only files an argument names",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….posix_environment maps names to strings",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….standard_output is one of …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….windows_environment maps names to strings",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….working_folder is one placeholder",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….working_folder_files maps names to strings",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: RUNS.json: ….working_folder_files names only files that are whole arguments",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: a run whose standard output is not its report writes no report on standard output",
+  "reason": "A caller that asks for the report of a run whose output is not its report misuses the function, so no document can cause it."
+ },
+ {
+  "message": "scanners/common/runs.py: the scanner's standard output holds no …: it is plain JSON",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: the scanner's standard output is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: the scanner's standard output is a JSON document in UTF-8, with no byte order mark",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/common/runs.py: the scanner's standard output names each key once",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json holds no …: it is plain JSON",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json holds the run of each scanner that reads a plan, and of no other scanner: …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json is a JSON document in UTF-8, with no byte order mark",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json names each key once",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json: … holds runs keyed by the input kinds it reads: …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json: ….… holds a brace that is not part of a placeholder",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json: ….… holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json: ….… names each environment variable once on each system, in capitals",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json: ….….arguments is a list of strings, none empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json: ….….arguments puts a placeholder only as a whole argument or a repr",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json: ….….files names only placeholders that are whole arguments, not a repr",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json: ….….optional_environment gives each variable one placeholder as its value",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/iac/runs.py: RUNS.json: ….….working_folder is one placeholder",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/database_publishers.py: the database publishers file holds no …: it is plain JSON",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/database_publishers.py: the database publishers file is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/database_publishers.py: the database publishers file is a JSON document in UTF-8, with no byte order mark",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/database_publishers.py: the database publishers file names each key once",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/database_publishers.py: the database publishers file names each location of … by its …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/database_publishers.py: the database publishers file names each location of …'s … by its …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/database_publishers.py: the database publishers file names each scanner's databases, and no other",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/database_publishers.py: the database publishers file names the locations of … sorted, each once",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json holds no …: it is plain JSON",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json holds the runs of each scanner a container image build or deploy may name, and only those: …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json is a JSON document in UTF-8, with no byte order mark",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json names each key once",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: … downloads from a repository, so it states network not_blocked",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: … holds exactly the runs the contract reviews: …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: … lists the files it writes exactly when it fills {database_stage_folder}",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: … names no Windows environment: image scans run on Linux and macOS only",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: … passes on from the job exactly the proxy and certificate settings a download may take: …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: … sets exactly HOME, XDG_CONFIG_HOME, TMPDIR, PATH and the scanner settings the rules rely on, at their values: …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: … takes proxy settings only when it downloads from a repository",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: … writes each configuration file empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: ….… holds a brace that is not part of a placeholder",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: ….… holds exactly …",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: ….… names each environment variable once on each system, in capitals",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: ….….arguments is a list of strings, none empty",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: ….….arguments puts a placeholder only as a whole argument or a repr",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: ….….files names only placeholders that are whole arguments, not a repr",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: ….….optional_environment gives each variable one placeholder as its value",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "scanners/image/runs.py: RUNS.json: ….….working_folder is one placeholder",
+  "reason": "The file is read from the package's own resources when the package loads, and its loader takes no bytes from a caller, so no document a user sends reaches it."
+ },
+ {
+  "message": "vectors/audit_package_given_inputs.py: a record holds no …: it is plain JSON",
+  "reason": "The function that reads a vector's record catches the error and treats the file as no record, so no document shows this text."
+ },
+ {
+  "message": "vectors/audit_package_given_inputs.py: a record is a JSON document in UTF-8, nested no deeper than a reader can follow",
+  "reason": "The function that reads a vector's record catches the error and treats the file as no record, so no document shows this text."
+ },
+ {
+  "message": "vectors/audit_package_given_inputs.py: a record is a JSON document in UTF-8, with no byte order mark",
+  "reason": "The function that reads a vector's record catches the error and treats the file as no record, so no document shows this text."
+ },
+ {
+  "message": "vectors/audit_package_given_inputs.py: a record names each key once",
+  "reason": "The function that reads a vector's record catches the error and treats the file as no record, so no document shows this text."
+ },
+ {
+  "message": "vectors/folder_table.py: The marker <!-- folders:start --> must come before the marker <!-- folders:end -->.",
+  "reason": "It is a guard of the script that writes the docs page, which no document reaches."
+ },
+ {
+  "message": "vectors/folder_table.py: The page must hold the markers <!-- folders:start --> and <!-- folders:end -->, each exactly once.",
+  "reason": "It is a guard of the script that writes the docs page, which no document reaches."
+ },
+ {
+  "message": "vectors/kept_files.py: … holds only its files",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/kept_files.py: …: … holds exactly one of text or base64",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/kept_files.py: …: … is not a relative path inside the record's folder",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/kept_files.py: …: … is not base64",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/policy_result_cases.py: … keeps no input for its event …: …",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/runtime_evaluation_file_cases.py: A file of the list is not the file its digest names.",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/runtime_evaluation_file_cases.py: A file the record lists is not given.",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vector_display_words.py: the display words give no property named …",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vector_display_words.py: the display words give … no result in …",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vector_run_statement_cases.py: … names no served exceptions for the case to change",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vector_run_statements.py: the … stage names an evaluation input … its record did not keep",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vector_run_statements.py: two evaluation inputs of the … stage carry different values for …",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vector_trust_sets.py: the trust set … gives the fields set on each key as an object, by key id",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vector_trust_sets.py: the trust set … holds exactly the fields trust_files and set_on_keys",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vector_trust_sets.py: the trust set … lists its trust files as a list of paths",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vector_trust_sets.py: the trust set … names a key in two of its trust files",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vector_trust_sets.py: the trust set … names a trust file by a path that leaves the vectors folder",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vector_trust_sets.py: the trust set … sets fields on a key none of its trust files holds",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vulnerability_findings_cases.py: the case's platform manifest annotates the image with plain text only",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vulnerability_findings_cases.py: the case's platform manifest holds a value or a key the record's redaction policy would hide",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vulnerability_findings_cases.py: the case's platform manifest is an image index, not the manifest of one platform image",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vulnerability_findings_cases.py: the case's platform manifest is an image manifest of schema version …",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vulnerability_findings_cases.py: the case's platform manifest is not an image manifest of a type this reader reads",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vulnerability_findings_cases.py: the case's platform manifest lists at most … layers",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vulnerability_findings_cases.py: the case's platform manifest lists manifests, as an image index does, not the manifest of one image",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vulnerability_findings_cases.py: the kept report's manifest is not base64",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vulnerability_findings_cases.py: the kept report's manifest is not base64 in its one spelling",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "vectors/vulnerability_findings_cases.py: the … report holds a number that has no canonical form",
+  "reason": "It guards the code that writes or reads the conformance vectors, which no document a user sends reaches."
+ },
+ {
+  "message": "models/common/kept_file_storage.py: no problem applies to the storage, so it is not given one",
+  "reason": "The caller chooses which problems apply and no document names them, so no document can reach it."
+ },
+ {
+  "message": "models/common/kept_file_storage.py: … is not a problem a storage that is not attested is given",
+  "reason": "The caller chooses which problems apply and no document names them, so no document can reach it."
+ }
+]

@@ -43,6 +43,13 @@
               },
               {
                 "predicate": {
+                  "literal": "not_an_author",
+                  "op": "equal",
+                  "path": "item.authorship"
+                }
+              },
+              {
+                "predicate": {
                   "literal": "user",
                   "op": "equal",
                   "path": "item.actor.account_kind"
@@ -83,6 +90,13 @@
                   "literal": "independent",
                   "op": "equal",
                   "path": "item.independence"
+                }
+              },
+              {
+                "predicate": {
+                  "literal": "not_an_author",
+                  "op": "equal",
+                  "path": "item.authorship"
                 }
               },
               {

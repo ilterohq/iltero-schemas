@@ -7,6 +7,8 @@ from collections.abc import Sequence
 from iltero_schemas.models.image.cited_scans import PlatformImageScans
 from iltero_schemas.models.image.vulnerability_markers import CANNOT_DECIDE
 
+__all__ = ["read_every_platform_image_decided"]
+
 
 def read_every_platform_image_decided(platform_images: Sequence[PlatformImageScans]) -> bool:
     """Whether a scan run read every one of its ``platform_images`` and none of the scans it kept says it cannot decide:

@@ -43,6 +43,21 @@ from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.models.image.scanner_tools import IMAGE_SCANNER_TOOLS
 from iltero_schemas.scanners.common.runs import ScannerRun, parse_scanner_run
 
+__all__ = [
+    "BASE_ENVIRONMENT",
+    "CONTAINER_IMAGE_RUN",
+    "DATABASE_STAGE_FOLDER",
+    "DOWNLOAD_OPTIONAL_ENVIRONMENT",
+    "IMAGE_SCANNER_RUNS",
+    "IMAGE_SCAN_SYSTEMS",
+    "REPOSITORY_REFERENCE_PLACEHOLDERS",
+    "REQUIRED_SCANNER_SETTINGS",
+    "SETTING_VARIABLE_PREFIXES",
+    "image_scanner_configuration_digest",
+    "image_scans_run_on",
+    "parse_image_scanner_runs",
+]
+
 # The variables that change a scanner's own settings.
 SETTING_VARIABLE_PREFIXES = ("GRYPE_", "SYFT_", "TRIVY_")
 # The variables every image run sets besides its scanner settings, at these values, on Linux and macOS.

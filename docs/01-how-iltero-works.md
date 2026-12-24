@@ -18,17 +18,28 @@ trimmed from a file in the package's conformance vectors; the samples are not on
 ## Write an assertion
 
 An assertion is a rule about infrastructure or a built image, written in YAML. It says what must be true, at which
-stage it is checked, and what it is about. This one says a production database is encrypted and private:
+stage it is checked, and what it is about. This one checks that a production database is encrypted, not
+publicly accessible, keeps backups for at least seven days, and avoids the small db.t3 classes:
 
 ```yaml
-# vectors/assertions/ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE.yaml
+# src/iltero_schemas/vectors/assertions/ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_SETTINGS.yaml
 apiVersion: iltero.com/v1
 kind: TechnicalAssertion
 metadata:
-  id: ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE
+  id: ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_SETTINGS
   version: "1.0.0"
-  title: Production RDS instances are encrypted, private, backed up and not on a burstable class
-  remediation: Set storage_encrypted to true, publicly_accessible to false and backup_retention_period to 7 or more, and use an instance class other than db.t3.micro or db.t3.small.
+  title: >-
+    A production RDS instance is encrypted, not publicly accessible, keeps backups for at least 7 days and avoids
+    small t3 classes
+  description: >-
+    In an environment marked production, an RDS instance the change defines passes this assertion when its storage is
+    encrypted, it is not publicly accessible, it keeps automated backups for at least seven days, and its class is
+    neither db.t3.micro nor db.t3.small, the small t3 classes. It does not show that backups succeed, that the
+    instance's security groups block the internet, or which key encrypts the storage, and it does not cover Aurora
+    clusters or their instances.
+  remediation: >-
+    Set storage_encrypted to true, publicly_accessible to false and backup_retention_period to 7 or more, and use an
+    instance class other than db.t3.micro or db.t3.small.
 spec:
   change_type: iac_change
   stage: plan
@@ -59,10 +70,10 @@ The package compiles each assertion into a policy for Open Policy Agent (OPA), a
 assertion always gives the same bytes, so anyone can compile it again and compare:
 
 ```text
-# vectors/compiler/ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE.rego
-package iltero.assertions["ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE"]
+# src/iltero_schemas/vectors/compiler/ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_SETTINGS.rego
+package iltero.assertions["ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_SETTINGS"]
 
-assertion_id := "ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE"
+assertion_id := "ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_SETTINGS"
 # …
 ```
 
@@ -80,8 +91,9 @@ A stage is a point in a change's life where assertions are checked:
 | `post_verify` | What runs after the deployment, read back. |
 | `runtime` | The resources deployed in one environment, read outside any change. |
 
-An IaC change uses the first four stages. An image build is checked at `plan`, and an image deploy at `pre_deploy`,
-`post_deploy` and `post_verify`. A runtime check uses `runtime` only.
+An IaC change uses the first four stages. An image build, and an external image scan of an image you did not
+build, are checked at `plan`. An image deploy is checked at `pre_deploy`, `post_deploy` and `post_verify`. A runtime
+check uses `runtime` only.
 
 At a stage, the policy reads an evaluation input: one JSON document about one subject, such as one database.
 
@@ -116,7 +128,7 @@ At a stage, the policy reads an evaluation input: one JSON document about one su
 }
 ```
 
-Trimmed from `vectors/contexts/iac/plan_resource.json`.
+Trimmed from `src/iltero_schemas/vectors/contexts/iac/plan_resource.json`.
 
 ## Get an event
 
@@ -127,7 +139,7 @@ Each evaluation gives an event: the result of one assertion about one subject, a
   "assertion": {
     "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
     "version": "1.0.0",
-    "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e"
+    "digest": "sha256:0b56c6e51a80bb3e0bf7456743ed99ea69cfe5089cb68bedf1d384551bd78ee2"
   },
   "evaluation": {
     "activity": "iac_change",
@@ -140,7 +152,7 @@ Each evaluation gives an event: the result of one assertion about one subject, a
     "input_digest": "sha256:634949b8b2ce11c8bf968dd798be85b9236901a7284637cc935df9be409e5bfe",
     "evaluator": {
       "engine": "opa",
-      "version": "1.20.2",
+      "version": "1.23.2",
       …
     },
     …
@@ -149,8 +161,8 @@ Each evaluation gives an event: the result of one assertion about one subject, a
 }
 ```
 
-Trimmed from `vectors/events/iac/plan_pass.json`. A status is `pass`, `fail`, `unknown`, `not_applicable`,
-`not_evaluated` or `error`.
+Trimmed from `src/iltero_schemas/vectors/events/iac/plan_pass.json`. A status is `pass`, `fail`, `unknown`,
+`not_applicable`, `not_evaluated` or `error`.
 
 ## Collect the events in a record
 
@@ -178,7 +190,7 @@ the required checks came to. Its evidence status says whether the evidence behin
 }
 ```
 
-Trimmed from `vectors/records/iac/tracked_run.json`.
+Trimmed from `src/iltero_schemas/vectors/records/iac/tracked_run.json`.
 
 ## Sign the run
 

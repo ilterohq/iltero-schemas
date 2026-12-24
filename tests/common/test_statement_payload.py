@@ -9,12 +9,9 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.canonical import canonical_bytes, digest, digest_of
-from iltero_schemas.models.common.run_statement import (
-    RunClosePredicate,
-    RunStatement,
-    ServedPartDigests,
-    StatementSubject,
-)
+from iltero_schemas.models.common.run_statement import RunClosePredicate, RunStatement
+from iltero_schemas.models.common.run_statement_server_parts import ServedPartDigests
+from iltero_schemas.models.common.run_statement_subjects import StatementSubject
 from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails
 from iltero_schemas.statement import (
     apply_job_details_digest,
@@ -72,10 +69,17 @@ def test_the_served_parts_a_stage_keeps_are_digested_as_the_record_keeps_them() 
         commit_review=digest_of(document["pre_deploy"]["commit_review"]),
         served_exceptions=None,
         apply_job_details=digest_of(document["pre_deploy"]["apply_job_details"]),
+        evaluations=None,
+        attestation_outcome=None,
     )
     served = document["plan"]["served_exceptions"]["digest"]
     assert kept_served_parts(plan) == ServedPartDigests(
-        approvals=None, commit_review=None, served_exceptions=served, apply_job_details=None
+        approvals=None,
+        commit_review=None,
+        served_exceptions=served,
+        apply_job_details=None,
+        evaluations=None,
+        attestation_outcome=None,
     )
 
 

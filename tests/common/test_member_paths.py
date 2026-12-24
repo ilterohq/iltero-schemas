@@ -20,6 +20,7 @@ from iltero_schemas.models.common.member_paths import (
 )
 from iltero_schemas.statement import record_path_fields
 from tests.conftest import VECTORS, documents
+from tests.register_order import list_register_in_order
 
 
 def _record() -> dict[str, Any]:
@@ -103,6 +104,7 @@ def test_a_record_that_cites_two_paths_differing_only_by_letter_case_is_refused(
     document = _record()
     document["evidence_refs"][2]["path"] = "units/root/plan/a.json"
     document["evidence_refs"][3]["path"] = "units/root/plan/A.json"
+    list_register_in_order(document)
     with pytest.raises(ValidationError, match="a record cites two paths that differ only by letter case"):
         CAR.model_validate(document)
 
@@ -116,6 +118,7 @@ def test_a_record_that_cites_a_path_inside_another_cited_path_is_refused(skip_in
     document = _record()
     document["evidence_refs"][2]["path"] = "units/root/plan/a"
     document["evidence_refs"][3]["path"] = "units/root/plan/A/b.json"
+    list_register_in_order(document)
     context = {SKIP_INTEGRITY_CHECKS: True} if skip_integrity_checks else None
     with pytest.raises(ValidationError, match="a record cites a path that lies inside another path it cites"):
         CAR.model_validate(document, context=context)
@@ -143,6 +146,7 @@ def test_a_record_that_cites_a_path_inside_another_cited_path_is_refused(skip_in
 def test_a_record_as_uploaded_cites_only_files_in_a_folder_of_its_own_unit(path: str, message: str) -> None:
     document = _record()
     document["evidence_refs"][2]["path"] = path
+    list_register_in_order(document)
     with pytest.raises(ValidationError, match=message):
         CAR.model_validate(document)
     CAR.model_validate(document, context={SKIP_INTEGRITY_CHECKS: True})

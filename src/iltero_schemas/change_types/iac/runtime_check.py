@@ -7,15 +7,16 @@ nothing, so its record has no plan, no change digest, no approval, no deployment
 for no deployment of the environment. It names the environment it read, and the content its evaluations checked is that
 reading (``CheckedDeployedResources``). Its checks give no result that an exception covers.
 
-A runtime stage lists at most ``MAX_RUNTIME_EVENTS`` evaluations. A reading that holds more is cut short at exactly
-that many, in a fixed order (``cut_short_order``), and the stage says so in its ``truncated`` marker,
-which also makes its verdict incomplete. The same bound holds for the resolutions the record lists.
+A runtime stage keeps its evaluations in numbered files beside the record, which its body lists with a row for each
+check the stage evaluated (``models.iac.runtime_check_rows``); the record lists no event and its stage names no events
+file. A runtime stage is never cut short: its ``truncated`` marker says it was not.
 
 The reading covers a whole environment, so the record keeps only what resolves to its own unit: for each resource of the
-reading that is the identifier a tracked change bound to a resource of the unit (``RuntimeResolution``), and the applied
-identities documents it was resolved against, by the digests the run statement signs (``AppliedIdentities``). What
-resolves to no unit is in one document for the run (``UnresolvedResources``), which every record of the run keeps. The
-record names the accounts and regions the reading covered, and when it was made.
+reading that is the identifier a tracked change bound to a resource of the unit, a resolution kept in numbered files
+beside the record (``models.iac.runtime_resolution_files``), and the applied identities documents it was resolved
+against, by the digests the run statement signs (``AppliedIdentities``). What resolves to no unit is in one document for
+the run (``UnresolvedResources``), which every record of the run keeps. The record names the accounts and regions the
+reading covered, and when it was made.
 
 The reading is the one report of the deployed resources the pipeline supplied, as the stage kept it. The checks the
 runtime stage evaluates are decided from that report (``models.iac.runtime_scanner_problems``), and the record keeps no
@@ -24,7 +25,7 @@ more of it than the contract keeps.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Annotated, Final, Literal
 
@@ -41,8 +42,7 @@ from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.change_type import IAC_CHANGE_TYPE, IAC_RUNTIME_CHECK_ACTIVITY
 from iltero_schemas.models.common.checked_content import CheckedDeployedResources, checked_deployed_resources
 from iltero_schemas.models.common.cloud_accounts import MAX_CLOUD_PROVIDERS, AccountsRead, check_one_entry_per_provider
-from iltero_schemas.models.common.coverage import Truncated
-from iltero_schemas.models.common.event import AssuranceEvent, OpaEvaluator
+from iltero_schemas.models.common.coverage_parts import Truncated
 from iltero_schemas.models.common.fields import (
     NANOSECONDS_PER_SECOND,
     RUNNER_CLOCK_ALLOWANCE_SECONDS,
@@ -52,21 +52,19 @@ from iltero_schemas.models.common.fields import (
 )
 from iltero_schemas.models.common.scanner_run_details import RecordedScannerRun
 from iltero_schemas.models.common.verification_states import first_problem_detail
-from iltero_schemas.models.iac.applied_identities import AppliedIdentitiesList, check_applied_identities
-from iltero_schemas.models.iac.drift_check import RuntimeDriftCheck
-from iltero_schemas.models.iac.runtime_drift_check import check_runtime_drift_check, runtime_drift_check_results
-from iltero_schemas.models.iac.runtime_resolutions import (
-    BOTH_CUT_SHORT_REASON,
-    RESOLUTIONS_CUT_REASONS,
-    RESOLUTIONS_CUT_SHORT_REASON,
-    SUBJECT_UNRESOLVED,
-    RuntimeResolution,
-    check_resolution_copies,
-    check_resolutions,
-    check_resolved_subjects,
-    reading_covers_problems,
+from iltero_schemas.models.iac.applied_identities import (
+    AppliedIdentitiesList,
+    applied_identities_size_problem,
+    check_applied_identities,
 )
-from iltero_schemas.models.iac.runtime_scanner_problems import NOTHING_SELECTED, runtime_scanner_problems
+from iltero_schemas.models.iac.drift_check import RuntimeDriftCheck
+from iltero_schemas.models.iac.runtime_check_rows import RuntimeCheckEvaluations
+from iltero_schemas.models.iac.runtime_drift_check import check_runtime_drift_check, runtime_drift_check_results
+from iltero_schemas.models.iac.runtime_evaluation_files import check_evaluation_subject
+from iltero_schemas.models.iac.runtime_listed_evaluations import listed_problems
+from iltero_schemas.models.iac.runtime_resolution_files import RuntimeCheckResolutions
+from iltero_schemas.models.iac.runtime_scanner_problems import runtime_scanner_problems
+from iltero_schemas.models.iac.runtime_unit_document import unit_document_problem
 from iltero_schemas.models.iac.stage_files import check_stage_files, named_scanner_documents
 from iltero_schemas.models.iac.unresolved_resources import EMPTY_READING_DIGEST
 
@@ -77,12 +75,17 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.stated_scan_settings import StatedScanSettings
     from iltero_schemas.models.common.verification_states import VerificationState
 
-# The most evaluations a runtime stage lists: half of what a record may hold, so a reading of every resource of a large
-# environment is cut short before the record's own limit refuses it.
-MAX_RUNTIME_EVENTS: Final = 50_000
-# What a runtime stage names as the reason its list of evaluations was cut short (``models.iac.runtime_resolutions``
-# holds the reasons that name its resolutions).
-CUT_SHORT_REASON: Final = "evaluations_over_the_limit"
+__all__ = [
+    "EMPTY_READING_RESULT",
+    "IAC_RUNTIME_CHECK",
+    "IacRuntimeCheck",
+    "REPORT_OF_DEPLOYED_RESOURCES",
+    "RUNTIME_STAGE_DOCUMENTS",
+    "resolutions_of_the_unit_problem",
+    "runtime_cut_short_problem",
+    "runtime_resolutions_problem",
+]
+
 # The result the ``scanner_reports`` property gives a runtime check whose files give its evaluations, and what it says
 # it rests on: the record's word, which rests on the pipeline.
 REPORT_OF_DEPLOYED_RESOURCES: Final[tuple[VerificationState, str]] = (
@@ -105,22 +108,38 @@ class IacRuntimeCheck(StrictModel):
     account or region. ``reading_covers`` names the accounts and regions
     the findings of the mapped checks name, not what the scanner was asked to read, one entry for each cloud provider,
     sorted. ``applied_identities`` is the entry of each applied identities document the
-    run was served, as the run statement signs it, which the record keeps in its evidence register. ``resolutions`` are
-    the resources of the reading that resolve to the record's unit, sorted by identity, and
-    ``unresolved_resources_digest`` names the run's document of the resources that resolve to no unit, also kept in
-    the register. A run the tool opened was served no applied identities document, so it lists none and every resource
-    it read is unresolved. ``drift_check`` is the pipeline's claim of what two refresh-only readings of the unit's
-    deployed resources found, compared with the unit's current state, or null when the pipeline supplied none (never
-    "no drift").
+    run was served, as the run statement signs it, which the record keeps in its evidence register. ``resolutions``
+    counts the resources of the reading that resolve to the record's unit and lists the files that hold them, sorted by
+    identity, and ``unresolved_resources_digest`` names the run's document of the resources that resolve to no unit,
+    also kept in the register. A local run was served no applied identities document, so it lists none and
+    every resource it read is unresolved. ``drift_check`` is the pipeline's claim of what two refresh-only readings of
+    the unit's deployed resources found, compared with the unit's current state, or null when the pipeline supplied none
+    (never "no drift").
     """
 
     activity: Literal["iac_runtime_check"]
+    """Always ``iac_runtime_check``, which tells this body apart from the bodies of the other activities."""
     read_at: Timestamp | None
+    """The time the kept scanner report gives for its findings; null exactly when the reading is empty because the
+    scanner wrote no report."""
     reading_covers: Annotated[list[AccountsRead], Field(max_length=MAX_CLOUD_PROVIDERS)]
+    """The accounts and regions that the findings of the mapped checks name, not what the scanner was asked to read; one
+    entry for each cloud provider, sorted."""
     applied_identities: AppliedIdentitiesList
-    resolutions: Annotated[list[RuntimeResolution], Field(max_length=MAX_RUNTIME_EVENTS)]
+    """The entry of each applied identities document the run was served, as the run statement signs it; empty in a local
+    run."""
+    resolutions: RuntimeCheckResolutions
+    """The count of the reading's resources that resolve to the record's unit, with the files that hold them, sorted
+    by identity."""
     unresolved_resources_digest: Digest
+    """The digest of the run's document that lists the resources of the reading that resolve to no unit, which every
+    record of the run keeps."""
     drift_check: RuntimeDriftCheck | None
+    """The pipeline's claim of what two refresh-only readings of the unit's deployed resources found, compared with
+    the unit's current state; null when the pipeline supplied none, which never means no drift."""
+    evaluations: RuntimeCheckEvaluations
+    """What the record says of the runtime check's evaluations, which are kept in numbered files beside it: who ran
+    them, a row for each check, how many there are, the files, and those that failed or could not be decided."""
 
 
 def _body(car: CAR) -> IacRuntimeCheck:
@@ -136,88 +155,34 @@ def _checked_content(car: CAR) -> CheckedDeployedResources:
     return checked_deployed_resources(car.stages[Stage.RUNTIME].redaction.input.digest, served)
 
 
-# The order of statuses a stage cut short keeps its evaluations in: what failed first, then what could not be decided,
-# then what passed or did not apply.
-CUT_SHORT_STATUS_ORDER: Final = ("fail", "error", "unknown", "not_evaluated", "pass", "not_applicable")
+def runtime_cut_short_problem(cut_short: Truncated) -> str | None:
+    """Why what a runtime stage says of being cut short does not hold, or None.
 
-
-def cut_short_order(event: AssuranceEvent) -> tuple[int, str, str, str, str, str]:
-    """Where an evaluation comes among those a runtime stage keeps when its reading holds more than it may list: by
-    status in the order of ``CUT_SHORT_STATUS_ORDER``, then by assertion id, subject key (none sorts first), and the
-    evaluator that ran (its engine, ``none`` when none ran, its version and its binary digest, each empty when it names
-    none), each compared as text. The first ``MAX_RUNTIME_EVENTS`` in this order are kept, so which evaluations are
-    dropped is never the writer's choice."""
-    evaluator = event.provenance.evaluator
-    return (
-        CUT_SHORT_STATUS_ORDER.index(event.evaluation.status),
-        event.assertion.id,
-        event.subject.key or "",
-        event.engine,
-        (evaluator.version if evaluator is not None else None) or "",
-        (evaluator.digest if isinstance(evaluator, OpaEvaluator) else None) or "",
-    )
-
-
-def runtime_events_problem(events: Sequence[AssuranceEvent], cut_short: Truncated) -> str | None:
-    """Why the evaluations a runtime stage lists, and whether it says it was cut short, do not hold together, or None.
-
-    A stage lists at most ``MAX_RUNTIME_EVENTS`` evaluations, and one that lists that many lists them in the order of
-    ``cut_short_order``, however it says its lists were cut short. One cut short for its evaluations (the reason
-    ``evaluations_over_the_limit`` or ``evaluations_and_resolutions_over_the_limit``) lists exactly that many and names
-    the limit; one not cut short, or cut short for its resolutions alone, names no more than the limit allows."""
-    listed = len(events)
-    if listed > MAX_RUNTIME_EVENTS:
-        return f"a runtime stage lists at most {MAX_RUNTIME_EVENTS} evaluations"
-    if cut_short.value != (cut_short.limit is not None) or cut_short.value != (cut_short.reason is not None):
-        return "a runtime stage names the limit and the reason it was cut short exactly when it was"
-    if cut_short.value:
-        evaluations_cut = cut_short.reason in (CUT_SHORT_REASON, BOTH_CUT_SHORT_REASON)
-        if cut_short.limit != MAX_RUNTIME_EVENTS:
-            return f"a runtime stage that was cut short names its limit, {MAX_RUNTIME_EVENTS}"
-        if not (evaluations_cut or cut_short.reason in RESOLUTIONS_CUT_REASONS):
-            return (
-                f"a runtime stage that was cut short names one of the reasons {CUT_SHORT_REASON}, "
-                f"{RESOLUTIONS_CUT_SHORT_REASON} and {BOTH_CUT_SHORT_REASON}"
-            )
-        if evaluations_cut and listed != MAX_RUNTIME_EVENTS:
-            return (
-                f"a runtime stage that was cut short lists exactly {MAX_RUNTIME_EVENTS} evaluations, its limit, "
-                f"for the reason {CUT_SHORT_REASON}"
-            )
-    if listed == MAX_RUNTIME_EVENTS:
-        keys = [cut_short_order(event) for event in events]
-        if keys != sorted(keys):
-            return (
-                "a runtime stage that lists as many evaluations as its limit lists its evaluations in the order the "
-                "contract fixes: by status, assertion id, subject and evaluator"
-            )
+    A runtime stage is never cut short: its evaluations and its resolutions are in the files its body lists, so it names
+    neither a limit nor a reason."""
+    if cut_short.value or cut_short.limit is not None or cut_short.reason is not None:
+        return "a runtime stage is never cut short"
     return None
 
 
-def runtime_resolutions_problem(listed: int, cut_short: Truncated, counted: int, events_listed: int) -> str | None:
-    """Why the number of resolutions a record lists (``listed``), the resources its stage counted in scope
-    (``counted``), the evaluations it lists (``events_listed``) and whether the stage says its lists were cut short do
-    not hold together, or None.
-
-    A stage lists the resources that resolve to its unit as its subjects in scope. One cut short for its resolutions
-    (``resolutions_over_the_limit``, or ``evaluations_and_resolutions_over_the_limit`` when its evaluations were too)
-    lists exactly ``MAX_RUNTIME_EVENTS`` of them, the first in order of identity, and counts more; the reason names
-    both lists exactly when the stage also lists as many evaluations as its limit allows; any other lists and counts
-    the same number."""
-    if cut_short.value and cut_short.reason in RESOLUTIONS_CUT_REASONS:
-        if listed != MAX_RUNTIME_EVENTS or cut_short.limit != MAX_RUNTIME_EVENTS or counted <= listed:
-            return (
-                f"a runtime stage whose resolutions were cut short lists exactly {MAX_RUNTIME_EVENTS} resolutions, "
-                "its limit, and counts more resources in scope"
-            )
-        if (cut_short.reason == BOTH_CUT_SHORT_REASON) != (events_listed == MAX_RUNTIME_EVENTS):
-            return (
-                "a runtime stage whose resolutions were cut short names its evaluations too exactly when it lists as "
-                f"many evaluations as its limit, {MAX_RUNTIME_EVENTS}"
-            )
-        return None
+def runtime_resolutions_problem(listed: int, counted: int) -> str | None:
+    """Why the number of resolutions a record lists (``listed``) and the resources its stage counted in scope
+    (``counted``) do not hold together, or None: a stage lists the resources that resolve to its unit as its subjects in
+    scope, and counts the same number."""
     if counted != listed:
         return "a runtime stage counts the resources that resolve to its unit as its subjects in scope, and lists each"
+    return None
+
+
+def resolutions_of_the_unit_problem(car: CAR, body: IacRuntimeCheck) -> str | None:
+    """Why the record lists resolutions although none can be: a run the tool opened was served no applied identities
+    document, so its record lists none, and a unit that was served none has no resource a reading resolved to it."""
+    if not body.resolutions.count:
+        return None
+    if car.run.opened_by == "local":
+        return "a run the tool opened was served no applied identities document, so its record lists no resolution"
+    if all(entry.unit != car.unit for entry in body.applied_identities):
+        return "a runtime check lists resolutions only when its unit was served an applied identities document"
     return None
 
 
@@ -236,24 +201,16 @@ def _check_reading_time(car: CAR, body: IacRuntimeCheck) -> None:
 
 def _check_empty_reading(car: CAR, body: IacRuntimeCheck) -> None:
     """An empty reading lists no resolution, covers no account or region and lists each evaluation without a subject
-    (not applicable in a run the server opened, not evaluated for want of a resolved subject in a run the tool opened),
-    and its one register entry was written by the Iltero CLI: it names no file the pipeline gave and the scanner the
-    stage reads."""
-    local = car.run.opened_by == "local"
-    expected = SUBJECT_UNRESOLVED if local else NOTHING_SELECTED
-    runtime = [event for event in car.events if event.evaluation.stage is Stage.RUNTIME]
+    (what the unit's applied identities document says of them is checked by ``unit_document_problem``), and its one
+    register entry was written by the Iltero CLI: it names no file the pipeline gave and the scanner the stage reads."""
     if (
-        body.resolutions
+        body.resolutions.count
         or body.reading_covers
-        or any(
-            (event.subject.key, event.evaluation.status, event.evaluation.status_reason) != (None, *expected)
-            for event in runtime
-        )
+        or any(outcome.about_a_resource for row in body.evaluations.checks for outcome in row.outcomes)
     ):
         raise ValueError(
             "a runtime check whose reading is empty lists no resolution, covers no account or region, and lists each "
-            "of its evaluations without a subject: not applicable in a run the server opened, not evaluated for want "
-            "of a resolved subject in a run the tool opened"
+            "of its evaluations without a subject"
         )
     entries = [ref for ref in car.evidence_refs if ref.digest == EMPTY_READING_DIGEST]
     if (
@@ -268,7 +225,9 @@ def _check_empty_reading(car: CAR, body: IacRuntimeCheck) -> None:
 
 
 def _check_kept_documents(car: CAR, body: IacRuntimeCheck) -> None:
-    """The applied identities documents and the unresolved resources document are entries of the evidence register."""
+    """The applied identities documents and the unresolved resources document are entries of the evidence register, and
+    the sizes the register gives the applied identities documents are no more than ``MAX_APPLIED_IDENTITIES_BYTES``
+    together. A reader refuses a document whose length is not the size its entry gives, so the sizes are the lengths."""
     kept = {ref.digest for ref in car.evidence_refs}
     named = [entry.digest for entry in body.applied_identities] + [body.unresolved_resources_digest]
     if not set(named) <= kept:
@@ -276,14 +235,19 @@ def _check_kept_documents(car: CAR, body: IacRuntimeCheck) -> None:
             "the applied identities documents a runtime check was resolved against and its unresolved resources "
             "document are entries of the evidence register"
         )
+    applied = {entry.digest for entry in body.applied_identities}
+    problem = applied_identities_size_problem([ref.size_bytes for ref in car.evidence_refs if ref.digest in applied])
+    if problem is not None:
+        raise ValueError(problem)
 
 
 def _check_record(car: CAR) -> None:
-    """The runtime stage counts the resources of the reading its redaction report is of, lists its evaluations as
-    ``runtime_events_problem`` says and its resolutions as ``runtime_resolutions_problem`` does, and keeps what it was
-    resolved against. It keeps the one report of the reading, or none exactly when the reading is empty (the empty
-    list), and names a time exactly when it keeps one. An empty reading is checked further (``_check_empty_reading``),
-    and the time last (``_check_reading_time``)."""
+    """The runtime stage counts the resources of the reading its redaction report is of, is never cut short, lists its
+    evaluations as ``runtime_events_problem`` says and its resolutions as ``runtime_resolutions_problem`` does, and
+    keeps what it was resolved against. What the resolution files and the evaluation files say of each resource is
+    checked by a reader that is given them (``models.iac.runtime_resolution_reading``). It keeps the one report of the
+    reading, or none exactly when the reading is empty (the empty list), and names a time exactly when it keeps one. An
+    empty reading is checked further (``_check_empty_reading``), and the time last (``_check_reading_time``)."""
     stage = car.stages[Stage.RUNTIME]
     body = _body(car)
     scope = stage.coverage.subjects_in_scope
@@ -303,20 +267,11 @@ def _check_record(car: CAR) -> None:
             "a runtime check names the time its report gives for its findings, unless its reading is empty, which "
             "names no time"
         )
-    unsubjected = [
-        event
-        for event in car.events
-        if event.subject.key is None and event.evaluation.status_reason == SUBJECT_UNRESOLVED[1]
-    ]
-    if unsubjected and not (empty and car.run.opened_by == "local"):
-        raise ValueError(
-            "only a runtime check of a run the tool opened whose reading is empty lists an evaluation not evaluated "
-            "for want of a resolved subject without a subject"
-        )
     check_stage_files(car, None)
     for problem in (
-        runtime_events_problem(car.events, stage.coverage.truncated),
-        runtime_resolutions_problem(len(body.resolutions), stage.coverage.truncated, scope.value, len(car.events)),
+        runtime_cut_short_problem(stage.coverage.truncated),
+        runtime_resolutions_problem(body.resolutions.count, scope.value),
+        resolutions_of_the_unit_problem(car, body),
     ):
         if problem is not None:
             raise ValueError(problem)
@@ -325,16 +280,23 @@ def _check_record(car: CAR) -> None:
     if empty:
         _check_empty_reading(car, body)
     _check_reading_time(car, body)
-    check_resolutions(body.resolutions)
-    check_resolution_copies(car.unit, body.resolutions, body.applied_identities)
     if car.run.opened_by == "local" and body.applied_identities:
         raise ValueError("a run the tool opened was served no applied identities document, so its record lists none")
     _check_kept_documents(car, body)
+    problem = unit_document_problem(car, body)
+    if problem is not None:
+        raise ValueError(problem)
+    # A row's scanner is never the policy engine (its type has no such value) and is one the stage's report is of
+    # (the kept scanner results), so a row needs no rule of its own for it.
+    if stage.execution.evaluator is not None:
+        raise ValueError("the runtime stage ran no policy engine, so it names no evaluator")
+    listed = body.evaluations.failed_or_undecided
+    for each in listed:
+        check_evaluation_subject(each, car.unit)
+    refused = listed_problems(listed, body.evaluations.checks)
+    if refused:
+        raise ValueError(refused[0])
     check_runtime_drift_check(car, body)
-    check_resolved_subjects(car.events, body.resolutions, resolves_nothing=car.run.opened_by == "local")
-    problems = reading_covers_problems(body, [each.identity for each in body.resolutions])
-    if problems:
-        raise ValueError(problems)
 
 
 def _no_problems(_car: CAR) -> list[tuple[str, str]]:
@@ -346,11 +308,12 @@ def _kept_report_problems(car: CAR, files: KeptFiles) -> list[tuple[str, str]]:
     return runtime_scanner_problems(car, _body(car), files)
 
 
-def _scanner_reports_results(car: CAR, files: KeptFiles) -> Mapping[tuple[VerificationState, str], str | None]:
+def _scanner_reports_results(
+    car: CAR, problems: list[tuple[str, str]]
+) -> Mapping[tuple[VerificationState, str], str | None]:
     """The results of the ``scanner_reports`` property: the record's word that it kept the report of the deployed
-    resources the pipeline supplied and decided every check it evaluated from it, when the files give what it says,
-    and the first way they do not otherwise."""
-    problems = _kept_report_problems(car, files)
+    resources the pipeline supplied and decided every check it evaluated from it, when the files give what it says
+    (``problems`` is none), and the first way they do not otherwise."""
     if problems:
         return MappingProxyType({("failed", "kept_files_do_not_give_the_verdicts"): first_problem_detail(problems)})
     empty = car.stages[Stage.RUNTIME].redaction.input.digest == EMPTY_READING_DIGEST
@@ -419,5 +382,6 @@ IAC_RUNTIME_CHECK = Activity(
     project_exception_results=no_project_exception_results,
     served_exception_scope_kind=None,
     server_reference_times=MappingProxyType({Stage.RUNTIME: "token_issued_at"}),
+    inputs_the_pipeline_vouches_for=None,
     upload_tokens_name_a_unit=True,
 )

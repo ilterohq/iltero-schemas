@@ -9,6 +9,8 @@ from iltero_schemas.canonical.common.encoding import canonical_bytes, digest_of
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.event import AssuranceEvent
 
+__all__ = ["EVENTS_FILE_KIND", "event_digest", "events_file_bytes"]
+
 # The kind of a stage's events file: the stage's events, in the order its record lists them.
 EVENTS_FILE_KIND: Final = "AssuranceEvents"
 

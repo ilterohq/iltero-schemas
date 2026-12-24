@@ -15,6 +15,17 @@ from typing import Any
 
 import rfc8785
 
+__all__ = [
+    "CANONICALIZATION",
+    "CanonicalizationError",
+    "DIGEST_PREFIX",
+    "INT_MAX",
+    "INT_MIN",
+    "canonical_bytes",
+    "digest",
+    "digest_of",
+]
+
 # Named by every entry of a record's evidence register that cites these bytes.
 CANONICALIZATION = "RFC8785"
 DIGEST_PREFIX = "sha256:"

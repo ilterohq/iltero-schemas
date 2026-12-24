@@ -29,13 +29,26 @@ from iltero_schemas.change_types.image.build import ImageBuild
 from iltero_schemas.models.common.accepted_record import AcceptedRecord
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR
-from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.kept_files import NO_EVALUATION_FILES, NO_RESOLUTION_FILES, KeptFiles
 from iltero_schemas.models.common.run_statement import StageStatement
 from iltero_schemas.models.common.sent_documents import RECORD_LIMITS, SentDocumentError, read_sent_document
 from iltero_schemas.models.image.attached_build_record import LayerRef
 from iltero_schemas.statement import MAX_RUN_STATEMENT_BYTES, RunStatementError, compare_record, verify_run_statement
 from iltero_schemas.statement.verify import VerifiedRunStatement
 from iltero_schemas.trust import OperatorSigningKeys, SignatureCheck, SigningKey, TrustedKey, trusted_keys
+
+__all__ = [
+    "AttachedLayers",
+    "AttachedLayersReason",
+    "AttachedLayersRefusedError",
+    "LAYER_SENTENCES",
+    "NO_KEPT_FILES",
+    "check_attached_layers",
+    "check_build_listed",
+    "plan_stage_of",
+    "read_record_layer",
+    "verify_statement_layer",
+]
 
 AttachedLayersReason = Literal[
     "record_unreadable",
@@ -59,11 +72,14 @@ NO_KEPT_FILES: Final = KeptFiles(
     inputs={},
     identities={},
     build_metadata={},
+    attestations={},
     served_bundles={},
     platform_manifests={},
     package_counts={},
     vulnerability_database_metadata={},
     image_indexes={},
+    evaluation_files=NO_EVALUATION_FILES,
+    resolution_files=NO_RESOLUTION_FILES,
 )
 LAYER_SENTENCES: Final[Mapping[AttachedLayersReason, str]] = {
     "record_unreadable": "the attached record is not the layer it names, or is not a record",

@@ -9,17 +9,17 @@ import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.assertions import (
-    RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-    REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID,
+    RENDERED_PLAN_MATCHES_ID,
+    REPLAN_MATCHES_ID,
 )
-from iltero_schemas.models.common.event import (
+from iltero_schemas.models.common.event import AssuranceEvent
+from iltero_schemas.models.common.event_reasons import (
     NO_EVALUATOR_REASONS,
     POLICY_STATUSES,
     REASONS_OF_ONE_CHECK,
     RENDERED_PLAN_NOT_SENT,
     REPLAN_NOT_COMPARED,
     STATUS_REASONS,
-    AssuranceEvent,
 )
 from iltero_schemas.models.iac.scanner_evaluator import SCANNER_ONLY_REASONS
 from tests.common.test_models_event import _changed, _event, _from_scanner
@@ -62,8 +62,8 @@ def test_every_listed_reason_is_accepted_for_its_status(status: str, reason: str
 
 def test_each_reason_of_one_check_is_the_rendered_plan_or_the_re_plan_checks() -> None:
     assert REASONS_OF_ONE_CHECK == {
-        RENDERED_PLAN_NOT_SENT: RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-        REPLAN_NOT_COMPARED: REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID,
+        RENDERED_PLAN_NOT_SENT: RENDERED_PLAN_MATCHES_ID,
+        REPLAN_NOT_COMPARED: REPLAN_MATCHES_ID,
     }
 
 

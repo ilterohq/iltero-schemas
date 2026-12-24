@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from iltero_schemas.change_types.common.activity import ProjectExceptionResults
+from iltero_schemas.models.common.project_exception_results import ProjectExceptionResults
 from iltero_schemas.models.iac.exception_evidence import local_exception_problems
 from iltero_schemas.models.iac.scanner_evaluator import ScannerEvaluator
 
@@ -19,6 +19,8 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.kept_files import KeptFiles
     from iltero_schemas.models.common.verification_states import VerificationState
 
+__all__ = ["iac_project_exception_results"]
+
 
 def iac_project_exception_results(car: CAR, files: KeptFiles) -> ProjectExceptionResults:
     """What the project's own exceptions files ``car`` names, among the ``files`` its stages kept, give of its
@@ -26,7 +28,7 @@ def iac_project_exception_results(car: CAR, files: KeptFiles) -> ProjectExceptio
     holding: dict[tuple[VerificationState, str], None] = {}
     if any(
         isinstance(event.provenance.evaluator, ScannerEvaluator) and event.provenance.evaluator.local_exception
-        for event in car.events
+        for event in car.events_if_listed
     ):
         holding[("claimed_by_record", "project_exception_relied_on")] = None
     elif any(record.scanners is not None and record.scanners.local_exceptions for record in car.stages.values()):

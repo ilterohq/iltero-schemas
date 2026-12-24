@@ -8,35 +8,38 @@ that digest (``RecordListing``) and lists, in this order, every way the record s
 2. a record of a run the server did not open;
 3. another unit (left out for a record the statement lists as refused, whose unit need not be one of the run's),
    activity or environment;
-4. a record the statement refused (as a record or as an upload), lists as a conflicting upload, or does not list;
+4. a record the statement refused (as a record or as an upload), lists as received but not checked, lists as a
+   conflicting upload, or does not list; when it lists the same bytes as refused and as not checked, the entry at the
+   record's own unit and stage decides (``record_listing.gap_listing``), and the other entries are notes;
 5. other expected stages than the run's settings, then, for a record of an environment, other allowed pipeline
    definitions than the settings (the unknown marker in their place is never the settings' list);
 6. for each stage of the record, in the order of the lifecycle: a stage the statement does not list; a served part the
-   record keeps a copy of whose digest is not the one signed; a commit, or a repository where the record names one,
-   other than those of the CI job the server verified held the stage's token; an evaluation input of the stage that
-   names another verified source than that CI job (``verified_sources``); other required assertions than the
-   settings; fewer unanswered results of the unit and stage, of assertions the stage holds no evaluation of, than the
-   required assertions the record's own coverage says it holds no evaluation of, at a stage where the statement does not
-   list the record as an earlier copy; a reference time the record took from the server other than the signed time its
-   activity binds the stage's server time to (``Activity.server_reference_times``): when the server issued the stage's
-   token, or the reply it served the stage, a stage it issued no reply differing; another served bundle than the
-   settings; for a stage that loaded it, other assertions listed as outside its activity than the settings exclude for
-   that reason; a served bundle signed by a key the reader's trust set does not hold, or holds for another server than
-   the statement's; another enforcement mode than the settings, at a stage before the deployment (every stage after it
-   enforces: the record model refuses an advisory one); other checks enforced in advisory mode than the settings list,
-   at a stage before the deployment; another served scanner check mapping than the settings; what the
-   stage says it was held to for its scanners (``Activity.stated_scan_settings``) other than the settings: other scanner
-   groups, then, at a stage that holds vulnerability scans, each database its scans matched against that is not the one
-   of its scanner and role the settings name, by its registry, digest, size, schema version or build time (the same
-   instant), another database age limit, and another scanner pin; for a unit that names the build the server accepted,
-   an image deploy's, its databases and scanner pin are compared with that build's, which the statement signs, not with
-   the settings; for the plan stage of an image build, a scanner report written before the stage's token was issued,
-   allowing ``RUNNER_CLOCK_ALLOWANCE_SECONDS`` for the runner's clock (there is no later bound: the statement does not
-   sign when the token expires, and the server checks that); an exception the settings refuse, which the stage's kept
-   copy of its served exceptions holds (``served_exception_differences``); an ``independent`` approval of a CI
-   deployment review whose approver is the account the statement names as the run's starter or as the starter of the
-   attempt the approval is for (``approval_differences``); a reply the statement says the server issued
-   the stage before it issued the stage's token, which the server never does: the CLI asks for the reply with the token;
+   record keeps a copy of whose digest is not the one signed; a commit, or a repository (only a record of a run the
+   tool opened can name none, and then only its commit is compared), other than those of the CI job the server
+   verified held the stage's token; an evaluation input of the stage that names another verified source than that CI
+   job (``verified_sources``); other required assertions than the settings; fewer unanswered results of the unit and
+   stage, of assertions the stage holds no evaluation of, than the required assertions the record's own coverage says
+   it holds no evaluation of, at a stage where the statement does not list the record as an earlier copy; a reference
+   time the record took from the server other than the signed time its activity binds the stage's server time to
+   (``Activity.server_reference_times``): when the server issued the stage's token, or the reply it served the stage,
+   a stage it issued no reply differing; another served bundle than the settings; for a stage that loaded it, other
+   assertions listed as outside its activity than the settings exclude for that reason; a served bundle signed by a
+   key the reader's trust set does not hold, or holds for another server than the statement's; another enforcement
+   mode than the settings, at a stage before the deployment (every stage after it enforces: the record model refuses
+   an advisory one); other checks enforced in advisory mode than the settings list, at a stage before the deployment;
+   another served scanner check mapping than the settings; what the stage says it was held to for its scanners
+   (``Activity.stated_scan_settings``) other than the settings: other scanner groups, then, at a stage that holds
+   vulnerability scans, each database its scans matched against that is not the one of its scanner and role the
+   settings name, by its registry, digest, size, schema version or build time (the same instant), another database age
+   limit, and another scanner pin; for a unit that names the build the server accepted, an image deploy's, its
+   databases and scanner pin are compared with that build's, which the statement signs, not with the settings; for the
+   plan stage of an image build, a scanner report written before the stage's token was issued, allowing
+   ``RUNNER_CLOCK_ALLOWANCE_SECONDS`` for the runner's clock (there is no later bound: the statement does not sign
+   when the token expires, and the server checks that); an exception the settings refuse, which the stage's kept copy
+   of its served exceptions holds (``served_exception_differences``); an ``independent`` approval of a CI deployment
+   review whose approver is the account the statement names as the run's starter or as the starter of the attempt the
+   approval is for (``approval_differences``); a reply the statement says the server issued the stage before it issued
+   the stage's token, which the server never does: the CLI asks for the reply with the token;
 7. for an image deploy, another build than the one the server accepted, then another external image than the one it
    accepted (``deploy_acceptance_differences``); for an external image scan, another image than the settings name;
 8. for a runtime check, other applied identities documents than the settings name, a cloud account the settings do not
@@ -72,14 +75,14 @@ from iltero_schemas.models.common.fields import (
     parse_timestamp,
 )
 from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.run_settings import RunSettings
 from iltero_schemas.models.common.run_statement import (
     CI_JOB_OF_THE_EVALUATION_INPUTS,
     RecordListing,
-    RunSettings,
-    ServedPartDigests,
     StageStatement,
 )
 from iltero_schemas.models.common.run_statement_gaps import Gaps
+from iltero_schemas.models.common.run_statement_server_parts import ServedPartDigests
 from iltero_schemas.models.common.unknown_markers import NotReadByTheStage, NotSuppliedByTheServer
 from iltero_schemas.models.iac.apply_job_details import ApplyJobDetails
 from iltero_schemas.models.image.deploy import AcceptedImageScans, accepted_scans
@@ -110,7 +113,7 @@ from iltero_schemas.statement.reasons import (
     SERVED_PART_DIFFERS,
     STAGE_NOT_LISTED,
 )
-from iltero_schemas.statement.record_listing import LISTING_DIFFERENCES, listing_of, notes_of
+from iltero_schemas.statement.record_listing import listing_difference, listing_of, notes_of
 from iltero_schemas.statement.runtime_differences import runtime_differences
 from iltero_schemas.statement.scan_settings import (
     scan_settings_differences,
@@ -119,9 +122,19 @@ from iltero_schemas.statement.scan_settings import (
 )
 from iltero_schemas.statement.scan_target_differences import scan_target_differences
 from iltero_schemas.statement.served_exception_differences import served_exception_differences
+from iltero_schemas.statement.served_input_parts import INPUT_SERVED_PARTS, served_input_part_digests
 from iltero_schemas.statement.verified_sources import verified_source_differences
 from iltero_schemas.statement.verify import Key, VerifiedRunStatement
 from iltero_schemas.trust import SigningKey
+
+__all__ = [
+    "NotCompared",
+    "RecordComparison",
+    "ServedPartDiffers",
+    "StatementDifference",
+    "compare_record",
+    "kept_served_parts",
+]
 
 
 @dataclass(frozen=True)
@@ -181,28 +194,40 @@ def kept_served_parts(stage: StageRecord) -> ServedPartDigests:
         apply_job_details=apply_job_details_digest(stage.apply_job_details)
         if isinstance(stage.apply_job_details, ApplyJobDetails)
         else None,
+        evaluations=None,
+        attestation_outcome=None,
     )
 
 
+def _served_part_differs(name: str, part: str) -> ServedPartDiffers:
+    what = f"the {name} stage's copy of its {part.replace('_', ' ')} is not the one the run statement signs"
+    return ServedPartDiffers(SERVED_PART_DIFFERS, what, name, part)
+
+
 def _served_parts(
-    name: str, stage: StageRecord, signed: StageStatement, not_compared: list[NotCompared]
+    car: CAR, stage: StageRecord, signed: StageStatement, files: KeptFiles, not_compared: list[NotCompared]
 ) -> list[StatementDifference]:
+    """How the parts served ``stage`` differ from ``signed``'s digests: the parts the record keeps, then the inputs'."""
+    name = stage.stage.value
     kept, served = kept_served_parts(stage), signed.served_parts
     found: list[StatementDifference] = []
     for part in ServedPartDigests.model_fields:
+        if part in INPUT_SERVED_PARTS:
+            continue
         copy, signed_digest = getattr(kept, part), getattr(served, part)
         if copy is None:
             if signed_digest is not None:
                 not_compared.append(NotCompared(name, part))
         elif copy != signed_digest:
-            found.append(
-                ServedPartDiffers(
-                    SERVED_PART_DIFFERS,
-                    f"the {name} stage's copy of its {part.replace('_', ' ')} is not the one the run statement signs",
-                    name,
-                    part,
-                )
-            )
+            found.append(_served_part_differs(name, part))
+    carried = served_input_part_digests(car, signed, files.inputs)
+    for part in INPUT_SERVED_PARTS:
+        signed_digest = getattr(served, part)
+        digests = carried.digests[part]
+        if (digests and digests != {signed_digest}) or (carried.marked[part] and signed_digest is not None):
+            found.append(_served_part_differs(name, part))
+        elif signed_digest is not None and (carried.unread or not digests):
+            not_compared.append(NotCompared(name, part))
     return found
 
 
@@ -346,7 +371,7 @@ def _stage_differences(
 ) -> list[StatementDifference]:
     """How one stage of ``car`` differs from what the statement signs of it, in the order the module describes."""
     name = stage.stage.value
-    found = _served_parts(name, stage, signed, not_compared) + _ci_job(name, car, signed)
+    found = _served_parts(car, stage, signed, run.files, not_compared) + _ci_job(name, car, signed)
     source_differences, inputs_unread = verified_source_differences(car, signed, run.files.inputs)
     found += [StatementDifference(code, sentence) for code, sentence in source_differences]
     if inputs_unread:
@@ -367,7 +392,10 @@ def _stage_differences(
         StatementDifference(code, sentence)
         for code, sentence in served_exception_differences(stage, run.settings, run.files)
     ]
-    found += [StatementDifference(code, sentence) for code, sentence in approval_differences(stage, run.starters)]
+    found += [
+        StatementDifference(code, sentence)
+        for code, sentence in approval_differences(stage, run.starters, run.settings.change_author_approvals)
+    ]
     if signed.reply is not None and nanoseconds_between(signed.token_issued_at, signed.reply.issued_at) < 0:
         found.append(
             StatementDifference(
@@ -412,8 +440,9 @@ def compare_record(
         )
     unit = next((listed for listed in predicate.units if listed.unit == car.unit), None)
     listed_as, replaced_by = listing_of(car, record_digest, unit, statement)
-    # A refused record's unit need not be one of the run's: the refusal is the difference that matters.
-    if unit is None and listed_as != "refused":
+    # A refused record's, or a record not checked's, unit need not be one of the run's: that is the difference that
+    # matters.
+    if unit is None and listed_as not in ("refused", "not_checked"):
         found.append(StatementDifference(ANOTHER_UNIT, "the record's unit is not a unit of the run statement"))
     if car.change.activity != run.activity:
         found.append(StatementDifference(ANOTHER_ACTIVITY, "the record's activity is not the run's"))
@@ -422,9 +451,10 @@ def compare_record(
     served = car.subject.environment.production if car.subject.environment is not None else None
     if isinstance(served, bool) and served != run.production:
         found.append(StatementDifference(ANOTHER_PRODUCTION_FLAG, "the record's production flag is not the run's"))
-    if listed_as in LISTING_DIFFERENCES:
-        found.append(StatementDifference(*LISTING_DIFFERENCES[listed_as]))
-    notes = [StatementDifference(*each) for each in notes_of(car, unit, listed_as, record_digest, predicate.gaps)]
+    listing = listing_difference(car, listed_as, record_digest, statement)
+    if listing is not None:
+        found.append(StatementDifference(*listing))
+    notes = [StatementDifference(*each) for each in notes_of(car, unit, listed_as, record_digest, statement)]
     settings = predicate.settings
     if [stage.value for stage in car.expected_stages] != settings.expected_stages:
         found.append(StatementDifference(EXPECTED_STAGES_DIFFER, "the record's expected stages are not the run's"))

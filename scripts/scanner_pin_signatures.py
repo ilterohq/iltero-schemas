@@ -18,7 +18,7 @@ from datetime import datetime
 
 from cryptography import x509
 
-from iltero_schemas.scanners.common.pin_values import WAITING_PERIOD
+from iltero_schemas.pin_values import WAITING_PERIOD
 
 OIDC_ISSUER = "https://token.actions.githubusercontent.com"
 RUNNER_ENVIRONMENT = "github-hosted"

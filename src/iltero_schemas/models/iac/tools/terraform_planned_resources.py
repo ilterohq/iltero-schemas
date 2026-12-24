@@ -21,6 +21,16 @@ from iltero_schemas.models.iac.planned_resources import (
 # The shape ``variants.DEPOSED_KEY_PATTERNS`` gives for terraform, which imports this module.
 from iltero_schemas.models.iac.tools.terraform import DEPOSED_KEY as _DEPOSED_KEY
 
+__all__ = [
+    "DEPOSED_KEY_SHAPE",
+    "NOT_AN_OBJECT",
+    "NOT_A_LIST",
+    "NOT_TEXT",
+    "NO_TIMESTAMP",
+    "kept_planned_resources",
+    "planned_resources",
+]
+
 NO_TIMESTAMP = "a plan names the time the tool wrote it in its timestamp"
 NOT_A_LIST = "the resource changes of a plan are a list"
 NOT_AN_OBJECT = "each resource change of a plan, and its change, is an object"

@@ -21,9 +21,11 @@ from run_list_vector_cases import RunListVectors, TrustSets
 from run_statement_vector_builders import Signer
 
 from iltero_schemas.audit_package import (
+    ReadAuditPackage,
     audit_package_payload,
     envelope,
     packaged_runs,
+    record_path,
     run_statement_path,
     verify_audit_package_statement,
 )
@@ -39,10 +41,18 @@ from iltero_schemas.vectors.vector_run_statements import (
 )
 
 OCTOBER = "run-lists/2026-10.json"
+# A run no run list names, and a run the October run list lists with no run statement because signing failed; the
+# package holds a folder with a record for each, and no run statement.
+UNLISTED_RUN_WITH_NO_STATEMENT = "7f2a9c14-3b5d-4e86-a1c7-9d0e2b4f6a83"
+LISTED_RUN_WITH_NO_STATEMENT = "5e2d9b51-6c83-4fa7-b104-a2d8e3f59c26"
+# What a package holds of a run's record when only the run's folder matters: the record is not read.
+RECORD_FOLDER_ONLY: dict[str, Any] = {"unit": "root"}
 # The package of one month, issued after the run list of that month, the package of two, and one of ten days inside a
 # month.
 ONE_MONTH = ("2026-10-01T00:00:00Z", "2026-11-01T00:00:00Z", "2026-11-05T00:00:00Z")
 TWO_MONTHS = ("2026-10-01T00:00:00Z", "2026-12-01T00:00:00Z", "2026-12-05T00:00:00Z")
+# The package of one month, issued before the run list of that month it holds.
+ISSUED_BEFORE_ITS_RUN_LIST = ("2026-10-01T00:00:00Z", "2026-11-01T00:00:00Z", "2026-11-02T00:00:00Z")
 WITHIN_A_MONTH = ("2026-10-10T00:00:00Z", "2026-10-20T00:00:00Z", "2026-11-05T00:00:00Z")
 
 
@@ -53,8 +63,10 @@ def population_of(
     package_trust_sets: TrustSets,
 ) -> PackagePopulation:
     """What ``package_population`` gives for ``case``, as a reader reads the package's files."""
-    verified = verify_audit_package_statement(
-        json.dumps(case["package"]).encode(), package_trust_sets["development"], verify_es256
+    verified = ReadAuditPackage(
+        verify_audit_package_statement(
+            json.dumps(case["package"]).encode(), package_trust_sets["development"], verify_es256
+        )
     )
     runs = packaged_runs(verified)
     statements = {
@@ -80,6 +92,7 @@ def summary(population: PackagePopulation) -> dict[str, Any]:
     """What a population says, as a case records it."""
     return {
         "problems": [problem.reason for problem in population.problems],
+        "problem_sentences": [problem.problem for problem in population.problems],
         "notes": [note.reason for note in population.notes],
         "months_checked": population.months_checked,
         "months_not_checked": [asdict(month) for month in population.months_not_checked],
@@ -154,11 +167,41 @@ class PopulationCases:
                 "package_of_two_months_with_one_run_list", {**october, self.sample_path: self.sample}, TWO_MONTHS
             ),
             self.case(
+                "package_of_two_months_with_one_run_list_and_a_run_with_no_run_statement",
+                {
+                    **october,
+                    self.sample_path: self.sample,
+                    record_path(UNLISTED_RUN_WITH_NO_STATEMENT, "root"): RECORD_FOLDER_ONLY,
+                },
+                TWO_MONTHS,
+            ),
+            self.case(
+                "package_of_one_month_with_a_run_folder_for_a_run_no_run_list_lists",
+                {
+                    **october,
+                    self.sample_path: self.sample,
+                    record_path(UNLISTED_RUN_WITH_NO_STATEMENT, "root"): RECORD_FOLDER_ONLY,
+                },
+            ),
+            self.case(
+                "package_with_a_run_folder_for_a_run_the_run_list_lists_with_no_run_statement",
+                {
+                    **october,
+                    self.sample_path: self.sample,
+                    record_path(LISTED_RUN_WITH_NO_STATEMENT, "root"): RECORD_FOLDER_ONLY,
+                },
+            ),
+            self.case(
                 "package_of_two_months_with_a_run_list_of_a_month_with_too_many_runs",
                 {**october, "run-lists/2026-11.json": c["2026-11"], self.sample_path: self.sample},
                 TWO_MONTHS,
             ),
             self.case("package_of_ten_days_inside_a_month", october, WITHIN_A_MONTH),
+            self.case(
+                "package_holding_a_run_list_issued_after_it",
+                {**october, self.sample_path: self.sample},
+                ISSUED_BEFORE_ITS_RUN_LIST,
+            ),
             self.case(
                 "package_and_a_given_run_list_of_another_organization",
                 {self.sample_path: self.sample},
@@ -202,8 +245,12 @@ EXPECTED: dict[str, list[str]] = {
     "package_without_a_run_the_run_list_lists_as_ended_with_a_statement": ["listed_run_not_packaged"],
     "package_with_a_run_the_run_list_does_not_list": ["packaged_run_not_listed"],
     "package_of_two_months_with_one_run_list": [],
+    "package_of_two_months_with_one_run_list_and_a_run_with_no_run_statement": [],
+    "package_of_one_month_with_a_run_folder_for_a_run_no_run_list_lists": [],
+    "package_with_a_run_folder_for_a_run_the_run_list_lists_with_no_run_statement": [],
     "package_of_two_months_with_a_run_list_of_a_month_with_too_many_runs": [],
     "package_of_ten_days_inside_a_month": [],
+    "package_holding_a_run_list_issued_after_it": ["run_list_issued_after_the_package"],
     "package_and_a_given_run_list_of_another_organization": ["run_list_of_another_organization"],
     "package_with_a_refused_run_list_file": ["run_list_file_refused"],
     "package_with_a_run_list_in_the_file_of_another_month": ["run_list_not_its_month"],

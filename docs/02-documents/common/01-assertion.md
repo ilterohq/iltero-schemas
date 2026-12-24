@@ -7,14 +7,24 @@ a policy for Open Policy Agent (OPA), and the Iltero CLI and Iltero Platform run
 ## Example
 
 ```yaml
-# vectors/assertions/ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE.yaml
+# src/iltero_schemas/vectors/assertions/ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_SETTINGS.yaml
 apiVersion: iltero.com/v1
 kind: TechnicalAssertion
 metadata:
-  id: ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_BASELINE
+  id: ACME.IAC.RESOURCE.AWS.RDS.PRODUCTION_SETTINGS
   version: "1.0.0"
-  title: Production RDS instances are encrypted, private, backed up and not on a burstable class
-  remediation: Set storage_encrypted to true, publicly_accessible to false and backup_retention_period to 7 or more, and use an instance class other than db.t3.micro or db.t3.small.
+  title: >-
+    A production RDS instance is encrypted, not publicly accessible, keeps backups for at least 7 days and avoids
+    small t3 classes
+  description: >-
+    In an environment marked production, an RDS instance the change defines passes this assertion when its storage is
+    encrypted, it is not publicly accessible, it keeps automated backups for at least seven days, and its class is
+    neither db.t3.micro nor db.t3.small, the small t3 classes. It does not show that backups succeed, that the
+    instance's security groups block the internet, or which key encrypts the storage, and it does not cover Aurora
+    clusters or their instances.
+  remediation: >-
+    Set storage_encrypted to true, publicly_accessible to false and backup_retention_period to 7 or more, and use an
+    instance class other than db.t3.micro or db.t3.small.
 spec:
   change_type: iac_change
   stage: plan
@@ -44,7 +54,8 @@ spec:
 | Field | Meaning |
 | --- | --- |
 | `metadata.id` | The assertion's id. Its dot-separated parts name the namespace, change type, target and check. `ILT` is Iltero's own namespace. |
-| `metadata.version`, `metadata.title` | A version such as `1.0.0`, and a one-line title. |
+| `metadata.version`, `metadata.title` | A version such as `1.0.0`, and a one-line title that states what must be true. |
+| `metadata.description`, `metadata.remediation` | What the check does and does not show, and what to change when it fails. |
 | `spec.change_type` | `iac_change`, `image_release`, or `null` for an assertion about any change. |
 | `spec.stage` | The stage it is checked at, such as `plan` or `pre_deploy`. |
 | `spec.target` | What it is about: a `resource`, a `change`, a `deployment`, an `artifact` (a built image) or `assurance`. |

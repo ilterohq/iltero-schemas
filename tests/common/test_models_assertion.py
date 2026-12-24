@@ -137,6 +137,10 @@ def test_api_version_and_kind_are_fixed(value: str) -> None:
         ("CON.AWS.X", "metadata"),
         ("COM1.X", "metadata"),
         ("NUL.X.Y", "metadata"),
+        ("ILT.IAC.RESOURCE.AWS.AUX.X", "metadata"),
+        ("ILT.IAC.RESOURCE.AWS.LPT9.X", "metadata"),
+        ("ILT.COM9.X", "metadata"),
+        ("PROJECT.X.PRN", "metadata"),
     ],
 )
 def test_id_grammar_and_device_names(assertion_id: str, location: str) -> None:

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the ScannerCheckMappingDescriptor document.\n\nA scanner check mapping as the server serves it: the mapping, its digest, the signing key and the signature.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "algorithm": {
+      "const": "ES256",
+      "description": "Always `ES256`: the Elliptic Curve Digital Signature Algorithm (ECDSA) with the P-256 curve and SHA-256.",
+      "title": "Algorithm",
+      "type": "string"
+    },
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "The version of the document format, always `iltero.com/v1`.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "digest": {
+      "description": "The digest of the mapping's canonical JSON, which the signature covers.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Digest",
+      "type": "string"
+    },
+    "key_id": {
+      "description": "The id of the key that signed the mapping: a key of the trust set held for signing check definitions.",
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Key Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "ScannerCheckMappingDescriptor",
+      "description": "Always `ScannerCheckMappingDescriptor`, which tells this document apart from other kinds.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "mapping": {
+      "additionalProperties": true,
+      "description": "The served scanner check mapping document, as a JSON object of at most 8 MiB of canonical JSON.",
+      "title": "Mapping",
+      "type": "object"
+    },
+    "signature": {
+      "description": "The signature over a JSON Web Signature header and a payload naming the mapping's digest, as base64url text with no padding, in its low-S form; a reader verifies it with the signing key's public key.",
+      "maxLength": 86,
+      "minLength": 86,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "title": "Signature",
+      "type": "string"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "mapping",
+    "digest",
+    "key_id",
+    "algorithm",
+    "signature"
+  ],
+  "title": "ScannerCheckMappingDescriptor",
+  "type": "object"
+}

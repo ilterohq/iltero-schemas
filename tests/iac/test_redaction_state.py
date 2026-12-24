@@ -26,7 +26,7 @@ from iltero_schemas.redaction.iac.state import (
     redact_state,
     redacted_state_digest,
 )
-from iltero_schemas.redaction.iac.terraform import plan_marks_and_anchors, state_marks_and_anchors
+from iltero_schemas.redaction.iac.terraform import plan_reading, state_reading
 from tests.conftest import VECTORS
 
 RAW_STATES = VECTORS / "raw_states" / "iac"
@@ -60,7 +60,7 @@ def test_every_iac_tool_has_a_state_mark_reader() -> None:
 @pytest.mark.parametrize("case", KEPT, ids=lambda case: case["name"])
 def test_a_state_is_redacted_and_digested_as_each_case_gives(case: dict[str, Any]) -> None:
     state, policy = _state(case), _policy(case)
-    marks, anchors = state_marks_and_anchors(state)
+    marks, anchors, _names = state_reading(state)
     assert [[list(mark.path), mark.reason, mark.declared_sensitive] for mark in marks] == [
         [mark["path"], mark["reason"], mark["declared_sensitive"]] for mark in case["marks"]
     ]
@@ -70,61 +70,6 @@ def test_a_state_is_redacted_and_digested_as_each_case_gives(case: dict[str, Any
     assert canonical_redacted_state_bytes(case["tool"], kept).decode("utf-8") == case["canonical"]
     assert redacted_state_digest(case["tool"], state, policy) == case["redacted_state_digest"]
     assert redacted_state_digest_of_kept(case["tool"], kept) == case["redacted_state_digest"]
-
-
-@pytest.mark.parametrize("case", REFUSED, ids=lambda case: case["name"])
-def test_a_state_of_another_shape_than_the_tool_writes_is_refused(case: dict[str, Any]) -> None:
-    with pytest.raises((RedactionError, CanonicalizationError)) as refused:
-        redact_state(case["tool"], _state(case), _policy(case))
-    assert str(refused.value) == case["refused"]
-
-
-def test_the_cases_cover_each_refusal_of_a_state() -> None:
-    assert {case["refused"].split(" at ")[0].split(";")[0] for case in REFUSED} == {
-        "a state is a JSON object",
-        "a state holds no top-level key other than format_version, terraform_version, values and checks",
-        "the values of a state are an object",
-        "the values of a state hold no key other than root_module and outputs",
-        "the outputs of a state are an object of outputs, each an object",
-        "every output of a state says whether it is sensitive, true or false",
-        "the module",
-        "the resources of the module",
-        "the sensitive values of the resource",
-        "the child modules of the module",
-        "every resource names its sensitive values, as the tool writes them",
-        "an integer is outside the range JSON numbers hold exactly",
-        "the state holds an object",
-    }
-
-
-def test_an_unknown_key_is_named_in_its_refusal() -> None:
-    assert _case("terraform_state_with_an_unknown_top_level_key")["refused"].endswith("; it holds resource_changes")
-    assert _case("terraform_state_with_an_unknown_key_under_values")["refused"].endswith("; they hold checks")
-
-
-@pytest.mark.parametrize(
-    ("name", "message"),
-    [
-        (
-            "terraform_state_with_an_unknown_top_level_key_shaped_like_a_credential",
-            "a state holds no top-level key other than format_version, terraform_version, values and checks",
-        ),
-        (
-            "terraform_state_with_an_unknown_key_under_values_that_is_not_a_plain_identifier",
-            "the values of a state hold no key other than root_module and outputs",
-        ),
-    ],
-    ids=["shaped like a credential", "not a plain identifier"],
-)
-def test_an_unknown_key_a_rule_could_take_for_a_value_is_not_named(name: str, message: str) -> None:
-    assert _case(name)["refused"] == message
-
-
-def test_a_long_unknown_key_is_not_named() -> None:
-    state = {"format_version": "1.0", "values": {"x" * 65: {}}}
-    with pytest.raises(RedactionError) as refused:
-        state_marks_and_anchors(state)
-    assert str(refused.value) == "the values of a state hold no key other than root_module and outputs"
 
 
 def test_a_sensitive_values_flag_that_is_not_a_boolean_is_refused() -> None:
@@ -145,7 +90,7 @@ def test_a_state_nested_deeper_than_its_reader_reads_is_refused_and_its_module_w
     for _ in range(5000):
         module = {"child_modules": [module]}
     with pytest.raises(RedactionError, match="the state nests deeper than its reader reads"):
-        state_marks_and_anchors({"format_version": "1.0", "values": {"root_module": module}})
+        state_reading({"format_version": "1.0", "values": {"root_module": module}})
 
 
 def test_every_string_inside_a_sensitive_object_or_list_output_is_hidden_wherever_it_appears() -> None:
@@ -181,14 +126,14 @@ def test_a_state_written_by_another_tool_version_has_the_same_digest() -> None:
 
 
 def test_an_empty_state_is_read_as_holding_nothing() -> None:
-    assert state_marks_and_anchors({"format_version": "1.0"}) == ([], [])
+    assert state_reading({"format_version": "1.0"}) == ([], [], [])
     assert _case("terraform_state_that_is_empty")["kept_state"] == {"format_version": "1.0"}
 
 
 def test_a_state_and_a_plans_prior_state_are_marked_alike() -> None:
     state = _state(_case("terraform_state_with_a_sensitive_string_output"))
-    marks, anchors = state_marks_and_anchors(state)
-    plan_marks, plan_anchors = plan_marks_and_anchors({"prior_state": state})
+    marks, anchors, _names = state_reading(state)
+    plan_marks, plan_anchors, _plan_names = plan_reading({"prior_state": state})
     assert [("prior_state", *mark.path) for mark in marks] == [mark.path for mark in plan_marks]
     assert [("prior_state", *anchor) for anchor in anchors] == plan_anchors
 

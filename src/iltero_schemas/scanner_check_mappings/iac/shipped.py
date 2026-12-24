@@ -14,6 +14,8 @@ from iltero_schemas.canonical.common.encoding import digest_of
 from iltero_schemas.models.iac.scanner_evaluator import ScannerChecksRef
 from iltero_schemas.scanner_check_mappings.iac.load import starter_mapping
 
+__all__ = ["SHIPPED_MAPPING", "SHIPPED_MAPPING_ASSERTIONS", "SHIPPED_MAPPING_DIGEST", "SHIPPED_SCANNER_CHECKS"]
+
 SHIPPED_MAPPING = starter_mapping()
 # The digest a record names for the shipped mapping: of its canonical JSON as it is parsed.
 SHIPPED_MAPPING_DIGEST = digest_of(SHIPPED_MAPPING.model_dump(mode="json", by_alias=True))

@@ -3,7 +3,7 @@ kind: TechnicalAssertion
 metadata:
   id: VEC.IMAGE.ARTIFACT.TEST.READS_BUILD_COMMIT
   version: "1.0.0"
-  title: An assertion that reads the parts the build commit check reads, under an id that is not a built-in
+  title: A project assertion that compares the image's build commit with the run's commit
 spec:
   change_type: image_release
   stage: plan

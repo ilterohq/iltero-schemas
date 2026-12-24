@@ -9,7 +9,7 @@ import json
 from collections.abc import Callable
 from typing import Any
 
-from iltero_schemas.audit_package import packaged_runs, verify_audit_package_statement
+from iltero_schemas.audit_package import ReadAuditPackage, packaged_runs, verify_audit_package_statement
 from iltero_schemas.canonical import digest
 from iltero_schemas.models.common.run_list import RunListStatement
 from iltero_schemas.run_list import (
@@ -132,7 +132,7 @@ def verified_package(case: dict[str, Any]) -> tuple[Any, list[Any]]:
     """The audit package of a case of ``audit_packages_with_run_lists`` as the verifier gives it, and its run
     folders."""
     keys = vector_trust_sets(AUDIT_PACKAGE_TRUST_SETS)["development"]
-    package = verify_audit_package_statement(json.dumps(case["package"]).encode(), keys, verify_es256)
+    package = ReadAuditPackage(verify_audit_package_statement(json.dumps(case["package"]).encode(), keys, verify_es256))
     return package, packaged_runs(package)
 
 

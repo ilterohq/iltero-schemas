@@ -13,8 +13,11 @@ ones the signed manifest gives. The signed manifest must list its assertions in 
 exactly its modules, each by the digest of its module. It then checks that every event that ran over a served bundle
 names its stage's, and that each such event's assertion is a module of the tarball whose digest is the event's
 ``compiled_digest``. Every event at a stage whose bundle was read back, whatever ran it, names an assertion the signed
-manifest lists, by version, document digest and source digest. A tarball the bundle reader refuses is a problem, never
-an exception.
+manifest lists, by version, document digest and source digest, and every assertion the stage excluded is one the signed
+manifest lists, by version and document digest. That shows each listed exclusion is an assertion of the signed bundle;
+whether the list is complete, and whether the activity evaluates an entry, stays the record's word, and when a run
+statement is given the list is compared with the statement's by id. A tarball the bundle reader refuses is a problem,
+never an exception.
 
 This package holds no cryptography: the reader passes the function that verifies an ES256 signature
 (``trust.SignatureCheck``), and the check calls it for each bundle it read back.
@@ -37,12 +40,45 @@ from iltero_schemas.bundle.read_back import (
 )
 from iltero_schemas.canonical.common.encoding import digest
 from iltero_schemas.models.common.strict_json import strict_json
+from iltero_schemas.models.iac.runtime_record_rows import row_events
 from iltero_schemas.trust import SignatureCheck, SigningKey
 from iltero_schemas.trust.operator import TrustedKey
 
 if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR, ExecutionBundle
     from iltero_schemas.models.common.event import AssuranceEvent
+    from iltero_schemas.models.common.excluded_from_stage import ExcludedFromStage
+
+__all__ = [
+    "ANOTHER_BUNDLE",
+    "ANOTHER_CAPABILITIES_DIGEST",
+    "ANOTHER_CONTENT_DIGEST",
+    "ANOTHER_MANIFEST_ENTRY",
+    "ANOTHER_MANIFEST_ENTRY_OF_AN_EXCLUDED_ASSERTION",
+    "ANOTHER_MODULE",
+    "ANOTHER_TARBALL",
+    "ASSERTION_NOT_IN_THE_MANIFEST",
+    "BUNDLE_NOT_IN_THE_REGISTER",
+    "EXCLUDED_NOT_IN_THE_MANIFEST",
+    "KEY_NOT_IN_THE_TRUST_SET",
+    "KEY_OF_ANOTHER_PURPOSE",
+    "KEY_REVOKED",
+    "MANIFEST_ASSERTIONS_NOT_READABLE",
+    "MANIFEST_NOT_ITS_MODULES",
+    "MODULE_NOT_IN_THE_BUNDLE",
+    "ManifestEntry",
+    "REVISION_NOT_THE_METADATA",
+    "SERVED_BUNDLE_REF_ID",
+    "SIGNATURE_NOT_COVERING_THE_FILES",
+    "SIGNATURE_NOT_VALID",
+    "ServedBundleResults",
+    "TARBALL_NOT_GIVEN",
+    "TARBALL_NOT_READABLE",
+    "key_id_of",
+    "served_bundle_problems",
+    "served_bundle_results",
+    "stages_with_bundles_signed_by_iltero",
+]
 
 # The name (``ref_id``) of the register entry a stage keeps the tarball of its served bundle as. Readers find the entry
 # by its digest, and take the stage's own entry first when stages share a tarball.
@@ -96,6 +132,12 @@ ASSERTION_NOT_IN_THE_MANIFEST = "names an assertion that the signed manifest of 
 ANOTHER_MANIFEST_ENTRY = (
     "is not the value the signed manifest of the stage's kept bundle gives for the event's assertion"
 )
+EXCLUDED_NOT_IN_THE_MANIFEST = (
+    "names an assertion that the stage excluded and that the signed manifest of the stage's kept bundle does not list"
+)
+ANOTHER_MANIFEST_ENTRY_OF_AN_EXCLUDED_ASSERTION = (
+    "is not the value the signed manifest of the stage's kept bundle gives for the assertion the stage excluded"
+)
 # The fields of a signed manifest's entry for an assertion, each a string.
 _ENTRY_FIELDS: Final = ("id", "version", "digest", "source_digest", "compiled_digest")
 # The problem each refusal of the bundle reader gives; any other refusal gives ``TARBALL_NOT_READABLE``.
@@ -131,8 +173,9 @@ class _ReadStage:
 class ServedBundleResults:
     """What ``served_bundle_results`` found: its problems, and the stages whose kept served bundle passed every check:
     read back under a key the trust set holds and has not revoked, its signature verified, its content and allowlist
-    digests the stage's, the signed manifest lists exactly its modules, each by its module's digest, and every event at
-    the stage names an assertion the manifest lists, matching it by version, document digest and source digest."""
+    digests the stage's, the signed manifest lists exactly its modules, each by its module's digest, every event at
+    the stage names an assertion the manifest lists, matching it by version, document digest and source digest, and
+    every assertion the stage excluded is one the manifest lists, by version and document digest."""
 
     problems: list[tuple[str, str]]
     verified_stages: frozenset[str]
@@ -225,32 +268,53 @@ def _read_back(
     return None, _ReadStage(read, listed)
 
 
-def _event_problems(index: int, event: AssuranceEvent, stage: _ReadStage) -> list[tuple[str, str]]:
+def _event_problems(where: str, event: AssuranceEvent, stage: _ReadStage) -> list[tuple[str, str]]:
     """The problems of one event at a stage whose bundle was read back: the first of the module its bundle names and the
     assertion the signed manifest lists, or every field of the event that is not the manifest's."""
     provenance = event.provenance
     if provenance.bundle is not None and provenance.bundle.kind == "server":
         module = stage.read.files.get(f"{event.assertion.id}.rego")
         if module is None:
-            return [(f"events.{index}.assertion.id", MODULE_NOT_IN_THE_BUNDLE)]
+            return [(f"{where}.assertion.id", MODULE_NOT_IN_THE_BUNDLE)]
         if digest(module) != provenance.compiled_digest:
-            return [(f"events.{index}.provenance.compiled_digest", ANOTHER_MODULE)]
+            return [(f"{where}.provenance.compiled_digest", ANOTHER_MODULE)]
     entry = stage.entries.get(event.assertion.id)
     if entry is None:
-        return [(f"events.{index}.assertion.id", ASSERTION_NOT_IN_THE_MANIFEST)]
+        return [(f"{where}.assertion.id", ASSERTION_NOT_IN_THE_MANIFEST)]
     return [
         (where, ANOTHER_MANIFEST_ENTRY)
         for where, named, signed in (
-            (f"events.{index}.assertion.version", event.assertion.version, entry.version),
-            (f"events.{index}.assertion.digest", event.assertion.digest, entry.digest),
+            (f"{where}.assertion.version", event.assertion.version, entry.version),
+            (f"{where}.assertion.digest", event.assertion.digest, entry.digest),
             (
-                f"events.{index}.provenance.assertion_source_digest",
+                f"{where}.provenance.assertion_source_digest",
                 provenance.assertion_source_digest,
                 entry.source_digest,
             ),
         )
         if named != signed
     ]
+
+
+def _excluded_problems(stage: str, excluded: list[ExcludedFromStage], read: _ReadStage) -> list[tuple[str, str]]:
+    """The problems of the assertions a stage whose bundle was read back excluded: each is one the signed manifest
+    lists, by the same version and document digest, since the server's bundle holds every assertion it serves."""
+    problems: list[tuple[str, str]] = []
+    for index, assertion in enumerate(excluded):
+        where = f"stages.{stage}.excluded_assertions.{index}"
+        entry = read.entries.get(assertion.id)
+        if entry is None:
+            problems.append((f"{where}.id", EXCLUDED_NOT_IN_THE_MANIFEST))
+            continue
+        problems += [
+            (f"{where}.{field}", ANOTHER_MANIFEST_ENTRY_OF_AN_EXCLUDED_ASSERTION)
+            for field, named, signed in (
+                ("version", assertion.version, entry.version),
+                ("digest", assertion.digest, entry.digest),
+            )
+            if named != signed
+        ]
+    return problems
 
 
 def served_bundle_results(
@@ -266,7 +330,8 @@ def served_bundle_results(
     over a served bundle names its stage's, and its assertion is a module of the tarball whose digest is the event's
     ``compiled_digest``. The signed manifest must list exactly the tarball's modules, each by its module's digest, or
     the bundle is a problem at read-back. Every event at a stage whose bundle read back must name an assertion the
-    manifest lists, matching it by version, document digest and source digest.
+    manifest lists, matching it by version, document digest and source digest, and every assertion the stage excluded
+    must be one the manifest lists, matching it by version and document digest.
     """
     problems: list[tuple[str, str]] = []
     read: dict[str, _ReadStage] = {}
@@ -280,7 +345,11 @@ def served_bundle_results(
             problems.append(problem)
         if read_back is not None:
             read[name.value] = read_back
-    for index, event in enumerate(car.events):
+    # A runtime check's record lists no event: each check's row stands for its evaluations, which name the same
+    # assertion and where it came from.
+    listed = [(f"events.{index}", event) for index, event in enumerate(car.events_if_listed)]
+    listed += [(f"change.evaluations.checks.{index}", event) for index, event in enumerate(row_events(car))]
+    for where, event in listed:
         stage_name = event.evaluation.stage.value
         named = event.provenance.bundle
         if named is not None and named.kind == "server":
@@ -292,16 +361,24 @@ def served_bundle_results(
                 ran.content_digest,
                 ran.key_id,
             ):
-                problems.append((f"events.{index}.provenance.bundle", ANOTHER_BUNDLE))
+                problems.append((f"{where}.provenance.bundle", ANOTHER_BUNDLE))
                 failed.add(stage_name)
                 continue
         read_stage = read.get(stage_name)
         if read_stage is None:
             continue
-        found = _event_problems(index, event, read_stage)
+        found = _event_problems(where, event, read_stage)
         problems += found
         if found:
             failed.add(stage_name)
+    for name, record in car.stages.items():
+        read_stage = read.get(name.value)
+        if read_stage is None:
+            continue
+        found = _excluded_problems(name.value, record.excluded_assertions, read_stage)
+        problems += found
+        if found:
+            failed.add(name.value)
     return ServedBundleResults(problems=problems, verified_stages=frozenset(set(read) - failed))
 
 

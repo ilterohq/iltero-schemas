@@ -45,6 +45,20 @@ from iltero_schemas.models.iac.resource_exceptions import (
     resource_scope_key,
 )
 
+__all__ = [
+    "AssertionName",
+    "JSON_SUFFIXES",
+    "KIND",
+    "LocalException",
+    "LocalExceptionRef",
+    "LocalExceptionScope",
+    "LocalExceptions",
+    "LocalExceptionsSpec",
+    "LocalExceptionsUsed",
+    "YAML_SUFFIXES",
+    "read_local_exceptions",
+]
+
 KIND = "LocalExceptions"
 # The suffixes of an exceptions file read as JSON, and of one read as YAML.
 JSON_SUFFIXES = frozenset({".json"})
@@ -55,14 +69,19 @@ class AssertionName(StrictModel):
     """An assertion by its id: a project's exception covers every version of it."""
 
     id: AssertionId
+    """The id of the assertion the exception covers, in every version of it."""
 
 
 class LocalExceptionScope(StrictModel):
     """What a project's exception covers: one assertion, in one environment, for the resources it names."""
 
     assertion: AssertionName
+    """The assertion the exception covers, named by its id; never a built-in assertion, and always an infrastructure as
+    code (IaC) assertion."""
     environment: Identifier
+    """The name of the environment the exception covers."""
     resources: Annotated[list[Identity], Field(min_length=1, max_length=MAX_EXCEPTION_RESOURCES)]
+    """The resources the exception covers, each named by its address scoped by its unit; at least one."""
 
     @model_validator(mode="after")
     def _named_by_their_addresses(self) -> LocalExceptionScope:
@@ -81,12 +100,20 @@ class LocalException(StrictModel):
     and who the project says approved it."""
 
     id: Identifier
+    """The exception's id, unique in its file."""
     status: Literal["approved"]
+    """Always ``approved``: a project's file holds only exceptions the project says were approved."""
     scope: LocalExceptionScope
+    """The assertion, environment and resources the exception covers."""
     valid_from: Timestamp
+    """When the exception comes into force."""
     expires_at: Timestamp
+    """When the exception stops being in force: after ``valid_from``, and at most the longest an exception may last
+    from it."""
     approved_by: Actor
+    """Who the project says approved the exception; nothing outside the project confirms it."""
     reason: Text
+    """Why the exception was granted, as plain text."""
 
     @model_validator(mode="after")
     def _follows_the_rules_of_every_exception(self) -> LocalException:
@@ -96,9 +123,11 @@ class LocalException(StrictModel):
 
 class LocalExceptionsSpec(StrictModel):
     """The exceptions, each id once, and at most one exception for an assertion, environment and resource at any
-    time, so the one that covers a result is never a choice. Empty for a project that has none yet."""
+    time, so the one that covers a result is never a choice. Empty for a project that has none."""
 
     exceptions: Annotated[list[LocalException], Field(max_length=MAX_SERVED_ITEMS)]
+    """The project's exceptions, each id once, with at most one covering an assertion, environment and resource at
+    any time; empty for a project that has none."""
 
     @model_validator(mode="after")
     def _one_exception_at_a_time(self) -> LocalExceptionsSpec:
@@ -110,19 +139,27 @@ class LocalExceptions(StrictModel):
     """A project's own exceptions."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format, always ``iltero.com/v1``."""
     kind: Literal["LocalExceptions"]
+    """Always ``LocalExceptions``, which tells this document apart from other kinds."""
     metadata: ProjectDocumentMetadata
+    """The name the project gives the document."""
     spec: LocalExceptionsSpec
+    """The project's exceptions."""
 
 
 class LocalExceptionRef(StrictModel):
     """The project's exception a suppressed scanner result rests on: its id, and the digest of the file it is in.
 
-    The digest repeats the stage's ``LocalExceptionsUsed.digest`` on purpose: each event stands on its own.
+    The digest repeats the digest of the exceptions file the stage's ``local_exceptions`` names, on purpose: each
+    event stands on its own.
     """
 
     id: Identifier
+    """The id of the project's exception the suppressed scanner result rests on."""
     file_digest: Digest
+    """The digest of the project's exceptions file the exception is in; it equals the digest of the file the stage
+    applied."""
 
 
 class LocalExceptionsUsed(StrictModel):
@@ -135,8 +172,11 @@ class LocalExceptionsUsed(StrictModel):
     """
 
     file_path: ProjectPath
+    """The path in the project of the exceptions file, ending in ``.json``, ``.yaml`` or ``.yml``."""
     digest: Digest
+    """The digest of the exceptions file's bytes as the project wrote them."""
     copy_path: MemberPath
+    """The path in the record where the stage keeps its copy of the file, which has the same suffix as the file."""
 
     @model_validator(mode="after")
     def _same_kind_of_file(self) -> LocalExceptionsUsed:

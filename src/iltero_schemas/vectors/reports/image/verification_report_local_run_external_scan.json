@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "e33bc792-2a99-58e1-8537-ff5468421df7",
-    "digest": "sha256:b06d25c52c82baeacbecf96af4c2c94fffc5f916e214f9243c33fba772fd169c"
+    "digest": "sha256:639af130d4956108d54bf1f8d6a33901357bf024e6cce8e71dd4b4410f4bbdf1"
   },
   "trust_level": {
     "level": "self_attested",
@@ -127,5 +127,6 @@
       "reason": "not_in_activity",
       "detail": null
     }
-  }
+  },
+  "unit_records": null
 }

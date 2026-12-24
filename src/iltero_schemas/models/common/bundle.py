@@ -34,6 +34,18 @@ from iltero_schemas.models.common.base import API_VERSION as API_VERSION
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import AssertionRef, Digest, Identifier, Version
 
+__all__ = [
+    "BUNDLE_KIND",
+    "BundleAssertion",
+    "BundleDescriptor",
+    "KIND",
+    "MAX_BUNDLE_ASSERTIONS",
+    "MAX_DESCRIPTOR_BYTES",
+    "MAX_TARBALL_BYTES",
+    "Source",
+    "Tarball",
+]
+
 # The descriptor a server serves beside the tarball, and the bundle's own description inside it (the manifest's
 # ``metadata.iltero``, whose digest is the content digest).
 KIND = "AssertionBundleDescriptor"
@@ -75,27 +87,47 @@ class BundleAssertion(AssertionRef):
     """One assertion in the bundle: its document digest, the digests of its source and module, and the source."""
 
     source_digest: Digest
+    """The digest of the assertion's logic: the canonical JSON of its parsed conditions, which stays the same however
+    the YAML is laid out."""
     compiled_digest: Digest
-    # The assertion's YAML exactly as it was published, so a tool can recompile and compare.
+    """The digest of the policy module, in Rego, the language of Open Policy Agent (OPA), that the compiler built from
+    the assertion."""
     source: Source
+    """The assertion's YAML exactly as it was published, so a tool can compile it again and compare the module."""
 
 
 class BundleDescriptor(StrictModel):
     """The bundle as served: identity, signing key, versions, the assertions it holds, and the tarball."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """Always ``iltero.com/v1``, the version of the document format."""
     kind: Literal["AssertionBundleDescriptor"]
+    """Always ``AssertionBundleDescriptor``, which tells this document apart from the contract's other documents."""
     content_digest: Digest
+    """The digest of the bundle's content: the description of the bundle its manifest holds, the same for every signing
+    of the same content."""
     tarball_digest: Digest
+    """The digest of the signed tarball's bytes, after base64 decoding; two signings of the same content can have
+    different tarball digests."""
     key_id: Identifier
+    """The id of the key that signed the bundle."""
     algorithm: Literal["ES256"]
+    """Always ``ES256``, the signature algorithm: the Elliptic Curve Digital Signature Algorithm (ECDSA) over the P-256
+    curve with SHA-256."""
     compiler_version: Identifier
-    # The digest of the evaluator's allowlist of built-in functions the modules were built under.
+    """The version of the compiler that built the bundle's modules."""
     capabilities_digest: Digest
+    """The digest of the Open Policy Agent (OPA) capabilities the modules were built under: the list of built-in
+    functions a module may call."""
     minimum_cli_version: Version
+    """The oldest version of the Iltero CLI that may use the bundle."""
     assertion_set_digest: Digest
+    """The digest of the id, version and document digest of every assertion the bundle holds; it must match the listed
+    assertions."""
     assertions: Annotated[list[BundleAssertion], Field(min_length=1, max_length=MAX_BUNDLE_ASSERTIONS)]
+    """The assertions the bundle holds, sorted by id with no id twice; at least one, at most 1,024."""
     tarball: Tarball
+    """The signed bundle tarball, in standard base64 with padding; at most 16 MiB once decoded."""
 
     @model_validator(mode="after")
     def _digests_match_what_they_name(self) -> BundleDescriptor:

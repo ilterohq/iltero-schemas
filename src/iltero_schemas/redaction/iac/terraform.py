@@ -3,16 +3,18 @@
 The plan writes, beside a tree of values, a tree of booleans shaped like it (``after_sensitive``, ``after_unknown``,
 ``sensitive_values``): ``true`` at a path flags the value there and everything under it. Its configuration says which
 variables and outputs are sensitive, and holds provider and provisioner settings, which are hidden whatever they look
-like. ``plan_marks_and_anchors`` reads all of these into marks, and gives the anchors where each resource's values
-start, so a policy's configured paths apply under each, and where each value the tool declared sensitive as a whole
-starts (an output's, a root variable's), so every string inside one is hidden wherever else it appears. It reads a plan
-as the tool wrote it or as redaction left it: redaction keeps every flag, key and address it does not hide, so a
-redacted plan gives the same anchors and the same marks, except those under a value redaction hid whole. A section of
-the wrong shape is read as absent, but a resource with no ``sensitive_values``, or with one that holds anything but
-objects, lists and booleans, is refused: the tool writes it for every resource, so a missing or misread flag would
-leave a sensitive value unmarked.
+like. Where the plan repeats how it was written, every fixed value there is hidden too: each ``constant_value`` in the
+configuration, each variable's default, each root variable's value, the text of a failed check and any generated
+configuration; names, types and references stay. ``plan_reading`` reads all of these into marks, and gives the
+anchors where each resource's values (and each identity) start, so a policy's configured paths apply under each, and
+where each value the tool declared sensitive as a whole starts (an output's, a root variable's), so every string inside
+one is hidden wherever else it appears. It reads a plan as the tool wrote it or as redaction left it: redaction keeps
+every flag, key and address it does not hide, so a redacted plan gives the same anchors and the same marks, except those
+under a value redaction hid whole. A section of the wrong shape is read as absent, but a resource with no
+``sensitive_values``, or with one that holds anything but objects, lists and booleans, is refused: the tool writes it
+for every resource, so a missing or misread flag would leave a sensitive value unmarked.
 
-``state_marks_and_anchors`` reads a state as ``terraform show -json`` prints it the same way, with the walk a plan's
+``state_reading`` reads a state as ``terraform show -json`` prints it the same way, with the walk a plan's
 ``prior_state`` gets. A state is read only in the shape the tool writes: any other is refused. The plan's reader stays
 lenient about the sections it does not mark from, as a kept plan is read again by every reader of its record; the
 state's reader is strict, since the record keeps no copy of the state for a reader to look at.
@@ -20,23 +22,31 @@ state's reader is strict, since the record keeps no copy of the state for a read
 
 from __future__ import annotations
 
-import re
 from typing import Any
 
 from iltero_schemas.models.iac.tools.terraform import configured_address, configured_modules
 from iltero_schemas.redaction.common.apply import RedactionError
-from iltero_schemas.redaction.common.marks import Mark, MarkReason
+from iltero_schemas.redaction.common.marks import Mark, MarkReason, Reading
 from iltero_schemas.redaction.common.paths import TreePath, dotted
-from iltero_schemas.redaction.common.words import key_is_shaped_like_a_credential
+from iltero_schemas.redaction.common.value_change import is_hidden_at_or_above
+from iltero_schemas.redaction.iac.terraform_state_shape import refuse_a_state_of_another_shape
+
+__all__ = [
+    "CONFIGURATION_VALUE",
+    "CONSTANT_KEY",
+    "SENSITIVE",
+    "check_message_paths",
+    "marks_from_flags",
+    "plan_reading",
+    "state_reading",
+]
 
 # What a plan's flags say of a value the tool declared sensitive.
 SENSITIVE: MarkReason = "declared_sensitive"
-# The keys a state holds at its top level, and under its ``values``.
-# ``checks`` holds the results of the configuration's checks: accepted with any value, and never read.
-STATE_KEYS = frozenset({"format_version", "terraform_version", "values", "checks"})
-STATE_VALUES_KEYS = frozenset({"root_module", "outputs"})
-# An unknown key a refusal may name: letters, digits and ``_``, at most 64 characters.
-PLAIN_KEY = re.compile(r"[A-Za-z0-9_]{1,64}")
+# Why a fixed value the plan repeats from its configuration is hidden. Not "declared sensitive": that would hide every
+# copy of the value elsewhere in the plan, so a short or common constant would vanish all over it.
+CONFIGURATION_VALUE: MarkReason = "configuration_value"
+CONSTANT_KEY = "constant_value"  # The key that holds a fixed value in a plan's configuration.
 
 
 def marks_from_flags(flags: Any, prefix: TreePath, reason: MarkReason, *, declared_sensitive: bool) -> list[Mark]:
@@ -91,6 +101,19 @@ def _flag_marks(change: dict[str, Any], prefix: TreePath) -> list[Mark]:
     )
 
 
+def _generated_configuration_marks(change: dict[str, Any], prefix: TreePath) -> list[Mark]:
+    """The mark on the configuration a change generated, when it holds one."""
+    if "generated_config" not in change:
+        return []
+    return [Mark((*prefix, "generated_config"), CONFIGURATION_VALUE, declared_sensitive=False)]
+
+
+def _identity_anchors(prefix: TreePath) -> list[TreePath]:
+    """Where the identities a change lists start, so the configured paths of a policy apply under each: the identity
+    before and after the change, and the one an import names."""
+    return [(*prefix, "before_identity"), (*prefix, "after_identity"), (*prefix, "importing", "identity")]
+
+
 def _refuse_flags_of_another_shape(flags: Any, where: str) -> None:
     """Raise ``RedactionError`` unless ``flags``, a resource's ``sensitive_values``, holds only objects, lists and
     booleans. Walked without recursion, so a deep tree is read to its end."""
@@ -123,7 +146,7 @@ def _values_marks(module: Any, prefix: TreePath, marks: list[Mark], anchors: lis
             _refuse_flags_of_another_shape(resource["sensitive_values"], dotted((*prefix, "resources", index)))
             values: TreePath = (*prefix, "resources", index, "values")
             marks.extend(marks_from_flags(resource["sensitive_values"], values, SENSITIVE, declared_sensitive=True))
-            anchors.append(values)
+            anchors.extend([values, (*prefix, "resources", index, "identity")])
     for index, child in enumerate(_list(module.get("child_modules"))):
         _values_marks(child, (*prefix, "child_modules", index), marks, anchors)
 
@@ -158,8 +181,8 @@ def _sensitive_attributes(changes: list[tuple[str, dict[str, Any]]]) -> dict[str
 def _configuration_marks(
     document: dict[str, Any], changes: list[tuple[str, dict[str, Any]]], marks: list[Mark], anchors: list[TreePath]
 ) -> None:
-    """Marks over the configuration block: sensitive variable defaults, module inputs, flagged constants, providers;
-    and an anchor at the value of each sensitive root variable."""
+    """Marks over the configuration block: sensitive variable defaults, module inputs, the fixed values of flagged or
+    unplanned arguments, providers; and an anchor at the value of each sensitive root variable."""
     configuration = _mapping(document.get("configuration"))
     for name, provider in _mapping(configuration.get("provider_config")).items():
         for attribute in _mapping(_mapping(provider).get("expressions")):
@@ -172,11 +195,7 @@ def _configuration_marks(
             )
     flagged = _sensitive_attributes(changes)
     planned = {configured_address(address) for address, _change in changes}
-    root: TreePath = ("configuration", "root_module")
-    for prefix, module in configured_modules(configuration).items():
-        path = root
-        for name in prefix[:-1].split(".module.") if prefix else []:
-            path = (*path, "module_calls", name.removeprefix("module."), "module")
+    for prefix, module, path in configured_modules(configuration):
         for name, variable in _mapping(module.get("variables")).items():
             if _mapping(variable).get("sensitive") is True:
                 marks.append(_declared((*path, "variables", name, "default")))
@@ -191,15 +210,19 @@ def _configuration_marks(
             address = f"{prefix}{resource.get('address')}"
             expressions = _mapping(resource.get("expressions"))
             here: TreePath = (*path, "resources", index)
-            for attribute in flagged.get(address, ()):
-                if attribute in expressions:
-                    marks.append(_declared((*here, "expressions", attribute)))
+            # An argument the tool flags sensitive, whole or in part: each fixed value in it is hidden, and what it
+            # refers to stays, so a resource it configures is still found. The flag does not say which strings inside
+            # are sensitive, so none is taken as a sensitive string: those come from the flagged values of the change.
+            marks.extend(
+                Mark(path, SENSITIVE, declared_sensitive=False)
+                for path in _fixed_values_in_arguments(expressions, here, flagged.get(address, ()))
+            )
             # A configured resource with no instance in the plan (``count = 0``, left out by ``-target``) has no flags
-            # to say which of its values are sensitive: every one is hidden.
+            # to say which of its values are sensitive: every fixed value in it is hidden, and what it refers to stays.
             if address not in planned:
                 marks.extend(
-                    Mark((*here, "expressions", attribute), "unplanned_configuration", declared_sensitive=False)
-                    for attribute in expressions
+                    Mark(path, "unplanned_configuration", declared_sensitive=False)
+                    for path in _fixed_values_in_arguments(expressions, here, expressions)
                 )
             for position, provisioner in enumerate(_list(resource.get("provisioners"))):
                 if "expressions" in _mapping(provisioner):
@@ -217,29 +240,174 @@ def _configuration_marks(
                     marks.append(_declared((*path, "module_calls", name, "expressions", variable)))
 
 
-def plan_marks_and_anchors(document: Any) -> tuple[list[Mark], list[TreePath]]:
-    """Marks and anchors over a whole plan: every place the tool flags a value as sensitive or unknown, every setting
-    hidden whatever it looks like, and where each resource's values start."""
+# How the configuration is walked to find its fixed values and the names an author chose. Where a plan lists names
+# (a variable's, an output's, a module's, an argument's), a name such as ``constant_value`` is a name; only inside an
+# expression is the key ``constant_value`` a fixed value. An argument named ``constant_value`` inside a nested block or
+# an ``actions`` entry is still read as a fixed value, since the plan's shape cannot tell the two apart. Each part of
+# the configuration has a role, and a role says what its children are: a role that lists names or items gives each child
+# the same role; any other gives the role of the key, else "plain".
+_ROLE_OF_EACH_CHILD = {
+    "names": "plain",
+    "module_call_names": "module_call",
+    "variable_names": "variable",
+    "provider_names": "provider",
+    "resources": "resource",
+    "provisioners": "provisioner",
+}
+_ROLE_OF_KEY = {
+    "configuration": {"root_module": "module", "provider_config": "provider_names"},
+    "module": {
+        "module_calls": "module_call_names",
+        "variables": "variable_names",
+        "outputs": "names",
+        "resources": "resources",
+    },
+    "module_call": {"module": "module", "expressions": "names"},
+    "resource": {"expressions": "names", "provisioners": "provisioners"},
+    "provider": {"expressions": "names"},
+    "provisioner": {"expressions": "names"},
+}
+
+
+# The roles whose children are names an author chose; ``plan_reading`` adds the names of the declared root variables.
+_ROLES_OF_NAMES = frozenset({"names", "module_call_names", "variable_names"})
+
+
+def _walk(
+    start: Any, start_path: TreePath, start_role: str, taken: set[TreePath]
+) -> tuple[list[TreePath], list[TreePath]]:
+    """The path of every fixed value (``constant_value`` inside an expression) under ``start``, and of every name an
+    author chose there that holds an object or a list, found without recursion. What is inside a fixed value is not
+    looked at: it is hidden whole. A part already marked is not walked, and a variable's default is left to its own
+    rule."""
+    fixed: list[TreePath] = []
+    names: list[TreePath] = []
+    pending: list[tuple[Any, TreePath, str]] = [(start, start_path, start_role)]
+    while pending:
+        node, path, role = pending.pop()
+        children: list[tuple[str | int, Any, str]] = []
+        if isinstance(node, dict):
+            for key, child in node.items():
+                if role in _ROLES_OF_NAMES and isinstance(child, dict | list):
+                    names.append((*path, key))
+                if role == "plain" and key == CONSTANT_KEY:
+                    if (*path, key) not in taken:
+                        fixed.append((*path, key))
+                elif not (role == "variable" and key == "default"):
+                    kind = _ROLE_OF_EACH_CHILD.get(role) or _ROLE_OF_KEY.get(role, {}).get(key, "plain")
+                    children.append((key, child, kind))
+        elif isinstance(node, list):
+            children = [(index, child, _ROLE_OF_EACH_CHILD.get(role, "plain")) for index, child in enumerate(node)]
+        pending.extend(
+            (child, (*path, key), kind)
+            for key, child, kind in children
+            if isinstance(child, dict | list) and (*path, key) not in taken
+        )
+    return fixed, names
+
+
+def _fixed_values_in_arguments(expressions: dict[str, Any], here: TreePath, attributes: Any) -> list[TreePath]:
+    """The path of each fixed value inside the arguments ``attributes`` of the resource at ``here``. The expressions
+    around them, which name what the argument refers to, are left alone."""
+    return [
+        path
+        for attribute in attributes
+        if attribute in expressions
+        for path in _walk(expressions[attribute], (*here, "expressions", attribute), "plain", set())[0]
+    ]
+
+
+def check_message_paths(checks: Any, prefix: TreePath) -> list[TreePath]:
+    """The path, from the top of the plan, of the text of each problem in a list of check results.
+
+    ``prefix`` is the path of ``checks``: ``("checks",)`` for a plan, ``("prior_state", "checks")`` for its state.
+    """
+    return [
+        (*prefix, index, "instances", position, "problems", number, "message")
+        for index, check in enumerate(_list(checks))
+        for position, instance in enumerate(_list(_mapping(check).get("instances")))
+        for number, problem in enumerate(_list(_mapping(instance).get("problems")))
+        if "message" in _mapping(problem)
+    ]
+
+
+def _fixed_value_marks(document: dict[str, Any], taken: set[TreePath], fixed: list[TreePath]) -> list[Mark]:
+    """A mark for each place a plan repeats a fixed value from how it was written (``HIDDEN_PLAN_PLACES``): each
+    fixed value of the configuration (``fixed``), each variable's default and each root variable's value, and the text
+    of each problem a check lists. Not where a mark already covers the place or a part above it: the tool's own word, or
+    a setting hidden whatever it looks like, comes first and keeps its reason."""
+    paths = list(fixed)
+    for _prefix, module, path in configured_modules(_mapping(document.get("configuration"))):
+        paths.extend(
+            (*path, "variables", name, "default")
+            for name, variable in _mapping(module.get("variables")).items()
+            if "default" in _mapping(variable)
+        )
+    paths.extend(
+        ("variables", name, "value")
+        for name, variable in _mapping(document.get("variables")).items()
+        if "value" in _mapping(variable)
+    )
+    paths += check_message_paths(document.get("checks"), ("checks",))
+    # A state a plan carries can hold check results too, though Terraform 1.14 writes none there.
+    paths += check_message_paths(_mapping(document.get("prior_state")).get("checks"), ("prior_state", "checks"))
+    return [
+        Mark(path, CONFIGURATION_VALUE, declared_sensitive=False)
+        for path in paths
+        if not is_hidden_at_or_above(path, taken)
+    ]
+
+
+def _action_invocation_marks(invocation: Any, config: TreePath) -> list[Mark]:
+    """The marks the flags of an action invocation put on its configuration values."""
+    return marks_from_flags(
+        _mapping(invocation).get("config_sensitive"), config, SENSITIVE, declared_sensitive=True
+    ) + marks_from_flags(
+        _mapping(invocation).get("config_unknown"), config, "known_after_deploy", declared_sensitive=False
+    )
+
+
+def _change_marks_and_anchors(change: dict[str, Any], prefix: TreePath) -> tuple[list[Mark], list[TreePath]]:
+    """The marks and anchors of one change listed at ``prefix``."""
+    marks = _flag_marks(change, prefix) + _generated_configuration_marks(change, prefix)
+    return marks, [(*prefix, "before"), (*prefix, "after"), *_identity_anchors(prefix)]
+
+
+def plan_reading(document: Any) -> Reading:
+    """Marks, anchors and names over a whole plan: every place the tool flags a value as sensitive or unknown, every
+    setting hidden whatever it looks like, where each resource's values start, and the names an author chose in the
+    configuration and in the declared root variables (a module's, a variable's, a root variable's, an output's, an
+    argument's), which are never tested as a credential's key."""
     document = _mapping(document)
     marks: list[Mark] = []
     anchors: list[TreePath] = []
-    for key in ("resource_changes", "resource_drift"):
-        for index, entry in enumerate(_list(document.get(key))):
-            prefix: TreePath = (key, index, "change")
-            marks += _flag_marks(_mapping(_mapping(entry).get("change")), prefix)
-            anchors += [(*prefix, "before"), (*prefix, "after")]
-    for index, entry in enumerate(_list(document.get("deferred_changes"))):
-        prefix = ("deferred_changes", index, "resource_change", "change")
-        marks += _flag_marks(_mapping(_mapping(_mapping(entry).get("resource_change")).get("change")), prefix)
-        anchors += [(*prefix, "before"), (*prefix, "after")]
-    for index, invocation in enumerate(_list(document.get("action_invocations"))):
-        config: TreePath = ("action_invocations", index, "config_values")
-        marks += marks_from_flags(
-            _mapping(invocation).get("config_sensitive"), config, SENSITIVE, declared_sensitive=True
+    changes: list[tuple[TreePath, Any]] = [
+        ((key, index, "change"), _mapping(entry).get("change"))
+        for key in ("resource_changes", "resource_drift")
+        for index, entry in enumerate(_list(document.get(key)))
+    ] + [
+        (
+            ("deferred_changes", index, "resource_change", "change"),
+            _mapping(_mapping(entry).get("resource_change")).get("change"),
         )
-        marks += marks_from_flags(
-            _mapping(invocation).get("config_unknown"), config, "known_after_deploy", declared_sensitive=False
+        for index, entry in enumerate(_list(document.get("deferred_changes")))
+    ]
+    for prefix, change in changes:
+        change_marks, change_anchors = _change_marks_and_anchors(_mapping(change), prefix)
+        marks += change_marks
+        anchors += change_anchors
+    invocations: list[tuple[TreePath, Any]] = [
+        (("action_invocations", index, "config_values"), invocation)
+        for index, invocation in enumerate(_list(document.get("action_invocations")))
+    ] + [
+        (
+            ("deferred_action_invocations", index, "action_invocation", "config_values"),
+            _mapping(entry).get("action_invocation"),
         )
+        for index, entry in enumerate(_list(document.get("deferred_action_invocations")))
+    ]
+    for config, invocation in invocations:
+        marks += _action_invocation_marks(invocation, config)
         anchors.append(config)
     for name, output in _mapping(document.get("output_changes")).items():
         output = _mapping(output)
@@ -255,70 +423,20 @@ def plan_marks_and_anchors(document: Any) -> tuple[list[Mark], list[TreePath]]:
         _values_marks(values.get("root_module"), (*base, "root_module"), marks, anchors)
         _output_marks(values.get("outputs"), (*base, "outputs"), marks, anchors)
     _configuration_marks(document, _changes(document), marks, anchors)
-    return marks, anchors
+    taken = {mark.path for mark in marks}
+    fixed, names = _walk(document.get("configuration"), ("configuration",), "configuration", taken)
+    root = _mapping(_mapping(_mapping(document.get("configuration")).get("root_module")).get("variables"))
+    names += [("variables", name) for name in _mapping(document.get("variables")) if name in root]
+    marks += _fixed_value_marks(document, taken, fixed)
+    return Reading(marks, anchors, names)
 
 
-def _refuse_a_module_of_another_shape(root: Any) -> None:
-    """Raise ``RedactionError`` unless the state's ``root_module`` has the shape the tool writes: an object whose
-    ``resources`` is a list of objects, and whose ``child_modules`` is a list of modules of the same shape. Walked
-    without recursion, so a deep tree of modules is read to its end."""
-    pending: list[tuple[Any, TreePath]] = [(root, ("values", "root_module"))]
-    while pending:
-        module, prefix = pending.pop()
-        where = dotted(prefix)
-        if not isinstance(module, dict):
-            raise RedactionError(f"the module at {where} of the state is an object")
-        resources = module.get("resources", [])
-        if not isinstance(resources, list) or not all(isinstance(resource, dict) for resource in resources):
-            raise RedactionError(f"the resources of the module at {where} of the state are a list of objects")
-        children = module.get("child_modules", [])
-        if not isinstance(children, list):
-            raise RedactionError(f"the child modules of the module at {where} of the state are a list")
-        pending.extend((child, (*prefix, "child_modules", index)) for index, child in enumerate(children))
-
-
-def _named(lead: str, key: str) -> str:
-    """``; <lead> <key>`` to end a refusal that names an unknown key, when the key is a short plain identifier no rule
-    would take for a credential; nothing otherwise, so a refusal never repeats a value-like key."""
-    if PLAIN_KEY.fullmatch(key) and not key_is_shaped_like_a_credential(key):
-        return f"; {lead} {key}"
-    return ""
-
-
-def _refuse_a_state_of_another_shape(document: Any) -> None:
-    """Raise ``RedactionError`` unless ``document`` has the shape of a state ``terraform show -json`` prints. A state
-    with no ``values``, or no ``terraform_version``, holds nothing and is read as empty."""
-    if not isinstance(document, dict):
-        raise RedactionError("a state is a JSON object")
-    unknown = sorted(set(document) - STATE_KEYS)
-    if unknown:
-        raise RedactionError(
-            "a state holds no top-level key other than format_version, terraform_version, values and checks"
-            + _named("it holds", unknown[0])
-        )
-    values = document.get("values", {})
-    if not isinstance(values, dict):
-        raise RedactionError("the values of a state are an object")
-    unknown = sorted(set(values) - STATE_VALUES_KEYS)
-    if unknown:
-        raise RedactionError(
-            "the values of a state hold no key other than root_module and outputs" + _named("they hold", unknown[0])
-        )
-    outputs = values.get("outputs", {})
-    if not isinstance(outputs, dict) or not all(isinstance(output, dict) for output in outputs.values()):
-        raise RedactionError("the outputs of a state are an object of outputs, each an object")
-    if not all(isinstance(output.get("sensitive"), bool) for output in outputs.values()):
-        raise RedactionError("every output of a state says whether it is sensitive, true or false")
-    if "root_module" in values:
-        _refuse_a_module_of_another_shape(values["root_module"])
-
-
-def state_marks_and_anchors(document: Any) -> tuple[list[Mark], list[TreePath]]:
+def state_reading(document: Any) -> Reading:
     """Marks and anchors over a state as ``terraform show -json`` prints it: each resource's ``sensitive_values`` over
     its ``values``, child modules and deposed objects included, and each output the tool declared sensitive. Raises
     ``RedactionError`` for a state of another shape, with a resource that names no ``sensitive_values``, or nested
     deeper than the reader's walk reads."""
-    _refuse_a_state_of_another_shape(document)
+    refuse_a_state_of_another_shape(document)
     marks: list[Mark] = []
     anchors: list[TreePath] = []
     values = document.get("values", {})
@@ -327,4 +445,4 @@ def state_marks_and_anchors(document: Any) -> tuple[list[Mark], list[TreePath]]:
     except RecursionError as error:
         raise RedactionError("the state nests deeper than its reader reads") from error
     _output_marks(values.get("outputs"), ("values", "outputs"), marks, anchors)
-    return marks, anchors
+    return Reading(marks, anchors, [])

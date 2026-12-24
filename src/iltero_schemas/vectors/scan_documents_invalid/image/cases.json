@@ -1,0 +1,343 @@
+[
+  {
+    "name": "limits_of_the_plan_stage_of_an_image_deploy",
+    "check": "stage_limits",
+    "activity": "image_deploy",
+    "stage": "plan",
+    "message": "the plan stage of an image_deploy record sends no scanner document"
+  },
+  {
+    "name": "limits_of_the_post_deploy_stage_of_an_image_build",
+    "check": "stage_limits",
+    "activity": "image_build",
+    "stage": "post_deploy",
+    "message": "the post_deploy stage of an image_build record sends no scanner document"
+  },
+  {
+    "name": "index_that_is_not_the_file_its_entry_names",
+    "check": "image_index",
+    "given": "scanner_reports/image/given/two_platforms_index.json",
+    "set": {},
+    "named_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "message": "the document is not the file its register entry names",
+    "reason": "not_the_named_file",
+    "platform_digests": []
+  },
+  {
+    "name": "index_holding_a_key_that_names_a_credential",
+    "check": "image_index",
+    "given": "scanner_reports/image/given/two_platforms_index.json",
+    "set": {
+      "/annotations": {
+        "db_password": "not a real value"
+      }
+    },
+    "message": "an image index holds a value or a key the record's redaction policy would hide",
+    "reason": "holds_a_redacted_value",
+    "platform_digests": [
+      "sha256:9db2934886712d877c932e07249c75a59e6ca27adfbccc05261987a17bef2d63",
+      "sha256:e233f2058b0628266762f745a2c17e623b418e0090f47d223909d1f9a7d4367e"
+    ]
+  },
+  {
+    "name": "file_the_plan_stage_does_not_send",
+    "check": "stage_file_not_sent",
+    "record": "image/tracked_run_build.json",
+    "ref_id": "ILT.IMAGE.ARTIFACT.TESTS.AT_LEAST_ONE_RAN@1.0.0.yaml",
+    "data": "{}",
+    "message": "the document is not one the stage sends with its record",
+    "reason": "not_a_file_the_stage_sends"
+  },
+  {
+    "name": "grype_database_naming_a_manifest_digest",
+    "check": "served_database",
+    "database": {
+      "tool": "grype",
+      "database": "vulnerability_database",
+      "declared_by": "iltero",
+      "registry": "https://grype.anchore.io/databases/v6/latest.json",
+      "published_at": "https://grype.anchore.io/databases/v6/latest.json",
+      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "size_bytes": 1024,
+      "manifest_digest": "sha256:a1aef27236264230c723d42427b7a39adc70525fe5d2e69aabe6349309b1fdb7",
+      "schema_version": "v6.1.4",
+      "built": "2026-11-25T04:12:31Z"
+    },
+    "message": "a served database names the digest of its manifest exactly when its scanner is Trivy: Trivy downloads a database by its manifest, Grype an archive by its address"
+  },
+  {
+    "name": "trivy_database_naming_no_manifest_digest",
+    "check": "served_database",
+    "database": {
+      "tool": "trivy",
+      "database": "vulnerability_database",
+      "declared_by": "iltero",
+      "registry": "docker.io/aquasec/trivy-db",
+      "published_at": "docker.io/aquasec/trivy-db",
+      "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+      "size_bytes": 1024,
+      "manifest_digest": null,
+      "schema_version": "2",
+      "built": "2026-11-25T19:00:05.49217Z"
+    },
+    "message": "a served database names the digest of its manifest exactly when its scanner is Trivy: Trivy downloads a database by its manifest, Grype an archive by its address"
+  },
+  {
+    "name": "index_with_a_string_that_never_closes",
+    "check": "image_index",
+    "text": "{\"manifests\": \"",
+    "message": "the document holds a string that never closes, so it is not JSON",
+    "reason": "not_a_document_of_its_kind",
+    "platform_digests": []
+  },
+  {
+    "name": "index_naming_a_platform_with_no_utf_8_form",
+    "check": "image_index",
+    "text": "{\n  \"schemaVersion\": 2,\n  \"mediaType\": \"application/vnd.oci.image.index.v1+json\",\n  \"manifests\": [\n    {\n      \"mediaType\": \"application/vnd.oci.image.manifest.v1+json\",\n      \"size\": 1022,\n      \"digest\": \"sha256:9db2934886712d877c932e07249c75a59e6ca27adfbccc05261987a17bef2d63\",\n      \"annotations\": {\n        \"com.docker.official-images.bashbrew.arch\": \"amd64\",\n        \"org.opencontainers.image.base.name\": \"scratch\",\n        \"org.opencontainers.image.created\": \"2026-11-05T18:00:41Z\",\n        \"org.opencontainers.image.revision\": \"4e376baa03cfee6fbebd5ca593e980899807e975\",\n        \"org.opencontainers.image.source\": \"https://github.com/alpinelinux/docker-alpine.git#4e376baa03cfee6fbebd5ca593e980899807e975:x86_64\",\n        \"org.opencontainers.image.url\": \"https://hub.docker.com/_/alpine\",\n        \"org.opencontainers.image.version\": \"3.22.8\"\n      },\n      \"platform\": {\n        \"architecture\": \"amd64\",\n        \"os\": \"\\ud800\"\n      },\n      \"artifactType\": \"application/vnd.oci.image.config.v1+json\"\n    },\n    {\n      \"mediaType\": \"application/vnd.oci.image.manifest.v1+json\",\n      \"size\": 1025,\n      \"digest\": \"sha256:e233f2058b0628266762f745a2c17e623b418e0090f47d223909d1f9a7d4367e\",\n      \"annotations\": {\n        \"com.docker.official-images.bashbrew.arch\": \"arm64v8\",\n        \"org.opencontainers.image.base.name\": \"scratch\",\n        \"org.opencontainers.image.created\": \"2026-11-05T18:00:44Z\",\n        \"org.opencontainers.image.revision\": \"4e376baa03cfee6fbebd5ca593e980899807e975\",\n        \"org.opencontainers.image.source\": \"https://github.com/alpinelinux/docker-alpine.git#4e376baa03cfee6fbebd5ca593e980899807e975:aarch64\",\n        \"org.opencontainers.image.url\": \"https://hub.docker.com/_/alpine\",\n        \"org.opencontainers.image.version\": \"3.22.8\"\n      },\n      \"platform\": {\n        \"architecture\": \"arm64\",\n        \"os\": \"linux\",\n        \"variant\": \"v8\"\n      },\n      \"artifactType\": \"application/vnd.oci.image.config.v1+json\"\n    }\n  ]\n}",
+    "message": "a platform name is text that has a UTF-8 form",
+    "reason": "not_a_document_of_its_kind",
+    "platform_digests": [
+      "sha256:9db2934886712d877c932e07249c75a59e6ca27adfbccc05261987a17bef2d63",
+      "sha256:e233f2058b0628266762f745a2c17e623b418e0090f47d223909d1f9a7d4367e"
+    ]
+  },
+  {
+    "name": "index_whose_attestation_describes_no_digest_string",
+    "check": "image_index",
+    "given": "scanner_reports/image/given/two_platforms_index.json",
+    "set": {
+      "/manifests/-": {
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "size": 1,
+        "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "annotations": {
+          "vnd.docker.reference.type": "attestation-manifest",
+          "vnd.docker.reference.digest": [
+            "a"
+          ]
+        },
+        "platform": {
+          "os": "unknown",
+          "architecture": "unknown"
+        }
+      }
+    },
+    "message": "every attestation manifest of an image index names a platform image the index lists",
+    "reason": "not_a_document_of_its_kind",
+    "platform_digests": []
+  },
+  {
+    "name": "manifest_that_is_not_the_file_its_entry_names",
+    "check": "platform_manifest",
+    "given": "scanner_reports/image/given/alpine310_manifest.json",
+    "named_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "message": "the document is not the file its register entry names",
+    "reason": "not_the_named_file"
+  },
+  {
+    "name": "manifest_listing_more_layers_than_a_manifest_may",
+    "check": "platform_manifest",
+    "given": "scanner_reports/image/given/alpine310_manifest.json",
+    "fill": {
+      "/layers": {
+        "count": 257,
+        "item": {
+          "mediaType": "a",
+          "size": 1,
+          "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        }
+      }
+    },
+    "message": "a platform image's manifest lists at most 256 layers",
+    "reason": "over_its_limits"
+  },
+  {
+    "name": "manifest_with_more_annotations_than_a_manifest_may_hold",
+    "check": "platform_manifest",
+    "given": "scanner_reports/image/given/alpine310_manifest.json",
+    "set": {
+      "/annotations": {}
+    },
+    "fill": {
+      "/annotations": {
+        "count": 257,
+        "item": "x",
+        "as": "object"
+      }
+    },
+    "message": "a platform image's manifest holds more annotations than a manifest may",
+    "reason": "over_its_limits"
+  },
+  {
+    "name": "manifest_holding_a_key_that_names_a_credential",
+    "check": "platform_manifest",
+    "given": "scanner_reports/image/given/alpine310_manifest.json",
+    "set": {
+      "/annotations": {
+        "db_password": "not a real value"
+      }
+    },
+    "message": "a platform image's manifest holds a value or a key the record's redaction policy would hide",
+    "reason": "holds_a_redacted_value"
+  },
+  {
+    "name": "package_counts_that_are_not_the_file_their_entry_names",
+    "check": "package_counts",
+    "given": "scanner_reports/image/kept/osrelease_only_package_counts.json",
+    "named_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "message": "the document is not the file its register entry names",
+    "reason": "not_the_named_file"
+  },
+  {
+    "name": "package_counts_holding_a_key_that_names_a_credential",
+    "check": "package_counts",
+    "given": "scanner_reports/image/kept/osrelease_only_package_counts.json",
+    "set": {
+      "/db_password": "not a real value"
+    },
+    "message": "the package counts hold a value or a key the record's redaction policy would hide",
+    "reason": "holds_a_redacted_value"
+  },
+  {
+    "name": "package_counts_holding_a_field_they_do_not_have",
+    "check": "package_counts",
+    "given": "scanner_reports/image/kept/osrelease_only_package_counts.json",
+    "set": {
+      "/marker_field": 1
+    },
+    "message": "the document is not a counts document: it holds a field that a counts document does not have",
+    "reason": "not_a_document_of_its_kind"
+  },
+  {
+    "name": "kept_report_that_is_not_the_file_its_entry_names",
+    "check": "kept_report",
+    "given": "scanner_reports/image/kept/alpine310_trivy.json",
+    "named_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "message": "the document is not the file its register entry names",
+    "reason": "not_the_named_file"
+  },
+  {
+    "name": "kept_report_holding_a_key_that_names_a_credential",
+    "check": "kept_report",
+    "given": "scanner_reports/image/kept/alpine310_trivy.json",
+    "set": {
+      "/db_password": "not a real value"
+    },
+    "message": "the kept report holds a value or a key the record's redaction policy would hide",
+    "reason": "holds_a_redacted_value"
+  },
+  {
+    "name": "kept_report_holding_a_field_it_does_not_have",
+    "check": "kept_report",
+    "given": "scanner_reports/image/kept/alpine310_trivy.json",
+    "set": {
+      "/marker_field": 1
+    },
+    "message": "the trivy report cannot be kept: the report holds a field that a kept report does not have",
+    "reason": "not_a_document_of_its_kind"
+  },
+  {
+    "name": "package_counts_holding_a_field_in_their_operating_system_they_do_not_have",
+    "check": "package_counts",
+    "given": "scanner_reports/image/kept/osrelease_only_package_counts.json",
+    "set": {
+      "/operating_system/marker_field": 1
+    },
+    "message": "the document is not a counts document: operating_system holds a field that a counts document does not have",
+    "reason": "not_a_document_of_its_kind"
+  },
+  {
+    "name": "package_counts_not_sorted_by_type",
+    "check": "package_counts",
+    "given": "scanner_reports/image/kept/osrelease_only_package_counts.json",
+    "set": {
+      "/counts": [
+        {
+          "package_url_type": "maven",
+          "count": 1
+        },
+        {
+          "package_url_type": "apk",
+          "count": 1
+        }
+      ]
+    },
+    "message": "the document is not a counts document: package counts are listed by type, sorted, each once",
+    "reason": "not_a_document_of_its_kind"
+  },
+  {
+    "name": "package_counts_that_are_not_a_json_object",
+    "check": "package_counts",
+    "text": "[]",
+    "message": "the document is not a counts document: it is not a JSON object",
+    "reason": "not_a_document_of_its_kind"
+  },
+  {
+    "name": "index_listing_more_platform_images_than_an_index_may",
+    "check": "image_index",
+    "text": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000001\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000002\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000003\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000004\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000005\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000006\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000007\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000008\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000009\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000000a\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000000b\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000000c\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000000d\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000000e\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000000f\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000010\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000011\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000012\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000013\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000014\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000015\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000016\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000017\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000018\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000019\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000001a\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000001b\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000001c\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000001d\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000001e\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000001f\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000020\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000021\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000022\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000023\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000024\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000025\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000026\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000027\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000028\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000029\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000002a\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000002b\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000002c\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000002d\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000002e\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000002f\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000030\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000031\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000032\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000033\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000034\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000035\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000036\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000037\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000038\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000039\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000003a\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000003b\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000003c\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000003d\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000003e\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:000000000000000000000000000000000000000000000000000000000000003f\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000040\",\"size\":1},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:0000000000000000000000000000000000000000000000000000000000000041\",\"size\":1}]}",
+    "message": "an image index lists at most 64 platform images",
+    "reason": "over_its_limits",
+    "platform_digests": []
+  },
+  {
+    "name": "kept_report_with_more_related_ids_than_a_report_may_hold",
+    "check": "kept_report",
+    "given": "scanner_reports/image/kept/alpine310_trivy.json",
+    "set": {},
+    "fill": {
+      "/findings/0/related_ids": {
+        "count": 33,
+        "item": "x"
+      }
+    },
+    "message": "the trivy report cannot be kept: findings.0.related_ids lists more items than a kept report holds",
+    "reason": "over_its_limits"
+  },
+  {
+    "name": "kept_grype_report_whose_configuration_nests_deeper_than_it_may",
+    "check": "kept_report",
+    "given": "scanner_reports/image/kept/osrelease_only_grype.json",
+    "set": {
+      "/configuration": {
+        "ignore": {
+          "a": {
+            "a": {
+              "a": {
+                "a": {
+                  "a": {
+                    "a": {
+                      "a": {
+                        "a": {
+                          "a": "x"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "message": "the grype report cannot be kept: configuration must not nest deeper than 4",
+    "reason": "over_its_limits"
+  },
+  {
+    "name": "given_trivy_report_with_text_that_has_no_utf_8_form",
+    "check": "given_scanner_report",
+    "tool": "trivy",
+    "given": "scanner_reports/image/given/trivy_with_text_that_has_no_utf_8_form.json",
+    "message": "the trivy report holds text that has no UTF-8 form",
+    "reason": "not_a_document_of_its_kind"
+  },
+  {
+    "name": "given_grype_report_with_text_that_has_no_utf_8_form",
+    "check": "given_scanner_report",
+    "tool": "grype",
+    "given": "scanner_reports/image/given/grype_with_text_that_has_no_utf_8_form.json",
+    "message": "the grype report holds text that has no UTF-8 form",
+    "reason": "not_a_document_of_its_kind"
+  }
+]

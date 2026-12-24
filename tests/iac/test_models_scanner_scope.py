@@ -7,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from iltero_schemas.models.common.coverage import Excluded
+from iltero_schemas.models.common.coverage_parts import Excluded
 from iltero_schemas.models.iac.scanner_scope import exclusion_holds, left_out_of_scope, plan_scope
 
 REDACTED = {"__redacted": True, "reason": "value_shape", "present": True, "type": "string"}

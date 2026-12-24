@@ -104,7 +104,7 @@ def test_the_results_name_the_stages_whose_kept_bundle_passed_every_check() -> N
     bundles = kept_served_bundles(document, kept_files_of("iac/tracked_run_deployed"))
     results = served_bundle_results(car, bundles, KEYS, verify_es256)
     assert results.problems == [] and results.verified_stages == {stage.value for stage in car.stages}
-    case = _case("tarball_holding_no_module_of_an_assertion_its_stage_evaluated")
+    case = _case("tarball_holding_no_module_of_an_assertion_its_stage_checked")
     edited = copy.deepcopy(document)
     for pointer, value in case["set"].items():
         set_pointer(edited, pointer, value)
@@ -124,7 +124,7 @@ def test_a_tarball_whose_signed_bytes_do_not_cover_its_files_is_listed() -> None
 
 @pytest.mark.parametrize("change_type", ["iac", "image"])
 def test_an_event_whose_assertion_has_no_module_in_the_kept_bundle_is_listed(change_type: str) -> None:
-    name = "tarball_holding_no_module_of_an_assertion_its_stage_evaluated"
+    name = "tarball_holding_no_module_of_an_assertion_its_stage_checked"
     assert _whats(name, change_type) == {MODULE_NOT_IN_THE_BUNDLE}
 
 
@@ -167,23 +167,19 @@ def test_an_event_naming_another_source_digest_than_the_signed_manifest_is_liste
 
 
 def test_events_that_name_no_bundle_are_held_to_their_stages_manifest() -> None:
+    """A runtime check's check row names the assertion its evaluations are of, and is held to the stage's manifest."""
     prowler = _case("scanner_event_naming_another_document_digest_than_its_signed_manifest")
-    assert problems_of(prowler) == [["events.0.assertion.digest", ANOTHER_MANIFEST_ENTRY]]
-    no_evaluator = {
-        **prowler,
-        "vector": "iac/tracked_run_runtime_check_missed_instance.json",
-    }
-    assert problems_of(no_evaluator) == [["events.0.assertion.digest", ANOTHER_MANIFEST_ENTRY]]
+    assert problems_of(prowler) == [["change.evaluations.checks.0.assertion.digest", ANOTHER_MANIFEST_ENTRY]]
 
 
 def test_a_scanner_event_whose_assertion_the_signed_manifest_does_not_list_is_listed() -> None:
     name = "scanner_event_whose_assertion_its_signed_manifest_does_not_list"
-    assert problems_of(_case(name)) == [["events.0.assertion.id", ASSERTION_NOT_IN_THE_MANIFEST]]
+    assert problems_of(_case(name)) == [["change.evaluations.checks.0.assertion.id", ASSERTION_NOT_IN_THE_MANIFEST]]
 
 
 def test_an_event_no_evaluator_ran_whose_assertion_the_signed_manifest_does_not_list_is_listed() -> None:
     name = "event_no_evaluator_ran_whose_assertion_its_signed_manifest_does_not_list"
-    assert problems_of(_case(name)) == [["events.0.assertion.id", ASSERTION_NOT_IN_THE_MANIFEST]]
+    assert problems_of(_case(name)) == [["change.evaluations.checks.0.assertion.id", ASSERTION_NOT_IN_THE_MANIFEST]]
 
 
 def test_a_manifest_entry_naming_another_digest_than_its_module_is_a_bundle_problem() -> None:
@@ -242,7 +238,7 @@ def test_a_manifest_listing_each_assertion_once_is_read_by_id() -> None:
 
 
 def test_an_event_whose_module_is_missing_lists_only_that_problem() -> None:
-    name = "tarball_holding_no_module_of_an_assertion_its_stage_evaluated"
+    name = "tarball_holding_no_module_of_an_assertion_its_stage_checked"
     assert [what for _, what in problems_of(_case(name))] == [MODULE_NOT_IN_THE_BUNDLE]
 
 

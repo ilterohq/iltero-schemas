@@ -39,19 +39,19 @@ from iltero_schemas.models.image.scanner_reports.common import (
     TextOrEmpty,
     check_findings_count,
     closed_keys,
-    field,
     in_order,
-    items,
     kept_form,
-    obj,
-    optional,
+    optional_field,
     ordered,
     read_given,
     refusal,
-    string,
+    require_field,
+    require_list_or_empty,
+    require_object,
+    require_string,
+    sorted_unique_strings,
     utc_time,
     without_qualifiers,
-    words,
 )
 from iltero_schemas.models.image.scanner_reports.grype_configuration import (
     check_kept_configuration,
@@ -64,6 +64,28 @@ from iltero_schemas.models.image.scanner_reports.grype_embedded import (
     embedded_image,
     manifest_configuration,
 )
+
+__all__ = [
+    "ALERT_KINDS",
+    "AlertKind",
+    "DISTRIBUTION_END_OF_LIFE_ALERT",
+    "GrypeAlert",
+    "GrypeDatabase",
+    "GrypeDistribution",
+    "GrypeProvider",
+    "GrypeReport",
+    "GrypeSuppressedFinding",
+    "MAX_ALERTS",
+    "MAX_APPLIED_IGNORE_RULES",
+    "MAX_GIVEN_BYTES",
+    "MAX_GIVEN_VALUES",
+    "MAX_LIKE_DISTRIBUTIONS",
+    "MAX_PROVIDERS",
+    "MAX_UNKNOWN_SETTINGS",
+    "TOOL",
+    "kept_grype_image_report",
+    "read_grype_image_report",
+]
 
 TOOL = "grype"
 # The name a refusal gives the report.
@@ -98,27 +120,37 @@ MAX_UNKNOWN_SETTINGS = 256
 
 
 class GrypeDistribution(StrictModel):
-    """The distribution Grype detected: its name and version, empty when it detected none, and the distributions it
-    says this one is like (``ID_LIKE``), null when it detected none."""
+    """The distribution Grype detected: its name and version, empty when it detected none, and the distributions it says
+    this one is like (its report's ``idLike`` list), null when Grype gave no such list."""
 
     name: TextOrEmpty
+    """The name of the distribution Grype detected; empty when it detected none."""
     version: TextOrEmpty
+    """The version of the distribution Grype detected; empty when it detected none."""
     id_like: Annotated[list[Text], Field(max_length=MAX_LIKE_DISTRIBUTIONS)] | None
+    """The names of the distributions Grype says this one is like, from its report's ``idLike`` list, sorted, each
+    once; null when Grype gave no such list."""
 
 
 class GrypeAlert(StrictModel):
     """One kind of alert Grype gave, with the distribution it names; a report lists each once, without its packages."""
 
     type: AlertKind
+    """The kind of alert: always ``distro-eol``, a warning that the distribution is past its end of life; a report with
+    another kind is refused."""
     name: TextOrEmpty
+    """The name of the distribution the alert is about."""
     version: TextOrEmpty
+    """The version of the distribution the alert is about."""
 
 
 class GrypeProvider(StrictModel):
     """One provider whose data the database holds, and when the database's build captured that data, in UTC."""
 
     name: Text
+    """The name of the provider whose vulnerability data the database holds."""
     captured: Timestamp
+    """When the database's build captured this provider's data, in UTC."""
 
 
 class GrypeDatabase(StrictModel):
@@ -129,10 +161,16 @@ class GrypeDatabase(StrictModel):
     names only one."""
 
     schema_version: Text
+    """The schema version of the vulnerability database, as Grype's status names it."""
     built: Timestamp
+    """When the database was built, in UTC."""
     valid: Literal[True]
+    """Always true: Grype found the database valid, and a report that names a database Grype did not find valid is
+    refused."""
     loaded_from: Text
+    """Where Grype says the database was loaded from, such as ``manual import`` for one imported from an archive."""
     providers: Annotated[list[GrypeProvider], Field(max_length=MAX_PROVIDERS)]
+    """The providers whose data the database holds, sorted by name, each once."""
 
     @model_validator(mode="after")
     def _sorted(self) -> GrypeDatabase:
@@ -145,46 +183,62 @@ class GrypeSuppressedFinding(StrictModel):
     """A finding an ignore rule hid, with the rules Grype says it matched, as Grype wrote them."""
 
     finding: KeptFinding
+    """The finding that an ignore rule hid."""
     applied_ignore_rules: Annotated[list[BoundedObject], Field(min_length=1, max_length=MAX_APPLIED_IGNORE_RULES)]
+    """The ignore rules Grype says matched the finding, as Grype wrote them; at least one."""
 
 
 class GrypeReport(StrictModel):
     """A Grype report of one platform image, as a stage keeps it."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """The version of the document format; always ``iltero.com/v1``."""
     kind: Literal["ImageScannerReport"]
+    """Always ``ImageScannerReport``, which names this kind of document."""
     tool: Literal["grype"]
+    """Always ``grype``, the scanner that wrote the report."""
     tool_version: Text
-    # When Grype says it wrote the report, in UTC.
+    """The version of Grype that wrote the report."""
     report_time: Timestamp
-    # The manifest Grype read, as Grype embedded it (base64 of its bytes), and its digest; the digest of the image's
-    # configuration the manifest names, and the platform the configuration names.
+    """When Grype says it wrote the report, in UTC."""
     manifest: Annotated[str, Field(min_length=1, max_length=MAX_EMBEDDED_MANIFEST_LENGTH)]
+    """The image manifest Grype read, as Grype embedded it (base64 of its bytes)."""
     manifest_digest: Digest
+    """The digest of the image manifest Grype read."""
     configuration_digest: Digest
+    """The digest of the image configuration that the manifest names."""
     platform: ImagePlatform
+    """The platform the image's configuration names."""
     distribution: GrypeDistribution
+    """The distribution Grype detected in the image."""
     alerts: Annotated[list[GrypeAlert], Field(max_length=MAX_ALERTS)]
+    """The distinct alerts Grype gave, without the packages they were about; each once, in the order of their canonical
+    JSON."""
     database: GrypeDatabase
-    # The settings Grype ran with that a kept report holds, in Grype's spelling, and the names of those it does not
-    # know, sorted (``grype_configuration``).
+    """The vulnerability database Grype matched against."""
     configuration: BoundedObject
+    """The values of the settings Grype ran with that can change what it matches, reports, hides or reads, such as
+    ``only-fixed``, ``ignore``, ``vex-documents`` and ``from``, in Grype's spelling, as the report's configuration
+    gives them. Settings that change none of these, such as how Grype prints or where it keeps its database, are
+    not kept."""
     unknown_configuration_keys: Annotated[list[Text], Field(max_length=MAX_UNKNOWN_SETTINGS)]
-    # Each in the order of its canonical JSON.
+    """The names of the settings in the report's configuration that the contract package does not know; sorted, each
+    once."""
     findings: Annotated[list[KeptFinding], Field(max_length=MAX_FINDINGS)]
+    """The vulnerabilities Grype found, each in one package, in the order of their canonical JSON."""
     suppressed_findings: Annotated[list[GrypeSuppressedFinding], Field(max_length=MAX_FINDINGS)]
+    """The findings an ignore rule hid, each with the rules that hid it, in the order of their canonical JSON."""
 
     @model_validator(mode="after")
     def _consistent(self) -> GrypeReport:
         check_kept_configuration(self.configuration)
-        try:
-            check_source(self.configuration.get("from"))
-        except ReportError as error:
-            raise ValueError(str(error)) from None
+        check_source(self.configuration.get("from"))
         if not sorted_unique(self.unknown_configuration_keys):
             raise ValueError("a kept report names the settings it does not know sorted, each once")
         if len(self.findings) + len(self.suppressed_findings) > MAX_FINDINGS:
-            raise ValueError(f"a kept report lists at most {MAX_FINDINGS} findings, found and suppressed together")
+            raise ReportError(
+                f"a kept report lists at most {MAX_FINDINGS} findings, found and suppressed together", "over_its_limits"
+            )
         if not (ordered(self.alerts) and ordered(self.findings) and ordered(self.suppressed_findings)):
             raise ValueError("a kept report lists its alerts and findings in the order of their canonical JSON")
         if len({(alert.type, alert.name, alert.version) for alert in self.alerts}) != len(self.alerts):
@@ -201,62 +255,71 @@ class GrypeReport(StrictModel):
 
 
 def _finding(match: object, keys: frozenset[str], what: str) -> dict[str, Any]:
-    entry = obj(match, what)
+    entry = require_object(match, what)
     closed_keys(entry, keys, what)
-    vulnerability = obj(field(entry, "vulnerability", what), f"{what} vulnerability")
-    package = obj(field(entry, "artifact", what), f"{what} artifact")
-    fix = obj(field(vulnerability, "fix", f"{what} vulnerability"), f"{what} fix")
-    package_type = string(field(package, "type", f"{what} artifact"), f"{what} artifact type")
+    vulnerability = require_object(require_field(entry, "vulnerability", what), f"{what} vulnerability")
+    package = require_object(require_field(entry, "artifact", what), f"{what} artifact")
+    fix = require_object(require_field(vulnerability, "fix", f"{what} vulnerability"), f"{what} fix")
+    package_type = require_string(require_field(package, "type", f"{what} artifact"), f"{what} artifact type")
     if package_type not in GRYPE_PACKAGE_URL_TYPES:
         raise ReportError(f"{what} names a kind of package this reader does not know")
-    locations = items(optional(package, "locations", f"{what} artifact"), f"{what} locations")
+    locations = require_list_or_empty(optional_field(package, "locations", f"{what} artifact"), f"{what} locations")
     if len(locations) > MAX_LOCATIONS:
-        raise ReportError(f"{what} names more than {MAX_LOCATIONS} places it found the package at")
-    paths = [field(obj(location, f"{what} location"), "path", f"{what} location") for location in locations]
+        raise ReportError(f"{what} names more than {MAX_LOCATIONS} places it found the package at", "over_its_limits")
+    paths = [
+        require_field(require_object(location, f"{what} location"), "path", f"{what} location")
+        for location in locations
+    ]
     related = [
-        field(obj(other, f"{what} related vulnerability"), "id", f"{what} related vulnerability")
-        for other in items(optional(entry, "relatedVulnerabilities", what), f"{what} related vulnerabilities")
+        require_field(require_object(other, f"{what} related vulnerability"), "id", f"{what} related vulnerability")
+        for other in require_list_or_empty(
+            optional_field(entry, "relatedVulnerabilities", what), f"{what} related vulnerabilities"
+        )
     ]
     return {
-        "vulnerability_id": field(vulnerability, "id", f"{what} vulnerability"),
-        "related_ids": words(related, f"{what} related vulnerability ids"),
+        "vulnerability_id": require_field(vulnerability, "id", f"{what} vulnerability"),
+        "related_ids": sorted_unique_strings(related, f"{what} related vulnerability ids"),
         "package_type": package_type,
-        "package_name": field(package, "name", f"{what} artifact"),
-        "package_url": without_qualifiers(optional(package, "purl", f"{what} artifact"), f"{what} purl"),
-        "installed_version": field(package, "version", f"{what} artifact"),
-        "fixed_versions": words(optional(fix, "versions", f"{what} fix"), f"{what} fix versions"),
-        "tool_status": field(fix, "state", f"{what} fix"),
-        "tool_severity": field(vulnerability, "severity", f"{what} vulnerability"),
+        "package_name": require_field(package, "name", f"{what} artifact"),
+        "package_url": without_qualifiers(optional_field(package, "purl", f"{what} artifact"), f"{what} purl"),
+        "installed_version": require_field(package, "version", f"{what} artifact"),
+        "fixed_versions": sorted_unique_strings(optional_field(fix, "versions", f"{what} fix"), f"{what} fix versions"),
+        "tool_status": require_field(fix, "state", f"{what} fix"),
+        "tool_severity": require_field(vulnerability, "severity", f"{what} vulnerability"),
         # Under ``--by-cve`` the severity stays that of the advisory the match came from, which the namespace names.
-        "severity_source": field(vulnerability, "namespace", f"{what} vulnerability"),
-        "locations": words([path for path in paths if path != ""], f"{what} location paths"),
+        "severity_source": require_field(vulnerability, "namespace", f"{what} vulnerability"),
+        "locations": sorted_unique_strings([path for path in paths if path != ""], f"{what} location paths"),
     }
 
 
 def _suppressed(match: object, what: str) -> dict[str, Any]:
-    rules = items(field(match, "appliedIgnoreRules", what), f"{what} applied ignore rules")
+    rules = require_list_or_empty(require_field(match, "appliedIgnoreRules", what), f"{what} applied ignore rules")
     return {
         "finding": _finding(match, _IGNORED_MATCH_KEYS, what),
-        "applied_ignore_rules": [obj(rule, f"{what} rule") for rule in rules],
+        "applied_ignore_rules": [require_object(rule, f"{what} rule") for rule in rules],
     }
 
 
 def _database(descriptor: Mapping[str, Any]) -> dict[str, Any]:
-    database = obj(field(descriptor, "db", "the report's descriptor"), "the report's database")
-    status = obj(field(database, "status", "the report's database"), "the database's status")
-    if field(status, "valid", "the database's status") is not True:
+    database = require_object(require_field(descriptor, "db", "the report's descriptor"), "the report's database")
+    status = require_object(require_field(database, "status", "the report's database"), "the database's status")
+    if require_field(status, "valid", "the database's status") is not True:
         raise ReportError("the grype report names a database Grype did not find valid")
-    providers = obj(field(database, "providers", "the report's database"), "the database's providers")
+    providers = require_object(
+        require_field(database, "providers", "the report's database"), "the database's providers"
+    )
     return {
-        "schema_version": field(status, "schemaVersion", "the database's status"),
-        "built": utc_time(field(status, "built", "the database's status"), "the database's build time"),
+        "schema_version": require_field(status, "schemaVersion", "the database's status"),
+        "built": utc_time(require_field(status, "built", "the database's status"), "the database's build time"),
         "valid": True,
-        "loaded_from": field(status, "from", "the database's status"),
+        "loaded_from": require_field(status, "from", "the database's status"),
         "providers": [
             {
                 "name": name,
                 "captured": utc_time(
-                    field(obj(providers[name], "a database provider"), "captured", "a database provider"),
+                    require_field(
+                        require_object(providers[name], "a database provider"), "captured", "a database provider"
+                    ),
                     "a database provider's captured time",
                 ),
             }
@@ -267,16 +330,22 @@ def _database(descriptor: Mapping[str, Any]) -> dict[str, Any]:
 
 def _alerts(report: Mapping[str, Any]) -> list[dict[str, Any]]:
     distinct: dict[tuple[str, str, str], dict[str, Any]] = {}
-    for number, entry in enumerate(items(optional(report, "alertsByPackage", _WHAT), "the alerts")):
-        for alert in items(field(entry, "alerts", f"alert entry {number}"), f"alert entry {number} alerts"):
-            kind = field(alert, "type", f"an alert of entry {number}")
-            if kind not in ALERT_KINDS:
+    for number, entry in enumerate(
+        require_list_or_empty(optional_field(report, "alertsByPackage", _WHAT), "the alerts")
+    ):
+        for alert in require_list_or_empty(
+            require_field(entry, "alerts", f"alert entry {number}"), f"alert entry {number} alerts"
+        ):
+            kind = require_field(alert, "type", f"an alert of entry {number}")
+            if not isinstance(kind, str) or kind not in ALERT_KINDS:
                 raise ReportError("the grype report holds a kind of alert this reader does not know")
-            metadata = obj(field(alert, "metadata", f"an alert of entry {number}"), f"an alert of entry {number}")
+            metadata = require_object(
+                require_field(alert, "metadata", f"an alert of entry {number}"), f"an alert of entry {number}"
+            )
             kept = {
                 "type": kind,
-                "name": field(metadata, "name", "an alert's metadata"),
-                "version": field(metadata, "version", "an alert's metadata"),
+                "name": require_field(metadata, "name", "an alert's metadata"),
+                "version": require_field(metadata, "version", "an alert's metadata"),
             }
             distinct[(str(kind), str(kept["name"]), str(kept["version"]))] = kept
     return in_order(list(distinct.values()), TOOL)
@@ -285,33 +354,37 @@ def _alerts(report: Mapping[str, Any]) -> list[dict[str, Any]]:
 def kept_grype_image_report(data: bytes) -> dict[str, Any]:
     """The kept form of ``data``, a Grype report of one platform image as Grype wrote it. Raises ``ReportError`` for a
     report this reader cannot read whole."""
-    report = obj(read_given(data, _WHAT, max_bytes=MAX_GIVEN_BYTES, max_values=MAX_GIVEN_VALUES), _WHAT)
+    report = require_object(read_given(data, _WHAT, max_bytes=MAX_GIVEN_BYTES, max_values=MAX_GIVEN_VALUES), _WHAT)
     closed_keys(report, _REPORT_KEYS, _WHAT)
-    source = obj(field(report, "source", _WHAT), "the report's source")
-    if field(source, "type", "the report's source") != _IMAGE_SOURCE:
+    source = require_object(require_field(report, "source", _WHAT), "the report's source")
+    if require_field(source, "type", "the report's source") != _IMAGE_SOURCE:
         raise ReportError("the grype report is not of a container image")
-    descriptor = obj(field(report, "descriptor", _WHAT), "the report's descriptor")
-    if field(descriptor, "name", "the report's descriptor") != _PROGRAM:
+    descriptor = require_object(require_field(report, "descriptor", _WHAT), "the report's descriptor")
+    if require_field(descriptor, "name", "the report's descriptor") != _PROGRAM:
         raise ReportError("the grype report does not name Grype as its writer")
-    echo = obj(field(descriptor, "configuration", "the report's descriptor"), "the report's configuration")
+    echo = require_object(
+        require_field(descriptor, "configuration", "the report's descriptor"), "the report's configuration"
+    )
     check_source(echo.get("from"))
-    matches = items(field(report, "matches", _WHAT), "the report's matches")
-    ignored = items(optional(report, "ignoredMatches", _WHAT), "the report's ignored matches")
+    matches = require_list_or_empty(require_field(report, "matches", _WHAT), "the report's matches")
+    ignored = require_list_or_empty(optional_field(report, "ignoredMatches", _WHAT), "the report's ignored matches")
     check_findings_count(len(matches) + len(ignored), TOOL)
     configuration, unknown = kept_configuration(echo)
-    distribution = obj(field(report, "distro", _WHAT), "the report's distribution")
-    id_like = optional(distribution, "idLike", "the report's distribution")
+    distribution = require_object(require_field(report, "distro", _WHAT), "the report's distribution")
+    id_like = optional_field(distribution, "idLike", "the report's distribution")
     kept = {
         "apiVersion": API_VERSION,
         "kind": KIND,
         "tool": TOOL,
-        "tool_version": field(descriptor, "version", "the report's descriptor"),
-        "report_time": utc_time(field(descriptor, "timestamp", "the report's descriptor"), "the report's timestamp"),
-        **embedded_image(obj(field(source, "target", "the report's source"), "the report's image")),
+        "tool_version": require_field(descriptor, "version", "the report's descriptor"),
+        "report_time": utc_time(
+            require_field(descriptor, "timestamp", "the report's descriptor"), "the report's timestamp"
+        ),
+        **embedded_image(require_object(require_field(source, "target", "the report's source"), "the report's image")),
         "distribution": {
-            "name": field(distribution, "name", "the report's distribution"),
-            "version": field(distribution, "version", "the report's distribution"),
-            "id_like": None if id_like is None else words(id_like, "the distribution's idLike"),
+            "name": require_field(distribution, "name", "the report's distribution"),
+            "version": require_field(distribution, "version", "the report's distribution"),
+            "id_like": None if id_like is None else sorted_unique_strings(id_like, "the distribution's idLike"),
         },
         "alerts": _alerts(report),
         "database": _database(descriptor),

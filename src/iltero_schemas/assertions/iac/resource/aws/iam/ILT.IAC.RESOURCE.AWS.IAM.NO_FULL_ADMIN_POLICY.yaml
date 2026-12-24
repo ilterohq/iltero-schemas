@@ -1,0 +1,26 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IAC.RESOURCE.AWS.IAM.NO_FULL_ADMIN_POLICY
+  version: "1.0.0"
+  title: An IAM policy has no statement that allows all actions on all resources
+  description: >-
+    An aws_iam_policy, aws_iam_role_policy, aws_iam_user_policy or aws_iam_group_policy the change defines passes this
+    assertion when none of its statements allows Action "*" on Resource "*". Iltero does not check this itself; a
+    scanner check mapped to it decides it. It does not see a policy attached by its ARN, such as the AWS managed
+    AdministratorAccess, or an inline policy written inside a role, and it does not show other broad grants, such as
+    every action on some resources.
+  remediation: Replace the wildcard statement with the actions and resources the principal needs.
+spec:
+  change_type: iac_change
+  evidence:
+    stages: [plan]
+  target:
+    kind: resource
+    resources:
+      - tool: terraform
+        provider: aws
+        resource_types: [aws_iam_group_policy, aws_iam_policy, aws_iam_role_policy, aws_iam_user_policy]
+  # Iltero does not check this itself. A scanner such as Checkov does, and the
+  # scanner check mapping ILT.SCANNER_CHECKS.STARTER lists which scanner checks to use.
+  assert: null

@@ -22,12 +22,12 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Final
 
 from iltero_schemas.assertions.paths import (
-    APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED_ID,
-    EVALUATED_PLAN_IS_PINNED_PLAN_ID,
+    APPROVED_AFTER_PLAN_CHECK_ID,
+    CHECKED_PLAN_IS_RUN_PLAN_ID,
     PLAN_AGE_WITHIN_LIMIT_ID,
-    RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE_ID,
-    RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-    REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID,
+    PLAN_FILE_MATCHES_ID,
+    RENDERED_PLAN_MATCHES_ID,
+    REPLAN_MATCHES_ID,
 )
 from iltero_schemas.change_types.iac.apply_job import APPROVALS_KEPT, apply_job_check_statuses, replan_check_status
 from iltero_schemas.change_types.iac.change import IacChange
@@ -52,16 +52,29 @@ if TYPE_CHECKING:
     from iltero_schemas.models.common.car import CAR
     from iltero_schemas.models.common.server_held_parts import Approval
 
+__all__ = [
+    "CHECK_OF_PROPERTY",
+    "CUT",
+    "ENDED_IN_ERROR",
+    "MAX_NAMED_ADDRESS_LENGTH",
+    "MAX_NAMED_APPROVALS",
+    "MAX_NAMED_ID_LENGTH",
+    "NO_DETAILS",
+    "PLAN_AND_APPLY_IN_ONE_JOB",
+    "Result",
+    "apply_job_results",
+]
+
 # The built-in check each property is about: its status decides the property, and its evaluation, when it ended in
 # error, is named in the detail.
 CHECK_OF_PROPERTY: Mapping[str, str] = MappingProxyType(
     {
         "plan_age": PLAN_AGE_WITHIN_LIMIT_ID,
-        "apply_job_approval_order": APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED_ID,
-        "received_plan_file": RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE_ID,
-        "rendered_plan": RENDERED_PLAN_MATCHES_EVALUATED_PLAN_ID,
-        "pinned_plan": EVALUATED_PLAN_IS_PINNED_PLAN_ID,
-        "replan_resource_actions": REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID,
+        "apply_job_approval_order": APPROVED_AFTER_PLAN_CHECK_ID,
+        "received_plan_file": PLAN_FILE_MATCHES_ID,
+        "rendered_plan": RENDERED_PLAN_MATCHES_ID,
+        "pinned_plan": CHECKED_PLAN_IS_RUN_PLAN_ID,
+        "replan_resource_actions": REPLAN_MATCHES_ID,
     }
 )
 ENDED_IN_ERROR = (
@@ -167,7 +180,7 @@ def _own_results(
     statuses = apply_job_check_statuses(
         details, approvals, checked_plan(plan.digest, plan.digest_version, plan.tool), plan.artifact_digest
     )
-    statuses[REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN_ID] = replan_check_status(details, change.replan_check)
+    statuses[REPLAN_MATCHES_ID] = replan_check_status(details, change.replan_check)
     status = {name: statuses[check] for name, check in CHECK_OF_PROPERTY.items()}
     age = apply_job_timing(details, approvals).plan_age_seconds
     limit = details.plan_age_limit.seconds
@@ -185,7 +198,7 @@ def _own_results(
         ),
         "apply_job_approval_order": _order(status["apply_job_approval_order"], details, approvals),
         "pinned_plan": (
-            ("claimed_by_record", "evaluated_plan_is_pinned_plan", None)
+            ("claimed_by_record", "checked_plan_is_run_plan", None)
             if status["pinned_plan"] == "pass"
             else ("failed", "plan_differs_from_pinned_plan", None)
         ),
@@ -221,7 +234,7 @@ def _with_error(car: CAR, name: str, result: Result) -> Result:
         event.evaluation.stage is Stage.PRE_DEPLOY
         and event.assertion.id == CHECK_OF_PROPERTY[name]
         and event.evaluation.status == "error"
-        for event in car.events
+        for event in car.listed_events
     )
     if not errored:
         return result

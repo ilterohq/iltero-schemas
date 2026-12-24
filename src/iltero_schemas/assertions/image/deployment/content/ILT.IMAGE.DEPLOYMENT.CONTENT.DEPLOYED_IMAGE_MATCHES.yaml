@@ -1,0 +1,24 @@
+apiVersion: iltero.com/v1
+kind: TechnicalAssertion
+metadata:
+  id: ILT.IMAGE.DEPLOYMENT.CONTENT.DEPLOYED_IMAGE_MATCHES
+  version: "1.0.0"
+  title: The pipeline reports it deployed the exact image Iltero checked before the deploy
+  description: >-
+    This passes when the repository and digest the pipeline reports for the deployment equal those of the image the
+    deploy checked. It is the pipeline's own report: it does not show what runs in the workload, which
+    ILT.IMAGE.DEPLOYMENT.DRIFT.RUNNING_IMAGE_MATCHES reads.
+  remediation: Deploy the image by the repository and digest the deploy checked, or check the image you deploy.
+spec:
+  change_type: image_release
+  stage: post_deploy
+  target:
+    kind: deployment
+  assert:
+    all:
+      - path: deployment.repository
+        equal:
+          path: change.image.repository
+      - path: deployment.digest
+        equal:
+          path: change.image.digest

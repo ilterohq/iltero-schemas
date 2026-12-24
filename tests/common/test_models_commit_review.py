@@ -21,9 +21,9 @@ from iltero_schemas.models.common.commit_review import (
 )
 from iltero_schemas.vectors import VECTORS
 
-SERVED: dict[str, Any] = json.loads((VECTORS / "contexts" / "iac" / "pre_deploy_change.json").read_text())[
-    "commit_review"
-]
+SERVED: dict[str, Any] = json.loads(
+    (VECTORS / "contexts" / "iac" / "pre_deploy_change.json").read_text(encoding="utf-8")
+)["commit_review"]
 HEAD = SERVED["head_commit"]
 START = SERVED["review_starting_point"]
 # No outcome that judged no full line lists its writers, and a test that is not about them has no need to.

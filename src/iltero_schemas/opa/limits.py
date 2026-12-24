@@ -19,11 +19,26 @@ from typing import Final
 
 from iltero_schemas.compiler.limits import OBSERVATIONS_MAX_BYTES, REASON_MAX_BYTES
 
+__all__ = [
+    "ANSWER_BUDGET_BYTES",
+    "EVALUATIONS_PER_PROCESS",
+    "EVALUATOR_MEMORY_BYTES",
+    "EVALUATOR_MEMORY_MIN_BYTES",
+    "EVALUATOR_TIMEOUT_MIN_SECONDS",
+    "EVALUATOR_TIMEOUT_SECONDS",
+    "NO_MEMORY_LIMIT_KIND",
+    "PROCESS_OUTPUT_OVERHEAD_BYTES",
+    "SERVER_EVALUATOR_MEMORY_BYTES",
+    "SERVER_EVALUATOR_TIMEOUT_SECONDS",
+    "process_output_limit_bytes",
+]
+
 # The evaluator's limits: generous for a plan of a few thousand resources, small enough to fail a runaway policy.
 EVALUATOR_TIMEOUT_SECONDS: Final = 60.0
 EVALUATOR_MEMORY_BYTES: Final = 512 * 1024 * 1024
 # What a program may ask of the evaluator: the evaluator needs about 100 MiB to start, and its timeout is a whole number
-# of milliseconds. The longest timeout is ``models.common.event.MAX_TIMEOUT_SECONDS``.
+# of milliseconds. The longest timeout is ``models.common.event.MAX_TIMEOUT_SECONDS``. The minimum memory also bounds an
+# enforced memory limit a record of a run the server opened names (``models.common.provenance``).
 EVALUATOR_TIMEOUT_MIN_SECONDS: Final = 0.001
 EVALUATOR_MEMORY_MIN_BYTES: Final = 128 * 1024 * 1024
 # How many inputs one evaluator process is given. A failure of the process is the answer to every input it was given,

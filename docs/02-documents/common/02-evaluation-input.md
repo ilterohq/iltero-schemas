@@ -52,7 +52,7 @@ names the input by its digest, so you can check that the kept copy is the one th
 }
 ```
 
-Trimmed from `vectors/contexts/iac/plan_resource.json`. `…` marks a cut.
+Trimmed from `src/iltero_schemas/vectors/contexts/iac/plan_resource.json`. `…` marks a cut.
 
 ## Fields
 

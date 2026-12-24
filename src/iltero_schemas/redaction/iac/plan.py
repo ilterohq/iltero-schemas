@@ -16,16 +16,15 @@ from typing import Any, Final
 from iltero_schemas.canonical.iac.plan import redacted_plan_digest_of_kept
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.redaction.common.apply import Redacted, RedactionError, redact
-from iltero_schemas.redaction.common.marks import Mark
-from iltero_schemas.redaction.common.paths import TreePath
+from iltero_schemas.redaction.common.marks import Reading
 from iltero_schemas.redaction.common.planted_markers import refuse_planted_markers
 from iltero_schemas.redaction.common.policy import RedactionPolicy
-from iltero_schemas.redaction.iac.terraform import plan_marks_and_anchors
+from iltero_schemas.redaction.iac.terraform import plan_reading
+
+__all__ = ["ARTIFACT_SUBJECT", "PLAN_MARK_READERS", "redact_plan", "redacted_plan_digest"]
 
 # The reader that gives the marks and anchors of each IaC tool's plan.
-PLAN_MARK_READERS: Mapping[IacTool, Callable[[Any], tuple[list[Mark], list[TreePath]]]] = MappingProxyType(
-    {"terraform": plan_marks_and_anchors}
-)
+PLAN_MARK_READERS: Mapping[IacTool, Callable[[Any], Reading]] = MappingProxyType({"terraform": plan_reading})
 # What a kept copy of a file the pipeline gave is, in its redaction report.
 ARTIFACT_SUBJECT: Final = "artifact"
 
@@ -40,15 +39,16 @@ def redact_plan(tool: IacTool, plan: Any, policy: RedactionPolicy) -> Redacted:
         raise ValueError("no plan reader for this tool")
     refuse_planted_markers(plan, "plan")
     try:
-        marks, anchors = reader(plan)
+        reading = reader(plan)
     except RecursionError as error:
         raise RedactionError("the plan nests deeper than its reader reads") from error
     return redact(
         plan,
-        marks,
+        reading.marks,
         policy,
         subject=ARTIFACT_SUBJECT,
-        anchors=anchors,
+        anchors=reading.anchors,
+        names=reading.names,
     )
 
 

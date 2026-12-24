@@ -23,7 +23,8 @@ from iltero_schemas.models.common.fields import (
     Version,
 )
 from iltero_schemas.models.common.run_end import StatementRun
-from iltero_schemas.models.common.run_statement import StatementSubject, UnitStatement
+from iltero_schemas.models.common.run_statement import UnitStatement
+from iltero_schemas.models.common.run_statement_subjects import StatementSubject
 from tests.conftest import VECTORS
 
 # The extensions of the assertion files a record keeps, the longest first.

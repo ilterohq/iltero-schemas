@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import Literal, get_args
 
+__all__ = ["IAC_SCANNER_TOOLS", "IacScannerTool"]
+
 IacScannerTool = Literal["checkov", "prowler", "trivy"]
 # The same names as a tuple, in the order the type lists them.
 IAC_SCANNER_TOOLS: tuple[IacScannerTool, ...] = get_args(IacScannerTool)

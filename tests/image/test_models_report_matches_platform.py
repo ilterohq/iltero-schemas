@@ -10,6 +10,7 @@ import pytest
 from iltero_schemas.models.image.platform_manifest import PlatformManifest, platform_manifest_of
 from iltero_schemas.models.image.report_matches_platform import (
     PlatformImage,
+    platform_images_in_index,
     platform_images_of,
     report_matches_platform_image,
 )
@@ -122,3 +123,11 @@ def test_an_index_naming_a_platform_that_is_not_plain_text_of_bounded_length_is_
 def test_an_index_naming_a_platform_of_exactly_the_longest_length_is_read() -> None:
     platform = {"os": "l" * 63, "architecture": "a" * 63}
     assert platform_images_of(OTHER, _index(_entry(ARM, platform))) == [PlatformImage(ARM, f"{'l' * 63}/{'a' * 63}")]
+
+
+@pytest.mark.parametrize("document", [None, [], {}, {"manifests": None}, {"manifests": [1]}], ids=repr)
+def test_a_document_that_is_not_an_image_index_is_refused_and_never_read_as_one_with_no_platform_image(
+    document: object,
+) -> None:
+    with pytest.raises(ValueError, match="an image index lists its manifests"):
+        platform_images_in_index(document)

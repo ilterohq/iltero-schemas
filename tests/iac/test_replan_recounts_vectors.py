@@ -71,11 +71,14 @@ def problems_of(case: dict[str, Any]) -> list[list[str]]:
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
+        resolution_files={},
     )
     return [list(problem) for problem in replan_recount_problems(car, car.change, files)]
 

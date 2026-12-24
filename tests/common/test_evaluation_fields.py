@@ -14,7 +14,7 @@ from iltero_schemas.models.common.evaluation_fields import (
     EvaluationFields,
     evaluation_fields,
 )
-from iltero_schemas.models.common.event import STATUS_REASONS
+from iltero_schemas.models.common.event_reasons import STATUS_REASONS
 from iltero_schemas.opa.output import EvaluatorFailure, PolicyAnswer, PolicyStatus, validate_answer
 from tests.conftest import VECTORS, evaluate_with_opa
 

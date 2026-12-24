@@ -36,7 +36,7 @@ from iltero_schemas.models.iac.scanner_reports.common import (
     kept_object,
     kept_value,
     observations,
-    opened,
+    unhidden_value,
 )
 from iltero_schemas.models.providers.aws import (
     ARN_MAX_LENGTH,
@@ -47,6 +47,27 @@ from iltero_schemas.models.providers.aws import (
     account_and_region_of_arn,
     is_arn,
 )
+
+__all__ = [
+    "ACCOUNT_OR_REGION_FORMS",
+    "AWS_PROVIDER",
+    "DETECTION_FINDING_CLASS",
+    "FAILED",
+    "Finding",
+    "MAPPED_FINDING_FIELDS",
+    "MAX_FINDINGS",
+    "MAX_TIME",
+    "PRODUCT_WORD",
+    "TOOL",
+    "UNMUTED_STATUS",
+    "UNMUTED_STATUS_ID",
+    "WORDS_FOR_AN_OUTCOME",
+    "findings_of",
+    "is_account_or_region_form",
+    "kept_prowler",
+    "read_prowler",
+    "time_as_timestamp",
+]
 
 TOOL = "prowler"
 # The most findings a report may list, checked once the report is parsed and before any finding is read: the value
@@ -145,14 +166,14 @@ def _inside(value: object, *path: str) -> object:
     """The value at ``path`` of nested objects; None where one is absent or not an object. ``ReportError`` for an
     object or list hidden by a redaction marker, as ``opened`` says."""
     for key in path:
-        value = opened(value, "a part of a finding", "an object")
+        value = unhidden_value(value, "a part of a finding", "an object")
         if not isinstance(value, dict):
             return None
         value = value.get(key)
     return value
 
 
-def is_resource_arn(identifier: object) -> bool:
+def _is_resource_arn(identifier: object) -> bool:
     """Whether ``identifier`` is text a report may name a resource by: an ARN of at most ``ARN_MAX_LENGTH`` characters
     in plain text (no control characters)."""
     return (
@@ -202,16 +223,16 @@ class Finding:
         """The ARN of the resource the finding is about, when it names its place and the resource by a valid ARN that
         is not one of ``ACCOUNT_OR_REGION_FORMS``."""
         uid = self.uid
-        if self.covered and isinstance(uid, str) and is_resource_arn(uid) and not is_account_or_region_form(uid):
+        if self.covered and isinstance(uid, str) and _is_resource_arn(uid) and not is_account_or_region_form(uid):
             return uid
         return None
 
 
 def _one_resource(finding: dict[str, Any]) -> dict[str, object] | None:
-    resources = opened(finding.get("resources"), "a finding's resources", "a list")
+    resources = unhidden_value(finding.get("resources"), "a finding's resources", "a list")
     if not isinstance(resources, list) or len(resources) != 1:
         return None
-    resource = opened(resources[0], "a finding's resource", "an object")
+    resource = unhidden_value(resources[0], "a finding's resource", "an object")
     return resource if isinstance(resource, dict) else None
 
 
@@ -272,12 +293,12 @@ def findings_of(report: object, mapped_checks: list[str]) -> tuple[str | None, i
     ``MAX_ACCOUNTS`` accounts or regions. The error never
     names a value of the report. A finding of a check not in ``mapped_checks`` is returned holding nothing but its
     check."""
-    report = opened(report, "the whole report", "a list")
+    report = unhidden_value(report, "the whole report", "a list")
     if not isinstance(report, list):
         raise ReportError("the prowler report is not a list of findings")
     if len(report) > MAX_FINDINGS:
         raise ReportError(f"the prowler report lists more than {MAX_FINDINGS} findings")
-    objects = [opened(finding, "a finding", "an object") for finding in report]
+    objects = [unhidden_value(finding, "a finding", "an object") for finding in report]
     taken = [finding for finding in objects if isinstance(finding, dict)]
     for each in taken:
         _check_finding(each)
@@ -329,7 +350,7 @@ def _read_of(finding: Finding) -> Read | None:
     uid = finding.uid
     if not finding.names_its_place:
         return None
-    if not is_resource_arn(uid) and not is_redaction_marker(uid):
+    if not _is_resource_arn(uid) and not is_redaction_marker(uid):
         return None
     return Read(
         rule_id=finding.event_code,

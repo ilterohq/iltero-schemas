@@ -12,17 +12,42 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Annotated, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal, NamedTuple
 
 from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
-from iltero_schemas.models.common.fields import MAX_RESOURCES, Address, Count, Identifier
+from iltero_schemas.models.common.fields import Address, Count, Identifier
 from iltero_schemas.models.common.redaction import MaybeRedacted, MaybeRedactedAddress
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.iac.markers import ApplyLogIncomplete, OutcomeUnknown, StateNotRead
 
 if TYPE_CHECKING:
     from iltero_schemas.models.iac.deployment import Apply
+
+__all__ = [
+    "ConfiguredModule",
+    "DEPOSED_KEY",
+    "DEPOSED_KEY_PATTERN",
+    "DeposedDelete",
+    "DeposedKey",
+    "PLAN_NAMING_FIELDS",
+    "REVIEWED_PROVIDER_SOURCES",
+    "TYPES_THAT_MAKE_NO_OUTSIDE_OBJECT_WITHOUT_A_PROVISIONER",
+    "TYPE_PREFIXES_THAT_MAKE_NO_OUTSIDE_OBJECT",
+    "TerraformApplyData",
+    "TerraformApplySummary",
+    "TerraformIdentityData",
+    "TerraformLogLines",
+    "TerraformRelatedData",
+    "TerraformResourceData",
+    "check_deposed",
+    "configured_address",
+    "configured_modules",
+    "configured_provisioners",
+    "makes_no_outside_object",
+    "provider_short_name",
+]
 
 # The fields of a Terraform plan's resource change that name the resource, by what each names: its address, its
 # module's address, its type and its provider's source address.
@@ -84,16 +109,33 @@ def _mapping(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def configured_modules(configuration: Any) -> dict[str, dict[str, Any]]:
-    """Every module of a plan's ``configuration`` by its address prefix (``""`` for the root, ``module.a.`` below it).
-    A section of the wrong shape is read as absent."""
-    modules: dict[str, dict[str, Any]] = {}
-    pending = [(_mapping(_mapping(configuration).get("root_module")), "")]
+class ConfiguredModule(NamedTuple):
+    """A module of a plan's configuration: its address prefix (``""`` for the root, ``module.a.`` below it), the module,
+    and the path where it starts in the plan."""
+
+    prefix: str
+    module: dict[str, Any]
+    path: tuple[str | int, ...]
+
+
+def configured_modules(configuration: Any) -> list[ConfiguredModule]:
+    """Every module of a plan's ``configuration``, the root first among them. A section of the wrong shape is read as
+    absent."""
+    modules: list[ConfiguredModule] = []
+    pending = [
+        ConfiguredModule("", _mapping(_mapping(configuration).get("root_module")), ("configuration", "root_module"))
+    ]
     while pending:
-        module, prefix = pending.pop()
-        modules[prefix] = module
-        for name, call in _mapping(module.get("module_calls")).items():
-            pending.append((_mapping(_mapping(call).get("module")), f"{prefix}module.{name}."))
+        found = pending.pop()
+        modules.append(found)
+        for name, call in _mapping(found.module.get("module_calls")).items():
+            pending.append(
+                ConfiguredModule(
+                    f"{found.prefix}module.{name}.",
+                    _mapping(_mapping(call).get("module")),
+                    (*found.path, "module_calls", name, "module"),
+                )
+            )
     return modules
 
 
@@ -101,7 +143,7 @@ def configured_provisioners(plan: Any) -> Mapping[str, bool]:
     """Whether each resource the plan's configuration declares has a provisioner, by its configured address. A
     resource of a module the configuration leaves out is not listed."""
     provisioners: dict[str, bool] = {}
-    for prefix, module in configured_modules(_mapping(plan).get("configuration")).items():
+    for prefix, module, _path in configured_modules(_mapping(plan).get("configuration")):
         resources = module.get("resources")
         for resource in resources if isinstance(resources, list) else []:
             if isinstance(resource, dict) and isinstance(resource.get("address"), str):
@@ -135,77 +177,98 @@ class TerraformResourceData(StrictModel):
     """What Terraform's plan says about a resource beyond the neutral core, as the plan wrote it."""
 
     tool: Literal["terraform"]
-    # The provider's full source address, such as ``registry.terraform.io/hashicorp/aws``.
+    """Always ``terraform``, which tells Terraform's own data about the resource apart from another tool's."""
     provider_source: Identifier
-    # Why Terraform chose the action, such as ``replace_because_tainted``.
+    """The provider's full source address, such as ``registry.terraform.io/hashicorp/aws``."""
     action_reason: MaybeRedacted | None
-    # The address the resource had before a ``moved`` block renamed it.
+    """Why Terraform chose the action, such as ``replace_because_tainted``, or the redaction marker that stands for
+    it; null when the plan gives no reason."""
     previous_address: MaybeRedactedAddress | None
-    # The import block that brings an existing object under management, as the plan wrote it.
+    """The address the resource had before a ``moved`` block renamed it, or the redaction marker that stands for it;
+    null when the plan names none."""
     importing: Any
-    # The attribute paths whose change forces a replacement, as the plan wrote them.
+    """The import block that brings an existing object under management, as the plan wrote it; null when the plan
+    imports nothing for the resource."""
     replace_paths: Any
+    """The attribute paths whose change forces a replacement, as the plan wrote them; null when the plan names
+    none."""
 
 
 class TerraformRelatedData(StrictModel):
     """How Terraform matched a related resource: to this instance of a ``count`` or ``for_each``, or to every one."""
 
     tool: Literal["terraform"]
+    """Always ``terraform``, which tells Terraform's own data about the related resource apart from another
+    tool's."""
     match: Literal["instance", "every_instance"]
+    """How Terraform matched the related resource: ``instance``, to this one instance of a ``count`` or ``for_each``
+    resource; ``every_instance``, to every instance."""
 
 
 class TerraformApplySummary(StrictModel):
     """The counts Terraform reported when the apply ran to its end."""
 
     added: Annotated[int, Field(ge=0)]
+    """How many objects Terraform reported it added."""
     changed: Annotated[int, Field(ge=0)]
+    """How many objects Terraform reported it changed."""
     imported: Annotated[int, Field(ge=0)]
+    """How many objects Terraform reported it imported into management."""
     removed: Annotated[int, Field(ge=0)]
+    """How many objects Terraform reported it removed."""
 
 
 class TerraformLogLines(StrictModel):
     """The lines of Terraform's apply log that could not be read as one of its messages."""
 
-    # Lines that are not JSON and carry no mark of Terraform: output the pipeline mixed in. Nothing was lost.
     other_output_lines: Count
-    # Lines that are not JSON but carry Terraform's mark: a message of its own was lost or damaged.
+    """How many lines of the apply log are not JSON and carry no mark of Terraform: output the pipeline mixed in, so
+    nothing was lost."""
     damaged_messages: Count
-    # Operations the log shows starting and never ending: the log stopped, or their end was lost.
+    """How many lines of the apply log are not JSON but carry Terraform's mark: each a message of Terraform's own that
+    was lost or damaged."""
     interrupted_operations: Count
+    """How many operations the apply log shows starting and never ending: the log stopped, or their end was lost."""
 
 
 class DeposedDelete(StrictModel):
     """The delete of a deposed object, which the state after the apply settles.
 
-    Terraform's apply log names a deposed object's delete like any other delete
-    at that address, and does not say which delete finished. So the state
-    settles it: gone (``applied``), still there after its delete started
-    (``errored``), or still there because its delete never started
-    (``not_attempted``). When the log lost messages, a failed delete and one never
-    started look the same, so the outcome of an object the state still holds is
-    unknown, never ``not_attempted``. When the state was not read, every deposed object's outcome is
-    unknown (``StateNotRead``).
+    Terraform's apply log names a deposed object's delete like any other delete at that address, and does not say which
+    delete finished. So the state settles it: gone (``applied``), still there after its delete started (``errored``), or
+    still there because its delete never started (``not_attempted``). When the log lost messages, a failed delete and
+    one never started look the same, so the outcome of an object the state still holds is unknown, never
+    ``not_attempted``. When the state was not read, every deposed object's outcome is the marker that the state was not
+    read.
     """
 
     address: Address
+    """The address of the resource that holds the deposed object, an old copy that a replacement set aside."""
     key: DeposedKey
+    """The key Terraform gave the deposed object, eight lowercase hexadecimal digits."""
     outcome: Literal["applied", "errored", "not_attempted"] | OutcomeUnknown
+    """What happened to the deposed object's delete, as the state after the apply settles it: ``applied``,
+    ``errored`` or ``not_attempted``; an unknown marker when the log lost messages and the state still holds the
+    object, or when the state was not read."""
 
 
 class TerraformApplyData(StrictModel):
     """What only Terraform says about an apply: its counts, its log's unreadable lines, and its deposed objects."""
 
     tool: Literal["terraform"]
-    # Terraform ends an apply's log with its counts when the apply ran to its end, and with its errors when it stopped,
-    # so a log with neither was cut short (as Terraform 1.14 writes it). Null: Terraform reported an error, so it wrote
-    # no counts. ApplyLogIncomplete: the log holds neither its counts nor an error.
+    """Always ``terraform``, which tells Terraform's own data about the apply apart from another tool's."""
     summary: TerraformApplySummary | ApplyLogIncomplete | None
-    # The error diagnostics the log holds, each counted whether or not the record keeps it. A warning is not counted,
-    # and a damaged line is counted in damaged_messages, not here.
+    """The counts Terraform wrote at the end of the apply log when the apply ran to its end; null when the log reports
+    an error, so Terraform wrote no counts; the incomplete-apply-log marker when the log holds neither its counts nor
+    an error, so it was cut short."""
     errors_reported: Count
+    """How many error diagnostics the apply log holds, each counted whether or not the record keeps it; a warning is
+    not counted, nor a damaged line."""
     log_lines: TerraformLogLines
-    # Deposed objects are counted, not listed among the changes: a change names an address's current object.
+    """Counts of the lines of Terraform's apply log that could not be read as one of its messages."""
     deposed: Annotated[list[DeposedDelete], Field(max_length=MAX_RESOURCES)]
+    """The deposed objects the apply names, each with what happened to its delete; sorted by address, then key, each
+    once."""
 
     @model_validator(mode="after")
     def _each_deposed_object_once(self) -> TerraformApplyData:
@@ -316,10 +379,12 @@ class TerraformIdentityData(StrictModel):
     """Deposed objects in a resource identities document: real cloud resources no resolved identity names."""
 
     tool: Literal["terraform"]
-    # How many deposed objects the apply destroyed; null when no applied plan was read.
+    """Always ``terraform``, which tells Terraform's own data about the identities apart from another tool's."""
     deposed_deleted: Annotated[int, Field(ge=0, le=MAX_RESOURCES)] | None
-    # How many deposed objects the state still holds.
+    """How many deposed objects the apply destroyed, the same count the apply gives; null when no applied plan was
+    read."""
     deposed_remaining: Annotated[int, Field(ge=0, le=MAX_RESOURCES)]
+    """How many deposed objects the state after the apply still holds."""
 
 
 def check_deposed(identity: TerraformIdentityData, apply: TerraformApplyData) -> None:

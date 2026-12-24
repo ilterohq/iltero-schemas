@@ -21,6 +21,23 @@ from typing import Final, NoReturn
 
 from iltero_schemas.canonical.common.encoding import canonical_bytes, digest
 
+__all__ = [
+    "GIVEN_FILE_DIGEST_RULE",
+    "KEYED_DIGEST_PREFIX",
+    "KEYED_PLAN_DIGEST_RULE",
+    "PLAN_ADDRESS_DIGEST_RULE",
+    "REDACTED_PLAN_DIGEST_RULE",
+    "REDACTED_STATE_DIGEST_RULE",
+    "RUN_DIGEST_KEY_BYTES",
+    "RUN_DIGEST_KEY_PATTERN",
+    "RUN_DIGEST_KEY_PREFIX",
+    "RUN_DIGEST_KEY_TEXT_LENGTH",
+    "RunDigestKey",
+    "VECTOR_RUN_DIGEST_KEY_TEXT_DIGEST",
+    "keyed_digest",
+    "keyed_given_file_digest",
+]
+
 # The key's text: ``irk_`` and 43 base64url characters without padding, naming 32 bytes. The last character carries
 # two bits past the 256 the key holds; they are zero, so each key has one text.
 RUN_DIGEST_KEY_PREFIX: Final = "irk_"
@@ -32,6 +49,8 @@ KEYED_DIGEST_PREFIX: Final = "hmac-sha256:"
 # The rules a keyed digest is made under, named in the message so a value made under one is never another's.
 KEYED_PLAN_DIGEST_RULE: Final = "iltero.plan_digest"
 GIVEN_FILE_DIGEST_RULE: Final = "iltero.given_file_digest"
+# The rule of the keyed digest of one resource address a plan names; its version is in the name.
+PLAN_ADDRESS_DIGEST_RULE: Final = "iltero.plan_address_digest.v1"
 # The rules of a plan's and a state's digest in a run the tool opened, plain digests of the redacted plan or state,
 # named the same way.
 REDACTED_PLAN_DIGEST_RULE: Final = "iltero.redacted_plan_digest"

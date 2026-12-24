@@ -4,27 +4,23 @@ from __future__ import annotations
 
 import copy
 import json
-from typing import Any, get_args
+from typing import Any
 
 import pytest
 from pydantic import ValidationError
 
 from iltero_schemas.assertions import (
-    APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID,
+    APPLIED_PLAN_MATCHES_ID,
     BUILT_INS,
 )
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.models.common.ci import CI_SYSTEMS
-from iltero_schemas.models.common.event import (
-    EVALUATOR_FAULT_REASONS,
+from iltero_schemas.models.common.event import AssuranceEvent, Bundle
+from iltero_schemas.models.common.event_reasons import (
     NO_EVALUATOR_REASONS,
-    STATUS_REASONS,
-    STATUS_SEVERITY,
-    AssuranceEvent,
-    Bundle,
 )
 from iltero_schemas.models.common.events_file import event_digest
-from iltero_schemas.models.common.fields import Identity, Status
+from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.models.iac.scanner_evaluator import (
     NO_RESULT_IN_THE_REPORT,
@@ -262,10 +258,6 @@ def test_an_executor_in_an_unnamed_ci_system_is_refused(provider: str) -> None:
         AssuranceEvent.model_validate(_event(**{"provenance.executor.provider": provider}))
 
 
-def test_the_status_order_ranks_every_status_once() -> None:
-    assert sorted(STATUS_SEVERITY) == sorted(get_args(Status))
-
-
 SERVED = {
     "kind": "server",
     "tarball_digest": "sha256:" + "5" * 64,
@@ -411,9 +403,9 @@ def test_an_event_names_the_kind_of_content_its_activity_checks() -> None:
 
 
 def test_an_assertion_this_package_always_evaluates_is_named_only_by_its_shipped_document() -> None:
-    shipped = BUILT_INS[APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID]
+    shipped = BUILT_INS[APPLIED_PLAN_MATCHES_ID]
     built_in = {
-        "assertion.id": APPLIED_PLAN_MATCHES_EVALUATED_PLAN_ID,
+        "assertion.id": APPLIED_PLAN_MATCHES_ID,
         "assertion.digest": shipped.digest,
         "provenance.compiled_digest": shipped.compiled_digest,
     }
@@ -428,11 +420,6 @@ def test_an_assertion_this_package_always_evaluates_is_named_only_by_its_shipped
     for source in ("local", "custom_rego"):
         with pytest.raises(ValidationError, match="is evaluated from this package or the server's bundle"):
             AssuranceEvent.model_validate(_at("post_deploy", **{**built_in, "provenance.assertion_source": source}))
-
-
-def test_every_evaluator_fault_reason_is_a_reason_of_its_status() -> None:
-    for status, reasons in EVALUATOR_FAULT_REASONS.items():
-        assert reasons <= STATUS_REASONS[status]
 
 
 @pytest.mark.parametrize("name", ["plan_from_checkov.json", "plan_pass.json"])

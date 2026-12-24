@@ -1,0 +1,23 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "checks_digest": "sha256:8f3b11627c70f0c02d71f9a0fcafae7e6cf66304d77719ff353fef62cee58663",
+  "evaluations": [
+    {
+      "assertion_id": "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED",
+      "failed_rule_ids": [],
+      "result_addresses": [],
+      "status": "not_applicable",
+      "status_reason": "no_subject_in_scope",
+      "subject": {
+        "identities": [],
+        "key": null
+      },
+      "undecided_rule_ids": []
+    }
+  ],
+  "kind": "RuntimeEvaluations",
+  "number": 1,
+  "reading_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "run": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
+  "unit": "database"
+}

@@ -152,6 +152,12 @@ GAPS: dict[str, dict[str, Any]] = {
         "contract_version": CONTRACT_VERSION,
     },
     "refused_uploads": {"unit": "root", "stage": "pre_deploy", "digest": OTHER, "reason": "too_large"},
+    "records_not_checked": {
+        "unit": "root",
+        "stage": "pre_deploy",
+        "digest": OTHER,
+        "reason": "run_ended_before_check",
+    },
 }
 
 
@@ -263,6 +269,23 @@ def test_settings_that_refuse_an_approval_by_the_run_starter_hold_no_acceptance_
     _refused(edit, "refuse an approval by the run's starter", EXTERNAL_IMAGE)
 
 
+@pytest.mark.parametrize("name", [DEPLOYED, IMAGE_DEPLOY])
+def test_the_settings_of_a_run_with_a_pre_deploy_approval_say_what_to_do_with_an_approval_by_an_author(
+    name: str,
+) -> None:
+    for value in ("not_counted", "counted_by_policy"):
+
+        def named(_s: list[dict[str, Any]], p: dict[str, Any], value: str = value) -> None:
+            p["settings"]["change_author_approvals"] = value
+
+        assert _read(named, name).predicate.settings.change_author_approvals == value
+    _refused(
+        lambda _s, p: p["settings"].update(change_author_approvals=None),
+        "say whether an approval by an author of the change counts",
+        name,
+    )
+
+
 def test_settings_name_a_served_scanner_check_mapping_and_pin_when_the_run_requires_no_scanner() -> None:
     def served(_s: list[dict[str, Any]], predicate: dict[str, Any]) -> None:
         predicate["settings"].update(
@@ -350,7 +373,7 @@ def test_settings_name_the_required_assertions_of_every_expected_stage_and_of_no
 
 
 def test_settings_name_an_expected_stage_with_no_required_assertion_by_the_digest_of_the_empty_set() -> None:
-    statement = _read(lambda _s, _p: None)
+    statement = _read(lambda _s, _p: None, "iac/tracked_run.json")
     assert statement.predicate.settings.required_assertion_digests["post_verify"] == required_assertion_digest([])
 
 
@@ -447,6 +470,30 @@ def test_a_run_statements_settings_name_only_scanners_of_its_activity() -> None:
         "its activity: grype, trivy",
         IMAGE_DEPLOY,
     )
+
+
+def test_a_run_statements_settings_name_each_group_of_scanners_once_sorted() -> None:
+    _refused(
+        lambda _s, p: p["settings"].update(scanner_requirements=[{"any_of": ["trivy"]}, {"any_of": ["checkov"]}]),
+        "the scanner requirements are sorted by their members",
+    )
+    _refused(
+        lambda _s, p: p["settings"].update(scanner_requirements=[{"any_of": ["checkov"]}, {"any_of": ["checkov"]}]),
+        "the scanner requirements name each group once",
+    )
+
+
+def test_a_run_statements_settings_may_name_a_scanner_in_several_groups() -> None:
+    statement = _read(
+        lambda _s, p: p["settings"].update(
+            scanner_requirements=[{"any_of": ["checkov"]}, {"any_of": ["checkov", "trivy"]}, {"any_of": ["trivy"]}]
+        )
+    )
+    assert [group.any_of for group in statement.predicate.settings.scanner_requirements] == [
+        ["checkov"],
+        ["checkov", "trivy"],
+        ["trivy"],
+    ]
 
 
 def _admitting_by_a_protected_tag(entry_ref: str) -> Edit:
@@ -617,6 +664,7 @@ GRYPE_DATABASE = {
     "published_at": "https://grype.anchore.io/databases/v6/latest.json",
     "digest": "sha256:" + "2" * 64,
     "size_bytes": 1024,
+    "manifest_digest": None,
     "schema_version": "v6.1.4",
     "built": "2026-11-25T04:12:31Z",
 }
@@ -626,6 +674,7 @@ TRIVY_DATABASE = {
     "declared_by": "organization",
     "registry": "mirror.gcr.io/aquasec/trivy-db",
     "published_at": "ghcr.io/aquasecurity/trivy-db",
+    "manifest_digest": "sha256:a1aef27236264230c723d42427b7a39adc70525fe5d2e69aabe6349309b1fdb7",
 }
 
 
@@ -647,6 +696,16 @@ def _vulnerability_settings(
 
 
 BUILD = "image/tracked_run_build.json"
+
+
+@pytest.mark.parametrize("name", [IMAGE_SCAN, RUNTIME_CHECK, BUILD])
+def test_the_settings_of_a_run_with_no_pre_deploy_approval_say_nothing_of_an_approval_by_an_author(name: str) -> None:
+    assert _read(lambda _s, _p: None, name).predicate.settings.change_author_approvals is None
+    _refused(
+        lambda _s, p: p["settings"].update(change_author_approvals="not_counted"),
+        "say nothing of approvals by an author of the change",
+        name,
+    )
 
 
 def test_a_build_runs_settings_name_vulnerability_databases_with_their_age_limit_and_the_scanner_pin() -> None:
@@ -797,8 +856,8 @@ def test_a_setting_for_the_run_starters_approvals_other_than_recorded_or_refused
 
 ADVISORY = "checks_enforced_in_advisory_mode"
 ACCEPTANCE_CHECKS = [
-    "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
-    "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ACCEPTED_FOR_ENVIRONMENT",
+    "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN",
+    "ILT.IMAGE.CHANGE.BUILD.EXTERNAL_IMAGE_ALLOWED",
 ]
 
 

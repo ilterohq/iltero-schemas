@@ -32,6 +32,8 @@ from iltero_schemas.statement.reasons import (
     READING_MADE_TOO_LONG_BEFORE_THE_TOKEN,
 )
 
+__all__ = ["RUNTIME_SCAN_ALLOWANCE_SECONDS", "runtime_differences"]
+
 # How long before a runtime stage's token was issued its reading may have been made: the longest a scan and the job that
 # runs it may take.
 RUNTIME_SCAN_ALLOWANCE_SECONDS: Final = 6 * 60 * 60

@@ -293,10 +293,14 @@ def test_a_statement_naming_no_accepted_build_differs_from_a_deploy_naming_one_b
     assert differences_of(sets_in_predicate(["units", 0, "accepted_build"], None), IMAGE_DEPLOY) == ["another_build"]
 
 
-def test_a_statement_naming_an_accepted_build_differs_from_a_deploy_naming_none_by_its_build_only() -> None:
+def test_a_statement_naming_an_accepted_build_differs_from_a_deploy_naming_none_by_its_build_and_its_approvals() -> (
+    None
+):
+    # The deploy naming no accepted build keeps the unknown marker for its commit review, so its approval says the
+    # server could not tell whether its approver is an author, which the deploy the statement signs does not.
     no_build = valid_case("image", "image_deploy_of_a_run_the_server_opened_with_no_accepted_build")
     car = CAR.model_validate(case_document(no_build), context={SKIP_INTEGRITY_CHECKS: True})
-    assert differences_of(_listing(car), IMAGE_DEPLOY, car) == ["another_build"]
+    assert differences_of(_listing(car), IMAGE_DEPLOY, car) == ["served_part_differs", "another_build"]
 
 
 def test_where_a_scanner_group_came_from_does_not_change_the_comparison_with_the_run_statement() -> None:
@@ -315,3 +319,33 @@ def test_where_a_scanner_group_came_from_does_not_change_the_comparison_with_the
         _served(other), IMAGE_BUILD_RECORD, other
     )
     assert "scanner_requirements_differ" not in differences_of(_served(other), IMAGE_BUILD_RECORD, other)
+
+
+IAC_SCANNED = "iac/tracked_run_scanned_with_the_served_mapping.json"
+IAC_NOT_SCANNED = "iac/tracked_run_deployed.json"
+
+
+def test_a_change_made_with_an_iac_tool_whose_scanners_ran_under_the_stated_pin_does_not_differ() -> None:
+    assert differences_of(lambda _subjects, _predicate: None, IAC_SCANNED) == []
+
+
+def test_a_change_made_with_an_iac_tool_whose_scanners_ran_under_another_pin_than_the_stated_one_differs() -> None:
+    assert differences_of(sets_in_predicate(["settings", "scanner_pin_digest"], OTHER), IAC_SCANNED) == [
+        "scanner_pin_differs"
+    ]
+
+
+def test_a_change_made_with_an_iac_tool_whose_scanners_ran_under_a_pin_differs_from_a_statement_naming_none() -> None:
+    assert differences_of(sets_in_predicate(["settings", "scanner_pin_digest"], None), IAC_SCANNED) == [
+        "scanner_pin_differs"
+    ]
+
+
+def test_a_change_made_with_an_iac_tool_with_no_scanner_the_cli_ran_states_no_pin() -> None:
+    assert differences_of(sets_in_predicate(["settings", "scanner_pin_digest"], OTHER), IAC_NOT_SCANNED) == []
+
+
+def test_a_statement_naming_a_scanner_pin_does_not_differ_from_a_stage_whose_scanners_the_cli_ran_none_of() -> None:
+    """The comparison runs one way, from what the record names: a run whose scanners the pipeline ran states no pin,
+    and the server holds every run to the pin of its settings, so the settings name one whatever the record keeps."""
+    assert differences_of(sets_in_predicate(["settings", "scanner_pin_digest"], OTHER), IAC_NOT_SCANNED) == []

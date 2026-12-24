@@ -24,13 +24,15 @@ from typing import Any
 
 from iltero_schemas.canonical import canonical_bytes, digest
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.kept_files import NO_EVALUATION_FILES, NO_RESOLUTION_FILES, KeptFiles
 from iltero_schemas.models.common.served_exception_problems import served_exception_problems
 from iltero_schemas.vectors.kept_files import kept_files_of
 from iltero_schemas.vectors.paths import VECTORS
 from iltero_schemas.vectors.plans import set_pointer
 from iltero_schemas.vectors.reader_files import reader_kept_files
 from iltero_schemas.vectors.record_cases import case_document, valid_case
+
+__all__ = ["KEPT_FORMS", "iac_case_problems", "image_case_problems"]
 
 
 def _indented(document: Any) -> bytes:
@@ -79,11 +81,14 @@ def iac_case_problems(case: Mapping[str, Any]) -> list[list[str]]:
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files=NO_EVALUATION_FILES,
+        resolution_files=NO_RESOLUTION_FILES,
     )
     return [list(problem) for problem in served_exception_problems(car, files)]
 

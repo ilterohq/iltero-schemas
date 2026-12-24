@@ -31,6 +31,16 @@ from iltero_schemas.scanner_check_mappings.iac.descriptor import descriptor_dige
 if TYPE_CHECKING:
     from iltero_schemas.models.iac.stage_scanners import ScannerCheckMappingUsed, Scanners
 
+__all__ = [
+    "Problems",
+    "kept_mappings",
+    "mapping_copy",
+    "not_run_verdict",
+    "scanner_checks_by_digest",
+    "subject_of",
+    "subject_problem",
+]
+
 Problems = list[tuple[str, str]]
 
 
@@ -99,7 +109,7 @@ def not_run_verdict(checks: ScannerChecks) -> ScannerVerdict:
     return ScannerVerdict("not_evaluated", SCANNER_NOT_RUN, (), (), (), tuple(checks.rule_ids))
 
 
-def event_problem(
+def _event_problem(
     event: AssuranceEvent, evaluator: ScannerEvaluator, verdict: ScannerVerdict
 ) -> tuple[str, str] | None:
     """How ``event`` differs from the verdict its scanner's results give, as (field, what); None when it does not."""
@@ -117,7 +127,7 @@ def event_problem(
     return None
 
 
-def scanner_checks_problem(
+def _scanner_checks_problem(
     event: AssuranceEvent, evaluator: ScannerEvaluator, found: tuple[AssertionMapping, ScannerChecks] | None
 ) -> tuple[str, str] | None:
     """How ``event`` differs from the scanner checks entry ``found`` that its ``scanner_checks`` digest names, as
@@ -157,17 +167,19 @@ def subject_problem(
     checks: ScannerChecks,
     given: tuple[int, AssuranceEvent, ScannerEvaluator],
     verdict: ScannerVerdict,
+    place: str = "events",
 ) -> tuple[str, str] | None:
-    """How one subject's evaluation from ``checks.tool``'s results differs from what the kept files give it."""
+    """How one subject's evaluation from ``checks.tool``'s results differs from what the kept files give it; ``place``
+    is where the evaluations are in the record: its events, or for a runtime check its evaluations."""
     index, event, scanner = given
     named = event.provenance.scanner_checks
     issue: tuple[str, str] | None
     if named is None or named.digest != entry.scanner_checks_digest(checks):
         elsewhere = by_digest.get(named.digest) if named is not None else None
-        issue = scanner_checks_problem(event, scanner, elsewhere) or (
+        issue = _scanner_checks_problem(event, scanner, elsewhere) or (
             "provenance.scanner_checks",
             "names another scanner checks entry than its scanner check mappings give it",
         )
     else:
-        issue = scanner_checks_problem(event, scanner, (entry, checks)) or event_problem(event, scanner, verdict)
-    return None if issue is None else (f"events.{index}.{issue[0]}", issue[1])
+        issue = _scanner_checks_problem(event, scanner, (entry, checks)) or _event_problem(event, scanner, verdict)
+    return None if issue is None else (f"{place}.{index}.{issue[0]}", issue[1])

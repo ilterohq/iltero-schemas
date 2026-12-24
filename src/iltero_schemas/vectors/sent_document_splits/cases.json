@@ -1,0 +1,268 @@
+[
+  {
+    "name": "file_at_the_limit_of_its_kind",
+    "limits": {
+      "documents": {
+        "image_index": {
+          "max_bytes": 10,
+          "max_values": 100
+        },
+        "image_scanner_report": {
+          "max_bytes": 40,
+          "max_values": 100
+        }
+      },
+      "max_stage_bytes": 50
+    },
+    "files": [
+      {
+        "kind": "image_index",
+        "key": "a",
+        "size_bytes": 10
+      }
+    ],
+    "within": [
+      "a"
+    ],
+    "over": []
+  },
+  {
+    "name": "file_one_byte_over_the_limit_of_its_kind",
+    "limits": {
+      "documents": {
+        "image_index": {
+          "max_bytes": 10,
+          "max_values": 100
+        },
+        "image_scanner_report": {
+          "max_bytes": 40,
+          "max_values": 100
+        }
+      },
+      "max_stage_bytes": 50
+    },
+    "files": [
+      {
+        "kind": "image_index",
+        "key": "a",
+        "size_bytes": 11
+      }
+    ],
+    "within": [],
+    "over": [
+      "a"
+    ]
+  },
+  {
+    "name": "files_reaching_the_total_of_the_stage",
+    "limits": {
+      "documents": {
+        "image_index": {
+          "max_bytes": 10,
+          "max_values": 100
+        },
+        "image_scanner_report": {
+          "max_bytes": 40,
+          "max_values": 100
+        }
+      },
+      "max_stage_bytes": 50
+    },
+    "files": [
+      {
+        "kind": "image_index",
+        "key": "a",
+        "size_bytes": 10
+      },
+      {
+        "kind": "image_scanner_report",
+        "key": "b",
+        "size_bytes": 40
+      }
+    ],
+    "within": [
+      "a",
+      "b"
+    ],
+    "over": []
+  },
+  {
+    "name": "file_passing_the_total_of_the_stage",
+    "limits": {
+      "documents": {
+        "image_index": {
+          "max_bytes": 10,
+          "max_values": 100
+        },
+        "image_scanner_report": {
+          "max_bytes": 40,
+          "max_values": 100
+        }
+      },
+      "max_stage_bytes": 50
+    },
+    "files": [
+      {
+        "kind": "image_index",
+        "key": "a",
+        "size_bytes": 10
+      },
+      {
+        "kind": "image_scanner_report",
+        "key": "b",
+        "size_bytes": 40
+      },
+      {
+        "kind": "image_index",
+        "key": "c",
+        "size_bytes": 1
+      }
+    ],
+    "within": [
+      "a",
+      "b"
+    ],
+    "over": [
+      "c"
+    ]
+  },
+  {
+    "name": "file_over_its_limit_taking_no_room_from_the_files_after_it",
+    "limits": {
+      "documents": {
+        "image_index": {
+          "max_bytes": 10,
+          "max_values": 100
+        },
+        "image_scanner_report": {
+          "max_bytes": 40,
+          "max_values": 100
+        }
+      },
+      "max_stage_bytes": 50
+    },
+    "files": [
+      {
+        "kind": "image_index",
+        "key": "a",
+        "size_bytes": 11
+      },
+      {
+        "kind": "image_scanner_report",
+        "key": "b",
+        "size_bytes": 40
+      },
+      {
+        "kind": "image_index",
+        "key": "c",
+        "size_bytes": 10
+      }
+    ],
+    "within": [
+      "b",
+      "c"
+    ],
+    "over": [
+      "a"
+    ]
+  },
+  {
+    "name": "files_sent_first_deciding_which_is_over_the_total",
+    "limits": {
+      "documents": {
+        "image_index": {
+          "max_bytes": 10,
+          "max_values": 100
+        },
+        "image_scanner_report": {
+          "max_bytes": 40,
+          "max_values": 100
+        }
+      },
+      "max_stage_bytes": 50
+    },
+    "files": [
+      {
+        "kind": "image_scanner_report",
+        "key": "big",
+        "size_bytes": 40
+      },
+      {
+        "kind": "image_index",
+        "key": "index",
+        "size_bytes": 10
+      },
+      {
+        "kind": "image_index",
+        "key": "other",
+        "size_bytes": 10
+      }
+    ],
+    "within": [
+      "big",
+      "index"
+    ],
+    "over": [
+      "other"
+    ]
+  },
+  {
+    "name": "same_files_sent_in_the_other_order",
+    "limits": {
+      "documents": {
+        "image_index": {
+          "max_bytes": 10,
+          "max_values": 100
+        },
+        "image_scanner_report": {
+          "max_bytes": 40,
+          "max_values": 100
+        }
+      },
+      "max_stage_bytes": 50
+    },
+    "files": [
+      {
+        "kind": "image_index",
+        "key": "other",
+        "size_bytes": 10
+      },
+      {
+        "kind": "image_index",
+        "key": "index",
+        "size_bytes": 10
+      },
+      {
+        "kind": "image_scanner_report",
+        "key": "big",
+        "size_bytes": 40
+      }
+    ],
+    "within": [
+      "other",
+      "index"
+    ],
+    "over": [
+      "big"
+    ]
+  },
+  {
+    "name": "no_file",
+    "limits": {
+      "documents": {
+        "image_index": {
+          "max_bytes": 10,
+          "max_values": 100
+        },
+        "image_scanner_report": {
+          "max_bytes": 40,
+          "max_values": 100
+        }
+      },
+      "max_stage_bytes": 50
+    },
+    "files": [],
+    "within": [],
+    "over": []
+  }
+]

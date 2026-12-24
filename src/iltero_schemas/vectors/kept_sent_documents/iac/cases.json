@@ -30,8 +30,8 @@
     "document": "redacted_plan",
     "evidence_ref": 0,
     "set": {
-      "/variables/deep": {
-        "value": [
+      "/variables/deep": [
+        [
           [
             [
               [
@@ -100,9 +100,7 @@
                                                                                                                                             [
                                                                                                                                               [
                                                                                                                                                 [
-                                                                                                                                                  [
-                                                                                                                                                    "x"
-                                                                                                                                                  ]
+                                                                                                                                                  "x"
                                                                                                                                                 ]
                                                                                                                                               ]
                                                                                                                                             ]
@@ -172,7 +170,7 @@
             ]
           ]
         ]
-      }
+      ]
     },
     "problems": [
       [

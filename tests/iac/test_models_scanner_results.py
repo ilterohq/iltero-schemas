@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from iltero_schemas.assertions.paths import ASSERTIONS
+from iltero_schemas.assertions.paths import SHIPPED_DOCUMENTS
 from iltero_schemas.ast.document import load_document
 from iltero_schemas.canonical import digest_of
 from iltero_schemas.models.common.assertion import Stage
@@ -69,8 +69,7 @@ ASSERTION_DOCUMENTS: dict[str, Any] = {
     digest_of(document): document
     for document in (
         load_document(path.read_text(encoding="utf-8"))
-        for directory in (ASSERTIONS, VECTORS / "assertions")
-        for path in directory.iterdir()
+        for path in (*SHIPPED_DOCUMENTS.values(), *(VECTORS / "assertions").iterdir())
         if path.name.endswith(".yaml")
     )
 }
@@ -90,7 +89,9 @@ def kept_files(record: dict[str, Any], folder: Path = KEPT) -> dict[str, Any]:
     return {
         "scanner_check_mappings": {
             used["copy_path"]: json.loads(
-                (VECTORS / "scanner_check_mappings" / _SCANNER_CHECK_MAPPING_FILES[used["origin"]]).read_text()
+                (VECTORS / "scanner_check_mappings" / _SCANNER_CHECK_MAPPING_FILES[used["origin"]]).read_text(
+                    encoding="utf-8"
+                )
             )
             for used in scanners["scanner_check_mappings"]
         },
@@ -103,10 +104,13 @@ def kept_files(record: dict[str, Any], folder: Path = KEPT) -> dict[str, Any]:
         "inputs": {},
         "identities": {},
         "build_metadata": {},
+        "attestations": {},
         "served_bundles": {},
         "platform_manifests": {},
         "package_counts": {},
         "vulnerability_database_metadata": {},
+        "evaluation_files": {},
+        "resolution_files": {},
         "image_indexes": {},
     }
 
@@ -124,7 +128,7 @@ def test_every_scanner_evaluation_of_the_scanned_record_follows_from_what_its_st
 
 
 def test_the_scanned_record_holds_one_evaluation_per_tool_beside_the_assertions_own() -> None:
-    events = CAR.model_validate(SCANNED).events
+    events = CAR.model_validate(SCANNED).listed_events
     by_subject = {(e.assertion.id, e.subject.key, e.engine): e.evaluation.status for e in events}
     assert by_subject[
         next(k for k in by_subject if k[0] == "ILT.IAC.RESOURCE.AWS.RDS.STORAGE_ENCRYPTED" and k[2] == "trivy")
@@ -158,8 +162,8 @@ def test_a_scanner_requirements_version_its_scanner_checks_entry_does_not_allow_
     car = CAR.model_validate(_record("local_run_scanned_project_required"))
     plan = car.stages[next(iter(car.stages))]
     assert plan.scanners is not None and plan.scanners.required_members == {"checkov"}
-    refused = [e for e in car.events if e.evaluation.status_reason == "scanner_version_not_allowed"]
-    verdicts = stage_verdicts(car.events, scanner_requirements=stage_scanner_requirements(plan))
+    refused = [e for e in car.events_if_listed if e.evaluation.status_reason == "scanner_version_not_allowed"]
+    verdicts = stage_verdicts(car.events_if_listed, scanner_requirements=stage_scanner_requirements(plan))
     assert refused and any(verdicts[(e.assertion.id, e.subject.key)].status == "not_evaluated" for e in refused)
 
 
@@ -167,7 +171,7 @@ def test_a_redacted_trivy_result_leaves_its_subjects_unknown_in_a_sample_record(
     car = CAR.model_validate(_record("local_run_scanned_redacted_result"))
     report = next(r for r in car.stages[next(iter(car.stages))].scanners.reports if r.tool == "trivy")  # type: ignore[union-attr]
     assert (report.redacted_results, report.malformed_results) == (1, 0) and report.redacted_values
-    outcomes = {(e.evaluation.status, e.evaluation.status_reason) for e in car.events if e.engine == "trivy"}
+    outcomes = {(e.evaluation.status, e.evaluation.status_reason) for e in car.events_if_listed if e.engine == "trivy"}
     assert ("unknown", "scanner_report_incomplete") in outcomes
     assert ("not_evaluated", "tool_reports_only_failures") not in outcomes
 
@@ -176,7 +180,7 @@ def test_a_suppressed_result_names_the_exception_its_kept_file_gives_in_a_sample
     car = CAR.model_validate(_record("local_run_suppressed_with_exception"))
     named = [
         e.provenance.evaluator.local_exception
-        for e in car.events
+        for e in car.events_if_listed
         if isinstance(e.provenance.evaluator, ScannerEvaluator) and e.provenance.evaluator.local_exception
     ]
     assert named
@@ -211,11 +215,11 @@ def test_the_stage_counts_one_combined_verdict_per_assertion_and_subject() -> No
     car = CAR.model_validate(SCANNED)
     plan = car.stages[next(iter(car.stages))]
     verdicts = stage_verdicts(
-        (e for e in car.events if e.evaluation.stage.value == "plan"),
+        (e for e in car.events_if_listed if e.evaluation.stage.value == "plan"),
         scanner_requirements=stage_scanner_requirements(plan),
     )
     assert car.stages[next(iter(car.stages))].coverage.evaluations == len(verdicts) == 5
-    assert car.stages[next(iter(car.stages))].events.count == len(car.events) == 9
+    assert (plan.events.count if plan.events is not None else None) == len(car.events_if_listed) == 9
 
 
 REQUIRED: dict[str, Any] = json.loads(
@@ -230,9 +234,9 @@ def _not_run_indexes(record: dict[str, Any]) -> list[int]:
 def test_a_member_of_a_scanner_requirement_that_gave_no_report_gives_each_bound_subject_a_gap() -> None:
     car = CAR.model_validate(REQUIRED)
     assert _problems(REQUIRED, kept_files(REQUIRED)) == []
-    not_run = [car.events[i] for i in _not_run_indexes(REQUIRED)]
+    not_run = [car.events_if_listed[i] for i in _not_run_indexes(REQUIRED)]
     assert not_run and {e.engine for e in not_run} == {"trivy"}
-    verdicts = stage_verdicts(car.events, scanner_requirements=(frozenset({"trivy"}),))
+    verdicts = stage_verdicts(car.events_if_listed, scanner_requirements=(frozenset({"trivy"}),))
     assert all(verdicts[(e.assertion.id, e.subject.key)].status == "not_evaluated" for e in not_run)
 
 
@@ -322,14 +326,15 @@ def test_a_stage_that_kept_no_report_reads_its_scanner_requirements_gaps_against
 
 def test_no_scanner_report_is_never_given_beside_a_scanner_requirements_gap() -> None:
     record = copy.deepcopy(REQUIRED)
-    gap = record["events"][_not_run_indexes(record)[0]]
-    explained = copy.deepcopy(gap)
+    at = _not_run_indexes(record)[0]
+    explained = copy.deepcopy(record["events"][at])
     explained["evaluation"]["status_reason"] = "no_scanner_report"
     explained["provenance"].update(evaluator=None, scanner_checks=None)
-    record["events"].append(explained)
+    # An evaluation no evaluator ran is listed after the evaluations of the checkov scanner and before those of opa.
+    record["events"].insert(at - 1, explained)
     problems = _problems(record, kept_files(REQUIRED))
     assert [
-        f"events.{len(record['events']) - 1}.evaluation",
+        f"events.{at - 1}.evaluation",
         "is no_scanner_report although its stage names trivy in a scanner requirement",
     ] in (problems)
 
@@ -366,7 +371,7 @@ def test_a_trivy_in_a_scanner_requirement_whose_report_holds_no_result_of_its_ch
     )
     trivy = [
         e
-        for e in required.events
+        for e in required.events_if_listed
         if isinstance(e.provenance.evaluator, ScannerEvaluator) and e.provenance.evaluator.engine == "trivy"
     ]
     assert trivy and {e.evaluation.status_reason for e in trivy} == {"no_result_of_the_mapped_checks"}
@@ -380,7 +385,7 @@ def _checkov_reasons(record: CAR) -> set[str | None]:
     """The reasons of the record's Checkov evaluations."""
     return {
         e.evaluation.status_reason
-        for e in record.events
+        for e in record.events_if_listed
         if isinstance(e.provenance.evaluator, ScannerEvaluator) and e.provenance.evaluator.engine == "checkov"
     }
 

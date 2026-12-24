@@ -28,7 +28,7 @@ FILES = kept_files_by_digest(NAME)
 
 def _pair() -> tuple[AssuranceContext, AssuranceEvent]:
     """The input an evaluation of the record names, and that evaluation."""
-    event = next(each for each in RECORD.events if each.provenance.input_digest is not None)
+    event = next(each for each in RECORD.events_if_listed if each.provenance.input_digest is not None)
     named = event.provenance.input_digest
     assert named is not None
     context = read_kept_input(FILES[named], named)

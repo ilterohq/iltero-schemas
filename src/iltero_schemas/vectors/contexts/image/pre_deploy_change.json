@@ -7,7 +7,7 @@
     "stage": "pre_deploy",
     "timestamp": "2026-11-02T09:00:00Z",
     "assertion": {
-      "id": "ILT.IMAGE.CHANGE.BUILD.BUILD_ACCEPTED_FOR_ENVIRONMENT",
+      "id": "ILT.IMAGE.CHANGE.BUILD.BUILT_IN_A_TRACKED_RUN",
       "version": "1.0.0"
     }
   },

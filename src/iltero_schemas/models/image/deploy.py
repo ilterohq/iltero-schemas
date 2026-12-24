@@ -23,9 +23,19 @@ from pydantic import Field, model_validator
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.fields import Commit, Count, Digest, Identifier, Uuid
 from iltero_schemas.models.common.git import GitRepository
-from iltero_schemas.models.common.scanners import MAX_SCANNER_REQUIREMENTS, ScannerRequirement
-from iltero_schemas.models.common.unknown_markers import NotReported, NotSuppliedByTheServer
+from iltero_schemas.models.common.scanners import (
+    MAX_SCANNER_REQUIREMENTS,
+    ScannerRequirement,
+    check_requirement_groups,
+)
+from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.image.cited_scans import PlatformImageScans, check_scanned_platform_images
+from iltero_schemas.models.image.container_reads import (
+    MAX_PODS,
+    ContainerRead,
+    FileRead,
+    TemplateContainer,
+)
 from iltero_schemas.models.image.external_images import AcceptedExternalImage, check_external_image_of
 from iltero_schemas.models.image.images_an_exception_covers import (
     BuildsOfASourceRepository,
@@ -35,32 +45,46 @@ from iltero_schemas.models.image.images_an_exception_covers import (
 from iltero_schemas.models.image.kubernetes import KubernetesRollout, KubernetesWorkload, StatefulSetRollout
 from iltero_schemas.models.image.naming import (
     MAX_PLATFORM_DIGESTS,
-    ImageReference,
     ImageRepository,
     PlatformOfImage,
     check_platform_digests,
     check_platforms,
     repository_of,
 )
-from iltero_schemas.models.image.vulnerability_scans import (
-    MAX_VULNERABILITY_DATABASE_AGE_LIMIT_DAYS,
-    check_requirement_groups,
-)
+from iltero_schemas.models.image.vulnerability_scans import MAX_VULNERABILITY_DATABASE_AGE_LIMIT_DAYS
+
+__all__ = [
+    "Accepted",
+    "AcceptedBuild",
+    "AcceptedImageScans",
+    "CITED_BY_THE_BUILD",
+    "CITED_BY_THE_SCAN_RUN",
+    "ChangeOfAnImage",
+    "DeployedImageRef",
+    "ImageChange",
+    "ImageDeployment",
+    "ImageDriftCheck",
+    "MAX_CONTAINERS",
+    "MAX_CONTAINERS_READ",
+    "MAX_POD_CONTAINERS",
+    "Rollout",
+    "THE_ACCEPTED_BUILD",
+    "THE_SCAN_RUN_OF_THE_ACCEPTED_EXTERNAL_IMAGE",
+    "VulnerabilityScanSettings",
+    "Workload",
+    "accepted_image_scans",
+    "accepted_of",
+    "accepted_scans",
+    "check_accepted_build",
+    "check_compared",
+]
 
 # More containers than one pod template lists.
 MAX_CONTAINERS = 256
-# More pods than one workload runs: a daemon set on the largest cluster Kubernetes supports, with room for a rollout.
-MAX_PODS = 10_000
 # More containers of pods than one reading lists: every pod's every container, counted once per pod.
 MAX_POD_CONTAINERS = 100_000
 # More groups of containers than one reading finds: pods whose container shares every field but pods share a group.
 MAX_CONTAINERS_READ = 1024
-# What a container is to its pod: one of its containers, an init container that runs to completion first, a sidecar
-# (an init container that keeps running), or a debugging container added to the running pod.
-TemplateRole = Literal["app", "init", "sidecar"]
-ContainerRole = Literal["app", "init", "sidecar", "ephemeral"]
-# A pod being deleted is terminating; one whose containers all stopped is finished; any other is live.
-PodState = Literal["live", "terminating", "finished"]
 
 
 class AcceptedBuild(StrictModel):
@@ -68,31 +92,39 @@ class AcceptedBuild(StrictModel):
     the commit and repository its source was verified from.
 
     ``verified_commit`` is the ``verified_source.commit`` the server served in the build's evaluation input, and
-    ``repository`` the git host's identity of the repository that verified source names; the server maps the CI
-    system's repository to the git host's.
-    ``build_commit`` is the commit the image's build metadata names, null when it names none. Accepting a build does
-    not require the two commits to agree, so a review of the verified commit speaks for the image only when they do.
-    ``vulnerability_scans`` is the build's scans of each platform image (``cited_scans``), and ``scanner_pin_digest``
-    the scanner pin they ran under, as the build's record names it; both null when the build names no scans.
+    ``repository`` the git host's identity of the repository that verified source names; the server maps the CI system's
+    repository to the git host's. ``build_commit`` is the commit the image's build metadata names, null when it names
+    none. Accepting a build does not require the two commits to agree, so a review of the verified commit speaks for the
+    image only when they do. ``vulnerability_scans`` is the scans the build's record cites, one entry for each platform
+    image, and ``scanner_pin_digest`` the scanner pin they ran under, as the build's record names it; both null when the
+    build names no scans.
     """
 
     run_id: Uuid
+    """The id of the run that built the image."""
     record_digest: Digest
+    """The digest of the build run's record."""
     platform_digests: Annotated[list[Digest], Field(max_length=MAX_PLATFORM_DIGESTS)]
-    # The platform the build's image index names for each of ``platform_digests``, in the same order; empty for an
-    # image pushed as a single manifest.
+    """The digests of the platform images of the build, sorted, each once; empty for an image pushed as a single
+    manifest."""
     platforms: Annotated[list[PlatformOfImage], Field(max_length=MAX_PLATFORM_DIGESTS)]
+    """The platform the build's image index names for each of ``platform_digests``, in the same order; empty for an
+    image pushed as a single manifest."""
     verified_commit: Commit
+    """The commit the server verified the build's source from."""
     build_commit: Commit | None
+    """The commit the image's build metadata names; null when it names none."""
     repository: GitRepository
-    # One entry per platform image, sorted by its digest: those ``platform_digests`` lists, or the image itself for an
-    # image pushed as a single manifest (``check_accepted_build``).
+    """The git host's identity of the repository that the verified source names."""
     vulnerability_scans: (
         Annotated[list[PlatformImageScans], Field(min_length=1, max_length=MAX_PLATFORM_DIGESTS)] | None
     )
-    # The digest of the scanner pin and every runs file the build's scans ran under (``scanners.scanner_pin_digest``):
-    # set exactly when ``vulnerability_scans`` is.
+    """The vulnerability scans the build's record cites, one entry for each platform image, sorted by its digest, or one
+    for the image itself when it was pushed as a single manifest; null when the build names no scans."""
     scanner_pin_digest: Digest | None
+    """The scanner pin digest the scans ran under: one digest of the pinned scanner releases, every change type's
+    reviewed runs and the publisher locations of the vulnerability databases; null exactly when ``vulnerability_scans``
+    is null."""
 
     @model_validator(mode="after")
     def _in_order(self) -> AcceptedBuild:
@@ -200,9 +232,11 @@ class VulnerabilityScanSettings(StrictModel):
     groups of scanners each platform image's scans must meet, and how many days old a database may be at the deploy. A
     reader compares them with the run statement's settings."""
 
-    # Sorted, each scanner in one group at most.
     scanner_requirements: Annotated[list[ScannerRequirement], Field(max_length=MAX_SCANNER_REQUIREMENTS)]
+    """The groups of scanners each platform image's scans must meet, one scanner of each group; sorted by their
+    members, each group once; a scanner may be in several groups."""
     vulnerability_database_age_limit_days: Annotated[int, Field(ge=1, le=MAX_VULNERABILITY_DATABASE_AGE_LIMIT_DAYS)]
+    """The most days old a vulnerability database may be at the deploy; at least 1 and at most 30."""
 
     @model_validator(mode="after")
     def _groups(self) -> VulnerabilityScanSettings:
@@ -214,23 +248,28 @@ class DeployedImageRef(StrictModel):
     """An image by its repository and digest."""
 
     repository: ImageRepository
+    """The repository the image is kept in."""
     digest: Digest
+    """The image's digest: the digest of its index, or of its manifest for an image pushed as a single manifest."""
 
 
 class ImageChange(StrictModel):
     """A deployment of an image, as an evaluation input carries it: its change digest, the image, and its build."""
 
     digest: Digest
+    """The change digest: the digest of the change type, the unit, the environment and the image deployed, which an
+    approval binds to."""
     image: DeployedImageRef
-    # Null when the server accepted no build of the image; the unknown marker when no server opened the run.
+    """The image being deployed, by repository and digest."""
     build: AcceptedBuild | NotSuppliedByTheServer | None
-    # The acceptance the server served for an image whose build Iltero did not record: null when it served none, which
-    # it never does beside an accepted build; the unknown marker exactly when ``build`` holds it.
+    """The build of the image the server accepted for the environment; null when it accepted none, and the unknown
+    marker in a local run."""
     accepted_external_image: AcceptedExternalImage | NotSuppliedByTheServer | None
-    # The digest of each platform's image, as the server read them: those of the accepted build, or of the accepted
-    # external image; null when it accepted neither, and the unknown marker exactly when ``build`` holds it. The check
-    # that the workload runs the deployed image reads them here, whichever the server accepted.
+    """The acceptance the server served for an image whose build Iltero did not record; null when it served none, as
+    always beside an accepted build, and the unknown marker exactly when ``build`` holds it."""
     platform_digests: Annotated[list[Digest], Field(max_length=MAX_PLATFORM_DIGESTS)] | NotSuppliedByTheServer | None
+    """The digest of each platform image of the accepted build or of the accepted external image, as the server read
+    them; null when the server accepted neither, and the unknown marker exactly when ``build`` holds it."""
 
     @model_validator(mode="after")
     def _platforms(self) -> ImageChange:
@@ -268,70 +307,17 @@ class ImageDeployment(StrictModel):
     pipeline reported it."""
 
     repository: ImageRepository
+    """The repository of the image the pipeline reports it deployed."""
     digest: Digest
+    """The digest of the image the pipeline reports it deployed."""
     reported_by: Literal["pipeline"]
+    """Always ``pipeline``: the deployed image is the pipeline's own word."""
 
 
 # The workload a reading read, and the state of its rollout, told apart by the platform that runs it; another
 # platform adds its own shapes.
 Workload = KubernetesWorkload
 Rollout = KubernetesRollout
-
-
-class FileRead(NamedTuple):
-    """One file a reading was taken from: the field that names it, what it is, and its name in the evidence
-    register."""
-
-    field: str
-    description: str
-    ref_id: str
-
-
-class TemplateContainer(StrictModel):
-    """One container of the workload's pod template: what it is to the pod, the image it names, with its repository
-    in its one spelling, and whether the reading compares what it runs."""
-
-    name: Identifier
-    role: TemplateRole
-    image_reference: ImageReference
-    compared: bool
-
-
-class ContainerRead(StrictModel):
-    """One container as the pods listed ran it: those pods share its name, role, image, digest, state and revision.
-
-    The image reference is the pod's own, which can differ from the template's. The digest is the image the
-    container runs, from its status; it is the unknown marker when the status names no registry digest.
-    """
-
-    name: Identifier
-    role: ContainerRole
-    image_reference: ImageReference
-    compared: bool
-    digest: Digest | NotReported
-    pod_state: PodState
-    # The pod's template revision: its pod-template-hash or controller-revision-hash label; null when it has none.
-    revision: Identifier | None
-    pods: Annotated[list[Identifier], Field(min_length=1, max_length=MAX_PODS)]
-
-    @model_validator(mode="after")
-    def _pods_in_order(self) -> ContainerRead:
-        if not sorted_unique(self.pods):
-            raise ValueError("pods names each pod once, sorted")
-        return self
-
-    def sort_key(self) -> tuple[str, str, str, bool, str, str, str]:
-        """The fields an entry is sorted by, in their order; an unknown digest and a null revision sort first."""
-        digest = self.digest if isinstance(self.digest, str) else ""
-        return (
-            self.name,
-            self.role,
-            self.image_reference,
-            self.compared,
-            digest,
-            self.pod_state,
-            self.revision or "",
-        )
 
 
 class _Pod:
@@ -348,23 +334,34 @@ class ImageDriftCheck(StrictModel):
     and what every container of every pod it owns ran, with the raw files the reading was taken from."""
 
     run_id: Uuid
+    """The id of the run the reading belongs to; it equals the record's run id."""
     change_digest: Digest
+    """The change digest of the deployment the reading was taken for; it equals the record's change digest, so the
+    reading cannot be presented for another deployment."""
     workload: Workload
+    """The workload that was read, such as a Kubernetes deployment."""
     rollout: Rollout
-    # Every container of the pod template, by name, whether or not it is compared.
+    """The state of the workload's rollout when it was read."""
     template_containers: Annotated[list[TemplateContainer], Field(min_length=1, max_length=MAX_CONTAINERS)]
+    """Every container of the workload's pod template, sorted by name, each once, whether or not it is compared with the
+    deployed image."""
     containers_read: Annotated[list[ContainerRead], Field(max_length=MAX_CONTAINERS_READ)]
-    # The live pods read; recomputed from containers_read.
+    """The containers the pods ran, grouped so that pods sharing every detail are one entry; sorted, each group once."""
     live_pods_read: Count
-    # The version the cluster gave the pod list read.
+    """How many live pods the reading found; it equals the number of live pods ``containers_read`` lists."""
     pods_resource_version: Identifier
-    # The files the reading was taken from, each by its name in the record's evidence register: the workload object
-    # read before and again after the pods were listed, the pod list, and the objects between the workload and its
-    # pods (a deployment's replica sets), null for a workload that owns its pods.
+    """The resource version the cluster gave the pod list that was read."""
     workload_before_pods_listing_evidence_ref: Identifier
+    """The name, in the record's evidence register, of the file holding the workload as read before the pods were
+    listed."""
     workload_after_pods_listing_evidence_ref: Identifier
+    """The name, in the record's evidence register, of the file holding the workload as read after the pods were
+    listed."""
     pods_evidence_ref: Identifier
+    """The name, in the record's evidence register, of the file holding the pod list that was read."""
     pod_owners_evidence_ref: Identifier | None
+    """The name, in the record's evidence register, of the file holding the replica sets between a deployment and its
+    pods; null for a stateful set or a daemon set, which owns its pods directly."""
 
     def files_read(self) -> list[FileRead]:
         """Each file the reading was taken from, in the order its fields are written."""

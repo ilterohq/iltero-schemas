@@ -40,6 +40,14 @@ from iltero_schemas.models.image.naming import (
     check_platforms,
 )
 
+__all__ = [
+    "AcceptedExternalImage",
+    "ExternalImageScanRun",
+    "ScanRunsOfTheImage",
+    "check_external_image_of",
+    "scan_run_ids_digest",
+]
+
 
 def scan_run_ids_digest(run_ids: Sequence[str]) -> str:
     """The digest of the canonical JSON list of ``run_ids``, sorted: what ``ScanRunsOfTheImage.run_ids_digest`` is of
@@ -57,8 +65,11 @@ class ScanRunsOfTheImage(StrictModel):
     """
 
     count: Count
-    # The digest of the sorted list of the ids, of fixed size.
+    """How many scan runs the organization opened of the accepted repository and digest by the time the deploy run
+    opened; 0 when it ran none."""
     run_ids_digest: Digest
+    """The digest of the canonical JSON list of the scan runs' ids, sorted, so a reader with the server's list of ids
+    can recompute it; the digest of the empty list when ``count`` is 0."""
 
     @model_validator(mode="after")
     def _ids_listed_exactly_when_counted(self) -> ScanRunsOfTheImage:
@@ -75,20 +86,31 @@ class ExternalImageScanRun(StrictModel):
     image its settings named, the CI repository and pipeline definitions that ran it, when it was scanned, and the
     scans it kept.
 
-    ``vulnerability_scans`` and ``scanner_pin_digest`` are as ``AcceptedBuild``'s: one entry for each platform image of
+    ``vulnerability_scans`` and ``scanner_pin_digest`` are as in an accepted build: one entry for each platform image of
     the acceptance, or for the image itself when it was pushed as a single manifest, and the scanner pin the scans ran
     under. ``scanned_at`` is the plan stage's ``token_issued_at``, as the scan run's statement signs it. A scan run of
     no environment names no allowed pipeline definition, so its verified source is never admitted by a protected tag.
     """
 
     run_id: Uuid
+    """The id of the scan run."""
     record_digest: Digest
+    """The digest of the scan run's plan-stage record."""
     repository: ImageRepository
+    """The repository of the image the scan run's settings named."""
     digest: Digest
+    """The digest of the image the scan run's settings named."""
     verified_source: VerifiedSource
+    """The CI repository and pipeline definitions that ran the scan, as the server verified them."""
     scanned_at: Timestamp
+    """When the image was scanned: when the scan run's plan stage was issued its token, as the scan run's statement
+    signs it."""
     vulnerability_scans: Annotated[list[PlatformImageScans], Field(min_length=1, max_length=MAX_PLATFORM_DIGESTS)]
+    """The scans the run kept, one entry for each platform image of the acceptance or for the image itself when it
+    was pushed as a single manifest."""
     scanner_pin_digest: Digest
+    """The scanner pin digest the scans ran under: one digest of the pinned scanner releases, every change type's
+    reviewed runs and the publisher locations of the vulnerability databases."""
 
     @model_validator(mode="after")
     def _of_a_run_of_no_environment(self) -> ExternalImageScanRun:
@@ -111,24 +133,39 @@ class AcceptedExternalImage(StrictModel):
     with that digest are the image's single manifest, not an index. ``platforms`` names the platform of each, as the
     image's index names it. ``scan_runs`` counts the scan runs of the digest and ``scan`` is the one the server named
     for the deploy: null when no scan run of it was accepted, which is always so when ``scan_runs.count`` is 0. ``id``
-    names the approval. ``approver_and_run_starter`` says whether the approver is the run's starter, as an exception's
-    does (``ServedException.approver_and_run_starter``); the requester is never judged.
+    names the approval. ``approver_and_run_starter`` says whether the approver is the run's starter, as the
+    ``approver_and_run_starter`` of a served exception does; the requester is never judged.
     """
 
-    # Names the approval, so an auditor can ask Iltero for it.
     id: Identifier
+    """The id of the approval, so an auditor can ask Iltero for it."""
     repository: ImageRepository
+    """The repository of the accepted image."""
     digest: Digest
+    """The digest of the accepted image, which is the digest of its index or of its single manifest."""
     platform_digests: Annotated[list[Digest], Field(max_length=MAX_PLATFORM_DIGESTS)]
+    """The digests of the platform images the image index lists, as the server read them from the uploaded index;
+    sorted, each once, and empty when the accepted bytes are a single manifest."""
     platforms: Annotated[list[PlatformOfImage], Field(max_length=MAX_PLATFORM_DIGESTS)]
+    """The platform the image index names for each of ``platform_digests``, in the same order."""
     reason: Text
+    """The reason given for accepting the image."""
     requested_by: IlteroUser
+    """The Iltero user who asked for the acceptance."""
     approved_by: IlteroUser
+    """The Iltero user who approved the acceptance, always a different user from the one who asked."""
     approved_at: Timestamp
+    """When the acceptance was approved, which is when it starts to hold."""
     expires_at: Timestamp
+    """When the acceptance stops holding: after its approval, and at most 365 days after it."""
     approver_and_run_starter: SameAsRunStarter
+    """Whether the approver is the user who started the run, as the server found: ``same_user``, ``different_users`` or
+    ``could_not_tell``."""
     scan_runs: ScanRunsOfTheImage
+    """How many scan runs of this image the organization opened, with a digest of their ids."""
     scan: ExternalImageScanRun | None
+    """The scan run of the accepted image the server named for the deploy; null when no scan run of it was accepted, as
+    always when the organization ran none."""
 
     @model_validator(mode="after")
     def _follows_the_rules_of_an_acceptance(self) -> AcceptedExternalImage:

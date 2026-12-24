@@ -30,6 +30,17 @@ from iltero_schemas.models.common.vocabulary import SCHEME_UNIT
 from iltero_schemas.models.iac.tool_names import ADDRESS_SCHEMES
 from iltero_schemas.models.providers.aws import SCHEME_AWS_ARN
 
+__all__ = [
+    "ADDRESS_IDENTITY_SCHEMES",
+    "CLOUD_IDENTITY_SCHEMES",
+    "CLOUD_STAGES",
+    "check_identities_order",
+    "check_subject",
+    "local_identity",
+    "subject_key",
+    "unit_of",
+]
+
 # The schemes a resource's address is written in: every IaC tool's.
 ADDRESS_IDENTITY_SCHEMES = frozenset(ADDRESS_SCHEMES.values())
 # The schemes a resource's cloud identity is written in: each cloud provider's primary identifier. A new provider adds
@@ -62,6 +73,13 @@ def subject_key(kind: str, identities: Sequence[Identity]) -> str:
     return digest_of(
         {"kind": kind, "identity": {"scheme": identity.scheme, "value": identity.value, "scope": identity.scope}}
     )
+
+
+def check_identities_order(identities: Sequence[Identity]) -> None:
+    """Raise ``ValueError`` unless a subject lists the identity its project gave before the identity of the cloud."""
+    in_the_cloud = [identity.scheme in CLOUD_IDENTITY_SCHEMES for identity in identities]
+    if in_the_cloud != sorted(in_the_cloud):
+        raise ValueError("a subject lists its local identity before its cloud identity")
 
 
 def unit_of(identity: Identity) -> str:

@@ -116,7 +116,9 @@ def test_a_kept_report_reads_back_as_a_stage_sends_it(case: dict[str, Any]) -> N
 @pytest.mark.parametrize("case", [case for case in KEPT if case["document"] == "package_counts"], ids=_name)
 def test_a_kept_counts_document_reads_back_as_a_stage_sends_it(case: dict[str, Any]) -> None:
     data = _read(case["kept"])
-    counts = read_package_counts(data, size_bytes=len(data), named_digest=digest(data))
+    counts = read_package_counts(
+        data, size_bytes=len(data), named_digest=digest(data), policy=BUILT_IN_REDACTION_POLICY
+    )
     assert counts.model_dump(mode="json", by_alias=True) == json.loads(data)
 
 

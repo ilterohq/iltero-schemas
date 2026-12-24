@@ -929,6 +929,19 @@
     "message": "a record's integrity failed as refused_by_server exactly when its trust level reason is refused_by_server"
   },
   {
+    "name": "scanner_reports_failed_with_a_refusal_beside_another_trust_level_reason",
+    "vector": "iac/verification_report.json",
+    "set": {
+      "/properties/scanner_reports": {
+        "state": "failed",
+        "reason": "kept_file_differs_from_the_record",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "a record's scanner reports failed with a refusal only when its trust level reason is refused_by_server"
+  },
+  {
     "name": "policy_enforced_report_showing_no_settings",
     "vector": "iac/verification_report_tracked_run_with_its_run_statement.json",
     "set": {
@@ -938,19 +951,28 @@
     "message": "a report shows a run statement's settings exactly when its trust level is policy_enforced"
   },
   {
+    "name": "counting_of_scanner_results_named_beside_a_run_statement_that_does_not_verify",
+    "vector": "iac/verification_report_run_statement_signed_with_a_revoked_key.json",
+    "set": {
+      "/run_statement/scanner_results_counted": "counted"
+    },
+    "remove": [],
+    "message": "a run statement's findings say how the server counted scanner results only when it verified"
+  },
+  {
     "name": "settings_shown_beside_a_run_statement_that_does_not_verify",
     "vector": "iac/verification_report_run_statement_signed_with_a_revoked_key.json",
     "set": {
       "/run_statement/settings": {
-        "bundle_content_digest": "sha256:be01fecae4e28be2cec57807cf467b1726ff8307e293e5c137a6a4a251231768",
-        "bundle_tarball_digest": "sha256:361773812b80dc350ccee14b7c223e0aa94e6817feb63c084ce75fad54fea9af",
+        "bundle_content_digest": "sha256:22b631dcc4388c387f6ea7f64899b1539a6c9bc3f6a92e809b88c592b966483f",
+        "bundle_tarball_digest": "sha256:07710e77e3a9eb3b0654482044ce976c4a71db99009bc12f45187080d01a9753",
         "scanner_check_mapping_descriptor_digest": null,
         "scanner_pin_digest": null,
         "required_assertion_digests": {
-          "plan": "sha256:6e23b25036ed08f2cd8eb58f2a70698142908440c7798147c1a35a74f2306486",
-          "post_deploy": "sha256:1740b93f01484e6b84da91e4aaea1e0e565ea31ecfef444d1a7880822fc4f274",
+          "plan": "sha256:7e560751650e5787149466f6dbaba62a453325abbc0b7bc853c3093707864e4e",
+          "post_deploy": "sha256:1aa210081e0cf458a37744e71eace3c697b01d1c79de8298d34d5af6d95653e3",
           "post_verify": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-          "pre_deploy": "sha256:a897806df752f56772e528ff0e585196c4d49b2a2c1e86d2b63e3dde74ff170a"
+          "pre_deploy": "sha256:23b35e0398b285925c32c75701913cbccd5d80d4c8dcf195a629fcb44bf69a10"
         },
         "excluded_assertions": [],
         "expected_stages": [
@@ -964,11 +986,11 @@
         "vulnerability_database_age_limit": null,
         "enforcement_mode": "enforcing",
         "checks_enforced_in_advisory_mode": [
-          "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_STAGE_RECORD_ACCEPTED",
-          "ILT.IAC.CHANGE.CONTENT.EVALUATED_PLAN_IS_PINNED_PLAN",
-          "ILT.IAC.CHANGE.CONTENT.RECEIVED_PLAN_FILE_MATCHES_EVALUATED_PLAN_FILE",
-          "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES_EVALUATED_PLAN",
-          "ILT.IAC.CHANGE.CONTENT.REPLAN_HAS_SAME_ACTIONS_AS_EVALUATED_PLAN",
+          "ILT.IAC.CHANGE.APPROVAL.APPROVED_AFTER_PLAN_CHECK",
+          "ILT.IAC.CHANGE.CONTENT.CHECKED_PLAN_IS_RUN_PLAN",
+          "ILT.IAC.CHANGE.CONTENT.PLAN_FILE_MATCHES",
+          "ILT.IAC.CHANGE.CONTENT.RENDERED_PLAN_MATCHES",
+          "ILT.IAC.CHANGE.CONTENT.REPLAN_MATCHES",
           "ILT.IAC.CHANGE.TIMING.PLAN_AGE_WITHIN_LIMIT"
         ],
         "allowed_pipeline_definitions": [
@@ -980,9 +1002,17 @@
           }
         ],
         "exceptions_approved_by_the_run_starter": "recorded",
+        "change_author_approvals": "not_counted",
+        "when_kept_file_storage_is_not_attested": {
+          "value": "run_refused",
+          "source": "environment_policy",
+          "policy_version": "policy-v3"
+        },
         "scanned_image": null,
         "expected_cloud_accounts": [],
         "applied_identities": [],
+        "current_units_record_digest": null,
+        "units_no_longer_current": [],
         "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
         "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
       }
@@ -998,5 +1028,63 @@
     },
     "remove": [],
     "message": "a closed run names a reason for closing and an abandoned run a reason for abandoning"
+  },
+  {
+    "name": "a_property_decided_beside_a_file_that_is_not_given",
+    "vector": "iac/verification_report_local_run_runtime_check_without_its_evaluation_files.json",
+    "set": {
+      "/properties/source_identity": {
+        "state": "not_performed",
+        "reason": "local_assertions",
+        "detail": null
+      }
+    },
+    "remove": [],
+    "message": "when a file the record lists is not given, every property is could_not_decide with the reason runtime_files_not_given"
+  },
+  {
+    "name": "runtime_files_not_given_reason_beside_an_integrity_that_holds",
+    "vector": "iac/verification_report.json",
+    "set": {
+      "/trust_level/reason": "runtime_files_not_given"
+    },
+    "remove": [],
+    "message": "a record whose trust level reason is runtime_files_not_given has its integrity not decided for want of its files"
+  },
+  {
+    "name": "runtime_files_not_given_beside_a_run_statement_listing_the_record_as_refused",
+    "vector": "iac/verification_report_tracked_run_runtime_check_without_its_evaluation_files_with_its_run_statement.json",
+    "set": {
+      "/run_statement/listed_as": "refused"
+    },
+    "remove": [],
+    "message": "a record whose trust level reason is runtime_files_not_given was given no run statement, or one that verified, lists the record as accepted and has no problem"
+  },
+  {
+    "name": "runtime_files_not_given_integrity_beside_a_trust_level_reason_of_a_local_run",
+    "vector": "iac/verification_report_local_run_runtime_check_without_its_evaluation_files.json",
+    "set": {
+      "/trust_level/reason": "run_opened_locally"
+    },
+    "remove": [],
+    "message": "a record's integrity could not be decided for want of its files only when its trust level reason is runtime_files_not_given, records_of_the_unit_disagree, other_record_wrong_file, or the run statement's own: refused_by_server, not_checked_by_the_server or run_statement_does_not_hold"
+  },
+  {
+    "name": "records_of_the_unit_disagree_reason_beside_records_that_agree",
+    "vector": "iac/verification_report_local_run_runtime_check.json",
+    "set": {
+      "/trust_level/reason": "records_of_the_unit_disagree"
+    },
+    "remove": [],
+    "message": "a record whose trust level reason is records_of_the_unit_disagree has records of its unit that disagree"
+  },
+  {
+    "name": "records_of_a_unit_that_disagree_beside_a_trust_level_reason_of_a_local_run",
+    "vector": "iac/verification_report_local_run_runtime_check_without_its_evaluation_files_with_a_record_that_differs.json",
+    "set": {
+      "/trust_level/reason": "run_opened_locally"
+    },
+    "remove": [],
+    "message": "records of a unit that disagree give a trust level whose reason says so"
   }
 ]

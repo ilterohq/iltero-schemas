@@ -18,7 +18,7 @@ from iltero_schemas.redaction.common.apply import RedactionError
 from iltero_schemas.redaction.iac.sent_documents import (
     MARKS_NOT_READ,
     NESTS_TOO_DEEP,
-    document_marks_and_anchors,
+    document_reading,
     kept_document_redaction_problems,
     sent_document_problems,
 )
@@ -43,10 +43,12 @@ def test_a_document_the_stage_does_not_send_or_whose_bytes_are_not_its_entry_is_
     other = next(
         ref for ref in CAR_OF_NAME.evidence_refs if ref not in [e for _n, e in sent_documents(CAR_OF_NAME, Stage.PLAN)]
     )
-    with pytest.raises(SentDocumentError, match="not one the stage sends with its record"):
+    with pytest.raises(SentDocumentError, match="not one the stage sends with its record") as not_sent:
         sent_document_problems(CAR_OF_NAME, Stage.PLAN, other, KEPT[entry.path])
-    with pytest.raises(SentDocumentError, match="not the file its register entry names"):
+    assert not_sent.value.reason == "not_a_file_the_stage_sends"
+    with pytest.raises(SentDocumentError, match="not the file its register entry names") as not_named:
         sent_document_problems(CAR_OF_NAME, Stage.PLAN, entry, KEPT[entry.path] + b" ")
+    assert not_named.value.reason == "not_the_named_file"
 
 
 def _with_report(document: Any) -> tuple[CAR, Any]:
@@ -90,11 +92,14 @@ def test_a_kept_document_holding_a_credential_is_listed_by_its_register_entry() 
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
+        resolution_files={},
     )
     assert kept_document_redaction_problems(CAR_OF_NAME, files) == []
     plan = next(entry for name, entry in sent_documents(CAR_OF_NAME, Stage.PLAN) if name == "redacted_plan")
@@ -106,9 +111,9 @@ def test_a_kept_document_holding_a_credential_is_listed_by_its_register_entry() 
 
 
 def test_a_report_s_configured_paths_are_read_from_its_root_or_each_item_of_a_list() -> None:
-    assert document_marks_and_anchors("scanner_report", "terraform", {"a": 1}) == ([], [()])
-    assert document_marks_and_anchors("scanner_report", "terraform", [{}, {}]) == ([], [(0,), (1,)])
-    assert document_marks_and_anchors("scanner_observations", "terraform", {"a": 1}) == ([], [])
+    assert document_reading("scanner_report", "terraform", {"a": 1}) == ([], [()], [])
+    assert document_reading("scanner_report", "terraform", [{}, {}]) == ([], [(0,), (1,)], [])
+    assert document_reading("scanner_observations", "terraform", {"a": 1}) == ([], [], [])
 
 
 def test_a_sent_plan_holding_a_value_its_own_flags_mark_sensitive_is_a_problem() -> None:
@@ -140,11 +145,14 @@ def test_a_kept_document_nested_deeper_than_a_check_reads_is_listed_not_raised()
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
+        resolution_files={},
     )
     plan = next(entry for name, entry in sent_documents(CAR_OF_NAME, Stage.PLAN) if name == "redacted_plan")
     deep: Any = "x"
@@ -168,11 +176,14 @@ def test_a_kept_plan_whose_flags_its_tools_reader_refuses_is_listed_not_raised()
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
+        resolution_files={},
     )
     plan = next(entry for name, entry in sent_documents(CAR_OF_NAME, Stage.PLAN) if name == "redacted_plan")
     bare = {"planned_values": {"root_module": {"resources": [{"address": "terraform_data.bare", "values": {}}]}}}
@@ -181,7 +192,7 @@ def test_a_kept_plan_whose_flags_its_tools_reader_refuses_is_listed_not_raised()
         (f"evidence_refs.{position}", MARKS_NOT_READ)
     ]
     with pytest.raises(RedactionError, match="every resource names its sensitive values"):
-        document_marks_and_anchors("redacted_plan", "terraform", bare)
+        document_reading("redacted_plan", "terraform", bare)
 
 
 def test_a_kept_plan_whose_sensitive_values_nest_past_the_readers_limit_is_listed_not_raised() -> None:
@@ -196,11 +207,14 @@ def test_a_kept_plan_whose_sensitive_values_nest_past_the_readers_limit_is_liste
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files={},
+        resolution_files={},
     )
     plan = next(entry for name, entry in sent_documents(CAR_OF_NAME, Stage.PLAN) if name == "redacted_plan")
     flags: Any = True

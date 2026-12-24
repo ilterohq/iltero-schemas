@@ -39,6 +39,11 @@ SPLIT_LAYERS = {
         "json_pointer.py",
         "kept_bundle_cases.py",
         "records.py",
+        "refusal_folders.py",
+        "refusal_messages.py",
+        "refusal_resolver.py",
+        "refusal_vector_texts.py",
+        "register_order.py",
         "run_lists.py",
         "server_runs.py",
         "statements.py",
@@ -175,8 +180,9 @@ def test_no_module_of_the_package_reaches_the_network_or_starts_a_program(path: 
 
 # The longest path, from the package folder, of a file the package ships. Windows refuses a path longer than 260
 # characters unless long paths are turned on, and an installed package sits below Python's site-packages folder in the
-# user's profile, often 60 to 90 characters deep: 160 leaves 100 for it.
-MAX_SHIPPED_PATH = 160
+# user's profile, often 60 to 90 characters deep: 176 leaves 84 for it. The longest file is a record of the sample audit
+# package, in the folder of its run, named by its digest.
+MAX_SHIPPED_PATH = 176
 # The repository's own folders, whose files a checkout writes below its folder, and the longest path of one of their
 # files from the repository folder: the package's limit and ``src/``, leaving about 35 characters for a CI checkout
 # folder such as ``D:/a/<repository>/<repository>/``.

@@ -145,8 +145,8 @@
             "requester_and_run_starter": "different_users",
             "scope": {
               "assertion": {
-                "digest": "sha256:1bb262d3ce341dcd97ada11773abb9d9317712f3bfc8314e3d5f416ff1563888",
-                "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH",
+                "digest": "sha256:8829be93fd2c2492d50555d880687a11d6d496554949f7587359a2f63aa49905",
+                "id": "ILT.IMAGE.CHANGE.VULNERABILITIES.NO_CRITICAL_OR_HIGH_AT_DEPLOY",
                 "version": "1.0.0"
               },
               "environment": "production",
@@ -175,7 +175,7 @@
               "assertion": {
                 "id": "ILT.IAC.RESOURCE.AWS.RDS.NOT_PUBLIC",
                 "version": "1.0.0",
-                "digest": "sha256:363672bedffd12abcb8ca4dde27fc253ea5d6180994c4a781a7ab382d2e5000e"
+                "digest": "sha256:0b56c6e51a80bb3e0bf7456743ed99ea69cfe5089cb68bedf1d384551bd78ee2"
               },
               "environment": "production",
               "resources": [

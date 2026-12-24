@@ -1,0 +1,29 @@
+{
+  "apiVersion": "iltero.com/v1",
+  "identities_digest": "sha256:f506b1b93d9d4a46361e4e6fa1d90b51bc214619c9d87782948d62fe2419bddd",
+  "kind": "RuntimeResolutions",
+  "number": 1,
+  "reading_digest": "sha256:9c7b2b7613e0a3d35de92df5540317c360c16f8c53d4b2515bc42d7a2e6ecee4",
+  "resolutions": [
+    {
+      "address": "aws_db_instance.fails",
+      "identity": {
+        "provider": "aws",
+        "scheme": "aws_arn",
+        "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-fails"
+      },
+      "tool": "terraform"
+    },
+    {
+      "address": "aws_db_instance.passes",
+      "identity": {
+        "provider": "aws",
+        "scheme": "aws_arn",
+        "value": "arn:aws:rds:us-east-1:111122223333:db:runtime-check-vector-passes"
+      },
+      "tool": "terraform"
+    }
+  ],
+  "run": "bc55b5d0-8c51-58c2-95c5-696009fd7d35",
+  "unit": "database"
+}

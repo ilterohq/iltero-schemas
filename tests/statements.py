@@ -14,9 +14,11 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
 
 from iltero_schemas.canonical import digest, digest_of
+from iltero_schemas.models.common.accepted_record import ScannerResultsCounted
 from iltero_schemas.models.common.car import CAR
 from iltero_schemas.models.common.kept_files import KeptFiles
-from iltero_schemas.models.common.run_statement import RunClosePredicate, RunStatement, StatementSubject
+from iltero_schemas.models.common.run_statement import RunClosePredicate, RunStatement
+from iltero_schemas.models.common.run_statement_subjects import StatementSubject
 from iltero_schemas.signing.signature import SIGNATURE_BYTES, normalized_signature
 from iltero_schemas.statement import (
     RecordComparison,
@@ -165,6 +167,11 @@ def sets_in_predicate(path: list[str | int], value: Any) -> Edit:
     return edit
 
 
-def accepted_record(digest: str, *, counts: bool) -> dict[str, Any]:
-    """The entry of an accepted record that is no record of the vectors, which holds nothing to decide again."""
-    return stand_in_record(digest, counts=counts, decided_again="no_result_to_decide_again")
+def accepted_record(
+    digest: str, *, counts: bool, scanner_results: ScannerResultsCounted = "no_scanner_results"
+) -> dict[str, Any]:
+    """The entry of an accepted record that is no record of the vectors, which holds nothing to decide again and, unless
+    ``scanner_results`` says otherwise, no scanner result."""
+    return stand_in_record(
+        digest, counts=counts, decided_again="no_result_to_decide_again", scanner_results=scanner_results
+    )

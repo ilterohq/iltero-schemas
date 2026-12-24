@@ -7,9 +7,10 @@ that names resources only when they fail (``scanner_verdicts.REPORTS_ONLY_FAILUR
 whose every member mapped to that assertion is such a tool can never be met there. A group none of whose members is
 mapped to any assertion places no requirement at all, which is never what a policy means.
 
-The two problems weigh differently. A group mapped to nothing (``MAPS_NOTHING``) is a reason to refuse the policy or
-the settings. A group that can never be met for some assertion is a warning for whoever sets the policy to confirm:
-the run still goes ahead, and the record shows that check as not evaluated unless another scanner decides it.
+Both problems are reasons to refuse a policy or settings that use the mapping: a group mapped to nothing
+(``MAPS_NOTHING``), and a group that can never be met for some assertion, which is refused for that assertion. A record
+is never refused for either: a record of a group that could not be met shows that check as not evaluated unless another
+scanner decides it.
 """
 
 from __future__ import annotations
@@ -20,6 +21,8 @@ from iltero_schemas.models.common.assertion import TechnicalAssertion
 from iltero_schemas.models.common.scanners import ScannerRequirement
 from iltero_schemas.models.iac.scanner_check_mapping import ScannerCheckMapping
 from iltero_schemas.models.iac.scanner_verdicts import REPORTS_ONLY_FAILURES
+
+__all__ = ["MAPS_NOTHING", "scanner_requirement_problems"]
 
 MAPS_NOTHING = "names no scanner whose checks are mapped to any assertion of the run, so it requires nothing"
 

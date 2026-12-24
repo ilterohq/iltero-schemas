@@ -16,6 +16,8 @@ from iltero_schemas.models.common.event import AssuranceEvent
 from iltero_schemas.models.common.verification import PropertyResult
 from iltero_schemas.opa.pin import OPA_RELEASE_PIN
 
+__all__ = ["evaluator_binary_result", "pinned_evaluator_problems"]
+
 
 def pinned_evaluator_problems(events: Sequence[AssuranceEvent]) -> list[tuple[str, str]]:
     """Each OPA evaluator among ``events`` that is not the pinned release's binary for the platform it names, as

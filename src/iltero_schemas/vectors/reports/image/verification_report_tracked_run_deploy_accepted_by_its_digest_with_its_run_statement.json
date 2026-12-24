@@ -10,7 +10,7 @@
   },
   "record": {
     "uuid": "33a12410-4244-5439-9b2c-56dd6516b8a7",
-    "digest": "sha256:39e93288f4d5be93ef22f31132d337cab5bcc63fd19e4d7e695fb24a841c6149"
+    "digest": "sha256:5c12b3031067e1b33aa92fd71e185010279b5559cf940f967dea29bc2999a894"
   },
   "trust_level": {
     "level": "policy_enforced",
@@ -23,8 +23,9 @@
     "trust_data_digest": "sha256:a143edee17ee0fc28323af1fbc63142b41779132f5b57f5682612526ac3d6597"
   },
   "run_statement": {
-    "digest": "sha256:51088d86eea27a89824935da269cc110cd126b0c60bf07c305f4068386f93420",
+    "digest": "sha256:f2d1045010c44ba22472a724adb15129dd84747769bab6c49ab21a1cd263c98e",
     "listed_as": "subject",
+    "scanner_results_counted": "not_counted_for_this_activity",
     "run": {
       "ending": "closed",
       "ending_reason": "completed",
@@ -34,19 +35,31 @@
       "unanswered_results": 0,
       "stages_never_accepted": 0,
       "documents_never_accepted": 0,
+      "records_not_checked": 0,
       "upload_budget_exceeded": null,
-      "exceptions_approved_by_the_run_starter": "recorded"
+      "exceptions_approved_by_the_run_starter": "recorded",
+      "kept_file_storage": {
+        "state": "attested",
+        "problem": null,
+        "latest_check_id": "storage-attestation-7",
+        "latest_check_at": "2026-01-02T03:04:05.000Z"
+      },
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      }
     },
     "replaces": null,
     "settings": {
-      "bundle_content_digest": "sha256:581a8999d123d304496e8a326af2c48f9f6646058acb0b7146064bd4b4adc4e1",
-      "bundle_tarball_digest": "sha256:430c718336df58cd7c24bc0764c7a4731d3f844ff509c3e3bf711fb3df21db0a",
+      "bundle_content_digest": "sha256:7e813854eb7b48ba5b08fa739281d1fc4eec4497d0b266c6aa453111539dfe44",
+      "bundle_tarball_digest": "sha256:6e0b4dd051efb1274f7a6a1204efa5dfe6675d46c572bd26b857547fef375942",
       "scanner_check_mapping_descriptor_digest": null,
       "scanner_pin_digest": null,
       "required_assertion_digests": {
-        "post_deploy": "sha256:d893f15326d79f191cf4720cfc83515edddf47e1840f78b92ac4fea6ef02df90",
-        "post_verify": "sha256:193f353b97774e8ebed46b63a9295b1ef2c7a63c9aa28c37facdf0a61eb6ace2",
-        "pre_deploy": "sha256:964dc96457b696eceef196976ce303eabd2d9d0d753a164f18af8bf0aba9ab01"
+        "post_deploy": "sha256:9e55634f016eff8faf71a766c0349a5ddb9dc6e1a52fc822fb88c39d427cda21",
+        "post_verify": "sha256:c836498a79c0ad9f334a161c73a9eb91b9c16947b83fcc39a5835dd2ceb95181",
+        "pre_deploy": "sha256:945d23c9d26e10f4d13b921888edbb1ae43fc9d14504daad5729dbf929db0f97"
       },
       "excluded_assertions": [],
       "expected_stages": [
@@ -72,9 +85,17 @@
         }
       ],
       "exceptions_approved_by_the_run_starter": "recorded",
+      "change_author_approvals": "not_counted",
+      "when_kept_file_storage_is_not_attested": {
+        "value": "run_refused",
+        "source": "environment_policy",
+        "policy_version": "policy-v3"
+      },
       "scanned_image": null,
       "expected_cloud_accounts": [],
       "applied_identities": [],
+      "current_units_record_digest": null,
+      "units_no_longer_current": [],
       "policy_digest": "sha256:7462fa03439f7a23d47d48b88ee5788a6bdf4b61dff7e66edd11fc2f9ac31390",
       "machine_users_digest": "sha256:f5806636de289fe16f486201a5a622b61471536d47a76fdf9c644c6ce1d36df0"
     },
@@ -101,7 +122,7 @@
     "source_identity": {
       "state": "verified",
       "reason": "run_statement",
-      "detail": "the record names no repository, so only its commit is verified; the pipeline definitions the CI system's identity token named for each job: acme/app/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000); example/payments/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
+      "detail": "the pipeline definition the CI system's identity token named for each job: acme/app/.github/workflows/deploy.yml at refs/heads/main (commit c84e7a1000000000000000000000000000000000)"
     },
     "approval_identity": {
       "state": "verified",
@@ -166,7 +187,7 @@
     "policy_results": {
       "state": "verified",
       "reason": "decided_again_by_the_server",
-      "detail": "the server decided again 9 of 9 evaluations from the inputs the record kept and got the same results; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports); which assertions and subjects were evaluated is the pipeline's word"
+      "detail": "the server decided again 9 of 9 evaluations from inputs it worked out from the record and from what it served and got the same results; the pipeline's word: evaluation timestamp, source ref, source pull request, subject, reference time of post-deploy and post-verify, change image, deployment, drift check, vulnerability findings, and which assertions were evaluated; not decided again: 0 the policy engine did not run over an input (no subject in scope, or no evaluator ran: the pipeline's word) and 0 from a scanner, including scanners not run (see scanner_reports)"
     },
     "plan_age": {
       "state": "not_assessed",
@@ -198,5 +219,6 @@
       "reason": "not_in_activity",
       "detail": null
     }
-  }
+  },
+  "unit_records": null
 }

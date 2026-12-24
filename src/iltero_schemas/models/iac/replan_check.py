@@ -21,20 +21,32 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 
 from iltero_schemas.models.common.base import StrictModel
-from iltero_schemas.models.common.fields import (
-    MAX_RESOURCES,
-    Count,
-    Digest,
-    Identifier,
-    Timestamp,
-    Uuid,
-    parse_timestamp,
-)
+from iltero_schemas.models.common.fields import Count, Digest, Identifier, Timestamp, Uuid, parse_timestamp
 from iltero_schemas.models.common.redaction import MaybeRedactedAddress
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.common.unknown_markers import NotSuppliedByTheServer
 from iltero_schemas.models.iac.apply_job_details import ONE_JOB_FLOW, ApplyJobDetails
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import DEPOSED_KEY_PATTERNS
+
+__all__ = [
+    "COUNT_NOT_LISTED",
+    "DEPOSED_KEY_SHAPE",
+    "INPUT_REPLAN_OF_ANOTHER_RUN",
+    "LATER_JOB_NAMES_ITS_REPLAN",
+    "NOT_SORTED",
+    "ONE_JOB_NAMES_NO_REPLAN",
+    "Replan",
+    "ReplanCheck",
+    "ReplanDifference",
+    "ReplanDifferenceKind",
+    "ReplanNotCompared",
+    "TOTALS",
+    "check_input_replan",
+    "check_replan_presence",
+    "difference_sort_key",
+    "read_no_later_than",
+]
 
 # How a resource object differs between the evaluated plan and the re-plan.
 ReplanDifferenceKind = Literal["added", "removed", "actions_changed"]
@@ -60,8 +72,13 @@ class ReplanDifference(StrictModel):
     its deposed key (null for a current object), and how it differs."""
 
     address: MaybeRedactedAddress
+    """The address of the resource object that differs, or the redaction marker that stands for it."""
     deposed_key: Identifier | None
+    """The key of a deposed object, which is an old object the tool keeps while it replaces it; null for a current
+    object."""
     difference: ReplanDifferenceKind
+    """How the object differs: ``added``, the re-plan acts on it and the evaluated plan does not; ``removed``, the
+    reverse; ``actions_changed``, both act on it, but not alike."""
 
 
 def difference_sort_key(difference: ReplanDifference) -> tuple[int, str, str]:
@@ -78,17 +95,24 @@ class ReplanCheck(StrictModel):
     plan acts on, and the resources they act on differently."""
 
     run_id: Uuid
+    """The id of the run the check was made for."""
     change_digest: Digest
+    """The digest of the change the check was made for."""
     tool: IacTool
-    # The tool's version the re-plan names.
+    """The infrastructure as code (IaC) tool that made the re-plan."""
     tool_version: Identifier
-    # The time the tool wrote into the re-plan, by the apply job's clock.
+    """The version of the tool, as the re-plan names it."""
     replanned_at: Timestamp
+    """The time the tool wrote into the re-plan, by the apply job's clock."""
     evaluated_plan_resources: Annotated[int, Field(ge=0, le=MAX_RESOURCES)]
+    """The number of resources the evaluated plan acts on."""
     replan_resources: Annotated[int, Field(ge=0, le=MAX_RESOURCES)]
+    """The number of resources the re-plan acts on."""
     differences: Annotated[list[ReplanDifference], Field(max_length=MAX_RESOURCES)]
-    # The number of differences, which an assertion can compare.
+    """The resource objects the two plans act on differently: plain addresses first, sorted by address and deposed
+    key, each once; then redacted ones, sorted by the kind of difference and deposed key."""
     differences_count: Count
+    """The number of entries in ``differences``, which an assertion can compare."""
 
     @model_validator(mode="after")
     def _consistent(self) -> ReplanCheck:
@@ -120,6 +144,8 @@ class ReplanNotCompared(StrictModel):
     """A later apply job that compared no re-plan: the re-plan or the rendered plan was not given."""
 
     outcome: Literal["not_compared"]
+    """Always ``not_compared``: the later apply job compared no re-plan, because the re-plan or the rendered plan was
+    not given."""
 
 
 # What a pre-deploy stage of a run the server opened says of the re-plan.

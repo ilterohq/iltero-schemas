@@ -1,0 +1,160 @@
+{
+  "$defs": {
+    "BundleAssertion": {
+      "additionalProperties": false,
+      "description": "One assertion in the bundle: its document digest, the digests of its source and module, and the source.",
+      "properties": {
+        "compiled_digest": {
+          "description": "The digest of the policy module, in Rego, the language of Open Policy Agent (OPA), that the compiler built from the assertion.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Compiled Digest",
+          "type": "string"
+        },
+        "digest": {
+          "description": "The digest of the assertion's document as it was read, over everything the document says, its title included.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "id": {
+          "description": "The id of the assertion.",
+          "maxLength": 72,
+          "pattern": "^[A-Z][A-Z0-9_]*(\\.[A-Z][A-Z0-9_]*)+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "description": "The assertion's YAML exactly as it was published, so a tool can compile it again and compare the module.",
+          "maxLength": 262144,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "source_digest": {
+          "description": "The digest of the assertion's logic: the canonical JSON of its parsed conditions, which stays the same however the YAML is laid out.",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Source Digest",
+          "type": "string"
+        },
+        "version": {
+          "description": "The version of the assertion.",
+          "maxLength": 18,
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "digest",
+        "source_digest",
+        "compiled_digest",
+        "source"
+      ],
+      "title": "BundleAssertion",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The shape of the AssertionBundleDescriptor document.\n\nThe bundle as served: identity, signing key, versions, the assertions it holds, and the tarball.\n\nA document that passes this schema can still be refused: the contract's models and conformance vectors also check rules a JSON Schema cannot hold, such as rules across fields and strict JSON reading.",
+  "properties": {
+    "algorithm": {
+      "const": "ES256",
+      "description": "Always `ES256`, the signature algorithm: the Elliptic Curve Digital Signature Algorithm (ECDSA) over the P-256 curve with SHA-256.",
+      "title": "Algorithm",
+      "type": "string"
+    },
+    "apiVersion": {
+      "const": "iltero.com/v1",
+      "description": "Always `iltero.com/v1`, the version of the document format.",
+      "title": "Apiversion",
+      "type": "string"
+    },
+    "assertion_set_digest": {
+      "description": "The digest of the id, version and document digest of every assertion the bundle holds; it must match the listed assertions.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Assertion Set Digest",
+      "type": "string"
+    },
+    "assertions": {
+      "description": "The assertions the bundle holds, sorted by id with no id twice; at least one, at most 1,024.",
+      "items": {
+        "$ref": "#/$defs/BundleAssertion"
+      },
+      "maxItems": 1024,
+      "minItems": 1,
+      "title": "Assertions",
+      "type": "array"
+    },
+    "capabilities_digest": {
+      "description": "The digest of the Open Policy Agent (OPA) capabilities the modules were built under: the list of built-in functions a module may call.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Capabilities Digest",
+      "type": "string"
+    },
+    "compiler_version": {
+      "description": "The version of the compiler that built the bundle's modules.",
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Compiler Version",
+      "type": "string"
+    },
+    "content_digest": {
+      "description": "The digest of the bundle's content: the description of the bundle its manifest holds, the same for every signing of the same content.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Content Digest",
+      "type": "string"
+    },
+    "key_id": {
+      "description": "The id of the key that signed the bundle.",
+      "maxLength": 256,
+      "minLength": 1,
+      "title": "Key Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "AssertionBundleDescriptor",
+      "description": "Always `AssertionBundleDescriptor`, which tells this document apart from the contract's other documents.",
+      "title": "Kind",
+      "type": "string"
+    },
+    "minimum_cli_version": {
+      "description": "The oldest version of the Iltero CLI that may use the bundle.",
+      "maxLength": 18,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$",
+      "title": "Minimum Cli Version",
+      "type": "string"
+    },
+    "tarball": {
+      "description": "The signed bundle tarball, in standard base64 with padding; at most 16 MiB once decoded.",
+      "maxLength": 22369624,
+      "minLength": 1,
+      "title": "Tarball",
+      "type": "string"
+    },
+    "tarball_digest": {
+      "description": "The digest of the signed tarball's bytes, after base64 decoding; two signings of the same content can have different tarball digests.",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Tarball Digest",
+      "type": "string"
+    }
+  },
+  "required": [
+    "apiVersion",
+    "kind",
+    "content_digest",
+    "tarball_digest",
+    "key_id",
+    "algorithm",
+    "compiler_version",
+    "capabilities_digest",
+    "minimum_cli_version",
+    "assertion_set_digest",
+    "assertions",
+    "tarball"
+  ],
+  "title": "BundleDescriptor",
+  "type": "object"
+}

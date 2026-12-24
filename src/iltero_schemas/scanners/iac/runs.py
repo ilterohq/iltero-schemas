@@ -19,6 +19,8 @@ from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.models.iac.scanner_check_mapping import TOOL_READS
 from iltero_schemas.scanners.common.runs import ScannerRun, parse_scanner_run
 
+__all__ = ["IAC_SCANNER_RUNS", "iac_scanner_configuration_digest", "parse_iac_scanner_runs"]
+
 
 def parse_iac_scanner_runs(raw: Any) -> Mapping[str, Mapping[str, ScannerRun]]:
     """The runs an IaC ``RUNS.json`` document holds, by tool and input kind; ``ValueError`` when it is not one."""

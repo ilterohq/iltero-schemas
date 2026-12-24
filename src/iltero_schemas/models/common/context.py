@@ -43,6 +43,7 @@ from pydantic import (
 
 from iltero_schemas.canonical.common.change import change_digest
 from iltero_schemas.canonical.common.encoding import canonical_bytes
+from iltero_schemas.models.common.approval_authorship import check_authorship_against_commit_review
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.assurance import Assurance
 from iltero_schemas.models.common.base import API_VERSION as API_VERSION
@@ -102,6 +103,8 @@ from iltero_schemas.models.image.vulnerability_findings_input import (
 )
 from iltero_schemas.profiles import ALWAYS_REQUIRED_PARTS, profile_for
 
+__all__ = ["AssuranceContext", "KIND", "MAX_INPUT_BYTES", "PARTS"]
+
 KIND = "AssuranceContext"
 # The largest input an evaluation reads, measured over the canonical JSON of the input as this model writes it (every
 # part, a part not given written as null): far more than one resource's plan, its related resources
@@ -139,47 +142,80 @@ def _production(scope: OrganizationScope) -> bool | None:
 
 
 class AssuranceContext(StrictModel):
-    """The document; the parts present are exactly what the stage's profile provides for the subject's kind."""
+    """One evaluation input: what one assertion reads about one subject. The activity, the stage and the subject's kind
+    together fix which parts the input must hold and which it may hold; it holds no other."""
 
     api_version: Literal["iltero.com/v1"] = Field(alias="apiVersion")
+    """Always ``iltero.com/v1``, the version of the document format."""
     kind: Literal["AssuranceContext"]
+    """Always ``AssuranceContext``, which tells this document apart from the contract's other documents."""
     evaluation: EvaluationRun
+    """The evaluation: the id of its run, its activity and stage, its time by the clock of the machine the
+    stage ran on, and the assertion evaluated."""
     organization_scope: OrganizationScope
+    """The organization, workspace and environment the run belongs to; each is null when the run has none."""
     reference_time: ReferenceTime
+    """The time every expiry or ordering comparison uses, and where it came from."""
     source: Source | None = None
-    # The change: an infrastructure change's resources, or a deployed image and its build; its digest either way.
+    """The code the change comes from: its commit, repository, branch or tag and pull request; null when the stage's
+    input has no source part."""
     change: ProposedChange | ImageChange | None = None
+    """The change and its change digest: an infrastructure change's resources, or a deployed image and its accepted
+    build; null when the stage's input has no change part."""
     plan: Plan | None = None
+    """The plan the infrastructure as code (IaC) tool wrote: its digests, what the tool said about it and every resource
+    it covers; null when the stage's input has no plan part."""
     subject: Subject | None = None
+    """What the evaluation is about: its kind, its key and every identity known for it; required in every input."""
     resource: PlanResource | None = None
+    """The one resource, as the plan describes it, that a resource assertion is evaluated for; null for other
+    subjects."""
     deployment: Deployment | ImageDeployment | None = None
-    # Parts only the server holds (``models.common.server_held_parts``); a marker when it could not supply them.
+    """What the pipeline reports it deployed, in the shape of the input's activity; null when the stage's input has
+    no deployment part."""
     evaluations: Evaluations | NotSuppliedByTheServer | None = None
+    """The combined results of earlier stages' evaluations, as the server recorded them, or the unknown marker when the
+    server could not supply them; null when the stage's input has no such part."""
     approvals: Approvals | NotSuppliedByTheServer | None = None
-    # Iltero's run this input belongs to, which an approval of a run names.
+    """The approvals the evaluation reads, or the unknown marker when the server did not supply them; null when the
+    stage's input has no approvals part."""
     run: RunRef | None = None
+    """The run the input belongs to, by its id, which an approval of a run names; null when the stage's input has no run
+    part."""
     drift_check: DriftCheck | ImageDriftCheck | None = None
-    # An assertion's results about one subject over time (``models.common.assurance``).
+    """What reading the deployed resources or workload after the deployment found, in the shape of the input's
+    activity; null when the stage's input has no such part."""
     assurance: Assurance | None = None
-    # The image a build produced, and the test reports the build was given.
+    """An assertion's results about one subject over time, for an assertion about the assurance history; null when the
+    stage's input has no assurance part."""
     artifact: ImageArtifact | None = None
+    """The image a build produced: its repository, its digest, the digest of each platform's image and the commit the
+    build tool's provenance names; null when the stage's input has no artifact part."""
     tests: TestReports | None = None
-    # What the vulnerability scans of each platform image found (``models.image.vulnerability_findings_input``): at a
-    # build, of the image it built; at a deploy, of the accepted build's image, or a marker when no server opened the
-    # run or the server accepted no build.
+    """The test reports the build was given; null when the stage's input has no test reports part."""
     vulnerability_findings: VulnerabilityFindings | FindingsMarker | None = None
-    # The commit the server verified for the run's job; a marker when it could not supply it.
+    """What the vulnerability scans of each platform image found: at a build, of the image it built; at a deploy, of the
+    accepted build's image, or a marker in a local run or when the server accepted no build. Null when the stage's input
+    has no such part."""
     verified_source: VerifiedSource | NotSuppliedByTheServer | None = None
-    # What the server found when it checked the build's attestation; a marker when it could not supply it.
+    """The commit the server verified for the stage's job, and the pipeline definitions that job ran from; the unknown
+    marker when the server could not supply it, and always in a local run. Null when the stage's input has no such
+    part."""
     attestation_outcome: AttestationOutcome | NotSuppliedByTheServer | None = None
-    # Whether the change's commits were reviewed (``models.common.commit_review``); a marker when it could not say.
+    """What the server found when it checked the build's attestation, or the unknown marker when the server could not
+    supply it; null when the stage's input has no such part."""
     commit_review: CommitReview | NotSuppliedByTheServer | None = None
-    # What the server says about the job that applies an infrastructure change (``models.iac.apply_job_details``); a
-    # marker when it could not supply it. ``apply_job_timing`` is what ``apply_job_timing`` works out from it.
+    """Whether every commit the change ships was reviewed, as the server decided from the git host, or the unknown
+    marker when the server could not say; null when the stage's input has no such part."""
     apply_job_details: ApplyJobDetails | NotSuppliedByTheServer | None = None
+    """What the server says about the job that applies an infrastructure change, or the unknown marker when the server
+    could not supply it; null when the stage's input has no such part."""
     apply_job_timing: ApplyJobTiming | None = None
-    # The re-plan check the apply job made (``models.iac.replan_check``): a comparison, or the marker that none was.
+    """The plan's age and the counts of approvals given before and after the server accepted the plan-stage record,
+    worked out from the apply job's details and the approvals; null when the stage's input has no such part."""
     replan_check: ReplanCheck | ReplanNotCompared | None = None
+    """The re-plan check the apply job made, a comparison of a new plan with the evaluated one, or the ``not_compared``
+    marker when it compared none; null when the stage's input has no such part."""
 
     @field_validator("change", "deployment", "drift_check", mode="wrap")
     @classmethod
@@ -312,6 +348,8 @@ class AssuranceContext(StrictModel):
                 environment.production if environment is not None else None,
                 self.change.build if isinstance(self.change, ImageChange) else None,
             )
+        if isinstance(self.approvals, list):
+            check_authorship_against_commit_review(self.approvals, self.commit_review)
         check_input_apply_job(
             self.apply_job_details,
             self.apply_job_timing,

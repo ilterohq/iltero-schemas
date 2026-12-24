@@ -13,6 +13,8 @@ from pydantic import Field
 
 from iltero_schemas.models.common.base import StrictModel
 
+__all__ = ["STATEMENT_TYPE", "Sha256Hex", "StatementType", "SubjectDigest"]
+
 StatementType = Literal["https://in-toto.io/Statement/v1"]
 STATEMENT_TYPE: Final[StatementType] = "https://in-toto.io/Statement/v1"
 # A sha256 digest as in-toto writes it: 64 lowercase hex digits, with no algorithm prefix.
@@ -23,3 +25,4 @@ class SubjectDigest(StrictModel):
     """A subject's digest, as in-toto names it: by algorithm, here sha256 only, in lowercase hex."""
 
     sha256: Sha256Hex
+    """The SHA-256 digest of the subject, written as 64 lowercase hexadecimal digits with no algorithm prefix."""

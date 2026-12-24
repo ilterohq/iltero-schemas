@@ -12,6 +12,22 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import Final, Literal
 
+__all__ = [
+    "ActivityName",
+    "CHANGE_TYPE_OF",
+    "CHANGE_TYPE_SEGMENT",
+    "CHECKED_CONTENT_KIND_OF",
+    "COMMON_SEGMENT",
+    "ChangeTypeName",
+    "EXTERNAL_IMAGE_SCAN_ACTIVITY",
+    "IAC_CHANGE_ACTIVITY",
+    "IAC_CHANGE_TYPE",
+    "IAC_RUNTIME_CHECK_ACTIVITY",
+    "IMAGE_BUILD_ACTIVITY",
+    "IMAGE_DEPLOY_ACTIVITY",
+    "IMAGE_RELEASE_TYPE",
+]
+
 # The change types the contract knows. Anything else is refused.
 ChangeTypeName = Literal["iac_change", "image_release"]
 # The activities the contract knows, each the name of a record body.

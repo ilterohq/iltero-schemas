@@ -41,6 +41,8 @@ with an infrastructure-as-code (IaC) tool, and `image/` for container image buil
 | `DisplayWords` | The words every report shows | common | `display.read_display_words` |
 | `ResourceIdentities` | Each resource of a unit tied to its identifier in the cloud | iac | `models.iac.resource_identities.ResourceIdentities` |
 | `UnresolvedResources` | Resources a runtime reading could not place in a unit | iac | `models.iac.unresolved_resources.UnresolvedResources` |
+| `RuntimeEvaluations` | A numbered file of a runtime check's evaluations, kept beside its record | iac | `models.iac.runtime_evaluation_files.EVALUATION_FILES` |
+| `RuntimeResolutions` | A numbered file of the resources a runtime check's reading resolves to its unit, kept beside its record | iac | `models.iac.runtime_resolution_files.RESOLUTION_FILES` |
 | `ScannerCheckMapping` | Which scanner checks decide which assertion | iac | `models.iac.scanner_check_mapping.ScannerCheckMapping` |
 | `ScannerCheckMappingDescriptor` | How Iltero Platform serves a signed scanner check mapping | iac | `models.iac.scanner_check_mapping_descriptor.ScannerCheckMappingDescriptor` |
 | `ScannerObservations` | What a stage read from a scanner's report | iac | `models.iac.scanner_observations.ScannerObservations` |
@@ -52,5 +54,10 @@ with an infrastructure-as-code (IaC) tool, and `image/` for container image buil
 
 Every name in the last column is under `iltero_schemas`. A run statement, audit package statement and run list use
 the predicate types `https://iltero.com/statements/run-close/v1`, `…/audit-package/v1` and `…/run-list/v1`.
+
+A JSON Schema (a standard description of a JSON document's shape) for most kinds is in the package at
+`iltero_schemas/json_schemas/<kind>.schema.json`, with `ImageScannerReport.trivy` and `ImageScannerReport.grype` for
+the two image scanner reports. Each GitHub release attaches the same files and lists them in its `SHA256SUMS`. A
+schema checks a document's shape only: a document that passes it can still be refused by its model.
 
 Details: [docs.iltero.com](https://docs.iltero.com).

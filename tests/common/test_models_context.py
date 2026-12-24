@@ -15,7 +15,7 @@ from iltero_schemas.canonical import change_digest
 from iltero_schemas.models.common.base import API_VERSION
 from iltero_schemas.models.common.context import PARTS, AssuranceContext
 from iltero_schemas.models.common.context_parts import KindNotMapped
-from iltero_schemas.models.common.event import STATUS_REASONS
+from iltero_schemas.models.common.event_reasons import STATUS_REASONS
 from iltero_schemas.models.common.fields import Identity
 from iltero_schemas.models.common.subjects import subject_key
 from iltero_schemas.models.common.unknown_markers import NotReported, UnknownReason

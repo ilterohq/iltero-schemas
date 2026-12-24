@@ -9,10 +9,20 @@ from __future__ import annotations
 from importlib import resources
 
 from iltero_schemas.canonical import digest
-from iltero_schemas.display.complete import completeness_problems, named
-from iltero_schemas.models.common.display_words import DisplayWords, Text
+from iltero_schemas.display.complete import completeness_problems, result_in_words
+from iltero_schemas.models.common.display_text import Text
+from iltero_schemas.models.common.display_words import DisplayWords
 from iltero_schemas.models.common.strict_json import strict_json
 from iltero_schemas.models.common.verification_states import VerificationState
+
+__all__ = [
+    "DISPLAY_WORDS",
+    "DISPLAY_WORDS_BYTES",
+    "DISPLAY_WORDS_DIGEST",
+    "WORDS_FILE_NAME",
+    "read_display_words",
+    "result_sentence",
+]
 
 WORDS_FILE_NAME = "words.json"
 
@@ -36,7 +46,7 @@ def result_sentence(words: DisplayWords, name: str, state: VerificationState, re
     for result in entry.results:
         if (result.state, result.reason) == (state, reason):
             return result.sentence
-    raise ValueError(f"the display words give {name} no result in {named((state, reason))}")
+    raise ValueError(f"the display words give {name} no result in {result_in_words((state, reason))}")
 
 
 DISPLAY_WORDS_BYTES: bytes = resources.files("iltero_schemas.display").joinpath(WORDS_FILE_NAME).read_bytes()

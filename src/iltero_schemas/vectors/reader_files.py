@@ -22,11 +22,14 @@ from iltero_schemas.change_types.image.kept_build_metadata import build_metadata
 from iltero_schemas.change_types.image.scan import ExternalImageScan
 from iltero_schemas.models.common.assertion import Stage
 from iltero_schemas.models.common.car import CAR, SKIP_INTEGRITY_CHECKS
-from iltero_schemas.models.common.kept_files import KeptFiles
+from iltero_schemas.models.common.kept_files import NO_EVALUATION_FILES, NO_RESOLUTION_FILES, KeptFiles
 from iltero_schemas.models.iac.post_verify_identities import POST_VERIFY_IDENTITIES_REF_ID
+from iltero_schemas.models.iac.runtime_record_rows import row_events
 from iltero_schemas.models.image.cited_scans import cited_files
 from iltero_schemas.models.image.deploy import accepted_image_scans
 from iltero_schemas.vectors.kept_files import kept_served_bundles
+
+__all__ = ["SCANNER_STAGES", "image_scan_files", "reader_kept_files"]
 
 # The stages that read scanner reports.
 SCANNER_STAGES = (Stage.PLAN, Stage.RUNTIME)
@@ -79,11 +82,14 @@ def _scanner_files(record: CAR, by_path: Mapping[str, bytes], kept: dict[str, by
             inputs={},
             identities=_identities(record, by_path),
             build_metadata={},
+            attestations={},
             served_bundles={},
             platform_manifests={},
             package_counts={},
             vulnerability_database_metadata={},
             image_indexes={},
+            evaluation_files=NO_EVALUATION_FILES,
+            resolution_files=NO_RESOLUTION_FILES,
         )
     observations = {
         report.observations: json.loads(by_path[report.observations])
@@ -121,11 +127,14 @@ def _scanner_files(record: CAR, by_path: Mapping[str, bytes], kept: dict[str, by
         inputs={},
         identities={},
         build_metadata={},
+        attestations={},
         served_bundles={},
         platform_manifests={},
         package_counts={},
         vulnerability_database_metadata={},
         image_indexes={},
+        evaluation_files=NO_EVALUATION_FILES,
+        resolution_files=NO_RESOLUTION_FILES,
     )
 
 
@@ -136,6 +145,16 @@ def _build_metadata(record: CAR, kept: Mapping[str, bytes]) -> dict[str, bytes]:
     if named is None:
         return {}
     ref = next(ref for ref in record.evidence_refs if ref.ref_id == named[1])
+    return {ref.digest: kept[ref.digest]} if ref.digest in kept else {}
+
+
+def _attestations(record: CAR, kept: Mapping[str, bytes]) -> dict[str, bytes]:
+    """The attestation an image build kept, among the kept files ``kept`` (by register digest), by its digest; empty
+    for any other record, or one that kept no such file."""
+    if not isinstance(record.change, ImageBuild) or record.change.attestation is None:
+        return {}
+    named = record.change.attestation.evidence_ref
+    ref = next(ref for ref in record.evidence_refs if ref.ref_id == named)
     return {ref.digest: kept[ref.digest]} if ref.digest in kept else {}
 
 
@@ -173,9 +192,23 @@ def _evaluation_inputs(record: CAR) -> set[str]:
     """The digests the record's evaluations name their inputs by, of the policy evaluator only."""
     return {
         event.provenance.input_digest
-        for event in record.events
+        for event in [*record.events_if_listed, *row_events(record)]
         if event.provenance.input_digest is not None and event.provenance.scanner_checks is None
     }
+
+
+def _evaluation_file_digests(record: CAR) -> list[str]:
+    """The digests a runtime check's body lists its evaluation files by."""
+    return (
+        [each.digest for each in record.change.evaluations.files] if isinstance(record.change, IacRuntimeCheck) else []
+    )
+
+
+def _resolution_file_digests(record: CAR) -> list[str]:
+    """The digests a runtime check's body lists its resolution files by."""
+    return (
+        [each.digest for each in record.change.resolutions.files] if isinstance(record.change, IacRuntimeCheck) else []
+    )
 
 
 def _served(record: CAR) -> set[str]:
@@ -197,5 +230,8 @@ def reader_kept_files(document: Mapping[str, Any], by_path: Mapping[str, bytes])
         inputs={named: kept[named] for named in _evaluation_inputs(record) if named in kept},
         identities=_identities(record, by_path),
         build_metadata=_build_metadata(record, kept),
+        attestations=_attestations(record, kept),
         served_bundles=kept_served_bundles(document, by_path),
+        evaluation_files={each: kept[each] for each in _evaluation_file_digests(record) if each in kept},
+        resolution_files={each: kept[each] for each in _resolution_file_digests(record) if each in kept},
     )

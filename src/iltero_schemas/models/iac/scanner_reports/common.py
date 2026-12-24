@@ -26,6 +26,24 @@ from iltero_schemas.models.iac.scanner_observations import (
     input_kind_of,
 )
 
+__all__ = [
+    "HIDDEN_NULL_TYPE",
+    "HIDDEN_TEXT_TYPE",
+    "Read",
+    "ReportError",
+    "Source",
+    "is_hidden_null",
+    "kept_as_true_or_false",
+    "kept_fields",
+    "kept_list",
+    "kept_names",
+    "kept_number",
+    "kept_object",
+    "kept_value",
+    "observations",
+    "unhidden_value",
+]
+
 
 class ReportError(ValueError):
     """A report this reader cannot read as a whole; the message names what is wrong, never a value it holds."""
@@ -84,7 +102,7 @@ def is_hidden_null(value: object) -> bool:
     )
 
 
-def is_hidden_text(value: object) -> bool:
+def _is_hidden_text(value: object) -> bool:
     """Whether ``value`` is a redaction marker that hides text that was there: the only marker that can stand where the
     tool writes text without showing that the tool wrote something else."""
     return (
@@ -95,7 +113,7 @@ def is_hidden_text(value: object) -> bool:
     )
 
 
-def opened(value: object, what: str, expected: str) -> object:
+def unhidden_value(value: object, what: str, expected: str) -> object:
     """``value`` at a place the reader expects ``expected`` (an object, a list or a count): as written, or null for a
     hidden null. ``ReportError`` for any other redaction marker there, whatever its ``present`` says: a reader would
     otherwise read a hidden object, list or count as empty or absent, so a report that hides one is refused. Only a
@@ -118,7 +136,7 @@ def kept_value(value: object) -> object:
     return bool(value)
 
 
-def kept_truth(value: object) -> object:
+def kept_as_true_or_false(value: object) -> object:
     """A value at a place the reader reads only for its shape (an object or a list): null as written, and any other
     value that is not of that shape, other than a redaction marker, as its truth, so none of its text is kept and the
     reader reads it as the same wrong value."""
@@ -134,10 +152,10 @@ def kept_number(value: object) -> object:
 
 def kept_names(value: object) -> object:
     """A list of names the reader reads, as a kept report holds it: a list of strings and redaction markers as
-    written, any other value as ``kept_truth``."""
+    written, any other value as ``kept_as_true_or_false``."""
     if isinstance(value, list) and all(isinstance(name, str) or is_redaction_marker(name) for name in value):
         return list(value)
-    return kept_truth(value)
+    return kept_as_true_or_false(value)
 
 
 def kept_object(value: object, keep: Callable[[dict[str, object]], object]) -> object:
@@ -151,10 +169,10 @@ def kept_object(value: object, keep: Callable[[dict[str, object]], object]) -> o
 
 def kept_list(value: object, keep_item: Callable[[object], object]) -> object:
     """A list the reader reads, as a kept report holds it: a redaction marker as written, each item of a list as
-    ``keep_item`` keeps it, and any other value as ``kept_truth``."""
+    ``keep_item`` keeps it, and any other value as ``kept_as_true_or_false``."""
     if is_redaction_marker(value):
         return value
-    return [keep_item(item) for item in value] if isinstance(value, list) else kept_truth(value)
+    return [keep_item(item) for item in value] if isinstance(value, list) else kept_as_true_or_false(value)
 
 
 def kept_fields(entry: Mapping[str, object], fields: Mapping[str, Callable[[object], object]]) -> dict[str, object]:
@@ -180,7 +198,7 @@ def _marker(value: object) -> _NotRead | None:
     ``malformed`` for any other marker, which shows the value was not text. None for a value that is not a marker."""
     if not is_redaction_marker(value):
         return None
-    return _REDACTED if is_hidden_text(value) else _MALFORMED
+    return _REDACTED if _is_hidden_text(value) else _MALFORMED
 
 
 def _value(value: object, adapter: TypeAdapter[str]) -> _NotRead | None:

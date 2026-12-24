@@ -18,6 +18,15 @@ from pydantic import Field, model_validator
 from iltero_schemas.models.common.base import StrictModel
 from iltero_schemas.models.common.fields import Count, Identifier, Uuid
 
+__all__ = [
+    "DaemonSetRollout",
+    "DeploymentRollout",
+    "KubernetesRollout",
+    "KubernetesWorkload",
+    "KubernetesWorkloadKind",
+    "StatefulSetRollout",
+]
+
 # The Kubernetes workload kinds whose running images a reader can read: those whose pods a controller rolls out.
 KubernetesWorkloadKind = Literal["deployment", "stateful_set", "daemon_set"]
 
@@ -27,26 +36,38 @@ class KubernetesWorkload(StrictModel):
     workload's kind, namespace, name and uid in it."""
 
     platform: Literal["kubernetes"]
+    """Always ``kubernetes``, the platform the workload runs on."""
     cluster_id: Identifier
+    """The uid of the cluster's ``kube-system`` namespace, as the pipeline names it, used as the cluster's id because
+    Kubernetes gives a cluster no id of its own."""
     kind: KubernetesWorkloadKind
+    """The kind of workload: ``deployment``, ``stateful_set`` or ``daemon_set``."""
     namespace: Identifier
+    """The namespace the workload is in."""
     name: Identifier
-    # The workload object's own id: a name can be used again by a workload deleted and created anew.
+    """The workload's name within its namespace."""
     uid: Uuid
+    """The workload object's uid, which tells it apart from a workload deleted and created again under the same name."""
 
 
 class _Rollout(StrictModel):
     """What every kind's rollout state carries: the generation of the workload's spec, the generation its controller
     last acted on, and the two values derived from the counts."""
 
-    # The version the cluster gave the workload object read, so the reading names the state it was taken from.
     resource_version: Identifier
+    """The resource version the cluster gave the workload object that was read, which names the state the reading was
+    taken from."""
     generation: Count
+    """The generation of the workload's specification, a number the cluster raises each time the specification
+    changes."""
     observed_generation: Count
-    # Whether the rollout had finished when it was read; recomputed from the counts.
+    """The generation of the specification the workload's controller last acted on."""
     complete: bool
-    # The live pods the workload has once its rollout has finished; recomputed from the counts.
+    """Whether the rollout had finished when it was read, by the test ``kubectl rollout status`` applies; it must agree
+    with the counts."""
     expected_live_pods: Count
+    """How many live pods the workload has once its rollout has finished: its desired pods, or the nodes a daemon set
+    should run a pod on; it must agree with the counts."""
 
     @abstractmethod
     def complete_by_counts(self) -> bool:
@@ -70,12 +91,21 @@ class DeploymentRollout(_Rollout):
     pod of an older template is left."""
 
     kind: Literal["deployment"]
+    """Always ``deployment``, which tells this rollout apart from those of other workload kinds."""
     desired_replicas: Count
+    """The number of pods the deployment is set to run (its ``spec.replicas``, 1 when unset)."""
     replicas: Count
+    """The number of pods the deployment's status counts, whatever template they run (``status.replicas``)."""
     updated_replicas: Count
+    """The number of pods that run the deployment's current pod template (``status.updatedReplicas``)."""
     available_replicas: Count
+    """The number of pods that are ready and have stayed ready long enough to count as available
+    (``status.availableReplicas``)."""
     paused: bool
+    """Whether the deployment's rollout is paused; a paused rollout is never counted as finished."""
     strategy: Literal["rolling_update", "recreate"]
+    """How the deployment replaces its pods: gradually (``rolling_update``) or by stopping the old ones first
+    (``recreate``)."""
 
     def complete_by_counts(self) -> bool:
         return (
@@ -94,15 +124,28 @@ class StatefulSetRollout(_Rollout):
     partitioned or on-delete rollout leaves pods on the old revision on purpose, so it never finishes by itself."""
 
     kind: Literal["stateful_set"]
+    """Always ``stateful_set``, which tells this rollout apart from those of other workload kinds."""
     desired_replicas: Count
+    """The number of pods the stateful set is set to run (its ``spec.replicas``, 1 when unset)."""
     replicas: Count
+    """The number of pods the stateful set's status counts (``status.replicas``)."""
     updated_replicas: Count
+    """The number of pods that run the update revision (``status.updatedReplicas``)."""
     available_replicas: Count
-    # Null while the stateful set's status names no revision yet.
+    """The number of pods that are ready and have stayed ready long enough to count as available
+    (``status.availableReplicas``)."""
     current_revision: Identifier | None
+    """The revision the stateful set's status says its current pods run (``currentRevision``); null when the status
+    names none."""
     update_revision: Identifier | None
+    """The revision of the stateful set's current pod template (its status's ``updateRevision``), which new and updated
+    pods run; null when the status names none."""
     strategy: Literal["rolling_update", "on_delete"]
+    """How the stateful set replaces its pods: gradually (``rolling_update``) or only when a pod is deleted by hand
+    (``on_delete``)."""
     partition: Count
+    """The number of pods a rolling update leaves on the old revision on purpose
+    (``spec.updateStrategy.rollingUpdate.partition``); 0 when none are held back."""
 
     def complete_by_counts(self) -> bool:
         return (
@@ -123,12 +166,20 @@ class DaemonSetRollout(_Rollout):
     pod is left on a node it no longer selects. An on-delete rollout never finishes by itself."""
 
     kind: Literal["daemon_set"]
+    """Always ``daemon_set``, which tells this rollout apart from those of other workload kinds."""
     desired_number_scheduled: Count
+    """The number of nodes the daemon set should run a pod on (``status.desiredNumberScheduled``)."""
     current_number_scheduled: Count
+    """The number of nodes that run a pod of the daemon set and should (``status.currentNumberScheduled``)."""
     updated_number_scheduled: Count
+    """The number of nodes whose pod runs the current pod template (``status.updatedNumberScheduled``)."""
     number_available: Count
+    """The number of nodes whose pod of the daemon set is ready and available (``status.numberAvailable``)."""
     number_misscheduled: Count
+    """The number of nodes that run a pod of the daemon set although they should not (``status.numberMisscheduled``)."""
     strategy: Literal["rolling_update", "on_delete"]
+    """How the daemon set replaces its pods: gradually (``rolling_update``) or only when a pod is deleted by hand
+    (``on_delete``)."""
 
     def complete_by_counts(self) -> bool:
         return (

@@ -23,6 +23,8 @@ from pydantic import Field, model_validator
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.fields import Digest, DirectoryPath, ProjectPath, UnitName
 
+__all__ = ["DeclaredUnit", "MAX_UNITS", "UnitsFile"]
+
 # The most units a units file declares: a reader checks one record per declared unit, so the list is bounded.
 MAX_UNITS = 64
 
@@ -32,8 +34,12 @@ class DeclaredUnit(StrictModel):
     own), and the units it depends on, sorted by name, each once."""
 
     name: UnitName
+    """The name of the unit."""
     directory: DirectoryPath
+    """The unit's directory relative to the project's directory; ``.`` for the project's own directory."""
     depends_on: Annotated[list[UnitName], Field(max_length=MAX_UNITS)]
+    """The names of the units the unit depends on, which come before it in deploy order; sorted, each once, never the
+    unit itself."""
 
     @model_validator(mode="after")
     def _each_dependency_once(self) -> DeclaredUnit:
@@ -45,12 +51,15 @@ class DeclaredUnit(StrictModel):
 
 
 class UnitsFile(StrictModel):
-    """The project's units file as the writer read it: its path in the project, the SHA-256 digest of its bytes
-    (``canonical.digest``), and its units in deploy order, each after every unit it depends on."""
+    """The project's units file as the writer read it: its path in the project, the SHA-256 digest of its bytes, and its
+    units in deploy order, each after every unit it depends on."""
 
     path: ProjectPath
+    """The path of the units file in the project."""
     digest: Digest
+    """The SHA-256 digest of the units file's bytes."""
     units: Annotated[list[DeclaredUnit], Field(min_length=1, max_length=MAX_UNITS)]
+    """The units the file declares, in deploy order, each after every unit it depends on."""
 
     @property
     def names(self) -> list[str]:

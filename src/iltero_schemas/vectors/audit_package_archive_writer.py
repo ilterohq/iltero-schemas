@@ -11,14 +11,16 @@ from __future__ import annotations
 import zlib
 from typing import Final
 
+from iltero_schemas.models.common.archive_names import USTAR_NAME_BYTES, USTAR_PREFIX_BYTES
+
 BLOCK: Final = 512
 RECORD: Final = 20 * BLOCK
 POSIX_MAGIC: Final = b"ustar\x0000"
 GNU_MAGIC: Final = b"ustar  \x00"
 # A gzip header with no flags, time 0, the slowest compression's flag and the operating system "unknown" (RFC 1952).
-GZIP_HEADER: Final = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x04\xff"
+_GZIP_HEADER: Final = b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x04\xff"
 # The checksum field written while the checksum is computed.
-SPACES: Final = b" " * 8
+_SPACES: Final = b" " * 8
 
 
 def header(
@@ -44,7 +46,7 @@ def header(
     block[116:124] = b"0000000\x00"
     block[124:136] = f"{size:011o}\x00".encode("ascii") if size_field is None else size_field
     block[136:148] = b"00000000000\x00"
-    block[148:156] = SPACES
+    block[148:156] = _SPACES
     block[157 : 157 + len(linkname)] = linkname
     block[156:157] = typeflag
     block[257:265] = magic
@@ -55,7 +57,7 @@ def header(
     return bytes(block)
 
 
-def padded(data: bytes) -> bytes:
+def _padded(data: bytes) -> bytes:
     """``data`` filled with zeros to a whole number of blocks."""
     return data + bytes(-len(data) % BLOCK)
 
@@ -72,7 +74,22 @@ def member(
     checksum_offset: int = 0,
     linkname: bytes = b"",
 ) -> bytes:
-    """A plain file: its header (see ``header``) and its bytes, padded."""
+    """A plain file: its header (see ``header``) and its bytes, _padded. A name longer than a ustar name, with no
+    prefix given, is split at the first "/" that leaves a name that fits, as a ustar header holds it."""
+    if not prefix and name_bytes is None and len(name.encode()) > USTAR_NAME_BYTES:
+        whole = name
+        prefix, _, name = next(
+            (
+                (name[:i], "/", name[i + 1 :])
+                for i, char in enumerate(name)
+                if char == "/"
+                and len(name[:i].encode()) <= USTAR_PREFIX_BYTES
+                and len(name[i + 1 :].encode()) <= USTAR_NAME_BYTES
+            ),
+            ("", "", ""),
+        )
+        if not name:
+            raise RuntimeError(f"the path {whole!r} has no split into a prefix and a name that a ustar header holds")
     head = header(
         name,
         len(data),
@@ -84,7 +101,7 @@ def member(
         checksum_offset=checksum_offset,
         linkname=linkname,
     )
-    return head + padded(data)
+    return head + _padded(data)
 
 
 def archive(members: list[bytes], *, ends: bool = True) -> bytes:
@@ -100,7 +117,7 @@ def gzipped(data: bytes) -> bytes:
     stored = zlib.compressobj(0, zlib.DEFLATED, -zlib.MAX_WBITS)
     body = stored.compress(data) + stored.flush()
     trailer = zlib.crc32(data).to_bytes(4, "little") + (len(data) & 0xFFFFFFFF).to_bytes(4, "little")
-    return GZIP_HEADER + body + trailer
+    return _GZIP_HEADER + body + trailer
 
 
-__all__ = ["BLOCK", "GNU_MAGIC", "POSIX_MAGIC", "RECORD", "archive", "gzipped", "header", "member", "padded"]
+__all__ = ["BLOCK", "GNU_MAGIC", "POSIX_MAGIC", "RECORD", "archive", "gzipped", "header", "member"]

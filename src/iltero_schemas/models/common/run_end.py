@@ -23,6 +23,25 @@ from iltero_schemas.models.common.replacement import ServerName
 from iltero_schemas.models.common.server_held_parts import CiRunSource
 from iltero_schemas.models.common.units_file import MAX_UNITS
 
+__all__ = [
+    "AttemptState",
+    "ENDING_OF_REASON",
+    "LatestAttemptAsRead",
+    "NOT_READ",
+    "NotReadBecause",
+    "REASONS_WITH_A_READING",
+    "RUN_ENDING_REASON_SENTENCES",
+    "RunEnding",
+    "RunEndingReason",
+    "StatementRun",
+    "check_ending_and_reading",
+    "check_ending_and_reason",
+    "check_latest_attempt_as_read",
+    "check_one_ci_run",
+    "check_one_starter_per_attempt",
+    "check_run_starter",
+]
+
 # How a run ended: closed by its pipeline (or by the server after it read that the pipeline succeeded), or abandoned
 # before every stage it expects reported.
 RunEnding = Literal["closed", "abandoned"]
@@ -88,9 +107,15 @@ class LatestAttemptAsRead(StrictModel):
     server read nothing (``not_read_because``); any other reading names no such reason."""
 
     state: AttemptState
+    """How the server read the latest attempt of the CI run: ``not_finished``, ``succeeded``, ``failed``, ``cancelled``,
+    ``ended_otherwise``, or ``not_read`` when the server read nothing."""
     not_read_because: NotReadBecause | None
+    """Why the server read nothing: ``ci_system_not_asked``, ``ci_system_gave_no_usable_answer``,
+    ``repository_connection_ended`` or ``token_issued_after_reading``; null exactly when the server made a reading."""
     attempt: Annotated[int, Field(ge=1, le=INT_MAX)] | None
+    """The number of the CI run's attempt the server read, at least 1; null exactly when the server read nothing."""
     read_at: Timestamp | None
+    """When the server read the attempt, by the server's clock; null exactly when the server read nothing."""
 
     @model_validator(mode="after")
     def _read_exactly_when_it_names_an_attempt(self) -> LatestAttemptAsRead:
@@ -112,8 +137,7 @@ class StatementRun(StrictModel):
 
     ``run_started_by`` is who started the CI run, as the identity token the server read names it (the server holds the
     token's actor): null exactly when the statement lists no stage, so no token was read. It is an account of the run's
-    CI system's namespace (``models.common.accounts``). A verifier compares it with the approvals the record keeps
-    (``statement.approval_differences``).
+    CI system's namespace. A verifier compares it with the approvals the record keeps.
 
     ``latest_attempt_as_read`` is null exactly when the reason is ``completed`` or ``attempt_superseded``; for
     ``pipeline_succeeded`` its state is ``succeeded``. Its time is no earlier than the run opened and no later than it
@@ -123,23 +147,46 @@ class StatementRun(StrictModel):
     whether or not a token named one, and each unit named by a token, a record the server kept (accepted or
     conflicting), a check result it kept, a resource identities document it kept, or a server reply it served. A unit
     that only a refusal names is never one of the run's units. A declared unit no token named has every stage the run
-    expects under ``stages_never_accepted``. A run, however it ended, may hold no unit: its statement then lists each
-    expected stage as never accepted, with no unit.
+    expects under ``stages_never_accepted``. A runtime check's run names every unit current when it opened, whether or
+    not a document or a token names it, and every unit it was served an applied identities document for; its settings
+    say whether a units file decided the current units (the settings' ``current_units_record_digest``: the record's
+    digest, or null when none did, so only units with a document, or a token, a record or a result the server kept, are
+    known). The current units are those the project's units file listed in that accepted record of a change run; the
+    server does not confirm that the project has no others. A run, however it ended, may hold no unit: its statement
+    then lists each expected stage as never accepted, with no unit.
     """
 
     id: Uuid
+    """The id of the run that ended."""
     server: ServerName
+    """The host name of the server that opened the run, as its signing keys name it."""
     organization_id: Uuid
+    """The id of the organization the run belongs to, as the server states it."""
     activity: ActivityName
+    """The run's activity: ``iac_change``, ``iac_runtime_check``, ``image_build``, ``image_deploy`` or
+    ``external_image_scan``."""
     environment: EnvironmentKey | None
+    """The key of the environment the run is for; null for a run for no environment, such as an image build."""
     production: bool | None
+    """Whether the environment is production, as the server served it when the run opened; null exactly when the run
+    names no environment."""
     units: Annotated[list[UnitName], Field(max_length=MAX_UNITS)]
+    """Every unit the server accepted or served for the run, sorted, each once."""
     opened_at: Timestamp
+    """When the run opened, by the server's clock."""
     ended_at: Timestamp
+    """When the run ended, by the server's clock."""
     ending: RunEnding
+    """How the run ended: ``closed`` or ``abandoned``."""
     ending_reason: RunEndingReason
+    """Why the run ended, such as ``completed`` or ``idle``; each reason belongs to one ending, so a closed run names a
+    reason for closing and an abandoned run a reason for abandoning."""
     run_started_by: CiStarter | None
+    """Who started the CI run, as the CI identity token the server read names them; null exactly when the statement
+    lists no stage, so no token was read."""
     latest_attempt_as_read: LatestAttemptAsRead | None
+    """How the latest attempt of the CI run stood when the server read it as it ended the run; null exactly when the
+    run ended for ``completed`` or ``attempt_superseded``, the reasons that rest on no reading."""
 
     @model_validator(mode="after")
     def _consistent(self) -> StatementRun:

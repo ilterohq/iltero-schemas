@@ -23,7 +23,6 @@ from iltero_schemas.canonical.iac.plan import check_plan_digest_version
 from iltero_schemas.canonical.iac.state import check_state_digest_version
 from iltero_schemas.models.common.base import StrictModel, sorted_unique
 from iltero_schemas.models.common.fields import (
-    MAX_RESOURCES,
     Action,
     Address,
     ArtifactDigestSource,
@@ -36,9 +35,32 @@ from iltero_schemas.models.common.fields import (
     check_artifact_digest,
     parse_timestamp,
 )
+from iltero_schemas.models.common.size_limits import MAX_RESOURCES
 from iltero_schemas.models.iac.markers import ApplyLogIncomplete, OutcomeUnknown, StateNotRead
 from iltero_schemas.models.iac.tool_names import IacTool
 from iltero_schemas.models.iac.tools.variants import ApplyToolData, check_tool_data
+
+__all__ = [
+    "ALLOWED_OPERATIONS",
+    "AppliedChange",
+    "AppliedPlan",
+    "Apply",
+    "ApplySource",
+    "ApplyTiming",
+    "ChangeOutcome",
+    "Deployment",
+    "FROM_THE_LOG",
+    "Operation",
+    "OutcomeSource",
+    "Removal",
+    "STATE_SETTLES",
+    "StateAfterApply",
+    "StateSource",
+    "Superseded",
+    "check_one_tool",
+    "check_superseded",
+    "check_tool",
+]
 
 # What the IaC tool runs on a resource. A replacement needs a create, and a delete unless it only forgets its old
 # object.
@@ -59,12 +81,20 @@ Removal = Literal["deleted", "forgotten"]
 
 
 class AppliedPlan(StrictModel):
-    """The plan the pipeline says it gave the IaC tool to apply, by the fingerprints the plan stage recorded."""
+    """The plan the pipeline says it gave the infrastructure as code (IaC) tool to apply, by the digests the plan
+    stage recorded."""
 
     digest: PlanDigest
+    """The digest of the plan the pipeline says it gave the infrastructure as code (IaC) tool to apply: made with the
+    run's digest key in a tracked run; the digest of the redacted plan in a local run."""
     digest_version: Identifier
+    """The version of the tool's plan digest rule the digest was made under."""
     artifact_digest: Digest | None
+    """The digest of the saved plan file that was applied; null exactly when ``artifact_digest_source`` is
+    ``not_provided``."""
     artifact_digest_source: ArtifactDigestSource
+    """Where the saved plan file's digest comes from: ``saved_plan``, a saved plan file was given; ``not_provided``,
+    none was."""
 
     @model_validator(mode="after")
     def _artifact_digest_has_its_source(self) -> AppliedPlan:
@@ -89,16 +119,28 @@ class AppliedChange(StrictModel):
     """One change of the applied plan: the operations it needed, and what happened."""
 
     address: Address
+    """The address of the resource the change is about."""
     action: Action
+    """What the applied plan does to the resource, such as ``create``, ``update`` or ``delete``."""
     required: list[Operation]
+    """The operations the change needed, in the order its action allows, such as ``create`` and ``delete`` for a
+    replacement; empty when it needed none."""
     outcome_from: OutcomeSource
-    # The operations completed: all of ``required`` when applied, part of it when errored.
+    """How the outcome is known: ``apply_log``, the apply log's word, held to the plan and to the state;
+    ``apply_log_alone``, the log's word, held to the plan only, since the state after the apply was not read;
+    ``state``, the state after the apply settled which operations completed; ``none``, neither settles it, so the
+    outcome is unknown."""
     completed: list[Operation] | OutcomeUnknown
+    """The operations completed, sorted, each once: every operation the change needed when it was applied, some of
+    them when it errored, none when it was not attempted; or the marker that says why they are unknown."""
     outcome: ChangeOutcome | OutcomeUnknown
-    # The address the resource had before a rename in this change.
+    """What happened to the change: ``applied``, ``errored``, ``not_attempted``, or ``no_operation`` when it needed
+    none and the state after the apply shows it done; or the marker that says why it is unknown."""
     moved_from: Address | None
-    # Whether this change brought an existing cloud resource under the IaC tool's management.
+    """The address the resource had before a rename in the change; null when the change renames nothing."""
     imported: bool
+    """Whether the change brought an existing cloud resource under the infrastructure as code (IaC) tool's
+    management."""
 
     @model_validator(mode="after")
     def _a_change_the_tool_can_make(self) -> AppliedChange:
@@ -201,10 +243,13 @@ class ApplyTiming(StrictModel):
     """From the apply's first operation starting to the last message about any operation, by the log's clock."""
 
     started_at: Timestamp
+    """The time the apply's first operation started, by the apply log's clock."""
     ended_at: Timestamp
+    """The time of the last message about any operation, by the apply log's clock, no earlier than the start."""
     source: Literal["apply_log"]
-    # The runner's clock wrote it; nothing corroborates it.
+    """Always ``apply_log``: the times come from the apply log."""
     trust: Literal["asserted"]
+    """Always ``asserted``: the runner's clock wrote the times, and nothing corroborates them."""
 
     @model_validator(mode="after")
     def _in_order(self) -> ApplyTiming:
@@ -216,28 +261,36 @@ class ApplyTiming(StrictModel):
 class ApplySource(StrictModel):
     """The apply log the changes were read from: the digest of its bytes, and the tool that wrote it.
 
-    The record keeps the log only redacted, so the digest is keyed in a run the server opened and null in a run the
-    tool opened (``models.common.given_file_digests``).
+    The record keeps the log only redacted, so the digest is made with the run's digest key in a tracked run and is null
+    in a local run.
     """
 
     digest: GivenFileDigest | None
+    """The digest of the apply log's bytes, which the record keeps only redacted: made with the run's digest key in a
+    tracked run; null in a local run."""
     tool: IacTool
+    """The infrastructure as code (IaC) tool that wrote the apply log."""
     tool_version: Identifier
+    """The version of the tool that wrote the apply log."""
 
 
 class StateSource(StrictModel):
     """A state: its digest, the version of the rule the digest was made by, and the tool that wrote it.
 
-    The record never keeps the state. Its digest is keyed in a run the server opened, and the digest of the state as
-    the record's redaction policy leaves it in a run the tool opened (``models.iac.state_digests``); ``digest_version``
-    is the version of the rule the digest's form names (``canonical.iac.state``). The tool's version is null when the
-    state holds nothing.
+    The record never keeps the state. Its digest is made with the run's digest key in a tracked run, and is the digest
+    of the state as the record's redaction policy leaves it in a local run; ``digest_version`` is the version of the
+    tool's state digest rule that the digest's form names. The tool's version is null when the state holds nothing.
     """
 
     digest: StateDigest
+    """The digest of the state, which the record never keeps: made with the run's digest key in a tracked run; the
+    digest of the state as the record's redaction policy leaves it in a local run."""
     digest_version: Identifier
+    """The version of the tool's state digest rule that the digest's form names."""
     tool: IacTool
+    """The infrastructure as code (IaC) tool that wrote the state."""
     tool_version: Identifier | None
+    """The version of the tool that wrote the state; null when the state holds nothing."""
 
     @model_validator(mode="after")
     def _digest_version_of_its_form(self) -> StateSource:
@@ -268,20 +321,25 @@ class Apply(StrictModel):
     """Every change of the applied plan, once each, and what the apply log and, when it was read, the state say."""
 
     source: ApplySource
-    # The state after the apply, which the outcomes were held to; ``StateNotRead`` when it was not read, on the
-    # pipeline's word that the tool could not read it.
+    """The apply log the changes were read from."""
     state: StateAfterApply
-    # How far the outcomes were checked. ``apply_log``: the log's word for each change, held to the applied plan by
-    # address, action and operation, and to the state by which resources it holds — not by their values;
-    # ``apply_log_and_state``: as well, where the log lost messages, the state's word where it settles a change (each
-    # change says which); ``apply_log_alone``: the log's word, held to the applied plan only, since the state was not
-    # read.
+    """The state after the apply, which the outcomes were held to; the marker that says it was not read when it was
+    not, on the pipeline's word that the tool could not read it."""
     outcomes_from: Literal["apply_log", "apply_log_and_state", "apply_log_alone"]
+    """Where the outcome of each change comes from, and what it was checked against. ``apply_log``: the apply log's
+    word for each change, checked against the applied plan's addresses, actions and operations, and against which
+    resources the state holds, but not their values. ``apply_log_and_state``: the same, and where the log lost
+    messages, the state's word for a change the state settles; each change says which. ``apply_log_alone``: the
+    apply log's word, checked against the applied plan only, because the state was not read."""
     changes: Annotated[list[AppliedChange], Field(max_length=MAX_RESOURCES)]
-    # Null exactly when no operation ran.
+    """Every change of the applied plan, once each, sorted by address, and what happened to it."""
     timing: ApplyTiming | None
-    # What only the tool that wrote the log says about the apply, keyed by ``tool`` (``models.iac.tools.variants``).
+    """When the apply ran, from its first operation's start to the last message about any operation, by the apply
+    log's clock; set whenever an operation ran and null when none did; when the log cannot tell whether one ran, it
+    may be either."""
     tool_data: ApplyToolData
+    """What only the tool that wrote the apply log says about the apply, in that tool's own shape, told apart by
+    ``tool``."""
 
     @model_validator(mode="after")
     def _one_story(self) -> Apply:
@@ -346,14 +404,19 @@ class Superseded(StrictModel):
     """
 
     reason: Literal["dependency_replanned"]
+    """Always ``dependency_replanned``: the reason the pipeline gives for applying a plan other than the evaluated one
+    is that a dependency was planned again."""
 
 
 class Deployment(StrictModel):
     """The apply: which plan the pipeline says was applied, what happened, and any re-plan it names."""
 
     plan: AppliedPlan
+    """The plan the pipeline says it applied."""
     apply: Apply
+    """What the apply did to each change."""
     superseded_by: Superseded | None
+    """The re-plan the pipeline names as the one applied in place of the evaluated plan; null when it names none."""
 
     @model_validator(mode="after")
     def _plan_digest_version_is_the_tools(self) -> Deployment:

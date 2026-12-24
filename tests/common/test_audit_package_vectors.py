@@ -162,7 +162,9 @@ def test_the_first_key_is_active_in_the_trust_set_the_other_statements_verify_un
 
 
 @pytest.mark.parametrize(
-    "case", json.loads((VECTORS / "audit_packages_invalid" / "cases.json").read_text()), ids=lambda c: c["name"]
+    "case",
+    json.loads((VECTORS / "audit_packages_invalid" / "cases.json").read_text(encoding="utf-8")),
+    ids=lambda c: c["name"],
 )
 def test_each_invalid_statement_is_refused_with_its_message(case: dict[str, Any]) -> None:
     with pytest.raises(ValidationError) as refused:
@@ -171,7 +173,10 @@ def test_each_invalid_statement_is_refused_with_its_message(case: dict[str, Any]
 
 
 def test_every_model_rule_but_the_file_count_has_an_invalid_statement() -> None:
-    messages = {case["message"] for case in json.loads((VECTORS / "audit_packages_invalid" / "cases.json").read_text())}
+    messages = {
+        case["message"]
+        for case in json.loads((VECTORS / "audit_packages_invalid" / "cases.json").read_text(encoding="utf-8"))
+    }
     assert {
         "an audit package's period ends after it starts",
         "an audit package is issued after its period ends",

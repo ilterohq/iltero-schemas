@@ -30,9 +30,9 @@ from tests.server_runs import (
 _READER = {SKIP_INTEGRITY_CHECKS: True}
 HEAD = THROUGH_PRE_DEPLOY["subject"]["source"]["commit"]["sha"]
 # The review the server serves, as of the deployed record's source commit.
-_SERVED: dict[str, Any] = json.loads((VECTORS / "contexts" / "iac" / "pre_deploy_change.json").read_text())[
-    "commit_review"
-]
+_SERVED: dict[str, Any] = json.loads(
+    (VECTORS / "contexts" / "iac" / "pre_deploy_change.json").read_text(encoding="utf-8")
+)["commit_review"]
 READING: dict[str, Any] = {
     **_SERVED,
     "head_commit": HEAD,

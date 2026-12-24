@@ -99,6 +99,6 @@ def test_every_record_vector_lists_its_register_in_order_of_its_paths(path: Any)
 
 
 def test_a_refused_record_vector_holds_each_register_order_case() -> None:
-    cases = json.loads((VECTORS / "records_invalid" / "iac" / "cases.json").read_text())
+    cases = json.loads((VECTORS / "records_invalid" / "iac" / "cases.json").read_text(encoding="utf-8"))
     messages = {case.get("message") for case in cases}
     assert {REGISTER_OUT_OF_ORDER, REGISTER_REPEATS_A_PATH} <= messages

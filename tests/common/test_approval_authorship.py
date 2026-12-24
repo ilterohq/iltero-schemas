@@ -23,9 +23,9 @@ from tests.common.test_models_server_held_parts import OF_RUN
 REVIEW: TypeAdapter[Any] = TypeAdapter(CommitReview)
 MARKER = NotSuppliedByTheServer.model_validate({"__unknown": True, "reason": "not_supplied_by_the_server"})
 UNKNOWN_WRITERS = {"__unknown": True, "reason": "not_supplied_by_the_server"}
-SERVED: dict[str, Any] = json.loads((VECTORS / "contexts" / "iac" / "pre_deploy_change.json").read_text())[
-    "commit_review"
-]
+SERVED: dict[str, Any] = json.loads(
+    (VECTORS / "contexts" / "iac" / "pre_deploy_change.json").read_text(encoding="utf-8")
+)["commit_review"]
 START = SERVED["review_starting_point"]
 READING = {
     **{

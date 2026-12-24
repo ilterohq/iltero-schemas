@@ -91,9 +91,9 @@ def test_the_record_is_listed_as_accepted_and_the_run_has_no_problem() -> None:
         packaged, run_statement, verified.statement.predicate, {"root": RecordRead.of(car, comparison)}, files=held
     )
     assert problems == []
-    assert json.loads((VECTORS / "audit_package_with_cited_files" / "digests.json").read_text())["statement.json"] == (
-        verified.digest
-    )
+    assert json.loads((VECTORS / "audit_package_with_cited_files" / "digests.json").read_text(encoding="utf-8"))[
+        "statement.json"
+    ] == (verified.digest)
 
 
 GIVEN_CASES = json.loads((VECTORS / "audit_packages_with_given_files" / "cases.json").read_text(encoding="utf-8"))

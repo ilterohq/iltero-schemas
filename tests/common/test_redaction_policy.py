@@ -80,7 +80,9 @@ def test_the_policy_digest_covers_the_names_that_are_not_tested_as_credential_ke
 
 
 def test_a_shipped_record_written_by_the_iltero_cli_names_the_policy_with_no_configured_paths() -> None:
-    record = CAR.model_validate(json.loads((VECTORS / "records" / "iac" / "local_run_deployed.json").read_text()))
+    record = CAR.model_validate(
+        json.loads((VECTORS / "records" / "iac" / "local_run_deployed.json").read_text(encoding="utf-8"))
+    )
     named = {stage.redaction.policy for stage in record.stages.values()}
     assert {(policy.id, policy.version, policy.digest) for policy in named} == {
         (POLICY_ID, POLICY_VERSION, NO_PATHS.digest)

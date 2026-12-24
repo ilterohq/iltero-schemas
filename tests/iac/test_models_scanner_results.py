@@ -89,7 +89,9 @@ def kept_files(record: dict[str, Any], folder: Path = KEPT) -> dict[str, Any]:
     return {
         "scanner_check_mappings": {
             used["copy_path"]: json.loads(
-                (VECTORS / "scanner_check_mappings" / _SCANNER_CHECK_MAPPING_FILES[used["origin"]]).read_text()
+                (VECTORS / "scanner_check_mappings" / _SCANNER_CHECK_MAPPING_FILES[used["origin"]]).read_text(
+                    encoding="utf-8"
+                )
             )
             for used in scanners["scanner_check_mappings"]
         },

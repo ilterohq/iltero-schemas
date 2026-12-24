@@ -371,7 +371,9 @@ def test_a_tracked_runtime_record_keeps_a_report_the_pipeline_ran() -> None:
 
 
 def test_a_tracked_change_still_keeps_only_reports_the_cli_ran() -> None:
-    document = json.loads((VECTORS / "records/iac/tracked_run_scanned_with_the_served_mapping.json").read_text())
+    document = json.loads(
+        (VECTORS / "records/iac/tracked_run_scanned_with_the_served_mapping.json").read_text(encoding="utf-8")
+    )
     assert {report["ran_by"] for report in document["stages"]["plan"]["scanners"]["reports"]} == {"iltero_cli"}
     document["stages"]["plan"]["scanners"]["reports"][0].update(
         ran_by="pipeline",

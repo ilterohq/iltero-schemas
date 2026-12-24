@@ -69,7 +69,7 @@ def _peak_of_writing(folder: Path) -> int:
         peak = tracemalloc.get_traced_memory()[1]
     finally:
         tracemalloc.stop()
-    document = json.loads((folder / records.RECORD_FILE).read_text())
+    document = json.loads((folder / records.RECORD_FILE).read_text(encoding="utf-8"))
     assert len(files) == len(document["change"]["evaluations"]["files"])
     return peak - sum(len(data) for data in files)
 

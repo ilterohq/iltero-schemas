@@ -16,7 +16,7 @@ PLAIN_MODULES = [path for path in MODULES if path.name != "__init__.py"]
 
 def _holds_only_a_docstring(path: Path) -> bool:
     """A package of one change type, or of what they share, holds a docstring only, so it has no names to list."""
-    body = ast.parse(path.read_text()).body
+    body = ast.parse(path.read_text(encoding="utf-8")).body
     return all(isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant) for node in body)
 
 
@@ -75,14 +75,14 @@ def _defined_names(body: list[ast.stmt]) -> set[str]:
 
 @pytest.mark.parametrize("path", DECLARING_MODULES, ids=_relative)
 def test_every_module_declares_the_names_it_makes_public(path: Path) -> None:
-    assert _declared_names(ast.parse(path.read_text())) is not None, f"{_relative(path)} has no __all__"
+    assert _declared_names(ast.parse(path.read_text(encoding="utf-8"))) is not None, f"{_relative(path)} has no __all__"
 
 
 @pytest.mark.parametrize("path", PLAIN_MODULES, ids=_relative)
 def test_a_module_lists_the_names_it_defines_without_an_underscore_and_only_those_or_ones_it_imports_from_the_package(
     path: Path,
 ) -> None:
-    tree = ast.parse(path.read_text())
+    tree = ast.parse(path.read_text(encoding="utf-8"))
     declared = _declared_names(tree)
     assert declared is not None
     defined = _defined_names(tree.body)
@@ -96,7 +96,7 @@ def test_a_module_lists_the_names_it_defines_without_an_underscore_and_only_thos
 
 @pytest.mark.parametrize("path", MODULES, ids=_relative)
 def test_every_public_function_and_class_has_a_docstring(path: Path) -> None:
-    tree = ast.parse(path.read_text())
+    tree = ast.parse(path.read_text(encoding="utf-8"))
     declared = set(_declared_names(tree) or [])
     missing = [
         node.name

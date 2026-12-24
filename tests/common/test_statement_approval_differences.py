@@ -173,9 +173,9 @@ def test_a_stage_keeping_the_unknown_marker_in_place_of_its_approvals_is_not_com
 
 NO_STARTERS = Starters(None, {}, None)
 REVIEW: TypeAdapter[Any] = TypeAdapter(CommitReview)
-SERVED: dict[str, Any] = json.loads((VECTORS / "contexts" / "iac" / "pre_deploy_change.json").read_text())[
-    "commit_review"
-]
+SERVED: dict[str, Any] = json.loads(
+    (VECTORS / "contexts" / "iac" / "pre_deploy_change.json").read_text(encoding="utf-8")
+)["commit_review"]
 # The account the served review lists as the author and committer of the change's commits, as a CI review names it.
 AUTHOR = "9100001"
 ANOTHER = "9100002"
